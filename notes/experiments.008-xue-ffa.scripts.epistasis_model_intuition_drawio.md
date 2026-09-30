@@ -58,3 +58,10 @@ the exported PDF.
 ## 2026.09.18 - Review round 8: back to six panels, larger level sets
 
 The two schematic panels moved to the top of Fig. 1 (`perspective_motivation_drawio.py` imports `motivation` and `classic` from here). Rows: measured panels at 5 mm (52 tall), level sets at 62 (40 tall, up from 36), schematic at 107, table at 125 with 6.4 mm rows; content to 155.6 mm. The lines under the schematic's boxes name the null they describe ("multiplicative: the second deletion acts only on what the first let through"; "additive: each loss comes off the whole pool, so their overlap is removed twice") and the identity line ends ", what the second deletion would take again from the part the first removed".
+
+## 2026.09.27 - Fig 3e and f state each null as a hypothesis
+
+Author review on `notes-tex/008-xue-ffa-epistasis`: the null-model schematic read as a list of formulas rather than as the biological assumption that makes each model the natural null, which is what a reader needs in order to choose one. The panel now leads with the hypothesis (main `c845c014e`).
+
+- Fig 3e: one line of text over each null, the drawings on one baseline, and the identity directly under the row. The additive pool is drawn as f_i f_j bracketed over its whole width, split into f_i + f_j - 1 and the overlap (1 - f_i)(1 - f_j) it removes a second time.
+- Fig 3f: the last column is the hypothesis under which each model is the natural null, one line per row; the second column is each model's digenic interaction in the Methods' symbols (eps^x, eps^+, beta_ij, g_ij - g_i - g_j), typeset by [[experiments.008-xue-ffa.scripts.epistasis_model_intuition_panels]].

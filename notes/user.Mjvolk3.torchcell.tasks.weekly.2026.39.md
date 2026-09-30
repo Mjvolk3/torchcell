@@ -24,6 +24,21 @@ created: 1790204613104
 
 ## 2026.09.24
 
-- [ ] The table note and the SI caption still say "pre-build ... not yet a versioned Neo4j DB build"; all 51 have been served as release 1.0 since 2026.09.17, so that framing needs the author's call [[torchcell.knowledge_graphs.releases]]
-- [ ] Radiant VM: request a ~2 T block volume from NCSA; the NFS-backed store faults on every read (system database included) and Neo4j does not support NFS [[plan.kg-releases.2026.09.19]]
-- [ ] Delete `/bulk/deprecated/2026.09.19/kg-releases-partial-backup-workdir` (373 G, the killed first backup) and `/db/deprecated/2026.09.19/kg-releases` if still present
+- [x] README shows panels a to c of the paper's Fig. 1, cropped by a script from the manuscript's own export so the image tracks the figure [[paper.nature-biotech.scripts.crop_fig1_readme]]
+- [x] WS15 plan, status and handoff docs moved from the repo root into Dendron notes, so the July environmental/chemogenomic ingestion record sits in the plan hierarchy [[plan.ws15-env-chemogenomic-ingestion.2026.07.09]]
+- [x] `database-expansion-bacteria` worktree: 50 E. coli and P. putida candidate datasets plus a 25-row reserve, ranked by measurements (instances times phenotype dimensionality), with the two schema blockers a bacterial loader must clear first [[user.Mjvolk3.torchcell.tasks.weekly.2026.39.database-expansion-bacteria]] [[experiments.database.expansion-bacteria]]
+
+## 2026.09.25
+
+## 2026.09.26
+
+- [x] `test-suite-buildout` worktree: a hermetic pytest contract with opt-in flags and boundary guards, then phases 1 to 5 of contract, live-model, kg/graph/data, script and synthetic-raw-file loader tests, with yeastmine and the CPU benchmark monitor deprecated, so the suite exercises behavior rather than only imports [[user.Mjvolk3.torchcell.tasks.weekly.2026.39.test-suite-buildout]] [[test-campaign.2026.09.25]]
+- [x] 008 epistasis document: Methods now says the released workbook fixes only the deletions a genotype names, so overexpression cannot be confirmed or excluded, and that the ten factors are not model genes (`notes-tex/008-xue-ffa-epistasis`)
+- [x] `make ops-fast` and `OPS_HOSTS` so the ops panel stops paying for a 10.5 s eager `torchcell.knowledge_graphs` import and the radiant probes' timeouts; the package now resolves its public names lazily [[scripts.ops]]
+
+## 2026.09.27
+
+- [x] Test-suite phases 6 to 8 (item pipeline, remaining loaders, graph and release code, adapters, training stack, GEM, literature), each audited, and the exact tests exposed real defects fixed the same day [[user.Mjvolk3.torchcell.tasks.weekly.2026.39.test-suite-buildout]] [[test-campaign.2026.09.25]]
+- [x] Loss fixes found by those tests: the soft-sort backward returned the negated gradient, and DistLoss paired a descending sort with ascending targets, plus SupCR ties and combined weights [[torchcell.losses.mle_dist_supcr]] [[torchcell.losses.mle_wasserstein]] [[torchcell.losses.multi_dim_nan_tolerant]]
+- [x] `neo4j_query_raw`: the phenotype label index read a field the schema does not have and the parallel reference index read the wrong key, so both raised or missed; fixed [[torchcell.data.neo4j_query_raw]]
+- [x] 008 Fig 1b draws the positive case a campaign is after, and Fig 3e and f recast each null model as the hypothesis that makes it natural [[experiments.008-xue-ffa.scripts.epistasis_model_intuition_drawio]]

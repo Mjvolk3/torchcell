@@ -77,3 +77,7 @@ b lost its two median residuals to the caption for this reason.
 ## 2026.09.18 - Review round 8: heights back, and headroom for panel c's key
 
 The measured panels are 52 mm again and the level sets 40 mm, since the schematic row left for Fig. 1. Panel c's y axis now runs to 4.5 times the largest replicate SD so the three-row key sits above every point; at 38 mm it sat on the constant-spread line.
+
+## 2026.09.27 - Digenic interaction symbols typeset for Fig 3f
+
+Fig 3f's second column now gives each model's digenic interaction in the Methods' own symbols (eps^x, eps^+, beta_ij, g_ij - g_i - g_j), so the table and the Methods read as one notation. This script typesets those expressions like the other equation panels, and the draw.io side places them [[experiments.008-xue-ffa.scripts.epistasis_model_intuition_drawio]] (main `c845c014e`).

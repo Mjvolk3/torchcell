@@ -179,8 +179,8 @@ def main() -> None:
     )
 
     caption = (
-        "\\textbf{Strain records with an expression or protein abundance readout in the TorchCell "
-        "store.} One row per dataset, with the genotype class, the strain records the store serves "
+        "\\textbf{Expression and proteome datasets joined in the TorchCell store.} One row per "
+        "dataset, with the genotype class, the strain records the store serves "
         f"on the {census['served_release']} release, and the median number of genes or proteins one "
         "record carries. A record is one strain, one cell of the two single-cell segregant studies, "
         "or one promoter variant of the sort-seq reporter, and the Sameith single deletions are the "

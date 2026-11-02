@@ -1,0 +1,22 @@
+{
+  "release": "2026.10.17-4295f7ca",
+  "n_records_table": 169032,
+  "n_records_by_genotype": {
+    "single deletion": 13597,
+    "double deletion": 72,
+    "natural isolate": 1738,
+    "segregant": 82467,
+    "80-mer promoter variant": 71158
+  },
+  "n_records_deletion_and_isolate": 15407,
+  "excluded": {
+    "ProteinTurnoverMuenzner2024Dataset": {
+      "reason": "protein turnover, not abundance",
+      "n_records": 55
+    },
+    "ScmdOhya2005Dataset": {
+      "reason": "morphology",
+      "n_records": 4718
+    }
+  }
+}

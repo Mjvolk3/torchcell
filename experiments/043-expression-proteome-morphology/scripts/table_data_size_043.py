@@ -1,17 +1,21 @@
 # experiments/043-expression-proteome-morphology/scripts/table_data_size_043.py
 # [[experiments.043-expression-proteome-morphology.scripts.table_data_size_043]]
 # https://github.com/Mjvolk3/torchcell/tree/main/experiments/043-expression-proteome-morphology/scripts/table_data_size_043
-r"""The size of the expression, proteome and morphology data behind the 043 cell model, as one table.
+r"""The size of the expression and protein abundance data behind the 043 cell model, as one table.
 
-One row per dataset the 043 store serves: what was measured, the genotype class, the
-strain records, and the genes (proteins, features) a record carries. The record counts
+One row per expression or protein abundance dataset the 043 store serves: the genotype
+class, the strain records, and the genes (proteins) a record carries. The store's
+morphology and protein turnover datasets are left out of the table (author, 2026-11-02:
+"we don't want to show morphology here just expression or proteome abund"), and the
+census check accounts for them by name in ``EXCLUDED``. The record counts
 are the served store's own census (``build_043_store.py`` writes
 ``results/build_043_store_census_v2.json`` when it builds the store, 173,805 records on
 KG release 2026.10.17-4295f7ca); the per-record label counts are the medians of the full
 data pass (``data_shapes_043.py``, ``results/data_shapes_043.json``). Written for the
 future-directions section of the dissertation (chapter 6, the file
 ``ch08-scaling-strain-engineering.tex``), where the point is how many strain records with a
-molecular or cellular readout one host already yields.
+molecular readout one host already yields. The table's totals, which the chapter's prose
+quotes, are written beside it to ``results/tab-ch08-omics-data-size.json``.
 
     python experiments/043-expression-proteome-morphology/scripts/table_data_size_043.py \\
         [--thesis-tables-dir <thesis>/thesis/tables]
@@ -30,6 +34,13 @@ CENSUS = osp.join(RESULTS, "build_043_store_census_v2.json")
 SHAPES = osp.join(RESULTS, "data_shapes_043.json")
 OUT = osp.join(RESULTS, "tab-ch08-omics-data-size.tex")
 MD_OUT = osp.join(RESULTS, "tab-ch08-omics-data-size.md")
+SUMMARY_OUT = osp.join(RESULTS, "tab-ch08-omics-data-size.json")
+
+#: Census datasets the table leaves out, with the reason. They stay in the store.
+EXCLUDED = {
+    "ProteinTurnoverMuenzner2024Dataset": "protein turnover, not abundance",
+    "ScmdOhya2005Dataset": "morphology",
+}
 
 #: (dataset class in the store, display name, measurement, genotype, unit of the
 #: per-record count, dissertation bibliography key or "" when references.bib has none)
@@ -116,7 +127,7 @@ ROWS = {
             "vaishnavEvolutionEvolvabilityEngineeringGeneRegulatory2022",
         ),
     ],
-    "Proteome": [
+    "Protein abundance": [
         (
             "ProteomeMessner2023Dataset",
             "Messner 2023",
@@ -134,14 +145,6 @@ ROWS = {
             "muenznerNaturalProteomeDiversityLinksAneuploidy2024",
         ),
         (
-            "ProteinTurnoverMuenzner2024Dataset",
-            "Muenzner 2024, turnover",
-            "protein degradation rate",
-            "natural isolate",
-            "proteins",
-            "muenznerNaturalProteomeDiversityLinksAneuploidy2024",
-        ),
-        (
             "ProteomeZelezniak2018Dataset",
             "Zelezniak 2018",
             "protein abundance, log signal",
@@ -149,16 +152,6 @@ ROWS = {
             "proteins",
             "zelezniakMachineLearningPredictsYeastMetabolome2018",
         ),
-    ],
-    "Morphology": [
-        (
-            "ScmdOhya2005Dataset",
-            "Ohya 2005",
-            "CalMorph, 281 cell features",
-            "single deletion",
-            "features",
-            "ohyaHighDimensionalLargeScalePhenotyping2005",
-        )
     ],
 }
 
@@ -179,19 +172,19 @@ def main() -> None:
         "census rows do not sum to the served count"
     )
     listed = {cls for rows in ROWS.values() for cls, *_ in rows}
-    assert listed == set(n_by_dataset), (
-        f"table rows and census datasets differ: {listed ^ set(n_by_dataset)}"
+    assert listed.isdisjoint(EXCLUDED), f"listed and excluded: {listed & set(EXCLUDED)}"
+    assert listed | set(EXCLUDED) == set(n_by_dataset), (
+        "table rows plus exclusions and census datasets differ: "
+        f"{(listed | set(EXCLUDED)) ^ set(n_by_dataset)}"
     )
 
     caption = (
-        "\\textbf{Strain records with an expression, proteome or morphology readout in the TorchCell "
-        "store.} One row per dataset: the readout, the genotype class, the strain records the store "
-        "serves and the median number of genes, proteins or features one record carries, on the "
-        f"{census['served_release']} release. A record is one strain, or one cell for the two "
-        "single-cell segregant studies and one promoter variant for the sort-seq reporter. The "
-        "Sameith single deletions are the Kemmeren arrays and the Ohya morphology is held out of "
-        "training, so the thirteen training datasets hold "
-        f"{census['n_served'] - n_by_dataset['SmMicroarraySameith2015Dataset'] - n_by_dataset['ScmdOhya2005Dataset']:,} records."
+        "\\textbf{Strain records with an expression or protein abundance readout in the TorchCell "
+        "store.} One row per dataset, with the genotype class, the strain records the store serves "
+        f"on the {census['served_release']} release, and the median number of genes or proteins one "
+        "record carries. A record is one strain, one cell of the two single-cell segregant studies, "
+        "or one promoter variant of the sort-seq reporter, and the Sameith single deletions are the "
+        "Kemmeren arrays."
     )
     header = [
         "%% SOURCE: torchcell experiments/043-expression-proteome-morphology/scripts/table_data_size_043.py "
@@ -210,44 +203,59 @@ def main() -> None:
         "\\setlength{\\tabcolsep}{5pt}",
         f"\\caption{{{caption}}}",
         "\\label{tab:ch08-omics-data-size}",
-        "\\begin{tabular}{@{}l l l r r@{}}",
+        "\\begin{tabular}{@{}l l r r@{}}",
         "\\toprule",
-        "Source & Readout & Genotype & Strain records & Measured per record (median) \\\\",
+        "Source & Genotype & Strain records & Per record (median) \\\\",
         "\\midrule",
     ]
     md = [
-        "| Source | Readout | Genotype | Strain records | Measured per record (median) |",
-        "|---|---|---|---:|---:|",
+        "| Source | Genotype | Strain records | Per record (median) |",
+        "|---|---|---:|---:|",
     ]
     total = 0
+    by_genotype: dict[str, int] = {}
     for i, (section, rows) in enumerate(ROWS.items()):
         if i:
             lines.append("\\addlinespace")
-        lines.append(f"\\multicolumn{{5}}{{@{{}}l}}{{\\textbf{{{section}}}}} \\\\")
-        md.append(f"| **{section}** | | | | |")
-        for cls, name, readout, genotype, unit, key in rows:
+        lines.append(f"\\multicolumn{{4}}{{@{{}}l}}{{\\textbf{{{section}}}}} \\\\")
+        md.append(f"| **{section}** | | | |")
+        for cls, name, _readout, genotype, unit, key in rows:
             n = n_by_dataset[cls]
             total += n
+            by_genotype[genotype] = by_genotype.get(genotype, 0) + n
             per = int(round(shapes[cls]["label_keys_per_record"]["median"]))
             src = f"{name} \\cite{{{key}}}" if key else name
-            lines.append(
-                f"{src} & {readout} & {genotype} & {n:,} & {per:,} {unit} \\\\"
-            )
-            md.append(f"| {name} | {readout} | {genotype} | {n:,} | {per:,} {unit} |")
+            lines.append(f"{src} & {genotype} & {n:,} & {per:,} {unit} \\\\")
+            md.append(f"| {name} | {genotype} | {n:,} | {per:,} {unit} |")
     lines += [
         "\\midrule",
-        f"All & & & {total:,} & \\\\",
+        f"All & & {total:,} & \\\\",
         "\\bottomrule",
         "\\end{tabular}",
         "\\end{table}",
     ]
-    md.append(f"| **All** | | | **{total:,}** | |")
+    md.append(f"| **All** | | **{total:,}** | |")
+    campaign = ("single deletion", "double deletion", "natural isolate")
+    summary = {
+        "release": census["served_release"],
+        "n_records_table": total,
+        "n_records_by_genotype": by_genotype,
+        "n_records_deletion_and_isolate": sum(by_genotype.get(g, 0) for g in campaign),
+        "excluded": {
+            cls: {"reason": why, "n_records": n_by_dataset[cls]}
+            for cls, why in EXCLUDED.items()
+        },
+    }
+    with open(SUMMARY_OUT, "w") as f:
+        json.dump(summary, f, indent=2)
+        f.write("\n")
     with open(OUT, "w") as f:
         f.write("\n".join(lines) + "\n")
     with open(MD_OUT, "w") as f:
         f.write("\n".join(md) + "\n")
     print(OUT)
     print(MD_OUT)
+    print(SUMMARY_OUT)
     if args.thesis_tables_dir:
         dst = osp.join(args.thesis_tables_dir, "tab-ch08-omics-data-size.tex")
         shutil.copy(OUT, dst)

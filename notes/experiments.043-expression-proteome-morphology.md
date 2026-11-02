@@ -2577,3 +2577,26 @@ Owner: "a very simple table that gives idea of size of data number of strain rec
 | **All** | | | **173,805** | |
 
 The record counts are the store's (v2); the shape table of 2026.10.20 above counted the earlier v1 pass (173,617), which is why Kemmeren reads 1,484 here and 1,482 there. Deletion and isolate panels together hold 20,180 records; the two single-cell segregant studies and the promoter library hold the other 153,625.
+
+## 2026.11.02 - Data-size table cut to expression and protein abundance
+
+Owner, on the placed table: "this table is too big... and we don't want to show morphology here just expression or proteome abund". The table now leaves out the Ohya 2005 morphology set and the Muenzner 2024 turnover set (a degradation rate, not an abundance), and drops the readout column, the widest one. `EXCLUDED` in `scripts/table_data_size_043.py` names both sets with the reason, so the census check still accounts for every served dataset. The script also writes `results/tab-ch08-omics-data-size.json`, the totals the chapter quotes: 169,032 records in the table, 15,407 of them in deletion and natural isolate panels (chapter 6 now reads "about fifteen thousand" where it read "about twenty thousand"), and the two excluded sets with their 4,718 and 55 records.
+
+| Source | Genotype | Strain records | Per record (median) |
+|---|---|---:|---:|
+| **Expression** | | | |
+| Kemmeren 2014 | single deletion | 1,484 | 6,169 genes |
+| Sameith 2015, singles | single deletion | 82 | 6,169 genes |
+| Sameith 2015, doubles | double deletion | 72 | 6,169 genes |
+| Hu 2007 | single deletion | 263 | 6,381 genes |
+| Jackson 2020 | single deletion | 784 | 4,028 genes |
+| Nadal-Ribelles 2025 | single deletion | 6,188 | 5,866 genes |
+| Caudal 2024 | natural isolate | 943 | 6,050 genes |
+| Boocock 2025 | segregant | 79,516 | 962 genes |
+| N'Guessan 2025 | segregant | 2,951 | 2,592 genes |
+| Vaishnav 2022 | 80-mer promoter variant | 71,158 | 1 reporter |
+| **Protein abundance** | | | |
+| Messner 2023 | single deletion | 4,699 | 1,819 proteins |
+| Muenzner 2024 | natural isolate | 795 | 1,540 proteins |
+| Zelezniak 2018 | single deletion | 97 | 726 proteins |
+| **All** | | **169,032** | |

@@ -1,0 +1,117 @@
+{
+  "generated_by": "experiments/043-expression-proteome-morphology/scripts/genotype_census_043.py",
+  "store": "/scratch/projects/torchcell-scratch/data/torchcell/experiments/043-expression-proteome-morphology/raw_043_v2",
+  "store_version": "v2",
+  "seconds": 33.9,
+  "datasets": {
+    "Boocock2025Dataset": {
+      "records": 79516,
+      "records_read": 79516,
+      "genotypes": 79516,
+      "environments": 2,
+      "counted": "read",
+      "seconds": 27.7
+    },
+    "CaudalPanTranscriptome2024Dataset": {
+      "records": 943,
+      "records_read": 943,
+      "genotypes": 943,
+      "environments": 1,
+      "counted": "read",
+      "seconds": 2.6
+    },
+    "DmMicroarraySameith2015Dataset": {
+      "records": 72,
+      "records_read": 72,
+      "genotypes": 72,
+      "environments": 1,
+      "counted": "read",
+      "seconds": 0.0
+    },
+    "MicroarrayKemmeren2014Dataset": {
+      "records": 1484,
+      "records_read": 1484,
+      "genotypes": 1484,
+      "environments": 1,
+      "counted": "read",
+      "seconds": 0.0
+    },
+    "MicroarrayScoreHu2007Dataset": {
+      "records": 263,
+      "records_read": 263,
+      "genotypes": 263,
+      "environments": 1,
+      "counted": "read",
+      "seconds": 0.0
+    },
+    "NadalRibellesPerturbSeq2025Dataset": {
+      "records": 6188,
+      "records_read": 6188,
+      "genotypes": 3150,
+      "environments": 2,
+      "counted": "read",
+      "seconds": 0.0
+    },
+    "Nguessan2025Dataset": {
+      "records": 2951,
+      "records_read": 2951,
+      "genotypes": 2951,
+      "environments": 1,
+      "counted": "read",
+      "seconds": 0.2
+    },
+    "PooledPromoterExpressionVaishnav2022Dataset": {
+      "records": 71158,
+      "records_read": 71158,
+      "genotypes": 71158,
+      "environments": 1,
+      "counted": "read",
+      "seconds": 0.6
+    },
+    "ProteomeMessner2023Dataset": {
+      "records": 4699,
+      "records_read": 4699,
+      "genotypes": 4549,
+      "environments": 1,
+      "counted": "read",
+      "seconds": 0.0
+    },
+    "ProteomeMuenzner2024Dataset": {
+      "records": 795,
+      "records_read": 795,
+      "genotypes": 795,
+      "environments": 1,
+      "counted": "read",
+      "seconds": 2.3
+    },
+    "ProteomeZelezniak2018Dataset": {
+      "records": 97,
+      "records_read": 97,
+      "genotypes": 97,
+      "environments": 1,
+      "counted": "read",
+      "seconds": 0.0
+    },
+    "SmMicroarraySameith2015Dataset": {
+      "records": 82,
+      "records_read": 82,
+      "genotypes": 82,
+      "environments": 1,
+      "counted": "read",
+      "seconds": 0.0
+    },
+    "TfDeletionPseudobulkJackson2020Dataset": {
+      "records": 784,
+      "records_read": 784,
+      "genotypes": 72,
+      "environments": 11,
+      "counted": "read",
+      "seconds": 0.0
+    }
+  },
+  "all": {
+    "records": 169032,
+    "genotypes": 163971,
+    "environments": 23
+  }
+}

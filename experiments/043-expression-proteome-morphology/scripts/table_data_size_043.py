@@ -3,8 +3,15 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/experiments/043-expression-proteome-morphology/scripts/table_data_size_043
 r"""The size of the expression and protein abundance data behind the 043 cell model, as one table.
 
-One row per expression or protein abundance dataset the 043 store serves: the genotype
-class, the strain records, and the genes (proteins) a record carries. The store's
+One row per expression or protein abundance dataset of the 043 store, in the columns of the
+chemogenomic table beside it (``040-inhibitor-synergy-wetlab/scripts/table_data_size.py``):
+a description (the genotype class, with the median genes or proteins one record carries),
+the distinct genotypes, the environments, and the records. A genotype is one strain,
+segregant, or promoter variant, as the store's genotype object counts it, and a record is
+one genotype in one environment with its labels (author, 2026-11-02: "we want tables 6.2 and
+6.1 to be of a similar shape ... records ..., genotypes, environment"; "don't include
+specific hash info right now ... this is main text"). The genotypes and environments are
+``genotype_census_043.py`` on the same store (``results/genotype_census_043.json``). The store's
 morphology and protein turnover datasets are left out of the table (author, 2026-11-02:
 "we don't want to show morphology here just expression or proteome abund"), and the
 census check accounts for them by name in ``EXCLUDED``. The record counts
@@ -32,6 +39,7 @@ ROOT = osp.dirname(osp.dirname(osp.abspath(__file__)))
 RESULTS = osp.join(ROOT, "results")
 CENSUS = osp.join(RESULTS, "build_043_store_census_v2.json")
 SHAPES = osp.join(RESULTS, "data_shapes_043.json")
+GENOTYPES = osp.join(RESULTS, "genotype_census_043.json")
 OUT = osp.join(RESULTS, "tab-ch08-omics-data-size.tex")
 MD_OUT = osp.join(RESULTS, "tab-ch08-omics-data-size.md")
 SUMMARY_OUT = osp.join(RESULTS, "tab-ch08-omics-data-size.json")
@@ -167,6 +175,11 @@ def main() -> None:
         census = json.load(f)
     with open(SHAPES) as f:
         shapes = json.load(f)["datasets"]
+    with open(GENOTYPES) as f:
+        gcensus = json.load(f)
+    assert gcensus["store"] == census["dataset_root"], (
+        "genotype census read another store"
+    )
     n_by_dataset = census["n_records_by_dataset_raw"]
     assert sum(n_by_dataset.values()) == census["n_served"], (
         "census rows do not sum to the served count"
@@ -179,21 +192,22 @@ def main() -> None:
     )
 
     caption = (
-        "\\textbf{Expression and proteome datasets joined in the TorchCell store.} One row per "
-        "dataset, with the genotype class, the strain records the store serves "
-        f"on the {census['served_release']} release, and the median number of genes or proteins one "
-        "record carries. A record is one strain, one cell of the two single-cell segregant studies, "
-        "or one promoter variant of the sort-seq reporter, and the Sameith single deletions are the "
-        "Kemmeren arrays."
+        "\\textbf{Expression and proteome datasets joined in the TorchCell database.} One row per "
+        "dataset, with its genotypes (strains, segregants, or promoter variants), environments, and "
+        "records, a record being one genotype in one environment with its labels. The description "
+        "gives the genotype class and, in parentheses, the median number of genes or proteins one "
+        "record carries. A genotype or environment that several datasets share counts once in the "
+        "total, and the Sameith single deletions are the Kemmeren arrays."
     )
     header = [
         "%% SOURCE: torchcell experiments/043-expression-proteome-morphology/scripts/table_data_size_043.py "
-        "(reads results/build_043_store_census_v2.json and results/data_shapes_043.json)",
+        "(reads results/build_043_store_census_v2.json, results/genotype_census_043.json and results/data_shapes_043.json)",
         "%% AUTO-GENERATED -- do not hand-edit; edits are lost on the next run.",
         "%% Regenerate: ~/miniconda3/envs/torchcell/bin/python experiments/043-expression-proteome-morphology/scripts/table_data_size_043.py "
         "--thesis-tables-dir <thesis>/thesis/tables",
         f"%% Records: the served store census (KG release {census['served_release']}, store {census['store_version']}, "
-        f"GilaHyper job {census['slurm_job_id']}). Per-record counts: medians over the full data pass of data_shapes_043.py.",
+        f"GilaHyper job {census['slurm_job_id']}). Genotypes and environments: genotype_census_043.py on the same store. "
+        "Per-record counts: medians over the full data pass of data_shapes_043.py.",
         "%% Hu 2007 and N'Guessan 2025 carry no \\cite because references.bib has no key for them (checked 2026-11-02).",
     ]
     lines = header + [
@@ -203,42 +217,54 @@ def main() -> None:
         "\\setlength{\\tabcolsep}{5pt}",
         f"\\caption{{{caption}}}",
         "\\label{tab:ch08-omics-data-size}",
-        "\\begin{tabular}{@{}l l r r@{}}",
+        "\\begin{tabular}{@{}l l r r r@{}}",
         "\\toprule",
-        "Source & Genotype & Strain records & Per record (median) \\\\",
+        "Source & Description & Genotypes & Environments & Records \\\\",
         "\\midrule",
     ]
     md = [
-        "| Source | Genotype | Strain records | Per record (median) |",
-        "|---|---|---:|---:|",
+        "| Source | Description | Genotypes | Environments | Records |",
+        "|---|---|---:|---:|---:|",
     ]
     total = 0
     by_genotype: dict[str, int] = {}
     for i, (section, rows) in enumerate(ROWS.items()):
         if i:
             lines.append("\\addlinespace")
-        lines.append(f"\\multicolumn{{4}}{{@{{}}l}}{{\\textbf{{{section}}}}} \\\\")
-        md.append(f"| **{section}** | | | |")
+        lines.append(f"\\multicolumn{{5}}{{@{{}}l}}{{\\textbf{{{section}}}}} \\\\")
+        md.append(f"| **{section}** | | | | |")
         for cls, name, _readout, genotype, unit, key in rows:
             n = n_by_dataset[cls]
             total += n
             by_genotype[genotype] = by_genotype.get(genotype, 0) + n
             per = int(round(shapes[cls]["label_keys_per_record"]["median"]))
+            g = gcensus["datasets"][cls]
+            assert g["records"] == n, (cls, g["records"], n)
+            desc = f"{genotype}s ({per:,} {unit})"
             src = f"{name} \\cite{{{key}}}" if key else name
-            lines.append(f"{src} & {genotype} & {n:,} & {per:,} {unit} \\\\")
-            md.append(f"| {name} | {genotype} | {n:,} | {per:,} {unit} |")
+            lines.append(
+                f"{src} & {desc} & {g['genotypes']:,} & {g['environments']:,} & {n:,} \\\\"
+            )
+            md.append(
+                f"| {name} | {desc} | {g['genotypes']:,} | {g['environments']:,} | {n:,} |"
+            )
     lines += [
         "\\midrule",
-        f"All & & {total:,} & \\\\",
+        f"All & & {gcensus['all']['genotypes']:,} & {gcensus['all']['environments']:,} & {total:,} \\\\",
         "\\bottomrule",
         "\\end{tabular}",
         "\\end{table}",
     ]
-    md.append(f"| **All** | | **{total:,}** | |")
+    assert gcensus["all"]["records"] == total, (gcensus["all"]["records"], total)
+    md.append(
+        f"| **All** | | **{gcensus['all']['genotypes']:,}** | **{gcensus['all']['environments']:,}** | **{total:,}** |"
+    )
     campaign = ("single deletion", "double deletion", "natural isolate")
     summary = {
         "release": census["served_release"],
         "n_records_table": total,
+        "n_genotypes_table": gcensus["all"]["genotypes"],
+        "n_environments_table": gcensus["all"]["environments"],
         "n_records_by_genotype": by_genotype,
         "n_records_deletion_and_isolate": sum(by_genotype.get(g, 0) for g in campaign),
         "excluded": {

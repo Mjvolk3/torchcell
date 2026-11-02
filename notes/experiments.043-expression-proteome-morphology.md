@@ -2600,3 +2600,26 @@ Owner, on the placed table: "this table is too big... and we don't want to show 
 | Muenzner 2024 | natural isolate | 795 | 1,540 proteins |
 | Zelezniak 2018 | single deletion | 97 | 726 proteins |
 | **All** | | **169,032** | |
+
+## 2026.11.02 - Data-size table in the chemogenomic table's columns
+
+Owner: "we want tables 6.2 and and 6.1 to be of a similar shape .. records what we have also called instances, genotypes environmend (lumps compound + condition in 6.2 ) i was going to use genotype as number of strains as it current stands... do the thing most coherent with the rest of the thesis. then we could have description", and "don't include specific has info right now ... this is main text so we can drop it". Both dissertation tables now read Source, Description, Genotypes, Environments, Records, in the thesis's own terms: Chapter 2 defines the record as one genotype in one environment with its labels, and "instances" there means a model's training examples. The description is the genotype class with the median genes or proteins a record carries in parentheses, so the readout size survives the dropped column. The caption no longer names the KG release, which stays in the table's `%%` header. The genotypes and environments come from the new [[experiments.043-expression-proteome-morphology.scripts.genotype_census_043]], every record read on the census store: 163,971 distinct genotypes and 23 environments carry the 169,032 records. The chemogenomic table (`040-inhibitor-synergy-wetlab/scripts/table_data_size.py`) changed the same way, its strains as genotypes and its compound-dose conditions as environments.
+
+| Source | Description | Genotypes | Environments | Records |
+|---|---|---:|---:|---:|
+| **Expression** | | | | |
+| Kemmeren 2014 | single deletions (6,169 genes) | 1,484 | 1 | 1,484 |
+| Sameith 2015, singles | single deletions (6,169 genes) | 82 | 1 | 82 |
+| Sameith 2015, doubles | double deletions (6,169 genes) | 72 | 1 | 72 |
+| Hu 2007 | single deletions (6,381 genes) | 263 | 1 | 263 |
+| Jackson 2020 | single deletions (4,028 genes) | 72 | 11 | 784 |
+| Nadal-Ribelles 2025 | single deletions (5,866 genes) | 3,150 | 2 | 6,188 |
+| Caudal 2024 | natural isolates (6,050 genes) | 943 | 1 | 943 |
+| Boocock 2025 | segregants (962 genes) | 79,516 | 2 | 79,516 |
+| N'Guessan 2025 | segregants (2,592 genes) | 2,951 | 1 | 2,951 |
+| Vaishnav 2022 | 80-mer promoter variants (1 reporter) | 71,158 | 1 | 71,158 |
+| **Protein abundance** | | | | |
+| Messner 2023 | single deletions (1,819 proteins) | 4,549 | 1 | 4,699 |
+| Muenzner 2024 | natural isolates (1,540 proteins) | 795 | 1 | 795 |
+| Zelezniak 2018 | single deletions (726 proteins) | 97 | 1 | 97 |
+| **All** | | **163,971** | **23** | **169,032** |

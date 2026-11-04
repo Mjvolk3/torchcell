@@ -214,7 +214,7 @@ def main() -> None:
         "\\begin{table}[!ht]",
         "\\centering",
         "\\scriptsize",
-        "\\setlength{\\tabcolsep}{5pt}",
+        "\\setlength{\\tabcolsep}{3pt}",
         f"\\caption{{{caption}}}",
         "\\label{tab:ch08-omics-data-size}",
         "\\begin{tabular}{@{}l l r r r@{}}",

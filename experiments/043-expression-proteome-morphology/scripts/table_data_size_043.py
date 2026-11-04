@@ -191,13 +191,13 @@ def main() -> None:
         f"{(listed | set(EXCLUDED)) ^ set(n_by_dataset)}"
     )
 
+    # Caption halved 2026-11-04 (thesis author: "halve the table captions and make more simple
+    # clear and concise").
     caption = (
         "\\textbf{Expression and proteome datasets joined in the TorchCell database.} One row per "
-        "dataset, with its genotypes (strains, segregants, or promoter variants), environments, and "
-        "records, a record being one genotype in one environment with its labels. The description "
-        "gives the genotype class and, in parentheses, the median number of genes or proteins one "
-        "record carries. A genotype or environment that several datasets share counts once in the "
-        "total, and the Sameith single deletions are the Kemmeren arrays."
+        "dataset. A record is one genotype in one environment, and the description gives the "
+        "genotype class and the median genes or proteins per record. Genotypes and environments "
+        "shared across datasets count once in the total."
     )
     header = [
         "%% SOURCE: torchcell experiments/043-expression-proteome-morphology/scripts/table_data_size_043.py "

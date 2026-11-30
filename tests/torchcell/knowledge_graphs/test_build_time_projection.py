@@ -661,6 +661,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 3 (Guo 2018's three guide+donor libraries: SGS1 tiling, Sgs1 substitutions and
     # + 1 (Crook 2016 tunable-RNAi isobutanol/1-butanol tolerance).
     #      the ORF/smORF deletions).
+    # + 1 (Urbonaite 2021 yeastDrop-Seq single cells under MPA and guanine).
     assert (
         len(dataset_adapter_map)
         == 110
@@ -764,6 +765,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # mohamed2020
         + 1  # banerjee2020
         + 2  # valencia2022
+        + 1  # Urbonaite 2021 yeastDrop-Seq single cells
         + 1  # ling2022
         + 1  # reyes2011
         + 1  # roy2018
@@ -872,6 +874,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ScRnaseqSu2023Dataset",
         "Sec14GrowthRoy2018Dataset",
         "SegregantGrowthBloom2013Dataset",
+        "DrugTreatmentDropSeqUrbonaite2021Dataset",
         "RnaiToleranceCrook2016Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",

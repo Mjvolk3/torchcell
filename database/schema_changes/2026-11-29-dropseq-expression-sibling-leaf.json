@@ -1,0 +1,413 @@
+{
+  "record_version": 1,
+  "slug": "dropseq-expression-sibling-leaf",
+  "date": "2026-11-29",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "1692556414003605c716b7b01dfa19ef1f816f3b",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "DropSeqExpressionExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "b68f6711e0f12c611649ce6bfdb3ab3439bc963592a0d2f80270bb00e04cd929",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "DropSeqExpressionExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "5aaab80931a4d23bc3c89c5bc6c3edb1d955017c164849d422e878af2c3b8efb",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "DropSeqExpressionPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "bf72ab18e748525977c32d7d36e1a222483eb3164fee5a8c24368ec035adca2d",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "aa3dd6a72cc1960bfecbe816f6220da83bad31df191a362f2a47893f5f63da8e",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'dropseq_expression': DropSeqExpressionExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "f19313478bfbc8015fcffbb11afcbdcaf973f6ae6db8baebb35955140ead2dde",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'dropseq_expression': DropSeqExpressionExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "ab27543de5c32d0fa0f552f647b5cdd9fd2a4aac3f4c1e3a6796aa55b62d25ec",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['DropSeqExpressionExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "1ebfac25265ebd4a205814d1c5decc15f2b6cf345ea8cc81fe486c1512ee8746",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['DropSeqExpressionExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "316d53870b02e7fc11308da5d24560ccb0f3dbbb43e2c6d4207705140b9898f5",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['DropSeqExpressionPhenotype']"
+      ]
+    }
+  ],
+  "correctness_argument": "Urbonaite 2021 (Commun Biol 4:822, GEO GSE165686) releases a single-cell UMI count matrix of 844 BY4741 cells (4,777 features, 460,503 nonzero entries, 910,561 UMIs; measured by experiments/database/scripts/urbonaite2021_release_inventory.py) produced by yeastDrop-Seq, the authors' adaptation of Drop-seq. The one served single-cell UMI leaf, SingleCellExpressionPhenotype, pins measurement_type to Literal['scrnaseq_umi_count'] and defines that tag as 10x Chromium 3' counts (record 2026-10-12-single-cell-umi-one-tag); its docstring and policy Rule 6 both state the route for this case in advance: 'A single-cell UMI platform other than 10x Chromium 3' gets a sibling leaf under the same parent (Phenotype), with its own tag, never a second tag on this leaf.' Storing Drop-seq counts in the 10x leaf would assert a platform the cells were not measured on, in a field whose one value was fixed precisely so that it cannot. The change is therefore Rule 6 case 2: DropSeqExpressionPhenotype, a direct Phenotype subclass beside the 10x leaf, with the fields the two platforms share under the same names (umi_count against a pinned feature universe, total_umis, n_cells, the per-cell barcodes, libraries and totals) and without the 10x leaf's two source-specific value-or-gap fields (marker_umi_count, cell_cycle_stage_counts), which no Drop-seq release held here can state and which would be gaps on every record. The experiment pair DropSeqExpressionExperiment / DropSeqExpressionExperimentReference narrows the environment to CultureEnvironment and the genome reference to StrainReferenceGenome, as the Jackson pair does, because the design is an unperturbed strain under a stated culture and treatment. Purely additive: three new classes and one new member in each of the five union and map bindings; no served class body, field or validator changes, and no stored record of any served dataset validates or serializes differently.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "the platform is Drop-seq adapted to yeast, not 10x Chromium",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "urbonaiteYeastoptimizedSinglecellTranscriptomics2021",
+        "sha256": "dc8c798aefdd986b646b9bb73d91cc6cee797781c616d2ac7083c95c981ca5a7",
+        "method": "MinerU OCR of the article PDF (library mirror)",
+        "page": "Introduction",
+        "retrieved": null
+      },
+      "quote": "Here we present the yeastDrop-Seq platform, a yeast-optimized table-top scRNA-seq technology based on the original Drop-Seq platform2.",
+      "note": null
+    },
+    {
+      "value": "the released quantity is a UMI count matrix",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "urbonaiteYeastoptimizedSinglecellTranscriptomics2021",
+        "sha256": "dc8c798aefdd986b646b9bb73d91cc6cee797781c616d2ac7083c95c981ca5a7",
+        "method": "MinerU OCR of the article PDF (library mirror)",
+        "page": "Methods, 'Single-cell RNA-seq data processing'",
+        "retrieved": null
+      },
+      "quote": "The expression count matrix was generated using UMI-tools (version 1.0.1) on Saccharomyces_cerevisiae.R64-1-1.102 transcript annotation.",
+      "note": null
+    },
+    {
+      "value": "the authors themselves distinguish their platform from the 10x one",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "urbonaiteYeastoptimizedSinglecellTranscriptomics2021",
+        "sha256": "dc8c798aefdd986b646b9bb73d91cc6cee797781c616d2ac7083c95c981ca5a7",
+        "method": "MinerU OCR of the article PDF (library mirror)",
+        "page": "Discussion",
+        "retrieved": null
+      },
+      "quote": "both technologies are droplet-based, involve microfluidics and adapted for yeast cells.",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the Drop-seq counts in SingleCellExpressionPhenotype under its one tag scrnaseq_umi_count",
+      "why_rejected": "The tag is defined as 10x Chromium 3' counts and was pinned to one value so that no other platform can be stored under it; doing so states a measurement technology the source did not use, and would also gap marker_umi_count and cell_cycle_stage_counts on all 844 records."
+    },
+    {
+      "alternative": "Widen SingleCellExpressionPhenotype.measurement_type to a two-member Literal",
+      "why_rejected": "A change to a served leaf's contract (three served stores' closure) for one new source, which the leaf's docstring rules out by name ('never a second tag on this leaf') and policy Rule 1 and Rule 6 case 2 answer with a sibling."
+    },
+    {
+      "alternative": "Introduce a shared single-cell UMI parent class and move both leaves under it",
+      "why_rejected": "It changes the bases of a served leaf to save duplicated field declarations; the sibling under Phenotype is what the policy names as the route today, and a parent can be introduced later as an equivalent_refactor with its own measurement."
+    },
+    {
+      "alternative": "Pool each sample's cells into four pseudobulk records under an existing bulk expression leaf",
+      "why_rejected": "The release carries every cell; collapsing 844 released cells to 4 sums drops released records, and a UMI count is not the TPM or log ratio the bulk leaves store."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/urbonaite2021.py",
+      "dataset_classes": [
+        "DrugTreatmentDropSeqUrbonaite2021Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "DropSeqExpressionExperiment",
+        "DropSeqExpressionExperimentReference",
+        "DropSeqExpressionPhenotype"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

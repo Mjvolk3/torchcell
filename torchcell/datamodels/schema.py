@@ -11382,6 +11382,198 @@ class FullLengthSingleCellExpressionExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# --- begin urbonaite2021: Drop-seq single-cell UMI counts ---
+#
+# Urbonaite 2021 (Commun Biol 4:822, doi 10.1038/s42003-021-02320-w) profiles BY4741
+# cells grown with DMSO, mycophenolic acid, guanine, or both, by yeastDrop-Seq: "a
+# yeast-optimized table-top scRNA-seq technology based on the original Drop-Seq
+# platform". ``SingleCellExpressionPhenotype`` is the 10x Chromium 3' leaf and holds one
+# tag; its docstring and the schema-change policy (Rule 6, case 2) place a non-10x
+# single-cell UMI platform in a sibling leaf under the same parent. The leaf below is
+# that sibling: UMI counts per feature against a pinned feature universe, the cells'
+# bead barcodes, libraries and totals. It does not carry the 10x leaf's two
+# source-specific value-or-gap fields (``marker_umi_count``,
+# ``cell_cycle_stage_counts``): no Drop-seq release held here counts a cassette
+# transcript or labels a stage, and a field that could only ever be a gap states
+# nothing. The experiment pair is the wild-type-under-treatment design: a gene-keyed
+# ``Genotype`` (empty for the unperturbed background), the background on a
+# ``StrainReferenceGenome`` and the culture on a ``CultureEnvironment``.
+# --------------------------------------------------------------------------- #
+class DropSeqExpressionPhenotype(Phenotype, ModelStrict):
+    """Drop-seq single-cell RNA-seq UMI counts per feature, over one or more cells.
+
+    The sibling of ``SingleCellExpressionPhenotype`` for the Drop-seq platform (Macosko
+    2015: a cell and a barcoded bead co-encapsulated in a nanoliter droplet, the bead's
+    primers carrying a cell barcode and a UMI). ``n_cells`` is how many cells the counts
+    are summed over: 1 for a single cell, more for a pooled reference.
+
+    ``umi_count`` holds every feature with a NONZERO count, keyed by the feature name
+    the release gives. The quantified feature universe is pinned by ``n_features`` and
+    ``feature_universe_sha256`` (sha256 of the sorted feature names joined by
+    newlines), so a feature of that universe that is not a key had zero UMIs in these
+    cells.
+
+    ``total_umis`` is the UMI total over every feature of the release's count matrix
+    in these cells, never smaller than the stored counts and equal to them when the
+    universe is the release's every feature. ``cell_barcodes``, ``cell_libraries`` and
+    ``cell_total_umis`` say which cells were summed: each cell's bead barcode as
+    released, the library (the source's sample) it was captured in, and its own UMI
+    total, aligned and in release order. The (library, barcode) pair identifies a
+    cell; the per-cell totals sum to ``total_umis``. ``library_cell_counts`` is the
+    count of ``cell_libraries``.
+
+    ``measurement_type`` is the leaf's one assay tag, ``dropseq_umi_count``. A
+    comparison with the 10x leaf goes through the shared field names, not through a
+    second tag on either leaf.
+
+    Provenance: Urbonaite et al. 2021, Commun Biol. See
+    ``[[torchcell.datasets.scerevisiae.urbonaite2021]]``.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "umi_count"
+    label_statistic_name: str | None = None
+
+    umi_count: dict[str, int] = Field(
+        description=(
+            "SortedDict of per-feature UMI counts summed over the n_cells cells; only "
+            "nonzero counts are keys, a pinned-universe feature that is not a key had 0"
+        ),
+        repr=False,
+    )
+    total_umis: int = Field(
+        description=(
+            "UMI total over every feature of the release's count matrix in the "
+            "cells; never smaller than the stored umi_count"
+        )
+    )
+    n_features: int = Field(
+        description="size of the quantified feature universe the counts are taken over"
+    )
+    feature_universe_sha256: str = Field(
+        description="sha256 of the sorted feature names of that universe, newline-joined"
+    )
+    n_cells: int = Field(description="number of cells the counts are summed over")
+    library_cell_counts: dict[str, int] = Field(
+        description="cells per library (the source's sample); sums to n_cells and "
+        "equals the count of cell_libraries"
+    )
+    cell_barcodes: list[str] = Field(
+        description="the summed cells' bead barcodes as released, in release order; "
+        "unique within a library",
+        repr=False,
+    )
+    cell_libraries: list[str] = Field(
+        description="each summed cell's library, aligned with cell_barcodes; the "
+        "(library, barcode) pair identifies the cell",
+        repr=False,
+    )
+    cell_total_umis: list[int] = Field(
+        description="per-cell UMI totals over every feature of the release's count "
+        "matrix, aligned with cell_barcodes; sums to total_umis",
+        repr=False,
+    )
+    measurement_type: Literal["dropseq_umi_count"] = Field(
+        default="dropseq_umi_count",
+        description="the leaf's one assay tag: Drop-seq single-cell RNA-seq UMI counts "
+        "per feature",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the per-feature dict."""
+        return (
+            f"DropSeqExpressionPhenotype(features={len(self.umi_count)}, "
+            f"total_umis={self.total_umis}, n_cells={self.n_cells})"
+        )
+
+    @field_validator("umi_count", mode="before")
+    @classmethod
+    def convert_and_validate_umi_count(cls, v: Any) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict; refuse empty input and any count that is not >= 1."""
+        if not isinstance(v, dict):
+            raise ValueError(
+                f"umi_count must be a per-feature dict, got {type(v).__name__}"
+            )
+        if not v:
+            raise ValueError("umi_count cannot be empty")
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        for key, value in v.items():
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(
+                    f"umi_count for {key} must be a positive integer (zeros are "
+                    f"omitted, not stored), got {value!r}"
+                )
+        return v
+
+    @model_validator(mode="after")
+    def _check_totals(self) -> "DropSeqExpressionPhenotype":
+        """Totals, the library partition, per-cell lists and the universe pin agree."""
+        if self.n_cells < 1:
+            raise ValueError(f"n_cells must be a positive integer, got {self.n_cells}")
+        stored = sum(self.umi_count.values())
+        if self.total_umis < stored:
+            raise ValueError(
+                f"total_umis {self.total_umis} is smaller than the stored counts "
+                f"{stored}"
+            )
+        if self.n_features < len(self.umi_count):
+            raise ValueError(
+                f"n_features {self.n_features} is smaller than the {len(self.umi_count)} "
+                "keyed features"
+            )
+        if not re.fullmatch(r"[0-9a-f]{64}", self.feature_universe_sha256):
+            raise ValueError("feature_universe_sha256 must be 64 lowercase hex digits")
+        if any(n < 1 for n in self.library_cell_counts.values()):
+            raise ValueError("library_cell_counts holds a non-positive count")
+        for list_name in ("cell_barcodes", "cell_libraries", "cell_total_umis"):
+            n_listed = len(getattr(self, list_name))
+            if n_listed != self.n_cells:
+                raise ValueError(
+                    f"{list_name} lists {n_listed} cells for n_cells {self.n_cells}"
+                )
+        cells = set(zip(self.cell_libraries, self.cell_barcodes, strict=True))
+        if len(cells) != self.n_cells:
+            raise ValueError("a (library, barcode) cell repeats")
+        if dict(Counter(self.cell_libraries)) != dict(self.library_cell_counts):
+            raise ValueError("library_cell_counts is not the count of cell_libraries")
+        if any(isinstance(n, bool) or n < 0 for n in self.cell_total_umis):
+            raise ValueError("cell_total_umis holds a negative or boolean count")
+        if sum(self.cell_total_umis) != self.total_umis:
+            raise ValueError(
+                f"cell_total_umis sums to {sum(self.cell_total_umis)}, not total_umis "
+                f"{self.total_umis}"
+            )
+        return self
+
+
+class DropSeqExpressionExperimentReference(ExperimentReference, ModelStrict):
+    """Reference for a Drop-seq expression experiment (typed strain background).
+
+    ``genome_reference`` is a ``StrainReferenceGenome`` (the background the cells
+    carry); ``environment_reference`` is the control culture as a
+    ``CultureEnvironment``; ``phenotype_reference`` is the control sample's cells.
+    """
+
+    experiment_reference_type: str = "dropseq_expression"
+    # Narrowed to subclasses: this family states its background and culture protocol.
+    genome_reference: StrainReferenceGenome
+    environment_reference: CultureEnvironment
+    phenotype_reference: DropSeqExpressionPhenotype
+
+
+class DropSeqExpressionExperiment(Experiment, ModelStrict):
+    """Drop-seq UMI counts of one cell (or pooled cells) of one genotype in one culture."""
+
+    experiment_type: str = "dropseq_expression"
+    environment: CultureEnvironment  # narrowed: this family states its culture protocol
+    phenotype: DropSeqExpressionPhenotype
+
+
+# --- end urbonaite2021 ---
+
+
+# --------------------------------------------------------------------------- #
 # begin ADDITIVE (Hale 2024): an ENGINEERED perturbation on a SEGREGANT background.
 #
 # Hale 2024 integrates a CRISPRi guide into each of 169 barcoded segregants of a
@@ -15434,6 +15626,7 @@ PhenotypeType = (
     | FitnessContrastPhenotype  # issue #913
     | SingleCellExpressionPhenotype  # boocock2025
     | FullLengthSingleCellExpressionPhenotype  # gasch2017 (#1294)
+    | DropSeqExpressionPhenotype  # urbonaite2021
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
@@ -15488,6 +15681,7 @@ ExperimentType = (
     | LifeCycleExperiment  # De Chiara 2022
     | PseudobulkUmiCountExperiment  # jackson2020
     | FullLengthSingleCellExpressionExperiment  # gasch2017 (#1294)
+    | DropSeqExpressionExperiment  # urbonaite2021
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
     | ProteinFragmentComplementationExperiment  # Faure 2022 (#1457)
@@ -15541,6 +15735,7 @@ ExperimentReferenceType = (
     | LifeCycleExperimentReference  # De Chiara 2022
     | PseudobulkUmiCountExperimentReference  # jackson2020
     | FullLengthSingleCellExpressionExperimentReference  # gasch2017 (#1294)
+    | DropSeqExpressionExperimentReference  # urbonaite2021
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
     | ProteinFragmentComplementationExperimentReference  # Faure 2022 (#1457)
@@ -15598,6 +15793,7 @@ EXPERIMENT_TYPE_MAP = {
     "life_cycle": LifeCycleExperiment,  # De Chiara 2022
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     "full_length_single_cell_expression": FullLengthSingleCellExpressionExperiment,  # gasch2017 (#1294)
+    "dropseq_expression": DropSeqExpressionExperiment,  # urbonaite2021
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
     "protein_fragment_complementation": (  # Faure 2022 (#1457)
@@ -15668,6 +15864,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "life_cycle": LifeCycleExperimentReference,  # De Chiara 2022
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     "full_length_single_cell_expression": FullLengthSingleCellExpressionExperimentReference,  # gasch2017 (#1294)
+    "dropseq_expression": DropSeqExpressionExperimentReference,  # urbonaite2021
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
     "protein_fragment_complementation": (  # Faure 2022 (#1457)

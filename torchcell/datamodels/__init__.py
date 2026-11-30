@@ -38,6 +38,9 @@ from .schema import (
     DeletionPerturbation,
     DeletionStrainPerturbation,
     DoseBasis,
+    DropSeqExpressionExperiment,
+    DropSeqExpressionExperimentReference,
+    DropSeqExpressionPhenotype,
     Environment,
     EnvironmentPerturbation,
     EnvironmentPerturbationType,
@@ -360,6 +363,9 @@ __all__ = [
     "LifeCyclePhenotype",
     "LifeCycleTimeUnit",
     # jackson2020: the pseudobulk UMI-count family
+    "DropSeqExpressionPhenotype",
+    "DropSeqExpressionExperiment",
+    "DropSeqExpressionExperimentReference",
     "PseudobulkUmiCountExperiment",
     "PseudobulkUmiCountExperimentReference",
     # gasch2017 (#1294): the full-length single-cell read-count family

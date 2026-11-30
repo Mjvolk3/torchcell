@@ -234,6 +234,9 @@ from .tkach2012 import (
 from .tkach2012 import (
     ProteinFoldChangeTkach2012Dataset as ProteinFoldChangeTkach2012Dataset,
 )
+from .urbonaite2021 import (
+    DrugTreatmentDropSeqUrbonaite2021Dataset as DrugTreatmentDropSeqUrbonaite2021Dataset,
+)
 from .vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset as PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -506,6 +509,8 @@ tkach2012_datasets = [
     "ProteinFoldChangeTkach2012Dataset",
 ]
 
+urbonaite2021_datasets = ["DrugTreatmentDropSeqUrbonaite2021Dataset"]
+
 weill2018_datasets = [
     "ProteinAbundanceNop1prGfpWeill2018Dataset",
     "ProteinAbundanceNativeprGfpWeill2018Dataset",
@@ -607,6 +612,7 @@ __all__ = (
     + su2023_datasets
     + tengolics2024_datasets
     + tkach2012_datasets
+    + urbonaite2021_datasets
     + weill2018_datasets
     + xia2022_datasets
     + yofe2016_datasets

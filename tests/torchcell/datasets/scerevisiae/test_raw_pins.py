@@ -387,6 +387,7 @@ def _pins_from_constants(
         "ProteomeLahtvee2017Dataset": lambda: {m.TABLE_S3.filename: m.TABLE_S3.sha256},
         "MetabolomeBoer2010Dataset": lambda: {m.DATASET2_NAME: m.DATASET2_SHA256},
         "TagFitnessDeutschbauer2005Dataset": lambda: {m.TAG_FILENAME: m.TAG_SHA256},
+        "DrugTreatmentDropSeqUrbonaite2021Dataset": lambda: dict(m.RAW_FILES),
         "RnaiToleranceCrook2016Dataset": lambda: {
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
@@ -935,6 +936,13 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DmsUbiquitinMavor2016Dataset",
         "DMSO_FLOORED_REL",
         "DMSO_FLOORED_SHA256",
+        (),
+    ),
+    (
+        "urbonaite2021",
+        "DrugTreatmentDropSeqUrbonaite2021Dataset",
+        "MATRIX_REL",
+        "MATRIX_SHA256",
         (),
     ),
     (

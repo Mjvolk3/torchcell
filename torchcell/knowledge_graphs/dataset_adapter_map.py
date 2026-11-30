@@ -73,6 +73,7 @@ from torchcell.adapters import (
     Douglas2012BarflexColonySizeAdapter,
     Douglas2012BarflexOverexpressionAdapter,
     Douglas2012Dun1SdlConfirmationAdapter,
+    DrugTreatmentDropSeqUrbonaite2021Adapter,
     EnvChemgenAuesukaree2009Adapter,
     EnvChemgenCostanzo2021Adapter,
     EnvChemgenGirgis2009Adapter,
@@ -684,6 +685,9 @@ from torchcell.datasets.scerevisiae.tkach2012 import (
     ProteinAbundanceTkach2012Dataset,
     ProteinFoldChangeTkach2012Dataset,
 )
+from torchcell.datasets.scerevisiae.urbonaite2021 import (
+    DrugTreatmentDropSeqUrbonaite2021Dataset,
+)
 from torchcell.datasets.scerevisiae.vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -818,6 +822,8 @@ dataset_adapter_map: dict[type, type] = {
     Douglas2012BarflexColonySizeDataset: Douglas2012BarflexColonySizeAdapter,
     Douglas2012BarflexOverexpressionDataset: Douglas2012BarflexOverexpressionAdapter,
     Douglas2012Dun1SdlConfirmationDataset: Douglas2012Dun1SdlConfirmationAdapter,
+    # Urbonaite 2021: yeastDrop-Seq single cells of BY4741 under MPA and guanine
+    DrugTreatmentDropSeqUrbonaite2021Dataset: DrugTreatmentDropSeqUrbonaite2021Adapter,
     EnvChemgenMira2010Dataset: EnvChemgenMira2010Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenPereira2014Dataset: EnvChemgenPereira2014Adapter,

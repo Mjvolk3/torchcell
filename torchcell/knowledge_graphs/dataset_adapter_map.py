@@ -168,6 +168,7 @@ from torchcell.adapters import (
     RbTnseqTeteneva2024Adapter,
     RbTnseqWetmore2015Adapter,
     RnaseqCaglar2017Adapter,
+    RnaseqDong2021Adapter,
     RnaseqGuzman2018Adapter,
     RnaseqLamoureux2023Adapter,
     RnaseqPublicK12Lamoureux2023Adapter,
@@ -400,6 +401,7 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.dong2021 import RnaseqDong2021Dataset
 from torchcell.datasets.scerevisiae.hackett2020 import (
     InductionTimecourseHackett2020Dataset,
 )
@@ -519,6 +521,8 @@ dataset_adapter_map: dict[type, type] = {
     LifeCycleDeChiara2022Dataset: LifeCycleDeChiara2022Adapter,
     DoublingTimeDeChiara2022Dataset: DoublingTimeDeChiara2022Adapter,
     CellYieldDeChiara2022Dataset: CellYieldDeChiara2022Adapter,
+    # Dong 2021: RNA-seq of the four MAGIC SAM-biosensor strains, one per library
+    RnaseqDong2021Dataset: RnaseqDong2021Adapter,
     ScmdOhnuki2018Dataset: ScmdOhnuki2018Adapter,
     ScmdOhnuki2022Dataset: ScmdOhnuki2022Adapter,
     CarotenoidOzaydin2013Dataset: CarotenoidOzaydin2013Adapter,

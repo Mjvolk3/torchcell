@@ -327,6 +327,41 @@ def test_strain_uniqueness_keys_on_strain_and_condition() -> None:
     assert result.details["n_records"] == 1
 
 
+def test_strain_of_reads_the_strain_the_perturbations_cannot_give() -> None:
+    """A caller-supplied reader replaces the perturbations' shared ``strain_id``: the
+    two records below carry none, and are told apart (or not) by what the reader returns.
+    """
+    records = [
+        _tpm_record(None, {"YAL001C": 2.0}, {"YAL001C": 15}),
+        _tpm_record(None, {"YAL001C": 1.0}, {"YAL001C": 8}),
+    ]
+    labels = {id(records[0]): "A01_01", id(records[1]): "A01_02"}
+
+    def verify(strain_of: Any) -> LevelResult:
+        report = verify_rnaseq_dataset(
+            records,
+            dataset_name="rna",
+            provenance=PROV,
+            expected_count=2,
+            strain_of=strain_of,
+        )
+        return _result(report, "strain_uniqueness")
+
+    assert verify(None).details["n_missing"] == 2
+    distinct = verify(lambda record: labels[id(record)])
+    assert distinct.passed is True
+    assert distinct.details == {
+        "n_records": 2,
+        "n_strains": 2,
+        "n_duplicated": 0,
+        "n_missing": 0,
+    }
+    shared = verify(lambda record: "A01_01")
+    assert shared.passed is False
+    assert shared.details["n_duplicated"] == 1
+    assert verify(lambda record: None).details["n_missing"] == 2
+
+
 def test_tpm_value_fidelity_indexes_the_flattened_value_list() -> None:
     records = _tpm_records()
     records[1]["experiment"]["phenotype"]["expression_tpm"]["YAL001C"] = -1.0

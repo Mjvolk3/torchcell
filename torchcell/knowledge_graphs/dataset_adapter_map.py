@@ -173,6 +173,7 @@ from torchcell.adapters import (
     RnaseqPublicK12Lamoureux2023Adapter,
     ScmdOhnuki2018Adapter,
     ScmdOhnuki2022Adapter,
+    SegregantRNASeqAlbert2018Adapter,
     SmfBaryshnikova2010Adapter,
     SmfCostanzo2016Adapter,
     SmfKuzmin2018Adapter,
@@ -377,6 +378,7 @@ from torchcell.datasets.pputida.yunus2026 import (
 from torchcell.datasets.private_torchcell.volk2021_inhibitor_bioscreen import (
     InhibitorBioscreenVolk2021Dataset,
 )
+from torchcell.datasets.scerevisiae.albert2018 import SegregantRNASeqAlbert2018Dataset
 from torchcell.datasets.scerevisiae.auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset,
 )
@@ -541,6 +543,8 @@ dataset_adapter_map: dict[type, type] = {
     Bloom2019Dataset: Bloom2019Adapter,
     IsolateGrowthPeter2018Dataset: IsolateGrowthPeter2018Adapter,
     Boocock2025Dataset: Boocock2025Adapter,
+    # Albert 2018: one bulk RNA-seq transcriptome per BY x RM segregant
+    SegregantRNASeqAlbert2018Dataset: SegregantRNASeqAlbert2018Adapter,
     # N'Guessan 2025: the Nguyen Ba 2022 batch-1 panel, each strain's cells summed
     Nguessan2025Dataset: Nguessan2025Adapter,
     TfDeletionPseudobulkJackson2020Dataset: TfDeletionPseudobulkJackson2020Adapter,

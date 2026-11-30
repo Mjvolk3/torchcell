@@ -1,5 +1,8 @@
 """BioCypher adapters mapping torchcell datasets into knowledge-graph nodes and edges."""
 
+from .albert2018_adapter import (
+    SegregantRNASeqAlbert2018Adapter as SegregantRNASeqAlbert2018Adapter,
+)
 from .auesukaree2009_adapter import (
     EnvChemgenAuesukaree2009Adapter as EnvChemgenAuesukaree2009Adapter,
 )
@@ -517,6 +520,7 @@ proteome_metabolome_adapters = [
 segregant_adapters = [
     "Bloom2019Adapter",
     "Boocock2025Adapter",
+    "SegregantRNASeqAlbert2018Adapter",
     "Nguessan2025Adapter",
     "Hale2024Adapter",
 ]

@@ -304,6 +304,7 @@ def verify_rnaseq_dataset(
     replicate_aware: bool = False,
     replicate_id_per_library: bool = False,
     l0_validator: Validator | None = None,
+    strain_of: Callable[[Record], str | None] | None = None,
 ) -> VerificationReport:
     """Run the L0-L3 record-level gate for an RNA-seq expression dataset.
 
@@ -320,6 +321,11 @@ def verify_rnaseq_dataset(
     ``ExperimentType`` union. A natural-isolate store passes
     :func:`~torchcell.verification.levels.validate_by_type_tag`, because the union costs
     about 30 s for each of its ~5,000-perturbation records.
+
+    ``strain_of`` reads the strain of a record for the (strain, condition) L1 rule when
+    its genotype carries no perturbations to read a ``strain_id`` from: a segregant
+    panel (Albert 2018) keys on the ``segregant_id`` of its ``SegregantGenotype``.
+    ``None`` reads the shared ``strain_id`` of the perturbations.
 
     L4 (containment in the gene universe of the genome a record is written against) is
     asserted by the caller.
@@ -340,7 +346,7 @@ def verify_rnaseq_dataset(
     report.add(
         _l1_replicate_groups(records)
         if replicate_aware
-        else _l1_strain_uniqueness(records)
+        else _l1_strain_uniqueness(records, strain_of)
     )
     if replicate_id_per_library:
         report.add(_l1_replicate_id_per_library(records))

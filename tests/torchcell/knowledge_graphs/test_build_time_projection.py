@@ -645,6 +645,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 2 (#1175, Choe 2019's per-culture absolute growth rates and metabolites).
     # + 1 (#1176, Muenzner 2024 SI Table 13 time course, one record per culture).
     # + 1 (#1294, Gasch 2017 Fluidigm C1 single-cell read counts).
+    # + 1 (Jariani 2020 per-cell UMI counts of the wild type through a carbon shift).
     assert (
         len(dataset_adapter_map)
         == 110
@@ -693,6 +694,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1176 Muenzner 2024 SI Table 13 time course
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
+        + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
         + 3  # duveau2021
         + 1  # faure2022
         + 1  # gasch2017
@@ -750,6 +752,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ProteinTurnoverMuenzner2024Dataset",
         "ProteomeSegregantJakobson2025Dataset",
         "ProteomeTimecourseMuenzner2024Dataset",
+        "ScRnaSeqLagPhaseJariani2020Dataset",
         "SingleCellNaClGasch2017Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",

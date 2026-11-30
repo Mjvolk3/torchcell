@@ -137,6 +137,9 @@ from torchcell.verification.segregant_growth import (
     segregant_gene_set,
     verify_segregant_growth_streaming,
 )
+from torchcell.verification.single_cell_umi_count import (
+    verify_single_cell_umi_count_streaming,
+)
 from torchcell.verification.sourced import SourcedValue, audit_sourced_value
 from torchcell.verification.synthetic_lethality import (
     SYNTHETIC_LETHALITY,
@@ -3743,6 +3746,79 @@ def run_full_length_single_cell(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# --- begin jariani2020: per-cell UMI counts of one wild-type strain ---
+# A record is one released cell (one column of one GEO processed_counts table), so the
+# verifier re-reads the five tables and compares every stored number.
+# --------------------------------------------------------------------------- #
+SINGLE_CELL_UMI_COUNT_DATASETS: dict[str, dict[str, Any]] = {
+    "scrnaseq_lag_phase_jariani2020": {
+        "root": "data/torchcell/scrnaseq_lag_phase_jariani2020",
+        # the five released tables hold 1,695 + 1,096 + 1,172 + 1,469 + 686 cells
+        "expected_count": 6118,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/jarianiNewProtocolSinglecell2020/data/"
+                "GSM4297054..GSM4297058_processed_counts_*.csv.gz (raw mirror; members "
+                "of GEO GSE144820_RAW.tar)"
+            ),
+            citation_key="jarianiNewProtocolSinglecell2020",
+            # GSE144820_RAW.tar, the container the five tables were cut from
+            sha256="12114c897156ed51ae7fe529bec30cab08a5a293ae92c8ef25c4e16f8d4411a6",
+            method=(
+                "10x Chromium Single Cell 3' v2 UMI counts (zymolyase added to the "
+                "reverse-transcription mix) of the wild-type strain AN63 at four "
+                "points of a maltose-glucose-maltose shift plus a mixed control "
+                "library; one record per released cell, 7,105 feature names stored as "
+                "released, one reference per library (the sum of its cells)"
+            ),
+            page=(
+                "eLife 9:e55320 (doi:10.7554/eLife.55320); Results 'Media shift schema "
+                "for scRNA-seq experiment'; Materials and methods 'scRNA-seq using the "
+                "10x genomics platform'; GEO GSE144820"
+            ),
+        ),
+    }
+}
+
+
+def verify_single_cell_umi_count_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One SINGLE_CELL_UMI_COUNT_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built. No genome is constructed: the
+    family stores released names, and its one annotation row reads the SGD name set.
+    """
+    spec = SINGLE_CELL_UMI_COUNT_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    return verify_single_cell_umi_count_streaming(
+        stream_records(root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        raw_dir=osp.join(root, "raw"),
+        library_root=osp.join(data_root, "torchcell-library"),
+        sgd_genes=_sgd_gene_set(data_root),
+    )
+
+
+def run_single_cell_umi_count(data_root: str) -> bool:
+    """Verify per-cell UMI-count datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in SINGLE_CELL_UMI_COUNT_DATASETS.items():
+        report = verify_single_cell_umi_count_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --- end jariani2020 ---
+
+
+# --------------------------------------------------------------------------- #
 # ADDITIVE (Puddu 2019 genome architecture): the WGS genome-architecture family.
 # One entry per store; the verifier re-reads the released workbook, so the spec pins
 # the sheet, its sha256 and the paper statistics the store must reproduce.
@@ -6084,6 +6160,7 @@ def run_all(data_root: str) -> bool:
     segregant_expression_ok = run_segregant_expression(data_root)
     pseudobulk_umi_ok = run_pseudobulk_umi_count(data_root)
     full_length_single_cell_ok = run_full_length_single_cell(data_root)
+    single_cell_umi_ok = run_single_cell_umi_count(data_root)
     segregant_perturbation_ok = run_segregant_perturbation(data_root)
     titer_ok = run_product_titer(data_root)
     bacterial_protein_ok = run_bacterial_protein_abundance(data_root)
@@ -6121,6 +6198,7 @@ def run_all(data_root: str) -> bool:
         and segregant_expression_ok
         and pseudobulk_umi_ok
         and full_length_single_cell_ok
+        and single_cell_umi_ok
         and segregant_perturbation_ok
         and titer_ok
         and bacterial_protein_ok

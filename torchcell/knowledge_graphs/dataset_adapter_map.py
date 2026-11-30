@@ -185,6 +185,7 @@ from torchcell.adapters import (
     RnaseqPublicK12Lamoureux2023Adapter,
     ScmdOhnuki2018Adapter,
     ScmdOhnuki2022Adapter,
+    ScRnaSeqLagPhaseJariani2020Adapter,
     SingleCellNaClGasch2017Adapter,
     SmfBaryshnikova2010Adapter,
     SmfCostanzo2016Adapter,
@@ -439,6 +440,9 @@ from torchcell.datasets.scerevisiae.jackson2020 import (
 from torchcell.datasets.scerevisiae.jakobson2025 import (
     ProteomeSegregantJakobson2025Dataset,
 )
+from torchcell.datasets.scerevisiae.jariani2020 import (
+    ScRnaSeqLagPhaseJariani2020Dataset,
+)
 from torchcell.datasets.scerevisiae.kemmeren2014 import MicroarrayKemmeren2014Dataset
 from torchcell.datasets.scerevisiae.kofoed2015 import (
     BarcodeIntensityKofoed2015Dataset,
@@ -612,6 +616,8 @@ dataset_adapter_map: dict[type, type] = {
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
     ProteomeSegregantJakobson2025Dataset: ProteomeSegregantJakobson2025Adapter,
+    # Jariani 2020: one record per released wild-type cell through a carbon shift
+    ScRnaSeqLagPhaseJariani2020Dataset: ScRnaSeqLagPhaseJariani2020Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,

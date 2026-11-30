@@ -56,6 +56,9 @@ from .jackson2020 import (
 from .jakobson2025 import (
     ProteomeSegregantJakobson2025Dataset as ProteomeSegregantJakobson2025Dataset,
 )
+from .jariani2020 import (
+    ScRnaSeqLagPhaseJariani2020Dataset as ScRnaSeqLagPhaseJariani2020Dataset,
+)
 from .kemmeren2014 import MicroarrayKemmeren2014Dataset as MicroarrayKemmeren2014Dataset
 from .kofoed2015 import (
     BarcodeIntensityKofoed2015Dataset as BarcodeIntensityKofoed2015Dataset,
@@ -252,6 +255,8 @@ hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
 jakobson2025_datasets = ["ProteomeSegregantJakobson2025Dataset"]
 
+jariani2020_datasets = ["ScRnaSeqLagPhaseJariani2020Dataset"]
+
 kofoed2015_datasets = ["BarcodeIntensityKofoed2015Dataset", "PBodyKofoed2015Dataset"]
 
 sun2013_datasets = ["MrnaTurnoverSun2013Dataset", "MrnaTurnoverContrastSun2013Dataset"]
@@ -313,6 +318,7 @@ __all__ = (
     + gibney2013_datasets
     + hale_datasets
     + jakobson2025_datasets
+    + jariani2020_datasets
     + kofoed2015_datasets
     + sun2013_datasets
     + valenti2025_datasets

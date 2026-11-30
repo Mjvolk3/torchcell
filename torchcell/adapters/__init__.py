@@ -216,6 +216,9 @@ from .jackson2020_adapter import (
 from .jakobson2025_adapter import (
     ProteomeSegregantJakobson2025Adapter as ProteomeSegregantJakobson2025Adapter,
 )
+from .jariani2020_adapter import (
+    ScRnaSeqLagPhaseJariani2020Adapter as ScRnaSeqLagPhaseJariani2020Adapter,
+)
 from .kang2026_adapter import (
     IsoprenylAcetateTiterKang2026Adapter as IsoprenylAcetateTiterKang2026Adapter,
 )
@@ -523,6 +526,7 @@ expression_adapters = [
     "TfDeletionPseudobulkJackson2020Adapter",
     "InductionTimecourseHackett2020Adapter",
     "PooledPromoterExpressionVaishnav2022Adapter",
+    "ScRnaSeqLagPhaseJariani2020Adapter",
 ]
 
 morphology_adapters = ["ScmdOhnuki2018Adapter", "ScmdOhnuki2022Adapter"]

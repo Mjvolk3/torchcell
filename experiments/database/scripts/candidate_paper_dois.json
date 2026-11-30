@@ -1,0 +1,13 @@
+{
+ "https://pubmed.ncbi.nlm.nih.gov/27654654/": {"doi": "10.1007/s00253-016-7791-2", "basis": "NCBI esummary, PMID 27654654"},
+ "https://pmc.ncbi.nlm.nih.gov/articles/PMC4196872/": {"doi": "10.1091/mbc.E14-03-0851", "basis": "PMC idconv, PMC4196872"},
+ "https://pubmed.ncbi.nlm.nih.gov/32034164/": {"doi": "10.1038/s41598-020-57857-3", "basis": "NCBI esummary, PMID 32034164"},
+ "https://pubmed.ncbi.nlm.nih.gov/34727964/": {"doi": "10.1186/s13068-021-02059-w", "basis": "NCBI esummary, PMID 34727964"},
+ "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10903034/": {"doi": "10.1186/s12934-024-02309-0", "basis": "PMC idconv, PMC10903034"},
+ "https://pubmed.ncbi.nlm.nih.gov/40679398/": {"doi": "10.1093/genetics/iyaf136", "basis": "NCBI esummary, PMID 40679398"},
+ "https://www.embopress.org/doi/pdf/10.1038/msb4100051": {"doi": "10.1038/msb4100051", "basis": "the DOI is in the row's own link"},
+ "https://pubmed.ncbi.nlm.nih.gov/22277779/": {"doi": "10.1016/j.jbiosc.2011.12.017", "basis": "NCBI esummary, PMID 22277779"},
+ "https://pubmed.ncbi.nlm.nih.gov/23262128/": {"doi": "10.1016/j.jbiotec.2012.12.005", "basis": "NCBI esummary, PMID 23262128"},
+ "https://pubmed.ncbi.nlm.nih.gov/24286259/": {"doi": "10.1186/1471-2164-14-838", "basis": "NCBI esummary, PMID 24286259"},
+ "https://www.nisr.or.jp/wp-content/uploads/NISR06sugiyama.pdf": {"doi": "", "basis": "a foundation report with no DOI; the link is the PDF itself"}
+}

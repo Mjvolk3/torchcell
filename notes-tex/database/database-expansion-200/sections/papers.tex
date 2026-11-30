@@ -1,0 +1,19 @@
+%% notes-tex/database/database-expansion-200/sections/papers.tex
+%% [[experiments.database.expansion-200]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/database-expansion-200/sections/papers.tex
+%% SOURCE: experiments/database/scripts/build_candidate_papers_needed_table.py
+
+\clearpage
+\section{Papers to file\secstatus{todo}}\label{sec:papers}
+
+A loader is written from the paper, so a row cannot start until its primary paper sits in
+the group library's \texttt{database} collection with a PDF attached.
+Table~\ref{tab:papers-needed} lists every ranked row for which that is not yet true, in
+rank order, with a link to the paper. A row whose paper already exists elsewhere in Zotero
+names the item, since it needs a copy filed and no download. The table is regenerated from the ranking and the local Zotero cache by the script
+below, which also writes \texttt{candidate\_papers\_needed.csv} to
+\texttt{experiments/database/results/candidates/}.
+
+\noindent\texttt{experiments/database/scripts/build\_candidate\_papers\_needed\_table.py}
+
+\input{tables/papers_needed}

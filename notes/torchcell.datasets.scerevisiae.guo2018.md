@@ -55,3 +55,36 @@ Built under slurm (jobs 8236, 8237, 8238), verified with `run_environment_respon
 | crispr_orf_smorf_guo2018 | 2640 | 2488 | 152 | ok (2488 valid) | ok | ok (2488 values) | ok | ok (622/622 genes in S288C) |
 
 Reports: `preprocess/verification_report.json` in each store.
+
+## 2026.11.30 - Review pass, three fixes and a rebuild
+
+Independent recount off the mirror agreed with the build: `si4.xlsx` 381 data rows
+(237 targeting, 144 controls, no duplicate member names), `si5.xlsx` 132 rows x 4 dose
+blocks = 528 cells (114 x 4 targeting; the 19 trailing sheet rows are empty in every
+column), `si6.xlsx` 660 rows x 4 screen blocks = 2,640 cells (622 x 4 targeting; the
+four blocks name the same 622 targets, only the control label differs, `notarget_N` in
+the essentiality block and `no-target_N` in the other three). Released 3,549 cells,
+stored 3,181, held out 368. The `p < alpha` identity was re-derived outside the loader
+and holds for all 3,549. Three quotes (`_STRAIN_QUOTE`, `_SC_URA_QUOTE`,
+`_SMORF_DRUG_QUOTE`) and in fact all 22 `SourcedValue` quotes are verbatim substrings
+of the pinned `paper.md`.
+
+Fixed:
+
+- **The reference genome named the wrong strain.** It was `YAC2563`, which IS the
+  parent plus the Cas9 cassette, while the genotype also adds that cassette, so every
+  record stated it twice and the essentiality screen's no-Cas9 control arm was stated
+  as a Cas9 strain. It is now the parent `YAC2370` (`PARENT_STRAIN`).
+- **`duration_hours` was a bare `48.0`.** Now `DURATION_HOURS`, quoting the Methods'
+  2 d liquid outgrowth, with the smORF sentence quoted in its note.
+- **`TRUE**` was normalized away.** Supplementary Data 1 writes 77 of its Bonferroni
+  calls as the TEXT `TRUE**`, 7 as a boolean TRUE and 297 as boolean False (both other
+  tables are booleans only: 65/463 and 203/2,437). Nothing in the article, in
+  `si1.docx` (figure legends only) or in the table headers defines the asterisks, and
+  starred and unstarred rows obey the same `p < alpha` identity.
+  `parse_significance_call` now keeps the cell verbatim over a closed vocabulary and
+  the counts are written to `preprocess/released_significance_calls.json`.
+
+Rebuilt under slurm (jobs 8240, 8241, 8242) with `--retire-existing --verify`: 237,
+456 and 2,488 records, each store's `run_environment_response` entry re-run and
+passing.

@@ -209,9 +209,11 @@ def test_encoder_is_deterministic_on_the_annotation_and_zero_for_absent_subtrees
     tok = enc(x)
     assert tok.shape == (7, 4)
     assert torch.allclose(tok[0], tok[1])  # the two Kuzmin screens
-    assert (
-        tok[0] - tok[2]
-    ).abs().max() > 1e-4  # Costanzo differs (small at init, learnable)
+    # Costanzo differs. The difference is small at init and its size is a draw that
+    # moves with the vocabulary (every schema class is a node, so a new class reshapes
+    # the seed-0 initialization: 6.5e-5 at 398 nodes, 7.7e-6 to 1.7e-4 over seeds 0-3),
+    # while two identical annotations differ by exactly 0, so the test is "not equal".
+    assert (tok[0] - tok[2]).abs().max() > 1e-6
     assert (tok[0] - tok[3]).abs().max() > 1e-4  # fitness differs from interaction
     states = enc.states(x)
     # a subtree no record touches stays at zero: pick a class node never annotated

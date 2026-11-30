@@ -851,7 +851,7 @@ dropseq expression phenotype:
         graph_level: str
         label_name: str
         label_statistic_name: str
-        umi_count: str
+        dropseq_umi_count: str
         total_umis: int
         n_features: int
         feature_universe_sha256: str

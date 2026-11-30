@@ -373,7 +373,12 @@ def test_cells_phenotype_is_one_cell_or_a_samples_sum(
     root = rel.install(tmp_path, monkeypatch)
     release = u.read_release(root / "raw")
     cell = u.cells_phenotype(release, [4])
-    assert dict(cell.umi_count) == {"LSR1": 2, "YAL001C": 2, "YGR192C": 2, "YLR110C": 1}
+    assert dict(cell.dropseq_umi_count) == {
+        "LSR1": 2,
+        "YAL001C": 2,
+        "YGR192C": 2,
+        "YLR110C": 1,
+    }
     assert (cell.total_umis, cell.n_features, cell.n_cells) == (7, 5, 1)
     assert cell.feature_universe_sha256 == rel.UNIVERSE_SHA256
     assert (cell.cell_barcodes, cell.cell_libraries, cell.cell_total_umis) == (
@@ -385,7 +390,7 @@ def test_cells_phenotype_is_one_cell_or_a_samples_sum(
     assert cell.measurement_type == u.MEASUREMENT_TYPE == "dropseq_umi_count"
     assert cell.provenance_gaps == []
     pooled = u.cells_phenotype(release, [0, 1])
-    assert dict(pooled.umi_count) == rel.REFERENCE_COUNTS
+    assert dict(pooled.dropseq_umi_count) == rel.REFERENCE_COUNTS
     assert (pooled.total_umis, pooled.n_cells) == (13, 2)
     assert pooled.cell_barcodes == ["AAAAGATTATGA", "AAACAAAGAGGA"]
     assert pooled.cell_total_umis == [8, 5]
@@ -419,7 +424,7 @@ def test_the_build_stores_one_record_per_released_cell(
     assert [p["cell_barcodes"] for p in phenotypes] == [[b] for b in rel.BARCODES]
     assert [p["cell_libraries"] for p in phenotypes] == [[s] for s in rel.SAMPLES]
     assert [p["total_umis"] for p in phenotypes] == rel.TOTALS
-    assert [dict(p["umi_count"]) for p in phenotypes] == [
+    assert [dict(p["dropseq_umi_count"]) for p in phenotypes] == [
         dict(sorted(cell[3].items())) for cell in rel.CELLS
     ]
     assert {p["n_cells"] for p in phenotypes} == {1}
@@ -452,7 +457,7 @@ def test_the_one_reference_is_the_dmso_cells_summed_in_the_dmso_culture(
     assert sorted(int(i) for i in index[0].member_indices) == [0, 1, 2, 3, 4, 5]
     reference = built[3]["reference"]
     phenotype = reference["phenotype_reference"]
-    assert dict(phenotype["umi_count"]) == rel.REFERENCE_COUNTS
+    assert dict(phenotype["dropseq_umi_count"]) == rel.REFERENCE_COUNTS
     assert (phenotype["total_umis"], phenotype["n_cells"]) == (13, 2)
     assert phenotype["cell_barcodes"] == ["AAAAGATTATGA", "AAACAAAGAGGA"]
     assert [
@@ -671,50 +676,55 @@ def test_the_real_release_gives_the_papers_numbers_and_named_cells() -> None:
     first = u.cells_phenotype(release, [0])
     assert first.cell_barcodes == ["AAAAGATTATGA"]
     assert first.cell_libraries == ["DMSO"]
-    assert (first.total_umis, len(first.umi_count)) == (2643, 1012)
-    assert {k: first.umi_count[k] for k in ("YGR192C", "YLR110C", "YHR174W")} == {
-        "YGR192C": 84,
-        "YLR110C": 45,
-        "YHR174W": 41,
-    }
-    assert first.umi_count["TLC1"] == 1
-    assert "LSR1" not in first.umi_count
+    assert (first.total_umis, len(first.dropseq_umi_count)) == (2643, 1012)
+    assert {
+        k: first.dropseq_umi_count[k] for k in ("YGR192C", "YLR110C", "YHR174W")
+    } == {"YGR192C": 84, "YLR110C": 45, "YHR174W": 41}
+    assert first.dropseq_umi_count["TLC1"] == 1
+    assert "LSR1" not in first.dropseq_umi_count
 
     second = u.cells_phenotype(release, [1])
-    assert (second.cell_barcodes, second.total_umis, len(second.umi_count)) == (
+    assert (second.cell_barcodes, second.total_umis, len(second.dropseq_umi_count)) == (
         ["AAACAAAGAGGA"],
         538,
         369,
     )
-    assert (second.umi_count["YGR192C"], second.umi_count["YMR251W-A"]) == (15, 11)
+    assert (
+        second.dropseq_umi_count["YGR192C"],
+        second.dropseq_umi_count["YMR251W-A"],
+    ) == (15, 11)
 
     guanine = u.cells_phenotype(release, [233])
     assert (guanine.cell_barcodes, guanine.cell_libraries) == (
         ["AAACGCCGCCGG"],
         ["Guanine"],
     )
-    assert (guanine.total_umis, len(guanine.umi_count)) == (491, 297)
-    assert (guanine.umi_count["YFR032C-A"], guanine.umi_count["YGR192C"]) == (10, 8)
+    assert (guanine.total_umis, len(guanine.dropseq_umi_count)) == (491, 297)
+    assert (
+        guanine.dropseq_umi_count["YFR032C-A"],
+        guanine.dropseq_umi_count["YGR192C"],
+    ) == (10, 8)
 
     last = u.cells_phenotype(release, [843])
     assert (last.cell_barcodes, last.cell_libraries) == (
         ["TTGTTCCCCGGT"],
         ["Guanine_MPA"],
     )
-    assert (last.total_umis, len(last.umi_count)) == (1217, 682)
-    assert (last.umi_count["YGR192C"], last.umi_count["YJR104C"]) == (25, 9)
+    assert (last.total_umis, len(last.dropseq_umi_count)) == (1217, 682)
+    assert (last.dropseq_umi_count["YGR192C"], last.dropseq_umi_count["YJR104C"]) == (
+        25,
+        9,
+    )
 
     reference = u.cells_phenotype(release, release.columns_of("DMSO"))
-    assert (reference.n_cells, reference.total_umis, len(reference.umi_count)) == (
-        233,
-        311199,
-        3500,
-    )
-    assert {k: reference.umi_count[k] for k in ("YGR192C", "YNL143C", "YLR109W")} == {
-        "YGR192C": 6616,
-        "YNL143C": 4571,
-        "YLR109W": 4318,
-    }
+    assert (
+        reference.n_cells,
+        reference.total_umis,
+        len(reference.dropseq_umi_count),
+    ) == (233, 311199, 3500)
+    assert {
+        k: reference.dropseq_umi_count[k] for k in ("YGR192C", "YNL143C", "YLR109W")
+    } == {"YGR192C": 6616, "YNL143C": 4571, "YLR109W": 4318}
 
 
 @pytest.mark.data
@@ -738,7 +748,7 @@ def test_a_build_from_the_real_mirror_stores_all_844_cells(tmp_path: Path) -> No
     first = dataset[0]["experiment"]
     assert first["phenotype"]["cell_barcodes"] == ["AAAAGATTATGA"]
     assert first["phenotype"]["total_umis"] == 2643
-    assert first["phenotype"]["umi_count"]["YGR192C"] == 84
+    assert first["phenotype"]["dropseq_umi_count"]["YGR192C"] == 84
     assert [p["compound"]["inchikey"] for p in first["environment"]["perturbations"]] == [
         DMSO_KEY
     ]  # fmt: skip

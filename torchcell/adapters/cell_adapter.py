@@ -3648,7 +3648,7 @@ class CellAdapter:
             "graph_level": phenotype.graph_level,
             "label_name": phenotype.label_name,
             "label_statistic_name": phenotype.label_statistic_name,
-            "umi_count": json.dumps(phenotype.umi_count),
+            "dropseq_umi_count": json.dumps(phenotype.dropseq_umi_count),
             "total_umis": phenotype.total_umis,
             "n_features": phenotype.n_features,
             "feature_universe_sha256": phenotype.feature_universe_sha256,

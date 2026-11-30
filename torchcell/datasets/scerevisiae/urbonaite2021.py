@@ -648,7 +648,7 @@ def cells_phenotype(release: Release, columns: list[int]) -> DropSeqExpressionPh
     totals = [release.cell_total(column) for column in columns]
     libraries = [release.samples[column] for column in columns]
     return DropSeqExpressionPhenotype(
-        umi_count={release.features[row]: int(n) for row, n in summed.items()},
+        dropseq_umi_count={release.features[row]: int(n) for row, n in summed.items()},
         total_umis=sum(totals),
         n_features=len(release.features),
         feature_universe_sha256=release.universe_sha256,
@@ -829,14 +829,14 @@ class DrugTreatmentDropSeqUrbonaite2021Dataset(ExperimentDataset):
                     f"{idx}".encode(),
                     self._intern_record(experiment, reference, pub, itxn),
                 )
-                n_entries += len(phenotype.umi_count)
+                n_entries += len(phenotype.dropseq_umi_count)
                 n_umis += phenotype.total_umis
                 rows.append(
                     {
                         "barcode": barcode,
                         "sample": samples[column],
                         "total_umis": str(phenotype.total_umis),
-                        "n_detected_features": str(len(phenotype.umi_count)),
+                        "n_detected_features": str(len(phenotype.dropseq_umi_count)),
                         **{
                             name: str(release.metadata[name].iloc[column])
                             for name in ANALYSIS_COLUMNS

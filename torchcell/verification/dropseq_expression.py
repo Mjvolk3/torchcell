@@ -53,7 +53,7 @@ from torchcell.verification.sourced import SourcedValue, audit_sourced_value
 Record = dict[str, Any]
 
 _COMPARED_FIELDS = (
-    "umi_count",
+    "dropseq_umi_count",
     "total_umis",
     "n_features",
     "feature_universe_sha256",
@@ -211,10 +211,10 @@ def verify_dropseq_expression_streaming(
         universes[
             (int(phenotype["n_features"]), str(phenotype["feature_universe_sha256"]))
         ] += 1
-        stray_keys.update(set(phenotype["umi_count"]) - universe_keys)
+        stray_keys.update(set(phenotype["dropseq_umi_count"]) - universe_keys)
         total_cells += int(phenotype["n_cells"])
         total_umis += int(phenotype["total_umis"])
-        total_entries += len(phenotype["umi_count"])
+        total_entries += len(phenotype["dropseq_umi_count"])
 
         sample = sample_of_environment.get(_environment_key(exp["environment"]))
         if sample is None:
@@ -234,7 +234,7 @@ def verify_dropseq_expression_streaming(
         seen[(library, barcode)] += 1
         cells_per_library[library] += 1
         umis_per_library[library] += int(phenotype["total_umis"])
-        features_per_library[library] += len(phenotype["umi_count"])
+        features_per_library[library] += len(phenotype["dropseq_umi_count"])
         column = column_of.get((library, barcode))
         if column is None:
             diff = ["absent from the release"]

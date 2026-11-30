@@ -194,13 +194,13 @@ def test_a_cell_stored_twice_fails_uniqueness(store: Store) -> None:
 def test_an_altered_count_fails_release_fidelity_and_totals(store: Store) -> None:
     records = copy.deepcopy(store.records)
     phenotype = records[3]["experiment"]["phenotype"]
-    phenotype["umi_count"]["YAL001C"] = 2
+    phenotype["dropseq_umi_count"]["YAL001C"] = 2
     phenotype["total_umis"] = 6
     phenotype["cell_total_umis"] = [6]
     report = store.verify(records)
     assert _failed(report) == ["release_fidelity", "release_totals"]
     assert _by_name(report, "release_fidelity").details["mismatches"] == [
-        "MPA/CCCCGATTATGA: ['umi_count', 'total_umis', 'cell_total_umis']"
+        "MPA/CCCCGATTATGA: ['dropseq_umi_count', 'total_umis', 'cell_total_umis']"
     ]
 
 
@@ -244,7 +244,7 @@ def test_a_pooled_or_perturbed_record_fails_uniqueness(store: Store) -> None:
         cell_total_umis=[8, 5],
         total_umis=13,
         library_cell_counts={"DMSO": 2},
-        umi_count=dict(rel.REFERENCE_COUNTS),
+        dropseq_umi_count=dict(rel.REFERENCE_COUNTS),
     )
     records[2]["experiment"]["genotype"]["perturbations"] = [
         {
@@ -267,13 +267,13 @@ def test_a_reference_that_is_not_the_pooled_control_fails(store: Store) -> None:
     records = copy.deepcopy(store.records)
     for record in records:
         phenotype = record["reference"]["phenotype_reference"]
-        phenotype["umi_count"]["YGR192C"] = 5
+        phenotype["dropseq_umi_count"]["YGR192C"] = 5
         phenotype["total_umis"] = 12
         phenotype["cell_total_umis"] = [8, 4]
     report = store.verify(records)
     assert _failed(report) == ["reference_fidelity"]
     assert _by_name(report, "reference_fidelity").details["mismatches"] == [
-        "['umi_count', 'total_umis', 'cell_total_umis']"
+        "['dropseq_umi_count', 'total_umis', 'cell_total_umis']"
     ]
     two = copy.deepcopy(store.records)
     two[5]["reference"]["environment_reference"] = copy.deepcopy(
@@ -290,7 +290,7 @@ def test_a_reference_that_is_not_the_pooled_control_fails(store: Store) -> None:
 def test_a_foreign_feature_or_universe_fails_the_universe_rule(store: Store) -> None:
     records = copy.deepcopy(store.records)
     records[0]["experiment"]["phenotype"]["feature_universe_sha256"] = "0" * 64
-    counts = records[1]["experiment"]["phenotype"]["umi_count"]
+    counts = records[1]["experiment"]["phenotype"]["dropseq_umi_count"]
     counts["YZZ999W"] = counts.pop("YAL001C")
     report = store.verify(records)
     universe = _by_name(report, "feature_universe")

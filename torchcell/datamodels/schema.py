@@ -10894,7 +10894,11 @@ class PseudobulkUmiCountExperiment(Experiment, ModelStrict):
 # tag; its docstring and the schema-change policy (Rule 6, case 2) place a non-10x
 # single-cell UMI platform in a sibling leaf under the same parent. The leaf below is
 # that sibling: UMI counts per feature against a pinned feature universe, the cells'
-# bead barcodes, libraries and totals. It does not carry the 10x leaf's two
+# bead barcodes, libraries and totals. Its label field is ``dropseq_umi_count``, its own
+# name, so the graph node class maps to this leaf alone (the phenotype <-> node class
+# bijection is read off the property names) and a label vocabulary never mixes the two
+# platforms' counts; the other fields keep the 10x leaf's names. It does not carry the
+# 10x leaf's two
 # source-specific value-or-gap fields (``marker_umi_count``,
 # ``cell_cycle_stage_counts``): no Drop-seq release held here counts a cassette
 # transcript or labels a stage, and a field that could only ever be a gap states
@@ -10910,7 +10914,7 @@ class DropSeqExpressionPhenotype(Phenotype, ModelStrict):
     primers carrying a cell barcode and a UMI). ``n_cells`` is how many cells the counts
     are summed over: 1 for a single cell, more for a pooled reference.
 
-    ``umi_count`` holds every feature with a NONZERO count, keyed by the feature name
+    ``dropseq_umi_count`` holds every feature with a NONZERO count, keyed by the feature name
     the release gives. The quantified feature universe is pinned by ``n_features`` and
     ``feature_universe_sha256`` (sha256 of the sorted feature names joined by
     newlines), so a feature of that universe that is not a key had zero UMIs in these
@@ -10925,19 +10929,19 @@ class DropSeqExpressionPhenotype(Phenotype, ModelStrict):
     cell; the per-cell totals sum to ``total_umis``. ``library_cell_counts`` is the
     count of ``cell_libraries``.
 
-    ``measurement_type`` is the leaf's one assay tag, ``dropseq_umi_count``. A
-    comparison with the 10x leaf goes through the shared field names, not through a
-    second tag on either leaf.
+    ``measurement_type`` is the leaf's one assay tag, ``dropseq_umi_count``, the same
+    word as the label field. A comparison with the 10x leaf's ``umi_count`` is an
+    explicit conversion between two platforms, never a second tag on either leaf.
 
     Provenance: Urbonaite et al. 2021, Commun Biol. See
     ``[[torchcell.datasets.scerevisiae.urbonaite2021]]``.
     """
 
     graph_level: str = "node"
-    label_name: str = "umi_count"
+    label_name: str = "dropseq_umi_count"
     label_statistic_name: str | None = None
 
-    umi_count: dict[str, int] = Field(
+    dropseq_umi_count: dict[str, int] = Field(
         description=(
             "SortedDict of per-feature UMI counts summed over the n_cells cells; only "
             "nonzero counts are keys, a pinned-universe feature that is not a key had 0"
@@ -10947,7 +10951,7 @@ class DropSeqExpressionPhenotype(Phenotype, ModelStrict):
     total_umis: int = Field(
         description=(
             "UMI total over every feature of the release's count matrix in the "
-            "cells; never smaller than the stored umi_count"
+            "cells; never smaller than the stored dropseq_umi_count"
         )
     )
     n_features: int = Field(
@@ -10985,26 +10989,26 @@ class DropSeqExpressionPhenotype(Phenotype, ModelStrict):
     def __repr__(self) -> str:
         """Summary repr instead of dumping the per-feature dict."""
         return (
-            f"DropSeqExpressionPhenotype(features={len(self.umi_count)}, "
+            f"DropSeqExpressionPhenotype(features={len(self.dropseq_umi_count)}, "
             f"total_umis={self.total_umis}, n_cells={self.n_cells})"
         )
 
-    @field_validator("umi_count", mode="before")
+    @field_validator("dropseq_umi_count", mode="before")
     @classmethod
     def convert_and_validate_umi_count(cls, v: Any) -> Any:  # raw pre-validation input
         """Coerce to a SortedDict; refuse empty input and any count that is not >= 1."""
         if not isinstance(v, dict):
             raise ValueError(
-                f"umi_count must be a per-feature dict, got {type(v).__name__}"
+                f"dropseq_umi_count must be a per-feature dict, got {type(v).__name__}"
             )
         if not v:
-            raise ValueError("umi_count cannot be empty")
+            raise ValueError("dropseq_umi_count cannot be empty")
         if not isinstance(v, SortedDict):
             v = SortedDict(v)
         for key, value in v.items():
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError(
-                    f"umi_count for {key} must be a positive integer (zeros are "
+                    f"dropseq_umi_count for {key} must be a positive integer (zeros are "
                     f"omitted, not stored), got {value!r}"
                 )
         return v
@@ -11014,15 +11018,15 @@ class DropSeqExpressionPhenotype(Phenotype, ModelStrict):
         """Totals, the library partition, per-cell lists and the universe pin agree."""
         if self.n_cells < 1:
             raise ValueError(f"n_cells must be a positive integer, got {self.n_cells}")
-        stored = sum(self.umi_count.values())
+        stored = sum(self.dropseq_umi_count.values())
         if self.total_umis < stored:
             raise ValueError(
                 f"total_umis {self.total_umis} is smaller than the stored counts "
                 f"{stored}"
             )
-        if self.n_features < len(self.umi_count):
+        if self.n_features < len(self.dropseq_umi_count):
             raise ValueError(
-                f"n_features {self.n_features} is smaller than the {len(self.umi_count)} "
+                f"n_features {self.n_features} is smaller than the {len(self.dropseq_umi_count)} "
                 "keyed features"
             )
         if not re.fullmatch(r"[0-9a-f]{64}", self.feature_universe_sha256):

@@ -66,3 +66,25 @@ The identification of the released scale with the first of the two Methods parag
 | L4 | gene_containment_sgd (finding) | 0.702 of 7,247 names |
 
 This build was made into a pytest temporary directory by the loader test. The dev store under `$DATA_ROOT/data/torchcell/` is not built yet.
+
+## 2026.11.30 - Dev build verification (job 8167)
+
+Stored 175 records (released 175 cells; 1,272,600 released values, 1,272,600 stored; no difference).
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | 175 records validated |
+| L1 | count | observed 175, expected 175 |
+| L1 | cell_uniqueness | 175 records over 175 distinct single cells |
+| L2 | value_fidelity | 1272600 values checked |
+| L2 | released_values | all 175 records equal their released columns |
+| L2 | cell_unit_lattice | integer multiples of one cell-wise unit (max deviation 5.46e-12) |
+| L3 | normalization_declared | deseq2_median_ratio_size_factor / yscrnaseq_normalized_umi_count |
+| L3 | reference_is_the_mean_of_its_cells | 2 references, max abs delta 2.84e-13 |
+| L3 | unstated_conditions_are_typed_gaps | temperature 175, aerobicity 175 |
+| L3 | geo_statements_present | 2 quoted GEO statements found |
+| L3 | provenance_audit | 13 values backed by verbatim quotes |
+| L4 | paper_undetected_feature_rows | 252 of 7272 rows, as the paper states |
+| L4 (report) | gene_containment_sgd | 0.702 of 7247 measured genes are S288C reference genes (reported, not gated) |
+
+Report: `/scratch/projects/torchcell-scratch/data/torchcell/single_cell_expression_nadal_ribelles2019/preprocess/verification_report.json`

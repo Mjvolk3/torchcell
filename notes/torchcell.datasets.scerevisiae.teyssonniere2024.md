@@ -26,7 +26,7 @@ Both are `ProteinAbundanceExperiment` records, one per strain column, value = th
 - `Reference` is FY4 (`FY4;Reference;Lab strain` in `FinalStrainInfo1040.csv`): built with no perturbation off S288C and `ReferenceGenome(strain="FY4")`, as Muenzner 2024 stores it. That FY4 descends from S288C is not mirrored.
 - The paper says "942 isolates" and the deposit README "943 strains". The files have 943 columns: the protein column and 942 strain columns, the Reference column among them.
 - Not stored: the `imputed_KNN` and `imputed_minVal` members. They repeat the 630-protein matrix with its 19,441 `NA` cells filled; every measured cell equals the non-imputed member (data test), so they add no measurement.
-- Not read: the other members of `data_upload.zip` (Caudal 2024 RNA-seq matrix, GWAS tables, LD tables, annotation and tree files).
+- Not read: the other members of `data_upload.zip` (Caudal 2024 RNA-seq matrix, GWAS tables, LD tables, annotation and tree files; `230719_turnover_data_export.txt`, the protein degradation rates the paper takes from its ref. 45, Muenzner 2024, whose turnover store already serves them; `CV_control.csv`, per-precursor CVs, a computed QC statistic and not a strain measurement).
 
 ### Reference
 
@@ -39,9 +39,9 @@ The release's own `Reference` column (the FY4 sample of the same experiment, "th
 - Environment: library `SC` restated with the paper's statements, 30 C, `duration_hours` 8.
 - `protein_abundance_se` is a typed gap (`not_applicable_single_measurement`): one sample per strain column. The paper's replicate experiment (seven isolates, minimal medium, another instrument) is not in the deposit.
 
-### Next stage
+### Registration
 
-Registration with the verifier and the adapter is not done here. The existing `verify_natural_isolate_proteome` expects a shared reference that covers every measured key; this reference is partial by construction (the turnover verifier's "uncovered cells counted against the ledger" rule is the matching precedent).
+Both stores are registered with their adapters and with the verifier. `verify_natural_isolate_proteome` takes `expected_cells_without_reference`, since this reference is one measured strain and is partial by construction; the gate holds the cells without a reference key to the ledger's `n_measured_without_reference` (the turnover verifier's rule is the precedent).
 
 ## Build verification (L0-L4)
 

@@ -51,7 +51,7 @@ Built under slurm (jobs 8236, 8237, 8238), verified with `run_environment_respon
 | Store | Released rows | Stored | Held out (non-targeting controls) | L0 | L1 | L2 | L3 | L4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | crispr_sgs1_tiling_guo2018 | 381 | 237 | 144 | ok (237 valid) | ok (count, pair uniqueness, gaps) | ok (237 values) | ok | finding only: SGS1 not in current genome (x237) |
-| crispr_sgs1_substitution_guo2018 | see dropped_records.json | 456 | see dropped_records.json | ok (456 valid) | ok | ok (456 values) | ok | finding only: SGS1 not in current genome (x456) |
+| crispr_sgs1_substitution_guo2018 | 528 | 456 | 72 | ok (456 valid) | ok | ok (456 values) | ok | finding only: SGS1 not in current genome (x456) |
 | crispr_orf_smorf_guo2018 | 2640 | 2488 | 152 | ok (2488 valid) | ok | ok (2488 values) | ok | ok (622/622 genes in S288C) |
 
 Reports: `preprocess/verification_report.json` in each store.

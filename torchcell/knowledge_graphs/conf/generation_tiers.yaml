@@ -67,4 +67,6 @@ adapters:
   IsolateGrowthPeter2018Adapter: large
   ProteomeMuenzner2024Adapter: large
   ProteinTurnoverMuenzner2024Adapter: large
+  ProteomeTeyssonniere2024Adapter: large
+  ProteomeDetection30Teyssonniere2024Adapter: large
   NadalRibellesPerturbSeq2025Adapter: large

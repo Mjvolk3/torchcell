@@ -144,6 +144,7 @@ from torchcell.adapters import (
     ProteomeCaglar2017Adapter,
     ProteomeCarruthers2025Adapter,
     ProteomeDeSiqueira2025Adapter,
+    ProteomeDetection30Teyssonniere2024Adapter,
     ProteomeIshii2007Adapter,
     ProteomeLim2025Adapter,
     ProteomeLog10PercentDeSiqueira2025Adapter,
@@ -157,6 +158,7 @@ from torchcell.adapters import (
     ProteomeSchmidt2016Adapter,
     ProteomeSrmSet1Schmidt2016Adapter,
     ProteomeSrmSet2Schmidt2016Adapter,
+    ProteomeTeyssonniere2024Adapter,
     ProteomeTimecourseMuenzner2024Adapter,
     ProteomeZelezniak2018Adapter,
     PutidaPrecise321Lim2022Adapter,
@@ -469,6 +471,10 @@ from torchcell.datasets.scerevisiae.synth_leth_db import (
     SynthLethalityYeastSynthLethDbDataset,
     SynthRescueYeastSynthLethDbDataset,
 )
+from torchcell.datasets.scerevisiae.teyssonniere2024 import (
+    ProteomeDetection30Teyssonniere2024Dataset,
+    ProteomeTeyssonniere2024Dataset,
+)
 from torchcell.datasets.scerevisiae.vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -530,6 +536,10 @@ dataset_adapter_map: dict[type, type] = {
     ProteomeMuenzner2024Dataset: ProteomeMuenzner2024Adapter,
     ProteinTurnoverMuenzner2024Dataset: ProteinTurnoverMuenzner2024Adapter,
     ProteomeTimecourseMuenzner2024Dataset: ProteomeTimecourseMuenzner2024Adapter,
+    ProteomeTeyssonniere2024Dataset: ProteomeTeyssonniere2024Adapter,
+    ProteomeDetection30Teyssonniere2024Dataset: (
+        ProteomeDetection30Teyssonniere2024Adapter
+    ),
     ProteomeZelezniak2018Dataset: ProteomeZelezniak2018Adapter,
     AminoAcidMulleder2016Dataset: AminoAcidMulleder2016Adapter,
     AminoAcidCooper2010Dataset: AminoAcidCooper2010Adapter,

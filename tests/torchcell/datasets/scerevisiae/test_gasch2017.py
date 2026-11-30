@@ -197,8 +197,17 @@ def test_condition_environment_states_each_culture() -> None:
         assert environment.media.provenance[-1].quote == g.GROWTH_QUOTE
         assert environment.temperature is not None
         assert environment.temperature.value == 30.0
-        assert environment.aerobicity == "aerobic"
-        assert environment.provenance_gaps == []
+        # The Methods state no oxygen regime for the scRNA-seq culture: a typed gap.
+        assert environment.aerobicity is None
+        assert [
+            (gap.field, gap.reason.value) for gap in environment.provenance_gaps
+        ] == [("aerobicity", "not_reported_by_primary")]
+        looked_in = environment.provenance_gaps[0].looked_in
+        assert looked_in is not None
+        assert (looked_in.source_uri, looked_in.sha256) == (
+            "paper.md",
+            g.PAPER_MD_SHA256,
+        )
     assert unstressed.perturbations == []
     assert unstressed.duration_hours is None
     assert unstressed.pre_culture is None

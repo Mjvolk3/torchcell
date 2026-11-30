@@ -276,6 +276,9 @@ from .lopez2024_adapter import (
 from .lopez2024_adapter import (
     IsobutanolValidatedLopez2024Adapter as IsobutanolValidatedLopez2024Adapter,
 )
+from .mcglincy2021_adapter import (
+    CrispriGuideFitnessMcGlincy2021Adapter as CrispriGuideFitnessMcGlincy2021Adapter,
+)
 from .menasalvas2025_adapter import (
     IsoprenolSelectionMenasalvas2025Adapter as IsoprenolSelectionMenasalvas2025Adapter,
 )
@@ -591,6 +594,7 @@ environment_adapters = [
     "MomenRoknabadi2020Adapter",
     "Lian2019Adapter",
     "Mormino2022Adapter",
+    "CrispriGuideFitnessMcGlincy2021Adapter",
     "EnvChemgenVanacloig2022Adapter",
     "EnvChemgenPiotrowski2017Adapter",
     "EnvChemgenWildenhain2015Adapter",

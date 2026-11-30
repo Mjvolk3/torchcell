@@ -2617,6 +2617,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # one record per released replicate cell of Supplementary Data 5 (85,219 minus
         # the 3,767 released as the text 'nan')
         "crispri_depletion_momen_roknabadi2020": 81452,
+        # Table S4's 35,248 rows minus its "Empty" (the reference) and "bad" (the
+        # defective-guide aggregate) rows, one record per released guide
+        "crispri_guide_fitness_mcglincy2021": 35246,
         "degron_growth_valenti2025": 15447,
         "heat_shock_survival_gibney2013": 7217,
     }
@@ -2771,7 +2774,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 14  # METABOLITE_DATASETS
         + 6  # PROTEIN_DATASETS
         + 9  # RNASEQ_DATASETS
-        + 20  # ENVIRONMENT_RESPONSE_DATASETS
+        + 21  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

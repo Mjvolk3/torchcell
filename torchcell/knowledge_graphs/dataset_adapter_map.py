@@ -39,6 +39,7 @@ from torchcell.adapters import (
     CrispriDifferentialProteomeYunus2026Adapter,
     CrispriGeneFitnessWang2018Adapter,
     CrispriGuideFfaEnrichmentFang2025Adapter,
+    CrispriGuideFitnessMcGlincy2021Adapter,
     CrispriGuideFitnessWang2018Adapter,
     CrispriKnockdownCui2018Adapter,
     CrispriKnockdownYunus2026Adapter,
@@ -476,6 +477,9 @@ from torchcell.datasets.scerevisiae.lopez2024 import (
     IsobutanolScreenLopez2024Dataset,
     IsobutanolValidatedLopez2024Dataset,
 )
+from torchcell.datasets.scerevisiae.mcglincy2021 import (
+    CrispriGuideFitnessMcGlincy2021Dataset,
+)
 from torchcell.datasets.scerevisiae.messner2021 import ProteomeMessner2021Dataset
 from torchcell.datasets.scerevisiae.messner2023 import ProteomeMessner2023Dataset
 from torchcell.datasets.scerevisiae.momen_roknabadi2020 import (
@@ -613,6 +617,7 @@ dataset_adapter_map: dict[type, type] = {
     CrispriDepletionMomenRoknabadi2020Dataset: MomenRoknabadi2020Adapter,
     CrisprMagicLian2019Dataset: Lian2019Adapter,
     CrispriMormino2022Dataset: Mormino2022Adapter,
+    CrispriGuideFitnessMcGlincy2021Dataset: CrispriGuideFitnessMcGlincy2021Adapter,
     EnvChemgenVanacloig2022Dataset: EnvChemgenVanacloig2022Adapter,
     EnvChemgenPiotrowski2017Dataset: EnvChemgenPiotrowski2017Adapter,
     EnvChemgenWildenhain2015Dataset: EnvChemgenWildenhain2015Adapter,

@@ -697,6 +697,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1178 Fang 2025's per-replicate FFA titers
         + 1  # Dong 2021 RNA-seq of the MAGIC SAM-biosensor rounds
         + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
+        + 1  # McGlincy 2021 genome-scale CRISPRi guide fitness (Table S4)
         + 1  # brogaard2012
         + 3  # duveau2021
         + 1  # faure2022
@@ -745,6 +746,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ProteomeMessner2023Dataset",
         "ProteomeMuenzner2024Dataset",
         "BarcodeIntensityKofoed2015Dataset",
+        "CrispriGuideFitnessMcGlincy2021Dataset",
         "DegronGrowthValenti2025Dataset",
         "HeatShockSurvivalGibney2013Dataset",
         "MrnaTurnoverContrastSun2013Dataset",

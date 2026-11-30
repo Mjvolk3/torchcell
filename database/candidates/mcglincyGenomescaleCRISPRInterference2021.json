@@ -1,0 +1,217 @@
+{
+  "citation_key": "mcglincyGenomescaleCRISPRInterference2021",
+  "table": "yeast",
+  "row_name": "McGlincy 2021 (genome-scale CRISPRi library)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='CRISPR library screen', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "8 file(s) in library, 402 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "FitnessPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "mcglincyGenomescaleCRISPRInterference2021",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.txt",
+        "role": "si_data",
+        "bytes": 9478621,
+        "sha256_manifest": "85130f3d25a6e37ddeb4918e1c2833b1da40233ae8108687c462022786ccb5c4",
+        "sha256_disk": "85130f3d25a6e37ddeb4918e1c2833b1da40233ae8108687c462022786ccb5c4",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.pdf",
+        "role": "si_pdf",
+        "bytes": 114964,
+        "sha256_manifest": "1ef74f495d5f176c1b3d239bb11f5730bbc9570f005b351a52aa5283b9a651d4",
+        "sha256_disk": "1ef74f495d5f176c1b3d239bb11f5730bbc9570f005b351a52aa5283b9a651d4",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.txt",
+        "role": "si_data",
+        "bytes": 8516086,
+        "sha256_manifest": "859979e7f24432e67ca488fde80bfec3a15020ec6a3a8bd5c4ab2519b6df1d4f",
+        "sha256_disk": "859979e7f24432e67ca488fde80bfec3a15020ec6a3a8bd5c4ab2519b6df1d4f",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si4.txt",
+        "role": "si_data",
+        "bytes": 16313265,
+        "sha256_manifest": "573bdfee7b6d9d134798835a9b2b878641fe96adee5926c0edd6cd0efb366c17",
+        "sha256_disk": "573bdfee7b6d9d134798835a9b2b878641fe96adee5926c0edd6cd0efb366c17",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si5.txt",
+        "role": "si_data",
+        "bytes": 6613193,
+        "sha256_manifest": "7a6b3643f1b9ec17c212cd6d5d1932f8213e56259ec616257f82212edeeed41c",
+        "sha256_disk": "7a6b3643f1b9ec17c212cd6d5d1932f8213e56259ec616257f82212edeeed41c",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si6.xlsx",
+        "role": "si_data",
+        "bytes": 33852,
+        "sha256_manifest": "a4905ea5b8f823d72332d8e72a15aa43a0750c22aa59b442e07581da52623ad7",
+        "sha256_disk": "a4905ea5b8f823d72332d8e72a15aa43a0750c22aa59b442e07581da52623ad7",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Table S5. All Genes",
+            "rows": 306
+          },
+          {
+            "sheet": "Table S5 metadata",
+            "rows": 5
+          },
+          {
+            "sheet": "Table S6. Essential Genes",
+            "rows": 3
+          },
+          {
+            "sheet": "Table S6 metadata",
+            "rows": 5
+          },
+          {
+            "sheet": "Table S7. Non-Essential Genes",
+            "rows": 78
+          },
+          {
+            "sheet": "Table S7 metadata",
+            "rows": 5
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si7.pdf",
+        "role": "si_pdf",
+        "bytes": 117232,
+        "sha256_manifest": "827193364c208042656d2a3131d14b269e93a60d9692c115d6b0f1b6b4637ce9",
+        "sha256_disk": "827193364c208042656d2a3131d14b269e93a60d9692c115d6b0f1b6b4637ce9",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si8.pdf",
+        "role": "si_pdf",
+        "bytes": 63449,
+        "sha256_manifest": "9186ec046e4c7c25037786fe3af49d978d7cf58b07929a9b589ec15a1255fe6c",
+        "sha256_disk": "9186ec046e4c7c25037786fe3af49d978d7cf58b07929a9b589ec15a1255fe6c",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1186/s12864-021-07518-0",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "FitnessPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-11-30",
+  "torchcell_commit": "d09d779884d5b94e01d5980e256c2cbf2e0b26f0"
+}

@@ -606,99 +606,18 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
 
     inverse = {a.__name__: d.__name__ for d, a in dataset_adapter_map.items()}
     assert {a: inverse[a] for a in ADAPTER_TO_DATASET} == ADAPTER_TO_DATASET
-    # 110 + 1 (labeled "Teteneva W3110" since 5d8f6efd9, though no Teteneva class was
-    # registered before #910) + 6 (#844's six P. putida classes) + 2 (#834's two)
-    # + 3 (#826's three bacterial loaders) + 1 (#770's Lim 2025 fold-change loader)
-    # + 1 (Wang 2024 rifampicin Tn-seq) + 1 (row 53, Royet 2025's metal Tn-seq)
-    # + 2 (Thompson 2019 valerolactam: its titer and its growth-rate families)
-    # + 1 (Hawkins 2020 mismatch-CRISPRi) + 4 (Brunk 2016's four released scales)
-    # + 1 (#854: Balakrishnan 2022 mRNA number fractions)
-    # + 1 (#857, Li 2014 synthesis rates)
-    # + 2 (Baba 2006 and Gerdes 2003 essentiality calls)
-    # + 1 (Peter 2018 natural-isolate growth)
-    # + 1 (Boocock 2025 single-cell segregant panels)
-    # + 2 (Muenzner 2024: the natural-isolate proteome and its turnover subset)
-    # + 3 (De Chiara 2022's life-cycle, doubling-time and cell-yield stores)
-    # + 1 (Jackson 2020 pseudobulk single-cell UMI counts)
-    # + 1 (Puddu 2019 realized genome architecture of the knockout collection)
-    # + 1 (Hale 2024 CRISPRi guides on BYx3S segregants)
-    # + 1 (#1022, Hu 2007 TF-deletion error-model scores)
-    # + 1 (Hackett 2020 IDEA induction time courses)
-    # + 1 (Messner 2021 drug-response proteomes)
-    # + 1 (Parsons 2006 chemical-genetic log2 ratios)
-    # + 1 (Wetmore 2015's own RB-TnSeq release, owner policy 2026-10-10)
-    # + 1 (Piotrowski 2017 chemical-genetic z-scores)
-    # + 1 (Yoshikawa 2009 ethanol and NaCl growth rates)
-    # + 1 (#1014, N'Guessan 2025 reference-panel segregant pseudobulk)
-    # + 1 (#691, Nichols 2011 chemical-genomic re-scaled S-scores)
-    # + 2 (#931: the Fitness Browser's own Keio and KT2440 experiments, by publication)
-    # + 1 (#991, Vaishnav 2022 pooled sort-seq promoter expression)
-    # + 1 (#921, Potel 2018 phosphosite intensities),
-    # + 1 (row 39, Banerjee 2024 isoprenol titers)
-    # + 1 (#910, Teteneva 2024's lake-water RB-TnSeq, the first W3110 dataset)
-    # + 2 (#800 Li 2021 13C-MFA maps, #927 Baba 2006 Table 3 OD600)
-    # + 1 (#964, Guzman 2018's own GEO release)
-    # + 1 (#770, Niu 2019's pinene fold changes on ConcentrationUnit.fold_change).
-    # + 2 (#909: Goodall 2018's unclear calls and Royet 2025's Table S4, graded).
-    # + 1 (#879, Wang 2018 Supplementary Data 5 gene-level calls)
-    # + 1 (#913, Borchert 2023 two-arm fitness contrasts).
-    # + 2 (#1175, Choe 2019's per-culture absolute growth rates and metabolites).
-    # + 1 (#1176, Muenzner 2024 SI Table 13 time course, one record per culture).
-    assert (
-        len(dataset_adapter_map)
-        == 110
-        + 1
-        + 1
-        + 6
-        + 2
-        + 3
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 4
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 2
-        + 3
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 2
-        + 1  # #879 Wang 2018 Supplementary Data 5 gene-level calls
-        + 1
-        + 2  # #1175 Choe 2019 absolute growth rates and metabolites
-        + 1  # #1178 Schmidt 2016 Table S8 per-culture intensities
-        + 1  # #1176 Muenzner 2024 SI Table 13 time course
-        + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
-        + 1  # #1178 Fang 2025's per-replicate FFA titers
-    )
+    # Re-derived from the merged tree (2026-11-30, with Mukherjee 2021's five stores):
+    # the served map's size, counted rather than summed from per-addition deltas.
+    # Each addition and its issue is in the git history of this assertion.
+    assert len(dataset_adapter_map) == 180
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
         "AminoAcidCooper2010Dataset",
+        "BioscreenGenerationTimeMukherjee2021Dataset",
         "Bloom2019Dataset",
         "Boocock2025Dataset",
         "CellYieldDeChiara2022Dataset",
+        "CellYieldMukherjee2021Dataset",
         "CrisprMagicLian2019Dataset",
         "CrispriChemgenSmith2016Dataset",
         "CrispriMormino2022Dataset",
@@ -714,12 +633,15 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "EnvChemgenWildenhain2015Dataset",
         "EnvChemgenYoshikawa2009Dataset",
         "FattyAcidSmith2006Dataset",
+        "GenerationTimeMukherjee2021Dataset",
         "GenomeArchitecturePuddu2019Dataset",
         "HetHillenmeyer2008Dataset",
         "HomHillenmeyer2008Dataset",
         "InductionTimecourseHackett2020Dataset",
         "IsolateGrowthPeter2018Dataset",
         "LifeCycleDeChiara2022Dataset",
+        "LscCellYieldMukherjee2021Dataset",
+        "LscGenerationTimeMukherjee2021Dataset",
         "MicroarrayScoreHu2007Dataset",
         "NadalRibellesPerturbSeq2025Dataset",
         "Nguessan2025Dataset",

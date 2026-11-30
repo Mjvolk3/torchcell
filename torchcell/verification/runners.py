@@ -1894,6 +1894,131 @@ def run_rnaseq(data_root: str) -> bool:
 # --------------------------------------------------------------------------- #
 # Environment-response chemogenomic datasets (WS15)
 # --------------------------------------------------------------------------- #
+#: Mukherjee 2021's two released workbooks and the OCR'd article (raw mirror).
+_MUKHERJEE2021_DATA1_SHA256 = (
+    "429218b695f3c4c718b6738f540a369c5d9930c97d0f0dc354b138d88a7090a9"
+)
+_MUKHERJEE2021_DATA5_SHA256 = (
+    "6c5486e90932c2239df2dcb3ee66b7835351775bed99b81affdfde59d4b4bbf7"
+)
+_MUKHERJEE2021_PAPER_MD_SHA256 = (
+    "a1b8fcc13a6182844dac8ea7a6d259018fd90aa438d2b6ff57a21372db8a5e48"
+)
+_MUKHERJEE2021_SCANOMATIC_METHOD = (
+    "One EnvironmentResponseExperiment per released COLONY VALUE of Data1.xlsx sheet "
+    "'Raw_data_scan_o_matic' (73,728 rows = 24 source plates x 2 rounds x 1,536 "
+    "positions; one store per released quantity, {columns}): the basal and the 150 mM "
+    "acetic acid colony of one array position are two records sharing replicate_id "
+    "'<gRNA_name>/<Round_ID>/<SOURCEPLATEID>/<Location_1536>', screen_id = Round_ID, "
+    "n_samples=1, assay_type=colony_size_array, sample_unit=colony. 147,456 released cells = 144,079 records (106,997 targeting guides, "
+    "240 control-guide colonies, 36,842 spatial-control Ctrl_CC23 colonies) + 1,644 "
+    "cells at positions whose gRNA_name, GENE and Seq are all blank (an empty source "
+    "well names no strain; 151 of them carry a value) + 1,733 blank value cells; both "
+    "held out by rule and itemized in preprocess/dropped_records.json. Genotype = one "
+    "guide on its released GENE cell: CrisprInterferencePerturbation(effector "
+    "dCas9-Mxi1, the released 20-nt Seq spacer) when GENE, gRNA target prefix and Seq "
+    "agree, ReleasedIdentifierPerturbation(strain_label = gRNA name, released_kind "
+    "crispr_interference) otherwise; control guides and the spatial control are an "
+    "empty genotype told apart by replicate_id. No name is resolved against an "
+    "annotation. Environment = solid YNB (the loader's sourced recipe) + "
+    "anhydrotetracycline 7.5 ug/mL in 0.03% DMSO + pH 4.5 (+ acetic acid 150 mM on "
+    "the AA plate), 30 C, 96 h; aerobicity a typed gap. Reference = Ctrl_CC23 in the "
+    "record's own environment, BY4742 on S288C R64, {reference}. Not read: the LPI "
+    "columns (AA - CTRL differences of the stored values), Data2 (plate-median "
+    "corrected copies and summaries), Data3/Data4 (gene-level calls)"
+)
+_MUKHERJEE2021_SCANOMATIC_PAGE = (
+    "mSystems 2021 6:e00418-21 (doi:10.1128/msystems.00418-21); Data1.xlsx "
+    f"sha256={_MUKHERJEE2021_DATA1_SHA256}; paper.md "
+    f"sha256={_MUKHERJEE2021_PAPER_MD_SHA256}"
+)
+_MUKHERJEE2021_SCANOMATIC_URI = (
+    "$DATA_ROOT/torchcell-raw/mukherjeeCRISPRInterferenceScreen2021/data/Data1.xlsx "
+    "(sheet 'Raw_data_scan_o_matic'; the authors' GitHub BIG_DATA release, raw mirror "
+    "with retrieval record)"
+)
+_MUKHERJEE2021_ABSOLUTE_REFERENCE = (
+    "whose absolute value the release states no summary of (its colonies and wells are "
+    "stored as empty-genotype records), so the reference environment_response is a "
+    "typed ProvenanceGap (absolute readout: reference_centered=False, every reference "
+    "a declared gap)"
+)
+_MUKHERJEE2021_LSC_REFERENCE = (
+    "environment_response = 0 by the LSC construction (log2 of the colony over the "
+    "interpolated spatial-control surface)"
+)
+_MUKHERJEE2021_BIOSCREEN_METHOD = (
+    "One EnvironmentResponseExperiment per released CULTURE generation time of "
+    "Data5.xlsx sheet 'Raw data_validation' (200 Bioscreen wells x 12 'Absolute "
+    "Generation time' columns: basal Ctrl_GT_R1-R6, 150 mM AA150_GT_R1-R3, 125 mM "
+    "AA125_GT_R4-R6), measurement_type=growth_rate in h (PRECOG from calibrated "
+    "OD600), assay_type=liquid_od_growth, n_samples=1 sample_unit=biological_replicate, "
+    "replicate_id '<gRNA_name>/<Container Name>/<column>'. 2,400 released cells = "
+    "2,015 records (1,853 targeting, 162 control-guide) + 120 cells of the 10 wells "
+    "labeled BLANK (no strain; none carries a value) + 265 blank value cells, both held "
+    "out by rule in preprocess/dropped_records.json. Each well's strain is joined by "
+    "gRNA name to Data1's guide table (GENE, Seq) and carries the Scan-o-matic stores' "
+    "genotype rule. Environment = liquid YNB + anhydrotetracycline 2 ug/mL in DMSO + "
+    "pH 4.5 (+ acetic acid 150 or 125 mM), 30 C, aerobic, 96 h. Reference = the "
+    "control strain in the record's own environment, "
+    "{reference}. Not stored, named in the ledger: the Lag and Yield columns (no "
+    "MeasurementType names a lag time or a PRECOG OD600 yield; held pending an owner "
+    "decision) and the CTRL_GT_Mean_all / LPI_GT_Mean_all Scan-o-matic summaries"
+)
+
+
+def _mukherjee2021_entry(
+    store: str, expected_count: int, method: str, absolute: bool
+) -> dict[str, Any]:
+    """One Mukherjee 2021 ``ENVIRONMENT_RESPONSE_DATASETS`` entry.
+
+    The five stores share a citation and a genotype rule and differ in source file,
+    readout and reference. An ABSOLUTE store (generation time in h, yield in cells)
+    declares ``reference_centered=False`` and every reference a typed gap, since the
+    release states no summary of the control strain's absolute value; an LSC store is
+    0 at its spatial control. No record carries an unedited environment (every plate
+    and well carries ATc and the pH 4.5 adjustment).
+    """
+    bioscreen = store.startswith("bioscreen_")
+    reference = (
+        _MUKHERJEE2021_ABSOLUTE_REFERENCE if absolute else _MUKHERJEE2021_LSC_REFERENCE
+    )
+    spec: dict[str, Any] = {
+        "root": f"data/torchcell/{store}",
+        "expected_count": expected_count,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/mukherjeeCRISPRInterferenceScreen2021/data/"
+                "Data5.xlsx (sheet 'Raw data_validation') + Data1.xlsx (the guide "
+                "table); the authors' GitHub BIG_DATA release, raw mirror with "
+                "retrieval record"
+                if bioscreen
+                else _MUKHERJEE2021_SCANOMATIC_URI
+            ),
+            citation_key="mukherjeeCRISPRInterferenceScreen2021",
+            sha256=(
+                _MUKHERJEE2021_DATA5_SHA256
+                if bioscreen
+                else _MUKHERJEE2021_DATA1_SHA256
+            ),
+            method=method.format(reference=reference),
+            page=(
+                "mSystems 2021 6:e00418-21 (doi:10.1128/msystems.00418-21); Data5.xlsx "
+                f"sha256={_MUKHERJEE2021_DATA5_SHA256}; Data1.xlsx "
+                f"sha256={_MUKHERJEE2021_DATA1_SHA256}; paper.md "
+                f"sha256={_MUKHERJEE2021_PAPER_MD_SHA256}"
+                if bioscreen
+                else _MUKHERJEE2021_SCANOMATIC_PAGE
+            ),
+        ),
+    }
+    if absolute:
+        spec["reference_centered"] = False
+        spec["expected_gapped_reference"] = expected_count
+    return spec
+
+
 ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
     "yeastphenome": {
         "root": "data/torchcell/yeastphenome",
@@ -2777,6 +2902,53 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    # Mukherjee 2021 (#mukherjee2021): one record per released colony (Data1, four
+    # stores, one quantity each) or Bioscreen culture (Data5); see the ledgers in each
+    # store's preprocess/dropped_records.json for the held-out cells.
+    "generation_time_mukherjee2021": _mukherjee2021_entry(
+        "generation_time_mukherjee2021",
+        144079,
+        _MUKHERJEE2021_SCANOMATIC_METHOD.replace(
+            "{columns}",
+            "here CTRL_GT_ABS / AA_GT_ABS, measurement_type=growth_rate in h",
+        ),
+        absolute=True,
+    ),
+    "cell_yield_mukherjee2021": _mukherjee2021_entry(
+        "cell_yield_mukherjee2021",
+        144079,
+        _MUKHERJEE2021_SCANOMATIC_METHOD.replace(
+            "{columns}",
+            "here CTRL_Y_ABS / AA_Y_ABS, measurement_type=cell_yield in cells",
+        ),
+        absolute=True,
+    ),
+    "lsc_generation_time_mukherjee2021": _mukherjee2021_entry(
+        "lsc_generation_time_mukherjee2021",
+        144079,
+        _MUKHERJEE2021_SCANOMATIC_METHOD.replace(
+            "{columns}",
+            "here CTRL_GT_NORM / AA_GT_NORM, measurement_type=log2_ratio, log2 "
+            "generation time over the spatial control",
+        ),
+        absolute=False,
+    ),
+    "lsc_cell_yield_mukherjee2021": _mukherjee2021_entry(
+        "lsc_cell_yield_mukherjee2021",
+        144079,
+        _MUKHERJEE2021_SCANOMATIC_METHOD.replace(
+            "{columns}",
+            "here CTRL_Y_NORM / AA_Y_NORM, measurement_type=log2_ratio, log2 yield over "
+            "the spatial control",
+        ),
+        absolute=False,
+    ),
+    "bioscreen_generation_time_mukherjee2021": _mukherjee2021_entry(
+        "bioscreen_generation_time_mukherjee2021",
+        2015,
+        _MUKHERJEE2021_BIOSCREEN_METHOD,
+        absolute=True,
+    ),
 }
 
 
@@ -2794,7 +2966,10 @@ def verify_environment_response_entry(
     the reference rule check that each reference states its own finite value on the
     record's scale instead of 0, and ``expected_unperturbed`` is how many records are a
     measured base condition with no environmental edit. Both default to the relative
-    readout every other entry is (0 at the control, no unperturbed record).
+    readout every other entry is (0 at the control, no unperturbed record). An absolute
+    entry whose references are typed gaps declares how many in
+    ``expected_gapped_reference`` (#927), an oracle the absolute rule checks; the
+    default 0 keeps every other entry as it was.
     """
     spec = ENVIRONMENT_RESPONSE_DATASETS[name]
     hosts = {} if hosts is None else hosts
@@ -2822,6 +2997,7 @@ def verify_environment_response_entry(
             resolve_gene_name=host.resolve_gene_name,
             reference_centered=spec.get("reference_centered", True),
             expected_unperturbed=spec.get("expected_unperturbed", 0),
+            expected_gapped_reference=spec.get("expected_gapped_reference", 0),
             expected_duplicated_pairs=spec.get("expected_duplicated_pairs", 0),
         )
     else:
@@ -2845,6 +3021,7 @@ def verify_environment_response_entry(
             min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
             reference_centered=spec.get("reference_centered", True),
             expected_unperturbed=spec.get("expected_unperturbed", 0),
+            expected_gapped_reference=spec.get("expected_gapped_reference", 0),
             expected_duplicated_pairs=spec.get("expected_duplicated_pairs", 0),
         )
     return report

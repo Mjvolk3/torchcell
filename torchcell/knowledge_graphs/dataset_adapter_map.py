@@ -25,6 +25,7 @@ from torchcell.adapters import (
     AminoAcidMulleder2016Adapter,
     BetaxanthinCachera2023Adapter,
     BiofuelTiterBrunk2016Adapter,
+    BioscreenGenerationTimeMukherjee2021Adapter,
     Bloom2019Adapter,
     Boocock2025Adapter,
     CampaignProteomeCarruthers2025Adapter,
@@ -32,6 +33,7 @@ from torchcell.adapters import (
     CarotenoidOzaydin2013Adapter,
     CaudalPanTranscriptome2024Adapter,
     CellYieldDeChiara2022Adapter,
+    CellYieldMukherjee2021Adapter,
     CrispriArrayYunus2026Adapter,
     CrispriChemgenChoe2025Adapter,
     CrispriCrossRachwalski2024Adapter,
@@ -81,6 +83,7 @@ from torchcell.adapters import (
     GeneEssentialitySgdAdapter,
     GeneInteractionBabu2014Adapter,
     GeneInteractionButland2008Adapter,
+    GenerationTimeMukherjee2021Adapter,
     GenomeArchitecturePuddu2019Adapter,
     GradedGeneEssentialityGoodall2018Adapter,
     GradedGeneEssentialityRoyet2025Adapter,
@@ -110,6 +113,8 @@ from torchcell.adapters import (
     LactamGrowthRateThompson2019Adapter,
     Lian2019Adapter,
     LifeCycleDeChiara2022Adapter,
+    LscCellYieldMukherjee2021Adapter,
+    LscGenerationTimeMukherjee2021Adapter,
     MetaboliteChoe2019Adapter,
     MetaboliteDaSilveira2014Adapter,
     MetaboliteGrowthPhaseMenasalvas2025Adapter,
@@ -442,6 +447,13 @@ from torchcell.datasets.scerevisiae.muenzner2024 import (
     ProteomeMuenzner2024Dataset,
     ProteomeTimecourseMuenzner2024Dataset,
 )
+from torchcell.datasets.scerevisiae.mukherjee2021 import (
+    BioscreenGenerationTimeMukherjee2021Dataset,
+    CellYieldMukherjee2021Dataset,
+    GenerationTimeMukherjee2021Dataset,
+    LscCellYieldMukherjee2021Dataset,
+    LscGenerationTimeMukherjee2021Dataset,
+)
 from torchcell.datasets.scerevisiae.mulleder2016 import AminoAcidMulleder2016Dataset
 from torchcell.datasets.scerevisiae.nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset,
@@ -554,6 +566,11 @@ dataset_adapter_map: dict[type, type] = {
     CrispriChemgenSmith2016Dataset: Smith2016Adapter,
     CrisprMagicLian2019Dataset: Lian2019Adapter,
     CrispriMormino2022Dataset: Mormino2022Adapter,
+    GenerationTimeMukherjee2021Dataset: GenerationTimeMukherjee2021Adapter,
+    CellYieldMukherjee2021Dataset: CellYieldMukherjee2021Adapter,
+    LscGenerationTimeMukherjee2021Dataset: LscGenerationTimeMukherjee2021Adapter,
+    LscCellYieldMukherjee2021Dataset: LscCellYieldMukherjee2021Adapter,
+    BioscreenGenerationTimeMukherjee2021Dataset: BioscreenGenerationTimeMukherjee2021Adapter,
     EnvChemgenVanacloig2022Dataset: EnvChemgenVanacloig2022Adapter,
     EnvChemgenPiotrowski2017Dataset: EnvChemgenPiotrowski2017Adapter,
     EnvChemgenWildenhain2015Dataset: EnvChemgenWildenhain2015Adapter,

@@ -15,7 +15,7 @@ Loader: `torchcell/datasets/scerevisiae/urbonaite2021.py` (`DrugTreatmentDropSeq
 | quantity | released | stored | difference |
 |---|---|---|---|
 | cells (matrix columns, metadata rows) | 844 | 844 records | 0 |
-| nonzero matrix entries | 460,503 | 460,503 `umi_count` keys | 0 |
+| nonzero matrix entries | 460,503 | 460,503 `dropseq_umi_count` keys | 0 |
 | UMIs | 910,561 | 910,561 | 0 |
 | features | 4,777 | 4,777 (the pinned universe) | 0 |
 | cells per sample | DMSO 233, Guanine 258, MPA 85, Guanine_MPA 268 | the same | 0 |
@@ -30,7 +30,7 @@ One reference: the 233 DMSO cells summed (311,199 UMIs over 3,500 detected featu
 
 ### Schema
 
-Drop-seq is not 10x Chromium, and `SingleCellExpressionPhenotype` pins its one tag to the 10x measurement, so the records use a sibling leaf, `DropSeqExpressionPhenotype` (`measurement_type` `dropseq_umi_count`), and the pair `DropSeqExpressionExperiment` / `DropSeqExpressionExperimentReference`. Additive; record `database/schema_changes/2026-11-29-dropseq-expression-sibling-leaf.json`. The impact tool reports `full_kg_rebuild` because the five union and map bindings gain a member and 22 served loaders hold those bindings in their closure.
+Drop-seq is not 10x Chromium, and `SingleCellExpressionPhenotype` pins its one tag to the 10x measurement, so the records use a sibling leaf, `DropSeqExpressionPhenotype` (label field and `measurement_type` both `dropseq_umi_count`; the label has its own name so the graph node class maps to this leaf alone), and the pair `DropSeqExpressionExperiment` / `DropSeqExpressionExperimentReference`. Additive; record `database/schema_changes/2026-11-29-dropseq-expression-sibling-leaf.json`. The impact tool reports `full_kg_rebuild` because the five union and map bindings gain a member and 22 served loaders hold those bindings in their closure.
 
 ### Sourced values and typed gaps
 

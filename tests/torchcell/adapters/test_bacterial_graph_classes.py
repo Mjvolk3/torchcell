@@ -1716,7 +1716,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     sources = SCHEMA["phenotype member of"]["source"]
     # The yeast single-cell leaf (Boocock 2025; Jackson 2020's pseudobulk UMI counts
     # merged into it, #1016), De Chiara 2022's yeast life cycle phenotype and Puddu
-    # 2019's genome architecture, joined after the bacterial ones. The pooled sort-seq
+    # 2019's genome architecture, joined after the bacterial ones; Urbonaite 2021's
+    # Drop-seq leaf sits directly after the 10x single-cell leaf it is a sibling of. The pooled sort-seq
     # expression leaf (#991) and the biosensor fluorescence leaf (#990) sit directly
     # after the promoter-activity class they are siblings of; #921's phosphosite
     # intensity phenotype sits beside the protein synthesis-rate leaf, and
@@ -1725,8 +1726,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # (#1294) is appended. #1516's protein fluorescence phenotype follows the biosensor
     # leaf, and the protein-fragment complementation leaf (#1457) follows the reporter
     # leaves, the other pooled-library readouts. Weinberg 2016's two RPKM leaves (#1519)
-    # are appended last.
-    assert sources[-21:] == [
+    # are appended last, then Urbonaite 2021's dropseq expression phenotype.
+    assert sources[-22:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "mrna turnover phenotype",
@@ -1742,6 +1743,7 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "bacterial morphology phenotype",
         "mrna number fraction phenotype",
         "single cell expression phenotype",
+        "dropseq expression phenotype",
         "life cycle phenotype",
         "genome architecture phenotype",
         "fitness contrast phenotype",

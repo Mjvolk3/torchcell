@@ -5,7 +5,7 @@
 
 The leaf is the Drop-seq sibling of ``SingleCellExpressionPhenotype``: a direct
 ``Phenotype`` subclass with its own one-value tag, the shared field names, and none of
-the 10x leaf's two value-or-gap fields. These tests pin each validator's refusal, the
+the 10x leaf's two value-or-gap fields; its label field is its own. These tests pin each validator's refusal, the
 tag, the place of the three classes in the unions and type maps, and that neither leaf
 validates as the other.
 """
@@ -36,7 +36,7 @@ SHA = "ab" * 32
 
 def _fields(**overrides: Any) -> dict[str, Any]:
     fields: dict[str, Any] = {
-        "umi_count": {"YGR192C": 5, "LSR1": 2},
+        "dropseq_umi_count": {"YGR192C": 5, "LSR1": 2},
         "total_umis": 7,
         "n_features": 3,
         "feature_universe_sha256": SHA,
@@ -56,8 +56,11 @@ def _phenotype(**overrides: Any) -> DropSeqExpressionPhenotype:
 
 def test_a_valid_phenotype_sorts_its_counts_and_carries_the_one_tag() -> None:
     phenotype = _phenotype()
-    assert list(phenotype.umi_count) == ["LSR1", "YGR192C"]
-    assert (phenotype.graph_level, phenotype.label_name) == ("node", "umi_count")
+    assert list(phenotype.dropseq_umi_count) == ["LSR1", "YGR192C"]
+    assert (phenotype.graph_level, phenotype.label_name) == (
+        "node",
+        "dropseq_umi_count",
+    )
     assert phenotype.label_statistic_name is None
     assert phenotype.measurement_type == "dropseq_umi_count"
     assert repr(phenotype) == (
@@ -85,11 +88,11 @@ def test_total_umis_may_exceed_the_stored_counts_but_never_fall_below() -> None:
 @pytest.mark.parametrize(
     ("overrides", "message"),
     [
-        ({"umi_count": {}}, "umi_count cannot be empty"),
-        ({"umi_count": [("LSR1", 1)]}, "umi_count must be a per-feature dict, got list"),
-        ({"umi_count": {"LSR1": 0}}, "umi_count for LSR1 must be a positive integer"),
-        ({"umi_count": {"LSR1": True}}, "umi_count for LSR1 must be a positive integer"),
-        ({"umi_count": {"LSR1": 1.5}}, "umi_count for LSR1 must be a positive integer"),
+        ({"dropseq_umi_count": {}}, "dropseq_umi_count cannot be empty"),
+        ({"dropseq_umi_count": [("LSR1", 1)]}, "dropseq_umi_count must be a per-feature dict, got list"),
+        ({"dropseq_umi_count": {"LSR1": 0}}, "dropseq_umi_count for LSR1 must be a positive integer"),
+        ({"dropseq_umi_count": {"LSR1": True}}, "dropseq_umi_count for LSR1 must be a positive integer"),
+        ({"dropseq_umi_count": {"LSR1": 1.5}}, "dropseq_umi_count for LSR1 must be a positive integer"),
         ({"n_features": 1}, "n_features 1 is smaller than the 2 keyed features"),
         ({"feature_universe_sha256": "AB" * 32}, "must be 64 lowercase hex digits"),
         ({"feature_universe_sha256": "ab" * 31}, "must be 64 lowercase hex digits"),
@@ -125,8 +128,12 @@ def test_the_leaf_is_a_sibling_of_the_10x_leaf_not_a_subclass() -> None:
     assert not issubclass(SingleCellExpressionPhenotype, DropSeqExpressionPhenotype)
     dropseq = set(DropSeqExpressionPhenotype.model_fields)
     tenx = set(SingleCellExpressionPhenotype.model_fields)
-    assert tenx - dropseq == {"marker_umi_count", "cell_cycle_stage_counts"}
-    assert dropseq - tenx == set()
+    assert tenx - dropseq == {
+        "umi_count",
+        "marker_umi_count",
+        "cell_cycle_stage_counts",
+    }
+    assert dropseq - tenx == {"dropseq_umi_count"}
     assert typing.get_args(
         DropSeqExpressionPhenotype.model_fields["measurement_type"].annotation
     ) == ("dropseq_umi_count",)

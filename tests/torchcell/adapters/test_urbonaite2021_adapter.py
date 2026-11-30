@@ -80,7 +80,7 @@ def test_init_refuses_a_missing_conf_before_wandb(
 
 def _phenotype(**overrides: Any) -> DropSeqExpressionPhenotype:
     fields: dict[str, Any] = {
-        "umi_count": {"YGR192C": 5, "LSR1": 2},
+        "dropseq_umi_count": {"YGR192C": 5, "LSR1": 2},
         "total_umis": 7,
         "n_features": 3,
         "feature_universe_sha256": "f" * 64,
@@ -116,9 +116,9 @@ def test_the_node_projects_dicts_and_lists_as_json_and_keeps_scalars_typed() -> 
         "id": pid,
         "preferred_id": f"phenotype_{pid}",
         "graph_level": "node",
-        "label_name": "umi_count",
+        "label_name": "dropseq_umi_count",
         "label_statistic_name": None,
-        "umi_count": '{"LSR1": 2, "YGR192C": 5}',
+        "dropseq_umi_count": '{"LSR1": 2, "YGR192C": 5}',
         "total_umis": 7,
         "n_features": 3,
         "feature_universe_sha256": "f" * 64,

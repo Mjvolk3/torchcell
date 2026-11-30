@@ -28,3 +28,7 @@ Build job 8169 (`gilahyper_build_dataset_lmdb.slurm`, `--retire-existing --verif
 | L4 | feature_containment (report) | 1635 of 7105 names (0.23012) are SGD systematic names; rest stored as released |
 
 Report: `/scratch/projects/torchcell-scratch/data/torchcell/scrnaseq_lag_phase_jariani2020/preprocess/verification_report.json`
+
+## 2026.11.30 - Review: mix temperature sourced, rebuild
+
+The mix-glucose-maltose environment stored 30 C with no quote; it now carries a `CultureFormat` holding only the mix-sample and temperature quotes (commit b10f733eb). Rebuild job 8171 (`--retire-existing --verify`): 6118 records, 5 references, 17 of 17 rows passed. Independent recount of the five GEO tables (the full GSE144820 filelist): 6118 cells, 7105 features, 19651004 UMIs, 5845364 nonzero counts; a per-cell round trip of the store against the raw columns gave 0 mismatches. Released 6118, stored 6118, difference 0.

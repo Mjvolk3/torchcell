@@ -54,8 +54,9 @@ them.
 
 ENVIRONMENT. Liquid YPD (the library ``YPD_LIQUID`` restated with the paper's
 sentences); the cells were sorted from exponential cultures. The culture temperature
-and the oxygen regime are not stated anywhere in the paper or the GEO record, so both
-are typed gaps.
+and the oxygen regime are not stated in the paper's main text and Methods or in the GEO
+record, so both are typed gaps. The Supplementary Information PDF is not in the mirror
+(PMC file downloads are not scriptable) and was not read; each gap note says so.
 
 NOT STORED. 110 of the 285 sorted cells failed the authors' quality filter ("127 cells
 for BY4741 out of 190 and 48 out of 95 for YJM789") and are not in the release. The
@@ -372,9 +373,18 @@ _TEMPERATURE_GAP_NOTE = (
     "protocol repeats it, and the paper's only 30 C is the plate-reader growth curve "
     "of the Gal3-GFP strain, a different experiment"
 )
+#: The Supplementary Information PDF is not in the mirror and was not read; say so on
+#: each gap rather than imply it was searched.
+_SI_NOT_READ_NOTE = (
+    "; the Supplementary Information PDF (NIHMS80827-supplement-1.pdf, "
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6433287/) was not read: PMC file "
+    "downloads are not scriptable and Europe PMC returned HTTP 403 (2026-11-30)"
+)
+_TEMPERATURE_GAP_NOTE = _TEMPERATURE_GAP_NOTE + _SI_NOT_READ_NOTE
 _AEROBICITY_GAP_NOTE = (
     "no vessel, shaking or oxygen regime is stated for the cultures the cells were "
     "sorted from (Methods 'Cell growth and isolation'; GEO growth protocol)"
+    + _SI_NOT_READ_NOTE
 )
 _PAPER_PROVENANCE = Provenance(
     source_uri=PAPER_MD, citation_key=CITATION_KEY, sha256=PAPER_MD_SHA256

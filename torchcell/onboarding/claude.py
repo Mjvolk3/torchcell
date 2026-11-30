@@ -5,9 +5,13 @@
 """Run one headless Claude Code session and read back its typed result.
 
 Each model stage of the pipeline is one ``claude -p`` process whose working
-directory is the candidate's worktree. The prompt goes in on stdin, the final
-answer comes back as JSON validated against the stage's schema, and the raw JSON
-is written to a transcript file for debugging.
+directory is the candidate's worktree. The stage prompt goes in on stdin; the
+static rules go in as an appended system prompt, identical for every candidate,
+so they sit in the cached prefix and are read from cache by every later session.
+The run streams every event (``--output-format stream-json``) and the whole
+stream is written to a ``.jsonl`` trajectory file; the last ``result`` event
+carries the answer validated against the stage's JSON schema, the token usage
+and the cache counters.
 
 Credentials: ``api_key`` passes ``ANTHROPIC_API_KEY`` through; ``subscription``
 passes ``CLAUDE_CODE_OAUTH_TOKEN`` (from ``claude setup-token``) and removes the API
@@ -20,11 +24,12 @@ import json
 import os
 import subprocess
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel
 
-Credential = Literal["api_key", "subscription"]
+from torchcell.onboarding.config import Credential
+
 CREDENTIAL_VAR: dict[Credential, str] = {
     "api_key": "ANTHROPIC_API_KEY",
     "subscription": "CLAUDE_CODE_OAUTH_TOKEN",
@@ -39,10 +44,14 @@ ALLOWED_TOOLS = (
     "WebFetch",
     "WebSearch",
 )
+# Text an API or usage limit leaves in a failed run's result. The 429 and 529
+# status codes are the reliable signal; the phrases cover a limit reported as text.
+RATE_LIMIT_STATUS = (429, 529)
+RATE_LIMIT_PHRASES = ("rate limit", "rate_limit", "usage limit", "overloaded")
 
 
 class ClaudeResult(BaseModel):
-    """The fields of a headless run's final JSON object that the pipeline uses."""
+    """The fields of a headless run's final ``result`` event that the pipeline uses."""
 
     returncode: int
     subtype: str
@@ -52,6 +61,23 @@ class ClaudeResult(BaseModel):
     cost_usd: float
     result_text: str
     structured: dict[str, Any] | None
+    api_error_status: int | None = None
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
+    web_searches: int = 0
+    duration_s: float = 0.0
+
+    @property
+    def rate_limited(self) -> bool:
+        """Whether the run ended on a rate or usage limit and is worth relaunching."""
+        if self.structured is not None:
+            return False
+        if self.api_error_status in RATE_LIMIT_STATUS:
+            return True
+        text = self.result_text.lower()
+        return self.is_error and any(p in text for p in RATE_LIMIT_PHRASES)
 
 
 def child_env(credential: Credential, environ: dict[str, str]) -> dict[str, str]:
@@ -69,16 +95,24 @@ def child_env(credential: Credential, environ: dict[str, str]) -> dict[str, str]
 
 
 def build_command(
-    *, schema: dict[str, Any], max_turns: int, model: str | None, resume: str | None
+    *,
+    schema: dict[str, Any],
+    system_prompt: str,
+    max_turns: int,
+    model: str | None,
+    resume: str | None,
 ) -> list[str]:
     """The ``claude -p`` argument list for one stage session."""
     cmd = [
         "claude",
         "-p",
         "--output-format",
-        "json",
+        "stream-json",
+        "--verbose",
         "--json-schema",
         json.dumps(schema),
+        "--append-system-prompt",
+        system_prompt,
         "--max-turns",
         str(max_turns),
         "--permission-mode",
@@ -94,11 +128,31 @@ def build_command(
 
 
 def parse_result(returncode: int, stdout: str) -> ClaudeResult:
-    """Read the final JSON object of a ``--output-format json`` run."""
-    payload = json.loads(stdout)
-    # A run that streamed several objects ends with the one typed "result".
-    if isinstance(payload, list):
-        payload = next(p for p in reversed(payload) if p.get("type") == "result")
+    """Read the last ``result`` event of a streamed run.
+
+    A stream with no ``result`` event (the process died first) parses to an error
+    result whose text is the tail of what was printed.
+    """
+    events = []
+    for line in stdout.splitlines():
+        if line.startswith("{"):
+            events.append(json.loads(line))
+    results = [e for e in events if e.get("type") == "result"]
+    if not results:
+        return ClaudeResult(
+            returncode=returncode,
+            subtype="no_result_event",
+            is_error=True,
+            session_id=next(
+                (e["session_id"] for e in events if e.get("session_id")), None
+            ),
+            num_turns=0,
+            cost_usd=0.0,
+            result_text=stdout[-600:],
+            structured=None,
+        )
+    payload = results[-1]
+    usage = payload.get("usage") or {}
     return ClaudeResult(
         returncode=returncode,
         subtype=str(payload.get("subtype", "")),
@@ -108,6 +162,15 @@ def parse_result(returncode: int, stdout: str) -> ClaudeResult:
         cost_usd=float(payload.get("total_cost_usd", 0.0)),
         result_text=str(payload.get("result", "")),
         structured=payload.get("structured_output"),
+        api_error_status=payload.get("api_error_status"),
+        input_tokens=int(usage.get("input_tokens", 0)),
+        output_tokens=int(usage.get("output_tokens", 0)),
+        cache_read_tokens=int(usage.get("cache_read_input_tokens", 0)),
+        cache_write_tokens=int(usage.get("cache_creation_input_tokens", 0)),
+        web_searches=int(
+            (usage.get("server_tool_use") or {}).get("web_search_requests", 0)
+        ),
+        duration_s=float(payload.get("duration_ms", 0)) / 1000.0,
     )
 
 
@@ -116,31 +179,37 @@ def run_claude(
     *,
     cwd: Path,
     schema: dict[str, Any],
+    system_prompt: str,
     max_turns: int,
     transcript: Path,
     credential: Credential,
     model: str | None = None,
     resume: str | None = None,
 ) -> ClaudeResult:
-    """Run one session in ``cwd``, write its transcript, return the parsed result."""
-    proc = subprocess.run(
-        build_command(schema=schema, max_turns=max_turns, model=model, resume=resume),
-        input=prompt,
-        cwd=cwd,
-        env=child_env(credential, dict(os.environ)),
-        capture_output=True,
-        text=True,
-    )
+    """Run one session in ``cwd``, stream its trajectory to disk, return the result.
+
+    ``transcript`` receives the event stream as it is produced, so a running
+    session can be watched with ``tail -f``; the prompt and stderr go beside it.
+    """
     transcript.parent.mkdir(parents=True, exist_ok=True)
-    transcript.write_text(
-        json.dumps(
-            {
-                "prompt": prompt,
-                "returncode": proc.returncode,
-                "stdout": proc.stdout,
-                "stderr": proc.stderr,
-            },
-            indent=1,
+    transcript.with_suffix(".prompt.md").write_text(prompt)
+    with (
+        transcript.open("w") as out,
+        transcript.with_suffix(".stderr.txt").open("w") as err,
+    ):
+        proc = subprocess.run(
+            build_command(
+                schema=schema,
+                system_prompt=system_prompt,
+                max_turns=max_turns,
+                model=model,
+                resume=resume,
+            ),
+            input=prompt,
+            cwd=cwd,
+            env=child_env(credential, dict(os.environ)),
+            stdout=out,
+            stderr=err,
+            text=True,
         )
-    )
-    return parse_result(proc.returncode, proc.stdout)
+    return parse_result(proc.returncode, transcript.read_text())

@@ -3,13 +3,16 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/onboarding/test_orchestrator.py
 """The stage loop, driven by a fake runner and fake checks."""
 
+import os
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from torchcell.onboarding import orchestrator
+from torchcell.onboarding import orchestrator, stages
 from torchcell.onboarding.claude import ClaudeResult
+from torchcell.onboarding.config import PipelineConfig
+from torchcell.onboarding.ledger import read_events
 from torchcell.onboarding.stages import CheckResult, Stage
 from torchcell.onboarding.state import (
     Candidate,
@@ -19,13 +22,19 @@ from torchcell.onboarding.state import (
     load_run,
 )
 
+DONE = {"status": "done", "summary": "ok", "dataset_classes": ["C"]}
+
 
 def make_run() -> CandidateRun:
     candidate = Candidate(slug="albert2018", row_name="Albert 2018 (eQTL)", doi="d")
-    return CandidateRun(candidate=candidate, worktree="/wt", citation_key="k")
+    return CandidateRun(
+        candidate=candidate, worktree=os.environ["DATA_ROOT"], citation_key="k"
+    )
 
 
-def result(structured: dict[str, Any] | None, session: str = "s1") -> ClaudeResult:
+def result(
+    structured: dict[str, Any] | None, session: str = "s1", **kw: Any
+) -> ClaudeResult:
     return ClaudeResult(
         returncode=0,
         subtype="success" if structured else "error_max_turns",
@@ -33,8 +42,11 @@ def result(structured: dict[str, Any] | None, session: str = "s1") -> ClaudeResu
         session_id=session,
         num_turns=3,
         cost_usd=1.0,
-        result_text="",
+        result_text=kw.pop("result_text", ""),
         structured=structured,
+        cache_read_tokens=90,
+        cache_write_tokens=10,
+        **kw,
     )
 
 
@@ -52,7 +64,7 @@ class FakeRunner:
         return self.results[len(self.calls) - 1]
 
 
-def stages(checks: dict[StageName, list[bool]]) -> tuple[Stage, ...]:
+def fake_stages(checks: dict[StageName, list[bool]]) -> tuple[Stage, ...]:
     def make(name: StageName) -> Stage:
         answers = iter(checks[name])
         return Stage(
@@ -65,24 +77,33 @@ def stages(checks: dict[StageName, list[bool]]) -> tuple[Stage, ...]:
     return tuple(make(n) for n in checks)
 
 
+def context(
+    runner: FakeRunner, sleeps: list[float] | None = None
+) -> orchestrator.Context:
+    config = PipelineConfig.model_validate({"limits": {"launch_interval_s": 0}})
+    return orchestrator.Context(
+        config,
+        runner=runner,
+        sleep=(sleeps if sleeps is not None else []).append,
+        pipeline=("abc123def", True),
+    )
+
+
 @pytest.fixture(autouse=True)
 def data_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DATA_ROOT", str(tmp_path))
-
-
-DONE = {"status": "done", "summary": "ok", "dataset_classes": ["C"]}
 
 
 def test_a_failed_check_is_sent_back_into_the_same_session(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        orchestrator,
+        stages,
         "STAGES",
-        stages({StageName.mirror: [True], StageName.gate: [False, True]}),
+        fake_stages({StageName.mirror: [True], StageName.gate: [False, True]}),
     )
     runner = FakeRunner([result(DONE), result(DONE)])
-    run = orchestrator.advance(make_run(), credential="api_key", runner=runner)
+    run = orchestrator.advance(make_run(), context(runner))
     gate = run.stages[StageName.gate]
     assert run.stages[StageName.mirror].status is StageStatus.passed
     assert gate.status is StageStatus.passed
@@ -90,72 +111,135 @@ def test_a_failed_check_is_sent_back_into_the_same_session(
     assert runner.calls[0]["resume"] is None
     assert runner.calls[1]["resume"] == "s1"
     assert "gate check" in runner.calls[1]["prompt"]
+    assert runner.calls[0]["model"] == "claude-sonnet-5-5"
+    assert runner.calls[0]["system_prompt"] == stages.system_prompt()
     assert load_run("albert2018").stages[StageName.gate].status is StageStatus.passed
+
+
+def test_every_step_reaches_the_ledger_with_the_pipeline_commit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        fake_stages({StageName.mirror: [True], StageName.gate: [True]}),
+    )
+    orchestrator.advance(make_run(), context(FakeRunner([result(DONE)])))
+    events = read_events()
+    assert [(e.stage, e.kind, e.status) for e in events] == [
+        ("mirror", "check", "passed"),
+        ("mirror", "stage_end", "passed"),
+        ("gate", "session", "success"),
+        ("gate", "check", "passed"),
+        ("gate", "stage_end", "passed"),
+    ]
+    assert {e.pipeline_commit for e in events} == {"abc123def"}
+    assert all(e.pipeline_dirty for e in events)
+    assert len({e.run_id for e in events}) == 1
+    session = events[2]
+    assert (session.cache_read_tokens, session.cache_write_tokens) == (90, 10)
+    assert len(session.prompt_sha256) == 64 and session.model == "claude-sonnet-5-5"
+    assert session.transcript.endswith("albert2018/gate-1.jsonl")
 
 
 def test_a_blocked_outcome_stops_the_candidate_without_running_the_check(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        orchestrator,
+        stages,
         "STAGES",
-        stages({StageName.mirror: [True], StageName.gate: [], StageName.raw: [True]}),
+        fake_stages(
+            {StageName.mirror: [True], StageName.gate: [], StageName.raw: [True]}
+        ),
     )
     blocked = {"status": "blocked", "summary": "s", "blockers": ["paywalled SI"]}
     runner = FakeRunner([result(blocked)])
-    run = orchestrator.advance(make_run(), credential="api_key", runner=runner)
+    run = orchestrator.advance(make_run(), context(runner))
     assert run.stages[StageName.gate].status is StageStatus.blocked
+    assert run.stages[StageName.gate].check_message == "paywalled SI"
     assert run.stages[StageName.raw].status is StageStatus.pending
     assert len(runner.calls) == 1
+    assert orchestrator.resumable(run) is False
 
 
-def test_a_failing_code_stage_blocks_before_any_session(
+def test_a_failing_code_stage_blocks_before_any_session_and_stays_resumable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        orchestrator,
+        stages,
         "STAGES",
-        stages({StageName.mirror: [False], StageName.gate: [True]}),
+        fake_stages({StageName.mirror: [False], StageName.gate: [True]}),
     )
     runner = FakeRunner([])
-    run = orchestrator.advance(make_run(), credential="api_key", runner=runner)
+    run = orchestrator.advance(make_run(), context(runner))
     assert run.stages[StageName.mirror].status is StageStatus.blocked
     assert run.stages[StageName.mirror].check_message == "mirror check"
     assert runner.calls == []
+    assert orchestrator.resumable(run) is True
 
 
 def test_attempts_are_capped_and_a_session_without_output_counts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        orchestrator,
+        stages,
         "STAGES",
-        stages({StageName.mirror: [True], StageName.gate: [False, False]}),
+        fake_stages({StageName.mirror: [True], StageName.gate: [False, False]}),
     )
     runner = FakeRunner([result(None), result(DONE), result(DONE)])
-    run = orchestrator.advance(make_run(), credential="api_key", runner=runner)
+    run = orchestrator.advance(make_run(), context(runner))
     gate = run.stages[StageName.gate]
     assert gate.status is StageStatus.failed
-    assert gate.attempts == orchestrator.MAX_ATTEMPTS == 3
-    assert len(runner.calls) == 3
+    assert gate.attempts == 3 and len(runner.calls) == 3
+    assert orchestrator.resumable(run) is False
+
+
+def test_a_rate_limited_session_waits_with_backoff_and_is_not_an_attempt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        fake_stages({StageName.mirror: [True], StageName.gate: [True]}),
+    )
+    limited = result(None, api_error_status=429)
+    runner = FakeRunner([limited, limited, result(DONE)])
+    sleeps: list[float] = []
+    run = orchestrator.advance(make_run(), context(runner, sleeps))
+    gate = run.stages[StageName.gate]
+    assert gate.status is StageStatus.passed
+    assert gate.attempts == 1 and gate.rate_limit_waits == 2
+    assert sleeps == [120.0, 240.0]
+    assert runner.calls[1]["resume"] == "s1"
+    assert [e.kind for e in read_events() if e.stage == "gate"].count(
+        "rate_limited"
+    ) == 2
 
 
 def test_until_stops_after_the_named_stage_and_a_rerun_skips_passed_stages(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        orchestrator,
+        stages,
         "STAGES",
-        stages(
+        fake_stages(
             {StageName.mirror: [True], StageName.gate: [True], StageName.raw: [True]}
         ),
     )
     runner = FakeRunner([result(DONE), result(DONE, session="s2")])
-    run = orchestrator.advance(
-        make_run(), credential="api_key", until=StageName.gate, runner=runner
-    )
+    ctx = context(runner)
+    run = orchestrator.advance(make_run(), ctx, until=StageName.gate)
     assert run.next_stage() is StageName.raw and len(runner.calls) == 1
-    run = orchestrator.advance(run, credential="api_key", runner=runner)
+    assert orchestrator.resumable(run) is True
+    run = orchestrator.advance(run, ctx)
     assert run.stages[StageName.raw].status is StageStatus.passed
     assert run.stages[StageName.raw].session_id == "s2"
     assert len(runner.calls) == 2
+
+
+def test_launch_gate_sleeps_only_for_the_remaining_interval() -> None:
+    sleeps: list[float] = []
+    gate = orchestrator.LaunchGate(1000.0, sleeps.append)
+    gate.wait()
+    gate.wait()
+    assert len(sleeps) == 1 and 999.0 < sleeps[0] <= 1000.0

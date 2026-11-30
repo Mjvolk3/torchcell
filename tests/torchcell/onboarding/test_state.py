@@ -87,3 +87,11 @@ def test_save_and_load_round_trip(
 def test_slug_rejects_characters_a_branch_name_should_not_carry() -> None:
     with pytest.raises(ValueError):
         Candidate(slug="Albert 2018", row_name="r", doi="d")
+
+
+def test_a_record_written_before_a_stage_existed_gains_it_as_pending() -> None:
+    old = make_run().model_dump(mode="json")
+    del old["stages"]["review"]
+    run = CandidateRun.model_validate(old)
+    assert list(run.stages) == list(StageName)
+    assert run.stages[StageName.review].status is StageStatus.pending

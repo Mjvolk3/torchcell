@@ -1,0 +1,31 @@
+# Lessons from earlier dataset additions
+
+Each line is something that went wrong before. Add a line when a pipeline run
+teaches a new one; keep them general, one or two sentences each.
+
+- A loader once refused 317,234 measured records because a later annotation had
+  renamed 35 genes. Released names are stored as released; nothing is dropped for
+  failing to resolve.
+- A count that matches a pin is not proof that no record was lost. Compare stored
+  records with the released row count and explain every difference.
+- A paper's abstract often understates or overstates its release. Count rows in
+  the downloaded file; never quote the abstract's number as the record count.
+- Supplementary tables have been found shifted by one row against their own index
+  column. Check a few named records against the paper's text before trusting a
+  join.
+- When the SI gives only a range for a replicate count, back-solve it from another
+  released statistic, or take the conservative lower end. Never the optimistic end.
+- Replicates the source releases individually are stored one record per replicate,
+  not collapsed to a mean and SD.
+- A file behind a login or a proof-of-work page (Dryad 401, PMC file downloads,
+  nature.com) cannot be fetched by script. That is a blocker to report with the
+  URL, not something to route around with another copy.
+- Mendeley Data is not used as a source.
+- Two citation keys can exist for one DOI. Use the key whose mirror directory
+  holds the data, and say which one you used.
+- A pre-existing processed store makes a build refuse; pass
+  `--retire-existing` so the old one is set aside, never deleted.
+- Shared pin tests (adapter cases, build-time projection, runner registries) are
+  re-derived from the merged tree, never edited by adding a delta.
+- The same paper can already be served through a compendium. The gate's overlap
+  check decides; do not load a second copy of records the graph already holds.

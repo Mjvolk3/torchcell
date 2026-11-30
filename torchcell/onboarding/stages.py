@@ -50,7 +50,7 @@ class Stage(BaseModel):
     check: Check
 
     def prompt(self, run: CandidateRun) -> str:
-        """Shared rules, then this stage's instructions, filled for the candidate."""
+        """The candidate header, then this stage's instructions, both filled in."""
         c = run.candidate
         fields = {
             "row_name": c.row_name,
@@ -64,9 +64,20 @@ class Stage(BaseModel):
             "raw_dir": str(raw_root() / (run.citation_key or "")),
             "dataset_classes": ", ".join(run.dataset_classes()),
         }
-        text = (PROMPTS / "rules.md").read_text() + "\n\n"
+        text = (PROMPTS / "candidate.md").read_text() + "\n"
         text += (PROMPTS / f"{self.name}.md").read_text()
         return text.format(**fields)
+
+
+def system_prompt() -> str:
+    """The rules and the lessons, identical for every candidate and every stage.
+
+    Nothing candidate-specific may enter this text: it is the part of every
+    session's prompt that is shared, which is what lets it be served from cache.
+    """
+    return (
+        (PROMPTS / "rules.md").read_text() + "\n" + (PROMPTS / "lessons.md").read_text()
+    )
 
 
 def mirror_root() -> Path:
@@ -206,5 +217,6 @@ STAGES: tuple[Stage, ...] = (
     Stage(name=StageName.raw, kind="model", max_turns=80, check=check_raw),
     Stage(name=StageName.loader, kind="model", max_turns=300, check=check_loader),
     Stage(name=StageName.build, kind="model", max_turns=120, check=check_build),
+    Stage(name=StageName.review, kind="model", max_turns=120, check=check_loader),
     Stage(name=StageName.pr, kind="model", max_turns=60, check=check_pr),
 )

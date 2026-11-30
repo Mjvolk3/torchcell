@@ -2,23 +2,30 @@
 # [[torchcell.onboarding.orchestrator]]
 # https://github.com/Mjvolk3/torchcell/tree/main/torchcell/onboarding/orchestrator.py
 # Test file: tests/torchcell/onboarding/test_orchestrator.py
-"""Drive one candidate through the stages, saving state after every step.
+"""Drive one candidate through the stages, saving state and logging every step.
 
 The loop is deterministic. For each stage that has not passed: a ``code`` stage
 runs its check; a ``model`` stage runs a headless Claude session and then its
 check. A check that fails sends its message back into the same session, up to
-``MAX_ATTEMPTS`` sessions per stage. A stage the model reports as blocked, or one
-that runs out of attempts, stops the candidate there; rerunning resumes at that
-stage with the stored session.
+``limits.max_attempts`` sessions per stage. A session that ends on a rate limit
+is relaunched after a growing wait and does not count as an attempt. A stage the
+model reports as blocked, or one that runs out of attempts, stops the candidate
+there. Every session, check and stage end is written to the ledger with the
+pipeline's commit and the prompt's sha256.
 """
 
 import subprocess
+import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from torchcell.onboarding.claude import ClaudeResult, Credential, run_claude
-from torchcell.onboarding.stages import STAGES, Stage
+from torchcell.onboarding import stages as stage_defs
+from torchcell.onboarding.claude import ClaudeResult, run_claude
+from torchcell.onboarding.config import PipelineConfig
+from torchcell.onboarding.ledger import append_event, git_head, new_event, sha256_text
+from torchcell.onboarding.stages import Stage
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
@@ -30,8 +37,47 @@ from torchcell.onboarding.state import (
     save_run,
 )
 
-MAX_ATTEMPTS = 3
 Runner = Callable[..., ClaudeResult]
+PIPELINE_CHECKOUT = Path(__file__).resolve().parents[2]
+
+
+class LaunchGate:
+    """Spaces session launches across the batch's workers by a minimum interval."""
+
+    def __init__(self, interval_s: float, sleep: Callable[[float], None] = time.sleep):
+        """Hold the interval and the sleep function (replaceable in tests)."""
+        self.interval_s = interval_s
+        self.sleep = sleep
+        self._lock = threading.Lock()
+        self._last = 0.0
+
+    def wait(self) -> None:
+        """Block until the interval since the previous launch has passed."""
+        with self._lock:
+            delay = self._last + self.interval_s - time.monotonic()
+            if delay > 0:
+                self.sleep(delay)
+            self._last = time.monotonic()
+
+
+class Context:
+    """What one pipeline invocation shares across its candidates."""
+
+    def __init__(
+        self,
+        config: PipelineConfig,
+        *,
+        runner: Runner = run_claude,
+        sleep: Callable[[float], None] = time.sleep,
+        pipeline: tuple[str, bool] | None = None,
+    ):
+        """Stamp the invocation with a run id and the pipeline's git state."""
+        self.config = config
+        self.runner = runner
+        self.sleep = sleep
+        self.gate = LaunchGate(config.limits.launch_interval_s, sleep)
+        self.commit, self.dirty = pipeline or git_head(PIPELINE_CHECKOUT)
+        self.run_id = f"{now()}-{self.commit[:8]}"
 
 
 def main_repo(cwd: Path) -> Path:
@@ -77,51 +123,130 @@ def retry_prompt(message: str) -> str:
     )
 
 
-def run_stage(
-    run: CandidateRun,
-    stage: Stage,
-    *,
-    credential: Credential,
-    model: str | None,
-    runner: Runner,
-) -> StageStatus:
+def worktree_head(run: CandidateRun) -> str:
+    """The candidate branch's commit, or empty when the worktree is not a checkout."""
+    proc = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=run.worktree, capture_output=True, text=True
+    )
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def resumable(run: CandidateRun) -> bool:
+    """Whether another pass can move this candidate without a person.
+
+    A code stage is always worth rechecking (a paper may have reached the mirror
+    since). A model stage is resumed when it never finished; one that ended
+    blocked or failed waits for someone to read why.
+    """
+    name = run.next_stage()
+    if name is None:
+        return False
+    stage = next(s for s in stage_defs.STAGES if s.name == name)
+    if stage.kind == "code":
+        return True
+    return run.stages[name].status in (StageStatus.pending, StageStatus.running)
+
+
+def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
     """Run one stage to passed, blocked or failed, saving state as it goes."""
+    slug, limits = run.candidate.slug, ctx.config.limits
     record = run.stages[stage.name]
     record.status = StageStatus.running
     record.started_at = record.started_at or now()
     save_run(run)
 
+    def log(kind: Any, **fields: Any) -> None:
+        event = new_event(ctx.run_id, slug, stage.name, kind)
+        append_event(
+            event.model_copy(
+                update={
+                    "pipeline_commit": ctx.commit,
+                    "pipeline_dirty": ctx.dirty,
+                    "worktree_head": worktree_head(run),
+                    **fields,
+                }
+            )
+        )
+
+    def finish(status: StageStatus) -> StageStatus:
+        record.status = status
+        record.ended_at = now()
+        save_run(run)
+        log(
+            "stage_end",
+            status=status,
+            attempt=record.attempts,
+            message=record.check_message,
+        )
+        return status
+
     if stage.kind == "code":
         result = stage.check(run)
         record.check_message = result.message
-        record.status = StageStatus.passed if result.ok else StageStatus.blocked
-        record.ended_at = now()
-        save_run(run)
-        return record.status
+        log("check", status="passed" if result.ok else "failed", message=result.message)
+        return finish(StageStatus.passed if result.ok else StageStatus.blocked)
 
     schema: dict[str, Any] = StageOutcome.model_json_schema()
+    system = stage_defs.system_prompt()
+    model = ctx.config.models[stage.name]
     prompt = (
         retry_prompt(record.check_message) if record.session_id else stage.prompt(run)
     )
-    while record.attempts < MAX_ATTEMPTS:
+    wait_s = limits.rate_limit_backoff_s
+    waits_this_call = 0
+    while record.attempts < limits.max_attempts:
         record.attempts += 1
-        transcript = (
-            run_dir(run.candidate.slug) / f"{stage.name}-{record.attempts}.json"
-        )
+        transcript = run_dir(slug) / f"{stage.name}-{record.attempts}.jsonl"
+        if waits_this_call:
+            transcript = transcript.with_suffix(f".retry{waits_this_call}.jsonl")
         record.transcripts.append(str(transcript))
-        claude = runner(
+        save_run(run)
+        ctx.gate.wait()
+        claude = ctx.runner(
             prompt,
             cwd=Path(run.worktree),
             schema=schema,
-            max_turns=stage.max_turns,
+            system_prompt=system,
+            max_turns=ctx.config.max_turns[stage.name],
             transcript=transcript,
-            credential=credential,
+            credential=ctx.config.credential,
             model=model,
             resume=record.session_id,
         )
         record.session_id = claude.session_id or record.session_id
         record.turns += claude.num_turns
         record.cost_usd += claude.cost_usd
+        log(
+            "session",
+            status=claude.subtype,
+            attempt=record.attempts,
+            model=model,
+            session_id=record.session_id or "",
+            turns=claude.num_turns,
+            cost_usd=claude.cost_usd,
+            input_tokens=claude.input_tokens,
+            output_tokens=claude.output_tokens,
+            cache_read_tokens=claude.cache_read_tokens,
+            cache_write_tokens=claude.cache_write_tokens,
+            web_searches=claude.web_searches,
+            duration_s=claude.duration_s,
+            prompt_sha256=sha256_text(system + prompt),
+            transcript=str(transcript),
+        )
+        if claude.rate_limited and waits_this_call < limits.rate_limit_retries:
+            waits_this_call += 1
+            record.rate_limit_waits += 1
+            record.attempts -= 1
+            log(
+                "rate_limited",
+                message=f"waiting {wait_s:.0f}s",
+                attempt=waits_this_call,
+            )
+            save_run(run)
+            ctx.sleep(wait_s)
+            wait_s *= limits.backoff_factor
+            prompt = "The session was cut off by a rate limit. Continue the stage."
+            continue
         if claude.structured is None:
             record.check_message = (
                 f"session ended without a result ({claude.subtype}): "
@@ -133,36 +258,32 @@ def run_stage(
             continue
         record.outcome = StageOutcome.model_validate(claude.structured)
         if record.outcome.status == "blocked":
-            record.status = StageStatus.blocked
-            break
+            record.check_message = "; ".join(record.outcome.blockers)
+            return finish(StageStatus.blocked)
         result = stage.check(run)
         record.check_message = result.message
+        log(
+            "check",
+            status="passed" if result.ok else "failed",
+            attempt=record.attempts,
+            message=result.message,
+        )
         if result.ok:
-            record.status = StageStatus.passed
-            break
+            return finish(StageStatus.passed)
         record.status = StageStatus.failed
         save_run(run)
         prompt = retry_prompt(result.message)
-    record.ended_at = now()
-    save_run(run)
-    return record.status
+    return finish(StageStatus.failed)
 
 
 def advance(
-    run: CandidateRun,
-    *,
-    credential: Credential,
-    until: StageName | None = None,
-    model: str | None = None,
-    runner: Runner = run_claude,
+    run: CandidateRun, ctx: Context, *, until: StageName | None = None
 ) -> CandidateRun:
     """Run stages in order until one does not pass, or ``until`` has passed."""
-    for stage in STAGES:
+    for stage in stage_defs.STAGES:
         if run.stages[stage.name].status is StageStatus.passed:
             continue
-        status = run_stage(
-            run, stage, credential=credential, model=model, runner=runner
-        )
+        status = run_stage(run, stage, ctx)
         if status is not StageStatus.passed or stage.name == until:
             break
     return run

@@ -16,6 +16,28 @@ ENVIRON = {
     "CLAUDE_CODE_SESSION_ID": "parent",
     "ANTHROPIC_BASE_URL": "x",
 }
+RESULT = {
+    "type": "result",
+    "subtype": "success",
+    "is_error": False,
+    "session_id": "s1",
+    "num_turns": 4,
+    "total_cost_usd": 0.5,
+    "duration_ms": 2500,
+    "result": "text",
+    "structured_output": {"status": "done", "summary": "x"},
+    "usage": {
+        "input_tokens": 6,
+        "output_tokens": 56,
+        "cache_read_input_tokens": 30903,
+        "cache_creation_input_tokens": 20586,
+        "server_tool_use": {"web_search_requests": 2},
+    },
+}
+
+
+def stream(*events: dict[str, object]) -> str:
+    return "\n".join(json.dumps(e) for e in events)
 
 
 def test_api_key_credential_passes_only_the_key() -> None:
@@ -34,52 +56,72 @@ def test_missing_credential_is_an_error() -> None:
         child_env("subscription", {"PATH": "/bin", "ANTHROPIC_API_KEY": "key"})
 
 
-def test_command_carries_schema_limits_and_never_bare() -> None:
-    cmd = build_command(schema={"type": "object"}, max_turns=7, model="m", resume="sid")
+def test_command_streams_carries_the_static_system_prompt_and_is_never_bare() -> None:
+    cmd = build_command(
+        schema={"type": "object"},
+        system_prompt="RULES",
+        max_turns=7,
+        model="m",
+        resume="sid",
+    )
     assert cmd[:2] == ["claude", "-p"]
+    assert cmd[cmd.index("--output-format") + 1] == "stream-json"
+    assert "--verbose" in cmd
     assert cmd[cmd.index("--json-schema") + 1] == '{"type": "object"}'
+    assert cmd[cmd.index("--append-system-prompt") + 1] == "RULES"
     assert cmd[cmd.index("--max-turns") + 1] == "7"
     assert cmd[cmd.index("--permission-mode") + 1] == "dontAsk"
     assert cmd[cmd.index("--model") + 1] == "m"
     assert cmd[cmd.index("--resume") + 1] == "sid"
-    assert "--bare" not in cmd
+    assert "WebSearch" in cmd and "--bare" not in cmd
 
 
 def test_command_omits_model_and_resume_when_unset() -> None:
-    cmd = build_command(schema={}, max_turns=1, model=None, resume=None)
+    cmd = build_command(
+        schema={}, system_prompt="", max_turns=1, model=None, resume=None
+    )
     assert "--model" not in cmd and "--resume" not in cmd
 
 
-def test_parse_reads_the_structured_output() -> None:
-    stdout = json.dumps(
-        {
-            "type": "result",
-            "subtype": "success",
-            "is_error": False,
-            "session_id": "s1",
-            "num_turns": 4,
-            "total_cost_usd": 0.5,
-            "result": "text",
-            "structured_output": {"status": "done", "summary": "x"},
-        }
+def test_parse_reads_the_last_result_event_with_usage_and_cache_counters() -> None:
+    result = parse_result(
+        0, stream({"type": "system"}, {"type": "assistant"}, RESULT, {"type": "system"})
     )
-    result = parse_result(0, stdout)
     assert result.session_id == "s1"
     assert result.num_turns == 4
     assert result.cost_usd == 0.5
+    assert result.duration_s == 2.5
     assert result.structured == {"status": "done", "summary": "x"}
+    assert (result.input_tokens, result.output_tokens) == (6, 56)
+    assert (result.cache_read_tokens, result.cache_write_tokens) == (30903, 20586)
+    assert result.web_searches == 2
+    assert result.rate_limited is False
 
 
-def test_parse_takes_the_result_object_from_a_list_and_reports_absent_output() -> None:
-    stdout = json.dumps(
-        [
-            {"type": "system"},
-            {"type": "result", "subtype": "error_max_turns", "is_error": True},
-            {"type": "task_notification"},
-        ]
+def test_a_stream_without_a_result_event_is_an_error_carrying_the_session() -> None:
+    result = parse_result(137, stream({"type": "system", "session_id": "s9"}))
+    assert result.subtype == "no_result_event"
+    assert result.is_error is True and result.structured is None
+    assert result.session_id == "s9" and result.returncode == 137
+
+
+@pytest.mark.parametrize(
+    ("fields", "limited"),
+    [
+        ({"api_error_status": 429, "is_error": True}, True),
+        ({"api_error_status": 529, "is_error": True}, True),
+        ({"is_error": True, "result": "Claude usage limit reached"}, True),
+        ({"is_error": True, "result": "max turns"}, False),
+        ({"is_error": False, "result": "the rate limit of the assay"}, False),
+    ],
+)
+def test_rate_limit_detection(fields: dict[str, object], limited: bool) -> None:
+    event = {"type": "result", "subtype": "error", **fields}
+    assert parse_result(1, stream(event)).rate_limited is limited
+
+
+def test_a_run_with_structured_output_is_never_rate_limited() -> None:
+    assert (
+        parse_result(0, stream({**RESULT, "api_error_status": 429})).rate_limited
+        is False
     )
-    result = parse_result(1, stdout)
-    assert result.subtype == "error_max_turns"
-    assert result.is_error is True
-    assert result.structured is None
-    assert result.returncode == 1

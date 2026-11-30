@@ -1,0 +1,4 @@
+{
+ "credential": "api_key",
+ "limits": {"concurrency": 3, "launch_interval_s": 30, "rate_limit_retries": 6, "rate_limit_backoff_s": 180}
+}

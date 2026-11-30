@@ -18,7 +18,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 STATE_DIRNAME = "torchcell-onboarding"
 STATE_FILENAME = "state.json"
@@ -32,6 +32,7 @@ class StageName(StrEnum):
     raw = "raw"
     loader = "loader"
     build = "build"
+    review = "review"
     pr = "pr"
 
 
@@ -81,6 +82,7 @@ class StageRecord(BaseModel):
     outcome: StageOutcome | None = None
     check_message: str = ""
     transcripts: list[str] = Field(default_factory=list)
+    rate_limit_waits: int = 0
 
 
 class Candidate(BaseModel):
@@ -106,6 +108,12 @@ class CandidateRun(BaseModel):
     stages: dict[StageName, StageRecord] = Field(
         default_factory=lambda: {s: StageRecord() for s in StageName}
     )
+
+    @model_validator(mode="after")
+    def fill_missing_stages(self) -> "CandidateRun":
+        """A record written before a stage existed gains that stage as pending."""
+        self.stages = {n: self.stages.get(n, StageRecord()) for n in StageName}
+        return self
 
     def next_stage(self) -> StageName | None:
         """The first stage that has not passed, or None when all have."""

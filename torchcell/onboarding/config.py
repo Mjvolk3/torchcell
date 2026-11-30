@@ -1,0 +1,91 @@
+# torchcell/onboarding/config.py
+# [[torchcell.onboarding.config]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/onboarding/config.py
+# Test file: tests/torchcell/onboarding/test_config.py
+"""Tunable settings of the onboarding pipeline, in one typed record.
+
+Everything a run might want to vary lives here so two runs can be compared by
+their config: the credential, the model each stage uses, turn limits, and the
+pacing that keeps a batch under the account's rate limits. A JSON file passed
+with ``--config`` overrides any subset of the defaults.
+"""
+
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from torchcell.onboarding.state import StageName
+
+Credential = Literal["api_key", "subscription"]
+
+# Starting tiers, not measured optima: reading and bookkeeping stages on the
+# mid tier, the loader on the strongest model, the review on a different model
+# from the one that wrote the loader.
+DEFAULT_MODELS: dict[StageName, str] = {
+    StageName.gate: "claude-sonnet-5-5",
+    StageName.raw: "claude-sonnet-5-5",
+    StageName.loader: "claude-fable-5-2",
+    StageName.build: "claude-sonnet-5-5",
+    StageName.review: "claude-opus-5-5",
+    StageName.pr: "claude-haiku-5-5",
+}
+DEFAULT_MAX_TURNS: dict[StageName, int] = {
+    StageName.gate: 80,
+    StageName.raw: 80,
+    StageName.loader: 300,
+    StageName.build: 120,
+    StageName.review: 120,
+    StageName.pr: 60,
+}
+
+
+class Limits(BaseModel):
+    """Pacing and retry settings that keep a batch under the rate limits."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    concurrency: int = Field(
+        default=2, ge=1, description="Candidates advanced at once."
+    )
+    launch_interval_s: float = Field(
+        default=30.0, ge=0, description="Minimum seconds between two session launches."
+    )
+    rate_limit_retries: int = Field(
+        default=4, ge=0, description="Relaunches of a session that hit a rate limit."
+    )
+    rate_limit_backoff_s: float = Field(
+        default=120.0, ge=0, description="Wait before the first relaunch."
+    )
+    backoff_factor: float = Field(
+        default=2.0, ge=1, description="Multiplier on the wait after each relaunch."
+    )
+    max_attempts: int = Field(
+        default=3, ge=1, description="Sessions per stage before it is marked failed."
+    )
+
+
+class PipelineConfig(BaseModel):
+    """One run's settings; recorded in the ledger with every stage event."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    credential: Credential = "api_key"
+    limits: Limits = Field(default_factory=Limits)
+    models: dict[StageName, str] = Field(default_factory=lambda: dict(DEFAULT_MODELS))
+    max_turns: dict[StageName, int] = Field(
+        default_factory=lambda: dict(DEFAULT_MAX_TURNS)
+    )
+
+
+def load_config(path: Path | None) -> PipelineConfig:
+    """The defaults, with the JSON file's keys laid over them when one is given."""
+    if path is None:
+        return PipelineConfig()
+    given = PipelineConfig.model_validate_json(path.read_text())
+    return given.model_copy(
+        update={
+            "models": {**DEFAULT_MODELS, **given.models},
+            "max_turns": {**DEFAULT_MAX_TURNS, **given.max_turns},
+        }
+    )

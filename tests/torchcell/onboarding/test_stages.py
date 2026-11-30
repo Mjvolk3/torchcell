@@ -8,7 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from torchcell.onboarding.stages import STAGES, check_build, check_mirror, check_raw
+from torchcell.onboarding.stages import (
+    STAGES,
+    check_build,
+    check_mirror,
+    check_raw,
+    system_prompt,
+)
 from torchcell.onboarding.state import Candidate, CandidateRun, StageName, StageOutcome
 
 
@@ -21,14 +27,7 @@ def make_run(worktree: str = "/wt") -> CandidateRun:
 
 def test_stages_cover_every_stage_name_in_order() -> None:
     assert [s.name for s in STAGES] == list(StageName)
-    assert [s.kind for s in STAGES] == [
-        "code",
-        "model",
-        "model",
-        "model",
-        "model",
-        "model",
-    ]
+    assert [s.kind for s in STAGES] == ["code"] + ["model"] * 6
 
 
 def test_every_model_stage_prompt_fills_without_leftover_fields(
@@ -45,6 +44,7 @@ def test_every_model_stage_prompt_fills_without_leftover_fields(
         assert "feat/scerevisiae-albert2018" in text
         assert f"# Stage: {stage.name}" in text
         assert "{" not in text and "}" not in text
+        assert "The data is the data" not in text
     assert str(tmp_path / "torchcell-raw" / "albertGenetics2018") in STAGES[2].prompt(
         run
     )
@@ -91,3 +91,12 @@ def test_build_check_fails_without_a_named_or_existing_report(tmp_path: Path) ->
     )
     result = check_build(run)
     assert result.ok is False and result.message == f"{report} is missing"
+
+
+def test_system_prompt_is_static_and_holds_rules_and_lessons() -> None:
+    text = system_prompt()
+    assert "The data is the data" in text
+    assert "# Lessons from earlier dataset additions" in text
+    assert "WebSearch" in text
+    assert "{" not in text and "}" not in text
+    assert "albert" not in text.lower()

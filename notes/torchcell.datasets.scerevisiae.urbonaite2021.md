@@ -1,0 +1,45 @@
+---
+id: 4fpg44zk5x4rdzxd30lm6tg
+title: Urbonaite2021
+desc: ''
+updated: 1796018216740
+created: 1796018216740
+---
+
+## 2026.11.29 - Urbonaite 2021 yeastDrop-Seq: 844 single-cell records, loader written
+
+Loader: `torchcell/datasets/scerevisiae/urbonaite2021.py` (`DrugTreatmentDropSeqUrbonaite2021Dataset`, dev store `data/torchcell/drug_treatment_dropseq_urbonaite2021`). Source: Urbonaite G, Lee JTH, Liu P, Parada GE, Hemberg M, Acar M. Commun Biol 2021;4:822, doi:10.1038/s42003-021-02320-w, citation key `urbonaiteYeastoptimizedSinglecellTranscriptomics2021`, GEO GSE165686. Verifier: `torchcell/verification/dropseq_expression.py`. Adapter: `torchcell/adapters/urbonaite2021_adapter.py`. Release inventory: `experiments/database/scripts/urbonaite2021_release_inventory.py`. The dev store has not been built under slurm yet; the counts below were measured on the pinned raw bytes by the loader's `read_release` and on a throwaway build under `/tmp`.
+
+### Counts
+
+| quantity | released | stored | difference |
+|---|---|---|---|
+| cells (matrix columns, metadata rows) | 844 | 844 records | 0 |
+| nonzero matrix entries | 460,503 | 460,503 `umi_count` keys | 0 |
+| UMIs | 910,561 | 910,561 | 0 |
+| features | 4,777 | 4,777 (the pinned universe) | 0 |
+| cells per sample | DMSO 233, Guanine 258, MPA 85, Guanine_MPA 268 | the same | 0 |
+| metadata analysis columns | 7 columns x 844 rows | 0 in records, all in `preprocess/data.csv` | see below |
+
+One reference: the 233 DMSO cells summed (311,199 UMIs over 3,500 detected features). The 233 cells are also records.
+
+### What the release carries that the records do not
+
+- `sc3_8_clusters`, `sc3_4_clusters`, `PC_1`, `PC_2`, `PC_3`, `UMAP_1`, `UMAP_2` (844 values each): the authors' clustering and embedding of the same counts. They are analysis outputs, not measurements, and no schema field holds them. The loader writes them per cell to `preprocess/data.csv`.
+- Nothing else. No cell is refused, pooled or filtered. The paper counts 12 conserved doublets among the 844 cells ("identified by the four methods was 12 out of 844") and the release does not flag which; all 844 are stored as released.
+
+### Schema
+
+Drop-seq is not 10x Chromium, and `SingleCellExpressionPhenotype` pins its one tag to the 10x measurement, so the records use a sibling leaf, `DropSeqExpressionPhenotype` (`measurement_type` `dropseq_umi_count`), and the pair `DropSeqExpressionExperiment` / `DropSeqExpressionExperimentReference`. Additive; record `database/schema_changes/2026-11-29-dropseq-expression-sibling-leaf.json`. The impact tool reports `full_kg_rebuild` because the five union and map bindings gain a member and 22 served loaders hold those bindings in their closure.
+
+### Sourced values and typed gaps
+
+- Background: "Yeast cells with BY4741 genetic background (MATa his3Δ1 leu2Δ0 met15Δ0 ura3Δ0)" (Methods, `paper.md` sha256 `dc8c798a...`). Every allele is sourced to that sentence.
+- Conditions, as the Methods print them: (i) 10 uM DMSO; (ii) 10 uM DMSO and 10 uM mycophenolic acid; (iii) 10 uM DMSO, 10 uM guanine and 10 uM mycophenolic acid; (iv) 10 uM guanine. Condition (iv) names no DMSO, and none is stored for it. DMSO is stored as a 10 uM small-molecule perturbation because that is how the paper states it; it is never inferred to be a solvent.
+- Medium: "CSM minimal media containing 2% glucose", 10 mL, 18 h. No recipe is printed. The record keeps the paper's token as the medium name on the library `SC` composition (`base_medium` `SC`), which is the library's reading of a minimal medium with the CSM supplement. Follow-up: the minimal base is not named by the paper, so the SC composition is the library's and not a statement of this paper.
+- Typed gaps (`not_reported_by_primary`): growth temperature (the only temperature in the paper is the 30 C droplet incubation), oxygen regime, pre-culture.
+- Features are stored under the released names, a mix of ORF systematic names, non-coding RNA symbols and tRNA names. The verifier reports 4,732 of 4,777 as SGD systematic names (`feature_containment`, a report-class finding). Reads were aligned to Ensembl R64-1-1; the records pin the R64-4-1 assembly set the genomes tier holds.
+
+### Verifier, throwaway build
+
+All gate rules passed on a `/tmp` build of the real mirror (L0 structural, L1 count 844 and cell uniqueness, L2 release fidelity, reference fidelity and release totals, L3 measurement type, feature universe, conditions, 30 sourced values, compound and media identity, L4 paper statistics). This is not the dev-store verification; that table is appended when the store is built under slurm.

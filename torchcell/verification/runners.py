@@ -65,6 +65,9 @@ from torchcell.sequence.genome.ecoli.rel606 import REL606_ASSEMBLY
 from torchcell.sequence.genome.ecoli.w3110 import W3110_ASSEMBLY
 from torchcell.sequence.genome.pputida.kt2440 import KT2440_ASSEMBLY
 from torchcell.sequence.genome.registry import PETER2018_1011, SGD_S288C_R64, resolve
+from torchcell.verification.dropseq_expression import (
+    verify_dropseq_expression_streaming,
+)
 from torchcell.verification.environment_response import (
     verify_environment_response_dataset,
     verify_environment_response_dataset_streaming,
@@ -3505,6 +3508,87 @@ def run_pseudobulk_umi_count(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# --- begin urbonaite2021: Drop-seq single-cell UMI counts ---
+# A record is one released cell, so the verifier re-reads the released matrix and
+# compares every stored number.
+# --------------------------------------------------------------------------- #
+#: Urbonaite 2021: the share of the 4,777 released feature names that are SGD
+#: systematic names. A report-class finding, never a gate: the release names a feature
+#: by its gene symbol where the Ensembl annotation has one (LSR1, TLC1) and tRNAs by
+#: their tRNA name, and every name is stored as released.
+MIN_URBONAITE_FEATURE_CONTAINMENT = 0.99
+
+DROPSEQ_EXPRESSION_DATASETS: dict[str, dict[str, Any]] = {
+    "drug_treatment_dropseq_urbonaite2021": {
+        "root": "data/torchcell/drug_treatment_dropseq_urbonaite2021",
+        # one record per released cell: 233 DMSO + 258 Guanine + 85 MPA + 268
+        # Guanine_MPA
+        "expected_count": 844,
+        "min_feature_containment": MIN_URBONAITE_FEATURE_CONTAINMENT,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "urbonaiteYeastoptimizedSinglecellTranscriptomics2021/data/"
+                "GSE165686_yeastdropseq_dge.mtx.gz (raw mirror; GEO GSE165686 "
+                "supplementary file, with its features, barcodes and metadata tables)"
+            ),
+            citation_key="urbonaiteYeastoptimizedSinglecellTranscriptomics2021",
+            sha256="a7c9239d84d148d165b43291fe314ccb964ce582c067f184930043551f3a41e8",
+            method=(
+                "yeastDrop-Seq (Drop-seq adapted to yeast) UMI counts of single BY4741 "
+                "cells grown 18 h in CSM minimal medium with 10 uM DMSO, DMSO + "
+                "mycophenolic acid, DMSO + guanine + mycophenolic acid, or guanine; "
+                "one record per released cell, features under their released names; "
+                "the reference is the DMSO sample's cells summed"
+            ),
+            page=(
+                "Commun Biol 4:822 (doi:10.1038/s42003-021-02320-w); Methods 'Cell "
+                "growth conditions' and 'Single-cell RNA-seq data processing'; Fig. 2 "
+                "legend; GEO GSE165686"
+            ),
+        ),
+    }
+}
+
+
+def verify_dropseq_expression_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One DROPSEQ_EXPRESSION_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built.
+    """
+    spec = DROPSEQ_EXPRESSION_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    return verify_dropseq_expression_streaming(
+        stream_records(root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        raw_dir=osp.join(root, "raw"),
+        library_root=osp.join(data_root, "torchcell-library"),
+        sgd_genes=_sgd_gene_set(data_root),
+        min_feature_containment=spec["min_feature_containment"],
+    )
+
+
+def run_dropseq_expression(data_root: str) -> bool:
+    """Verify Drop-seq single-cell expression datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in DROPSEQ_EXPRESSION_DATASETS.items():
+        report = verify_dropseq_expression_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --- end urbonaite2021 ---
+
+
+# --------------------------------------------------------------------------- #
 # ADDITIVE (Puddu 2019 genome architecture): the WGS genome-architecture family.
 # One entry per store; the verifier re-reads the released workbook, so the spec pins
 # the sheet, its sha256 and the paper statistics the store must reproduce.
@@ -5349,6 +5433,7 @@ def run_all(data_root: str) -> bool:
     natural_isolate_ok = run_natural_isolate_response(data_root)
     segregant_expression_ok = run_segregant_expression(data_root)
     pseudobulk_umi_ok = run_pseudobulk_umi_count(data_root)
+    dropseq_ok = run_dropseq_expression(data_root)
     segregant_perturbation_ok = run_segregant_perturbation(data_root)
     titer_ok = run_product_titer(data_root)
     bacterial_protein_ok = run_bacterial_protein_abundance(data_root)
@@ -5378,6 +5463,7 @@ def run_all(data_root: str) -> bool:
         and natural_isolate_ok
         and segregant_expression_ok
         and pseudobulk_umi_ok
+        and dropseq_ok
         and segregant_perturbation_ok
         and titer_ok
         and bacterial_protein_ok

@@ -34,7 +34,7 @@ from torchcell.datasets.scerevisiae import momen_roknabadi2020 as m
 from torchcell.verification.sourced import SourcedValue, audit_sourced_value
 
 #: Records stored per released score sheet, measured on the pinned ``si8.xls``:
-#: released ORFs x replicate columns minus the cells the release leaves empty.
+#: released ORFs x replicate columns minus the cells released as the text 'nan'.
 EXPECTED_RECORDS = {
     m.SHEET_INDUCTION: 19546,
     m.SHEET_ADE_ARG_ALL: 31911,
@@ -46,7 +46,7 @@ EXPECTED_ROWS = {
     m.SHEET_ADE_ARG_ALL: 6650,
     m.SHEET_ADE_ARG_PAM: 6423,
 }
-#: Empty replicate cells per score sheet.
+#: Replicate cells released as the text 'nan' (no number) per score sheet.
 EXPECTED_EMPTY = {
     m.SHEET_INDUCTION: 308,
     m.SHEET_ADE_ARG_ALL: 1339,
@@ -352,6 +352,31 @@ def test_the_released_cells_of_each_sheet_are_what_the_loader_stores(
     empty = int(frame[columns].isna().sum().sum())
     assert empty == EXPECTED_EMPTY[sheet]
     assert released - empty == EXPECTED_RECORDS[sheet]
+
+
+@pytest.mark.parametrize("sheet", list(EXPECTED_RECORDS))
+def test_every_unstored_replicate_cell_is_the_released_text_nan(sheet: str) -> None:
+    """Read with NA parsing off: each unstored cell is 'nan', the rest finite floats.
+
+    So no blank cell, no other missing-value token and no infinite score hides behind
+    the count of unstored cells.
+    """
+    root = _mirror()
+    if root is None:
+        pytest.skip("the Momen-Roknabadi 2020 raw mirror is not mounted")
+    frame = pd.read_excel(
+        osp.join(root, m.SCORES_FILENAME),
+        sheet_name=sheet,
+        keep_default_na=False,
+        na_filter=False,
+    )
+    cells = [value for column in m.replicate_columns(sheet) for value in frame[column]]
+    text = [value for value in cells if isinstance(value, str)]
+    numbers = [value for value in cells if not isinstance(value, str)]
+    assert set(text) == {"nan"}
+    assert len(text) == EXPECTED_EMPTY[sheet]
+    assert len(numbers) == EXPECTED_RECORDS[sheet]
+    assert all(math.isfinite(float(value)) for value in numbers)
 
 
 def test_the_three_sheets_total_the_builds_record_count() -> None:

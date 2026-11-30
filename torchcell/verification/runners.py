@@ -2908,7 +2908,7 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
         "root": "data/torchcell/crispri_depletion_momen_roknabadi2020",
         # One record per released replicate cell of Supplementary Data 5's three score
         # sheets: 85,219 replicate cells (6,618 x 3 + 6,650 x 5 + 6,423 x 5) minus the
-        # 3,767 the release leaves empty (308 + 1,339 + 2,120). The Stouffer average
+        # 3,767 released as the text 'nan' (308 + 1,339 + 2,120). The Stouffer average
         # columns are re-derived, not stored; preprocess/dropped_records.json.
         "expected_count": 81452,
         "background_genes": frozenset(),
@@ -2943,7 +2943,7 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "on a BY4741 StrainReferenceGenome, n_samples = that arm's Supplementary "
                 "Data 4 replicate columns. Not stored: the Stouffer average columns "
                 "(re-derived on every build to 1.3e-06), the Non-essential-Genes hit "
-                "list (no value), and the 3,767 empty replicate cells"
+                "list (no value), and the 3,767 replicate cells released as the text 'nan'"
             ),
             page=(
                 "Commun Biol 2020 3:723 (doi:10.1038/s42003-020-01452-9; PMID 33247197; "

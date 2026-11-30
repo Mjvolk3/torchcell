@@ -145,6 +145,16 @@ def _pins_from_constants(
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
         },
+        # Teyssonniere 2024: the Zenodo archive in both classes (each matrix member
+        # is pinned again inside it) plus the Peter genomes-tier files.
+        "ProteomeTeyssonniere2024Dataset": lambda: {
+            m.ZIP_NAME: m.ZIP_SHA256,
+            **{name: genome(name) for name in m.GENOTYPE_FILES},
+        },
+        "ProteomeDetection30Teyssonniere2024Dataset": lambda: {
+            m.ZIP_NAME: m.ZIP_SHA256,
+            **{name: genome(name) for name in m.GENOTYPE_FILES},
+        },
         "CrispriMormino2022Dataset": lambda: {
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
@@ -296,6 +306,8 @@ GENOME_TIER_PINNED = {
     "ProteomeMuenzner2024Dataset",
     "ProteinTurnoverMuenzner2024Dataset",
     "ProteomeTimecourseMuenzner2024Dataset",
+    "ProteomeTeyssonniere2024Dataset",
+    "ProteomeDetection30Teyssonniere2024Dataset",
     *DECHIARA_CLASSES,
 }
 
@@ -306,6 +318,8 @@ DATA_ROOT_METHOD = {
     "ProteomeMuenzner2024Dataset",
     "ProteinTurnoverMuenzner2024Dataset",
     "ProteomeTimecourseMuenzner2024Dataset",
+    "ProteomeTeyssonniere2024Dataset",
+    "ProteomeDetection30Teyssonniere2024Dataset",
     *DECHIARA_CLASSES,
 }
 

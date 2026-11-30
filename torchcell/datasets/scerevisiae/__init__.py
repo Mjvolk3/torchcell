@@ -125,6 +125,12 @@ from .sun2013 import (
     MrnaTurnoverContrastSun2013Dataset as MrnaTurnoverContrastSun2013Dataset,
 )
 from .sun2013 import MrnaTurnoverSun2013Dataset as MrnaTurnoverSun2013Dataset
+from .teyssonniere2024 import (
+    ProteomeDetection30Teyssonniere2024Dataset as ProteomeDetection30Teyssonniere2024Dataset,
+)
+from .teyssonniere2024 import (
+    ProteomeTeyssonniere2024Dataset as ProteomeTeyssonniere2024Dataset,
+)
 from .vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset as PooledPromoterExpressionVaishnav2022Dataset,
 )

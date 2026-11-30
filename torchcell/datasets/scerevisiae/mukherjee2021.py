@@ -1338,6 +1338,17 @@ class GenerationTimeMukherjee2021Dataset(_ScanomaticMukherjee2021Dataset):
     reference_what = "generation time"
     default_root = "data/torchcell/generation_time_mukherjee2021"
 
+    def __init__(
+        self,
+        root: str = "data/torchcell/generation_time_mukherjee2021",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at ``root`` (relative to ``DATA_ROOT`` by default)."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
 
 @register_dataset
 class CellYieldMukherjee2021Dataset(_ScanomaticMukherjee2021Dataset):
@@ -1354,6 +1365,17 @@ class CellYieldMukherjee2021Dataset(_ScanomaticMukherjee2021Dataset):
     reference_value = None
     reference_what = "yield"
     default_root = "data/torchcell/cell_yield_mukherjee2021"
+
+    def __init__(
+        self,
+        root: str = "data/torchcell/cell_yield_mukherjee2021",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at ``root`` (relative to ``DATA_ROOT`` by default)."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
 
 
 @register_dataset
@@ -1373,6 +1395,17 @@ class LscGenerationTimeMukherjee2021Dataset(_ScanomaticMukherjee2021Dataset):
     reference_what = "LSC generation time"
     default_root = "data/torchcell/lsc_generation_time_mukherjee2021"
 
+    def __init__(
+        self,
+        root: str = "data/torchcell/lsc_generation_time_mukherjee2021",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at ``root`` (relative to ``DATA_ROOT`` by default)."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
 
 @register_dataset
 class LscCellYieldMukherjee2021Dataset(_ScanomaticMukherjee2021Dataset):
@@ -1390,6 +1423,17 @@ class LscCellYieldMukherjee2021Dataset(_ScanomaticMukherjee2021Dataset):
     reference_value = 0.0
     reference_what = "LSC yield"
     default_root = "data/torchcell/lsc_cell_yield_mukherjee2021"
+
+    def __init__(
+        self,
+        root: str = "data/torchcell/lsc_cell_yield_mukherjee2021",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at ``root`` (relative to ``DATA_ROOT`` by default)."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
 
 
 # --------------------------------------------------------------------------- #
@@ -1452,6 +1496,17 @@ class BioscreenGenerationTimeMukherjee2021Dataset(_Mukherjee2021Dataset):
     reference_value = None
     reference_what = "generation time"
     default_root = "data/torchcell/bioscreen_generation_time_mukherjee2021"
+
+    def __init__(
+        self,
+        root: str = "data/torchcell/bioscreen_generation_time_mukherjee2021",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at ``root`` (relative to ``DATA_ROOT`` by default)."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
 
     @property
     def raw_file_names(self) -> list[str]:

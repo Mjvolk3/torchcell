@@ -102,6 +102,17 @@ def create_worktree(candidate: Candidate, repo: Path) -> Path:
         check=True,
     )
     subprocess.run(["bash", "scripts/setup-worktree.sh"], cwd=path, check=True)
+    # scripts/wt_cleanup.py removes a clean worktree whose commits are all on
+    # origin/main, which a fresh candidate worktree is. One empty commit marks the
+    # branch as in flight until the first stage commits real work.
+    subprocess.run(
+        [
+            "git", "commit", "--allow-empty", "--no-verify", "-m",
+            f"chore(onboarding): start {candidate.slug}",
+        ],
+        cwd=path,
+        check=True,
+    )  # fmt: skip
     return path
 
 

@@ -10,5 +10,12 @@
   "loader": "claude-opus-5-5",
   "register": "claude-opus-5-5",
   "review": "claude-fable-5-2"
+ },
+ "ocr": {
+  "enabled": true,
+  "gpus": [
+   2
+  ],
+  "gpu_max_used_mib": 12000
  }
 }

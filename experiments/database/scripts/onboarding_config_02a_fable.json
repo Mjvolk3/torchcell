@@ -5,5 +5,12 @@
   "launch_interval_s": 30,
   "rate_limit_retries": 6,
   "rate_limit_backoff_s": 180
+ },
+ "ocr": {
+  "enabled": true,
+  "gpus": [
+   2
+  ],
+  "gpu_max_used_mib": 12000
  }
 }

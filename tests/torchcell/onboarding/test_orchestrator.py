@@ -86,6 +86,7 @@ def context(
         runner=runner,
         sleep=(sleeps if sleeps is not None else []).append,
         pipeline=("abc123def", True),
+        ensure_mirrored=lambda candidate, ocr: "already mirrored",
     )
 
 
@@ -143,6 +144,7 @@ def test_every_step_reaches_the_ledger_with_the_pipeline_commit(
     orchestrator.advance(make_run(), context(FakeRunner([result(DONE)])))
     events = read_events()
     assert [(e.stage, e.kind, e.status) for e in events] == [
+        ("mirror", "check", "prepare"),
         ("mirror", "check", "passed"),
         ("mirror", "stage_end", "passed"),
         ("gate", "session", "success"),
@@ -152,7 +154,7 @@ def test_every_step_reaches_the_ledger_with_the_pipeline_commit(
     assert {e.pipeline_commit for e in events} == {"abc123def"}
     assert all(e.pipeline_dirty for e in events)
     assert len({e.run_id for e in events}) == 1
-    session = events[2]
+    session = events[3]
     assert (session.cache_read_tokens, session.cache_write_tokens) == (90, 10)
     assert len(session.prompt_sha256) == 64 and session.model == "claude-sonnet-5-5"
     assert session.transcript.endswith("albert2018/gate-1.jsonl")
@@ -189,7 +191,9 @@ def test_a_failing_code_stage_blocks_before_any_session_and_stays_resumable(
     runner = FakeRunner([])
     run = orchestrator.advance(make_run(), context(runner))
     assert run.stages[StageName.mirror].status is StageStatus.blocked
-    assert run.stages[StageName.mirror].check_message == "mirror check"
+    assert (
+        run.stages[StageName.mirror].check_message == "mirror check (already mirrored)"
+    )
     assert runner.calls == []
     assert orchestrator.resumable(run) is True
 

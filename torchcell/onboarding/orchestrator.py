@@ -25,6 +25,7 @@ from torchcell.onboarding import stages as stage_defs
 from torchcell.onboarding.claude import ClaudeResult, run_claude
 from torchcell.onboarding.config import PipelineConfig
 from torchcell.onboarding.ledger import append_event, git_head, new_event, sha256_text
+from torchcell.onboarding.ocr import ensure_mirrored as ensure_mirrored_default
 from torchcell.onboarding.stages import Stage
 from torchcell.onboarding.state import (
     Candidate,
@@ -70,11 +71,17 @@ class Context:
         runner: Runner = run_claude,
         sleep: Callable[[float], None] = time.sleep,
         pipeline: tuple[str, bool] | None = None,
+        ensure_mirrored: Callable[..., str] | None = None,
     ):
         """Stamp the invocation with a run id and the pipeline's git state."""
         self.config = config
         self.runner = runner
         self.sleep = sleep
+        self.ensure_mirrored = ensure_mirrored or (
+            lambda candidate, ocr: ensure_mirrored_default(
+                candidate, ocr, mirrored=stage_defs.mirrored_dois
+            )
+        )
         self.gate = LaunchGate(config.limits.launch_interval_s, sleep)
         self.commit, self.dirty = pipeline or git_head(PIPELINE_CHECKOUT)
         self.run_id = f"{now()}-{self.commit[:8]}"
@@ -192,8 +199,14 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         return status
 
     if stage.kind == "code":
+        prepared = ""
+        if stage.name is StageName.mirror:
+            prepared = ctx.ensure_mirrored(run.candidate, ctx.config.ocr)
+            log("check", status="prepare", message=prepared)
         result = stage.check(run)
-        record.check_message = result.message
+        record.check_message = (
+            f"{result.message} ({prepared})" if prepared else result.message
+        )
         log("check", status="passed" if result.ok else "failed", message=result.message)
         return finish(StageStatus.passed if result.ok else StageStatus.blocked)
 

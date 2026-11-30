@@ -78,6 +78,29 @@ class Limits(BaseModel):
     )
 
 
+class OcrConfig(BaseModel):
+    """When and how the pipeline may run MinerU OCR itself."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool = Field(
+        default=True, description="Let the mirror stage capture papers."
+    )
+    gpu_max_used_mib: int = Field(
+        default=1000,
+        ge=0,
+        description="A GPU with at most this much memory used is free.",
+    )
+    gpus: list[int] | None = Field(
+        default=None, description="GPU indices OCR may use; None allows any free one."
+    )
+    mineru_python: str | None = Field(
+        default=None,
+        description="Interpreter of the MinerU environment; None uses the "
+        "literature subsystem's default ($TORCHCELL_MINERU_PYTHON or its built-in).",
+    )
+
+
 class PipelineConfig(BaseModel):
     """One run's settings; recorded in the ledger with every stage event."""
 
@@ -85,6 +108,7 @@ class PipelineConfig(BaseModel):
 
     credential: Credential = "api_key"
     limits: Limits = Field(default_factory=Limits)
+    ocr: OcrConfig = Field(default_factory=OcrConfig)
     models: dict[StageName, str] = Field(default_factory=lambda: dict(DEFAULT_MODELS))
     max_turns: dict[StageName, int] = Field(
         default_factory=lambda: dict(DEFAULT_MAX_TURNS)

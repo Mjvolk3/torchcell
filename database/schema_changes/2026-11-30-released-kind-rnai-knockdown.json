@@ -1,0 +1,630 @@
+{
+  "record_version": 1,
+  "slug": "released-kind-rnai-knockdown",
+  "date": "2026-11-30",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "1692556414003605c716b7b01dfa19ef1f816f3b",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "RELEASED_KIND_SO",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "114253e722fb443e3b57abd7b3591e66cc2b084a646b849e34b93b3a53151c1b",
+      "fingerprint_after": "9a418c18df7c5fe6bb54dd7017d1d427f0ca98f887cac753b93158cb8ec497c0",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"ReleasedKind.rnai_knockdown: ('SO:0000337', 'RNAi_reagent')\"]"
+      ]
+    },
+    {
+      "symbol": "ReleasedKind",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "10a8766c40734da4e408b106d64abb3e2f24738943d44a877a1752251c6b407d",
+      "fingerprint_after": "83496998e7fa75ac57c38637af02c788229237408c433be5e1adf02f31eaf45f",
+      "impact": "stale",
+      "reasons": [
+        "added member/const 'rnai_knockdown'"
+      ]
+    }
+  ],
+  "correctness_argument": "ReleasedKind states what a source says it did to a gene it names only as released. Crook 2016 (doi:10.1007/s00253-016-7791-2) releases 11 dsRNA knockdown cassettes and, for each, the set of genes and chromosome ranges its cDNA insert maps to; the paper says the cassettes knock those targets down through the Dicer/Argonaute pathway. No existing member states that: the deletion, tag, degron, allele, truncation and transposon members are the wrong physical act, and crispr_interference asserts a guide plus a dead-Cas effector, which this strain does not carry (its effector is the double-stranded RNA itself, and the leaf's validator requires a CrisprConstruct for that kind). The change is one enum member plus its RELEASED_KIND_SO pair, SO:0000337 RNAi_reagent ('A double stranded RNA duplex, at least 20bp long, used experimentally to inhibit gene function by RNA interference'), which is the dsRNA counterpart of the sgRNA the CRISPR kinds pin. No field, class or existing member changes, and no stored record moves: a reader that does not know the member never meets it, since only this dataset writes it.",
+  "measurement_type_decision": false,
+  "source_quotes": [
+    {
+      "value": "the RNAi machinery is a plasmid-borne Dicer/Argonaute pair, not a dead-Cas effector",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "crookIdentificationGeneKnockdown2016",
+        "sha256": "c0c7ffb3e19a070008f662386fa43cce122c84fdc4a6c66cef3f6a748e5e0119",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Results, 'Knockdown of Hsp70 heat shock proteins improves isobutanol tolerance'",
+        "retrieved": null
+      },
+      "quote": "we transformed the four yeast cDNA-derived knockdown libraries into S. cerevisiae BY4741 co-expressing the RNAi machinery on a centromeric plasmid",
+      "note": null
+    },
+    {
+      "value": "one cassette knocks down several named genes, which is why the kind is carried per released target",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "crookIdentificationGeneKnockdown2016",
+        "sha256": "c0c7ffb3e19a070008f662386fa43cce122c84fdc4a6c66cef3f6a748e5e0119",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Results, 'Knockdown of Hsp70 heat shock proteins improves isobutanol tolerance'",
+        "retrieved": null
+      },
+      "quote": "the high levels of nucleotide identity between yeast Hsp70 family proteins imply that these knockdown cassettes could simultaneously downregulate several members of this family",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Reuse ReleasedKind.crispr_interference",
+      "why_rejected": "it asserts a guide-directed dead-Cas effector the strain does not carry, and ReleasedIdentifierPerturbation requires a CrisprConstruct for that kind, so the record would have to invent a guide."
+    },
+    {
+      "alternative": "Add a new RnaiKnockdownPerturbation leaf under the expression-modulation axis",
+      "why_rejected": "that axis ABC requires a CrisprConstruct, and the released targets are routinely not genes at all (ChrIV:555646-555779, 'Ty1 gag-pol (40 matches)'), which is exactly the case ReleasedIdentifierPerturbation exists to carry."
+    },
+    {
+      "alternative": "Store the targets with released_kind gapped",
+      "why_rejected": "the source does state what it did to them, so a typed gap would understate the release."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/baba2006.py",
+      "dataset_classes": [
+        "GeneEssentialityBaba2006Dataset"
+      ],
+      "served_classes": [
+        "GeneEssentialityBaba2006Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/babu2014.py",
+      "dataset_classes": [
+        "GeneInteractionBabu2014Dataset"
+      ],
+      "served_classes": [
+        "GeneInteractionBabu2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/butland2008.py",
+      "dataset_classes": [
+        "GeneInteractionButland2008Dataset"
+      ],
+      "served_classes": [
+        "GeneInteractionButland2008Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/choe2019_growth_rate.py",
+      "dataset_classes": [
+        "GrowthRateChoe2019Dataset",
+        "AbsoluteGrowthRateChoe2019Dataset",
+        "MetaboliteChoe2019Dataset",
+        "TranscriptionFactorKnockoutChoe2019Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateChoe2019Dataset",
+        "TranscriptionFactorKnockoutChoe2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/cui2018.py",
+      "dataset_classes": [
+        "CrispriKnockdownCui2018Dataset"
+      ],
+      "served_classes": [
+        "CrispriKnockdownCui2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/fuhrer2017.py",
+      "dataset_classes": [
+        "MetabolomeFuhrer2017Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeFuhrer2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gerdes2003.py",
+      "dataset_classes": [
+        "GeneEssentialityGerdes2003Dataset"
+      ],
+      "served_classes": [
+        "GeneEssentialityGerdes2003Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/goodall2018.py",
+      "dataset_classes": [
+        "GeneEssentialityGoodall2018Dataset",
+        "GradedGeneEssentialityGoodall2018Dataset"
+      ],
+      "served_classes": [
+        "GeneEssentialityGoodall2018Dataset",
+        "GradedGeneEssentialityGoodall2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/lamoureux2023.py",
+      "dataset_classes": [
+        "RnaseqLamoureux2023Dataset"
+      ],
+      "served_classes": [
+        "RnaseqLamoureux2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/lamoureux2023_public_k12.py",
+      "dataset_classes": [
+        "RnaseqPublicK12Lamoureux2023Dataset"
+      ],
+      "served_classes": [
+        "RnaseqPublicK12Lamoureux2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/nichols2011.py",
+      "dataset_classes": [
+        "EnvChemgenNichols2011Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenNichols2011Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/niu2019.py",
+      "dataset_classes": [
+        "CrisprPineneToleranceNiu2019Dataset",
+        "PineneFoldChangeNiu2019Dataset"
+      ],
+      "served_classes": [
+        "CrisprPineneToleranceNiu2019Dataset",
+        "PineneFoldChangeNiu2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/rousset2018.py",
+      "dataset_classes": [
+        "CrispriScreenRousset2018Dataset"
+      ],
+      "served_classes": [
+        "CrispriScreenRousset2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schmidt2016_growth_rate.py",
+      "dataset_classes": [
+        "GrowthRateSchmidt2016Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateSchmidt2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/teteneva2024.py",
+      "dataset_classes": [
+        "RbTnseqTeteneva2024Dataset"
+      ],
+      "served_classes": [
+        "RbTnseqTeteneva2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/wang2015.py",
+      "dataset_classes": [
+        "EnvChemgenWang2015Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenWang2015Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/auesukaree2009.py",
+      "dataset_classes": [
+        "EnvChemgenAuesukaree2009Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenAuesukaree2009Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/cachera2023.py",
+      "dataset_classes": [
+        "BetaxanthinCachera2023Dataset"
+      ],
+      "served_classes": [
+        "BetaxanthinCachera2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/crook2016.py",
+      "dataset_classes": [
+        "RnaiToleranceCrook2016Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/lopez2024.py",
+      "dataset_classes": [
+        "IsobutanolScreenLopez2024Dataset",
+        "IsobutanolValidatedLopez2024Dataset"
+      ],
+      "served_classes": [
+        "IsobutanolScreenLopez2024Dataset",
+        "IsobutanolValidatedLopez2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/messner2023.py",
+      "dataset_classes": [
+        "ProteomeMessner2023Dataset"
+      ],
+      "served_classes": [
+        "ProteomeMessner2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mormino2022.py",
+      "dataset_classes": [
+        "CrispriMormino2022Dataset"
+      ],
+      "served_classes": [
+        "CrispriMormino2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mota2024.py",
+      "dataset_classes": [
+        "EnvChemgenMota2024Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenMota2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mulleder2016.py",
+      "dataset_classes": [
+        "AminoAcidMulleder2016Dataset"
+      ],
+      "served_classes": [
+        "AminoAcidMulleder2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/nadal_ribelles2025.py",
+      "dataset_classes": [
+        "NadalRibellesPerturbSeq2025Dataset"
+      ],
+      "served_classes": [
+        "NadalRibellesPerturbSeq2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/oduibhir2014.py",
+      "dataset_classes": [
+        "SmfODuibhir2014Dataset"
+      ],
+      "served_classes": [
+        "SmfODuibhir2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/ozaydin2013.py",
+      "dataset_classes": [
+        "CarotenoidOzaydin2013Dataset"
+      ],
+      "served_classes": [
+        "CarotenoidOzaydin2013Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/smith2016.py",
+      "dataset_classes": [
+        "CrispriChemgenSmith2016Dataset"
+      ],
+      "served_classes": [
+        "CrispriChemgenSmith2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/synth_leth_db.py",
+      "dataset_classes": [
+        "SynthLethalityYeastSynthLethDbDataset",
+        "SynthRescueYeastSynthLethDbDataset"
+      ],
+      "served_classes": [
+        "SynthLethalityYeastSynthLethDbDataset",
+        "SynthRescueYeastSynthLethDbDataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/xue2025.py",
+      "dataset_classes": [
+        "FattyAcidXue2025Dataset"
+      ],
+      "served_classes": [
+        "FattyAcidXue2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yeastphenome.py",
+      "dataset_classes": [
+        "YeastPhenomeDataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yoshida2012.py",
+      "dataset_classes": [
+        "OrganicAcidYoshida2012Dataset"
+      ],
+      "served_classes": [
+        "OrganicAcidYoshida2012Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/zelezniak2018.py",
+      "dataset_classes": [
+        "ProteomeZelezniak2018Dataset",
+        "MetaboliteZelezniak2018Dataset"
+      ],
+      "served_classes": [
+        "MetaboliteZelezniak2018Dataset",
+        "ProteomeZelezniak2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "AminoAcidMulleder2016Dataset",
+    "BetaxanthinCachera2023Dataset",
+    "CarotenoidOzaydin2013Dataset",
+    "CrisprPineneToleranceNiu2019Dataset",
+    "CrispriChemgenSmith2016Dataset",
+    "CrispriKnockdownCui2018Dataset",
+    "CrispriMormino2022Dataset",
+    "CrispriScreenRousset2018Dataset",
+    "EnvChemgenAuesukaree2009Dataset",
+    "EnvChemgenMota2024Dataset",
+    "EnvChemgenNichols2011Dataset",
+    "EnvChemgenWang2015Dataset",
+    "FattyAcidXue2025Dataset",
+    "GeneEssentialityBaba2006Dataset",
+    "GeneEssentialityGerdes2003Dataset",
+    "GeneEssentialityGoodall2018Dataset",
+    "GeneInteractionBabu2014Dataset",
+    "GeneInteractionButland2008Dataset",
+    "GradedGeneEssentialityGoodall2018Dataset",
+    "GrowthRateChoe2019Dataset",
+    "GrowthRateSchmidt2016Dataset",
+    "IsobutanolScreenLopez2024Dataset",
+    "IsobutanolValidatedLopez2024Dataset",
+    "MetaboliteZelezniak2018Dataset",
+    "MetabolomeFuhrer2017Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "NadalRibellesPerturbSeq2025Dataset",
+    "OrganicAcidYoshida2012Dataset",
+    "PineneFoldChangeNiu2019Dataset",
+    "ProteomeMessner2023Dataset",
+    "ProteomeZelezniak2018Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RbTnseqTeteneva2024Dataset",
+    "RnaseqLamoureux2023Dataset",
+    "RnaseqPublicK12Lamoureux2023Dataset",
+    "SmfODuibhir2014Dataset",
+    "SynthLethalityYeastSynthLethDbDataset",
+    "SynthRescueYeastSynthLethDbDataset",
+    "TranscriptionFactorKnockoutChoe2019Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

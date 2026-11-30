@@ -4482,6 +4482,7 @@ def test_released_identifier_leaf_keeps_the_host_in_gene_namespace() -> None:
         (s.ReleasedKind.sequence_allele, ("SO:0001060", "sequence_variant")),
         (s.ReleasedKind.truncation, ("SO:0000159", "deletion")),
         (s.ReleasedKind.transposon_insertion, ("SO:0001218", "transgenic_insertion")),
+        (s.ReleasedKind.rnai_knockdown, ("SO:0000337", "RNAi_reagent")),
     ],
 )
 def test_released_kind_names_its_sequence_ontology_pair(
@@ -4493,8 +4494,8 @@ def test_released_kind_names_its_sequence_ontology_pair(
 
 def test_released_kind_is_the_union_of_the_four_retired_vocabularies() -> None:
     """7 bacterial members + 3 yeast members, sharing ``deletion``, plus the activation
-    direction the bacterial CRISPR leaf carried as a field: 10 members, every one with
-    an SO pair.
+    direction the bacterial CRISPR leaf carried as a field, plus the dsRNA knockdown
+    Crook 2016 releases: 11 members, every one with an SO pair.
     """
     assert {member.value for member in s.ReleasedKind} == {
         "deletion",
@@ -4507,6 +4508,7 @@ def test_released_kind_is_the_union_of_the_four_retired_vocabularies() -> None:
         "transposon_insertion",
         "crispr_interference",
         "crispr_activation",
+        "rnai_knockdown",
     }
     assert set(s.RELEASED_KIND_SO) == set(s.ReleasedKind)
     assert s.RELEASED_CRISPR_KINDS == {

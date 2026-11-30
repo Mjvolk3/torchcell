@@ -103,6 +103,8 @@ _SMITH2006 = "smithExpressionFunctionalProfiling2006"
 _SMITH2006_SHA = "eb5ab21b842365e2138528bbce936bd68134dd97ee99eb9a58502c25ca2948c6"
 _LIAN2019 = "lianMultifunctionalGenomewideCRISPR2019"
 _LIAN2019_SHA = "63fe2b7101fc48feb297f9e34b83d108b74f03f28bbc280e08c7219bc975086c"
+_DONG2021 = "dongIdentificationNovelMetabolic2021"
+_DONG2021_SHA = "7c9e1e6edd346707e23a81b9900cd0947a3c124ed4c5d7e8f1e39eb34702cd1c"
 _MORMINO2022 = "morminoIdentificationAceticAcid2022"
 _MORMINO2022_SHA = "f5d38e486148527bfba9dc9e40a9eb06ba051766aeca3e8ff67663551bf043c3"
 _MOTA2024 = "motaSharedMoreSpecific2024"
@@ -1302,6 +1304,98 @@ SED_URA_G418 = Media(
     provenance=[_lian_sv("SED-URA with G418 selection")],
 )
 """SED-URA with the kanMX selection agent added."""
+
+# --------------------------------------------------------------------------- #
+# Dong 2021 SAM screening medium. One Methods sentence gives the whole recipe,
+# G418 included. It is the SED family of the same lab as Lian 2019, dropped out
+# for METHIONINE as well as uracil (the SAM biosensor responds to methionine) and
+# carrying 0.079% CSM-MET-URA rather than Lian's 0.077% CSM-URA, so it is its own
+# medium object and not a derivative of SED_URA_G418.
+# --------------------------------------------------------------------------- #
+_DONG_MEDIA_QUOTE = (
+    "SAM screening medium (SED-MET-URA/G418) consisted of $0 . 1 7 \\%$ yeast "
+    "nitrogen base, $0 . 1 \\%$ monosodium glutamate, and $0 . 0 7 9 \\%$ CSM-MET-URA "
+    "(MP Biomedicals, Solon, OH), $2 \\%$ glucose, and $2 0 0 ~ \\mu \\mathrm { g / m "
+    "L }$ G418."
+)
+
+_MET = resolved_compound("L-methionine")
+
+
+def _dong_sv(value: object, *, note: str | None = None) -> SourcedValue:
+    return _sv(
+        value,
+        _DONG_MEDIA_QUOTE,
+        ck=_DONG2021,
+        sha=_DONG2021_SHA,
+        uri="paper.md",
+        note=note,
+    )
+
+
+SED_MET_URA = Media(
+    name="SED-MET-URA (YNB + monosodium glutamate + CSM-MET-URA + 2% glucose)",
+    state="liquid",
+    is_synthetic=True,
+    base_medium="SED_MET_URA",
+    components=[
+        _mixture(
+            "yeast nitrogen base (w/o amino acids)",
+            MediaComponentRole.other,
+            _DEFERRED,
+            concentration=_c(0.17, _PCT),
+            provenance=[_dong_sv("0.17%")],
+            note="0.17% w/v is 1.7 g/L, the same amount as Lian 2019's SED-URA line; "
+            "the paper does not state whether the YNB is also ammonium-sulfate free, "
+            "so this medium is its own base rather than a derivative of SD_MSG",
+        ),
+        _defined(
+            "monosodium L-glutamate",
+            MediaComponentRole.nitrogen_source,
+            concentration=_c(0.1, _PCT),
+            provenance=[_dong_sv("0.1% monosodium glutamate")],
+        ),
+        _mixture(
+            "CSM-MET-URA (complete supplement mixture minus methionine and uracil)",
+            MediaComponentRole.amino_acid,
+            _DEFERRED,
+            concentration=_c(0.079, _PCT),
+            provenance=[_dong_sv("0.079% CSM-MET-URA")],
+            note="commercial drop-out powder (MP Biomedicals); expand from the "
+            "vendor's CSM spec",
+        ),
+        _defined(
+            "D-glucose",
+            MediaComponentRole.carbon_source,
+            concentration=_c(2.0, _PCT),
+            provenance=[_dong_sv("2% glucose")],
+        ),
+    ],
+    dropouts=[_MET, _URA],
+    provenance=[_dong_sv("SED-MET-URA recipe")],
+)
+"""Dong 2021's methionine- and uracil-dropout SED base, before the G418 supplement."""
+
+SED_MET_URA_G418 = Media(
+    name="SED-MET-URA/G418 (SAM screening medium)",
+    state="liquid",
+    is_synthetic=True,
+    base_medium="SED_MET_URA",
+    components=[
+        *SED_MET_URA.components,
+        _defined(
+            "G418 (geneticin)",
+            MediaComponentRole.selection_agent,
+            concentration=_c(200.0, _UGML),
+            provenance=[_dong_sv("200 ug/mL G418")],
+            note="same compound spelling as the SGA and SED-URA selection media, so "
+            "every G418-selected family shares one selection-agent identity",
+        ),
+    ],
+    dropouts=[_MET, _URA],
+    provenance=[_dong_sv("SED-MET-URA/G418 recipe, the SAM screening medium")],
+)
+"""Dong 2021's SAM screening medium: the methionine/uracil-dropout SED with G418."""
 
 # --------------------------------------------------------------------------- #
 # Bloom 2019 segregant-panel media (eLife 8:e49212). The assay plates are solid
@@ -6205,6 +6299,8 @@ MEDIA_LIBRARY: dict[str, Media] = {
     "YPBA": YPBA,
     "SED_URA": SED_URA,
     "SED_URA_G418": SED_URA_G418,
+    "SED_MET_URA": SED_MET_URA,
+    "SED_MET_URA_G418": SED_MET_URA_G418,
     "YP": YP,
     "YP_FRUCTOSE": YP_FRUCTOSE,
     "YP_GALACTOSE": YP_GALACTOSE,

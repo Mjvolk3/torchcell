@@ -92,6 +92,10 @@ PRE_EXISTING_MEDIA_DIGESTS: dict[str, str] = {
     "SC_URA": "5a6804ee3c9194e6c9851083d387ef63e970a1e93b7fb9e1e8b4b87e225f34ca",
     "SD": "9f97e5f646c370915786053f2559c2b751fdc416400831105d433206e85e8a09",
     "SD_MSG": "a298d4ac601fd016fe4f0c73a2effd5b9c90b97db359503fdbec9831c1636850",
+    # Dong 2021: the SAM screening medium and its dropout base, new keys pinned when
+    # they were added (the methionine/uracil dropout SED, 0.079% CSM-MET-URA)
+    "SED_MET_URA": "e09fab75d572fda33ae7fc988402b163ba26f29f383a7856973d12b5b30d4a25",
+    "SED_MET_URA_G418": "4b0074889d4c8a4194deb793197ed0b07bf6802157da22be927b6bb20435ccc3",
     "SED_URA": "d77aac10cf3334b4c6f1addc54bb80c14fccad9b37b92dd0156a3fe5066c7546",
     "SED_URA_G418": "024433748ed7299ae82574a41e7a7e831dfd409bab189063dcf28a9e1b917abe",
     "SGA_DM_SELECTION": "3345fde79b3b375aae9a50091addd49f5b2866c2671ec123f377edbf3addd60e",

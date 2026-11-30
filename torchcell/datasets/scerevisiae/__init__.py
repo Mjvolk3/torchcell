@@ -29,6 +29,7 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .dong2021 import RnaseqDong2021Dataset as RnaseqDong2021Dataset
 from .duveau2021 import (
     PromoterActivityEmsDuveau2021Dataset as PromoterActivityEmsDuveau2021Dataset,
 )
@@ -285,6 +286,8 @@ weinberg2016_datasets = [
 
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
+dong_datasets = ["RnaseqDong2021Dataset"]
+
 momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
 __all__ = (
@@ -344,5 +347,6 @@ __all__ = (
     + valenti2025_datasets
     + weinberg2016_datasets
     + yoshikawa_datasets
+    + dong_datasets
     + momen_roknabadi_datasets
 )

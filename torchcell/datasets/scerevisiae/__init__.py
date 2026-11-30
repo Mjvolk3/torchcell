@@ -7,6 +7,9 @@
 from .airoldi2016 import (
     MicroarrayRatioAiroldi2016Dataset as MicroarrayRatioAiroldi2016Dataset,
 )
+from .albert2018 import (
+    SegregantRNASeqAlbert2018Dataset as SegregantRNASeqAlbert2018Dataset,
+)
 from .auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset as EnvChemgenAuesukaree2009Dataset,
 )
@@ -468,6 +471,8 @@ weinberg2016_datasets = [
 
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
+albert2018_datasets = ["SegregantRNASeqAlbert2018Dataset"]
+
 aulakh_datasets = [
     "EnvMetalDepletionFitnessAulakh2025Dataset",
     "EnvMetalDepletionEffectAulakh2025Dataset",
@@ -659,6 +664,7 @@ __all__ = (
     + valenti2025_datasets
     + weinberg2016_datasets
     + yoshikawa_datasets
+    + albert2018_datasets
     + aulakh_datasets
     + bennett2001_datasets
     + blank_datasets

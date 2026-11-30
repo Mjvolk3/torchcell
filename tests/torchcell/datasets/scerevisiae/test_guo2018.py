@@ -108,11 +108,46 @@ def _measurement(**kwargs: object) -> g.Measurement:
         "contig": None,
         "log2_fold_change": -1.0,
         "p_value": 0.5,
+        "significance_call": "False",
         "significant": False,
         "is_control": False,
     }
     base.update(kwargs)
     return g.Measurement(**base)  # type: ignore[arg-type]
+
+
+def test_the_bonferroni_cell_is_parsed_over_a_closed_vocabulary() -> None:
+    assert g.parse_significance_call("TRUE**") == ("TRUE**", True)
+    assert g.parse_significance_call(True) == ("True", True)
+    assert g.parse_significance_call(False) == ("False", False)
+    with pytest.raises(ValueError, match="unknown Bonferroni call"):
+        g.parse_significance_call("TRUE*")
+    with pytest.raises(ValueError, match="unknown Bonferroni call"):
+        g.parse_significance_call("yes")
+
+
+def test_the_starred_calls_of_supplementary_data_1_are_kept_verbatim() -> None:
+    """77 of the tiling table's calls are the TEXT 'TRUE**'; the mark is undefined."""
+    tiling = g.read_tiling(_table(g.TILING_FILENAME))
+    assert g.released_call_spellings(tiling) == {"False": 297, "TRUE**": 77, "True": 7}
+    starred = [m for m in tiling if m.significance_call == "TRUE**"]
+    assert len(starred) == 77
+    assert all(m.significant for m in starred)
+    assert all(m.p_value < g.TILING_ALPHA for m in starred)
+    # The seven unstarred TRUE rows obey the same identity, so the asterisks state no
+    # second threshold: both spellings are exactly p < alpha.
+    plain = [m for m in tiling if m.significance_call == "True"]
+    assert len(plain) == 7
+    assert all(m.p_value < g.TILING_ALPHA for m in plain)
+    assert max(m.p_value for m in plain) == 9.25276690963934e-05
+    # The other two tables use booleans only.
+    assert g.released_call_spellings(
+        g.read_substitutions(_table(g.SUBSTITUTION_FILENAME))
+    ) == {"False": 463, "True": 65}
+    assert g.released_call_spellings(g.read_orf_smorf(_table(g.ORF_FILENAME))) == {
+        "False": 2437,
+        "True": 203,
+    }
 
 
 def test_the_significance_audit_refuses_a_call_that_is_not_p_below_alpha() -> None:
@@ -367,11 +402,25 @@ def test_the_reference_is_the_control_arm_at_log2_fc_zero() -> None:
     assert "FC_i" in (reference.units or "")
 
 
-def test_the_reference_genome_is_the_assembly_the_paper_names() -> None:
+def test_the_reference_genome_is_the_parent_the_cas9_cassette_went_into() -> None:
+    """YAC2370, not YAC2563: the Cas9 cassette is an edit in the genotype."""
     genome = g.reference_genome()
-    assert genome.strain == "YAC2563"
+    assert genome.strain == "YAC2370" == g.PARENT_STRAIN.value
+    assert genome.strain != g.BACKGROUND_STRAIN.value
     assert genome.assembly_accession == "GCA_000146045.2"
     assert genome.assembly_accession == g.ASSEMBLY.value
+    cassette = g.cas9_cassette()
+    assert cassette.integration_locus == "HO"
+    assert "YAC2370" in g.PARENT_STRAIN.quote
+
+
+def test_the_outgrowth_is_the_released_two_days() -> None:
+    assert g.DURATION_HOURS.value == 48.0
+    assert "grown for 2 d." in g.DURATION_HOURS.quote
+    for screen in ("40 mM HU", "Essentiality screen", "Heat screen", "FLU screen"):
+        test_env, control_env = g.environments_for(screen)
+        assert test_env.duration_hours == 48.0
+        assert control_env.duration_hours == 48.0
 
 
 # --------------------------------------------------------------------------- #

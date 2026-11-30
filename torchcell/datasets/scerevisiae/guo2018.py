@@ -56,6 +56,18 @@ alpha rather than a third value that had to be stored. No adjusted p-value is re
 so ``environment_response_p_value_adjusted`` and ``p_value_adjustment_method`` stay
 None.
 
+THE CALL IS SPELLED THREE WAYS AND ONE OF THEM IS UNDEFINED. Measured on the cells:
+Supplementary Data 1 writes 77 of its positive calls as the TEXT ``TRUE**`` and 7 as a
+boolean TRUE (297 boolean False), while Supplementary Data 2 and 3 use booleans only
+(65 and 203 True). Nothing in the article, in the supplementary document (``si1.docx``,
+which holds only the figure legends) or in the tables' own headers defines the
+asterisks, and the starred and unstarred rows satisfy the SAME ``p < alpha`` identity,
+so the mark adds no number. :func:`parse_significance_call` therefore keeps the cell
+verbatim on :class:`Measurement` over a CLOSED vocabulary (an unmeasured spelling
+raises rather than being coerced), the per-table spelling counts are written to
+``preprocess/released_significance_calls.json`` at build time, and nothing is stored on
+the record: no field of the schema can state an annotation the source never defines.
+
 THE GUIDE AND DONOR ARE READ OUT OF THE RELEASED CONTIG, MEASURED NOT ASSUMED. Every
 ``guide+donor sequence`` cell is 235 nt with the same layout, which the Methods name
 piece by piece: an 18 nt constant head that is the tail of the first-round forward
@@ -89,7 +101,11 @@ annotation or synonym table is consulted:
   constructed by one-step integration of a PmlI-linearized plasmid carrying
   human-codon-optimized Cas9 ... along with a linked NatMX drug selection marker
   (AC6218) into the HO locus"), as a ``GeneAdditionPerturbation`` with a typed gap on
-  its placement: the AC6218 map is not released.
+  its placement: the AC6218 map is not released. Because that cassette is an EDIT in
+  the genotype, the record's ``ReferenceGenome`` names the strain it was integrated
+  INTO, the parent ``YAC2370`` ("All strains were derived from YAC2370 (BY4741
+  derivative ...)"), never ``YAC2563``, which already carries it; that is also what the
+  essentiality screen's control arm is, a strain lacking Cas9.
 
 HELD OUT, NOT DROPPED: the non-targeting controls. 144 ``control_junkguide+junkdonor_N``
 rows of Supplementary Data 1, 18 ``control_junkguideA/B+donor_<residue>`` rows x 4 doses
@@ -328,6 +344,34 @@ BACKGROUND_STRAIN = _paper(
     "YAC2563",
     _STRAIN_QUOTE,
     page="Online Methods, 'Yeast strains and growth conditions'",
+    note="the Cas9-expressing strain every screened library member was built in; it "
+    "IS the parent plus the Cas9 cassette, so it is not the record's reference "
+    "genome (see PARENT_STRAIN)",
+)
+PARENT_STRAIN = _paper(
+    "YAC2370",
+    _STRAIN_QUOTE,
+    page="Online Methods, 'Yeast strains and growth conditions'",
+    note="the reference genome of every record: the Cas9 + NatMX cassette is stated as "
+    "a GeneAdditionPerturbation in the genotype, so the background it is written "
+    "against is the strain it was integrated INTO ('YAC2563 was constructed by "
+    "one-step integration of ... (AC6218) into the HO locus' of YAC2370), never "
+    "YAC2563, which would carry that cassette twice. It is also what the "
+    "essentiality screen's control arm is: 'the control experiment for essentiality "
+    "screen was performed in a yeast strain lacking Cas9'",
+)
+DURATION_HOURS = _paper(
+    48.0,
+    "colonies were scraped off the plates, diluted 1:100 in liquid media that "
+    "contained either no HU or $4 0 ~ \\mathrm { m M }$ HU, and grown for 2 d.",
+    page="Online Methods, 'Transformation into yeast'",
+    note="2 d of liquid outgrowth is what every arm of all three libraries is counted "
+    "after: the SGS1 libraries by this sentence, the smORF library by 'Colonies were "
+    "scraped and diluted 1:100 in liquid media and grown for 2 d. In addition, "
+    "transformants from the Cas9-expressing cells were also grown in liquid media "
+    "containing either $1 0 0 \\mathrm { m M }$ HU, $2 5 \\mu \\mathrm { g } / "
+    "\\mathrm { m l }$ fluconazole, or subject to $3 7 ^ { \\circ } \\mathrm { C }$ "
+    "for 2 d.'",
 )
 ASSEMBLY = _paper(
     "GCA_000146045.2",
@@ -527,6 +571,9 @@ class Measurement(BaseModel):
     contig: str | None
     log2_fold_change: float
     p_value: float
+    #: The Bonferroni cell exactly as the table writes it (``'TRUE**'``, ``'True'``,
+    #: ``'False'``), kept verbatim so the starred spelling is not silently normalized.
+    significance_call: str
     significant: bool
     is_control: bool
 
@@ -538,6 +585,41 @@ def _sheet_rows(path: str | Path, sheet: str) -> list[tuple[Any, ...]]:
         return list(workbook[sheet].iter_rows(values_only=True))
     finally:
         workbook.close()
+
+
+#: Every spelling the three tables use in their Bonferroni column. Supplementary Data 1
+#: writes 77 of its calls as the TEXT ``TRUE**`` and 7 as a boolean TRUE (the 297 False
+#: calls and both other tables' cells are booleans); neither the article, the
+#: supplementary document nor the table itself defines the asterisks, and both spellings
+#: satisfy the same ``p < alpha`` identity (:func:`audit_significance_calls`).
+SIGNIFICANCE_CALLS: dict[str, bool] = {"TRUE": True, "TRUE**": True, "FALSE": False}
+
+
+def parse_significance_call(cell: Any) -> tuple[str, bool]:
+    """The Bonferroni cell verbatim, and the boolean it states.
+
+    The vocabulary is closed: a spelling this module has not measured in the released
+    bytes raises rather than being coerced, because an unrecognized mark would carry
+    information the stored p-value does not.
+    """
+    call = str(cell)
+    parsed = SIGNIFICANCE_CALLS.get(call.upper())
+    if parsed is None:
+        raise ValueError(
+            f"unknown Bonferroni call {call!r}; this module knows "
+            f"{sorted(SIGNIFICANCE_CALLS)}"
+        )
+    return call, parsed
+
+
+def released_call_spellings(measurements: Sequence[Measurement]) -> dict[str, int]:
+    """How many released cells carry each verbatim spelling of the Bonferroni call."""
+    counts: dict[str, int] = {}
+    for measurement in measurements:
+        counts[measurement.significance_call] = (
+            counts.get(measurement.significance_call, 0) + 1
+        )
+    return dict(sorted(counts.items()))
 
 
 def _check_alpha(observed: Any, expected: float, table: str) -> None:
@@ -575,21 +657,24 @@ def read_tiling(path: str | Path) -> list[Measurement]:
         raise ValueError(
             f"Supplementary Data 1 has {len(data)} rows, expected {TILING_ROWS}"
         )
-    measurements = [
-        Measurement(
-            library=LIBRARY_TILING,
-            screen=SCREEN_TILING,
-            member_name=str(row[0]),
-            target=None if str(row[0]).startswith("control") else "SGS1",
-            target_class=None,
-            contig=normalize_contig(str(row[1])),
-            log2_fold_change=float(row[2]),
-            p_value=float(row[3]),
-            significant=str(row[4]).upper().startswith("TRUE"),
-            is_control=str(row[0]).startswith("control"),
+    measurements = []
+    for row in data:
+        call, significant = parse_significance_call(row[4])
+        measurements.append(
+            Measurement(
+                library=LIBRARY_TILING,
+                screen=SCREEN_TILING,
+                member_name=str(row[0]),
+                target=None if str(row[0]).startswith("control") else "SGS1",
+                target_class=None,
+                contig=normalize_contig(str(row[1])),
+                log2_fold_change=float(row[2]),
+                p_value=float(row[3]),
+                significance_call=call,
+                significant=significant,
+                is_control=str(row[0]).startswith("control"),
+            )
         )
-        for row in data
-    ]
     audit_significance_calls(measurements, TILING_ALPHA)
     return measurements
 
@@ -618,6 +703,7 @@ def read_substitutions(path: str | Path) -> list[Measurement]:
                 raise ValueError(
                     f"Supplementary Data 2 row {row[3]!r} is {name!r} in block {label}"
                 )
+            call, significant = parse_significance_call(row[column + 3])
             measurements.append(
                 Measurement(
                     library=LIBRARY_SUBSTITUTION,
@@ -628,7 +714,8 @@ def read_substitutions(path: str | Path) -> list[Measurement]:
                     contig=normalize_contig(str(row[2])),
                     log2_fold_change=float(row[column + 1]),
                     p_value=float(row[column + 2]),
-                    significant=str(row[column + 3]).upper().startswith("TRUE"),
+                    significance_call=call,
+                    significant=significant,
                     is_control=name.startswith("control"),
                 )
             )
@@ -662,6 +749,7 @@ def read_orf_smorf(path: str | Path) -> list[Measurement]:
             target = str(row[column])
             target_class = str(row[column + 1 + offset])
             is_control = target_class == "No target controls"
+            call, significant = parse_significance_call(row[column + 4 + offset])
             measurements.append(
                 Measurement(
                     library=LIBRARY_ORF_SMORF,
@@ -672,9 +760,8 @@ def read_orf_smorf(path: str | Path) -> list[Measurement]:
                     contig=None if is_control else contigs[target],
                     log2_fold_change=float(row[column + 2 + offset]),
                     p_value=float(row[column + 3 + offset]),
-                    significant=str(row[column + 4 + offset])
-                    .upper()
-                    .startswith("TRUE"),
+                    significance_call=call,
+                    significant=significant,
                     is_control=is_control,
                 )
             )
@@ -813,7 +900,7 @@ def environment(
         perturbations=list(perturbations),
         aerobicity=None,
         provenance_gaps=[_aerobicity_gap()],
-        duration_hours=48.0,
+        duration_hours=DURATION_HOURS.value,
     )
 
 
@@ -937,10 +1024,17 @@ def reference_phenotype(
 
 
 def reference_genome() -> ReferenceGenome:
-    """The S288C assembly the paper names, on the Cas9-expressing BY4741 derivative."""
+    """The S288C assembly the paper names, on the BY4741 derivative the edits are made to.
+
+    The strain is the PARENT ``YAC2370``, not the Cas9-expressing ``YAC2563``: the Cas9
+    + NatMX cassette is a ``GeneAdditionPerturbation`` in every record's genotype, and
+    a reference genome is what a record's background edits are written against, so
+    naming YAC2563 here would state that cassette twice. It is also the arm the
+    essentiality screen is scored against ("a yeast strain lacking Cas9").
+    """
     return ReferenceGenome(
         species="Saccharomyces cerevisiae",
-        strain=BACKGROUND_STRAIN.value,
+        strain=PARENT_STRAIN.value,
         assembly_set=SGD_S288C_R64,
         assembly_accession=SGD_S288C_R64_GENBANK_ACCESSION,
     )
@@ -1124,7 +1218,35 @@ class _Guo2018Dataset(ExperimentDataset):
         )
         with open(osp.join(self.preprocess_dir, "dropped_records.json"), "w") as handle:
             handle.write(drop_log.model_dump_json(indent=2))
-        log.info("Wrote %d %s records to LMDB", idx, self.name)
+
+        spellings = released_call_spellings(measurements)
+        with open(
+            osp.join(self.preprocess_dir, "released_significance_calls.json"), "w"
+        ) as handle:
+            json.dump(
+                {
+                    "dataset": self.name,
+                    "alpha": self.alpha,
+                    "released_cells": len(measurements),
+                    "spellings": spellings,
+                    "note": (
+                        "the verbatim Bonferroni cell of every released cell, including "
+                        "the undefined 'TRUE**' spelling Supplementary Data 1 uses for "
+                        "77 of its rows. Every spelling satisfies p < alpha exactly "
+                        "(audit_significance_calls), and no field of the schema can "
+                        "state an annotation the source never defines, so the call "
+                        "itself is not on the record"
+                    ),
+                },
+                handle,
+                indent=2,
+            )
+        log.info(
+            "Wrote %d %s records to LMDB; released Bonferroni call spellings %s",
+            idx,
+            self.name,
+            spellings,
+        )
 
     def preprocess_raw(self, df: Any, preprocess: dict[str, Any] | None = None) -> Any:
         """Preprocessing is handled inside process() for this dataset."""

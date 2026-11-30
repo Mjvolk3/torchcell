@@ -2917,7 +2917,9 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "gap). Environment = media.SC_URA, duration_hours=48, aerobicity a typed "
                 "gap: 30 C with no edit for the essentiality screen (its control arm is a "
                 "strain lacking Cas9), 37 C for the heat screen, 30 C + hydroxyurea for "
-                "the HU screen and 30 C + fluconazole for the FLU screen. Reference = the "
+                "the HU screen and 30 C + fluconazole for the FLU screen. The reference "
+                "genome is the parent YAC2370, which IS the essentiality screen's "
+                "control arm (a strain lacking Cas9). Reference = the "
                 "screen's control arm, log2 FC 0."
             ),
             page=(
@@ -2958,7 +2960,8 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "systematic_gene_name='SGS1') PLUS the constant Cas9 + NatMX cassette at "
                 "HO (typed placement gap). Environment = media.SC_URA at 30 C with "
                 "hydroxyurea at that block's dose, duration_hours=48, aerobicity a typed "
-                "gap. Reference = the untreated arm, log2 FC 0."
+                "gap. The reference genome is the parent YAC2370 (the Cas9 cassette is an "
+                "edit in the genotype). Reference = the untreated arm, log2 FC 0."
             ),
             page=(
                 "Nat Biotechnol 2018 36:540 (doi:10.1038/nbt.4147); Supplementary Data 2 "
@@ -3006,8 +3009,10 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "the released 235 nt guide+donor contig stays in the pinned mirror. "
                 "Environment = the shared media.SC_URA object (the URA3 guide+donor "
                 "plasmid's dropout) at 30 C with hydroxyurea 40 mM, duration_hours=48, "
-                "aerobicity a typed gap (the Methods state no oxygen regime). Reference "
-                "= the same strain in the untreated arm, log2 FC 0 by the definition of "
+                "aerobicity a typed gap (the Methods state no oxygen regime). The reference "
+                "genome is the PARENT YAC2370, the strain the Cas9 cassette was "
+                "integrated into, never YAC2563, which already carries it. Reference "
+                "= the untreated arm, log2 FC 0 by the definition of "
                 "the released ratio."
             ),
             page=(

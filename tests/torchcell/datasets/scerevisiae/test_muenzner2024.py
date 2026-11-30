@@ -44,6 +44,7 @@ t2 reference, whose environment is AAA's 6.0 h.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import io
 import math
@@ -893,6 +894,54 @@ def test_proteome_gate_fails_a_changed_genotype_and_a_wrong_overlap(
     assert failed["caudal_genotype_agreement"].details["differ"] == ["AAA"]
     assert failed["caudal_genotype_agreement"].details["absent"] == ["NOPE"]
     assert failed["gene_containment_sgd"].details["outside"] == ["Q0010", "YBR001W"]
+
+
+def test_proteome_gate_holds_uncovered_cells_to_a_stated_count(
+    proteome: m.ProteomeMuenzner2024Dataset,
+    data_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A measured-strain reference (Teyssonniere 2024's FY4) lacks some proteins.
+
+    With ``YAL001C`` taken out of the shared reference, the cells left without a
+    reference key are the records that measured it; the rule passes at exactly that
+    count and fails at the default 0 and at any other count.
+    """
+    records = copy.deepcopy([proteome[i] for i in range(len(proteome))])
+    for record in records:
+        del record["reference"]["phenotype_reference"]["protein_abundance"]["YAL001C"]
+    n_uncovered = sum(
+        "YAL001C" in record["experiment"]["phenotype"]["protein_abundance"]
+        for record in records
+    )
+    assert n_uncovered > 0
+
+    def rule(expected: int | None) -> Any:
+        extra = (
+            {} if expected is None else {"expected_cells_without_reference": expected}
+        )
+        report = verify_natural_isolate_proteome(
+            records,
+            dataset_name="proteome_muenzner2024",
+            provenance=PROV,
+            expected_count=4,
+            sgd_genes={"YAL001C", "YBR001W", "Q0010"},
+            caudal_isolates={"AAA", "ZZZ", "OTHER"},
+            expected_caudal_overlap=2,
+            caudal_genotypes={"AAA": _genotype("AAA").model_dump()},
+            genotype_audit=_audit(proteome, data_root, monkeypatch),
+            **extra,
+        )
+        failed = [r.name for r in report.results if not r.passed]
+        return failed, report.results[7]
+
+    failed, result = rule(n_uncovered)
+    assert failed == []
+    assert result.name == "reference_covers_every_key"
+    assert f"{n_uncovered} measured cells have no reference value" in result.message
+    assert f"the build ledger counted {n_uncovered}" in result.message
+    assert rule(None)[0] == ["reference_covers_every_key"]
+    assert rule(n_uncovered + 1)[0] == ["reference_covers_every_key"]
 
 
 def test_turnover_gate_counts_uncovered_cells_against_the_ledger(

@@ -2777,6 +2777,61 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "crispri_guide_fitness_mcglincy2021": {
+        "root": "data/torchcell/crispri_guide_fitness_mcglincy2021",
+        # One record per released guide RNA row of Table S4 (Additional file 5): its
+        # 35,248 data rows minus the two that are not guides, the "Empty" row (the
+        # pooled estimate over the 167 no-guide barcodes, which is the reference) and
+        # the "bad" row (the pooled estimate over the 20,933 barcodes whose guide
+        # carries a cloning or synthesis error, which names no guide and no gene).
+        # Accounting: preprocess/build_accounting.json.
+        "expected_count": 35246,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/mcglincyGenomescaleCRISPRInterference2021/"
+                "si/si5.txt (Table S4, Additional file 5, the guide-level fitness "
+                "estimates) + si/si1.txt (Table S1, Additional file 1, the designed "
+                "guide library, read to complete and check Table S4's annotation); raw "
+                "mirror with manifest.json, retrieved from the PMC open-access object "
+                "store (PMC7986282.1)"
+            ),
+            citation_key="mcglincyGenomescaleCRISPRInterference2021",
+            sha256="7a6b3643f1b9ec17c212cd6d5d1932f8213e56259ec616257f82212edeeed41c",
+            method=(
+                "One EnvironmentResponseExperiment per released guide RNA row of Table "
+                "S4. environment_response = column 'lfcMean' (the guide-level "
+                "inverse-variance weighted mean of its barcodes' DESeq2 'gens' "
+                "coefficients, the paper's fitness score log2 s), "
+                "measurement_type=log2_ratio, "
+                "assay_type=pooled_competitive_growth_barcode. Uncertainty = column "
+                "'lfcSE' as UncertaintyType.standard_error over n_samples = column 'nbc' "
+                "(the barcodes averaged). Genotype = one perturbation per target gene "
+                "the release names for the guide (column 'Yorfs'; 1, 2 or 3 genes), all "
+                "carrying the same CrisprConstruct (effector dCas9-Mxi1, the 20-nt "
+                "spacer of the released 'Oligo', n_guides=1): a target whose released "
+                "name has the S288C systematic form is a CrisprInterferencePerturbation, "
+                "the 140 with a non-ORF SGD feature name are "
+                "ReleasedIdentifierPerturbation(released_kind=crispr_interference). The "
+                "3,615 guide rows the release assigns no target gene are stored keyed by "
+                "the gene their released guide name names. Table S1 is joined on the "
+                "guide id and the build refuses unless every row agrees on TargetLoc, "
+                "Oligo, Yorfs and both released offsets. Environment = the paper's "
+                "minimal medium at 30 C in a turbidostat + 250 ug/L anhydrotetracycline "
+                "(the guide inducer) as a SmallMoleculePerturbation, "
+                "duration_generations=11.25. Reference = the release's own 'Empty' row "
+                "(the 167 no-guide barcodes) in NIY425"
+            ),
+            page=(
+                "BMC Genomics 2021 22:205 (doi:10.1186/s12864-021-07518-0); Table S4 "
+                "(Additional file 5) "
+                "sha256=7a6b3643f1b9ec17c212cd6d5d1932f8213e56259ec616257f82212edeeed41c; "
+                "Table S1 (Additional file 1) "
+                "sha256=85130f3d25a6e37ddeb4918e1c2833b1da40233ae8108687c462022786ccb5c4; "
+                "paper.md sha256=fa776c371c851f153e41c3c5f0f5c53ac520b23486059b64086292023bccb28e"
+            ),
+        ),
+    },
 }
 
 

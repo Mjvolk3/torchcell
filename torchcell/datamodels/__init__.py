@@ -169,6 +169,8 @@ from .schema import (
     SegregantExpressionExperimentReference,
     SegregantProteinAbundanceExperiment,
     SegregantProteinAbundanceExperimentReference,
+    SegregantRNASeqExpressionExperiment,
+    SegregantRNASeqExpressionExperimentReference,
     SgaAllelePerturbation,
     SgaDampPerturbation,
     SgaKanMxDeletionPerturbation,
@@ -364,6 +366,8 @@ __all__ = [
     "SegregantExpressionExperimentReference",
     "SegregantProteinAbundanceExperiment",
     "SegregantProteinAbundanceExperimentReference",
+    "SegregantRNASeqExpressionExperiment",
+    "SegregantRNASeqExpressionExperimentReference",
     # issue #1292: single-cell normalized expression (Nadal-Ribelles 2019)
     "SingleCellNormalizedExpressionPhenotype",
     "SingleCellNormalizedExpressionExperiment",

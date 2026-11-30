@@ -660,6 +660,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 2 (Teyssonniere 2024 natural-isolate proteome stores).
     # + 3 (Guo 2018's three guide+donor libraries: SGS1 tiling, Sgs1 substitutions and
     # + 1 (Crook 2016 tunable-RNAi isobutanol/1-butanol tolerance).
+    # + 5 (Mukherjee 2021's five CRISPRi acetic-acid stores).
     #      the ORF/smORF deletions).
     # + 1 (Urbonaite 2021 yeastDrop-Seq single cells under MPA and guanine).
     assert (
@@ -748,6 +749,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # mulleder2012
         + 1  # pereira2014
         + 1  # silvis2021
+        + 5  # mukherjee2021
         + 1  # smith2008
         + 1  # sopko2006
         + 1  # sousa2013b
@@ -773,9 +775,11 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
         "AminoAcidCooper2010Dataset",
+        "BioscreenGenerationTimeMukherjee2021Dataset",
         "Bloom2019Dataset",
         "Boocock2025Dataset",
         "CellYieldDeChiara2022Dataset",
+        "CellYieldMukherjee2021Dataset",
         "CrisprMagicLian2019Dataset",
         "CrispriChemgenSmith2016Dataset",
         "CrispriDepletionMomenRoknabadi2020Dataset",
@@ -792,12 +796,15 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "EnvChemgenWildenhain2015Dataset",
         "EnvChemgenYoshikawa2009Dataset",
         "FattyAcidSmith2006Dataset",
+        "GenerationTimeMukherjee2021Dataset",
         "GenomeArchitecturePuddu2019Dataset",
         "HetHillenmeyer2008Dataset",
         "HomHillenmeyer2008Dataset",
         "InductionTimecourseHackett2020Dataset",
         "IsolateGrowthPeter2018Dataset",
         "LifeCycleDeChiara2022Dataset",
+        "LscCellYieldMukherjee2021Dataset",
+        "LscGenerationTimeMukherjee2021Dataset",
         "MicroarrayScoreHu2007Dataset",
         "NadalRibellesPerturbSeq2025Dataset",
         "Nguessan2025Dataset",

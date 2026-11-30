@@ -412,6 +412,21 @@ from .muenzner2024_adapter import (
 from .muenzner2024_adapter import (
     ProteomeTimecourseMuenzner2024Adapter as ProteomeTimecourseMuenzner2024Adapter,
 )
+from .mukherjee2021_adapter import (
+    BioscreenGenerationTimeMukherjee2021Adapter as BioscreenGenerationTimeMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    CellYieldMukherjee2021Adapter as CellYieldMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    GenerationTimeMukherjee2021Adapter as GenerationTimeMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    LscCellYieldMukherjee2021Adapter as LscCellYieldMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    LscGenerationTimeMukherjee2021Adapter as LscGenerationTimeMukherjee2021Adapter,
+)
 from .mulleder2012_adapter import (
     AuxotrophyGrowthRateMulleder2012Adapter as AuxotrophyGrowthRateMulleder2012Adapter,
 )
@@ -794,10 +809,15 @@ environment_adapters = [
     "EnvChemgenYoshikawa2009Adapter",
     "CrisprSgs1TilingGuo2018Adapter",
     "CrisprSgs1SubstitutionGuo2018Adapter",
+    "BioscreenGenerationTimeMukherjee2021Adapter",
+    "CellYieldMukherjee2021Adapter",
     "CrisprOrfSmorfDeletionGuo2018Adapter",
     "EnvMetalDepletionEffectAulakh2025Adapter",
     "EnvMetalDepletionFitnessAulakh2025Adapter",
     "FluxBlank2005Adapter",
+    "GenerationTimeMukherjee2021Adapter",
+    "LscCellYieldMukherjee2021Adapter",
+    "LscGenerationTimeMukherjee2021Adapter",
 ]
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]

@@ -1828,6 +1828,44 @@ def test_run_morphology_assay_gates_the_count_and_the_assay_vocabulary(
     }
 
 
+@pytest.mark.parametrize("stream", [False, True], ids=["eager", "streaming"])
+def test_an_absolute_entry_declares_its_gapped_references(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stream: bool
+) -> None:
+    """``expected_gapped_reference`` reaches the absolute rule as an oracle (#927).
+
+    Two of three references carry no value and a typed gap on
+    ``environment_response`` (Mukherjee 2021's control strain, whose absolute value the
+    release does not summarize). Declaring 2 passes; omitting the declaration fails,
+    so a gapped reference is never waved through.
+    """
+    records = [
+        _absolute_env_record(GENES[0], 0.44, stressed=True),
+        _absolute_env_record(GENES[1], 0.17, stressed=True),
+        _absolute_env_record(GENES[2], 0.16, stressed=True),
+    ]
+    for record in records[:2]:
+        reference = record["reference"]["phenotype_reference"]
+        reference["environment_response"] = None
+        reference["provenance_gaps"] = [
+            {"field": "environment_response", "reason": "not_reported_by_primary"}
+        ]
+    _write_lmdb(_root(tmp_path, "env_gap"), records)
+    _stub_sgd(monkeypatch, set(GENES))
+    _stub_genome(monkeypatch)
+    extra: dict[str, Any] = {"stream": True} if stream else {}
+    for declared, passes in ((2, True), (None, False)):
+        spec = _spec("env_gap", expected_count=3, reference_centered=False, **extra)
+        if declared is not None:
+            spec["expected_gapped_reference"] = declared
+        monkeypatch.setattr(runners, "ENVIRONMENT_RESPONSE_DATASETS", {"env_gap": spec})
+        report = runners.verify_environment_response_entry("env_gap", str(tmp_path))
+        row = {r.name: r for r in report.results}["reference_zero"]
+        assert row.details["n_gapped_reference"] == 2
+        assert row.details["expected_gapped_reference"] == (declared or 0)
+        assert row.passed is passes
+
+
 def _bacterial_env_record(locus: str, value: float) -> Record:
     """One KT2440 environment-response record: a locus-tag deletion under an inhibitor."""
     phenotype = EnvironmentResponsePhenotype(
@@ -2793,6 +2831,15 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # 10,654 culture records, one per replicate culture Additional files 6 and 7
         # release (7,216 + 3,438)
         "crispri_chemgen_smith2016": 17707,
+        # Mukherjee 2021: every released Data1 colony value with a named strain
+        # (147,456 cells - 1,644 at unnamed positions - 1,733 blank), one store per
+        # quantity, and every Data5 culture generation time (2,400 - 120 BLANK-well
+        # cells - 265 blank)
+        "generation_time_mukherjee2021": 144079,
+        "cell_yield_mukherjee2021": 144079,
+        "lsc_generation_time_mukherjee2021": 144079,
+        "lsc_cell_yield_mukherjee2021": 144079,
+        "bioscreen_generation_time_mukherjee2021": 2015,
         # one record per released replicate cell of Supplementary Data 5 (85,219 minus
         # the 3,767 released as the text 'nan')
         "crispri_depletion_momen_roknabadi2020": 81452,
@@ -2991,7 +3038,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 16  # METABOLITE_DATASETS
         + 22  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
-        + 47  # ENVIRONMENT_RESPONSE_DATASETS
+        + 52  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

@@ -25,6 +25,7 @@ def test_defaults_give_every_model_stage_a_model_and_a_turn_limit() -> None:
         StageName.build,
         StageName.review,
         StageName.pr,
+        StageName.ci,
     ]
 
 

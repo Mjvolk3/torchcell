@@ -29,7 +29,13 @@ from dotenv import load_dotenv
 from torchcell.literature.zotero import ZoteroLibrary
 from torchcell.onboarding.claude import CREDENTIAL_VAR
 from torchcell.onboarding.config import PipelineConfig, load_config
-from torchcell.onboarding.ledger import read_events, report
+from torchcell.onboarding.ledger import (
+    cost_rows,
+    cost_summary,
+    read_events,
+    report,
+    write_costs,
+)
 from torchcell.onboarding.ocr import mineru_version, ocr_pdfs
 from torchcell.onboarding.orchestrator import (
     Context,
@@ -154,7 +160,12 @@ def main() -> None:
         for run in all_runs():
             print(status_line(run))
     else:
-        print(report(read_events()))
+        events = read_events()
+        print(report(events))
+        rows = cost_rows(all_runs(), events)
+        print()
+        print(cost_summary(rows))
+        print(f"per-dataset costs: {write_costs(rows)}")
 
 
 if __name__ == "__main__":

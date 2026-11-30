@@ -8,9 +8,11 @@ from pathlib import Path
 
 import pytest
 
+from torchcell.onboarding import stages as stages_module
 from torchcell.onboarding.stages import (
     STAGES,
     check_build,
+    check_ci,
     check_mirror,
     check_raw,
     system_prompt,
@@ -27,7 +29,7 @@ def make_run(worktree: str = "/wt") -> CandidateRun:
 
 def test_stages_cover_every_stage_name_in_order() -> None:
     assert [s.name for s in STAGES] == list(StageName)
-    assert [s.kind for s in STAGES] == ["code"] + ["model"] * 7
+    assert [s.kind for s in STAGES] == ["code"] + ["model"] * 8
 
 
 def test_every_model_stage_prompt_fills_without_leftover_fields(
@@ -105,3 +107,69 @@ def test_system_prompt_is_static_and_holds_rules_and_lessons() -> None:
     assert lean.startswith(text) and "# Project brief" in lean
     assert "{" not in lean and "}" not in lean
     assert "Keep tool output small" in text
+
+
+def fake_gh(states: list[list[dict[str, str]]], log: str = "") -> object:
+    """An ``in_worktree`` stand-in: successive ``gh pr checks`` answers, one log."""
+    answers = iter(states)
+
+    class Proc:
+        def __init__(self, stdout: str) -> None:
+            self.stdout, self.stderr, self.returncode = stdout, "", 0
+
+    def run(run: object, cmd: list[str]) -> Proc:
+        if cmd[:3] == ["gh", "pr", "checks"]:
+            return Proc(json.dumps(next(answers)))
+        return Proc(log)
+
+    return run
+
+
+def test_ci_check_waits_while_pending_then_passes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    link = "https://github.com/o/r/actions/runs/77/job/1"
+    pending = [{"name": "pytest-coverage", "state": "IN_PROGRESS", "link": link}]
+    green = [
+        {"name": "pytest-coverage", "state": "SUCCESS", "link": link},
+        {"name": "docs", "state": "SKIPPED", "link": link},
+    ]
+    monkeypatch.setattr(stages_module, "in_worktree", fake_gh([[], pending, green]))
+    sleeps: list[float] = []
+    result = check_ci(make_run(), sleep=sleeps.append)
+    assert result.ok is True and result.message == "2 checks pass"
+    assert sleeps == [60.0, 60.0]
+
+
+def test_ci_check_reports_each_failed_check_with_its_log_lines(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    link = "https://github.com/o/r/actions/runs/77/job/1"
+    checks = [
+        {"name": "ruff", "state": "SUCCESS", "link": link},
+        {"name": "pytest-coverage", "state": "FAILURE", "link": link},
+    ]
+    stamp = "2026-11-30T18:19:11.1218479Z "
+    log = "\n".join(
+        [
+            f"pytest-coverage\tRun tests\t{stamp}collected 9 items",
+            f"pytest-coverage\tRun tests\t{stamp}FAILED tests/x.py::test_a - AssertionError",
+            f"pytest-coverage\tRun tests\t{stamp}Failure. Coverage is below 80%.",
+        ]
+    )
+    monkeypatch.setattr(stages_module, "in_worktree", fake_gh([checks], log))
+    result = check_ci(make_run(), sleep=lambda s: None)
+    assert result.ok is False
+    assert result.message == (
+        "pytest-coverage (FAILURE):\n"
+        "FAILED tests/x.py::test_a - AssertionError\n"
+        "Failure. Coverage is below 80%."
+    )
+
+
+def test_ci_check_gives_up_after_the_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    link = "https://github.com/o/r/actions/runs/77/job/1"
+    pending = [{"name": "t", "state": "PENDING", "link": link}]
+    monkeypatch.setattr(stages_module, "in_worktree", fake_gh([pending] * 5))
+    result = check_ci(make_run(), sleep=lambda s: None, timeout_s=120.0)
+    assert result.ok is False and result.message == "CI still pending after 120 s"

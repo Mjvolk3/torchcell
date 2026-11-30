@@ -30,6 +30,7 @@ DEFAULT_MODELS: dict[StageName, str] = {
     StageName.build: "claude-sonnet-5-5",
     StageName.review: "claude-opus-5-5",
     StageName.pr: "claude-haiku-5-5",
+    StageName.ci: "claude-sonnet-5-5",
 }
 DEFAULT_MAX_TURNS: dict[StageName, int] = {
     StageName.gate: 80,
@@ -39,6 +40,7 @@ DEFAULT_MAX_TURNS: dict[StageName, int] = {
     StageName.build: 120,
     StageName.review: 120,
     StageName.pr: 60,
+    StageName.ci: 150,
 }
 
 
@@ -50,6 +52,7 @@ DEFAULT_LEAN_STAGES: tuple[StageName, ...] = (
     StageName.build,
     StageName.review,
     StageName.pr,
+    StageName.ci,
 )
 
 

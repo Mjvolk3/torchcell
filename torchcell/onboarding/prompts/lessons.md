@@ -29,3 +29,9 @@ teaches a new one; keep them general, one or two sentences each.
   re-derived from the merged tree, never edited by adding a delta.
 - The same paper can already be served through a compendium. The gate's overlap
   check decides; do not load a second copy of records the graph already holds.
+- Ten of the first thirteen pipeline pull requests failed CI on gates the branch's
+  own tests do not cover. Before a pull request: every dataset class declares
+  `organism = Organism.<organism>`; a schema change has its record, in order; new
+  tests pass strict mypy with CI's command; the ontology figure is regenerated
+  after any schema change; and the changed lines are at least 80 percent covered
+  by tests.

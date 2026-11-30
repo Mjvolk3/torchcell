@@ -35,6 +35,7 @@ class StageName(StrEnum):
     build = "build"
     review = "review"
     pr = "pr"
+    ci = "ci"
 
 
 class StageStatus(StrEnum):

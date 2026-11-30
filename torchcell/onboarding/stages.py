@@ -13,8 +13,10 @@ the place to improve a stage.
 
 import json
 import os
+import re
 import subprocess
 import sys
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
@@ -50,6 +52,7 @@ class Stage(BaseModel):
     kind: Literal["code", "model"]
     max_turns: int
     check: Check
+    check_first: bool = False
 
     def prompt(self, run: CandidateRun) -> str:
         """The candidate header, then this stage's instructions, both filled in."""
@@ -210,6 +213,117 @@ def check_loader(run: CandidateRun) -> CheckResult:
     return CheckResult(ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr))
 
 
+# Registry-wide tests a new dataset most often breaks. CI runs the whole suite
+# (about 30 minutes); these are the ones that failed on the first pipeline batch
+# and take seconds, so they run before a pull request is opened.
+REGISTRY_TESTS = (
+    "tests/torchcell/datasets/test_dataset_organism.py",
+    "tests/torchcell/datamodels/test_schema_change_records.py",
+    "tests/torchcell/datasets/test_candidate_verdicts.py",
+)
+CI_POLL_S = 60.0
+CI_TIMEOUT_S = 5400.0
+CI_LOG_PATTERN = r"FAILED |ERROR |error:|Coverage|coverage is below|##\[error\]|drift"
+
+
+def changed_python(run: CandidateRun) -> list[str]:
+    """Python files under ``torchcell/`` and ``tests/`` the branch adds or changes.
+
+    The same file set CI's mypy job checks (``.github/workflows/mypy.yaml``).
+    """
+    proc = in_worktree(
+        run,
+        [
+            "git", "diff", "--name-only", "--diff-filter=d", "origin/main...HEAD", "--",
+            "torchcell/**/*.py", "tests/**/*.py", ":(exclude)torchcell/experiments/**",
+        ],
+    )  # fmt: skip
+    return proc.stdout.split()
+
+
+def repo_gates(run: CandidateRun) -> CheckResult:
+    """The CI gates that can be run locally in seconds: registry tests and mypy."""
+    tests = in_worktree(
+        run, [sys.executable, "-m", "pytest", "-x", "-q", *REGISTRY_TESTS]
+    )
+    if tests.returncode != 0:
+        return CheckResult(
+            ok=False,
+            message="registry tests fail:\n" + tail(tests.stdout + tests.stderr),
+        )
+    files = changed_python(run)
+    mypy = in_worktree(
+        run,
+        [
+            sys.executable, "-m", "mypy", *files,
+            "--config-file=pyproject.toml", "--follow-imports=silent",
+        ],
+    )  # fmt: skip
+    if files and mypy.returncode != 0:
+        return CheckResult(
+            ok=False,
+            message="mypy (CI's diff-scoped command) fails:\n" + tail(mypy.stdout),
+        )
+    return CheckResult(ok=True, message="registry tests and mypy pass")
+
+
+def ci_checks(run: CandidateRun) -> list[dict[str, str]]:
+    """The pull request's checks as ``name``, ``state`` and ``link`` records."""
+    proc = in_worktree(
+        run, ["gh", "pr", "checks", run.candidate.branch, "--json", "name,state,link"]
+    )
+    checks: list[dict[str, str]] = json.loads(proc.stdout or "[]")
+    return checks
+
+
+def failed_log_lines(run: CandidateRun, link: str, limit: int = 30) -> str:
+    """The lines of a failed check's log that say what failed."""
+    run_id = link.split("/runs/")[1].split("/")[0]
+    log = in_worktree(run, ["gh", "run", "view", run_id, "--log-failed"]).stdout
+    hits = [
+        line.split("\t")[-1][29:]
+        for line in log.splitlines()
+        if re.search(CI_LOG_PATTERN, line)
+    ]
+    return "\n".join(hits[-limit:])
+
+
+def check_ci(
+    run: CandidateRun,
+    *,
+    sleep: Callable[[float], None] = time.sleep,
+    timeout_s: float = CI_TIMEOUT_S,
+) -> CheckResult:
+    """Every check on the pull request has finished and none failed.
+
+    Polls while checks are pending, up to ``timeout_s``. A failure message names
+    each failed check and quotes the log lines that say why, which is what the
+    stage's session is asked to fix.
+    """
+    waited = 0.0
+    while True:
+        checks = ci_checks(run)
+        pending = [
+            c for c in checks if c["state"] in ("PENDING", "QUEUED", "IN_PROGRESS")
+        ]
+        if checks and not pending:
+            break
+        if waited >= timeout_s:
+            return CheckResult(
+                ok=False, message=f"CI still pending after {waited:.0f} s"
+            )
+        sleep(CI_POLL_S)
+        waited += CI_POLL_S
+    failed = [c for c in checks if c["state"] not in ("SUCCESS", "SKIPPED", "NEUTRAL")]
+    if not failed:
+        return CheckResult(ok=True, message=f"{len(checks)} checks pass")
+    parts = [
+        f"{c['name']} ({c['state']}):\n{failed_log_lines(run, c['link'])}"
+        for c in failed
+    ]
+    return CheckResult(ok=False, message="\n\n".join(parts))
+
+
 def check_register(run: CandidateRun) -> CheckResult:
     """An adapter and its test are committed and every test the branch adds passes."""
     added = added_files(run)
@@ -217,6 +331,9 @@ def check_register(run: CandidateRun) -> CheckResult:
     tests = [f for f in added if f.startswith("tests/") and "/test_" in f]
     if not adapters:
         return CheckResult(ok=False, message="no adapter is committed")
+    gates = repo_gates(run)
+    if not gates.ok:
+        return gates
     proc = in_worktree(run, [sys.executable, "-m", "pytest", "-x", "-q", *tests])
     return CheckResult(ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr))
 
@@ -269,4 +386,7 @@ STAGES: tuple[Stage, ...] = (
     Stage(name=StageName.build, kind="model", max_turns=120, check=check_build),
     Stage(name=StageName.review, kind="model", max_turns=120, check=check_loader),
     Stage(name=StageName.pr, kind="model", max_turns=60, check=check_pr),
+    Stage(
+        name=StageName.ci, kind="model", max_turns=150, check=check_ci, check_first=True
+    ),
 )

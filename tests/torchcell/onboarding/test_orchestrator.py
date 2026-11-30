@@ -338,3 +338,34 @@ def test_a_candidate_locked_by_another_holder_is_skipped() -> None:
         assert (
             orchestrator.advance_locked("albert2018", context(FakeRunner([]))) is None
         )
+
+
+def test_a_check_first_stage_that_already_holds_spends_no_session(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def ci(answers: list[bool]) -> tuple[Stage, ...]:
+        it = iter(answers)
+        return (
+            Stage(
+                name=StageName.ci,
+                kind="model",
+                max_turns=5,
+                check=lambda run: CheckResult(
+                    ok=next(it), message="pytest-coverage (FAILURE)"
+                ),
+                check_first=True,
+            ),
+        )
+
+    monkeypatch.setattr(stages, "STAGES", ci([True]))
+    runner = FakeRunner([])
+    run = orchestrator.advance(make_run(), context(runner))
+    assert run.stages[StageName.ci].status is StageStatus.passed and runner.calls == []
+
+    monkeypatch.setattr(stages, "STAGES", ci([False, True]))
+    runner = FakeRunner([result(DONE)])
+    run = orchestrator.advance(make_run(), context(runner))
+    assert run.stages[StageName.ci].status is StageStatus.passed
+    assert len(runner.calls) == 1
+    assert runner.calls[0]["prompt"].endswith("pytest-coverage (FAILURE)")
+    assert runner.calls[0]["lean"] is True

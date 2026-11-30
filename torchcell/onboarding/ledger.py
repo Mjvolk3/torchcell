@@ -11,7 +11,9 @@ monitored and compared by: cost and cache use per stage, where candidates stop,
 which check messages recur.
 """
 
+import csv
 import hashlib
+import statistics
 import subprocess
 import threading
 from collections import Counter
@@ -20,7 +22,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from torchcell.onboarding.state import now, state_root
+from torchcell.onboarding.state import CandidateRun, StageName, now, state_root
 
 LEDGER_FILENAME = "events.jsonl"
 _LOCK = threading.Lock()
@@ -137,4 +139,76 @@ def report(events: list[Event]) -> str:
     lines += [
         f"{n}x {stage}: {msg[:110]}" for (stage, msg), n in failed.most_common(10)
     ]
+    return "\n".join(lines)
+
+
+COSTS_FILENAME = "costs.csv"
+
+
+def cost_rows(runs: list[CandidateRun], events: list[Event]) -> list[dict[str, str]]:
+    """One row per candidate: where it ended, what each stage cost, on which models.
+
+    ``outcome`` is ``finished`` when every stage passed, else the stage it stopped
+    at and that stage's status. The models and the pipeline commit come from the
+    candidate's session events.
+    """
+    rows = []
+    for run in runs:
+        slug = run.candidate.slug
+        own = [e for e in events if e.slug == slug and e.kind == "session"]
+        stop = run.next_stage()
+        row = {
+            "slug": slug,
+            "outcome": "finished"
+            if stop is None
+            else f"{stop}:{run.stages[stop].status}",
+            "total_usd": f"{run.total_cost_usd():.2f}",
+            "sessions": str(len(own)),
+            "api_calls": str(sum(e.api_calls for e in own)),
+            "loader_model": next((e.model for e in own if e.stage == "loader"), ""),
+            "pipeline_commits": " ".join(sorted({e.pipeline_commit[:8] for e in own})),
+        }
+        row.update({f"{n}_usd": f"{run.stages[n].cost_usd:.2f}" for n in StageName})
+        rows.append(row)
+    return rows
+
+
+def write_costs(rows: list[dict[str, str]]) -> Path:
+    """Write the per-candidate cost table beside the ledger; return its path."""
+    path = state_root() / COSTS_FILENAME
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
+def cost_summary(rows: list[dict[str, str]]) -> str:
+    """Mean, median and range of cost per finished dataset, and per stopped one."""
+    lines = []
+    groups = {
+        "finished": [r for r in rows if r["outcome"] == "finished"],
+        "stopped": [
+            r for r in rows if r["outcome"] != "finished" and float(r["total_usd"])
+        ],
+    }
+    for name, group in groups.items():
+        costs = [float(r["total_usd"]) for r in group]
+        if not costs:
+            continue
+        lines.append(
+            f"{name}: n={len(costs)} mean=${statistics.mean(costs):.2f} "
+            f"median=${statistics.median(costs):.2f} "
+            f"min=${min(costs):.2f} max=${max(costs):.2f} total=${sum(costs):.2f}"
+        )
+    for model in sorted({r["loader_model"] for r in groups["finished"]} - {""}):
+        costs = [
+            float(r["total_usd"])
+            for r in groups["finished"]
+            if r["loader_model"] == model
+        ]
+        lines.append(
+            f"  finished, loader on {model}: n={len(costs)} mean=${statistics.mean(costs):.2f}"
+        )
     return "\n".join(lines)

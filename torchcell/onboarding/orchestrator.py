@@ -213,6 +213,13 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         log("check", status="passed" if result.ok else "failed", message=result.message)
         return finish(StageStatus.passed if result.ok else StageStatus.blocked)
 
+    if stage.check_first and not record.session_id:
+        # The stage may already hold (CI is green): then no session is spent.
+        first = stage.check(run)
+        record.check_message = first.message
+        log("check", status="passed" if first.ok else "failed", message=first.message)
+        if first.ok:
+            return finish(StageStatus.passed)
     schema: dict[str, Any] = StageOutcome.model_json_schema()
     model = ctx.config.models[stage.name]
     lean = stage.name in ctx.config.lean_stages
@@ -220,6 +227,8 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
     prompt = (
         retry_prompt(record.check_message) if record.session_id else stage.prompt(run)
     )
+    if stage.check_first and not record.session_id:
+        prompt += "\n\nThe check's output:\n\n" + record.check_message
     wait_s = limits.rate_limit_backoff_s
     waits_this_call = 0
     while record.attempts < limits.max_attempts:

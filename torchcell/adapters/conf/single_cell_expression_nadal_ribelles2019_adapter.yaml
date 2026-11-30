@@ -1,0 +1,58 @@
+# Nadal-Ribelles 2019 yscRNA-seq single cells: 175 SingleCellNormalizedExpressionExperiment
+# records, one per released cell column (127 BY4741, 48 YJM789). No cell carries an
+# engineered edit, so every genotype is empty: the perturbation pair is enabled as in
+# every conf and writes nothing here. The cultures are one medium (liquid YPD) with no
+# environment perturbation, so the environment-perturbation pair is left off. The
+# culture temperature is not stated, so every environment carries a typed gap on it and
+# the temperature methods emit no node or edge. The phenotype node carries the cell's
+# 7,272 released values as a JSON-serialized dict (one list of values per released
+# feature name) beside the cell label, the normalization and the assay tag.
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "perturbation (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "single cell normalized expression phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "single cell normalized expression phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "perturbation to genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

@@ -37,3 +37,16 @@ The three files list the same segregants in the same order (asserted row by row 
 - `cross` is `BYxRM`, the release's own label. Observation, not used by the loader: 918 of the 1,012 segregant ids also appear among the 951 ids of Bloom 2019 cross A, and Boocock 2025's pooled panel uses this same 42,052-marker matrix (`gdata_42k.RData`) under cross label `A`. Whether the three stores should share one cross label is a question for the owner.
 - Source data 2's batch and OD covariate are not record fields (no schema field states them); they are written to `preprocess/data.csv` with the released sample labels.
 - Parent genotypes are stored as printed (`MATa hoD::hphMX4 flo8D::natMX4 AMN1-BY` for RM): the PDF text layer and the OCR both render the alpha and the delta as `a` and `D`.
+
+## Build verification (SegregantRNASeqAlbert2018Dataset, slurm job 8192)
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | PASS, 1012 records validated |
+| L1 | count | PASS, observed 1012, expected 1012 |
+| L1 | strain_uniqueness | PASS, 1012 unique (strain, condition) over 1012 strains |
+| L2 | tpm_value_fidelity | PASS, 5788640 values checked |
+| L2 | count_value_fidelity | PASS, 0 counts (none released) |
+| L3 | measurement_type_consistent | PASS, rnaseq_tpm_from_released_log2_tpm_plus_half |
+| L3 | reference_finite | PASS, 5788640 values |
+| L4 | gene_containment_sgd | finding only, 0.999 of 5720 measured genes in S288C |

@@ -39,7 +39,7 @@ doi:10.1016/j.ymben.2021.03.005).
 
 ## Build verification (RnaseqDong2021Dataset)
 
-Store: `/scratch/projects/torchcell-scratch/data/torchcell/rnaseq_dong2021` (12 records; 12 released libraries, 0 dropped). Report: `preprocess/verification_report.json`.
+Store: `/scratch/projects/torchcell-scratch/data/torchcell/rnaseq_dong2021` (12 records; 12 released libraries, 0 dropped), rebuilt by slurm job 8210 after the review fix that made `aerobicity` a typed gap; the earlier store is kept as `processed.superseded.20261130-122216`. Report: `preprocess/verification_report.json` (rewritten, all levels pass).
 
 | Level | Rule | Result |
 |---|---|---|
@@ -52,3 +52,16 @@ Store: `/scratch/projects/torchcell-scratch/data/torchcell/rnaseq_dong2021` (12 
 | L3 | measurement_type_consistent | rnaseq_tpm_from_released_counts |
 | L3 | reference_finite | finite for all 85524 values |
 | L4 | gene_containment_sgd (finding) | 0.941 of 7127 measured genes are S288C reference genes |
+
+## Review audit (2026-11-30)
+
+- Released: "Read counts" sheet of `si/si2.xlsx`, 7,127 gene rows x 12 library
+  columns = 85,524 integer cells (2,892 zeros); each library's column sum equals its
+  "Mapped reads" cell. Stored: 12 records x 7,127 keys = 85,524 counts, every one equal
+  to its released cell (independent openpyxl recount against the rebuilt store, 0
+  mismatches). Difference: none.
+- Not stored as data: the release's "Common name" column (the record key is the
+  `Geneid` the release writes; the schema has no per-gene label field) and the "All
+  reads" row (no schema field; `n_mapped_reads` holds "Mapped reads").
+- Fixed: `Environment.aerobicity` had been set to a guessed `aerobic`; the paper and SI
+  state no oxygen regime, so it is now `None` beside a `not_reported_by_primary` gap.

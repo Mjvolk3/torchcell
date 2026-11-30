@@ -46,6 +46,13 @@ from .gasch2017 import SingleCellNaClGasch2017Dataset as SingleCellNaClGasch2017
 from .gibney2013 import (
     HeatShockSurvivalGibney2013Dataset as HeatShockSurvivalGibney2013Dataset,
 )
+from .guo2018 import (
+    CrisprOrfSmorfDeletionGuo2018Dataset as CrisprOrfSmorfDeletionGuo2018Dataset,
+)
+from .guo2018 import (
+    CrisprSgs1SubstitutionGuo2018Dataset as CrisprSgs1SubstitutionGuo2018Dataset,
+)
+from .guo2018 import CrisprSgs1TilingGuo2018Dataset as CrisprSgs1TilingGuo2018Dataset
 from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
 )
@@ -297,6 +304,12 @@ yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 dong_datasets = ["RnaseqDong2021Dataset"]
 
+guo2018_datasets = [
+    "CrisprSgs1TilingGuo2018Dataset",
+    "CrisprSgs1SubstitutionGuo2018Dataset",
+    "CrisprOrfSmorfDeletionGuo2018Dataset",
+]
+
 mcglincy2021_datasets = ["CrispriGuideFitnessMcGlincy2021Dataset"]
 
 momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
@@ -359,6 +372,7 @@ __all__ = (
     + weinberg2016_datasets
     + yoshikawa_datasets
     + dong_datasets
+    + guo2018_datasets
     + mcglincy2021_datasets
     + momen_roknabadi_datasets
 )

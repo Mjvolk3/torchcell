@@ -265,6 +265,11 @@ def _pins_from_constants(
             m.TABLE_S6_NAME: m.TABLE_S6_SHA256
         },
         "ProteinFluorescenceValenti2025Dataset": lambda: dict(m.RAW_PINS),
+        "CrisprOrfSmorfDeletionGuo2018Dataset": lambda: {m.ORF_FILENAME: m.ORF_SHA256},
+        "CrisprSgs1SubstitutionGuo2018Dataset": lambda: {
+            m.SUBSTITUTION_FILENAME: m.SUBSTITUTION_SHA256
+        },
+        "CrisprSgs1TilingGuo2018Dataset": lambda: {m.TILING_FILENAME: m.TILING_SHA256},
         "CrispriGuideFitnessMcGlincy2021Dataset": lambda: {
             m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256,
             m.TABLE_S4_FILENAME: m.TABLE_S4_SHA256,
@@ -708,6 +713,15 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DATA_SHA256",
         (),
     ),
+    ("guo2018", "CrisprOrfSmorfDeletionGuo2018Dataset", "ORF_REL", "ORF_SHA256", ()),
+    (
+        "guo2018",
+        "CrisprSgs1SubstitutionGuo2018Dataset",
+        "SUBSTITUTION_REL",
+        "SUBSTITUTION_SHA256",
+        (),
+    ),
+    ("guo2018", "CrisprSgs1TilingGuo2018Dataset", "TILING_REL", "TILING_SHA256", ()),
     (
         "mcglincy2021",
         "CrispriGuideFitnessMcGlincy2021Dataset",

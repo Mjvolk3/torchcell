@@ -260,9 +260,10 @@ def test_the_phenotype_is_a_signed_log2_ratio_with_the_released_standard_error()
     assert phenotype.screen_id == m.SCREEN_ID
 
 
-def test_the_reference_is_the_released_empty_row() -> None:
+def test_the_reference_is_the_score_zero_with_the_empty_row_stated() -> None:
     reference = m.reference_phenotype(0.0443673214827499, 0.0050001566864117, 167)
-    assert reference.environment_response == 0.0443673214827499
+    assert reference.environment_response == 0.0
+    assert "0.0443673214827499" in str(reference.units)
     assert reference.n_samples == 167
     assert "no guide RNA at all" in str(reference.units)
 

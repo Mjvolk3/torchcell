@@ -16,7 +16,13 @@ Without ``--ocr`` it compares every tier directory present against the mirror's
 paper and version the characters, tables (``<table`` in the markdown), figures
 (markdown image references), content-list block types, headings, and the numeric
 tokens (``0.42``, ``1,234``, ``5e-3``) found in only one of the two markdowns, with
-examples and each table's caption.
+examples and each table's caption. 4.x writes a table without merged cells as a
+markdown pipe table and one with merged cells as HTML, so tables are counted as HTML
+tables plus pipe tables (and from the content list), by rows (``<tr`` plus pipe rows)
+and by the numeric tokens in their cells; ``table_numbers_of_2_7_6_kept`` is how many of the
+2.7.6 table numbers (as a multiset) reappear in the 4.2.3 tables. Character
+fidelity is measured against the PDF's own text layer (poppler ``pdftotext``): non-ASCII characters
+the markdown has beyond the source, and the micro sign against Greek mu.
 
 Run from the repo root (``CUDA_VISIBLE_DEVICES`` picks the card)::
 
@@ -32,6 +38,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import time
 from collections import Counter
 from pathlib import Path
@@ -57,6 +64,9 @@ RESULTS = EXPERIMENT / "results"
 NUMBER = re.compile(r"(?<![\w.])-?\d[\d,]*\.?\d*(?:[eE]-?\d+)?(?![\w])")
 IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 HEADING = re.compile(r"^#{1,6} ", re.MULTILINE)
+TABLE = re.compile(r"<table.*?</table>", re.DOTALL)
+PIPE_ROW = re.compile(r"^\|.*\|\s*$", re.MULTILINE)
+PIPE_SEPARATOR = re.compile(r"^\|(?:\s*:?-+:?\s*\|)+\s*$", re.MULTILINE)
 
 
 def _data_root() -> Path:
@@ -114,7 +124,14 @@ def _measure(md: Path, content_list: Path) -> dict[str, Any]:
     blocks = json.loads(content_list.read_text(encoding="utf-8"))
     return {
         "characters": len(text),
-        "tables": text.count("<table"),
+        "tables": text.count("<table") + len(PIPE_SEPARATOR.findall(text)),
+        "html_tables": text.count("<table"),
+        "pipe_tables": len(PIPE_SEPARATOR.findall(text)),
+        "content_list_tables": sum(b["type"] == "table" for b in blocks),
+        "table_rows": text.count("<tr")
+        + len(PIPE_ROW.findall(text))
+        - len(PIPE_SEPARATOR.findall(text)),
+        "table_numbers": sum(_table_numbers(text).values()),
         "figures": len(IMAGE.findall(text)),
         "headings": len(HEADING.findall(text)),
         "content_list_types": dict(sorted(Counter(b["type"] for b in blocks).items())),
@@ -124,6 +141,45 @@ def _measure(md: Path, content_list: Path) -> dict[str, Any]:
 
 def _numbers(text: str) -> Counter[str]:
     return Counter(NUMBER.findall(text))
+
+
+def _table_numbers(text: str) -> Counter[str]:
+    """Numeric tokens in the markdown's tables: HTML cells (tags dropped) and the
+    pipe-table rows 4.x writes for tables without merged cells.
+    """
+    cells = [re.sub(r"<[^>]+>", " ", t) for t in TABLE.findall(text)]
+    cells += [row.replace("|", " ") for row in PIPE_ROW.findall(text)]
+    return _numbers(" ".join(cells))
+
+
+def _non_ascii(text: str) -> Counter[str]:
+    return Counter(c for c in text if ord(c) > 127 and not c.isspace())
+
+
+def _pdf_text_layer(pdf: Path) -> str:
+    """The PDF's own text layer, by poppler's ``pdftotext`` (one form feed per page)."""
+    return subprocess.run(
+        ["pdftotext", "-enc", "UTF-8", str(pdf), "-"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+
+
+def _codepoint_fidelity(md_text: str, pdf_chars: Counter[str]) -> dict[str, int]:
+    """Non-ASCII characters of the markdown measured against the PDF's text layer.
+
+    ``non_ascii_not_in_pdf`` counts, over every non-ASCII codepoint, how many more
+    times the markdown has it than the PDF's text layer (``pdftotext``): characters
+    the OCR wrote that the source does not carry, such as Greek mu (U+03BC) for the
+    micro sign (U+00B5).
+    """
+    md_chars = _non_ascii(md_text)
+    return {
+        "non_ascii_not_in_pdf": sum((md_chars - pdf_chars).values()),
+        "micro_sign_u00b5": md_chars["\u00b5"],
+        "greek_mu_u03bc": md_chars["\u03bc"],
+    }
 
 
 def compare() -> dict[str, Any]:
@@ -138,13 +194,27 @@ def compare() -> dict[str, Any]:
         entry: dict[str, Any] = {
             "mineru_2_7_6": _measure(old_md, _mirror(key) / "paper_content_list.json")
         }
-        old_numbers = _numbers(old_md.read_text(encoding="utf-8"))
+        layer = _pdf_text_layer(_mirror(key) / "paper.pdf")
+        pdf_chars = _non_ascii(layer)
+        entry["pages"] = layer.count("\f")
+        entry["pdf_text_layer"] = {
+            "micro_sign_u00b5": pdf_chars["\u00b5"],
+            "greek_mu_u03bc": pdf_chars["\u03bc"],
+        }
+        old_text = old_md.read_text(encoding="utf-8")
+        entry["mineru_2_7_6"].update(_codepoint_fidelity(old_text, pdf_chars))
+        old_numbers = _numbers(old_text)
+        old_table_numbers = _table_numbers(old_text)
         for tier in tiers:
             new_md = root / tier / key / "paper.md"
             if not new_md.is_file():
                 continue
             measured = _measure(new_md, root / tier / key / "paper_content_list.json")
-            new_numbers = _numbers(new_md.read_text(encoding="utf-8"))
+            new_text = new_md.read_text(encoding="utf-8")
+            new_numbers = _numbers(new_text)
+            kept = old_table_numbers & _table_numbers(new_text)
+            measured["table_numbers_of_2_7_6_kept"] = sum(kept.values())
+            measured.update(_codepoint_fidelity(new_text, pdf_chars))
             only_old = old_numbers - new_numbers
             only_new = new_numbers - old_numbers
             measured["seconds"] = out["tiers"][tier]["seconds"].get(key)
@@ -168,8 +238,15 @@ def write(results: dict[str, Any]) -> None:
         "seconds",
         "characters",
         "tables",
+        "content_list_tables",
+        "table_rows",
+        "table_numbers",
+        "table_numbers_of_2_7_6_kept",
         "figures",
         "headings",
+        "non_ascii_not_in_pdf",
+        "micro_sign_u00b5",
+        "greek_mu_u03bc",
         "numbers_only_in_2_7_6",
         "numbers_only_in_4_2_3",
     )

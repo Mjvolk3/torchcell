@@ -1,0 +1,17 @@
+paper,version,seconds,characters,tables,content_list_tables,table_rows,table_numbers,table_numbers_of_2_7_6_kept,figures,headings,non_ascii_not_in_pdf,micro_sign_u00b5,greek_mu_u03bc,numbers_only_in_2_7_6,numbers_only_in_4_2_3
+albertGeneticsTransregulatoryVariation2018,mineru_2_7_6,,168904,3,3,15,12,,7,48,28,0,0,,
+albertGeneticsTransregulatoryVariation2018,pdf_text_layer,,,,,,,,,,,0,0,,
+albertGeneticsTransregulatoryVariation2018,mineru_4_2_3_advanced,57.9,177725,3,3,13,11,11,12,53,32,0,0,454,476
+albertGeneticsTransregulatoryVariation2018,mineru_4_2_3_standard,50.9,177924,3,3,15,12,11,20,62,32,0,0,453,476
+teyssonniereSpecieswideQuantitativeTranscriptomes2024,mineru_2_7_6,,74101,0,0,0,0,,5,6,0,0,0,,
+teyssonniereSpecieswideQuantitativeTranscriptomes2024,pdf_text_layer,,,,,,,,,,,14,1,,
+teyssonniereSpecieswideQuantitativeTranscriptomes2024,mineru_4_2_3_advanced,35.0,84795,0,0,0,0,0,12,6,7,14,1,354,432
+teyssonniereSpecieswideQuantitativeTranscriptomes2024,mineru_4_2_3_standard,30.3,85168,0,0,0,0,0,19,5,0,14,1,355,407
+lenstraSpecificityTopologyChromatin2011,mineru_2_7_6,,58386,0,0,0,0,,8,28,1,0,0,,
+lenstraSpecificityTopologyChromatin2011,pdf_text_layer,,,,,,,,,,,0,0,,
+lenstraSpecificityTopologyChromatin2011,mineru_4_2_3_advanced,11.0,59587,0,0,0,0,0,17,23,1,0,0,80,46
+lenstraSpecificityTopologyChromatin2011,mineru_4_2_3_standard,6.6,60503,0,0,0,0,0,27,21,1,0,0,79,47
+gaisserHighthroughputSinglecellTranscriptomics2024,mineru_2_7_6,,149026,42,42,274,465,,26,181,78,8,82,,
+gaisserHighthroughputSinglecellTranscriptomics2024,pdf_text_layer,,,,,,,,,,,208,4,,
+gaisserHighthroughputSinglecellTranscriptomics2024,mineru_4_2_3_advanced,31.1,141496,47,48,288,487,460,24,158,88,117,92,600,348
+gaisserHighthroughputSinglecellTranscriptomics2024,mineru_4_2_3_standard,23.9,143071,42,44,275,487,460,23,162,2,203,6,596,355

@@ -121,7 +121,7 @@ def test_main_missing_runs_one_batch_from_data_root(
     assert rec.calls == [
         (
             expected,
-            {"tier": "advanced", "method": "auto", "device_mode": None, "dpi": None},
+            {"tier": "standard", "method": "auto", "device_mode": None, "dpi": None},
         )
     ]
     assert capsys.readouterr().out.splitlines() == [

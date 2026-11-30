@@ -9,7 +9,7 @@
 pass. After the sweep the record holds every pass run under ``params["passes"]``.
 
 2026.11.30 (MinerU 4.2.3): ``extract_scanned`` passes ``tier`` (default
-``ocr.DEFAULT_TIER``, ``advanced``) where it passed the 2.x ``backend``.
+``ocr.DEFAULT_TIER``, ``standard``) where it passed the 2.x ``backend``.
 """
 
 import json
@@ -45,7 +45,7 @@ def _record(dpi: int) -> ProcessingRecord:
         processor="torchcell.literature.ocr.ocr_pdf",
         tool="mineru",
         version="4.2.3",
-        params={"tier": "advanced", "dpi": dpi},
+        params={"tier": "standard", "dpi": dpi},
         input_sha256=["ab" * 32],
     )
 
@@ -56,7 +56,7 @@ def _fake_ocr_factory(
     """Return an ocr_pdf stand-in that writes per-dpi text and a per-pass record."""
 
     def fake_ocr_pdf(pdf_path, *, tier, dpi, **kwargs):
-        assert tier == "advanced"
+        assert tier == "standard"
         md = Path(pdf_path).with_suffix(".md")
         md.write_text(text_by_dpi[dpi])
         md.with_name(f"{md.stem}_ocr_provenance.json").write_text(
@@ -117,7 +117,7 @@ def test_the_record_beside_the_markdown_lists_every_pass(tmp_path, monkeypatch):
         "tool": "mineru",
         "version": "4.2.3",
         "params": {
-            "tier": "advanced",
+            "tier": "standard",
             "dpi": 350,
             "passes": [_record(250).model_dump(), _record(350).model_dump()],
         },

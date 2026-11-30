@@ -17,7 +17,7 @@ Expected command, for ``<dir>/paper.pdf``::
 
     [<mineru python>, <ocr.py dir>/_run_mineru.py,
      --pdf <dir>/paper.pdf images,
-     --tier advanced, --method auto, --dpi 0,
+     --tier standard, --method auto, --dpi 0,
      --small-backend torch, --vlm-engine vllm]
 
 with one ``--pdf`` pair per PDF of a batch (``si/si1.pdf`` -> ``images/si1``, issue
@@ -184,7 +184,7 @@ def _pdf(directory: Path, name: str = "paper.pdf") -> Path:
 
 def _tail(
     *pairs: tuple[Path, str],
-    tier: str = "advanced",
+    tier: str = "standard",
     method: str = "auto",
     dpi: str = "0",
 ) -> list[str]:
@@ -211,7 +211,7 @@ def _tail(
 def test_default_call_is_the_exact_command_env_and_timeout(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """No arguments and no MinerU variables: the default interpreter, tier advanced,
+    """No arguments and no MinerU variables: the default interpreter, tier standard,
     method auto, DPI "0", device cuda, every MinerU directory derived from DATA_ROOT,
     one hour timeout. The parent environment is copied, not mutated: a marker variable
     reaches the child and ``MINERU_HOME`` never appears in ``os.environ``.
@@ -258,13 +258,13 @@ def test_arguments_reach_the_command_line_and_beat_the_environment(
     pdf = _pdf(tmp_path / "ck", "si1.pdf")
 
     ocr.ocr_pdf(
-        str(pdf), tier="standard", method="ocr", device_mode="cpu", dpi=0, timeout=60
+        str(pdf), tier="advanced", method="ocr", device_mode="cpu", dpi=0, timeout=60
     )
 
     ((cmd, kwargs),) = fake.calls
     assert cmd == [
         "/opt/mineru/bin/python",
-        *_tail((pdf, "images/si1"), tier="standard", method="ocr"),
+        *_tail((pdf, "images/si1"), tier="advanced", method="ocr"),
     ]
     assert kwargs["timeout"] == 60
     assert kwargs["env"]["MINERU_DEVICE_MODE"] == "cpu"
@@ -410,7 +410,7 @@ def test_log_lines_name_the_batch_and_the_markdown_size(
     with caplog.at_level(logging.INFO, logger=ocr.log.name):
         ocr.ocr_pdf(pdf, device_mode="cpu")
     assert [r.getMessage() for r in caplog.records if r.name == ocr.log.name] == [
-        "MinerU: OCR 1 PDF(s), tier advanced (device=cpu)",
+        "MinerU: OCR 1 PDF(s), tier standard (device=cpu)",
         f"MinerU: wrote {tmp_path}/ck/paper.md (11 bytes)",
     ]
 
@@ -444,8 +444,8 @@ def test_each_ocr_writes_its_processing_record_beside_the_markdown(
         "tool": "mineru",
         "version": "4.2.3",
         "params": {
-            "tier": "advanced",
-            "effort": "xhigh",
+            "tier": "standard",
+            "effort": "high",
             "method": "auto",
             "parse_mode": "txt",
             "image_analysis": False,
@@ -561,7 +561,7 @@ def test_a_runner_crash_mid_batch_keeps_the_records_it_reported(
 def test_fetch_models_runs_the_runner_with_no_pdf(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """``--tier standard --fetch-models`` and nothing else, under the same MinerU
+    """``--tier advanced --fetch-models`` and nothing else, under the same MinerU
     directories; a non-zero exit raises with the stderr tail.
     """
     calls: list[tuple[list[str], dict[str, Any]]] = []
@@ -573,13 +573,13 @@ def test_fetch_models_runs_the_runner_with_no_pdf(
         )
 
     _install(monkeypatch, run)
-    ocr.fetch_models("standard")
+    ocr.fetch_models("advanced")
     ((cmd, kwargs),) = calls
     assert cmd == [
         ocr.DEFAULT_MINERU_PYTHON,
         RUNNER,
         "--tier",
-        "standard",
+        "advanced",
         "--fetch-models",
     ]
     assert kwargs["timeout"] == 7200
@@ -590,7 +590,7 @@ def test_fetch_models_runs_the_runner_with_no_pdf(
     with pytest.raises(RuntimeError) as refused:
         ocr.fetch_models()
     assert str(refused.value) == "MinerU model fetch failed:\nno net"
-    assert calls[1][0][-2:] == ["advanced", "--fetch-models"]
+    assert calls[1][0][-2:] == ["standard", "--fetch-models"]
 
 
 # ------------------------------------------------------------- ocr_artifact
@@ -619,7 +619,7 @@ def test_ocr_artifact_runs_paper_then_si_pdfs_in_one_batch(
     root = _artifact(tmp_path / "ck")
     si = root / "si"
 
-    produced = ocr.ocr_artifact(root, dpi=350, tier="standard")
+    produced = ocr.ocr_artifact(root, dpi=350, tier="advanced")
 
     assert produced == [root / "paper.md", si / "si1.md", si / "si2.md", si / "si10.md"]
     ((cmd, _),) = fake.calls
@@ -630,7 +630,7 @@ def test_ocr_artifact_runs_paper_then_si_pdfs_in_one_batch(
             (si / "si1.pdf", "images/si1"),
             (si / "si2.pdf", "images/si2"),
             (si / "si10.pdf", "images/si10"),
-            tier="standard",
+            tier="advanced",
             dpi="350",
         ),
     ]

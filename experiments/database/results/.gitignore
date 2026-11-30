@@ -49,3 +49,7 @@
 # the same missing exception.
 !prebuild_verify_stores.json
 !prebuild_verify_csv_endpoint_gate.json
+# MinerU 4.2.3 against the mirror's 2.7.6 OCR (2026-11-30): measured on scratch OCR
+# copies that are not kept, and the evidence the 4.2.3 port's tier choice cites.
+!mineru4_vs_276_comparison.json
+!mineru4_vs_276_comparison.csv

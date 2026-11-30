@@ -55,10 +55,13 @@ _RUNNER = Path(__file__).resolve().parent / "_run_mineru.py"
 Tier = Literal["flash", "basic", "standard", "advanced"]
 Method = Literal["auto", "txt", "ocr"]
 
-#: The parse tier when none is given: MinerU2.5-Pro reads the whole page (layout and
-#: content, tables included) in its two-step mode. See the PR that adopted 4.2.3 for
-#: the measured comparison against ``standard``.
-DEFAULT_TIER: Tier = "advanced"
+#: The parse tier when none is given: the local layout model, the PDF's own text layer
+#: for born-digital text, and MinerU2.5-Pro for tables, formulas and scanned pages.
+#: Measured against ``advanced`` (VLM reads every block) by
+#: ``experiments/database/scripts/mineru4_vs_276_comparison.py``: the same table
+#: numbers kept, and the source's characters kept (``advanced`` rewrites the micro
+#: sign U+00B5 as Greek mu U+03BC).
+DEFAULT_TIER: Tier = "standard"
 
 #: Line prefix of the per-PDF report ``_run_mineru.py`` prints.
 JOB_PREFIX = "TORCHCELL_OCR_JOB="

@@ -1,0 +1,143 @@
+{
+  "citation_key": "urbonaiteYeastoptimizedSinglecellTranscriptomics2021",
+  "table": "yeast",
+  "row_name": "Urbonaite 2021 (yeastDrop-Seq under drug treatment)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Expression / single cell', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "4 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "SingleCellExpressionPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "urbonaiteYeastoptimizedSinglecellTranscriptomics2021",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/GSE165686_barcodes.tsv.gz",
+        "role": "raw_data",
+        "bytes": 5801,
+        "sha256_manifest": "f9a803cf5b6429d9faac9ae3f4d030b65385f705781688725d49d6bc580d433b",
+        "sha256_disk": "f9a803cf5b6429d9faac9ae3f4d030b65385f705781688725d49d6bc580d433b",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE165686_features.tsv.gz",
+        "role": "raw_data",
+        "bytes": 24651,
+        "sha256_manifest": "6ddd640200d0959b05d6d4553152a1b0f193beeb535e05a77ff520616fcbf2e3",
+        "sha256_disk": "6ddd640200d0959b05d6d4553152a1b0f193beeb535e05a77ff520616fcbf2e3",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE165686_metadata.tsv.gz",
+        "role": "raw_data",
+        "bytes": 43758,
+        "sha256_manifest": "fe7b911210e3b6ccc6be78f54aaac90fbd5174a2c1a25069a962a5cbf1eebf5b",
+        "sha256_disk": "fe7b911210e3b6ccc6be78f54aaac90fbd5174a2c1a25069a962a5cbf1eebf5b",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE165686_yeastdropseq_dge.mtx.gz",
+        "role": "raw_data",
+        "bytes": 1290236,
+        "sha256_manifest": "a7c9239d84d148d165b43291fe314ccb964ce582c067f184930043551f3a41e8",
+        "sha256_disk": "a7c9239d84d148d165b43291fe314ccb964ce582c067f184930043551f3a41e8",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1038/s42003-021-02320-w",
+    "pmid": null,
+    "accessions": [
+      "GSE165686"
+    ],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "SingleCellExpressionPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-11-29",
+  "torchcell_commit": "70863c942f2f1c37e087c66942ad35da5d640219"
+}

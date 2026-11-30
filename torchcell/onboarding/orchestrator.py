@@ -14,10 +14,12 @@ there. Every session, check and stage end is written to the ledger with the
 pipeline's commit and the prompt's sha256.
 """
 
+import fcntl
 import subprocess
 import threading
 import time
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +35,7 @@ from torchcell.onboarding.state import (
     StageName,
     StageOutcome,
     StageStatus,
+    load_run,
     now,
     run_dir,
     save_run,
@@ -315,3 +318,67 @@ def advance(
         if status is not StageStatus.passed or stage.name == until:
             break
     return run
+
+
+def advance_locked(
+    slug: str, ctx: Context, *, until: StageName | None = None
+) -> CandidateRun | None:
+    """Advance one candidate unless another process holds it.
+
+    A per-candidate file lock makes it safe to run several pipeline processes
+    over overlapping batches: the second one skips a candidate that is in
+    flight elsewhere and returns None.
+    """
+    lock = run_dir(slug) / "run.lock"
+    with lock.open("w") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return None
+        return advance(load_run(slug), ctx, until=until)
+
+
+def run_batch(
+    slugs: list[str],
+    ctx: Context,
+    *,
+    until: StageName | None = None,
+    hours: float = 12.0,
+    poll_s: float = 60.0,
+    recheck_s: float = 600.0,
+    report: Callable[[CandidateRun], None] = lambda run: None,
+    clock: Callable[[], float] = time.monotonic,
+) -> None:
+    """Keep every worker busy until the batch is finished or ``hours`` pass.
+
+    Every ``poll_s`` seconds each candidate that is not in flight and is
+    resumable is submitted to the pool, so a candidate whose paper arrives in
+    the mirror starts while others are still running. A candidate is not
+    resubmitted within ``recheck_s`` of its last return, which bounds how often
+    a still-unmirrored paper is rechecked. Returns when nothing is in flight
+    and nothing is resumable, or at the deadline once in-flight work ends.
+    """
+    deadline = clock() + hours * 3600
+    in_flight: dict[str, Future[CandidateRun | None]] = {}
+    returned_at: dict[str, float] = {}
+    with ThreadPoolExecutor(max_workers=ctx.config.limits.concurrency) as pool:
+        while True:
+            for slug, future in list(in_flight.items()):
+                if future.done():
+                    del in_flight[slug]
+                    returned_at[slug] = clock()
+                    run = future.result()
+                    if run is not None:
+                        report(run)
+            open_slugs = [
+                s for s in slugs if s not in in_flight and resumable(load_run(s))
+            ]
+            if clock() < deadline:
+                for slug in open_slugs:
+                    if clock() - returned_at.get(slug, -recheck_s) >= recheck_s:
+                        in_flight[slug] = pool.submit(
+                            advance_locked, slug, ctx, until=until
+                        )
+            if not in_flight and (not open_slugs or clock() >= deadline):
+                return
+            ctx.sleep(poll_s)

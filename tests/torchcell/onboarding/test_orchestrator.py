@@ -4,6 +4,7 @@
 """The stage loop, driven by a fake runner and fake checks."""
 
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -263,3 +264,77 @@ def test_launch_gate_sleeps_only_for_the_remaining_interval() -> None:
     gate.wait()
     gate.wait()
     assert len(sleeps) == 1 and 999.0 < sleeps[0] <= 1000.0
+
+
+def test_run_batch_starts_a_candidate_once_it_becomes_resumable_and_then_returns(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mirrored = {"now": False}
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        (
+            Stage(
+                name=StageName.mirror,
+                kind="code",
+                max_turns=0,
+                check=lambda run: CheckResult(ok=mirrored["now"], message="m"),
+            ),
+            Stage(
+                name=StageName.gate,
+                kind="model",
+                max_turns=5,
+                check=lambda run: CheckResult(ok=True, message="g"),
+            ),
+        ),
+    )
+    from torchcell.onboarding.state import save_run
+
+    start = make_run()
+    for name in StageName:
+        if name not in (StageName.mirror, StageName.gate):
+            start.stages[name].status = StageStatus.passed
+    save_run(start)
+    runner = FakeRunner([result(DONE)])
+    ticks = iter(range(0, 100000, 700))
+    polls: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        polls.append(seconds)
+        if len(polls) == 3:
+            mirrored["now"] = True
+        time.sleep(0.05)
+
+    config = PipelineConfig.model_validate({"limits": {"launch_interval_s": 0}})
+    ctx = orchestrator.Context(
+        config,
+        runner=runner,
+        sleep=sleep,
+        pipeline=("abc", False),
+        ensure_mirrored=lambda candidate, ocr: "waiting",
+    )
+    reported: list[str] = []
+    orchestrator.run_batch(
+        ["albert2018"],
+        ctx,
+        hours=100.0,
+        report=lambda run: reported.append(str(run.stages[StageName.gate].status)),
+        clock=lambda: float(next(ticks)),
+    )
+    final = load_run("albert2018")
+    assert final.stages[StageName.gate].status is StageStatus.passed
+    assert final.stages[StageName.mirror].attempts == 0 and len(runner.calls) == 1
+    assert reported[-1] == "passed" and reported.count("pending") >= 2
+
+
+def test_a_candidate_locked_by_another_holder_is_skipped() -> None:
+    import fcntl
+
+    from torchcell.onboarding.state import run_dir, save_run
+
+    save_run(make_run())
+    with (run_dir("albert2018") / "run.lock").open("w") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        assert (
+            orchestrator.advance_locked("albert2018", context(FakeRunner([]))) is None
+        )

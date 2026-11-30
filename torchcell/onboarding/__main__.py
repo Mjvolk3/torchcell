@@ -6,15 +6,15 @@
     python -m torchcell.onboarding preflight
     python -m torchcell.onboarding init   --batch batch.json
     python -m torchcell.onboarding run    --slug albert2018 [--until gate]
-    python -m torchcell.onboarding batch  --batch batch.json [--cycles 12 --cycle-interval-s 3600]
+    python -m torchcell.onboarding batch  --batch batch.json [--hours 12]
     python -m torchcell.onboarding status
     python -m torchcell.onboarding report
 
 A batch file is a JSON list of ``{"row_name", "doi"}`` objects (``slug`` and
 ``organism`` optional). ``init`` creates one worktree and one state record per row;
 ``run`` and ``batch`` advance records that exist, resuming where each stopped.
-``batch`` repeats in cycles so candidates waiting on the mirror are picked up when
-their paper arrives. ``--config`` points at a JSON ``PipelineConfig``.
+``batch`` keeps its workers busy for ``--hours``, starting a candidate as soon as
+its paper reaches the mirror. ``--config`` points at a JSON ``PipelineConfig``.
 """
 
 import argparse
@@ -22,8 +22,6 @@ import json
 import os
 import shutil
 import subprocess
-import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -35,10 +33,10 @@ from torchcell.onboarding.ledger import read_events, report
 from torchcell.onboarding.ocr import mineru_version, ocr_pdfs
 from torchcell.onboarding.orchestrator import (
     Context,
-    advance,
+    advance_locked,
     init_run,
     main_repo,
-    resumable,
+    run_batch,
 )
 from torchcell.onboarding.stages import capture_missing, mirror_root
 from torchcell.onboarding.state import (
@@ -46,7 +44,6 @@ from torchcell.onboarding.state import (
     CandidateRun,
     StageName,
     all_runs,
-    load_run,
     run_dir,
     slugify,
 )
@@ -96,8 +93,7 @@ def main() -> None:
     p_batch = sub.add_parser("batch", help="advance every candidate of a batch")
     p_batch.add_argument("--batch", type=Path, required=True)
     p_batch.add_argument("--until", type=StageName, default=None)
-    p_batch.add_argument("--cycles", type=int, default=1)
-    p_batch.add_argument("--cycle-interval-s", type=float, default=3600.0)
+    p_batch.add_argument("--hours", type=float, default=12.0)
     p_cap = sub.add_parser("capture", help="mirror and OCR the batch's missing papers")
     p_cap.add_argument("--batch", type=Path, required=True)
     p_ocr = sub.add_parser("ocr", help="batch MinerU OCR over PDFs")
@@ -127,22 +123,17 @@ def main() -> None:
             print(status_line(init_run(candidate, repo)))
     elif args.command == "run":
         ctx = Context(config)
-        print(status_line(advance(load_run(args.slug), ctx, until=args.until)))
+        run = advance_locked(args.slug, ctx, until=args.until)
+        print(status_line(run) if run else f"{args.slug}: held by another process")
     elif args.command == "batch":
         ctx = Context(config)
-        slugs = [c.slug for c in read_batch(args.batch)]
-        for cycle in range(args.cycles):
-            todo = [s for s in slugs if resumable(load_run(s))]
-            print(
-                f"cycle {cycle + 1}/{args.cycles}: {len(todo)} to advance", flush=True
-            )
-            with ThreadPoolExecutor(max_workers=config.limits.concurrency) as pool:
-                for run in pool.map(
-                    lambda s: advance(load_run(s), ctx, until=args.until), todo
-                ):
-                    print(status_line(run), flush=True)
-            if cycle + 1 < args.cycles:
-                time.sleep(args.cycle_interval_s)
+        run_batch(
+            [c.slug for c in read_batch(args.batch)],
+            ctx,
+            until=args.until,
+            hours=args.hours,
+            report=lambda run: print(status_line(run), flush=True),
+        )
     elif args.command == "capture":
         capture_missing(read_batch(args.batch), ZoteroLibrary.from_env())
     elif args.command == "ocr":

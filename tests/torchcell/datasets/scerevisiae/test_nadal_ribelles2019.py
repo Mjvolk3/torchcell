@@ -266,6 +266,16 @@ def test_environment_is_liquid_ypd_with_two_typed_gaps() -> None:
         g.looked_in is not None and g.looked_in.sha256 == n.PAPER_MD_SHA256
         for g in environment.provenance_gaps
     )
+    # The Supplementary Information PDF was not read; each gap says so, verbatim.
+    si_tail = (
+        "; the Supplementary Information PDF (NIHMS80827-supplement-1.pdf, "
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC6433287/) was not read: PMC file "
+        "downloads are not scriptable and Europe PMC returned HTTP 403 (2026-11-30)"
+    )
+    assert [
+        g.note is not None and g.note.endswith(si_tail)
+        for g in environment.provenance_gaps
+    ] == [True, True]
 
 
 def test_reference_genome_states_each_strain_on_the_s288c_pin() -> None:

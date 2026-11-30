@@ -1,0 +1,159 @@
+{
+  "citation_key": "dongIdentificationNovelMetabolic2021",
+  "table": "yeast",
+  "row_name": "Dong 2021 (MAGIC + SAM biosensor)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='CRISPR library screen', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "4 file(s) in library, 108692 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "RNASeqExpressionPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "dongIdentificationNovelMetabolic2021",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.docx",
+        "role": "si_data",
+        "bytes": 780189,
+        "sha256_manifest": "b12e3c325a9b0590a389072d0adaedf2242c3f37c00c478946b676d7afde63e7",
+        "sha256_disk": "b12e3c325a9b0590a389072d0adaedf2242c3f37c00c478946b676d7afde63e7",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.xlsx",
+        "role": "si_data",
+        "bytes": 706370,
+        "sha256_manifest": "ab1566b84cfde8ed23d640a66d372ea38bf6f206d9bcdf0dafb726982b69aa80",
+        "sha256_disk": "ab1566b84cfde8ed23d640a66d372ea38bf6f206d9bcdf0dafb726982b69aa80",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Read counts",
+            "rows": 7128
+          },
+          {
+            "sheet": "Total reads",
+            "rows": 3
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.xlsx",
+        "role": "si_data",
+        "bytes": 166852,
+        "sha256_manifest": "52b5388e418f870e3f2fb30f2af00c97695d5f2ee3b0be8abfeb558b1df86698",
+        "sha256_disk": "52b5388e418f870e3f2fb30f2af00c97695d5f2ee3b0be8abfeb558b1df86698",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Zhao_011421",
+            "rows": 1366
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si4.xlsx",
+        "role": "si_data",
+        "bytes": 3583240,
+        "sha256_manifest": "3c934eb6254bbc80b8acacf12a23661db736b0ea29c4bec60696bd75604cf237",
+        "sha256_disk": "3c934eb6254bbc80b8acacf12a23661db736b0ea29c4bec60696bd75604cf237",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet2",
+            "rows": 100195
+          }
+        ]
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1016/j.ymben.2021.03.005",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "RNASeqExpressionPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-11-30",
+  "torchcell_commit": "729c6dc580697623163533db43ad4965132515ac"
+}

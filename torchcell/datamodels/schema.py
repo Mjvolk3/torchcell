@@ -10885,6 +10885,187 @@ class PseudobulkUmiCountExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# --- begin gasch2017 (#1294): full-length single-cell RNA-seq read counts ---
+#
+# Gasch 2017 (PLoS Biol 15:e2004050) profiles single BY4741 cells on the Fluidigm C1:
+# full-length cDNA per captured cell (Clontech reagents for the C1), a Nextera XT
+# library per cell, paired-end reads, identical fragments collapsed with Picard,
+# reads counted per gene with featureCounts, and the counts normalized across cells
+# with SCnorm. No served leaf holds that. ``SingleCellExpressionPhenotype`` is the 10x
+# Chromium 3' UMI leaf: its values are integer molecule counts and its docstring
+# sends every other platform to a sibling. A C1 library has no UMI, so its
+# de-duplicated fragment count is a different physical quantity from a UMI count
+# (coverage runs along the whole transcript and scales with its length), and the
+# release holds the SCnorm-normalized value, a non-integer. The leaf below is that
+# sibling, placed by the technology (principle 9), and the experiment pair above it
+# states the strain background and the culture protocol as Jackson 2020's does.
+# --------------------------------------------------------------------------- #
+class ReadCountNormalization(StrEnum):
+    """How a release normalized its single-cell read counts across cells.
+
+    A closed vocabulary measured from the stored records; a member is added with the
+    first release that uses it.
+
+    - ``scnorm``: the SCnorm R package (Gasch 2017: "Data were normalized by SCNorm").
+    """
+
+    scnorm = "scnorm"
+
+
+class FullLengthSingleCellExpressionPhenotype(Phenotype, ModelStrict):
+    """Normalized read counts per gene from full-length single-cell RNA-seq.
+
+    The leaf for a single-cell platform that sequences full-length cDNA with no UMI
+    (the Fluidigm C1 in Gasch 2017). ``n_cells`` is how many cells
+    the values are summed over: 1 for a single cell, more for a pool of cells (the
+    reference of a culture is the sum over its cells).
+
+    ``normalized_read_count`` holds EVERY gene feature the release quantifies, zeros
+    included, under the released feature id. A zero is a released value, and the
+    source treats a zero differently in different analyses (missing in one, a zero in
+    another), so the record keeps it as released and leaves that choice to the model.
+    ``spike_in_normalized_read_count`` holds the synthetic spike-in features the
+    release carries beside the genes (the ERCC controls), every one keyed, zeros
+    included; they are not features of the organism, so they never enter
+    ``normalized_read_count``. A release with no spike-in rows stores ``None`` with a
+    ``ProvenanceGap``.
+
+    ``cell_ids`` are the summed cells' names exactly as the release labels them, in
+    release order, unique. ``normalization`` names the across-cell normalization the
+    released values carry.
+
+    ``measurement_type`` is the leaf's one assay tag,
+    ``full_length_scrnaseq_normalized_read_count``. A UMI platform is
+    ``SingleCellExpressionPhenotype``; converting between the two needs transcript
+    lengths and a capture model, and is done at modeling time, never in a loader.
+
+    Provenance: Gasch et al. 2017, PLoS Biol. See
+    ``[[torchcell.datasets.scerevisiae.gasch2017]]``.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "normalized_read_count"
+    label_statistic_name: str | None = None
+
+    normalized_read_count: dict[str, float] = Field(
+        description=(
+            "SortedDict of per-gene normalized read counts summed over the n_cells "
+            "cells; every gene feature of the release is a key, zeros included"
+        ),
+        repr=False,
+    )
+    spike_in_normalized_read_count: dict[str, float] | None = Field(
+        description=(
+            "SortedDict of the normalized read counts of the synthetic spike-in "
+            "features the release carries beside the genes (e.g. ERCC-00002), summed "
+            "over the n_cells cells; every spike-in keyed, zeros included. None only "
+            "with a ProvenanceGap"
+        ),
+        repr=False,
+    )
+    n_cells: int = Field(description="number of cells the values are summed over")
+    cell_ids: list[str] = Field(
+        description="the summed cells' names as the release labels them, in release "
+        "order; unique",
+        repr=False,
+    )
+    normalization: ReadCountNormalization = Field(
+        description="the across-cell normalization the released values carry"
+    )
+    measurement_type: Literal["full_length_scrnaseq_normalized_read_count"] = Field(
+        default="full_length_scrnaseq_normalized_read_count",
+        description="the leaf's one assay tag: normalized read counts per feature "
+        "from full-length (no UMI) single-cell RNA-seq; a UMI platform is "
+        "SingleCellExpressionPhenotype, not another tag",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the per-gene dict."""
+        return (
+            "FullLengthSingleCellExpressionPhenotype("
+            f"genes={len(self.normalized_read_count)}, n_cells={self.n_cells})"
+        )
+
+    @field_validator(
+        "normalized_read_count", "spike_in_normalized_read_count", mode="before"
+    )
+    @classmethod
+    def convert_and_validate_counts(cls, v: Any) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict of finite, non-negative numbers; None passes through."""
+        if v is None:
+            return v
+        if not isinstance(v, dict):
+            raise ValueError(
+                f"normalized read counts must be a per-feature dict, got "
+                f"{type(v).__name__}"
+            )
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        for key, value in v.items():
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or value < 0
+            ):
+                raise ValueError(
+                    f"normalized read count for {key} must be a finite non-negative "
+                    f"number, got {value!r}"
+                )
+        return v
+
+    @model_validator(mode="after")
+    def _check_cells(self) -> "FullLengthSingleCellExpressionPhenotype":
+        """The gene dict is populated, the cells are listed once each, spike-ins apart."""
+        if not self.normalized_read_count:
+            raise ValueError("normalized_read_count cannot be empty")
+        if self.n_cells < 1:
+            raise ValueError(f"n_cells must be a positive integer, got {self.n_cells}")
+        _require_value_or_gap(self, ("spike_in_normalized_read_count",))
+        spike_ins = self.spike_in_normalized_read_count or {}
+        if set(self.normalized_read_count) & set(spike_ins):
+            raise ValueError("a feature is keyed as both a gene and a spike-in")
+        if len(self.cell_ids) != self.n_cells:
+            raise ValueError(
+                f"cell_ids lists {len(self.cell_ids)} cells for n_cells {self.n_cells}"
+            )
+        if len(set(self.cell_ids)) != self.n_cells:
+            raise ValueError("a cell id repeats")
+        if any(not cell.strip() for cell in self.cell_ids):
+            raise ValueError("a cell id is empty")
+        return self
+
+
+class FullLengthSingleCellExpressionExperimentReference(
+    ExperimentReference, ModelStrict
+):
+    """Reference for a full-length single-cell expression experiment.
+
+    ``genome_reference`` is a ``StrainReferenceGenome`` (the strain the cells are,
+    mating type and alleles sourced or gapped); ``environment_reference`` is a
+    ``CultureEnvironment``.
+    """
+
+    experiment_reference_type: str = "full_length_single_cell_expression"
+    # Narrowed to subclasses: this family states its background and culture protocol.
+    genome_reference: StrainReferenceGenome
+    environment_reference: CultureEnvironment
+    phenotype_reference: FullLengthSingleCellExpressionPhenotype
+
+
+class FullLengthSingleCellExpressionExperiment(Experiment, ModelStrict):
+    """Full-length single-cell RNA-seq read counts of one cell in one culture."""
+
+    experiment_type: str = "full_length_single_cell_expression"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    environment: CultureEnvironment  # narrowed: this family states its culture protocol
+    phenotype: FullLengthSingleCellExpressionPhenotype
+
+
+# --- end gasch2017 ---
+
+
+# --------------------------------------------------------------------------- #
 # begin ADDITIVE (Hale 2024): an ENGINEERED perturbation on a SEGREGANT background.
 #
 # Hale 2024 integrates a CRISPRi guide into each of 169 barcoded segregants of a
@@ -13411,6 +13592,7 @@ PhenotypeType = (
     | MrnaNumberFractionPhenotype  # issue #854
     | FitnessContrastPhenotype  # issue #913
     | SingleCellExpressionPhenotype  # boocock2025
+    | FullLengthSingleCellExpressionPhenotype  # gasch2017 (#1294)
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
@@ -13455,6 +13637,7 @@ ExperimentType = (
     | SegregantExpressionExperiment  # boocock2025
     | LifeCycleExperiment  # De Chiara 2022
     | PseudobulkUmiCountExperiment  # jackson2020
+    | FullLengthSingleCellExpressionExperiment  # gasch2017 (#1294)
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
 )
@@ -13498,6 +13681,7 @@ ExperimentReferenceType = (
     | SegregantExpressionExperimentReference  # boocock2025
     | LifeCycleExperimentReference  # De Chiara 2022
     | PseudobulkUmiCountExperimentReference  # jackson2020
+    | FullLengthSingleCellExpressionExperimentReference  # gasch2017 (#1294)
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
 )
@@ -13545,6 +13729,7 @@ EXPERIMENT_TYPE_MAP = {
     "segregant_expression": SegregantExpressionExperiment,  # boocock2025
     "life_cycle": LifeCycleExperiment,  # De Chiara 2022
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
+    "full_length_single_cell_expression": FullLengthSingleCellExpressionExperiment,  # gasch2017 (#1294)
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
 }
@@ -13601,6 +13786,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "segregant_expression": SegregantExpressionExperimentReference,  # boocock2025
     "life_cycle": LifeCycleExperimentReference,  # De Chiara 2022
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
+    "full_length_single_cell_expression": FullLengthSingleCellExpressionExperimentReference,  # gasch2017 (#1294)
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
 }

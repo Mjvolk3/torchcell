@@ -152,6 +152,9 @@ from .foo2014_adapter import (
 from .fuhrer2017_adapter import (
     MetabolomeFuhrer2017Adapter as MetabolomeFuhrer2017Adapter,
 )
+from .gasch2017_adapter import (
+    SingleCellNaClGasch2017Adapter as SingleCellNaClGasch2017Adapter,
+)
 from .gerdes2003_adapter import (
     GeneEssentialityGerdes2003Adapter as GeneEssentialityGerdes2003Adapter,
 )
@@ -486,6 +489,7 @@ expression_adapters = [
     "CaudalPanTranscriptome2024Adapter",
     "NadalRibellesPerturbSeq2025Adapter",
     "TfDeletionPseudobulkJackson2020Adapter",
+    "SingleCellNaClGasch2017Adapter",
     "InductionTimecourseHackett2020Adapter",
     "PooledPromoterExpressionVaishnav2022Adapter",
 ]

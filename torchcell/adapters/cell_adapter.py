@@ -420,6 +420,10 @@ class CellAdapter:
                 self._genome_architecture_phenotype_node,
             ),
             (
+                "full length single cell expression phenotype (chunked)",
+                self._full_length_single_cell_expression_phenotype_node,
+            ),
+            (
                 "fitness phenotype reference",
                 self._get_fitness_phenotype_reference_nodes,
             ),
@@ -553,6 +557,10 @@ class CellAdapter:
             (
                 "genome architecture phenotype reference",
                 self._get_genome_architecture_phenotype_reference_nodes,
+            ),
+            (
+                "full length single cell expression phenotype reference",
+                self._get_full_length_single_cell_expression_phenotype_reference_nodes,
             ),
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
@@ -3747,6 +3755,74 @@ class CellAdapter:
                 )
             )
         return nodes
+
+    # --- begin gasch2017 (#1294): full-length single-cell read counts --------- #
+    @staticmethod
+    def _full_length_single_cell_expression_properties(
+        phenotype: Any,
+    ) -> dict[str, Any]:
+        """Node properties of a ``FullLengthSingleCellExpressionPhenotype``.
+
+        The two dicts and the cell-id list serialize to JSON strings, the multi-valued
+        phenotype convention (a gapped dict is the JSON ``null``); ``n_cells`` stays
+        typed so a query can tell a single cell from a pool without parsing a dict.
+        Every field but ``provenance_gaps`` is one property named by its field.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "normalized_read_count": json.dumps(phenotype.normalized_read_count),
+            "spike_in_normalized_read_count": json.dumps(
+                phenotype.spike_in_normalized_read_count
+            ),
+            "n_cells": phenotype.n_cells,
+            "cell_ids": json.dumps(phenotype.cell_ids),
+            "normalization": phenotype.normalization.value,
+            "measurement_type": phenotype.measurement_type,
+        }
+
+    @data_chunker
+    def _full_length_single_cell_expression_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="full length single cell expression phenotype",
+            properties=self._full_length_single_cell_expression_properties(phenotype),
+        )
+
+    def _get_full_length_single_cell_expression_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="full length single cell expression phenotype",
+                    node_label="full length single cell expression phenotype",
+                    properties=self._full_length_single_cell_expression_properties(
+                        phenotype
+                    ),
+                )
+            )
+        return nodes
+
+    # --- end gasch2017 -------------------------------------------------------- #
 
     # --- begin #913: the fitness-contrast phenotype --------------------------- #
     @staticmethod

@@ -18,6 +18,7 @@ import math
 import os
 import zipfile
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import openpyxl
@@ -582,6 +583,72 @@ def test_the_released_files_hold_1012_segregants_5720_transcripts_42052_markers(
     assert 990_000 < float(totals.min()) and float(totals.max()) < 1_000_000
     worst = float(np.abs(np.log2(tpm + 0.5) - expression.values).max())
     assert worst <= 2.3e-16
+
+
+# --------------------------------------------------------------------------- #
+# Verification (the RNA-seq family gate, keyed on the segregant)
+# --------------------------------------------------------------------------- #
+def _verify(
+    dataset: m.SegregantRNASeqAlbert2018Dataset,
+    monkeypatch: pytest.MonkeyPatch,
+    expected_count: int,
+) -> dict[str, Any]:
+    from torchcell.verification import runners
+
+    monkeypatch.setattr(runners, "_sgd_gene_set", lambda root: set(_TRANSCRIPTS))
+    monkeypatch.setitem(
+        runners.RNASEQ_DATASETS["segregant_rnaseq_albert2018"],
+        "expected_count",
+        expected_count,
+    )
+    dataset.close_lmdb()
+    report = m.verify_build(str(dataset.root), data_root=os.environ["DATA_ROOT"])
+    return {r.name: r for r in report.results}
+
+
+def test_verify_build_passes_the_rnaseq_family_gate_keyed_on_the_segregant(
+    dataset: m.SegregantRNASeqAlbert2018Dataset, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A segregant has no perturbations, so the strain is its ``segregant_id``."""
+    results = _verify(dataset, monkeypatch, 3)
+    assert list(results) == [
+        "structural",
+        "count",
+        "strain_uniqueness",
+        "tpm_value_fidelity",
+        "count_value_fidelity",
+        "measurement_type_consistent",
+        "reference_finite",
+        "gene_containment_sgd",
+    ]
+    assert [name for name, r in results.items() if not r.passed] == []
+    assert results["strain_uniqueness"].details == {
+        "n_records": 3,
+        "n_strains": 3,
+        "n_duplicated": 0,
+        "n_missing": 0,
+    }
+    # 3 segregants x 3 transcripts; no read counts are released (typed gap)
+    assert results["tpm_value_fidelity"].details["n_values"] == 9
+    assert results["count_value_fidelity"].details == {"n_values": 0, "n_bad": 0}
+    assert results["measurement_type_consistent"].details == {
+        "measurement_types": [m.MEASUREMENT_TYPE]
+    }
+    assert results["gene_containment_sgd"].details["n_measured"] == 3
+
+
+def test_verify_build_fails_the_count_against_the_registry_oracle(
+    dataset: m.SegregantRNASeqAlbert2018Dataset, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The registry pins the released 1,012 rows; a 3-record store fails L1 count."""
+    from torchcell.verification import runners
+
+    spec = runners.RNASEQ_DATASETS["segregant_rnaseq_albert2018"]
+    assert spec["expected_count"] == 1012
+    assert spec["provenance"].sha256 == m.EXPRESSION_SHA256
+    assert spec["provenance"].citation_key == m.CITATION_KEY
+    results = _verify(dataset, monkeypatch, 1012)
+    assert [name for name, r in results.items() if not r.passed] == ["count"]
 
 
 @pytest.mark.slow

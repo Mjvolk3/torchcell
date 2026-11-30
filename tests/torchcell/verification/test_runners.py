@@ -2833,13 +2833,15 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "crispri_chemgen_smith2016": 17707,
         # Mukherjee 2021: every released Data1 colony value with a named strain
         # (147,456 cells - 1,644 at unnamed positions - 1,733 blank), one store per
-        # quantity, and every Data5 culture generation time (2,400 - 120 BLANK-well
-        # cells - 265 blank)
+        # quantity, and every Data5 culture generation time, growth lag and growth
+        # yield (2,400 cells each - 120 BLANK-well cells - 265 blank)
         "generation_time_mukherjee2021": 144079,
         "cell_yield_mukherjee2021": 144079,
         "lsc_generation_time_mukherjee2021": 144079,
         "lsc_cell_yield_mukherjee2021": 144079,
         "bioscreen_generation_time_mukherjee2021": 2015,
+        "bioscreen_lag_time_mukherjee2021": 2015,
+        "bioscreen_yield_mukherjee2021": 2015,
         # one record per released replicate cell of Supplementary Data 5 (85,219 minus
         # the 3,767 released as the text 'nan')
         "crispri_depletion_momen_roknabadi2020": 81452,
@@ -3038,7 +3040,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 16  # METABOLITE_DATASETS
         + 22  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
-        + 52  # ENVIRONMENT_RESPONSE_DATASETS
+        + 54  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

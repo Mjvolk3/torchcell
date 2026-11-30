@@ -31,6 +31,8 @@ from torchcell.adapters import (
     BetaxanthinCachera2023Adapter,
     BiofuelTiterBrunk2016Adapter,
     BioscreenGenerationTimeMukherjee2021Adapter,
+    BioscreenLagTimeMukherjee2021Adapter,
+    BioscreenYieldMukherjee2021Adapter,
     Bloom2019Adapter,
     Boocock2025Adapter,
     BulkDilutionRnaseqSu2023Adapter,
@@ -634,6 +636,8 @@ from torchcell.datasets.scerevisiae.muenzner2024 import (
 )
 from torchcell.datasets.scerevisiae.mukherjee2021 import (
     BioscreenGenerationTimeMukherjee2021Dataset,
+    BioscreenLagTimeMukherjee2021Dataset,
+    BioscreenYieldMukherjee2021Dataset,
     CellYieldMukherjee2021Dataset,
     GenerationTimeMukherjee2021Dataset,
     LscCellYieldMukherjee2021Dataset,
@@ -822,6 +826,8 @@ dataset_adapter_map: dict[type, type] = {
     AuxotrophyGrowthRateMulleder2012Dataset: AuxotrophyGrowthRateMulleder2012Adapter,
     BarcodeIntensityKofoed2015Dataset: BarcodeIntensityKofoed2015Adapter,
     BioscreenGenerationTimeMukherjee2021Dataset: BioscreenGenerationTimeMukherjee2021Adapter,
+    BioscreenLagTimeMukherjee2021Dataset: BioscreenLagTimeMukherjee2021Adapter,
+    BioscreenYieldMukherjee2021Dataset: BioscreenYieldMukherjee2021Adapter,
     BulkDilutionRnaseqSu2023Dataset: BulkDilutionRnaseqSu2023Adapter,
     CellYieldMukherjee2021Dataset: CellYieldMukherjee2021Adapter,
     CrisprOrfSmorfDeletionGuo2018Dataset: CrisprOrfSmorfDeletionGuo2018Adapter,

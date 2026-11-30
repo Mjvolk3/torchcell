@@ -40,15 +40,24 @@ stores, one released quantity each (De Chiara 2022's one-trait-per-store shape):
 - ``LscCellYieldMukherjee2021Dataset``: ``CTRL_Y_NORM`` / ``AA_Y_NORM``, the same for
   the yield.
 
-A fifth store, ``BioscreenGenerationTimeMukherjee2021Dataset``, holds the liquid
-validation of ``Data5.xlsx``: 183 strains (176 CRISPRi + 7 controls) in 190 Bioscreen
-wells, the absolute generation time of every independent culture (basal R1-R6, 150 mM
-R1-R3, 125 mM R4-R6), ``MeasurementType.growth_rate`` in h. Its ``Lag`` and ``Yield``
-columns are released and NOT stored: the schema has no ``MeasurementType`` for a lag
-time, and a PRECOG yield is a calibrated OD600 density change, which neither
-``cell_yield`` (cells) nor ``optical_density`` (an end-point absorbance) names. Each
-needs an additive member, and a ``MeasurementType`` change needs the owner's sign-off;
-both blocks are counted in the ledger.
+Three more stores hold the liquid validation of ``Data5.xlsx``: 183 strains (176
+CRISPRi + 7 controls) in 190 Bioscreen wells, every independent culture (basal R1-R6,
+150 mM R1-R3, 125 mM R4-R6), one store per quantity PRECOG extracted from the
+culture's calibrated OD600 curve:
+
+- ``BioscreenGenerationTimeMukherjee2021Dataset``: ``*_GT_R*``,
+  ``MeasurementType.growth_rate`` in h.
+- ``BioscreenLagTimeMukherjee2021Dataset``: ``*_Lag_R*``, ``MeasurementType.lag_time``
+  (the release prints no time unit for the lag: a typed gap on ``units``).
+- ``BioscreenYieldMukherjee2021Dataset``: ``*_Yield_R*``,
+  ``MeasurementType.optical_density_yield`` on the calibrated OD600 scale.
+
+``lag_time`` and ``optical_density_yield`` are additive ``MeasurementType`` members
+(SchemaChangeRecord ``mukherjee2021-lag-time-and-optical-density-yield``): a lag is a
+time, not a rate, and a PRECOG yield is a curve parameter in OD units, which neither
+``cell_yield`` (cells) nor ``optical_density`` (one end-point absorbance) names. A
+culture's three records share ``<gRNA_name>/<Container Name>/`` and differ in the
+released column name that ends the ``replicate_id``.
 
 GENOTYPE, AS RELEASED. A targeting strain is one guide on its released ``GENE`` cell. The
 placed leaf ``CrisprInterferencePerturbation`` is used only when the release's three
@@ -482,6 +491,15 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
     ),
     "readme_bioscreen_lag": _sv(
         "Ctrl_Lag_R1", _DATA5_README, "Absolute Lag at Basal condition Replica 1"
+    ),
+    "bioscreen_extraction": _sv(
+        "PRECOG growth lag, generation time and growth yield from calibrated OD600",
+        _PDF,
+        "actual OD600 values and smoothed before the growth lag, generation time, and "
+        "growth yield were estimated using PRECOG software (65).",
+        note="printed for the ATc titration; the Bioscreen validation states its "
+        "'phenotype extraction' was the same (bioscreen_dmso_ph quote). The yield is "
+        "therefore on the calibrated OD600 scale; no unit is printed for the lag",
     ),
     "readme_bioscreen_yield": _sv(
         "Ctrl_Yield_R1", _DATA5_README, "Absolute Yield at Basal condition Replica 1"
@@ -965,17 +983,19 @@ def _single_measurement_gaps() -> list[ProvenanceGap]:
 
 
 class _Mukherjee2021Dataset(ExperimentDataset):
-    """Shared shape of the five Mukherjee 2021 stores (not registered itself)."""
+    """Shared shape of the seven Mukherjee 2021 stores (not registered itself)."""
 
     organism = Organism.scerevisiae
 
     measurement_type: ClassVar[MeasurementType]
     assay_type: ClassVar[AssayType]
     sample_unit: ClassVar[SampleUnit]
-    units: ClassVar[str]
+    units: ClassVar[str | None]
     reference_value: ClassVar[float | None]
     reference_what: ClassVar[str]
     default_root: ClassVar[str]
+    #: Typed absences of the store's own readout beyond the one-measurement ones.
+    readout_gaps: ClassVar[tuple[ProvenanceGap, ...]] = ()
 
     def __init__(
         self,
@@ -1013,7 +1033,7 @@ class _Mukherjee2021Dataset(ExperimentDataset):
             units=self.units,
             screen_id=screen_id,
             replicate_id=replicate_id,
-            provenance_gaps=_single_measurement_gaps(),
+            provenance_gaps=[*_single_measurement_gaps(), *self.readout_gaps],
         )
 
     def reference_phenotype(self) -> EnvironmentResponsePhenotype:
@@ -1036,7 +1056,8 @@ class _Mukherjee2021Dataset(ExperimentDataset):
                     reason=ProvenanceGapReason.not_reported_by_primary,
                     looked_in=_PDF,
                     note=_ABSOLUTE_REFERENCE_NOTE.format(what=self.reference_what),
-                )
+                ),
+                *self.readout_gaps,
             ],
         )
 
@@ -1131,9 +1152,8 @@ _DATA34_REASON = (
     "(Data4) lists, calls derived from the Data2 statistics over the stored colonies"
 )
 _DATA5_REASON = (
-    "the Bioscreen validation: its generation times are "
-    "BioscreenGenerationTimeMukherjee2021Dataset; its Lag and Yield columns are held "
-    "out there pending a MeasurementType decision"
+    "the Bioscreen validation, stored by BioscreenGenerationTimeMukherjee2021Dataset, "
+    "BioscreenLagTimeMukherjee2021Dataset and BioscreenYieldMukherjee2021Dataset"
 )
 
 
@@ -1445,19 +1465,21 @@ BIOSCREEN_CONDITIONS: dict[str, float | None] = {
     "AA150": 150.0,
     "AA125": 125.0,
 }
-_BIOSCREEN_GT_RE = re.compile(r"^(?P<prefix>Ctrl|AA150|AA125)_GT_R(?P<k>\d+)$")
-_BIOSCREEN_HELD_RE = re.compile(r"^(?:Ctrl|AA150|AA125)_(?P<trait>Lag|Yield)_R\d+$")
+#: The sibling store of each released Data5 quantity (the column's trait token).
+BIOSCREEN_STORES: dict[str, str] = {
+    "GT": "BioscreenGenerationTimeMukherjee2021Dataset",
+    "Lag": "BioscreenLagTimeMukherjee2021Dataset",
+    "Yield": "BioscreenYieldMukherjee2021Dataset",
+}
+
+
+def bioscreen_column_re(trait: str) -> re.Pattern[str]:
+    """``<Ctrl|AA150|AA125>_<trait>_R<k>``: one culture column of one Data5 quantity."""
+    return re.compile(rf"^(?P<prefix>Ctrl|AA150|AA125)_{re.escape(trait)}_R(?P<k>\d+)$")
+
+
 #: The empty Bioscreen wells' released label.
 BLANK_WELL_LABEL = "BLANK"
-_LAG_REASON = (
-    "held out pending an owner decision: the schema has no MeasurementType for a lag "
-    "time (an additive member needs a signed SchemaChangeRecord)"
-)
-_YIELD_REASON = (
-    "held out pending an owner decision: a PRECOG yield is a calibrated OD600 density "
-    "change over the curve, which neither cell_yield (cells) nor optical_density (an "
-    "end-point absorbance) names"
-)
 _MEANS_REASON = (
     "the Scan-o-matic CTRL_GT_Mean_all / LPI_GT_Mean_all of Data2 repeated beside each "
     "well, summaries of the stored colonies"
@@ -1481,32 +1503,13 @@ def strains_by_guide(rows: list[dict[str, Any]]) -> dict[str, Strain]:
     return strains
 
 
-@register_dataset
-class BioscreenGenerationTimeMukherjee2021Dataset(_Mukherjee2021Dataset):
-    """Absolute generation time (h) of every Bioscreen validation culture."""
+class _BioscreenMukherjee2021Dataset(_Mukherjee2021Dataset):
+    """One record per (Data5 well, culture column) of one released quantity."""
 
-    organism = Organism.scerevisiae
-    measurement_type = MeasurementType.growth_rate
+    trait: ClassVar[str]
     assay_type = AssayType.liquid_od_growth
     sample_unit = SampleUnit.biological_replicate
-    units = (
-        "h; generation time of one Bioscreen culture estimated by PRECOG from "
-        "calibrated OD600 (Data5 'Absolute Generation time')"
-    )
     reference_value = None
-    reference_what = "generation time"
-    default_root = "data/torchcell/bioscreen_generation_time_mukherjee2021"
-
-    def __init__(
-        self,
-        root: str = "data/torchcell/bioscreen_generation_time_mukherjee2021",
-        io_workers: int = 0,
-        transform: Callable[..., Any] | None = None,
-        pre_transform: Callable[..., Any] | None = None,
-        **kwargs: Any,
-    ) -> None:
-        """Initialize at ``root`` (relative to ``DATA_ROOT`` by default)."""
-        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
 
     @property
     def raw_file_names(self) -> list[str]:
@@ -1529,7 +1532,8 @@ class BioscreenGenerationTimeMukherjee2021Dataset(_Mukherjee2021Dataset):
             osp.join(self.raw_dir, DATA5_FILENAME), sheet_name=DATA5_SHEET
         )
         strains = strains_by_guide(read_data1(osp.join(self.raw_dir, DATA1_FILENAME)))
-        gt_columns = [c for c in wells.columns if _BIOSCREEN_GT_RE.match(str(c))]
+        column_re = bioscreen_column_re(self.trait)
+        columns = [str(c) for c in wells.columns if column_re.match(str(c))]
         environments = {
             prefix: bioscreen_environment(dose)
             for prefix, dose in BIOSCREEN_CONDITIONS.items()
@@ -1547,10 +1551,10 @@ class BioscreenGenerationTimeMukherjee2021Dataset(_Mukherjee2021Dataset):
             for row in wells.to_dict("records"):
                 grna, well = str(row["gRNA_name"]), str(row["Container Name"])
                 if grna == BLANK_WELL_LABEL:
-                    n_no_strain += len(gt_columns)
+                    n_no_strain += len(columns)
                     no_strain.extend(
                         f"{well}/{c}={row[c]!r}"
-                        for c in gt_columns
+                        for c in columns
                         if not math.isnan(float(row[c]))
                     )
                     continue
@@ -1560,8 +1564,8 @@ class BioscreenGenerationTimeMukherjee2021Dataset(_Mukherjee2021Dataset):
                     next(iter(strain_genotype.perturbations), None),
                     CrisprInterferencePerturbation,
                 )
-                for column in gt_columns:
-                    match = _BIOSCREEN_GT_RE.match(column)
+                for column in columns:
+                    match = column_re.match(column)
                     assert match is not None
                     prefix = match.group("prefix")
                     rid = f"{grna}/{well}/{column}"
@@ -1592,12 +1596,20 @@ class BioscreenGenerationTimeMukherjee2021Dataset(_Mukherjee2021Dataset):
                     )
 
         n = self._write_records(records())
-        n_cells = len(wells) * len(gt_columns)
-        held: dict[str, list[str]] = {"Lag": [], "Yield": []}
-        for column in wells.columns:
-            match = _BIOSCREEN_HELD_RE.match(str(column))
-            if match is not None:
-                held[match.group("trait")].append(str(column))
+        n_cells = len(wells) * len(columns)
+        siblings: list[NotStored] = []
+        for other, store in BIOSCREEN_STORES.items():
+            if other == self.trait:
+                continue
+            other_re = bioscreen_column_re(other)
+            other_columns = [str(c) for c in wells.columns if other_re.match(str(c))]
+            siblings.append(
+                NotStored(
+                    block=f"Data5 {', '.join(other_columns)}",
+                    n_cells=int(wells[other_columns].notna().sum().sum()),
+                    reason=f"stored by {store}",
+                )
+            )
         means = ["CTRL_GT_Mean_all", "LPI_GT_Mean_all"]
         ledger = Ledger(
             dataset=self.name,
@@ -1626,16 +1638,7 @@ class BioscreenGenerationTimeMukherjee2021Dataset(_Mukherjee2021Dataset):
                 ),
             ],
             not_stored=[
-                NotStored(
-                    block=f"Data5 {', '.join(held['Lag'])}",
-                    n_cells=int(wells[held["Lag"]].notna().sum().sum()),
-                    reason=_LAG_REASON,
-                ),
-                NotStored(
-                    block=f"Data5 {', '.join(held['Yield'])}",
-                    n_cells=int(wells[held["Yield"]].notna().sum().sum()),
-                    reason=_YIELD_REASON,
-                ),
+                *siblings,
                 NotStored(
                     block=f"Data5 {', '.join(means)}",
                     n_cells=int(
@@ -1666,6 +1669,94 @@ class BioscreenGenerationTimeMukherjee2021Dataset(_Mukherjee2021Dataset):
         )
 
 
+@register_dataset
+class BioscreenGenerationTimeMukherjee2021Dataset(_BioscreenMukherjee2021Dataset):
+    """Absolute generation time (h) of every Bioscreen validation culture."""
+
+    organism = Organism.scerevisiae
+    trait = "GT"
+    measurement_type = MeasurementType.growth_rate
+    units = (
+        "h; generation time of one Bioscreen culture estimated by PRECOG from "
+        "calibrated OD600 (Data5 'Absolute Generation time')"
+    )
+    reference_what = "generation time"
+    default_root = "data/torchcell/bioscreen_generation_time_mukherjee2021"
+
+    def __init__(
+        self,
+        root: str = "data/torchcell/bioscreen_generation_time_mukherjee2021",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at ``root`` (relative to ``DATA_ROOT`` by default)."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
+
+@register_dataset
+class BioscreenLagTimeMukherjee2021Dataset(_BioscreenMukherjee2021Dataset):
+    """Absolute growth lag of every Bioscreen validation culture, as released."""
+
+    organism = Organism.scerevisiae
+    trait = "Lag"
+    measurement_type = MeasurementType.lag_time
+    #: The release prints no time unit for the lag, so ``units`` is a typed gap.
+    units = None
+    reference_what = "growth lag"
+    default_root = "data/torchcell/bioscreen_lag_time_mukherjee2021"
+    readout_gaps = (
+        ProvenanceGap(
+            field="units",
+            reason=ProvenanceGapReason.not_reported_by_primary,
+            looked_in=_PDF,
+            note="the value is the growth lag of one Bioscreen culture estimated by "
+            "PRECOG from calibrated OD600 (Data5 'Absolute Lag'), stored as released. "
+            "Neither the article nor the Data5 README prints its time unit; the "
+            "generation time of the same extraction is printed in h, and the cultures "
+            "ran 96 h",
+        ),
+    )
+
+    def __init__(
+        self,
+        root: str = "data/torchcell/bioscreen_lag_time_mukherjee2021",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at ``root`` (relative to ``DATA_ROOT`` by default)."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
+
+@register_dataset
+class BioscreenYieldMukherjee2021Dataset(_BioscreenMukherjee2021Dataset):
+    """Absolute growth yield (calibrated OD600) of every Bioscreen validation culture."""
+
+    organism = Organism.scerevisiae
+    trait = "Yield"
+    measurement_type = MeasurementType.optical_density_yield
+    units = (
+        "calibrated OD600; growth yield of one Bioscreen culture estimated by PRECOG "
+        "(Data5 'Absolute Yield')"
+    )
+    reference_what = "growth yield"
+    default_root = "data/torchcell/bioscreen_yield_mukherjee2021"
+
+    def __init__(
+        self,
+        root: str = "data/torchcell/bioscreen_yield_mukherjee2021",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize at ``root`` (relative to ``DATA_ROOT`` by default)."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
+
 def main() -> None:
     """Build every Mukherjee 2021 store under ``$DATA_ROOT`` and print its length."""
     from dotenv import load_dotenv
@@ -1678,6 +1769,8 @@ def main() -> None:
         LscGenerationTimeMukherjee2021Dataset,
         LscCellYieldMukherjee2021Dataset,
         BioscreenGenerationTimeMukherjee2021Dataset,
+        BioscreenLagTimeMukherjee2021Dataset,
+        BioscreenYieldMukherjee2021Dataset,
     ):
         dataset = cls(root=osp.join(data_root, cls.default_root))
         print(f"{cls.__name__}: len = {len(dataset)}")

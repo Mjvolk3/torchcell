@@ -660,7 +660,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 2 (Teyssonniere 2024 natural-isolate proteome stores).
     # + 3 (Guo 2018's three guide+donor libraries: SGS1 tiling, Sgs1 substitutions and
     # + 1 (Crook 2016 tunable-RNAi isobutanol/1-butanol tolerance).
-    # + 5 (Mukherjee 2021's five CRISPRi acetic-acid stores).
+    # + 5 (Mukherjee 2021's seven CRISPRi acetic-acid stores, the Bioscreen lag and yield included).
     #      the ORF/smORF deletions).
     # + 1 (Urbonaite 2021 yeastDrop-Seq single cells under MPA and guanine).
     assert (
@@ -749,7 +749,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # mulleder2012
         + 1  # pereira2014
         + 1  # silvis2021
-        + 5  # mukherjee2021
+        + 7  # mukherjee2021
         + 1  # smith2008
         + 1  # sopko2006
         + 1  # sousa2013b
@@ -776,6 +776,8 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
         "AminoAcidCooper2010Dataset",
         "BioscreenGenerationTimeMukherjee2021Dataset",
+        "BioscreenLagTimeMukherjee2021Dataset",
+        "BioscreenYieldMukherjee2021Dataset",
         "Bloom2019Dataset",
         "Boocock2025Dataset",
         "CellYieldDeChiara2022Dataset",

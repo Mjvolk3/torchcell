@@ -391,6 +391,14 @@ def _pins_from_constants(
             m.DATA5_FILENAME: m.DATA5_SHA256,
             m.DATA1_FILENAME: m.DATA1_SHA256,
         },
+        "BioscreenLagTimeMukherjee2021Dataset": lambda: {
+            m.DATA5_FILENAME: m.DATA5_SHA256,
+            m.DATA1_FILENAME: m.DATA1_SHA256,
+        },
+        "BioscreenYieldMukherjee2021Dataset": lambda: {
+            m.DATA5_FILENAME: m.DATA5_SHA256,
+            m.DATA1_FILENAME: m.DATA1_SHA256,
+        },
         "CellYieldMukherjee2021Dataset": lambda: {m.DATA1_FILENAME: m.DATA1_SHA256},
         "DrugTreatmentDropSeqUrbonaite2021Dataset": lambda: dict(m.RAW_FILES),
         "GenerationTimeMukherjee2021Dataset": lambda: {
@@ -960,6 +968,34 @@ MANIFEST_CHECKED_DOWNLOADS: list[
     (
         "mukherjee2021",
         "BioscreenGenerationTimeMukherjee2021Dataset",
+        "DATA5_REL",
+        "DATA5_SHA256",
+        (),
+    ),
+    (
+        "mukherjee2021",
+        "BioscreenLagTimeMukherjee2021Dataset",
+        "DATA1_REL",
+        "DATA1_SHA256",
+        (("DATA5_REL", "DATA5_SHA256", "DATA5_FILENAME"),),
+    ),
+    (
+        "mukherjee2021",
+        "BioscreenLagTimeMukherjee2021Dataset",
+        "DATA5_REL",
+        "DATA5_SHA256",
+        (),
+    ),
+    (
+        "mukherjee2021",
+        "BioscreenYieldMukherjee2021Dataset",
+        "DATA1_REL",
+        "DATA1_SHA256",
+        (("DATA5_REL", "DATA5_SHA256", "DATA5_FILENAME"),),
+    ),
+    (
+        "mukherjee2021",
+        "BioscreenYieldMukherjee2021Dataset",
         "DATA5_REL",
         "DATA5_SHA256",
         (),

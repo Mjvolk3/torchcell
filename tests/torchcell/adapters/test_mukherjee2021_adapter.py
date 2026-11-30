@@ -1,7 +1,7 @@
 # tests/torchcell/adapters/test_mukherjee2021_adapter.py
 # [[tests.torchcell.adapters.test_mukherjee2021_adapter]]
 # https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/adapters/test_mukherjee2021_adapter.py
-"""The five Mukherjee 2021 adapters load exactly the conf their store's shape needs.
+"""The seven Mukherjee 2021 adapters load exactly the conf their store's shape needs.
 
 A method name in a conf that is not in ``CellAdapter``'s tables fails SILENTLY at KG
 build time, so each enable-list is checked against the tables rather than eyeballed,
@@ -27,6 +27,8 @@ from tests.torchcell.adapters._crispr_adapter_conf import (
 )
 from torchcell.adapters.mukherjee2021_adapter import (
     BioscreenGenerationTimeMukherjee2021Adapter,
+    BioscreenLagTimeMukherjee2021Adapter,
+    BioscreenYieldMukherjee2021Adapter,
     CellYieldMukherjee2021Adapter,
     GenerationTimeMukherjee2021Adapter,
     LscCellYieldMukherjee2021Adapter,
@@ -34,6 +36,8 @@ from torchcell.adapters.mukherjee2021_adapter import (
 )
 from torchcell.datasets.scerevisiae.mukherjee2021 import (
     BioscreenGenerationTimeMukherjee2021Dataset,
+    BioscreenLagTimeMukherjee2021Dataset,
+    BioscreenYieldMukherjee2021Dataset,
     CellYieldMukherjee2021Dataset,
     GenerationTimeMukherjee2021Dataset,
     LscCellYieldMukherjee2021Dataset,
@@ -77,6 +81,18 @@ _INIT_CASES = [
         _SHAPE,
         BioscreenGenerationTimeMukherjee2021Dataset,
     ),
+    AdapterCase(
+        BioscreenLagTimeMukherjee2021Adapter,
+        "bioscreen_lag_time_mukherjee2021_adapter.yaml",
+        _SHAPE,
+        BioscreenLagTimeMukherjee2021Dataset,
+    ),
+    AdapterCase(
+        BioscreenYieldMukherjee2021Adapter,
+        "bioscreen_yield_mukherjee2021_adapter.yaml",
+        _SHAPE,
+        BioscreenYieldMukherjee2021Dataset,
+    ),
 ]
 
 
@@ -109,11 +125,11 @@ def test_the_conf_serves_the_guide_and_the_environment_axis(case: AdapterCase) -
 
 
 def test_the_adapter_map_pairs_each_store_with_its_own_adapter() -> None:
-    """Five stores, five adapters, one conf each: no store borrows a sibling's conf."""
+    """Seven stores, seven adapters, one conf each: no store borrows a sibling's conf."""
     assert {
         case.dataset_cls: dataset_adapter_map[case.dataset_cls] for case in _INIT_CASES
     } == {case.dataset_cls: case.adapter_cls for case in _INIT_CASES}
-    assert len({case.conf_name for case in _INIT_CASES}) == 5
+    assert len({case.conf_name for case in _INIT_CASES}) == 7
 
 
 @pytest.mark.parametrize("case", _INIT_CASES, ids=lambda c: c.adapter_cls.__name__)

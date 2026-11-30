@@ -3152,7 +3152,8 @@ def test_absolute_measurement_types_are_exactly_the_three_unnormalized_readouts(
     """The gate the verifier's reference relief requires. A relative readout is 0 at its
     control by construction and is deliberately not a member. ``cell_yield`` joined for
     De Chiara 2022's colony cell yields, released in cells; ``optical_density`` for Baba
-    2006 Table 3's end-point OD600 (#927).
+    2006 Table 3's end-point OD600 (#927); ``lag_time`` and ``optical_density_yield``
+    for Mukherjee 2021 Data5's per-culture PRECOG growth lag and growth yield.
     """
     assert s.ABSOLUTE_MEASUREMENT_TYPES == frozenset(
         {
@@ -3162,8 +3163,14 @@ def test_absolute_measurement_types_are_exactly_the_three_unnormalized_readouts(
             s.MeasurementType.optical_density,
             # Kofoed 2015 Table S4: a barcode's array intensity beside its control's.
             s.MeasurementType.barcode_intensity,
+            s.MeasurementType.lag_time,
+            s.MeasurementType.optical_density_yield,
         }
     )
+    assert s.MeasurementType.lag_time.value == "lag_time"
+    assert s.MeasurementType.optical_density_yield.value == "optical_density_yield"
+    for member in (s.MeasurementType.lag_time, s.MeasurementType.optical_density_yield):
+        assert member not in s.RATIO_MEASUREMENT_TYPES
     assert s.MeasurementType.relative_growth_rate not in s.ABSOLUTE_MEASUREMENT_TYPES
     assert s.MeasurementType.log2_ratio not in s.ABSOLUTE_MEASUREMENT_TYPES
     assert not s.ABSOLUTE_MEASUREMENT_TYPES & s.CATEGORICAL_MEASUREMENT_TYPES

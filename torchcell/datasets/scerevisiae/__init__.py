@@ -173,6 +173,12 @@ from .mukherjee2021 import (
     BioscreenGenerationTimeMukherjee2021Dataset as BioscreenGenerationTimeMukherjee2021Dataset,
 )
 from .mukherjee2021 import (
+    BioscreenLagTimeMukherjee2021Dataset as BioscreenLagTimeMukherjee2021Dataset,
+)
+from .mukherjee2021 import (
+    BioscreenYieldMukherjee2021Dataset as BioscreenYieldMukherjee2021Dataset,
+)
+from .mukherjee2021 import (
     CellYieldMukherjee2021Dataset as CellYieldMukherjee2021Dataset,
 )
 from .mukherjee2021 import (
@@ -505,6 +511,8 @@ mukherjee_datasets = [
     "LscGenerationTimeMukherjee2021Dataset",
     "LscCellYieldMukherjee2021Dataset",
     "BioscreenGenerationTimeMukherjee2021Dataset",
+    "BioscreenLagTimeMukherjee2021Dataset",
+    "BioscreenYieldMukherjee2021Dataset",
 ]
 
 mulleder2012_datasets = ["AuxotrophyGrowthRateMulleder2012Dataset"]

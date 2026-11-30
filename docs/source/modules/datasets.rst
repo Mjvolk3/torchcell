@@ -94,6 +94,8 @@ The 52 classes in ``dataset_registry``, grouped by source module (one module per
    mukherjee2021.LscGenerationTimeMukherjee2021Dataset
    mukherjee2021.LscCellYieldMukherjee2021Dataset
    mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset
+   mukherjee2021.BioscreenLagTimeMukherjee2021Dataset
+   mukherjee2021.BioscreenYieldMukherjee2021Dataset
    mulleder2016.AminoAcidMulleder2016Dataset
    nadal_ribelles2025.NadalRibellesPerturbSeq2025Dataset
    oduibhir2014.SmfODuibhir2014Dataset

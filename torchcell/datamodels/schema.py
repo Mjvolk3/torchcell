@@ -10074,6 +10074,24 @@ class MeasurementType(StrEnum):
       from ``relative_fitness`` (a fitted growth rate). The number confounds the
       strain's abundance in the pool with whether its barcode is intact, which is why
       it is never read as a fitness without its control.
+    - ``lag_time``: ABSOLUTE duration of the lag before a liquid culture resumes
+      growth, as a growth-curve extractor reports it from the culture's optical-density
+      curve (Mukherjee 2021 Data5 "Absolute Lag": the "growth lag" PRECOG estimates
+      from each Bioscreen culture's calibrated OD600 curve). A time, on the source's
+      own time axis. Distinct from ``growth_rate`` (the rate or doubling time of the
+      growth phase that follows; the two are separate parameters of one curve, and
+      Mukherjee 2021 reports them uncorrelated) and from ``optical_density`` (an
+      absorbance, not a time).
+    - ``optical_density_yield``: ABSOLUTE growth yield of a liquid culture on the
+      optical-density scale, as a growth-curve extractor reports it over the culture's
+      curve (Mukherjee 2021 Data5 "Absolute Yield": the "growth yield" PRECOG estimates
+      from each Bioscreen culture's calibrated OD600 curve). Distinct from
+      ``cell_yield`` (a calibrated CELL COUNT of a colony population; this is a
+      culture density in OD units), from ``optical_density`` (ONE end-point reading
+      after a stated incubation; this is a parameter extracted over the whole curve)
+      and from ``growth_rate`` (a rate). The source does not print whether it is the
+      final density or the gain over the inoculum, so it is named for what the source
+      calls it, as ``cell_yield`` is.
     """
 
     log2_ratio = "log2_ratio"
@@ -10092,6 +10110,10 @@ class MeasurementType(StrEnum):
     relative_fitness = "relative_fitness"  # Hale 2024
     optical_density = "optical_density"  # Baba 2006 Table 3 (additive, #927)
     barcode_intensity = "barcode_intensity"  # Kofoed 2015 Table S4 (additive)
+    # ADDITIVE (Mukherjee 2021 Data5): the lag and the growth yield a growth-curve
+    # extractor reports beside the generation time of one liquid culture.
+    lag_time = "lag_time"
+    optical_density_yield = "optical_density_yield"
 
 
 class ResponseCategory(StrEnum):
@@ -10163,7 +10185,9 @@ CATEGORICAL_MEASUREMENT_TYPES: frozenset[MeasurementType] = frozenset(
 #: blanket relaxation. ``colony_size`` is here because Bloom 2019's two control-plate
 #: conditions release the raw colony radius; ``growth_rate`` because Caglar 2017 Table S5
 #: releases a doubling time in minutes; ``cell_yield`` because De Chiara 2022 releases
-#: each colony population's cell yield in cells.
+#: each colony population's cell yield in cells; ``lag_time`` and
+#: ``optical_density_yield`` because Mukherjee 2021 Data5 releases each Bioscreen
+#: culture's PRECOG lag and growth yield on their own scales.
 ABSOLUTE_MEASUREMENT_TYPES: frozenset[MeasurementType] = frozenset(
     {
         MeasurementType.growth_rate,
@@ -10173,6 +10197,8 @@ ABSOLUTE_MEASUREMENT_TYPES: frozenset[MeasurementType] = frozenset(
         # Kofoed 2015 Table S4: a barcode's array intensity; the reference states
         # the same barcode's control intensity, not a centered 0.
         MeasurementType.barcode_intensity,
+        MeasurementType.lag_time,  # Mukherjee 2021 Data5: PRECOG growth lag
+        MeasurementType.optical_density_yield,  # Mukherjee 2021 Data5: PRECOG yield
     }
 )
 # --------------------------------------------------------------------------- #

@@ -141,6 +141,10 @@ def _pins_from_constants(
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
         },
+        "CrispriGuideFitnessMcGlincy2021Dataset": lambda: {
+            m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256,
+            m.TABLE_S4_FILENAME: m.TABLE_S4_SHA256,
+        },
         "CrispriMormino2022Dataset": lambda: {
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
@@ -558,6 +562,20 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "INFO_REL",
         "INFO_SHA256",
         (("REPORT_REL", "REPORT_SHA256", "REPORT_FILENAME"),),
+    ),
+    (
+        "mcglincy2021",
+        "CrispriGuideFitnessMcGlincy2021Dataset",
+        "TABLE_S1_REL",
+        "TABLE_S1_SHA256",
+        (),
+    ),
+    (
+        "mcglincy2021",
+        "CrispriGuideFitnessMcGlincy2021Dataset",
+        "TABLE_S4_REL",
+        "TABLE_S4_SHA256",
+        (("TABLE_S1_REL", "TABLE_S1_SHA256", "TABLE_S1_FILENAME"),),
     ),
     ("mormino2022", "CrispriMormino2022Dataset", "PDF_REL", "PDF_SHA256", ()),
     (

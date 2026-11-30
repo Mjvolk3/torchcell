@@ -1,4 +1,6 @@
 # experiments/database/scripts/teyssonniere2024_raw_manifest.py
+# [[experiments.database.scripts.teyssonniere2024_raw_manifest]]
+# https://github.com/Mjvolk3/torchcell/tree/main/experiments/database/scripts/teyssonniere2024_raw_manifest
 """Write the raw-mirror manifest for Teyssonniere 2024 (Zenodo 10567083) and count the matrix.
 
 Reads the two files already fetched into the raw mirror, hashes them, and records the

@@ -28,7 +28,9 @@ NOT STORED, with the reason. The two ``..._imputed_KNN_ORF.tsv`` and
 (checked by the data test), so they add computed fills and no measurement. The other
 members of the deposit (the Caudal 2024 RNA-seq matrix, GWAS result tables, LD tables,
 annotation and tree files) are not protein-abundance measurements of this paper and no
-class here reads them.
+class here reads them. ``230719_turnover_data_export.txt`` holds the degradation rates the
+paper takes from its ref. 45 (Muenzner 2024, served by that loader's turnover store), and
+``CV_control.csv`` holds per-precursor CVs, a computed QC statistic.
 
 GENOTYPE. Each isolate is a perturbation set off S288C built by
 ``torchcell.sequence.natural_isolate`` (``NaturalIsolateGenotypes``), the module every

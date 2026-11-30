@@ -1,0 +1,240 @@
+{
+  "citation_key": "momen-roknabadiInducibleCRISPRInterference2020",
+  "table": "yeast",
+  "row_name": "Momen-Roknabadi 2020 (inducible CRISPRi library)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='CRISPR library screen', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "11 file(s) in library, 189 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "EnvironmentResponsePhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "momen-roknabadiInducibleCRISPRInterference2020",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.pdf",
+        "role": "si_pdf",
+        "bytes": 1859063,
+        "sha256_manifest": "ab477dd26b54ca001314dfd4609778994b54d4fe92d955db75831f63eb61f47b",
+        "sha256_disk": "ab477dd26b54ca001314dfd4609778994b54d4fe92d955db75831f63eb61f47b",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.pdf",
+        "role": "si_pdf",
+        "bytes": 169528,
+        "sha256_manifest": "9d8ad852ab1032ddede48cbe598a72f92c397e71c0958952fee46b515acc8b0e",
+        "sha256_disk": "9d8ad852ab1032ddede48cbe598a72f92c397e71c0958952fee46b515acc8b0e",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.pdf",
+        "role": "si_pdf",
+        "bytes": 44890,
+        "sha256_manifest": "6dcb67a9238b0c93854b4e01fb69578bced7878955f31fee7045639a71d6327f",
+        "sha256_disk": "6dcb67a9238b0c93854b4e01fb69578bced7878955f31fee7045639a71d6327f",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si4.xlsx",
+        "role": "si_data",
+        "bytes": 21225,
+        "sha256_manifest": "2a18cede977a205b24992daaf09d65e7cf4604927f933ea379468d4b16efab0c",
+        "sha256_disk": "2a18cede977a205b24992daaf09d65e7cf4604927f933ea379468d4b16efab0c",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Fig 1b",
+            "rows": 55
+          },
+          {
+            "sheet": "Fig 1c",
+            "rows": 134
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si5.csv",
+        "role": "si_data",
+        "bytes": 2892059,
+        "sha256_manifest": "53f9e45fbc85e8bbd09341493fc0b989223a6e6543951aa9a30886e54e84e761",
+        "sha256_disk": "53f9e45fbc85e8bbd09341493fc0b989223a6e6543951aa9a30886e54e84e761",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si6.csv",
+        "role": "si_data",
+        "bytes": 11012,
+        "sha256_manifest": "0fa51859d167938723434a9d427856479b38733148b3bed72ebc31c4f9a7323f",
+        "sha256_disk": "0fa51859d167938723434a9d427856479b38733148b3bed72ebc31c4f9a7323f",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si7.csv",
+        "role": "si_data",
+        "bytes": 19660551,
+        "sha256_manifest": "1b01c499fc43423b7fa382c233774db65c7f9bb314e793c5470fb4a980f71b90",
+        "sha256_disk": "1b01c499fc43423b7fa382c233774db65c7f9bb314e793c5470fb4a980f71b90",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si8.xls",
+        "role": "si_data",
+        "bytes": 2787328,
+        "sha256_manifest": "cb845a039a8d5415d600e5df04e2e8028cc98f0a85658c5af7ad93d4c998fd6b",
+        "sha256_disk": "cb845a039a8d5415d600e5df04e2e8028cc98f0a85658c5af7ad93d4c998fd6b",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si9.csv",
+        "role": "si_data",
+        "bytes": 64283,
+        "sha256_manifest": "1315764badc9a3974c69c1c5a2cd7c9ad9aeaa61eb38fc2e56a4e494c77303d9",
+        "sha256_disk": "1315764badc9a3974c69c1c5a2cd7c9ad9aeaa61eb38fc2e56a4e494c77303d9",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si10.csv",
+        "role": "si_data",
+        "bytes": 2479,
+        "sha256_manifest": "b22a3e7ee09182a4888a1b59368bcb3abe27132af7797beaeff03e1d2cbc5256",
+        "sha256_disk": "b22a3e7ee09182a4888a1b59368bcb3abe27132af7797beaeff03e1d2cbc5256",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si11.pdf",
+        "role": "si_pdf",
+        "bytes": 342448,
+        "sha256_manifest": "8f86d043bef6f0b0ffe0d3cc2f6d42f5cbddfba0a236633fcd974ec1d32ff57f",
+        "sha256_disk": "8f86d043bef6f0b0ffe0d3cc2f6d42f5cbddfba0a236633fcd974ec1d32ff57f",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1038/s42003-020-01452-9",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "EnvironmentResponsePhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-11-30",
+  "torchcell_commit": "b8b58fbb30807dadb6d0eabb480062b9dabf39e2"
+}

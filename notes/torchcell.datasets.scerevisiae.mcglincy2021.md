@@ -31,3 +31,25 @@ McGlincy et al. 2021, BMC Genomics 22:205 (`10.1186/s12864-021-07518-0`), one
   standard error over `nbc` barcode lineages. Environment: the paper's minimal media
   (no readable amounts; the recipe sentence prints ten-fold strengths) at 30 C with
   250 ug/L anhydrotetracycline, 11.25 generations.
+
+## Build verification (CrispriGuideFitnessMcGlincy2021Dataset)
+
+Stored records: 35,246 (released 35,248 rows of Table S4 minus the `Empty` and `bad` rows, see `preprocess/build_accounting.json`). Report: `preprocess/verification_report.json` (PASS).
+
+| Level | Rule | Result |
+| --- | --- | --- |
+| L0 | structural | 35,246 records validated |
+| L1 | count | 35,246 = expected 35,246 |
+| L1 | pair_uniqueness | 35,246 unique |
+| L1 | provenance_gaps | 140,984 documented gaps, 1 deferred field (inchikey) |
+| L2 | value_fidelity | 35,246 values checked |
+| L2 | se_nonnegative | pass |
+| L2 | interval_orientation | 0 of 0 intervals |
+| L2 | uncertainty_sanity | pass |
+| L3 | measurement_type_consistent | log2_ratio |
+| L3 | reference_zero | reference == 0 for all records (the score's defined zero; released Empty row 0.0444 +/- 0.0050, n=167 kept verbatim in the reference `units`) |
+| L3 | environment_perturbed | all 35,246 |
+| L3 | compound_identity | pass |
+| L3 | media_compound_identity | pass (typed gaps) |
+| L3 | media_membership | 35,246 derive from SD |
+| L4 | gene_containment_sgd | 0.995 of 6,639 genes (finding-class rows: 33 systematic names absent from current genome over 135 records; reported, not gated) |

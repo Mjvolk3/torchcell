@@ -1,7 +1,8 @@
 # experiments/database/scripts/momen_roknabadi2020_deposit_raw.py
 """Deposit the raw mirror for Momen-Roknabadi 2020: re-fetch each SI data file from the
 PMC Article Datasets bucket, verify it against the library mirror sha256, write the
-files and ``manifest.json`` under ``$DATA_ROOT/torchcell-raw/<key>/``."""
+files and ``manifest.json`` under ``$DATA_ROOT/torchcell-raw/<key>/``.
+"""
 
 import hashlib
 import os
@@ -10,8 +11,8 @@ from datetime import UTC, datetime
 
 from dotenv import load_dotenv
 
-from torchcell.literature.retrieve import pmc_cloud_object, pmc_cloud_url
 from torchcell.literature.manifest import ArtifactRecord, Manifest, RetrievalRecord
+from torchcell.literature.retrieve import pmc_cloud_object, pmc_cloud_url
 
 KEY = "momen-roknabadiInducibleCRISPRInterference2020"
 DOI = "10.1038/s42003-020-01452-9"

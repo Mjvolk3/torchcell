@@ -503,7 +503,8 @@ def test_a_batch_is_one_subprocess_and_a_failure_does_not_stop_it(
 ) -> None:
     """Three PDFs, the middle one fails: one subprocess with three ``--pdf`` pairs and
     a timeout of three hours; the first and last get their markdown and record, the
-    middle is listed in ``failed`` with its error and gets neither.
+    middle is listed in ``failed`` with its error and gets neither; ``reports`` holds
+    the runner's three reports in batch order.
     """
     fake = _install(monkeypatch, _FakeRun(errors={"b.pdf": "CUDA error"}))
     a, b, c = (_pdf(tmp_path / "ck", n) for n in ("a.pdf", "b.pdf", "c.pdf"))
@@ -519,6 +520,10 @@ def test_a_batch_is_one_subprocess_and_a_failure_does_not_stop_it(
     assert result == ocr.OcrBatchResult(
         markdown=[a.with_suffix(".md"), c.with_suffix(".md")],
         failed=[ocr.OcrFailure(pdf=b, error="CUDA error")],
+        reports=[
+            ocr.RunnerJob.model_validate(_job(str(p), f"images/{p.stem}", cmd, e))
+            for p, e in ((a, None), (b, "CUDA error"), (c, None))
+        ],
     )
     assert sorted(p.name for p in (tmp_path / "ck").iterdir()) == [
         "a.md",

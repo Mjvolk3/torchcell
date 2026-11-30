@@ -127,10 +127,15 @@ class OcrFailure(BaseModel):
 
 
 class OcrBatchResult(BaseModel):
-    """Outcome of :func:`ocr_pdfs`: the markdown written and the PDFs that failed."""
+    """Outcome of :func:`ocr_pdfs`: the markdown written and the PDFs that failed.
+
+    ``reports`` holds the runner's report for every PDF, in batch order (per-PDF
+    seconds; the first PDF's include loading the models).
+    """
 
     markdown: list[Path]
     failed: list[OcrFailure]
+    reports: list[RunnerJob] = []
 
 
 def _mineru_python() -> str:
@@ -328,7 +333,11 @@ def ocr_pdfs(
             f"MinerU runner (exit {proc.returncode}) reported {len(jobs)} result(s) "
             f"for {len(pdfs)} PDF(s):\n{proc.stderr[-2000:]}"
         )
-    return OcrBatchResult(markdown=markdown, failed=failed)
+    return OcrBatchResult(
+        markdown=markdown,
+        failed=failed,
+        reports=[by_pdf[pdf.resolve()] for pdf in pdfs],
+    )
 
 
 def ocr_pdf(

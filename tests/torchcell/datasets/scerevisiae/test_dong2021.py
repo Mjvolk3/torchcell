@@ -153,7 +153,9 @@ def test_the_environment_is_the_sam_screening_medium_at_30c() -> None:
     assert environment.perturbations == []
     assert environment.temperature is not None
     assert environment.temperature.value == 30.0
-    assert environment.aerobicity == "aerobic"
+    assert environment.aerobicity is None
+    assert [gap.field for gap in environment.provenance_gaps] == ["aerobicity"]
+    assert environment.provenance_gaps[0].reason == "not_reported_by_primary"
     assert [c.compound.name for c in SED_MET_URA_G418.components] == [
         "yeast nitrogen base (w/o amino acids)",
         "monosodium L-glutamate",
@@ -316,7 +318,7 @@ def test_the_release_builds_twelve_records_of_all_7127_released_rows(
     """12 libraries x 7,127 gene rows = 85,524 stored values, the whole released matrix.
 
     Nothing is dropped: the stored counts of each library sum EXACTLY to that library's
-    released 'Mapped reads' cell, zero counts included, tRNA / snoRNA rows included.
+    released 'Mapped reads' cell, zero counts included, the 421 non-ORF rows included.
     """
     assert len(built) == 12
     labels = [built[i]["experiment"]["phenotype"]["replicate_id"] for i in range(12)]

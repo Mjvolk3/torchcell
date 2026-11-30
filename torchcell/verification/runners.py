@@ -77,6 +77,9 @@ from torchcell.verification.fitness import (
     verify_fitness_dataset,
     verify_fitness_dataset_streaming,
 )
+from torchcell.verification.full_length_single_cell import (
+    verify_full_length_single_cell_streaming,
+)
 from torchcell.verification.gene_essentiality import (
     essential_gene_set,
     essential_without_viable_deletion_result,
@@ -3505,6 +3508,88 @@ def run_pseudobulk_umi_count(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# --- begin gasch2017 (#1294): full-length single-cell read counts ---
+# A record is one released cell column, so the verifier re-reads the released matrix
+# and compares every stored number.
+# --------------------------------------------------------------------------- #
+#: Gasch 2017: the share of the 6,697 released gene ids that are SGD systematic names
+#: on the pinned R64 annotation. A report-class finding (``feature_containment``): the
+#: ids are stored as released whatever this reads. Measured on a 2026-11-30 build of
+#: the store: 6,697 of 6,697.
+MIN_GASCH_FEATURE_CONTAINMENT = 0.99
+
+FULL_LENGTH_SINGLE_CELL_DATASETS: dict[str, dict[str, Any]] = {
+    "single_cell_nacl_gasch2017": {
+        "root": "data/torchcell/single_cell_nacl_gasch2017",
+        # one record per released cell column: 83 unstressed + 80 stressed
+        "expected_count": 163,
+        "min_feature_containment": MIN_GASCH_FEATURE_CONTAINMENT,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/gaschSinglecellRNASequencing2017/data/"
+                "GSE102475_GASCH_NaCl-scRNAseq_NormData.txt.gz (raw mirror; GEO "
+                "GSE102475 supplementary file, "
+                "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE102nnn/GSE102475/suppl/)"
+            ),
+            citation_key="gaschSinglecellRNASequencing2017",
+            sha256="7959f3fcebd73c2bc390a31f973891097e8273117d27082119a532891302c05d",
+            method=(
+                "SCnorm-normalized read counts of 163 single BY4741 cells captured on "
+                "the Fluidigm C1 (83 from a mid-log YPD culture, 80 from the same "
+                "culture 30 min after NaCl to 0.7 M): full-length cDNA, Nextera XT, "
+                "paired-end reads, duplicate fragments removed with Picard, counted "
+                "with featureCounts; one record per released cell column, all 6,697 "
+                "gene rows and 92 ERCC rows kept"
+            ),
+            page=(
+                "PLoS Biol 15:e2004050 (doi:10.1371/journal.pbio.2004050); Methods "
+                "'Strains and growth conditions' and 'Single-cell sorting, library "
+                "preparation, and sequencing'; GEO GSE102475"
+            ),
+        ),
+    }
+}
+
+
+def verify_full_length_single_cell_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One FULL_LENGTH_SINGLE_CELL_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built.
+    """
+    spec = FULL_LENGTH_SINGLE_CELL_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    return verify_full_length_single_cell_streaming(
+        stream_records(root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        raw_dir=osp.join(root, "raw"),
+        library_root=osp.join(data_root, "torchcell-library"),
+        genome=_genome(data_root),
+        sgd_genes=_sgd_gene_set(data_root),
+        min_feature_containment=spec["min_feature_containment"],
+    )
+
+
+def run_full_length_single_cell(data_root: str) -> bool:
+    """Verify full-length single-cell datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in FULL_LENGTH_SINGLE_CELL_DATASETS.items():
+        report = verify_full_length_single_cell_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --- end gasch2017 ---
+
+
+# --------------------------------------------------------------------------- #
 # ADDITIVE (Puddu 2019 genome architecture): the WGS genome-architecture family.
 # One entry per store; the verifier re-reads the released workbook, so the spec pins
 # the sheet, its sha256 and the paper statistics the store must reproduce.
@@ -5349,6 +5434,7 @@ def run_all(data_root: str) -> bool:
     natural_isolate_ok = run_natural_isolate_response(data_root)
     segregant_expression_ok = run_segregant_expression(data_root)
     pseudobulk_umi_ok = run_pseudobulk_umi_count(data_root)
+    full_length_single_cell_ok = run_full_length_single_cell(data_root)
     segregant_perturbation_ok = run_segregant_perturbation(data_root)
     titer_ok = run_product_titer(data_root)
     bacterial_protein_ok = run_bacterial_protein_abundance(data_root)
@@ -5378,6 +5464,7 @@ def run_all(data_root: str) -> bool:
         and natural_isolate_ok
         and segregant_expression_ok
         and pseudobulk_umi_ok
+        and full_length_single_cell_ok
         and segregant_perturbation_ok
         and titer_ok
         and bacterial_protein_ok

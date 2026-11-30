@@ -173,6 +173,7 @@ from torchcell.adapters import (
     RnaseqPublicK12Lamoureux2023Adapter,
     ScmdOhnuki2018Adapter,
     ScmdOhnuki2022Adapter,
+    SingleCellNaClGasch2017Adapter,
     SmfBaryshnikova2010Adapter,
     SmfCostanzo2016Adapter,
     SmfKuzmin2018Adapter,
@@ -400,6 +401,7 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.gasch2017 import SingleCellNaClGasch2017Dataset
 from torchcell.datasets.scerevisiae.hackett2020 import (
     InductionTimecourseHackett2020Dataset,
 )
@@ -544,6 +546,8 @@ dataset_adapter_map: dict[type, type] = {
     # N'Guessan 2025: the Nguyen Ba 2022 batch-1 panel, each strain's cells summed
     Nguessan2025Dataset: Nguessan2025Adapter,
     TfDeletionPseudobulkJackson2020Dataset: TfDeletionPseudobulkJackson2020Adapter,
+    # Gasch 2017 (#1294): one record per Fluidigm C1 cell, before and after NaCl
+    SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     GenomeArchitecturePuddu2019Dataset: GenomeArchitecturePuddu2019Adapter,
     CrispriSegregantHale2024Dataset: Hale2024Adapter,
     SmfBaryshnikova2010Dataset: SmfBaryshnikova2010Adapter,

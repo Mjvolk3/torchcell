@@ -339,6 +339,8 @@ def test_cached_environment_is_safe_to_pass_unvalidated() -> None:
         "life_cycle",
         "pseudobulk_umi_count",
         "induction_timecourse_expression",
+        # Gasch 2017 (#1294): each cell is read with the culture it was taken from
+        "full_length_single_cell_expression",
     }
     assert {
         kind: nqr.environment_class_for(kind) for kind in s.EXPERIMENT_TYPE_MAP

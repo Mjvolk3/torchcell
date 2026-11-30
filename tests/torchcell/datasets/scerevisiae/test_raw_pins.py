@@ -145,6 +145,18 @@ def _pins_from_constants(
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
         },
+        "GenerationTimeMukherjee2021Dataset": lambda: {
+            m.DATA1_FILENAME: m.DATA1_SHA256
+        },
+        "CellYieldMukherjee2021Dataset": lambda: {m.DATA1_FILENAME: m.DATA1_SHA256},
+        "LscGenerationTimeMukherjee2021Dataset": lambda: {
+            m.DATA1_FILENAME: m.DATA1_SHA256
+        },
+        "LscCellYieldMukherjee2021Dataset": lambda: {m.DATA1_FILENAME: m.DATA1_SHA256},
+        "BioscreenGenerationTimeMukherjee2021Dataset": lambda: {
+            m.DATA5_FILENAME: m.DATA5_SHA256,
+            m.DATA1_FILENAME: m.DATA1_SHA256,
+        },
         "EnvChemgenMota2024Dataset": lambda: {
             spec["filename"]: spec["sha256"] for spec in m._ACID_SPECS
         },
@@ -566,6 +578,27 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "PAPER_MD_REL",
         "PAPER_MD_SHA256",
         (("PDF_REL", "PDF_SHA256", "PDF_FILENAME"),),
+    ),
+    (
+        "mukherjee2021",
+        "GenerationTimeMukherjee2021Dataset",
+        "DATA1_REL",
+        "DATA1_SHA256",
+        (),
+    ),
+    (
+        "mukherjee2021",
+        "BioscreenGenerationTimeMukherjee2021Dataset",
+        "DATA5_REL",
+        "DATA5_SHA256",
+        (),
+    ),
+    (
+        "mukherjee2021",
+        "BioscreenGenerationTimeMukherjee2021Dataset",
+        "DATA1_REL",
+        "DATA1_SHA256",
+        (("DATA5_REL", "DATA5_SHA256", "DATA5_FILENAME"),),
     ),
     ("smith2006", "FattyAcidSmith2006Dataset", "XLS_REL", "XLS_SHA256", ()),
     ("smith2016", "CrispriChemgenSmith2016Dataset", "EFFECT_REL", "EFFECT_SHA256", ()),

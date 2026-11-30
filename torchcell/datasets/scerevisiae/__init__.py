@@ -59,6 +59,21 @@ from .muenzner2024 import ProteomeMuenzner2024Dataset as ProteomeMuenzner2024Dat
 from .muenzner2024 import (
     ProteomeTimecourseMuenzner2024Dataset as ProteomeTimecourseMuenzner2024Dataset,
 )
+from .mukherjee2021 import (
+    BioscreenGenerationTimeMukherjee2021Dataset as BioscreenGenerationTimeMukherjee2021Dataset,
+)
+from .mukherjee2021 import (
+    CellYieldMukherjee2021Dataset as CellYieldMukherjee2021Dataset,
+)
+from .mukherjee2021 import (
+    GenerationTimeMukherjee2021Dataset as GenerationTimeMukherjee2021Dataset,
+)
+from .mukherjee2021 import (
+    LscCellYieldMukherjee2021Dataset as LscCellYieldMukherjee2021Dataset,
+)
+from .mukherjee2021 import (
+    LscGenerationTimeMukherjee2021Dataset as LscGenerationTimeMukherjee2021Dataset,
+)
 from .mulleder2016 import AminoAcidMulleder2016Dataset as AminoAcidMulleder2016Dataset
 from .nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset as NadalRibellesPerturbSeq2025Dataset,
@@ -207,6 +222,14 @@ hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
+mukherjee_datasets = [
+    "GenerationTimeMukherjee2021Dataset",
+    "CellYieldMukherjee2021Dataset",
+    "LscGenerationTimeMukherjee2021Dataset",
+    "LscCellYieldMukherjee2021Dataset",
+    "BioscreenGenerationTimeMukherjee2021Dataset",
+]
+
 __all__ = (
     costanzo_datasets
     + kuzmin_datasets
@@ -253,4 +276,5 @@ __all__ = (
     + dechiara_datasets
     + hale_datasets
     + yoshikawa_datasets
+    + mukherjee_datasets
 )

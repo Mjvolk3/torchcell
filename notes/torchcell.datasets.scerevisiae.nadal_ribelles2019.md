@@ -88,3 +88,9 @@ Stored 175 records (released 175 cells; 1,272,600 released values, 1,272,600 sto
 | L4 (report) | gene_containment_sgd | 0.702 of 7247 measured genes are S288C reference genes (reported, not gated) |
 
 Report: `/scratch/projects/torchcell-scratch/data/torchcell/single_cell_expression_nadal_ribelles2019/preprocess/verification_report.json`
+
+## 2026.11.30 - Independent Review
+
+- **Recount from the raw mirror (independent script, not the loader).** YPD table: 7,272 data rows x 127 cell columns (923,544 values); YJM table: 7,272 x 48 (349,056 values); 175 series-matrix samples. Released 175 cells and 1,272,600 values; stored 175 records and 1,272,600 values. Every stored column equals its released column exactly (0 mismatches over 175 records), so there is no difference to explain. 25 names on two rows keep both values; no repeated name has two different `comGeneName` values, so keying by `geneName` loses no row identity.
+- **Quotes.** All 13 paper quotes are verbatim in `paper.md` (sha256 `87a53150...`) and both GEO quotes are verbatim in the series matrix.
+- **Fix.** The temperature and aerobicity gaps said the conditions were not stated anywhere. The main text, Methods and GEO record do not state them (the only 30 C is the Gal3-GFP plate-reader experiment), but the Supplementary Information PDF (`NIHMS80827-supplement-1.pdf`, PMC6433287) was never mirrored or read: PMC file downloads are not scriptable and Europe PMC returned HTTP 403. Both gap notes now say so. Rebuilt under slurm job 8168 (`--retire-existing --verify`, commit `1f4b05ea7`), verification passed, store reads fresh.

@@ -35,7 +35,9 @@ GENOTYPE. Wild type: ``Genotype(perturbations=[])`` on a BY4741
 mating type and the four marker alleles are the literature-standard BY4741 set, each
 carried with a pending-review gap that names Brachmann 1998 (not mirrored).
 
-ENVIRONMENT. ``CultureEnvironment``: liquid YPD at 30 C. The stressed culture adds a
+ENVIRONMENT. ``CultureEnvironment``: liquid YPD at 30 C. The Methods state no oxygen
+regime for this culture, so ``aerobicity`` is ``None`` beside a typed gap. The stressed
+culture adds a
 0.7 M sodium chloride ``SmallMoleculePerturbation`` for 0.5 h, with the mid-log YPD
 culture it was made from as its ``pre_culture``.
 
@@ -112,7 +114,11 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
 from torchcell.verification.report import Provenance
-from torchcell.verification.sourced import SourcedValue
+from torchcell.verification.sourced import (
+    ProvenanceGap,
+    ProvenanceGapReason,
+    SourcedValue,
+)
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
@@ -426,6 +432,23 @@ class UnknownConditionError(ValueError):
     """A released column names a condition other than Unstressed or Stressed."""
 
 
+#: The oxygen regime is a typed gap: the Methods state none for the scRNA-seq culture
+#: (#1045). Built at import, like ``SOURCED``, so it pins the paper bytes read then.
+AEROBICITY_GAP = ProvenanceGap(
+    field="aerobicity",
+    reason=ProvenanceGapReason.not_reported_by_primary,
+    looked_in=Provenance(
+        source_uri=PAPER_MD,
+        citation_key=CITATION_KEY,
+        sha256=PAPER_MD_SHA256,
+        page=_METHODS_STRAINS,
+    ),
+    note="the Methods state 'rich YPD medium in batch culture' at 30 C and no vessel, "
+    "agitation or oxygen regime for the scRNA-seq culture; 'with shaking' is stated "
+    "only for the microscopy strains AGY1328 and AGY1331, so the regime is not guessed",
+)
+
+
 def nacl_perturbation() -> SmallMoleculePerturbation:
     """0.7 M sodium chloride, added to the mid-log culture."""
     return SmallMoleculePerturbation(
@@ -451,16 +474,18 @@ def condition_environment(condition: str) -> CultureEnvironment:
         return CultureEnvironment(
             media=GASCH_YPD,
             temperature=Temperature(value=GROWTH_TEMP_C),
-            aerobicity="aerobic",
+            aerobicity=None,
+            provenance_gaps=[AEROBICITY_GAP],
         )
     if condition == STRESSED:
         return CultureEnvironment(
             media=GASCH_YPD,
             temperature=Temperature(value=GROWTH_TEMP_C),
             perturbations=[nacl_perturbation()],
-            aerobicity="aerobic",
+            aerobicity=None,
             duration_hours=STRESS_HOURS,
             pre_culture=pre_culture(),
+            provenance_gaps=[AEROBICITY_GAP],
         )
     raise UnknownConditionError(
         f"condition {condition!r} is neither of the release's {list(CONDITIONS)}"

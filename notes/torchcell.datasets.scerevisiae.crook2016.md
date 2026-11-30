@@ -32,3 +32,16 @@ records, no drop and no merge.
 Every stored row is asserted verbatim against the pinned article PDF's text layer at
 build time, and every Table S11 insert must have exactly the length its row's
 "Size (bp)" cell states (all 11 agree, which is what proves the cassette-to-row map).
+
+## Build verification (RnaiToleranceCrook2016Dataset, 11 records)
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | 11 records validated |
+| L1 | count | observed 11, expected 11 |
+| L1 | pair_uniqueness | 11 unique |
+| L1 | provenance_gaps | 46 documented gaps over 11/11 records |
+| L2 | value_fidelity, se_nonnegative, interval_orientation, uncertainty_sanity | pass |
+| L3 | measurement_type, reference_zero, environment_perturbed, compound_identity, media_compound_identity, media_membership | pass |
+| L1 | canonical_gene_names, construct_placement_states | finding (not gated) |
+| L4 | gene_containment_sgd 0.000 of 39; current_genome_genes 39 absent | finding (not gated) |

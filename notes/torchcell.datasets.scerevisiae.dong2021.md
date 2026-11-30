@@ -25,7 +25,8 @@ doi:10.1016/j.ymben.2021.03.005).
   BY4742-iAID6) plus the SAM biosensor cassette `X4::[ADH1p-MetJ-VP16]-[metO-CYC1p-
   mVenus]`, carried on a `StrainReferenceGenome`.
 - **Environment**: `media.SED_MET_URA_G418`, the SAM screening medium (new media key,
-  with its dropout base `SED_MET_URA`), 30 C, aerobic, no added compound.
+  with its dropout base `SED_MET_URA`), 30 C, oxygen regime a typed `aerobicity` gap
+  (the paper states none), no added compound.
 - **Phenotype**: `RNASeqExpressionPhenotype`, `measurement_type=
   rnaseq_tpm_from_released_counts`. Counts are the release's own cells; TPM is
   `(count/length)/sum(count/length)*1e6` over the release's own `Length` column (the

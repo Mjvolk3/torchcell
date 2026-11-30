@@ -37,12 +37,13 @@ biological replicates = 12 records, each carrying all 7,127 released gene rows.
   ``StrainReferenceGenome`` so the whole host is stated once per record instead of
   being folded into the perturbation set.
 - ENVIRONMENT: the SAM screening medium ``media.SED_MET_URA_G418``, whose whole recipe
-  is sourced from this paper's one Methods sentence, at 30 C, aerobic. No compound is
-  added on top: the medium IS the condition.
+  is sourced from this paper's one Methods sentence, at 30 C. The paper states no oxygen
+  regime, so ``aerobicity`` is ``None`` beside a typed gap (``aerobicity_gap``). No
+  compound is added on top: the medium IS the condition.
 - PHENOTYPE (``RNASeqExpressionPhenotype``): ``expression_count`` is the library's
   released column of the "Read counts" sheet, verbatim, over all 7,127 released rows
-  (6,706 systematic ORF names and 421 tRNA / snoRNA feature names, each stored under
-  the ``Geneid`` the release writes). ``expression_tpm`` is
+  (6,706 systematic ORF names and 421 non-ORF feature names: tRNAs, snoRNAs, rDNA
+  segments and other ncRNAs, each stored under the ``Geneid`` the release writes). ``expression_tpm`` is
   ``(count / length) / sum(count / length) * 1e6`` over those rows, computed here from
   the release's OWN ``Length`` column, which is why ``measurement_type`` names the
   derivation (``rnaseq_tpm_from_released_counts``, the Caglar 2017 / Lamoureux 2023
@@ -60,7 +61,7 @@ biological replicates = 12 records, each carrying all 7,127 released gene rows.
 COUNTS. Released rows: 7,127 gene rows x 12 library columns = 85,524 measured values in
 the "Read counts" sheet. Stored: 12 records x 7,127 keys = 85,524 values. Nothing is
 dropped, collapsed or filtered: a zero count is stored as 0 (and as 0.0 TPM), and the
-tRNA / snoRNA rows are stored under their released names.
+421 non-ORF rows (tRNA, snoRNA, rDNA, ncRNA) are stored under their released names.
 
 SCOPE of this loader, deliberate and not silent: the RNA-seq release only. The paper's
 other released files are a different measurement family and are not loaded here --
@@ -226,12 +227,6 @@ TEMPERATURE_C = _paper(
     note="the paper states one routine cultivation temperature for its yeast strains "
     "and no other temperature for the RNA-seq cultures",
 )
-AEROBICITY = _paper(
-    "aerobic",
-    _TEMPERATURE_QUOTE,
-    note="shake-flask / tube cultivation with no anaerobic handling described anywhere "
-    "in the Methods",
-)
 HOST_STRAIN = _paper(
     "bAID6-SAM-VP16",
     "<td>bAID6-SAM-VP16 [WT]</td><td>Replacing B42 with VP16 in bAID6-SAM- B42</td>",
@@ -351,6 +346,26 @@ def reference_reads_gap() -> ProvenanceGap:
         note="the reference is the mean over the three WT libraries, and the release "
         "states mapped reads per LIBRARY; an aggregate profile has no sequencing depth "
         "of its own, and summing or averaging the three would invent one",
+    )
+
+
+def aerobicity_gap() -> ProvenanceGap:
+    """The typed absence of an oxygen regime: the paper states none for these cultures."""
+    return ProvenanceGap(
+        field="aerobicity",
+        reason=ProvenanceGapReason.not_reported_by_primary,
+        looked_in=Provenance(
+            source_uri=PAPER_MD,
+            citation_key=CITATION_KEY,
+            sha256=PAPER_MD_SHA256,
+            method="MinerU OCR of the publisher PDF (torchcell-library mirror)",
+            page="Methods 2.1 'Strains, plasmids, media and reagents'; 2.6 RNA-seq",
+        ),
+        note="the Methods state the medium, the 30 C routine temperature and the "
+        "mid-log harvest of the RNA-seq cultures, but no vessel, agitation, aeration "
+        "or oxygen regime; the paper and Supplementary Materials were searched for "
+        "rpm, shaking, flask, tube, oxygen and aerobic with no hit, so the regime is a "
+        "gap rather than a guessed 'aerobic'",
     )
 
 
@@ -636,12 +651,13 @@ class RnaseqDong2021Dataset(ExperimentDataset):
         log.info("Dong 2021 artifacts linked into %s (sha256 verified)", self.raw_dir)
 
     def _environment(self) -> Environment:
-        """SAM screening medium at 30 C, aerobic; the medium IS the condition."""
+        """SAM screening medium at 30 C, oxygen regime a typed gap; no added compound."""
         return Environment(
             media=SED_MET_URA_G418,
             temperature=Temperature(value=TEMPERATURE_C.value),
             perturbations=[],
-            aerobicity=AEROBICITY.value,
+            aerobicity=None,
+            provenance_gaps=[aerobicity_gap()],
         )
 
     def _genome_reference(self) -> StrainReferenceGenome:
@@ -732,7 +748,7 @@ class RnaseqDong2021Dataset(ExperimentDataset):
                         f"row is a key: {N_RELEASED_LIBRARIES} libraries x "
                         f"{N_RELEASED_GENES} rows = "
                         f"{N_RELEASED_LIBRARIES * N_RELEASED_GENES} stored values. A "
-                        "zero count is stored as 0, and the tRNA / snoRNA rows are "
+                        "zero count is stored as 0, and the non-ORF rows are "
                         "stored under the names the release writes"
                     ),
                     "n_records": 0,

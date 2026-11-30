@@ -29,3 +29,11 @@ Class `SingleCellNaClGasch2017Dataset`, slurm job 8173, source commit 42cb9036c.
 | L4 | feature_containment (report) | 1.00000 of 6697 released gene ids are SGD systematic names |
 
 Report: `/scratch/projects/torchcell-scratch/data/torchcell/single_cell_nacl_gasch2017/preprocess/verification_report.json`
+
+## 2026.11.30 - Independent review
+
+Recount off the pinned bytes (`GSE102475_GASCH_NaCl-scRNAseq_NormData.txt.gz`, sha256 `7959f3fc...`): 6789 feature rows (6697 yeast features, 92 ERCC) by 163 cell columns (83 Unstressed, 80 Stressed), 1106607 values, 681862 zeros, 279 features zero in every cell, no non-numeric value. GEO serves only this one supplementary file. Every stored record was compared value by value with its released column: 163 records in release order, 1106607 values, 0 mismatches. Released rows 163 cell columns, stored records 163, difference 0.
+
+All 17 quotes in `PAPER_QUOTES` occur exactly once in `paper.md` (sha256 `87fc596e...`).
+
+Fix: the loader stored `aerobicity="aerobic"`, but the Methods state "rich YPD medium in batch culture" with no vessel, agitation or oxygen regime for the scRNA-seq culture ("with shaking" is stated only for the microscopy strains AGY1328 and AGY1331). Both culture environments now carry `aerobicity=None` beside `ProvenanceGap(field="aerobicity", reason=not_reported_by_primary)` pinned to `paper.md`. Rebuilt under slurm job 8174 at source commit 7d1c1d1e7: 163 records, 2 references, 163 documented gaps, verdict PASS.

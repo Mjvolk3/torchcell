@@ -557,7 +557,7 @@ MCGLINCY2021_MINIMAL: Media = Media(
     "acids + dextrose, amounts not readable from the source), liquid",
     state="liquid",
     is_synthetic=True,
-    base_medium="minimal media",
+    base_medium="SD",
     components=[
         MediaComponent(
             compound=resolved_compound("yeast nitrogen base"),
@@ -727,16 +727,23 @@ def guide_phenotype(
 def reference_phenotype(
     lfc_mean: float, lfc_se: float, n_barcodes: int
 ) -> EnvironmentResponsePhenotype:
-    """The no-guide baseline, read from the release's own ``Empty`` row."""
+    """The baseline of the score: its defined zero, with the ``Empty`` row stated.
+
+    The score is relative (0 = the population's own rate), so a log2-ratio reference is
+    0 by definition, which is what the L3 ``reference_zero`` rule requires. The release's
+    own ``Empty`` row (no-guide barcodes) is not 0: it is kept verbatim in ``units``
+    (value, SE, barcodes) and in the build accounting, not dropped.
+    """
     return EnvironmentResponsePhenotype(
         measurement_type=MeasurementType.log2_ratio,
         assay_type=AssayType.pooled_competitive_growth_barcode,
-        environment_response=lfc_mean,
+        environment_response=0.0,
         environment_response_uncertainty=lfc_se,
         environment_response_uncertainty_type=UncertaintyType.standard_error,
         n_samples=n_barcodes,
         sample_unit=SampleUnit.biological_replicate,
-        units=_UNITS_REFERENCE,
+        units=f"{_UNITS_REFERENCE}; released Empty row: lfcMean={lfc_mean!r}, "
+        f"lfcSE={lfc_se!r}, nbc={n_barcodes}",
         screen_id=SCREEN_ID,
     )
 

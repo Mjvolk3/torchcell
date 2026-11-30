@@ -127,6 +127,7 @@ from torchcell.adapters import (
     MicroarrayKemmeren2014Adapter,
     MicroarrayScoreHu2007Adapter,
     MismatchCrispriFitnessHawkins2020Adapter,
+    MomenRoknabadi2020Adapter,
     Mormino2022Adapter,
     MorphologyCampos2018Adapter,
     MrnaFractionBalakrishnan2022Adapter,
@@ -475,6 +476,9 @@ from torchcell.datasets.scerevisiae.lopez2024 import (
 )
 from torchcell.datasets.scerevisiae.messner2021 import ProteomeMessner2021Dataset
 from torchcell.datasets.scerevisiae.messner2023 import ProteomeMessner2023Dataset
+from torchcell.datasets.scerevisiae.momen_roknabadi2020 import (
+    CrispriDepletionMomenRoknabadi2020Dataset,
+)
 from torchcell.datasets.scerevisiae.mormino2022 import CrispriMormino2022Dataset
 from torchcell.datasets.scerevisiae.mota2024 import EnvChemgenMota2024Dataset
 from torchcell.datasets.scerevisiae.muenzner2024 import (
@@ -604,6 +608,7 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenMota2024Dataset: EnvChemgenMota2024Adapter,
     FattyAcidSmith2006Dataset: Smith2006Adapter,
     CrispriChemgenSmith2016Dataset: Smith2016Adapter,
+    CrispriDepletionMomenRoknabadi2020Dataset: MomenRoknabadi2020Adapter,
     CrisprMagicLian2019Dataset: Lian2019Adapter,
     CrispriMormino2022Dataset: Mormino2022Adapter,
     EnvChemgenVanacloig2022Dataset: EnvChemgenVanacloig2022Adapter,

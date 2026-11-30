@@ -646,6 +646,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 1 (#1176, Muenzner 2024 SI Table 13 time course, one record per culture).
     # + 1 (#1294, Gasch 2017 Fluidigm C1 single-cell read counts).
     # + 1 (Jariani 2020 per-cell UMI counts of the wild type through a carbon shift).
+    # + 1 (Momen-Roknabadi 2020 CRISPRi depletion store).
     assert (
         len(dataset_adapter_map)
         == 110
@@ -702,6 +703,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # gibney2013
         + 1  # jakobson2025
         + 2  # kofoed2015
+        + 1  # momenroknabadi2020
         + 2  # sun2013
         + 2  # valenti2025
         + 2  # weinberg2016
@@ -714,6 +716,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "CellYieldDeChiara2022Dataset",
         "CrisprMagicLian2019Dataset",
         "CrispriChemgenSmith2016Dataset",
+        "CrispriDepletionMomenRoknabadi2020Dataset",
         "CrispriMormino2022Dataset",
         "CrispriSegregantHale2024Dataset",
         "DoublingTimeDeChiara2022Dataset",

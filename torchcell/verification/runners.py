@@ -2904,6 +2904,57 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "crispri_depletion_momen_roknabadi2020": {
+        "root": "data/torchcell/crispri_depletion_momen_roknabadi2020",
+        # One record per released replicate cell of Supplementary Data 5's three score
+        # sheets: 85,219 replicate cells (6,618 x 3 + 6,650 x 5 + 6,423 x 5) minus the
+        # 3,767 the release leaves empty (308 + 1,339 + 2,120). The Stouffer average
+        # columns are re-derived, not stored; preprocess/dropped_records.json.
+        "expected_count": 81452,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "momen-roknabadiInducibleCRISPRInterference2020/si/si8.xls "
+                "(Supplementary Data 5, the depletion z scores) + si/si7.csv "
+                "(Supplementary Data 4, the arm labels and replicate counts); raw "
+                "mirror, pmc_cloud retrieval of "
+                "https://pmc-oa-opendata.s3.amazonaws.com/PMC7695836.1/"
+                "42003_2020_1452_MOESM8_ESM.xls and _MOESM7_ESM.csv"
+            ),
+            citation_key="momen-roknabadiInducibleCRISPRInterference2020",
+            sha256="cb845a039a8d5415d600e5df04e2e8028cc98f0a85658c5af7ad93d4c998fd6b",
+            method=(
+                "One StrainEnvironmentResponseExperiment per (score sheet x ORF x "
+                "released replicate) of Supplementary Data 5: 'Induced versus "
+                "Uninduced' (SC-His+ATc vs SC-His-ATc, 3 replicates), "
+                "'Adenine_Arginine_All_gRNAs' and 'Adenine_Arginine_PAM_0_150' "
+                "(SC-His-Ade-Arg+ATc vs SC-His+ATc, 5 replicates each; screen_id = the "
+                "sheet). Genotype = CrisprInterferencePerturbation (effector "
+                "dCas9-Mxi1, guide_sequence and n_guides None: a gene score aggregates "
+                "its most effective gRNAs) on the released ORF, stored as released with "
+                "no genome lookup. Environment = the shared SC minus L-histidine (and "
+                "minus adenine and L-arginine) gelled with 0.35% SeaPrep agarose, ATc "
+                "0.25 ug/mL as a SmallMoleculePerturbation; temperature, vessel, "
+                "agitation and aerobicity typed ProvenanceGaps. Phenotype = "
+                "measurement_type z_score, assay_type "
+                "pooled_competitive_growth_barcode, n_samples 1, replicate_id the "
+                "released column token. Reference = the comparison's control arm at 0 "
+                "on a BY4741 StrainReferenceGenome, n_samples = that arm's Supplementary "
+                "Data 4 replicate columns. Not stored: the Stouffer average columns "
+                "(re-derived on every build to 1.3e-06), the Non-essential-Genes hit "
+                "list (no value), and the 3,767 empty replicate cells"
+            ),
+            page=(
+                "Commun Biol 2020 3:723 (doi:10.1038/s42003-020-01452-9; PMID 33247197; "
+                "PMC7695836); si8.xls "
+                "sha256=cb845a039a8d5415d600e5df04e2e8028cc98f0a85658c5af7ad93d4c998fd6b; "
+                "si7.csv "
+                "sha256=1b01c499fc43423b7fa382c233774db65c7f9bb314e793c5470fb4a980f71b90; "
+                "paper.md sha256=b5eb7eca3bfc1fb533c534f9a654a87056684ec58026c4403fd4e90495adc006"
+            ),
+        ),
+    },
     "degron_growth_valenti2025": {
         "root": "data/torchcell/degron_growth_valenti2025",
         # Table S1's three growth-ratio columns: 5,161 (rich) + 5,151 (minimal) +

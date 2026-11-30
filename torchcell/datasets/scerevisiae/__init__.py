@@ -26,6 +26,7 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .dong2021 import RnaseqDong2021Dataset as RnaseqDong2021Dataset
 from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
 )
@@ -126,6 +127,8 @@ smith_datasets = ["FattyAcidSmith2006Dataset"]
 lian_datasets = ["CrisprMagicLian2019Dataset"]
 
 mormino_datasets = ["CrispriMormino2022Dataset"]
+
+dong_datasets = ["RnaseqDong2021Dataset"]
 
 ozaydin_datasets = ["CarotenoidOzaydin2013Dataset"]
 
@@ -233,6 +236,7 @@ __all__ = (
     + oduibhir_datasets
     + lian_datasets
     + mormino_datasets
+    + dong_datasets
     + lopez_datasets
     + xue_datasets
     + nadal_ribelles_datasets

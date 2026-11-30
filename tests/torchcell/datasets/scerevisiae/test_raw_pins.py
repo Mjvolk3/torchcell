@@ -106,6 +106,10 @@ def _pins_from_constants(
         "CrispriSegregantHale2024Dataset": lambda: {
             name: spec.sha256 for name, spec in m.RELEASED_FILES.items()
         },
+        "RnaseqDong2021Dataset": lambda: {
+            m.SI1_FILENAME: m.SI1_SHA256,
+            m.SI2_FILENAME: m.SI2_SHA256,
+        },
         "MetaboliteDaSilveira2014Dataset": lambda: {
             m.DATA_FILENAME: m.DATA_SHA256,
             m.CHEBI_FILENAME: m.CHEBI_SHA256,
@@ -550,6 +554,14 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DESIGN_D_REL",
         "DESIGN_D_SHA256",
         (("REPLICATES_TSV_REL", "REPLICATES_TSV_SHA256", "REPLICATES_TSV_FILENAME"),),
+    ),
+    ("dong2021", "RnaseqDong2021Dataset", "SI1_REL", "SI1_SHA256", ()),
+    (
+        "dong2021",
+        "RnaseqDong2021Dataset",
+        "SI2_REL",
+        "SI2_SHA256",
+        (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),
     ),
     ("messner2021", "ProteomeMessner2021Dataset", "REPORT_REL", "REPORT_SHA256", ()),
     (

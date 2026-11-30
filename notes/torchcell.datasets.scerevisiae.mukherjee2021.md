@@ -15,3 +15,18 @@ Mukherjee 2021 (mSystems, `10.1128/msystems.00418-21`), CRISPRi of essential gen
 - Controls (20 nonhomologous guides, 18,432 spatial-control colonies) are records with an empty genotype. Targeting strains go on the placed CRISPRi leaf only when GENE, guide-name target and a 20-nt spacer agree; otherwise on `ReleasedIdentifierPerturbation` with the guide name as `strain_label`.
 
 Every quote is checked verbatim against its pinned source by `test_every_sourced_quote_is_verbatim_in_its_pinned_source`.
+
+## Build verification (L0-L4)
+
+Stores built under `$DATA_ROOT/data/torchcell/<slug>`; verified by the environment-response family runner. All five PASS.
+
+| Store | Records | L0 | L1 | L2 | L3 | L4 (genome findings, not gated) |
+|---|---|---|---|---|---|---|
+| generation_time_mukherjee2021 | 144079 | ok | ok | ok | ok | 3 reported |
+| cell_yield_mukherjee2021 | 144079 | ok | ok | ok | ok | 3 reported |
+| lsc_generation_time_mukherjee2021 | 144079 | ok | ok | ok | ok | 3 reported |
+| lsc_cell_yield_mukherjee2021 | 144079 | ok | ok | ok | ok | 3 reported |
+| bioscreen_generation_time_mukherjee2021 | 2015 | ok | ok | ok | ok | 3 reported |
+
+Scan-o-matic: 147456 released cells -> 144079 records (106997 targeting, 36842 spatial_control, 240 control_guide; 1644 unnamed and 1733 blank cells not stored as gene records). Bioscreen: 2400 cells -> 2015 (120 unnamed, 265 blank).
+Genome findings: 1512 of 1616 systematic names (90 of 91 for Bioscreen) are not current S288C names (the strain is not S288C); reported only.

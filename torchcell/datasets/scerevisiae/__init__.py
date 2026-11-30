@@ -169,6 +169,21 @@ from .muenzner2024 import ProteomeMuenzner2024Dataset as ProteomeMuenzner2024Dat
 from .muenzner2024 import (
     ProteomeTimecourseMuenzner2024Dataset as ProteomeTimecourseMuenzner2024Dataset,
 )
+from .mukherjee2021 import (
+    BioscreenGenerationTimeMukherjee2021Dataset as BioscreenGenerationTimeMukherjee2021Dataset,
+)
+from .mukherjee2021 import (
+    CellYieldMukherjee2021Dataset as CellYieldMukherjee2021Dataset,
+)
+from .mukherjee2021 import (
+    GenerationTimeMukherjee2021Dataset as GenerationTimeMukherjee2021Dataset,
+)
+from .mukherjee2021 import (
+    LscCellYieldMukherjee2021Dataset as LscCellYieldMukherjee2021Dataset,
+)
+from .mukherjee2021 import (
+    LscGenerationTimeMukherjee2021Dataset as LscGenerationTimeMukherjee2021Dataset,
+)
 from .mulleder2012 import (
     AuxotrophyGrowthRateMulleder2012Dataset as AuxotrophyGrowthRateMulleder2012Dataset,
 )
@@ -484,6 +499,14 @@ mira2010_datasets = ["EnvChemgenMira2010Dataset"]
 
 momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
+mukherjee_datasets = [
+    "GenerationTimeMukherjee2021Dataset",
+    "CellYieldMukherjee2021Dataset",
+    "LscGenerationTimeMukherjee2021Dataset",
+    "LscCellYieldMukherjee2021Dataset",
+    "BioscreenGenerationTimeMukherjee2021Dataset",
+]
+
 mulleder2012_datasets = ["AuxotrophyGrowthRateMulleder2012Dataset"]
 
 pereira2014_datasets = ["EnvChemgenPereira2014Dataset"]
@@ -603,6 +626,7 @@ __all__ = (
     + mcglincy2021_datasets
     + mira2010_datasets
     + momen_roknabadi_datasets
+    + mukherjee_datasets
     + mulleder2012_datasets
     + pereira2014_datasets
     + roy2018_datasets

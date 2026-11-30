@@ -3786,6 +3786,105 @@ def run_segregant_perturbation(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# --- begin grossbach2022: segregant multi-omics trait matrices (#1298, #1299) ---
+# One store per released trait sheet; a record is one culture of a genotyped segregant.
+# --------------------------------------------------------------------------- #
+_GROSSBACH2022_PROVENANCE_METHOD = (
+    "RNA-seq (STAR, DESeq2 rlog, ComBat, gene-length corrected log2), SWATH-MS "
+    "proteome and TiO2-enriched phosphoproteome (OpenSWATH, mapDIA, ComBat) of BY4716 "
+    "x RM11-1a segregant cultures in S.D. medium at 30 C; one record per culture of a "
+    "strain with a released fullGenotype column (the haplotype mosaic run-length "
+    "encoded over its called polymorphisms); residual sheets are the released robust-"
+    "regression residuals (protein on transcript, phosphopeptide on protein); raw "
+    "mirror torchcell-raw/grossbachImpactGenomicVariation2022 (Expanded View files "
+    "s003, s007, s008 from Europe PMC PMC9109056) with manifest.json"
+)
+#: slug -> dataset class (``torchcell.datasets.scerevisiae.grossbach2022``) and root.
+SEGREGANT_MULTIOMICS_DATASETS: dict[str, dict[str, Any]] = {
+    slug: {
+        "root": f"data/torchcell/{slug}",
+        "dataset_class": class_name,
+        "provenance": Provenance(
+            source_uri="https://doi.org/10.15252/msb.202110712",
+            citation_key="grossbachImpactGenomicVariation2022",
+            method=_GROSSBACH2022_PROVENANCE_METHOD,
+            page=f"Mol Syst Biol 18:e10712; Methods; Dataset EV1 sheet {sheet!r}, "
+            "Dataset EV2 sheet 'fullGenotype', Dataset EV3",
+            sha256="4d33f227fb7bb028cb7f3494def95b2bf680f15b1a96200dc3cf86fa2cd1eeba",
+        ),
+    }
+    for slug, class_name, sheet in (
+        # 150 cultures x 5,429 genes
+        (
+            "grossbach2022_transcriptome",
+            "TranscriptomeGrossbach2022Dataset",
+            "transcriptome",
+        ),
+        # 170 cultures minus 9 of strains with no released genotype
+        ("grossbach2022_proteome", "ProteomeGrossbach2022Dataset", "proteome"),
+        # 169 cultures minus the same 9
+        (
+            "grossbach2022_phosphoproteome",
+            "PhosphoproteomeGrossbach2022Dataset",
+            "phosphopeptides",
+        ),
+        (
+            "grossbach2022_protein_residual",
+            "ProteinResidualGrossbach2022Dataset",
+            "protein residuals",
+        ),
+        (
+            "grossbach2022_phospho_residual",
+            "PhosphoResidualGrossbach2022Dataset",
+            "phosphoresiduals",
+        ),
+    )
+}
+
+
+def verify_segregant_multiomics_dataset(
+    name: str, data_root: str
+) -> VerificationReport:
+    """Verify one segregant multi-omics store (L0-L4) and write its report."""
+    from torchcell.datasets.scerevisiae import grossbach2022
+    from torchcell.datasets.scerevisiae.bloom2019 import ParentAssemblyRefs
+    from torchcell.verification.segregant_multiomics import (
+        verify_segregant_multiomics_streaming,
+    )
+
+    spec = SEGREGANT_MULTIOMICS_DATASETS[name]
+    dataset_class = getattr(grossbach2022, spec["dataset_class"])
+    abs_root = osp.join(data_root, spec["root"])
+    report = verify_segregant_multiomics_streaming(
+        stream_records(abs_root),
+        layer=dataset_class.layer,
+        dataset_name=name,
+        provenance=spec["provenance"],
+        raw_dir=osp.join(abs_root, "raw"),
+        preprocess_dir=osp.join(abs_root, "preprocess"),
+        library_root=osp.join(data_root, "torchcell-library"),
+        raw_root=osp.join(data_root, "torchcell-raw"),
+        parent_refs=ParentAssemblyRefs.from_tier(data_root),
+        sgd_genes=_sgd_gene_set(data_root),
+    )
+    _write_report(report, osp.join(abs_root, "preprocess"))
+    return report
+
+
+def run_segregant_multiomics(data_root: str) -> bool:
+    """Verify every segregant multi-omics store. True if all pass."""
+    all_passed = True
+    for name in SEGREGANT_MULTIOMICS_DATASETS:
+        report = verify_segregant_multiomics_dataset(name, data_root)
+        print(report.summary())
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --- end grossbach2022 ---
+
+
+# --------------------------------------------------------------------------- #
 # #889: gene interaction, gene essentiality and SynLethDB pair families
 #
 # These three registries hold the yeast stores the 2026.10.10 pre-build sweep found no
@@ -5350,6 +5449,7 @@ def run_all(data_root: str) -> bool:
     segregant_expression_ok = run_segregant_expression(data_root)
     pseudobulk_umi_ok = run_pseudobulk_umi_count(data_root)
     segregant_perturbation_ok = run_segregant_perturbation(data_root)
+    segregant_multiomics_ok = run_segregant_multiomics(data_root)
     titer_ok = run_product_titer(data_root)
     bacterial_protein_ok = run_bacterial_protein_abundance(data_root)
     bacterial_metabolite_ok = run_bacterial_metabolite(data_root)
@@ -5379,6 +5479,7 @@ def run_all(data_root: str) -> bool:
         and segregant_expression_ok
         and pseudobulk_umi_ok
         and segregant_perturbation_ok
+        and segregant_multiomics_ok
         and titer_ok
         and bacterial_protein_ok
         and bacterial_metabolite_ok

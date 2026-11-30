@@ -247,6 +247,22 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
         "DoublingTimeDeChiara2022Dataset": "doubling_time_dechiara2022_adapter.yaml",
         "LifeCycleDeChiara2022Dataset": "life_cycle_dechiara2022_adapter.yaml",
     },
+    # Grossbach 2022 (added 2026-11-30): five trait-sheet stores, one module.
+    "grossbach2022_adapter.py": {
+        "PhosphoResidualGrossbach2022Dataset": (
+            "grossbach2022_phospho_residual_adapter.yaml"
+        ),
+        "PhosphoproteomeGrossbach2022Dataset": (
+            "grossbach2022_phosphoproteome_adapter.yaml"
+        ),
+        "ProteinResidualGrossbach2022Dataset": (
+            "grossbach2022_protein_residual_adapter.yaml"
+        ),
+        "ProteomeGrossbach2022Dataset": "grossbach2022_proteome_adapter.yaml",
+        "TranscriptomeGrossbach2022Dataset": (
+            "grossbach2022_transcriptome_adapter.yaml"
+        ),
+    },
     "hillenmeyer2008_adapter.py": {
         "HetHillenmeyer2008Dataset": "het_hillenmeyer2008_adapter.yaml",
         "HomHillenmeyer2008Dataset": "hom_hillenmeyer2008_adapter.yaml",

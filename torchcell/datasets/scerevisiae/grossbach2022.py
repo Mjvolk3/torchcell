@@ -1237,6 +1237,17 @@ class TranscriptomeGrossbach2022Dataset(_Grossbach2022Dataset):
     layer = SheetLayer.transcript
     default_root = "data/torchcell/grossbach2022_transcriptome"
 
+    def __init__(
+        self,
+        root: str = "data/torchcell/grossbach2022_transcriptome",
+        io_workers: int = 0,
+        transform: Any | None = None,
+        pre_transform: Any | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Build (or open) the store; the default root is the build CLI's."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
     @property
     def experiment_class(self) -> type[Experiment]:
         """Experiment schema class produced by this dataset."""
@@ -1254,6 +1265,17 @@ class ProteomeGrossbach2022Dataset(_Grossbach2022Dataset):
 
     layer = SheetLayer.protein
     default_root = "data/torchcell/grossbach2022_proteome"
+
+    def __init__(
+        self,
+        root: str = "data/torchcell/grossbach2022_proteome",
+        io_workers: int = 0,
+        transform: Any | None = None,
+        pre_transform: Any | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Build (or open) the store; the default root is the build CLI's."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
 
     @property
     def experiment_class(self) -> type[Experiment]:
@@ -1273,6 +1295,17 @@ class PhosphoproteomeGrossbach2022Dataset(_Grossbach2022Dataset):
     layer = SheetLayer.phosphopeptide
     default_root = "data/torchcell/grossbach2022_phosphoproteome"
 
+    def __init__(
+        self,
+        root: str = "data/torchcell/grossbach2022_phosphoproteome",
+        io_workers: int = 0,
+        transform: Any | None = None,
+        pre_transform: Any | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Build (or open) the store; the default root is the build CLI's."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
     @property
     def experiment_class(self) -> type[Experiment]:
         """Experiment schema class produced by this dataset."""
@@ -1291,6 +1324,17 @@ class ProteinResidualGrossbach2022Dataset(_Grossbach2022Dataset):
     layer = SheetLayer.protein_residual
     default_root = "data/torchcell/grossbach2022_protein_residual"
 
+    def __init__(
+        self,
+        root: str = "data/torchcell/grossbach2022_protein_residual",
+        io_workers: int = 0,
+        transform: Any | None = None,
+        pre_transform: Any | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Build (or open) the store; the default root is the build CLI's."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
     @property
     def experiment_class(self) -> type[Experiment]:
         """Experiment schema class produced by this dataset."""
@@ -1308,6 +1352,17 @@ class PhosphoResidualGrossbach2022Dataset(_Grossbach2022Dataset):
 
     layer = SheetLayer.phospho_residual
     default_root = "data/torchcell/grossbach2022_phospho_residual"
+
+    def __init__(
+        self,
+        root: str = "data/torchcell/grossbach2022_phospho_residual",
+        io_workers: int = 0,
+        transform: Any | None = None,
+        pre_transform: Any | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Build (or open) the store; the default root is the build CLI's."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
 
     @property
     def experiment_class(self) -> type[Experiment]:
@@ -1337,6 +1392,24 @@ def sourced_values() -> list[SourcedValue]:
 def release_sourced_values() -> list[SourcedValue]:
     """Every quote of a raw workbook's ``Description`` sheet the records rest on."""
     return list(RELEASE_SOURCED.values())
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """Verify one built store (L0-L4) and write its report; the gate ``--verify`` runs.
+
+    The store is picked by the root's basename (one of the five ``default_root``
+    slugs); a root that is none of them, or not under ``data_root``, refuses.
+    """
+    from torchcell.verification import runners
+
+    data_root = data_root or _data_root()
+    name = osp.basename(osp.normpath(dataset_root))
+    spec = runners.SEGREGANT_MULTIOMICS_DATASETS.get(name)
+    if spec is None:
+        raise ValueError(f"{dataset_root} is not a Grossbach 2022 store root")
+    if osp.normpath(osp.join(data_root, spec["root"])) != osp.normpath(dataset_root):
+        raise ValueError(f"{dataset_root} is not {spec['root']} under {data_root}")
+    return runners.verify_segregant_multiomics_dataset(name, data_root)
 
 
 def main() -> None:

@@ -102,6 +102,9 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.MrnaNumberFractionPhenotype: "mrna number fraction phenotype",
     s.FitnessContrastPhenotype: "fitness contrast phenotype",
     s.SingleCellExpressionPhenotype: "single cell expression phenotype",
+    s.RNASeqLogExpressionPhenotype: "rnaseq log expression phenotype",
+    s.PhosphopeptideAbundancePhenotype: "phosphopeptide abundance phenotype",
+    s.MolecularTraitResidualPhenotype: "molecular trait residual phenotype",
     s.LifeCyclePhenotype: "life cycle phenotype",
     s.GenomeArchitecturePhenotype: "genome architecture phenotype",
 }

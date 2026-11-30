@@ -644,55 +644,10 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 1 (#913, Borchert 2023 two-arm fitness contrasts).
     # + 2 (#1175, Choe 2019's per-culture absolute growth rates and metabolites).
     # + 1 (#1176, Muenzner 2024 SI Table 13 time course, one record per culture).
-    assert (
-        len(dataset_adapter_map)
-        == 110
-        + 1
-        + 1
-        + 6
-        + 2
-        + 3
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 4
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 2
-        + 3
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 2
-        + 1  # #879 Wang 2018 Supplementary Data 5 gene-level calls
-        + 1
-        + 2  # #1175 Choe 2019 absolute growth rates and metabolites
-        + 1  # #1178 Schmidt 2016 Table S8 per-culture intensities
-        + 1  # #1176 Muenzner 2024 SI Table 13 time course
-        + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
-        + 1  # #1178 Fang 2025's per-replicate FFA titers
-    )
+    # + 5 (Grossbach 2022's five segregant multi-omics trait sheets).
+    # The total is re-derived from the merged tree (len(dataset_adapter_map) measured
+    # 2026-11-30 on feat/scerevisiae-grossbach2022), not summed from the deltas above.
+    assert len(dataset_adapter_map) == 180
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
         "AminoAcidCooper2010Dataset",
@@ -715,6 +670,11 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "EnvChemgenYoshikawa2009Dataset",
         "FattyAcidSmith2006Dataset",
         "GenomeArchitecturePuddu2019Dataset",
+        "PhosphoproteomeGrossbach2022Dataset",
+        "PhosphoResidualGrossbach2022Dataset",
+        "ProteinResidualGrossbach2022Dataset",
+        "ProteomeGrossbach2022Dataset",
+        "TranscriptomeGrossbach2022Dataset",
         "HetHillenmeyer2008Dataset",
         "HomHillenmeyer2008Dataset",
         "InductionTimecourseHackett2020Dataset",

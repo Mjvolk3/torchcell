@@ -36,3 +36,7 @@ Held out (no `fullGenotype` column, so no `SegregantGenotype` can be stated): LG
 
 - Adapter: graph node classes for the three new leaves and their projection (`test_phenotype_classes_and_node_classes_are_in_bijection` fails until then), the dataset-to-adapter map, and the verification runner (`test_the_registry_and_the_maps_hold_the_same_dataset_classes_but_one` fails until then).
 - The schema-change record's `pr` is null until the PR is open.
+
+## 2026.11.30 - Registration
+
+Each of the five classes now declares its own `__init__` with the store's root as the `root` default (the build CLI reads that default; the base class's `None` would have resolved to `$DATA_ROOT/None`). `verify_build(dataset_root, data_root)` dispatches on the root's basename to [[torchcell.verification.segregant_multiomics]] through `runners.verify_segregant_multiomics_dataset`, and refuses a root that is none of the five stores. Served through [[torchcell.adapters.grossbach2022_adapter]].

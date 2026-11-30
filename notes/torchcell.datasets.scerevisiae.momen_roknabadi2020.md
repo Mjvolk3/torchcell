@@ -60,3 +60,22 @@ released sheet name.
   lists from Deutschbauer 2005 / Giaever 2002) and 7 (primers). Supplementary Data 4
   is read for its column labels only, which is where each reference's `n_samples`
   (3 for SC-His-ATc, 5 for SC-His+ATc) comes from.
+
+## Build verification (L0-L4)
+
+Store: 81452 records (85,219 released replicate cells minus 3,767 empty cells), gene set 6668, 3 references.
+Report: `preprocess/verification_report.json` (family runner `run_environment_response`).
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | pass, 81452 records validated |
+| L1 | count | pass, 81452 observed = 81452 expected |
+| L1 | pair_uniqueness | pass, 81452 unique |
+| L1 | provenance_gaps | pass, 1,019,784 documented gaps; deferred: inchikey |
+| L2 | value_fidelity | pass, 81452 values |
+| L2 | se_nonnegative / interval_orientation / uncertainty_sanity | pass, none stored |
+| L3 | measurement_type_consistent | pass, z_score |
+| L3 | reference_zero | pass, 81452 |
+| L3 | environment_perturbed, compound_identity, media_compound_identity, media_membership | pass |
+| L4 | gene_containment_sgd | pass, 0.999 of 6668 genes in S288C |
+| L4 | current_genome_genes | finding only: 5 names absent from current genome over 48 records |

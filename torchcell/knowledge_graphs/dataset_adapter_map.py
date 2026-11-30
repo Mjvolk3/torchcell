@@ -276,6 +276,7 @@ from torchcell.adapters import (
     Sec14GrowthRoy2018Adapter,
     SegregantFitnessNguyenBa2022Adapter,
     SegregantGrowthBloom2013Adapter,
+    SegregantRNASeqAlbert2018Adapter,
     SingleCellExpressionNadalRibelles2019Adapter,
     SingleCellNaClGasch2017Adapter,
     SmfBaryshnikova2010Adapter,
@@ -516,6 +517,7 @@ from torchcell.datasets.private_torchcell.volk2021_inhibitor_bioscreen import (
     InhibitorBioscreenVolk2021Dataset,
 )
 from torchcell.datasets.scerevisiae.airoldi2016 import MicroarrayRatioAiroldi2016Dataset
+from torchcell.datasets.scerevisiae.albert2018 import SegregantRNASeqAlbert2018Dataset
 from torchcell.datasets.scerevisiae.auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset,
 )
@@ -973,6 +975,8 @@ dataset_adapter_map: dict[type, type] = {
     Sec14GrowthRoy2018Dataset: Sec14GrowthRoy2018Adapter,
     SegregantFitnessNguyenBa2022Dataset: SegregantFitnessNguyenBa2022Adapter,
     SegregantGrowthBloom2013Dataset: SegregantGrowthBloom2013Adapter,
+    # Albert 2018: one bulk RNA-seq transcriptome per BY x RM segregant
+    SegregantRNASeqAlbert2018Dataset: SegregantRNASeqAlbert2018Adapter,
     SingleCellExpressionNadalRibelles2019Dataset: (
         SingleCellExpressionNadalRibelles2019Adapter
     ),

@@ -866,6 +866,20 @@ def sourced_values() -> list[SourcedValue]:
     ]
 
 
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """L0-L4 report for a built store (``build_dataset_lmdb --verify`` calls this).
+
+    The RNA-seq family rules of ``runners.verify_rnaseq_store`` with the segregant's
+    released label as the strain of the (strain, condition) rule; the CLI writes the
+    report to ``<dataset_root>/preprocess/verification_report.json``.
+    """
+    from torchcell.verification import runners
+
+    return runners.verify_rnaseq_store(
+        "segregant_rnaseq_albert2018", data_root or _data_root(), abs_root=dataset_root
+    )
+
+
 def main() -> None:
     """Build/load the dataset for interactive debugging."""
     data_root = _data_root()

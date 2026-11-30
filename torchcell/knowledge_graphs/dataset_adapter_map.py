@@ -167,6 +167,7 @@ from torchcell.adapters import (
     RbTnseqPrice2018EcoliAdapter,
     RbTnseqTeteneva2024Adapter,
     RbTnseqWetmore2015Adapter,
+    RnaiToleranceCrook2016Adapter,
     RnaseqCaglar2017Adapter,
     RnaseqGuzman2018Adapter,
     RnaseqLamoureux2023Adapter,
@@ -392,6 +393,7 @@ from torchcell.datasets.scerevisiae.costanzo2016 import (
     SmfCostanzo2016Dataset,
 )
 from torchcell.datasets.scerevisiae.costanzo2021 import EnvChemgenCostanzo2021Dataset
+from torchcell.datasets.scerevisiae.crook2016 import RnaiToleranceCrook2016Dataset
 from torchcell.datasets.scerevisiae.dasilveira2014 import (
     MetaboliteDaSilveira2014Dataset,
 )
@@ -550,6 +552,7 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenCostanzo2021Dataset: EnvChemgenCostanzo2021Adapter,
     EnvChemgenAuesukaree2009Dataset: EnvChemgenAuesukaree2009Adapter,
     EnvChemgenMota2024Dataset: EnvChemgenMota2024Adapter,
+    RnaiToleranceCrook2016Dataset: RnaiToleranceCrook2016Adapter,
     FattyAcidSmith2006Dataset: Smith2006Adapter,
     CrispriChemgenSmith2016Dataset: Smith2016Adapter,
     CrisprMagicLian2019Dataset: Lian2019Adapter,

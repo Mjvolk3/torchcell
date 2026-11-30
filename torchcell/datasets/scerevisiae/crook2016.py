@@ -145,7 +145,7 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import Provenance, VerificationReport
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1297,6 +1297,28 @@ class RnaiToleranceCrook2016Dataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """Experiment construction is handled inline in process() for this dataset."""
         raise NotImplementedError
+
+
+DATASET_SLUG = "rnai_tolerance_crook2016"
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 over the built store, as the environment-response family run verifies it.
+
+    The registry entry (``runners.ENVIRONMENT_RESPONSE_DATASETS[DATASET_SLUG]``) is the
+    one specification; ``dataset_root`` must be the store that entry names.
+    """
+    from torchcell.verification import runners
+
+    root = data_root or _data_root()
+    expected = osp.join(
+        root, runners.ENVIRONMENT_RESPONSE_DATASETS[DATASET_SLUG]["root"]
+    )
+    if osp.abspath(dataset_root) != osp.abspath(expected):
+        raise ValueError(f"{dataset_root} is not the registered store {expected}")
+    return runners.verify_environment_response_entry(DATASET_SLUG, root)
 
 
 def main() -> None:

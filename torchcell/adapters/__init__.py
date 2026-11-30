@@ -139,6 +139,7 @@ from .desiqueira2025_proteome_percent_adapter import (
 from .desiqueira2025_titer_adapter import (
     IsoprenolTiterDeSiqueira2025Adapter as IsoprenolTiterDeSiqueira2025Adapter,
 )
+from .dong2021_adapter import RnaseqDong2021Adapter as RnaseqDong2021Adapter
 from .duveau2021_adapter import (
     PromoterActivitySingleSiteDuveau2021Adapter as PromoterActivitySingleSiteDuveau2021Adapter,
 )
@@ -701,6 +702,7 @@ ecoli_adapters = [
     "CrispriGuideFitnessWang2018Adapter",
     "CrispriGeneFitnessWang2018Adapter",
     "EnvChemgenWang2024Adapter",
+    "RnaseqDong2021Adapter",
 ]
 
 pputida_adapters = [

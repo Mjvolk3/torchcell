@@ -695,6 +695,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1176 Muenzner 2024 SI Table 13 time course
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
+        + 1  # Dong 2021 RNA-seq of the MAGIC SAM-biosensor rounds
         + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
         + 1  # brogaard2012
         + 3  # duveau2021
@@ -760,6 +761,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ProteomeTimecourseMuenzner2024Dataset",
         "RibosomeFootprintWeinberg2016Dataset",
         "RnaSeqRpkmWeinberg2016Dataset",
+        "RnaseqDong2021Dataset",
         "ScRnaSeqLagPhaseJariani2020Dataset",
         "SingleCellNaClGasch2017Dataset",
         "SmfBaryshnikova2010Dataset",

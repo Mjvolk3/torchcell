@@ -183,6 +183,7 @@ from torchcell.adapters import (
     RbTnseqWetmore2015Adapter,
     RibosomeFootprintWeinberg2016Adapter,
     RnaseqCaglar2017Adapter,
+    RnaseqDong2021Adapter,
     RnaseqGuzman2018Adapter,
     RnaseqLamoureux2023Adapter,
     RnaseqPublicK12Lamoureux2023Adapter,
@@ -421,6 +422,7 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.dong2021 import RnaseqDong2021Dataset
 from torchcell.datasets.scerevisiae.duveau2021 import (
     PromoterActivityEmsDuveau2021Dataset,
     PromoterActivityEmsRetestDuveau2021Dataset,
@@ -634,6 +636,8 @@ dataset_adapter_map: dict[type, type] = {
     ProteomeSegregantJakobson2025Dataset: ProteomeSegregantJakobson2025Adapter,
     RibosomeFootprintWeinberg2016Dataset: RibosomeFootprintWeinberg2016Adapter,
     RnaSeqRpkmWeinberg2016Dataset: RnaSeqRpkmWeinberg2016Adapter,
+    # Dong 2021: RNA-seq of the four MAGIC SAM-biosensor strains, one per library
+    RnaseqDong2021Dataset: RnaseqDong2021Adapter,
     # Jariani 2020: one record per released wild-type cell through a carbon shift
     ScRnaSeqLagPhaseJariani2020Dataset: ScRnaSeqLagPhaseJariani2020Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,

@@ -2548,6 +2548,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     assert _oracles(runners.RNASEQ_DATASETS) == {
         "caudal_pantranscriptome2024": 971,
         "nadal_ribelles_perturbseq2025": 6188,
+        "rnaseq_dong2021": 12,
         "rnaseq_lamoureux2023": 1035,
         "rnaseq_public_k12_lamoureux2023": 1675,
         "mrna_fraction_balakrishnan2022": 28,
@@ -2555,15 +2556,16 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "ribosome_footprint_weinberg2016": 1,
         "rnaseq_rpkm_weinberg2016": 4,
     }
-    # The three bacterial compendia release one row per LIBRARY, so their L1 is the
-    # replicate-group rule; the yeast rows keep one record per (strain, condition),
-    # except Weinberg 2016's two stores (#1519), whose records are libraries of one
-    # unperturbed culture and so carry no strain id to key on.
+    # The three bacterial compendia and Dong 2021 release one row per LIBRARY, so their
+    # L1 is the replicate-group rule; the other yeast rows keep one record per (strain,
+    # condition), except Weinberg 2016's two stores (#1519), whose records are libraries
+    # of one unperturbed culture and so carry no strain id to key on.
     assert {
         name
         for name, spec in runners.RNASEQ_DATASETS.items()
         if spec.get("replicate_aware")
     } == {
+        "rnaseq_dong2021",
         "rnaseq_lamoureux2023",
         "rnaseq_public_k12_lamoureux2023",
         "mrna_fraction_balakrishnan2022",
@@ -2576,7 +2578,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         name
         for name, spec in runners.RNASEQ_DATASETS.items()
         if spec.get("replicate_id_per_library")
-    } == {"rnaseq_lamoureux2023", "rnaseq_public_k12_lamoureux2023"}
+    } == {"rnaseq_dong2021", "rnaseq_lamoureux2023", "rnaseq_public_k12_lamoureux2023"}
     assert {
         name: spec["min_containment"]
         for name, spec in runners.RNASEQ_DATASETS.items()
@@ -2768,7 +2770,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # VISUAL_SCORE_DATASETS
         + 14  # METABOLITE_DATASETS
         + 6  # PROTEIN_DATASETS
-        + 8  # RNASEQ_DATASETS
+        + 9  # RNASEQ_DATASETS
         + 20  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS

@@ -648,6 +648,8 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 1 (Jariani 2020 per-cell UMI counts of the wild type through a carbon shift).
     # + 1 (Momen-Roknabadi 2020 CRISPRi depletion store).
     # + 2 (Teyssonniere 2024 natural-isolate proteome stores).
+    # + 3 (Guo 2018's three guide+donor libraries: SGS1 tiling, Sgs1 substitutions and
+    #      the ORF/smORF deletions).
     assert (
         len(dataset_adapter_map)
         == 110
@@ -697,6 +699,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
         + 1  # Dong 2021 RNA-seq of the MAGIC SAM-biosensor rounds
+        + 3  # Guo 2018's three guide+donor libraries
         + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
         + 1  # McGlincy 2021 genome-scale CRISPRi guide fitness (Table S4)
         + 1  # brogaard2012
@@ -769,6 +772,9 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ScRnaSeqLagPhaseJariani2020Dataset",
         "SingleCellNaClGasch2017Dataset",
         "ProteomeTeyssonniere2024Dataset",
+        "CrisprOrfSmorfDeletionGuo2018Dataset",
+        "CrisprSgs1SubstitutionGuo2018Dataset",
+        "CrisprSgs1TilingGuo2018Dataset",
         "ProteomeDetection30Teyssonniere2024Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",

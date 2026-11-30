@@ -42,6 +42,7 @@ from .cooper2010 import AminoAcidCooper2010Dataset as AminoAcidCooper2010Dataset
 from .costanzo2016 import DmfCostanzo2016Dataset as DmfCostanzo2016Dataset
 from .costanzo2016 import SmfCostanzo2016Dataset as SmfCostanzo2016Dataset
 from .costanzo2021 import EnvChemgenCostanzo2021Dataset as EnvChemgenCostanzo2021Dataset
+from .crook2016 import RnaiToleranceCrook2016Dataset as RnaiToleranceCrook2016Dataset
 from .dasilveira2014 import (
     MetaboliteDaSilveira2014Dataset as MetaboliteDaSilveira2014Dataset,
 )
@@ -435,6 +436,8 @@ brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
 christiano2014_datasets = ["ProteinTurnoverChristiano2014Dataset"]
 
+crook2016_datasets = ["RnaiToleranceCrook2016Dataset"]
+
 deutschbauer2005_datasets = [
     "FitnessDeutschbauer2005Dataset",
     "TagFitnessDeutschbauer2005Dataset",
@@ -581,6 +584,7 @@ __all__ = (
     + boer2010_datasets
     + brauer2008_datasets
     + christiano2014_datasets
+    + crook2016_datasets
     + deutschbauer2005_datasets
     + dong_datasets
     + douglas2012_datasets

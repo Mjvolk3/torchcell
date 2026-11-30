@@ -387,6 +387,11 @@ def _pins_from_constants(
         "ProteomeLahtvee2017Dataset": lambda: {m.TABLE_S3.filename: m.TABLE_S3.sha256},
         "MetabolomeBoer2010Dataset": lambda: {m.DATASET2_NAME: m.DATASET2_SHA256},
         "TagFitnessDeutschbauer2005Dataset": lambda: {m.TAG_FILENAME: m.TAG_SHA256},
+        "RnaiToleranceCrook2016Dataset": lambda: {
+            m.PDF_FILENAME: m.PDF_SHA256,
+            m.PAPER_MD: m.PAPER_MD_SHA256,
+            m.ESM_FILENAME: m.ESM_SHA256,
+        },
         "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
     }
     return by_class[cls.__name__]()
@@ -874,6 +879,24 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         (("TABLE_S1_REL", "TABLE_S1_SHA256", "TABLE_S1_FILENAME"),),
     ),
     ("su2023", "ScRnaseqSu2023Dataset", "TPM_REL", "TPM_SHA256", ()),
+    (
+        "crook2016",
+        "RnaiToleranceCrook2016Dataset",
+        "ESM_REL",
+        "ESM_SHA256",
+        (
+            ("PDF_REL", "PDF_SHA256", "PDF_FILENAME"),
+            ("PAPER_MD_REL", "PAPER_MD_SHA256", "PAPER_MD"),
+        ),
+    ),
+    (
+        "crook2016",
+        "RnaiToleranceCrook2016Dataset",
+        "PAPER_MD_REL",
+        "PAPER_MD_SHA256",
+        (("PDF_REL", "PDF_SHA256", "PDF_FILENAME"),),
+    ),
+    ("crook2016", "RnaiToleranceCrook2016Dataset", "PDF_REL", "PDF_SHA256", ()),
     ("flynn2020", "DmsHsp90Flynn2020Dataset", "SI1_REL", "SI1_SHA256", ()),
     (
         "flynn2020",

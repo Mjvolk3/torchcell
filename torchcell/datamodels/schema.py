@@ -5079,6 +5079,14 @@ class ReleasedKind(StrEnum):
       carries its construct in ``crispr``. The direction of a released guide is its
       kind, as it is the class on the placed CRISPR leaves, so there is no second
       field for it.
+    - ``rnai_knockdown``: a double-stranded-RNA expression cassette knocks the gene
+      down in trans through the RNAi pathway. The source states the class and states
+      which genes the cassette's released insert maps to (Crook 2016 Tables 1-3 list
+      every BLAST hit of each cDNA-derived cassette, so one cassette names from one to
+      ten knocked-down targets, and a target is routinely a chromosome coordinate range
+      rather than a gene symbol). The effector is the cassette, not a guide, so no
+      ``crispr`` is set; the cassette itself is the added DNA a
+      ``GeneAdditionPerturbation`` on the same genotype carries.
     """
 
     deletion = "deletion"
@@ -5092,6 +5100,7 @@ class ReleasedKind(StrEnum):
     crispr_interference = "crispr_interference"
     crispr_activation = "crispr_activation"
     fluorescent_protein_tag = "fluorescent_protein_tag"  # Kofoed 2015 (additive)
+    rnai_knockdown = "rnai_knockdown"
 
 
 RELEASED_KIND_SO: dict[ReleasedKind, tuple[str, str]] = {
@@ -5106,12 +5115,16 @@ RELEASED_KIND_SO: dict[ReleasedKind, tuple[str, str]] = {
     ReleasedKind.crispr_interference: ("SO:0001998", "sgRNA"),
     ReleasedKind.crispr_activation: ("SO:0001998", "sgRNA"),
     ReleasedKind.fluorescent_protein_tag: ("SO:0001218", "transgenic_insertion"),
+    ReleasedKind.rnai_knockdown: ("SO:0000337", "RNAi_reagent"),
 }
 """Sequence Ontology mechanism of each released kind, every pair one the schema
 already pins: the deletion leaves' ``deletion``, the marked-allele, degron and
 transposon leaves' ``transgenic_insertion``, the generic ``sequence_variant`` of the
 AXIS-3 root and the expression-modulation leaves' ``sgRNA``. A truncation removes part
-of the gene, which is a deletion."""
+of the gene, which is a deletion. An RNAi knockdown's mechanism is the double-stranded
+RNA reagent itself (SO:0000337 ``RNAi_reagent``: "A double stranded RNA duplex, at least
+20bp long, used experimentally to inhibit gene function by RNA interference"), the
+dsRNA counterpart of the guide the CRISPR kinds pin."""
 
 RELEASED_CRISPR_KINDS: frozenset[ReleasedKind] = frozenset(
     {ReleasedKind.crispr_interference, ReleasedKind.crispr_activation}

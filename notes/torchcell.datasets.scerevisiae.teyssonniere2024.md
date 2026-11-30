@@ -42,3 +42,15 @@ The release's own `Reference` column (the FY4 sample of the same experiment, "th
 ### Next stage
 
 Registration with the verifier and the adapter is not done here. The existing `verify_natural_isolate_proteome` expects a shared reference that covers every measured key; this reference is partial by construction (the turnover verifier's "uncovered cells counted against the ledger" rule is the matching precedent).
+
+## Build verification (L0-L4)
+
+| Level | Check | detection80 (ProteomeTeyssonniere2024Dataset) | detection30 (ProteomeDetection30Teyssonniere2024Dataset) |
+|---|---|---|---|
+| L0 | structural | 941 records validated | 941 records validated |
+| L1 | count, strain uniqueness, genotype/isolate identity | 941 = 941; 940 isolates | 941 = 941; 940 isolates |
+| L2 | value fidelity, single acquisition, genotype round trip | 573570 of 574019 released values stored | 728503 of 729078 released values stored |
+| L3 | shared reference, coverage, measurement type | 578 reference proteins; 43855 cells without reference | 679 reference proteins; 126541 cells without reference |
+| L4 | Caudal overlap, Table S1, LoF calls, SGD containment | 888 isolates overlap; 630/630 SGD names | 888 isolates overlap; 887/887 SGD names |
+
+Difference from release: 942 strain columns, 941 stored. The XTRA.DCZ column (no Peter 2018 genotype) is refused and counted in the ledger (449 and 575 values respectively). All rules passed.

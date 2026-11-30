@@ -135,6 +135,9 @@ from .costanzo2016_adapter import SmfCostanzo2016Adapter as SmfCostanzo2016Adapt
 from .costanzo2021_adapter import (
     EnvChemgenCostanzo2021Adapter as EnvChemgenCostanzo2021Adapter,
 )
+from .crook2016_adapter import (
+    RnaiToleranceCrook2016Adapter as RnaiToleranceCrook2016Adapter,
+)
 from .cui2018_adapter import (
     CrispriKnockdownCui2018Adapter as CrispriKnockdownCui2018Adapter,
 )
@@ -770,6 +773,7 @@ environment_adapters = [
     "EnvChemgenCostanzo2021Adapter",
     "EnvChemgenAuesukaree2009Adapter",
     "EnvChemgenMota2024Adapter",
+    "RnaiToleranceCrook2016Adapter",
     "Smith2006Adapter",
     "Smith2016Adapter",
     "MomenRoknabadi2020Adapter",

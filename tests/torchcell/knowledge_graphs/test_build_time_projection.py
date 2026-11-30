@@ -659,6 +659,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 1 (Momen-Roknabadi 2020 CRISPRi depletion store).
     # + 2 (Teyssonniere 2024 natural-isolate proteome stores).
     # + 3 (Guo 2018's three guide+donor libraries: SGS1 tiling, Sgs1 substitutions and
+    # + 1 (Crook 2016 tunable-RNAi isobutanol/1-butanol tolerance).
     #      the ORF/smORF deletions).
     assert (
         len(dataset_adapter_map)
@@ -727,6 +728,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # brogaard2012
         + 1  # christiano2014
         + 2  # deutschbauer2005
+        + 1  # crook2016
         + 1  # domingo2018
         + 3  # douglas2012
         + 3  # duveau2021
@@ -870,6 +872,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ScRnaseqSu2023Dataset",
         "Sec14GrowthRoy2018Dataset",
         "SegregantGrowthBloom2013Dataset",
+        "RnaiToleranceCrook2016Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",
         "TagFitnessDeutschbauer2005Dataset",

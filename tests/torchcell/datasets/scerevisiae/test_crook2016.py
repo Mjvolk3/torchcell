@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import os.path as osp
+from pathlib import Path
 
 import pytest
 
@@ -339,3 +340,20 @@ def test_every_sourced_value_is_backed_by_its_verbatim_quote() -> None:
             continue
         result = audit_sourced_value(value, library_root)
         assert result.passed, f"{value.value!r}: {result.message}"
+
+
+def test_verify_build_reads_the_registered_environment_response_entry(
+    tmp_path: Path,
+) -> None:
+    """The registry entry is the one spec, and a root that is not its store is refused."""
+    from torchcell.verification import runners
+
+    spec = runners.ENVIRONMENT_RESPONSE_DATASETS[c.DATASET_SLUG]
+    assert spec["root"] == f"data/torchcell/{c.DATASET_SLUG}"
+    assert spec["expected_count"] == len(c.RELEASED_ROWS) == 11
+    assert spec["reference_centered"] is False
+    assert spec["expected_gapped_reference"] == 11
+    assert spec["provenance"].citation_key == c.CITATION_KEY
+    assert spec["provenance"].sha256 == c.PDF_SHA256
+    with pytest.raises(ValueError, match="is not the registered store"):
+        c.verify_build(str(tmp_path / "elsewhere"), data_root=str(tmp_path))

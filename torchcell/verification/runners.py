@@ -4765,6 +4765,38 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             page="Supplementary Table 2, sheet 'OD measurements'",
         ),
     },
+    "rnai_tolerance_crook2016": {
+        "root": "data/torchcell/rnai_tolerance_crook2016",
+        # Tables 1-3: 2 + 7 + 2 released rows, one record each.
+        "expected_count": 11,
+        "background_genes": frozenset(),
+        # Absolute readout (#776): the stored value is the released growth rate. The
+        # paper releases no control growth rate, so all 11 references carry a typed
+        # gap on environment_response (#927).
+        "reference_centered": False,
+        "expected_gapped_reference": 11,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/crookIdentificationGeneKnockdown2016/"
+                "paper.pdf (Tables 1-3) + paper.md + si/ESM1.pdf (raw mirror with "
+                "manifest.json, retrieved 2026-11-30)"
+            ),
+            citation_key="crookIdentificationGeneKnockdown2016",
+            sha256="5d7bf217323413ec11352bb015a26f0f63cf93a744f54557013e3222e3ba3e04",
+            method=(
+                "One EnvironmentResponseExperiment per released row of Tables 1-3. "
+                "measurement_type=growth_rate (h^-1), assay_type=liquid_od_growth, "
+                "uncertainty stored as a standard_error with n_samples=3. Targets are "
+                "stored under the identifier the table releases and are not resolved "
+                "against a genome. Record shape and sourcing are documented in "
+                "torchcell/datasets/scerevisiae/crook2016.py."
+            ),
+            page=(
+                "Appl Microbiol Biotechnol 2016 100:10005-10018 "
+                "(doi:10.1007/s00253-016-7791-2), Tables 1-3"
+            ),
+        ),
+    },
 }
 
 

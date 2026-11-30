@@ -85,6 +85,12 @@ from .sameith2015 import (
 )
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
 from .smith2016 import CrispriChemgenSmith2016Dataset as CrispriChemgenSmith2016Dataset
+from .teyssonniere2024 import (
+    ProteomeDetection30Teyssonniere2024Dataset as ProteomeDetection30Teyssonniere2024Dataset,
+)
+from .teyssonniere2024 import (
+    ProteomeTeyssonniere2024Dataset as ProteomeTeyssonniere2024Dataset,
+)
 from .vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset as PooledPromoterExpressionVaishnav2022Dataset,
 )

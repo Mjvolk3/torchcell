@@ -1,0 +1,602 @@
+{
+  "record_version": 1,
+  "slug": "grossbach2022-segregant-multiomics-leaves",
+  "date": "2026-11-30",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "1692556414003605c716b7b01dfa19ef1f816f3b",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "fa33170029fabb0b0889b0975db46a789ae12f3f0bff53506c3f43604286293c",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'segregant_molecular_trait_residual': SegregantMolecularTraitResidualExperimentReference\", \"'segregant_phosphopeptide_abundance': SegregantPhosphopeptideAbundanceExperimentReference\", \"'segregant_protein_abundance': SegregantProteinAbundanceExperimentReference\", \"'segregant_rnaseq_log_expression': SegregantRNASeqLogExpressionExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "2012c7a2913822c20f6beebc278cf198b14091dc5d0ebc2a0d4c48538da5ea34",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'segregant_molecular_trait_residual': SegregantMolecularTraitResidualExperiment\", \"'segregant_phosphopeptide_abundance': SegregantPhosphopeptideAbundanceExperiment\", \"'segregant_protein_abundance': SegregantProteinAbundanceExperiment\", \"'segregant_rnaseq_log_expression': SegregantRNASeqLogExpressionExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "649bc3d23526b20452f26470f95dcdf0bc2c90c881c7c27b37a637a0b6551370",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SegregantMolecularTraitResidualExperimentReference', 'SegregantPhosphopeptideAbundanceExperimentReference', 'SegregantProteinAbundanceExperimentReference', 'SegregantRNASeqLogExpressionExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "05e74967cef54ff2a0e84fcc6e35954a00ed152992ec7fc48157bec446b53d3c",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SegregantMolecularTraitResidualExperiment', 'SegregantPhosphopeptideAbundanceExperiment', 'SegregantProteinAbundanceExperiment', 'SegregantRNASeqLogExpressionExperiment']"
+      ]
+    },
+    {
+      "symbol": "MolecularLayer",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "8ed67d360414da84d61fae818917d8d26b113b43e17ac698d486db15b89c013b",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MolecularTraitResidualPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "28f4f3a4afebc1a4468fafdc8de6c5330e03554f02280f68ea5245d23eacc255",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "PHOSPHOPEPTIDE_TRAIT_PATTERN",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "551a9da73b56858be9acded43bc0d877981045e635e89ed1ec829d90d2eed7f0",
+      "impact": "stale",
+      "reasons": [
+        "new module-level binding"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "5aedda35840053135dbff7916ed029fbd5b8daa068971868aa6700329dc6c944",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['MolecularTraitResidualPhenotype', 'PhosphopeptideAbundancePhenotype', 'RNASeqLogExpressionPhenotype']"
+      ]
+    },
+    {
+      "symbol": "Phosphopeptide",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "03032e19ba6f4beae4afe7ee44348822f82c583815f33da6f96eb0ace7028a3b",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "PhosphopeptideAbundancePhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "7c522bd4ca27ea3fcd5ef7099f8c5feb6e9d00abf314c5c779597f3c99871425",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RNASeqLogExpressionPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "fbf8a87369747930ae2d71f5494c79037d00a4c768e2bac39888234043144913",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SegregantMolecularTraitResidualExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "634130ed719980bfc17cc8e84d3d0daa5ea1248c70dc8e402f1587b0895bc556",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SegregantMolecularTraitResidualExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "d7d7af2adc36b1337173bb1bbf0c202ddc42f21fe6728e65bde099a17d452efd",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SegregantPhosphopeptideAbundanceExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "f11d1be54da1087c5239c8d6a49f4a702cd725342f39e403fcbc8686aa8ae1e8",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SegregantPhosphopeptideAbundanceExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "6cce69468aee9c15d0d24e92e83c6f94197f372867a21bbed6f384196cecdc19",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SegregantProteinAbundanceExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "8d26f792215a0b7e8d62c6064cdc0305728eef8cfc2863f05667e7ef6a9b310f",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SegregantProteinAbundanceExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "1662c90cb4d351845637f9ba21565d4be5dc9cb97318e0c354a6209b24db9fb0",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SegregantRNASeqLogExpressionExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "768930d9d414375912ed06a668c5c7946cc4cec6527217f82f380a898f1ce247",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SegregantRNASeqLogExpressionExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "e8ddc57409781c387dda48746c8fc6c286b90f278cd486cb24cd1726fca38ef5",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Grossbach 2022 (Mol Syst Biol 18:e10712, PMC9109056) releases five per-culture trait matrices for BY4716 x RM11-1a segregants and both parents (Dataset EV1, raw mirror MSB-18-e10712-s003.xlsx): transcriptome 5,429 genes x 150 cultures, proteome 1,862 proteins x 170, phosphopeptides 2,116 x 169, and two residual-trait sheets (protein residuals 1,857 x 150, phosphoresiduals 879 x 150), counted by experiments/database/scripts/grossbach2022_release_inventory.py. The genotype of every record is a haplotype mosaic (SegregantGenotype), and no served experiment pair pairs that genotype with an expression, proteome, phosphopeptide or residual leaf. (1) The RNA-seq values are DESeq2 rlog, ComBat-corrected, gene-length-corrected log2 values with no TPM and no counts in the release (#1299). RNASeqExpressionPhenotype stores TPM; storing a log2 normalized value under expression_tpm is a Rule 3 meaning change, so by Rule 6 (same technology, different released quantity, the MicroarrayExpressionScorePhenotype precedent) it is a sibling leaf, RNASeqLogExpressionPhenotype, with the normalization chain in measurement_type. (2) The phosphoproteome is released per peptide trait (stripped sequence with UniMod-bracketed fixed modifications, phosphogroup count, uniqueness index) with its protein column and no site localization (#1298). PhosphositeIntensityPhenotype is keyed by a localized residue and stores a MaxQuant precursor intensity; keying a peptide there would invent a site. PhosphopeptideAbundancePhenotype is a sibling with a typed Phosphopeptide per trait. (3) The residual sheets are per-culture residuals of a robust MM regression of one standardized layer on another (protein on transcript, phosphopeptide on protein); both sheets are the same released quantity, so one leaf, MolecularTraitResidualPhenotype, carries the two layers as typed MolecularLayer fields rather than two classes that differ by a tag (principle 1, principle 5). (4) The proteome fits the served ProteinAbundancePhenotype unchanged (SWATH-MS label-free abundance per protein, per culture with replicate_id); only a SegregantProteinAbundanceExperiment pair above it is new (Rule 6 case 1: share the leaf, diverge in the experiment class). Every released NA is a per-key ProvenanceGap on the value map (#753), so each record accounts for every released cell; the new leaves refuse a trait that carries neither a value nor a gap. Everything added is additive: three phenotype leaves, one enum, one value type, one module-level pattern, four experiment pairs, and one new member in each of the five unions and type maps that let L0 and the graph dispatch the new pairs. No served class, field or binding changes meaning. The graph node classes and adapter projection for the three new leaves are the adapter stage's change.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "DESeq2 rlog, ComBat for culture batch, gene-length corrected log2",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "grossbachImpactGenomicVariation2022",
+        "sha256": "5cf68cc84f814d9e41e8c9e8279fdaca55d6d5e70c402a471c5ba06b70041c49",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Raw read counts were normalized using the rlog method of DESeq2 (Love et al, 2014). Normalized data were further corrected for effects due to culture batches using the non-parametric empirical Bayes framework Com-Bat (Johnson et al, 2007) (Dataset EV1). Normalized and batchcorrected read counts were corrected for gene length",
+      "note": null
+    },
+    {
+      "value": "TiO2-enriched SWATH-MS, mapDIA phosphopeptide clusters, ComBat",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "grossbachImpactGenomicVariation2022",
+        "sha256": "5cf68cc84f814d9e41e8c9e8279fdaca55d6d5e70c402a471c5ba06b70041c49",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Data were corrected for culture batch and phosphoproteomics measurement batch effects using ComBat (Johnson et al, 2007).",
+      "note": null
+    },
+    {
+      "value": "robust MM regression of the standardized trait on its upstream layer",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "grossbachImpactGenomicVariation2022",
+        "sha256": "5cf68cc84f814d9e41e8c9e8279fdaca55d6d5e70c402a471c5ba06b70041c49",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Then, for each pair, normalized phosphopeptide data were regressed on protein data using a robust linear regression using a MM estimate (Yohai, 1987)",
+      "note": null
+    },
+    {
+      "value": "SWATH-MS, mapDIA, ComBat for culture and MS batch",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "grossbachImpactGenomicVariation2022",
+        "sha256": "5cf68cc84f814d9e41e8c9e8279fdaca55d6d5e70c402a471c5ba06b70041c49",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Finally, abundance data were further corrected for effects due to culture batches and proteomics measurement batches using the non-parametric empirical Bayes framework ComBat (Johnson et al, 2007).",
+      "note": null
+    },
+    {
+      "value": "a phosphopeptide trait name is sequence, (nP), _index",
+      "provenance": {
+        "source_uri": "data/MSB-18-e10712-s003.xlsx",
+        "citation_key": "grossbachImpactGenomicVariation2022",
+        "sha256": "4d33f227fb7bb028cb7f3494def95b2bf680f15b1a96200dc3cf86fa2cd1eeba",
+        "method": "cell text of sheet 'Description' of the raw-mirror workbook",
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "This name is made up of the stripped peptide sequence (e.g. 'FGSDDEEADAEAEK'), the number of phosphogroups in round brackets (e.g. '(1P)') and an additional number (e.g. '_1') making sure that each trait name is unique.",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the rlog log2 values in RNASeqExpressionPhenotype.expression_tpm",
+      "why_rejected": "A log2 rlog value is not transcripts per million; reusing the field changes its meaning (Rule 3) and would mix two quantities under one label across served RNA-seq stores."
+    },
+    {
+      "alternative": "Key each phosphopeptide in PhosphositeIntensityPhenotype",
+      "why_rejected": "The release assigns no residue position; a site key would be a guess, and the site leaf's number is a precursor intensity, not a normalized peptide-cluster abundance."
+    },
+    {
+      "alternative": "Two residual leaves, one per sheet",
+      "why_rejected": "Both sheets are the same released quantity (residual of a robust regression of one standardized layer on another); two classes differing only by which layers would encode a typed fact as a choice of class (principle 5)."
+    },
+    {
+      "alternative": "Widen ProteinAbundanceExperiment.genotype to accept SegregantGenotype",
+      "why_rejected": "It changes a served class's contract for every proteome store, and a SegregantGenotype in a Genotype-typed consumer path would read as wild type; the segregant pair is the established sibling pattern (SegregantGrowthExperiment, SegregantExpressionExperiment)."
+    },
+    {
+      "alternative": "Do not store the residual sheets",
+      "why_rejected": "They are released per culture by the authors; the data is the data, and a model consumer can decide whether to use derived traits."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/grossbach2022.py",
+      "dataset_classes": [
+        "_Grossbach2022Dataset",
+        "TranscriptomeGrossbach2022Dataset",
+        "ProteomeGrossbach2022Dataset",
+        "PhosphoproteomeGrossbach2022Dataset",
+        "ProteinResidualGrossbach2022Dataset",
+        "PhosphoResidualGrossbach2022Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "MolecularLayer",
+        "MolecularTraitResidualPhenotype",
+        "PHOSPHOPEPTIDE_TRAIT_PATTERN",
+        "Phosphopeptide",
+        "PhosphopeptideAbundancePhenotype",
+        "RNASeqLogExpressionPhenotype",
+        "SegregantMolecularTraitResidualExperiment",
+        "SegregantMolecularTraitResidualExperimentReference",
+        "SegregantPhosphopeptideAbundanceExperiment",
+        "SegregantPhosphopeptideAbundanceExperimentReference",
+        "SegregantProteinAbundanceExperiment",
+        "SegregantProteinAbundanceExperimentReference",
+        "SegregantRNASeqLogExpressionExperiment",
+        "SegregantRNASeqLogExpressionExperimentReference"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

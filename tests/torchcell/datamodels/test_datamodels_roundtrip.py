@@ -55,6 +55,12 @@ FIELD_VALUES: dict[str, Any] = {
 }
 
 # One released Potel 2018 Table 2 row (gnd S86), shared by the two #921 examples.
+_PHOSPHOPEPTIDE_EXAMPLE: dict[str, Any] = {
+    "sequence": "FGSDDEEADAEAEK",
+    "n_phosphogroups": 1,
+    "trait_index": 1,
+    "protein": "YAL003W",
+}
 _PHOSPHOSITE_EXAMPLE: dict[str, Any] = {
     "protein_ids": ["P00350"],
     "protein_id_namespace": "uniprotkb_accession",
@@ -385,6 +391,25 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "replicate_unit": "technical_replicate",
         "harvest_growth_phase": "exponential",
         "harvest_optical_density": 0.6,
+    },
+    # Grossbach 2022 (#1298): a phosphopeptide's parts must recompose a released trait
+    # name, and a residual regresses one layer on a DIFFERENT layer, so both carry a
+    # released row (Dataset EV1, FGSDDEEADAEAEK(1P)_1 of YAL003W in culture LG3).
+    "torchcell.datamodels.schema.Phosphopeptide": _PHOSPHOPEPTIDE_EXAMPLE,
+    "torchcell.datamodels.schema.PhosphopeptideAbundancePhenotype": {
+        "phosphopeptide_abundance": {"FGSDDEEADAEAEK(1P)_1": 13.2744829550173},
+        "phosphopeptides": {"FGSDDEEADAEAEK(1P)_1": _PHOSPHOPEPTIDE_EXAMPLE},
+        "measurement_type": "swath_ms_openswath_mapdia_combat",
+        "replicate_id": "LG3",
+    },
+    "torchcell.datamodels.schema.MolecularTraitResidualPhenotype": {
+        "residual": {"FGSDDEEADAEAEK(1P)_1": -0.126358004462028},
+        "trait_protein": {"FGSDDEEADAEAEK(1P)_1": "YAL003W"},
+        "response_layer": "phosphopeptide_abundance",
+        "predictor_layer": "protein_abundance",
+        "regression": "robust MM regression of the standardized phosphopeptide on its "
+        "protein",
+        "replicate_id": "LG3",
     },
     "torchcell.datamodels.schema.PresenceAbsencePerturbation": {
         "gene_namespace": "scerevisiae_s288c_sgd_systematic",

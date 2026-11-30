@@ -79,9 +79,11 @@ NOT STORED, and why (``preprocess/dropped_records.json`` is the accounting):
   dosage sensitivity, with the literature reference for 76% of them, and no measured
   value of its own. ``process()`` checks that all 1,705 ORFs are among the ORFs stored
   from sheet 1, so nothing measured is lost by not storing the list.
-- a replicate cell the release leaves EMPTY (3,767 of 85,219: 308 in sheet 1, 1,339 in
-  sheet 2, 2,120 in sheet 3). The gene has no score in that replicate, so there is no
-  number to store.
+- a replicate cell whose released content is the text ``nan`` rather than a number
+  (3,767 of 85,219: 308 in sheet 1, 1,339 in sheet 2, 2,120 in sheet 3). The authors
+  wrote ``nan`` where the gene has no score in that replicate, so there is no number
+  to store. No cell is blank and none is infinite; ``process()`` refuses an infinite
+  cell rather than counting it here.
 
 OTHER RELEASED FILES OF THIS PAPER, not inputs to this dataset: Supplementary Data 1
 (``si4.xlsx``, the raw qPCR Ct / ddCt tables behind Fig. 1b-c for ERG11, ERG25 and
@@ -952,7 +954,7 @@ class CrispriDepletionMomenRoknabadi2020Dataset(ExperimentDataset):
     def _check_stouffer(sheet: str, frame: pd.DataFrame) -> None:
         """The released average IS the Stouffer combination of the released replicates.
 
-        ``sum(z) / sqrt(n)`` over the row's non-empty replicate cells, which is what
+        ``sum(z) / sqrt(n)`` over the row's numeric replicate cells, which is what
         makes the average column a function of the stored records rather than a
         measurement of its own. Refuses rather than silently dropping it.
         """
@@ -1051,9 +1053,15 @@ class CrispriDepletionMomenRoknabadi2020Dataset(ExperimentDataset):
                     genotype = self._genotype(orf)
                     for column in columns:
                         value = row[column]
-                        if pd.isna(value) or math.isinf(float(value)):
+                        if pd.isna(value):
                             empty += 1
                             continue
+                        if not math.isfinite(float(value)):
+                            raise ValueError(
+                                f"sheet {sheet!r} ORF {orf!r} column {column!r} "
+                                f"releases a non-finite score {value!r}; it is a "
+                                "released cell and is not skipped as a 'nan' cell"
+                            )
                         experiment = StrainEnvironmentResponseExperiment(
                             dataset_name=self.name,
                             genotype=genotype,
@@ -1077,11 +1085,11 @@ class CrispriDepletionMomenRoknabadi2020Dataset(ExperimentDataset):
         released_total = sum(released_cells.values())
         rules = [
             DropRule(
-                rule="replicate_cell_is_empty",
+                rule="replicate_cell_is_released_as_nan",
                 scope="sheet_orf_replicate",
                 description=(
-                    "the release leaves this gene's cell empty in this replicate, so "
-                    "the replicate has no depletion score for it and there is no "
+                    "the released cell holds the text 'nan' instead of a number: the "
+                    "gene has no depletion score in this replicate, so there is no "
                     "number to store"
                 ),
                 n_cells=sum(empty_cells.values()),
@@ -1127,11 +1135,11 @@ class CrispriDepletionMomenRoknabadi2020Dataset(ExperimentDataset):
             raise RuntimeError(
                 f"drop accounting mismatch: {drop_log.unstored_cells} released "
                 f"replicate cells are unstored but {sum(empty_cells.values())} are "
-                "empty"
+                "released as 'nan'"
             )
         log.info(
             "MomenRoknabadi2020: wrote %d (sheet x ORF x replicate) records from %d "
-            "released replicate cells; %d cells are empty in the release",
+            "released replicate cells; %d cells are released as the text 'nan'",
             idx,
             released_total,
             sum(empty_cells.values()),

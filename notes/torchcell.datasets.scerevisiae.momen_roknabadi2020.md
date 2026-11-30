@@ -11,7 +11,7 @@ created: 1796056024055
 `CrispriDepletionMomenRoknabadi2020Dataset` -- 81,452 records, one per released
 replicate cell of Supplementary Data 5 (`si/si8.xls`, sha256 `cb845a03...`).
 
-| sheet | ORFs | replicate columns | released cells | empty | stored |
+| sheet | ORFs | replicate columns | released cells | released as text `nan` | stored |
 | --- | --- | --- | --- | --- | --- |
 | `Induced versus Uninduced` | 6,618 | 3 | 19,854 | 308 | 19,546 |
 | `Adenine_Arginine_All_gRNAs` | 6,650 | 5 | 33,250 | 1,339 | 31,911 |
@@ -30,7 +30,7 @@ released sheet name.
 
 - **The replicate columns are z scores, and the released average is their Stouffer
   combination.** Measured on the pinned workbook: `sum(z)/sqrt(n)` over a row's
-  non-empty replicate cells equals the `*_Depletion_Score_Average` cell to within
+  numeric replicate cells equals the `*_Depletion_Score_Average` cell to within
   1.3e-06 on all 19,691 rows. The average is therefore a function of the stored
   records and is not stored; `process()` re-derives it on every build and refuses
   above 1e-05.
@@ -63,7 +63,7 @@ released sheet name.
 
 ## Build verification (L0-L4)
 
-Store: 81452 records (85,219 released replicate cells minus 3,767 empty cells), gene set 6668, 3 references.
+Store: 81452 records (85,219 released replicate cells minus 3,767 cells released as the text `nan`), gene set 6668, 3 references.
 Report: `preprocess/verification_report.json` (family runner `run_environment_response`).
 
 | Level | Rule | Result |

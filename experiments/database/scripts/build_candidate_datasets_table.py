@@ -2770,11 +2770,11 @@ CANDIDATES: list[Candidate] = [
     Candidate(
         name="Urbonaite 2021 (yeastDrop-Seq under drug treatment)",
         citation="Urbonaite G, Lee JTH, Liu P, Parras GG, Hemberg M, Acar M. Commun Biol 2021;4:1372.",
-        url="https://doi.org/10.1038/s42003-021-02895-4",
+        url="https://doi.org/10.1038/s42003-021-02320-w",
         klass="Expression / single cell",
         tier=3,
         genotypes_n=1,
-        genotypes="isogenic wild type",
+        genotypes="isogenic wild type BY4741 (MATa his3Δ1 leu2Δ0 met15Δ0 ura3Δ0)",
         env_n=4,
         env="mycophenolic acid, guanine, both, untreated",
         instances_n=4,

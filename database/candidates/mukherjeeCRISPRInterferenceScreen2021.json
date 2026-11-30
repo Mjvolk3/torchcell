@@ -1,0 +1,199 @@
+{
+  "citation_key": "mukherjeeCRISPRInterferenceScreen2021",
+  "table": "yeast",
+  "row_name": "Mukherjee 2021 (CRISPRi essential genes x acetic acid)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Tolerance / robustness', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "5 file(s) in library+raw, 83984 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "EnvironmentResponsePhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "mukherjeeCRISPRInterferenceScreen2021",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/Data1.xlsx",
+        "role": "raw_data",
+        "bytes": 14136717,
+        "sha256_manifest": "429218b695f3c4c718b6738f540a369c5d9930c97d0f0dc354b138d88a7090a9",
+        "sha256_disk": "429218b695f3c4c718b6738f540a369c5d9930c97d0f0dc354b138d88a7090a9",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "README",
+            "rows": 38
+          },
+          {
+            "sheet": "Raw_data_scan_o_matic",
+            "rows": 73729
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data2.xlsx",
+        "role": "raw_data",
+        "bytes": 12911265,
+        "sha256_manifest": "e021dfea93b0c9e6e0728b67c5d8c6fa386902fbda3c568adfd1b8ec794f4c53",
+        "sha256_disk": "e021dfea93b0c9e6e0728b67c5d8c6fa386902fbda3c568adfd1b8ec794f4c53",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "README",
+            "rows": 118
+          },
+          {
+            "sheet": "Analysis_scan_o_matic",
+            "rows": 9079
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data3.xlsx",
+        "role": "raw_data",
+        "bytes": 77324,
+        "sha256_manifest": "b0b930bd644bc4d48208dd41b71a17edac1c69f80c4e91143e0ad128e3f36a77",
+        "sha256_disk": "b0b930bd644bc4d48208dd41b71a17edac1c69f80c4e91143e0ad128e3f36a77",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "README",
+            "rows": 16
+          },
+          {
+            "sheet": "Genes_Acetic acid Tolerant",
+            "rows": 371
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data4.xlsx",
+        "role": "raw_data",
+        "bytes": 80952,
+        "sha256_manifest": "0f56809d0075efcf42c0e023809788ded6e7ac7ec1cb57f2676de80b5b132712",
+        "sha256_disk": "0f56809d0075efcf42c0e023809788ded6e7ac7ec1cb57f2676de80b5b132712",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "README",
+            "rows": 16
+          },
+          {
+            "sheet": "Genes_Acetic acid_sensitive",
+            "rows": 368
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data5.xlsx",
+        "role": "raw_data",
+        "bytes": 95183,
+        "sha256_manifest": "6c5486e90932c2239df2dcb3ee66b7835351775bed99b81affdfde59d4b4bbf7",
+        "sha256_disk": "6c5486e90932c2239df2dcb3ee66b7835351775bed99b81affdfde59d4b4bbf7",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "README",
+            "rows": 48
+          },
+          {
+            "sheet": "Raw data_validation",
+            "rows": 201
+          }
+        ]
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1128/mSystems.00410-21",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "EnvironmentResponsePhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-11-30",
+  "torchcell_commit": "271d0b5d51b5d9538cb00bf2c19cc7ba93d9c2f8"
+}

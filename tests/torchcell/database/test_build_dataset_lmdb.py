@@ -1259,6 +1259,10 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "degron_growth_valenti2025",
             "protein_fluorescence_valenti2025",
         ],
+        "torchcell.datasets.scerevisiae.teyssonniere2024.verify_build": [
+            "proteome_detection30_teyssonniere2024",
+            "proteome_teyssonniere2024",
+        ],
     }
     for kind in shared:
         verify_build = importlib.import_module(kind.rsplit(".", 1)[0]).verify_build

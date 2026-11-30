@@ -2522,8 +2522,10 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "proteome_messner2023": 5087,
         "proteome_muenzner2024": 795,
         "proteome_timecourse_muenzner2024": 30,
+        "proteome_detection30_teyssonniere2024": 941,
         "proteome_messner2021": 94,
         "proteome_segregant_jakobson2025": 887,
+        "proteome_teyssonniere2024": 941,
     }
     # The natural-isolate proteome is verified by its loader's own gate (one record per
     # isolate, a shared euploid reference, the Caudal overlap), not the ORF gate.
@@ -2539,8 +2541,14 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         for name, spec in runners.PROTEIN_DATASETS.items()
         if spec.get("verify_build_module")
     } == {
+        "proteome_detection30_teyssonniere2024": (
+            "torchcell.datasets.scerevisiae.teyssonniere2024"
+        ),
         "proteome_messner2021": "torchcell.datasets.scerevisiae.messner2021",
         "proteome_segregant_jakobson2025": "torchcell.datasets.scerevisiae.jakobson2025",
+        # Teyssonniere 2024: the natural-isolate gate with the release's own FY4
+        # column as the reference (cells without a reference key held to the ledger).
+        "proteome_teyssonniere2024": "torchcell.datasets.scerevisiae.teyssonniere2024",
     }
     assert (
         runners.PROTEIN_DATASETS["proteome_messner2023"]["allow_duplicate_orfs"] is True
@@ -2772,7 +2780,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # EXPRESSION_SCORE_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
         + 14  # METABOLITE_DATASETS
-        + 6  # PROTEIN_DATASETS
+        + 8  # PROTEIN_DATASETS
         + 9  # RNASEQ_DATASETS
         + 21  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS

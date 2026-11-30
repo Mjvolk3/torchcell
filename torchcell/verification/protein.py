@@ -473,8 +473,9 @@ def verify_natural_isolate_proteome(
     caudal_genotypes: Mapping[str, Mapping[str, Any]],
     genotype_audit: IsolateGenotypeAudit,
     min_containment: float = 0.99,
+    expected_cells_without_reference: int = 0,
 ) -> VerificationReport:
-    """L0-L4 for a natural-isolate proteome (Muenzner 2024).
+    """L0-L4 for a natural-isolate proteome (Muenzner 2024, Teyssonniere 2024).
 
     L1 is one record per isolate (``strain_uniqueness``, the Caudal rule) and one isolate
     per genotype; the ORF-uniqueness rule of the deletion proteomes does not apply, since
@@ -487,6 +488,12 @@ def verify_natural_isolate_proteome(
     carries the identical genotype here, since both are built by one construction.
     ``genotype_audit`` adds the four isolate-genotype rules every natural-isolate store
     shares (``natural_isolate_genotype``).
+
+    ``expected_cells_without_reference`` is 0 for a computed population reference, which
+    covers every key by construction. A reference that is one measured strain
+    (Teyssonniere 2024's FY4 column) lacks the proteins that strain was not quantified
+    for; the stored cells left without a reference key must then number exactly what the
+    build ledger counted from the release.
     """
     from torchcell.verification.levels import l3_convention
     from torchcell.verification.rnaseq import _l1_strain_uniqueness
@@ -524,8 +531,13 @@ def verify_natural_isolate_proteome(
     report.add(
         l3_convention(
             "reference_covers_every_key",
-            uncovered == 0,
-            detail=f"{uncovered} measured cells have no euploid reference value",
+            uncovered == expected_cells_without_reference,
+            detail=(
+                f"{uncovered} measured cells have no euploid reference value"
+                if expected_cells_without_reference == 0
+                else f"{uncovered} measured cells have no reference value "
+                f"(the build ledger counted {expected_cells_without_reference})"
+            ),
         )
     )
     report.add(_l3_measurement_type_consistent(records))

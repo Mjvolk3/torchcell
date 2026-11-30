@@ -957,6 +957,109 @@ class ProteomeDetection30Teyssonniere2024Dataset(_TeyssonniereProteomeDataset):
 RELEASED_STRAIN_COLUMNS = 942
 EXPECTED_RECORDS = 941
 EXPECTED_REFUSED = ("XTRA.DCZ",)
+#: Built isolates that the built Caudal 2024 transcriptome store also holds (both
+#: matrices carry the same strain columns), counted from the two built stores.
+EXPECTED_CAUDAL_OVERLAP = 888
+
+#: Store name -> (released member, its sha256, the method line of the report).
+_STORE_SOURCES: dict[str, tuple[str, str, str]] = {
+    STORE: (
+        MATRIX_MEMBER,
+        MATRIX_MEMBER_SHA256,
+        "Scanning SWATH-MS (DIA-NN 1.8 MaxLFQ, precursor batch corrected), the "
+        "630-protein matrix (80% detection); one sample per strain column vs the "
+        "release's own Reference (FY4) column; genotype vs S288C from Peter 2018 by "
+        "torchcell.sequence.natural_isolate",
+    ),
+    DETECTION30_STORE: (
+        DETECTION30_MEMBER,
+        DETECTION30_MEMBER_SHA256,
+        "Scanning SWATH-MS (DIA-NN 1.8 MaxLFQ, precursor batch corrected), the "
+        "887-protein matrix (30% detection); one sample per strain column vs the "
+        "release's own Reference (FY4) column; genotype vs S288C from Peter 2018 by "
+        "torchcell.sequence.natural_isolate",
+    ),
+}
+
+
+def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
+    """Run the L0-L4 gate for whichever Teyssonniere 2024 store ``dataset_root`` is.
+
+    The natural-isolate proteome gate (``verify_natural_isolate_proteome``). The
+    reference is one measured strain (FY4), not a population statistic, so the stored
+    cells without a reference key must number exactly the ledger's
+    ``n_measured_without_reference``; the ledger's own counts are checked against the
+    module pins before the records are.
+    """
+    from torchcell.datasets.scerevisiae.muenzner2024 import (
+        caudal_genotype_sample,
+        caudal_strain_order,
+    )
+    from torchcell.sequence.natural_isolate import genotype_isolate
+    from torchcell.verification.natural_isolate_genotype import IsolateGenotypeAudit
+    from torchcell.verification.protein import (
+        natural_isolate_of,
+        verify_natural_isolate_proteome,
+    )
+    from torchcell.verification.runners import _sgd_gene_set, load_records
+
+    name = osp.basename(osp.normpath(dataset_root))
+    if name not in _STORE_SOURCES:
+        raise ValueError(f"{dataset_root} is not a Teyssonniere 2024 store")
+    member, member_sha256, method = _STORE_SOURCES[name]
+    data_root = data_root or _env_data_root()
+    ledger = ProteomeLedger.model_validate_json(
+        Path(dataset_root, "preprocess", LEDGER_NAME).read_text()
+    )
+    if (ledger.member, ledger.member_sha256) != (member, member_sha256):
+        raise ValueError(f"the ledger of {name} names another released member")
+    if ledger.n_release_strain_columns != RELEASED_STRAIN_COLUMNS:
+        raise ValueError(
+            f"{name}: {ledger.n_release_strain_columns} released strain columns, "
+            f"expected {RELEASED_STRAIN_COLUMNS}"
+        )
+    refused = tuple(isolate.release_code for isolate in ledger.refused)
+    if refused != EXPECTED_REFUSED:
+        raise ValueError(f"{name}: refused columns {refused}, pin {EXPECTED_REFUSED}")
+    records = load_records(dataset_root)
+    isolates = sorted(
+        {
+            isolate
+            for r in records
+            if (isolate := genotype_isolate(r["experiment"]["genotype"])) is not None
+        }
+    )
+    audit = IsolateGenotypeAudit(
+        NaturalIsolateGenotypes(
+            osp.join(dataset_root, "raw"),
+            osp.join(dataset_root, "preprocess"),
+            isolates,
+            data_root,
+        ),
+        osp.join(data_root, "torchcell-library"),
+    )
+    caudal_order = caudal_strain_order(data_root)
+    built = {strain for r in records if (strain := natural_isolate_of(r)) is not None}
+    return verify_natural_isolate_proteome(
+        records,
+        dataset_name=name,
+        provenance=Provenance(
+            source_uri=ZIP_URL,
+            citation_key=CITATION_KEY,
+            sha256=ZIP_SHA256,
+            method=method,
+            page=f"Zenodo record {ZENODO_RECORD}, {ZIP_NAME} member {member}",
+        ),
+        expected_count=EXPECTED_RECORDS,
+        sgd_genes=_sgd_gene_set(data_root),
+        caudal_isolates=set(caudal_order),
+        expected_caudal_overlap=EXPECTED_CAUDAL_OVERLAP,
+        caudal_genotypes=caudal_genotype_sample(
+            data_root, caudal_order, built & set(caudal_order)
+        ),
+        genotype_audit=audit,
+        expected_cells_without_reference=ledger.n_measured_without_reference,
+    )
 
 
 def main() -> None:

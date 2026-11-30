@@ -647,6 +647,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 1 (#1294, Gasch 2017 Fluidigm C1 single-cell read counts).
     # + 1 (Jariani 2020 per-cell UMI counts of the wild type through a carbon shift).
     # + 1 (Momen-Roknabadi 2020 CRISPRi depletion store).
+    # + 2 (Teyssonniere 2024 natural-isolate proteome stores).
     assert (
         len(dataset_adapter_map)
         == 110
@@ -707,6 +708,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # kofoed2015
         + 1  # momenroknabadi2020
         + 2  # sun2013
+        + 2  # teyssonniere2024
         + 2  # valenti2025
         + 2  # weinberg2016
     )
@@ -766,6 +768,8 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "RnaseqDong2021Dataset",
         "ScRnaSeqLagPhaseJariani2020Dataset",
         "SingleCellNaClGasch2017Dataset",
+        "ProteomeTeyssonniere2024Dataset",
+        "ProteomeDetection30Teyssonniere2024Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",

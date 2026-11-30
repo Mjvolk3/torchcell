@@ -173,6 +173,7 @@ from torchcell.adapters import (
     RnaseqPublicK12Lamoureux2023Adapter,
     ScmdOhnuki2018Adapter,
     ScmdOhnuki2022Adapter,
+    SingleCellExpressionNadalRibelles2019Adapter,
     SmfBaryshnikova2010Adapter,
     SmfCostanzo2016Adapter,
     SmfKuzmin2018Adapter,
@@ -443,6 +444,9 @@ from torchcell.datasets.scerevisiae.muenzner2024 import (
     ProteomeTimecourseMuenzner2024Dataset,
 )
 from torchcell.datasets.scerevisiae.mulleder2016 import AminoAcidMulleder2016Dataset
+from torchcell.datasets.scerevisiae.nadal_ribelles2019 import (
+    SingleCellExpressionNadalRibelles2019Dataset,
+)
 from torchcell.datasets.scerevisiae.nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset,
 )
@@ -545,6 +549,9 @@ dataset_adapter_map: dict[type, type] = {
     Nguessan2025Dataset: Nguessan2025Adapter,
     TfDeletionPseudobulkJackson2020Dataset: TfDeletionPseudobulkJackson2020Adapter,
     GenomeArchitecturePuddu2019Dataset: GenomeArchitecturePuddu2019Adapter,
+    SingleCellExpressionNadalRibelles2019Dataset: (
+        SingleCellExpressionNadalRibelles2019Adapter
+    ),
     CrispriSegregantHale2024Dataset: Hale2024Adapter,
     SmfBaryshnikova2010Dataset: SmfBaryshnikova2010Adapter,
     EnvChemgenCostanzo2021Dataset: EnvChemgenCostanzo2021Adapter,

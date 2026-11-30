@@ -5191,3 +5191,96 @@ def test_a_gapped_pathway_part_hashes_and_compares_inside_a_genotype() -> None:
     assert Genotype(perturbations=[part]) != Genotype(
         perturbations=[_pathway_part(source_organism="Enterococcus faecalis")]
     )
+
+
+# --------------------------------------------------------------------------- #
+# Issue #1292: SingleCellNormalizedExpressionPhenotype, a single cell's released
+# normalized expression column (Nadal-Ribelles 2019)
+# --------------------------------------------------------------------------- #
+def _normalized_cell(**kw: Any) -> s.SingleCellNormalizedExpressionPhenotype:
+    fields: dict[str, Any] = dict(
+        normalized_expression={"YAL002W": [0.0, 0.5], "SUT001": [2.5]},
+        n_cells=1,
+        cell_ids=["iA1"],
+        normalization="deseq2_median_ratio_size_factor",
+    )
+    fields.update(kw)
+    return s.SingleCellNormalizedExpressionPhenotype(**fields)
+
+
+def test_normalized_cell_keeps_every_row_of_a_repeated_name_and_its_zeros() -> None:
+    phenotype = _normalized_cell()
+    assert list(phenotype.normalized_expression.items()) == [
+        ("SUT001", [2.5]),
+        ("YAL002W", [0.0, 0.5]),
+    ]
+    assert repr(phenotype) == (
+        "SingleCellNormalizedExpressionPhenotype(features=2, n_cells=1)"
+    )
+    assert phenotype.label_name == "normalized_expression"
+    assert phenotype.label_statistic_name is None
+    assert phenotype.measurement_type == "yscrnaseq_normalized_umi_count"
+    integers = _normalized_cell(normalized_expression={"YAL001C": [2]})
+    assert integers.normalized_expression == {"YAL001C": [2.0]}
+
+
+@pytest.mark.parametrize(
+    "expression,message",
+    [
+        ({}, "cannot be empty"),
+        ([0.5], "per-feature dict"),
+        ({"YAL001C": 0.5}, "non-empty list"),
+        ({"YAL001C": []}, "non-empty list"),
+        ({"YAL001C": [-0.1]}, "finite and non-negative"),
+        ({"YAL001C": [float("nan")]}, "finite and non-negative"),
+        ({"YAL001C": [float("inf")]}, "finite and non-negative"),
+        ({"YAL001C": [True]}, "is not a number"),
+        ({"YAL001C": ["1.0"]}, "is not a number"),
+    ],
+)
+def test_normalized_cell_refuses_what_a_released_value_cannot_be(
+    expression: Any, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        _normalized_cell(normalized_expression=expression)
+
+
+@pytest.mark.parametrize(
+    "fields,message",
+    [
+        ({"n_cells": 0, "cell_ids": []}, "positive integer"),
+        ({"n_cells": 2}, "lists 1 cells for n_cells 2"),
+        ({"cell_ids": [" "]}, "blank cell label"),
+        ({"n_cells": 2, "cell_ids": ["iA1", "iA1"]}, "cell label repeats"),
+        ({"normalization": "tpm"}, "deseq2_median_ratio_size_factor"),
+        ({"measurement_type": "scrnaseq_umi_count"}, "yscrnaseq_normalized_umi_count"),
+    ],
+)
+def test_normalized_cell_refuses_cells_and_tags_off_its_vocabulary(
+    fields: dict[str, Any], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        _normalized_cell(**fields)
+
+
+def test_normalized_cell_family_is_in_every_union_and_map() -> None:
+    assert s.SingleCellNormalizedExpressionPhenotype in typing.get_args(s.PhenotypeType)
+    assert s.SingleCellNormalizedExpressionExperiment in typing.get_args(
+        s.ExperimentType
+    )
+    assert s.SingleCellNormalizedExpressionExperimentReference in typing.get_args(
+        s.ExperimentReferenceType
+    )
+    assert (
+        s.EXPERIMENT_TYPE_MAP["single_cell_normalized_expression"]
+        is s.SingleCellNormalizedExpressionExperiment
+    )
+    assert (
+        s.EXPERIMENT_REFERENCE_TYPE_MAP["single_cell_normalized_expression"]
+        is s.SingleCellNormalizedExpressionExperimentReference
+    )
+    # a sibling of the UMI-count leaf, not a subclass of it
+    assert s.SingleCellNormalizedExpressionPhenotype.__mro__[1] is s.Phenotype
+    assert not issubclass(
+        s.SingleCellNormalizedExpressionPhenotype, s.SingleCellExpressionPhenotype
+    )

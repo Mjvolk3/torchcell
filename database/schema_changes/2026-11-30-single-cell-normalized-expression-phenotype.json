@@ -1,0 +1,413 @@
+{
+  "record_version": 1,
+  "slug": "single-cell-normalized-expression-phenotype",
+  "date": "2026-11-30",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "1692556414003605c716b7b01dfa19ef1f816f3b",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "a695b79da813ac601ebd3881744c15fad07e030fab3c7ba794e5743c6a2168dd",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'single_cell_normalized_expression': SingleCellNormalizedExpressionExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "fb7092a858fcd2a46696fdeb222592ae4db715c160ca0ca700f31408bff62371",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'single_cell_normalized_expression': SingleCellNormalizedExpressionExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "e0f254f85239b182befc7771c820d5b4f7f14f75538794202e3f4384f929ea7d",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SingleCellNormalizedExpressionExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "211481cb71fbb2e346a91c71214ad140d48265601d44d4f559c265d6c78e5225",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SingleCellNormalizedExpressionExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "caeafe52d8d7c20421a378f486c21b50a018fd01c5ab09a3512b3173b2185c1b",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SingleCellNormalizedExpressionPhenotype']"
+      ]
+    },
+    {
+      "symbol": "SingleCellNormalizedExpressionExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "18cbd0cff04e99b0c6d1b1ab549dfdaf9c2acb2a483601aac8a2d3a8ce760a1c",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SingleCellNormalizedExpressionExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "22390fb57b04d2014f24c671f1a064f8dbcbacd32b6c450048a578af60c45a79",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SingleCellNormalizedExpressionPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "912deb1e76c746fa922cc61f7fedca792b414aed2dbdaa68495b5f8372cd3657",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Nadal-Ribelles 2019 (doi 10.1038/s41564-018-0346-9, GEO GSE122392, issue #1292) releases 175 yscRNA-seq single cells as two tables of normalized expression: 7,272 feature rows by 127 BY4741 and 48 YJM789 cell columns, 1,272,600 non-negative real values, without the integer UMI counts. Measured on the pinned bytes, every value of a cell is an integer multiple of that cell's smallest positive value (max deviation 5.5e-12), which is a UMI count divided by one cell-wise size factor, the median-ratio normalization the Methods describe. No served leaf can state that number. SingleCellExpressionPhenotype holds integer UMI counts of the 10x Chromium 3' assay, refuses a non-integer, and its docstring rules that another single-cell platform is a sibling leaf under Phenotype. RNASeqExpressionPhenotype requires TPM with read counts or a gap on the counts, and a size-factor-scaled UMI count is not length-normalized TPM. MrnaNumberFractionPhenotype is a fraction in [0, 1]. PseudobulkExpressionPhenotype is a log2 fold change against a wild type. The new leaf SingleCellNormalizedExpressionPhenotype stores exactly the released quantity by the physical measurement (plate-sorted single cells, 5' UMI libraries, cell-wise normalized): normalized_expression maps each released feature name to the list of its released rows' values, because the release prints 25 names on two rows each and every row is a record value (nothing summed, nothing dropped); n_cells and cell_ids say which released cells the values are taken over; normalization and measurement_type are closed one-member vocabularies. The change is additive: three new classes and one new member in each of the three unions and two type maps. No existing class, field or validator changes, so no stored record of any served dataset serializes differently.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "deseq2_median_ratio_size_factor",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "nadal-ribellesSensitiveHighthroughputSinglecell2019",
+        "sha256": "87a53150c8387343b8b577f4d510d97411f06752a8daa36f10b2894bcd408343",
+        "method": null,
+        "page": "Methods, 'Normalization'",
+        "retrieved": null
+      },
+      "quote": "Normalization of raw UMI counts was done using the DESeq2 package (v.1.18.1) in R (Love and colleagues37). Te estimateSizeFactorsForMatrix() function was used to compute cell-wise size factors for yeast RNA and for ERCC separately. Tese size factors were then applied to the raw UMI counts to obtain normalized expression values.",
+      "note": "the OCR reads 'The' and 'These' as 'Te' and 'Tese'"
+    },
+    {
+      "value": "yscRNA-seq: plate-sorted single cells, UMI counting",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "nadal-ribellesSensitiveHighthroughputSinglecell2019",
+        "sha256": "87a53150c8387343b8b577f4d510d97411f06752a8daa36f10b2894bcd408343",
+        "method": null,
+        "page": "Methods, 'Molecule counting and TSS identification'",
+        "retrieved": null
+      },
+      "quote": "For each UMI, the total number of reads was counted and UMIs supported with fewer than three reads were removed.",
+      "note": null
+    },
+    {
+      "value": "GSE122392",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "nadal-ribellesSensitiveHighthroughputSinglecell2019",
+        "sha256": "87a53150c8387343b8b577f4d510d97411f06752a8daa36f10b2894bcd408343",
+        "method": null,
+        "page": "Data availability",
+        "retrieved": null
+      },
+      "quote": "All data generated in this study has been uploaded to Gene Expression Omnibus under accession number GSE122392.",
+      "note": "the GEO series matrix describes the supplementary files as 'Table for normalized express value per gene per cell'"
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Divide each cell's values by its smallest positive value and store the integers on SingleCellExpressionPhenotype.",
+      "why_rejected": "That stores a quantity the loader computed, not the released one, on a leaf whose one assay tag is the 10x Chromium 3' kit; the leaf also requires per-cell UMI totals over every counted feature, droplet barcodes and libraries, none of which this release holds. The conversion stays a modeling-time step."
+    },
+    {
+      "alternative": "Store the values under RNASeqExpressionPhenotype.expression_tpm with a gap on expression_count.",
+      "why_rejected": "A size-factor-scaled UMI count is not transcripts per million, so the field would carry a second meaning, and a dict keyed by gene cannot hold the 25 names the release prints on two rows without summing or dropping a row."
+    },
+    {
+      "alternative": "Loosen SingleCellExpressionPhenotype to accept floats and a second measurement_type tag.",
+      "why_rejected": "It changes the contract of a served class (Boocock 2025, Jackson 2020, N'Guessan 2025) for one release and contradicts that class's own rule that another platform is a sibling leaf, never a second tag."
+    },
+    {
+      "alternative": "Key the 25 repeated feature names by a loader-made suffix so the value stays a float per key.",
+      "why_rejected": "It invents identifiers the release does not print, and the 25 rows would then join to no gene downstream."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/nadal_ribelles2019.py",
+      "dataset_classes": [
+        "SingleCellExpressionNadalRibelles2019Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "SingleCellNormalizedExpressionExperiment",
+        "SingleCellNormalizedExpressionExperimentReference",
+        "SingleCellNormalizedExpressionPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

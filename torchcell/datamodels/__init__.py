@@ -143,6 +143,9 @@ from .schema import (
     SgaSuppressorAllelePerturbation,
     SgaTsAllelePerturbation,
     SingleCellExpressionPhenotype,
+    SingleCellNormalizedExpressionExperiment,
+    SingleCellNormalizedExpressionExperimentReference,
+    SingleCellNormalizedExpressionPhenotype,
     SiteVariantCallPerturbation,
     SmallMoleculePerturbation,
     Solvent,
@@ -306,6 +309,10 @@ __all__ = [
     "SingleCellExpressionPhenotype",
     "SegregantExpressionExperiment",
     "SegregantExpressionExperimentReference",
+    # issue #1292: single-cell normalized expression (Nadal-Ribelles 2019)
+    "SingleCellNormalizedExpressionPhenotype",
+    "SingleCellNormalizedExpressionExperiment",
+    "SingleCellNormalizedExpressionExperimentReference",
     # De Chiara 2022: the life-cycle family
     "LifeCycleAssay",
     "LifeCycleExperiment",

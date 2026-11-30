@@ -31,6 +31,7 @@ class StageName(StrEnum):
     gate = "gate"
     raw = "raw"
     loader = "loader"
+    register = "register"
     build = "build"
     review = "review"
     pr = "pr"
@@ -111,8 +112,26 @@ class CandidateRun(BaseModel):
 
     @model_validator(mode="after")
     def fill_missing_stages(self) -> "CandidateRun":
-        """A record written before a stage existed gains that stage as pending."""
-        self.stages = {n: self.stages.get(n, StageRecord()) for n in StageName}
+        """A record written before a stage existed gains that stage.
+
+        The new stage is pending, unless a later stage already passed: the work
+        it would do was then done under the older, coarser stage, and rerunning
+        it would redo a finished candidate.
+        """
+        names = list(StageName)
+        filled: dict[StageName, StageRecord] = {}
+        for i, name in enumerate(names):
+            if name in self.stages:
+                filled[name] = self.stages[name]
+                continue
+            later_passed = any(
+                n in self.stages and self.stages[n].status is StageStatus.passed
+                for n in names[i + 1 :]
+            )
+            filled[name] = StageRecord(
+                status=StageStatus.passed if later_passed else StageStatus.pending
+            )
+        self.stages = filled
         return self
 
     def next_stage(self) -> StageName | None:

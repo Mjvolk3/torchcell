@@ -1,0 +1,52 @@
+[
+ {
+  "row_name": "Albert 2018 (eQTL in 1,012 segregants)",
+  "doi": "10.7554/elife.35471",
+  "slug": "albert2018"
+ },
+ {
+  "row_name": "Teyssonniere 2024 (species-wide proteome against transcriptome)",
+  "doi": "10.1073/pnas.2319211121",
+  "slug": "teyssonniere2024"
+ },
+ {
+  "row_name": "Smith 2008 (gene-environment interaction eQTL)",
+  "doi": "10.1371/journal.pbio.0060083",
+  "slug": "smith2008"
+ },
+ {
+  "row_name": "McManus 2014 (ribosome profiling, allele-specific)",
+  "doi": "10.1101/gr.164996.113",
+  "slug": "mcmanus2014"
+ },
+ {
+  "row_name": "Dong 2021 (MAGIC + SAM biosensor)",
+  "doi": "10.1016/j.ymben.2021.03.005",
+  "slug": "dong2021"
+ },
+ {
+  "row_name": "McGlincy 2021 (genome-scale CRISPRi library)",
+  "doi": "10.1186/s12864-021-07518-0",
+  "slug": "mcglincy2021"
+ },
+ {
+  "row_name": "Crook 2016 (tunable RNAi, isobutanol + 1-butanol)",
+  "doi": "10.1007/s00253-016-7791-2",
+  "slug": "crook2016"
+ },
+ {
+  "row_name": "Newman 2006 (protein noise, GFP library)",
+  "doi": "10.1038/nature04785",
+  "slug": "newman2006"
+ },
+ {
+  "row_name": "Hughes 2000 (compendium of expression profiles)",
+  "doi": "10.1016/s0092-8674(00)00015-5",
+  "slug": "hughes2000"
+ },
+ {
+  "row_name": "Guo 2018 (CRISPR-Cas9 tiling of essential genes)",
+  "doi": "10.1038/nbt.4147",
+  "slug": "guo2018"
+ }
+]

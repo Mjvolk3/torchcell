@@ -95,3 +95,14 @@ def test_a_record_written_before_a_stage_existed_gains_it_as_pending() -> None:
     run = CandidateRun.model_validate(old)
     assert list(run.stages) == list(StageName)
     assert run.stages[StageName.review].status is StageStatus.pending
+
+
+def test_a_missing_stage_counts_as_passed_when_a_later_stage_already_passed() -> None:
+    done = make_run()
+    for record in done.stages.values():
+        record.status = StageStatus.passed
+    old = done.model_dump(mode="json")
+    del old["stages"]["register"]
+    run = CandidateRun.model_validate(old)
+    assert run.stages[StageName.register].status is StageStatus.passed
+    assert run.next_stage() is None

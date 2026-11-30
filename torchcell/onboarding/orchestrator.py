@@ -198,8 +198,9 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         return finish(StageStatus.passed if result.ok else StageStatus.blocked)
 
     schema: dict[str, Any] = StageOutcome.model_json_schema()
-    system = stage_defs.system_prompt()
     model = ctx.config.models[stage.name]
+    lean = stage.name in ctx.config.lean_stages
+    system = stage_defs.system_prompt(lean=lean)
     prompt = (
         retry_prompt(record.check_message) if record.session_id else stage.prompt(run)
     )
@@ -223,6 +224,7 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             credential=ctx.config.credential,
             model=model,
             resume=record.session_id,
+            lean=lean,
         )
         record.session_id = claude.session_id or record.session_id
         record.turns += claude.num_turns
@@ -234,6 +236,8 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             model=model,
             session_id=record.session_id or "",
             turns=claude.num_turns,
+            api_calls=claude.api_calls,
+            lean=lean,
             cost_usd=claude.cost_usd,
             input_tokens=claude.input_tokens,
             output_tokens=claude.output_tokens,

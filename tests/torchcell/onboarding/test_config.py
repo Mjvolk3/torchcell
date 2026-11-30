@@ -19,6 +19,13 @@ def test_defaults_give_every_model_stage_a_model_and_a_turn_limit() -> None:
     assert config.limits.concurrency == 2
     assert config.limits.launch_interval_s == 30.0
     assert config.credential == "api_key"
+    assert config.lean_stages == [
+        StageName.loader,
+        StageName.register,
+        StageName.build,
+        StageName.review,
+        StageName.pr,
+    ]
 
 
 def test_a_file_overrides_only_the_keys_it_names(tmp_path: Path) -> None:

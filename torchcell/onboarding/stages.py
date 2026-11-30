@@ -21,7 +21,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from torchcell.onboarding.state import CandidateRun, StageName
+from torchcell.literature.capture import capture_by_doi
+from torchcell.literature.zotero import ZoteroLibrary
+from torchcell.onboarding.state import Candidate, CandidateRun, StageName
 from torchcell.verification.report import VerificationReport
 
 PROMPTS = Path(__file__).parent / "prompts"
@@ -69,15 +71,16 @@ class Stage(BaseModel):
         return text.format(**fields)
 
 
-def system_prompt() -> str:
+def system_prompt(*, lean: bool = False) -> str:
     """The rules and the lessons, identical for every candidate and every stage.
 
     Nothing candidate-specific may enter this text: it is the part of every
     session's prompt that is shared, which is what lets it be served from cache.
+    A lean session does not load CLAUDE.md, so it also gets the short project
+    brief that stands in for it.
     """
-    return (
-        (PROMPTS / "rules.md").read_text() + "\n" + (PROMPTS / "lessons.md").read_text()
-    )
+    parts = ["rules.md", "lessons.md"] + (["project.md"] if lean else [])
+    return "\n".join((PROMPTS / name).read_text() for name in parts)
 
 
 def mirror_root() -> Path:
@@ -121,6 +124,41 @@ def check_mirror(run: CandidateRun) -> CheckResult:
         message=f"doi {doi} is not in the mirror; capture it with "
         "scripts/lit_sync.py --no-personal --collection database",
     )
+
+
+def mirrored_dois() -> set[str]:
+    """Lower-cased DOIs of every mirror key that has its OCR text."""
+    found = set()
+    for manifest in mirror_root().glob("*/manifest.json"):
+        doi = str(json.loads(manifest.read_text()).get("doi") or "").lower()
+        if doi and (manifest.parent / "paper.md").exists():
+            found.add(doi)
+    return found
+
+
+def capture_missing(
+    candidates: list[Candidate], lib: ZoteroLibrary
+) -> list[tuple[str, str]]:
+    """Capture and OCR each candidate's paper that the mirror lacks.
+
+    The nightly sync takes a fixed number of papers per collection in no useful
+    order, so a batch captures its own. Returns ``(slug, outcome)`` per candidate
+    it tried; a paper that fails (no PDF attached, OCR error) is reported with
+    the error and the rest continue, because one unreadable PDF must not hold
+    back the batch.
+    """
+    have = mirrored_dois()
+    outcomes = []
+    for c in candidates:
+        if c.doi.lower() in have:
+            continue
+        try:
+            path = capture_by_doi(lib, c.doi, do_ocr=True)
+            outcomes.append((c.slug, f"captured {path.name}"))
+        except Exception as error:  # noqa: BLE001
+            outcomes.append((c.slug, f"failed: {type(error).__name__}: {error}"))
+        print(f"{outcomes[-1][0]}: {outcomes[-1][1]}", flush=True)
+    return outcomes
 
 
 def check_gate(run: CandidateRun) -> CheckResult:
@@ -172,6 +210,17 @@ def check_loader(run: CandidateRun) -> CheckResult:
     return CheckResult(ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr))
 
 
+def check_register(run: CandidateRun) -> CheckResult:
+    """An adapter and its test are committed and every test the branch adds passes."""
+    added = added_files(run)
+    adapters = [f for f in added if f.startswith("torchcell/adapters/")]
+    tests = [f for f in added if f.startswith("tests/") and "/test_" in f]
+    if not adapters:
+        return CheckResult(ok=False, message="no adapter is committed")
+    proc = in_worktree(run, [sys.executable, "-m", "pytest", "-x", "-q", *tests])
+    return CheckResult(ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr))
+
+
 def check_build(run: CandidateRun) -> CheckResult:
     """Every verification report the stage names exists and passes."""
     outcome = run.stages[StageName.build].outcome
@@ -216,6 +265,7 @@ STAGES: tuple[Stage, ...] = (
     Stage(name=StageName.gate, kind="model", max_turns=80, check=check_gate),
     Stage(name=StageName.raw, kind="model", max_turns=80, check=check_raw),
     Stage(name=StageName.loader, kind="model", max_turns=300, check=check_loader),
+    Stage(name=StageName.register, kind="model", max_turns=200, check=check_register),
     Stage(name=StageName.build, kind="model", max_turns=120, check=check_build),
     Stage(name=StageName.review, kind="model", max_turns=120, check=check_loader),
     Stage(name=StageName.pr, kind="model", max_turns=60, check=check_pr),

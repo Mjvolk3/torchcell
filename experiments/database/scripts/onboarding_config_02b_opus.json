@@ -1,0 +1,14 @@
+{
+ "credential": "api_key",
+ "limits": {
+  "concurrency": 2,
+  "launch_interval_s": 30,
+  "rate_limit_retries": 6,
+  "rate_limit_backoff_s": 180
+ },
+ "models": {
+  "loader": "claude-opus-5-5",
+  "register": "claude-opus-5-5",
+  "review": "claude-fable-5-2"
+ }
+}

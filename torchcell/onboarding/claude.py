@@ -59,6 +59,7 @@ class ClaudeResult(BaseModel):
     session_id: str | None
     num_turns: int
     cost_usd: float
+    api_calls: int = 0
     result_text: str
     structured: dict[str, Any] | None
     api_error_status: int | None = None
@@ -101,11 +102,19 @@ def build_command(
     max_turns: int,
     model: str | None,
     resume: str | None,
+    lean: bool = False,
 ) -> list[str]:
-    """The ``claude -p`` argument list for one stage session."""
+    """The ``claude -p`` argument list for one stage session.
+
+    ``lean`` adds ``--bare``: the session skips CLAUDE.md, memory, skills and most
+    tool definitions, which cuts the fixed prompt from about 64k tokens to about
+    4k (measured 2026-11-30). It leaves only Bash, Edit and Read, so it suits
+    coding stages and not ones that need web search, and it needs an API key.
+    """
     cmd = [
         "claude",
         "-p",
+        *(["--bare"] if lean else []),
         "--output-format",
         "stream-json",
         "--verbose",
@@ -152,25 +161,40 @@ def parse_result(returncode: int, stdout: str) -> ClaudeResult:
             structured=None,
         )
     payload = results[-1]
-    usage = payload.get("usage") or {}
+    # A session that returns more than once emits one result event per segment.
+    # Cost and modelUsage are cumulative; turns, duration and web searches are
+    # per segment and are summed here. modelUsage carries the token totals.
+    models = (payload.get("modelUsage") or {}).values()
+
+    def tokens(key: str) -> int:
+        return int(sum(m.get(key, 0) for m in models))
+
     return ClaudeResult(
         returncode=returncode,
         subtype=str(payload.get("subtype", "")),
         is_error=bool(payload.get("is_error", False)),
         session_id=payload.get("session_id"),
-        num_turns=int(payload.get("num_turns", 0)),
+        num_turns=sum(int(r.get("num_turns", 0)) for r in results),
+        api_calls=sum(
+            1 for e in events if e.get("type") == "assistant" and "message" in e
+        ),
         cost_usd=float(payload.get("total_cost_usd", 0.0)),
         result_text=str(payload.get("result", "")),
         structured=payload.get("structured_output"),
         api_error_status=payload.get("api_error_status"),
-        input_tokens=int(usage.get("input_tokens", 0)),
-        output_tokens=int(usage.get("output_tokens", 0)),
-        cache_read_tokens=int(usage.get("cache_read_input_tokens", 0)),
-        cache_write_tokens=int(usage.get("cache_creation_input_tokens", 0)),
-        web_searches=int(
-            (usage.get("server_tool_use") or {}).get("web_search_requests", 0)
+        input_tokens=tokens("inputTokens"),
+        output_tokens=tokens("outputTokens"),
+        cache_read_tokens=tokens("cacheReadInputTokens"),
+        cache_write_tokens=tokens("cacheCreationInputTokens"),
+        web_searches=sum(
+            int(
+                ((r.get("usage") or {}).get("server_tool_use") or {}).get(
+                    "web_search_requests", 0
+                )
+            )
+            for r in results
         ),
-        duration_s=float(payload.get("duration_ms", 0)) / 1000.0,
+        duration_s=sum(float(r.get("duration_ms", 0)) for r in results) / 1000.0,
     )
 
 
@@ -185,6 +209,7 @@ def run_claude(
     credential: Credential,
     model: str | None = None,
     resume: str | None = None,
+    lean: bool = False,
 ) -> ClaudeResult:
     """Run one session in ``cwd``, stream its trajectory to disk, return the result.
 
@@ -204,6 +229,7 @@ def run_claude(
                 max_turns=max_turns,
                 model=model,
                 resume=resume,
+                lean=lean,
             ),
             input=prompt,
             cwd=cwd,

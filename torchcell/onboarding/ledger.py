@@ -41,6 +41,8 @@ class Event(BaseModel):
     model: str = ""
     session_id: str = ""
     turns: int = 0
+    api_calls: int = 0
+    lean: bool = False
     cost_usd: float = 0.0
     input_tokens: int = 0
     output_tokens: int = 0

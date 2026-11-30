@@ -26,6 +26,7 @@ DEFAULT_MODELS: dict[StageName, str] = {
     StageName.gate: "claude-sonnet-5-5",
     StageName.raw: "claude-sonnet-5-5",
     StageName.loader: "claude-fable-5-2",
+    StageName.register: "claude-fable-5-2",
     StageName.build: "claude-sonnet-5-5",
     StageName.review: "claude-opus-5-5",
     StageName.pr: "claude-haiku-5-5",
@@ -34,10 +35,22 @@ DEFAULT_MAX_TURNS: dict[StageName, int] = {
     StageName.gate: 80,
     StageName.raw: 80,
     StageName.loader: 300,
+    StageName.register: 200,
     StageName.build: 120,
     StageName.review: 120,
     StageName.pr: 60,
 }
+
+
+# Coding stages run lean; gate and raw keep the full session because they need
+# web search to locate public data.
+DEFAULT_LEAN_STAGES: tuple[StageName, ...] = (
+    StageName.loader,
+    StageName.register,
+    StageName.build,
+    StageName.review,
+    StageName.pr,
+)
 
 
 class Limits(BaseModel):
@@ -75,6 +88,10 @@ class PipelineConfig(BaseModel):
     models: dict[StageName, str] = Field(default_factory=lambda: dict(DEFAULT_MODELS))
     max_turns: dict[StageName, int] = Field(
         default_factory=lambda: dict(DEFAULT_MAX_TURNS)
+    )
+    lean_stages: list[StageName] = Field(
+        default_factory=lambda: list(DEFAULT_LEAN_STAGES),
+        description="Stages run with --bare (small fixed prompt, no web search).",
     )
 
 

@@ -113,7 +113,23 @@ def test_a_failed_check_is_sent_back_into_the_same_session(
     assert "gate check" in runner.calls[1]["prompt"]
     assert runner.calls[0]["model"] == "claude-sonnet-5-5"
     assert runner.calls[0]["system_prompt"] == stages.system_prompt()
+    assert runner.calls[0]["lean"] is False
     assert load_run("albert2018").stages[StageName.gate].status is StageStatus.passed
+
+
+def test_a_lean_stage_runs_bare_with_the_project_brief(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        fake_stages({StageName.mirror: [True], StageName.loader: [True]}),
+    )
+    runner = FakeRunner([result(DONE)])
+    orchestrator.advance(make_run(), context(runner))
+    assert runner.calls[0]["lean"] is True
+    assert runner.calls[0]["system_prompt"] == stages.system_prompt(lean=True)
+    assert runner.calls[0]["model"] == "claude-fable-5-2"
 
 
 def test_every_step_reaches_the_ledger_with_the_pipeline_commit(

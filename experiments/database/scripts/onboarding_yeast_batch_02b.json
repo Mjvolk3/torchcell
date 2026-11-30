@@ -1,0 +1,47 @@
+[
+ {
+  "row_name": "Jakobson 2025 (genome-to-proteome map)",
+  "doi": "10.1126/science.adu3198",
+  "slug": "jakobson2025"
+ },
+ {
+  "row_name": "Grossbach 2022 (BY x RM transcriptome, proteome and phosphoproteome)",
+  "doi": "10.15252/msb.202110712",
+  "slug": "grossbach2022"
+ },
+ {
+  "row_name": "Skelly 2013 (expression variation across isolates)",
+  "doi": "10.1101/gr.155762.113",
+  "slug": "skelly2013"
+ },
+ {
+  "row_name": "Foss 2007 (BY x RM segregant proteome)",
+  "doi": "10.1038/ng.2007.22",
+  "slug": "foss2007"
+ },
+ {
+  "row_name": "Momen-Roknabadi 2020 (inducible CRISPRi library)",
+  "doi": "10.1038/s42003-020-01452-9",
+  "slug": "momenroknabadi2020"
+ },
+ {
+  "row_name": "Bao 2018 (CHAnGE single-nucleotide library)",
+  "doi": "10.1038/nbt.4132",
+  "slug": "bao2018"
+ },
+ {
+  "row_name": "Roy 2018 (multiplexed precision editing)",
+  "doi": "10.1038/nbt.4137",
+  "slug": "roy2018"
+ },
+ {
+  "row_name": "Mukherjee 2021 (CRISPRi essential genes x acetic acid)",
+  "doi": "10.1128/msystems.00418-21",
+  "slug": "mukherjee2021"
+ },
+ {
+  "row_name": "Sun 2013 (mRNA synthesis and decay rates across deletion strains)",
+  "doi": "10.1016/j.molcel.2013.09.010",
+  "slug": "sun2013"
+ }
+]

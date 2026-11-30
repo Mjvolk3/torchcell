@@ -28,6 +28,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from torchcell.literature.zotero import ZoteroLibrary
 from torchcell.onboarding.claude import CREDENTIAL_VAR
 from torchcell.onboarding.config import PipelineConfig, load_config
 from torchcell.onboarding.ledger import read_events, report
@@ -38,6 +39,7 @@ from torchcell.onboarding.orchestrator import (
     main_repo,
     resumable,
 )
+from torchcell.onboarding.stages import capture_missing
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
@@ -94,6 +96,8 @@ def main() -> None:
     p_batch.add_argument("--until", type=StageName, default=None)
     p_batch.add_argument("--cycles", type=int, default=1)
     p_batch.add_argument("--cycle-interval-s", type=float, default=3600.0)
+    p_cap = sub.add_parser("capture", help="mirror and OCR the batch's missing papers")
+    p_cap.add_argument("--batch", type=Path, required=True)
     sub.add_parser("status", help="one line per candidate")
     sub.add_parser("report", help="ledger totals per stage and recurring failures")
     args = parser.parse_args()
@@ -129,6 +133,8 @@ def main() -> None:
                     print(status_line(run), flush=True)
             if cycle + 1 < args.cycles:
                 time.sleep(args.cycle_interval_s)
+    elif args.command == "capture":
+        capture_missing(read_batch(args.batch), ZoteroLibrary.from_env())
     elif args.command == "status":
         for run in all_runs():
             print(status_line(run))

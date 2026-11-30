@@ -27,7 +27,7 @@ def make_run(worktree: str = "/wt") -> CandidateRun:
 
 def test_stages_cover_every_stage_name_in_order() -> None:
     assert [s.name for s in STAGES] == list(StageName)
-    assert [s.kind for s in STAGES] == ["code"] + ["model"] * 6
+    assert [s.kind for s in STAGES] == ["code"] + ["model"] * 7
 
 
 def test_every_model_stage_prompt_fills_without_leftover_fields(
@@ -100,3 +100,8 @@ def test_system_prompt_is_static_and_holds_rules_and_lessons() -> None:
     assert "WebSearch" in text
     assert "{" not in text and "}" not in text
     assert "albert" not in text.lower()
+    assert "# Project brief" not in text
+    lean = system_prompt(lean=True)
+    assert lean.startswith(text) and "# Project brief" in lean
+    assert "{" not in lean and "}" not in lean
+    assert "Keep tool output small" in text

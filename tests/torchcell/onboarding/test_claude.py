@@ -26,12 +26,15 @@ RESULT = {
     "duration_ms": 2500,
     "result": "text",
     "structured_output": {"status": "done", "summary": "x"},
-    "usage": {
-        "input_tokens": 6,
-        "output_tokens": 56,
-        "cache_read_input_tokens": 30903,
-        "cache_creation_input_tokens": 20586,
-        "server_tool_use": {"web_search_requests": 2},
+    "usage": {"input_tokens": 1, "server_tool_use": {"web_search_requests": 2}},
+    "modelUsage": {
+        "m1": {
+            "inputTokens": 6,
+            "outputTokens": 56,
+            "cacheReadInputTokens": 30903,
+            "cacheCreationInputTokens": 20586,
+        },
+        "m2": {"inputTokens": 4, "outputTokens": 4, "cacheReadInputTokens": 97},
     },
 }
 
@@ -92,9 +95,10 @@ def test_parse_reads_the_last_result_event_with_usage_and_cache_counters() -> No
     assert result.cost_usd == 0.5
     assert result.duration_s == 2.5
     assert result.structured == {"status": "done", "summary": "x"}
-    assert (result.input_tokens, result.output_tokens) == (6, 56)
-    assert (result.cache_read_tokens, result.cache_write_tokens) == (30903, 20586)
+    assert (result.input_tokens, result.output_tokens) == (10, 60)
+    assert (result.cache_read_tokens, result.cache_write_tokens) == (31000, 20586)
     assert result.web_searches == 2
+    assert result.api_calls == 0
     assert result.rate_limited is False
 
 
@@ -125,3 +129,24 @@ def test_a_run_with_structured_output_is_never_rate_limited() -> None:
         parse_result(0, stream({**RESULT, "api_error_status": 429})).rate_limited
         is False
     )
+
+
+def test_a_session_that_returns_twice_sums_turns_and_duration_but_not_cost() -> None:
+    first = {**RESULT, "num_turns": 91, "total_cost_usd": 22.87, "duration_ms": 60000}
+    last = {**RESULT, "num_turns": 3, "total_cost_usd": 26.79, "duration_ms": 1000}
+    calls: list[dict[str, object]] = [{"type": "assistant", "message": {}}] * 5
+    result = parse_result(
+        0, stream(*calls, first, {"type": "assistant", "message": {}}, last)
+    )
+    assert result.num_turns == 94
+    assert result.duration_s == 61.0
+    assert result.cost_usd == 26.79
+    assert result.api_calls == 6
+    assert result.web_searches == 4
+
+
+def test_lean_adds_bare_right_after_print_mode() -> None:
+    lean = build_command(
+        schema={}, system_prompt="", max_turns=1, model=None, resume=None, lean=True
+    )
+    assert lean[:3] == ["claude", "-p", "--bare"]

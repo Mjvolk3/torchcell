@@ -141,6 +141,11 @@ def _pins_from_constants(
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
         },
+        "CrisprSgs1TilingGuo2018Dataset": lambda: {m.TILING_FILENAME: m.TILING_SHA256},
+        "CrisprSgs1SubstitutionGuo2018Dataset": lambda: {
+            m.SUBSTITUTION_FILENAME: m.SUBSTITUTION_SHA256
+        },
+        "CrisprOrfSmorfDeletionGuo2018Dataset": lambda: {m.ORF_FILENAME: m.ORF_SHA256},
         "CrispriMormino2022Dataset": lambda: {
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
@@ -559,6 +564,15 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "INFO_SHA256",
         (("REPORT_REL", "REPORT_SHA256", "REPORT_FILENAME"),),
     ),
+    ("guo2018", "CrisprSgs1TilingGuo2018Dataset", "TILING_REL", "TILING_SHA256", ()),
+    (
+        "guo2018",
+        "CrisprSgs1SubstitutionGuo2018Dataset",
+        "SUBSTITUTION_REL",
+        "SUBSTITUTION_SHA256",
+        (),
+    ),
+    ("guo2018", "CrisprOrfSmorfDeletionGuo2018Dataset", "ORF_REL", "ORF_SHA256", ()),
     ("mormino2022", "CrispriMormino2022Dataset", "PDF_REL", "PDF_SHA256", ()),
     (
         "mormino2022",

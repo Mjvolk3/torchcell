@@ -222,8 +222,10 @@ RUN_ALL_ORDER = [
     "run_nucleosome_position",
     # #1427: the pooled barcode-count MPRA family, after its sort-seq sibling.
     "run_pooled_barcode_mpra",
-    # Handfield 2013: the per-object morphology family, called last in run_all.
+    # Handfield 2013: the per-object morphology family.
     "run_object_morphology",
+    # #1292: the single-cell normalized-expression family, called last in run_all.
+    "run_single_cell_normalized_expression",
 ]
 
 
@@ -3006,6 +3008,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     ] == (8413)
     keren_spec = runners.PROMOTER_ACTIVITY_DATASETS["promoter_reporter_keren2013"]
     assert keren_spec["minimum"] == 0.0
+    assert _oracles(runners.SINGLE_CELL_NORMALIZED_EXPRESSION_DATASETS) == {
+        "single_cell_expression_nadal_ribelles2019": 175
+    }
     assert runners.MIN_JACKSON_FEATURE_CONTAINMENT == 0.999
     assert _oracles(runners.FULL_LENGTH_SINGLE_CELL_DATASETS) == {
         "single_cell_nacl_gasch2017": 163
@@ -3059,6 +3064,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.NUCLEOSOME_POSITION_DATASETS,
         runners.POOLED_BARCODE_MPRA_DATASETS,
         runners.OBJECT_MORPHOLOGY_DATASETS,
+        runners.SINGLE_CELL_NORMALIZED_EXPRESSION_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -3098,6 +3104,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 4  # PROMOTER_ACTIVITY_DATASETS
         + 1  # OBJECT_MORPHOLOGY_DATASETS
         + 1  # POOLED_BARCODE_MPRA_DATASETS
+        + 1  # SINGLE_CELL_NORMALIZED_EXPRESSION_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

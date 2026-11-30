@@ -783,6 +783,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # roy2018
         + 4  # sharifpoor2012
         + 1  # xiao2014
+        + 1  # #1292 Nadal-Ribelles 2019 yscRNA-seq single cells
         + 1  # gasch2000
         + 1  # handfield2013
         + 4  # kochanowski2017
@@ -919,6 +920,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "MicroarrayRatioGasch2000Dataset",
         "MicroarrayRatioSpellman1998Dataset",
         "ObjectFeaturesHandfield2013Dataset",
+        "SingleCellExpressionNadalRibelles2019Dataset",
         "SynthRescueSharifpoor2012Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",
         "ToleranceFactorKuroda2019Dataset",

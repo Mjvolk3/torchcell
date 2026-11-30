@@ -181,7 +181,17 @@ def test_the_mix_environment_carries_no_time_or_pre_culture() -> None:
     assert environment.temperature.value == 30.0
     assert environment.duration_hours is None
     assert environment.pre_culture is None
-    assert environment.culture_format is None
+    fmt = environment.culture_format
+    assert fmt is not None
+    assert (fmt.working_volume_ul, fmt.inoculum_cells, fmt.endpoint) == (
+        None,
+        None,
+        None,
+    )
+    assert [(p.value, p.quote) for p in fmt.provenance] == [
+        ("mix-glucose-maltose", j.MIX_QUOTE),
+        (30.0, j.TEMPERATURE_QUOTE),
+    ]
     with pytest.raises(KeyError, match="not a Jariani 2020 sample"):
         j.sample_environment("glucose-9h")
 
@@ -192,6 +202,15 @@ def test_the_five_environments_are_distinct() -> None:
         for s in j.SAMPLES
     }
     assert len(dumps) == 5
+
+
+def test_every_environment_sources_its_temperature() -> None:
+    for sample in j.SAMPLES:
+        fmt = j.sample_environment(sample.label).culture_format
+        assert fmt is not None
+        assert [p.value for p in fmt.provenance if p.quote == j.TEMPERATURE_QUOTE] == [
+            30.0
+        ]
 
 
 # --------------------------------------------------------------------------- #

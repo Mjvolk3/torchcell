@@ -622,7 +622,8 @@ def sample_environment(label: str) -> CultureEnvironment:
 
     The four time points state a medium, a time and a pre-culture; the mix sample
     states only that its cells come from two cultures, so its medium is ``MIX_MEDIUM``
-    and it carries no duration or pre-culture.
+    and it carries no duration or pre-culture. Every environment's culture format
+    carries the temperature quote, so the 30 C of each record is sourced.
     """
     sampling = _sv(label, SAMPLES_QUOTE, page=_SCHEMA_SECTION)
     if label in ("glucose-6h", "glucose-12h"):
@@ -664,10 +665,15 @@ def sample_environment(label: str) -> CultureEnvironment:
             provenance_gaps=[_AEROBICITY_GAP],
         )
     if label == MIX_LABEL:
+        # No format value is stated for the mix library; the culture format carries
+        # only the quotes behind the sample and its 30 C temperature.
         return CultureEnvironment(
             media=MIX_MEDIUM,
             temperature=Temperature(value=30.0),
             aerobicity=None,
+            culture_format=CultureFormat(
+                provenance=[_sv(label, MIX_QUOTE, page=_SCHEMA_SECTION), _TEMPERATURE]
+            ),
             provenance_gaps=[_AEROBICITY_GAP],
         )
     raise KeyError(f"{label!r} is not a Jariani 2020 sample")

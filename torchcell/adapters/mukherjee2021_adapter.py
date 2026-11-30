@@ -2,11 +2,12 @@
 # [[torchcell.adapters.mukherjee2021_adapter]]
 # https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/mukherjee2021_adapter.py
 # Test file: tests/torchcell/adapters/test_mukherjee2021_adapter.py
-"""BioCypher adapters exposing the five Mukherjee 2021 stores as graph nodes and edges.
+"""BioCypher adapters exposing the seven Mukherjee 2021 stores as graph nodes and edges.
 
 Mukherjee 2021 screened the CRISPRi essential-gene library on solid YNB with and
 without 150 mM acetic acid (four Scan-o-matic stores, one released quantity each) and
-validated a subset in liquid Bioscreen cultures (one store). Every store has the same
+validated a subset in liquid Bioscreen cultures (three stores, one per PRECOG
+quantity: generation time, growth lag, growth yield). Every store has the same
 graph shape: one guide per strain, served as a perturbation node plus its CRISPR
 construct node (effector and spacer), and an environment carrying anhydrotetracycline,
 the pH 4.5 adjustment and, on the treated arm, acetic acid as environment-perturbation
@@ -21,6 +22,8 @@ from omegaconf import OmegaConf
 from torchcell.adapters.cell_adapter import CellAdapter
 from torchcell.datasets.scerevisiae.mukherjee2021 import (
     BioscreenGenerationTimeMukherjee2021Dataset,
+    BioscreenLagTimeMukherjee2021Dataset,
+    BioscreenYieldMukherjee2021Dataset,
     CellYieldMukherjee2021Dataset,
     GenerationTimeMukherjee2021Dataset,
     LscCellYieldMukherjee2021Dataset,
@@ -41,6 +44,8 @@ class _Mukherjee2021Adapter(CellAdapter):
             | LscGenerationTimeMukherjee2021Dataset
             | LscCellYieldMukherjee2021Dataset
             | BioscreenGenerationTimeMukherjee2021Dataset
+            | BioscreenLagTimeMukherjee2021Dataset
+            | BioscreenYieldMukherjee2021Dataset
         ),
         process_workers: int,
         io_workers: int,
@@ -93,3 +98,15 @@ class BioscreenGenerationTimeMukherjee2021Adapter(_Mukherjee2021Adapter):
     """Serves BioscreenGenerationTimeMukherjee2021Dataset (culture generation time)."""
 
     conf_name = "bioscreen_generation_time_mukherjee2021_adapter.yaml"
+
+
+class BioscreenLagTimeMukherjee2021Adapter(_Mukherjee2021Adapter):
+    """Serves BioscreenLagTimeMukherjee2021Dataset (culture growth lag)."""
+
+    conf_name = "bioscreen_lag_time_mukherjee2021_adapter.yaml"
+
+
+class BioscreenYieldMukherjee2021Adapter(_Mukherjee2021Adapter):
+    """Serves BioscreenYieldMukherjee2021Dataset (culture growth yield, OD600)."""
+
+    conf_name = "bioscreen_yield_mukherjee2021_adapter.yaml"

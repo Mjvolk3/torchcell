@@ -211,8 +211,15 @@ def _data1_frame(rows: list[tuple[Any, ...]] = _ROWS) -> pd.DataFrame:
     return pd.DataFrame(records, columns=D1_COLUMNS)
 
 
+_TRAIT_SHIFT = {"GT": 0.5, "Lag": 0.25, "Yield": 0.75}
+
+
 def _data5_frame() -> pd.DataFrame:
-    """Three Bioscreen wells in the released column layout."""
+    """Three Bioscreen wells in the released column layout.
+
+    A well's Lag, GT and Yield cells differ (n + 0.25, n + 0.5, n + 0.75), so a store
+    reading another quantity's column fails its value assertion.
+    """
     columns = ["Container Name", "gRNA_name", "CTRL_GT_Mean_all", "LPI_GT_Mean_all"]
     for k in range(1, 7):
         acid = "AA150" if k <= 3 else "AA125"
@@ -226,8 +233,11 @@ def _data5_frame() -> pd.DataFrame:
     for n, grna in enumerate(("FBP26-TRg-1", "CC2", "BLANK"), start=1):
         cells: dict[str, Any] = {"Container Name": f"Well {n}", "gRNA_name": grna}
         for column in columns[2:]:
-            blank = grna == "BLANK" or (grna == "CC2" and column == "AA150_GT_R1")
-            cells[column] = NAN if blank else float(n) + 0.5
+            trait = column.split("_")[1]
+            # a culture that gave no curve is blank in all three of its quantities
+            failed = grna == "CC2" and column == f"AA150_{trait}_R1"
+            blank = grna == "BLANK" or failed
+            cells[column] = NAN if blank else float(n) + _TRAIT_SHIFT[trait]
         wells.append(cells)
     return pd.DataFrame(wells, columns=columns)
 
@@ -468,32 +478,93 @@ def test_a_guide_without_its_gene_cell_refuses_the_build(tmp_path: Path) -> None
         m.GenerationTimeMukherjee2021Dataset(root=str(tmp_path))
 
 
-def test_bioscreen_build_stores_every_named_culture(tmp_path: Path) -> None:
+BIOSCREEN_CASES = [
+    (
+        m.BioscreenGenerationTimeMukherjee2021Dataset,
+        "GT",
+        MeasurementType.growth_rate,
+        1.5,
+    ),
+    (m.BioscreenLagTimeMukherjee2021Dataset, "Lag", MeasurementType.lag_time, 1.25),
+    (
+        m.BioscreenYieldMukherjee2021Dataset,
+        "Yield",
+        MeasurementType.optical_density_yield,
+        1.75,
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("cls", "trait", "measurement_type", "first_value"),
+    BIOSCREEN_CASES,
+    ids=lambda v: getattr(v, "__name__", str(v)),
+)
+def test_bioscreen_build_stores_every_named_culture(
+    cls: type[Any],
+    trait: str,
+    measurement_type: MeasurementType,
+    first_value: float,
+    tmp_path: Path,
+) -> None:
+    """Each of the three Data5 quantities is a store of its own released columns."""
     _stage(tmp_path, data5=True)
-    dataset = m.BioscreenGenerationTimeMukherjee2021Dataset(root=str(tmp_path))
+    dataset = cls(root=str(tmp_path))
     assert len(dataset) == 23
     first = dataset[0]["experiment"]
-    assert first["phenotype"]["replicate_id"] == "FBP26-TRg-1/Well 1/Ctrl_GT_R1"
-    assert first["phenotype"]["environment_response"] == 1.5
+    assert first["phenotype"]["replicate_id"] == f"FBP26-TRg-1/Well 1/Ctrl_{trait}_R1"
+    assert first["phenotype"]["environment_response"] == first_value
     assert first["phenotype"]["assay_type"] == AssayType.liquid_od_growth
     assert first["phenotype"]["sample_unit"] == SampleUnit.biological_replicate
-    assert first["phenotype"]["measurement_type"] == MeasurementType.growth_rate
+    assert first["phenotype"]["measurement_type"] == measurement_type
     assert first["phenotype"]["screen_id"] is None
+    gapped = [g["field"] for g in first["phenotype"]["provenance_gaps"]]
+    if trait == "Lag":
+        # the release prints no time unit for the lag: a typed gap, not a guess
+        assert first["phenotype"]["units"] is None
+        assert gapped[-1] == "units"
+    else:
+        assert first["phenotype"]["units"].startswith(
+            "h;" if trait == "GT" else "calibrated OD600;"
+        )
+        assert "units" not in gapped
     ledger = _ledger(dataset)
     assert (ledger["released_cells"], ledger["records"]) == (36, 23)
     assert ledger["records_by_condition"] == {"AA125": 6, "AA150": 5, "Ctrl": 12}
     assert ledger["records_by_kind"] == {"control_guide": 11, "targeting": 12}
     no_strain, blank = ledger["held_out"]
     assert (no_strain["n_cells"], no_strain["n_cells_with_value"]) == (12, 0)
-    assert blank["items"] == ["CC2/Well 2/AA150_GT_R1"]
-    lag, yields, means = ledger["not_stored"]
-    assert (lag["n_cells"], yields["n_cells"], means["n_cells"]) == (24, 24, 4)
+    assert blank["items"] == [f"CC2/Well 2/AA150_{trait}_R1"]
+    first_sibling, second_sibling, means = ledger["not_stored"]
+    assert (first_sibling["n_cells"], second_sibling["n_cells"]) == (23, 23)
+    assert means["n_cells"] == 4
+    # every Data5 quantity is a store: the two siblings are named, none is held out
+    others = [t for t in ("GT", "Lag", "Yield") if t != trait]
+    for sibling, other in zip((first_sibling, second_sibling), others, strict=True):
+        assert sibling["reason"] == f"stored by {m.BIOSCREEN_STORES[other]}"
+        assert f"Ctrl_{other}_R1" in sibling["block"]
+    expected_reference_gaps = ["environment_response"] + (
+        ["units"] if trait == "Lag" else []
+    )
     for i in range(len(dataset)):
         reference = dataset[i]["reference"]["phenotype_reference"]
         assert reference["environment_response"] is None
-        assert [g["field"] for g in reference["provenance_gaps"]] == [
-            "environment_response"
-        ]
+        assert [
+            g["field"] for g in reference["provenance_gaps"]
+        ] == expected_reference_gaps
+
+
+def test_the_three_bioscreen_stores_cover_every_data5_culture_column() -> None:
+    """No released per-culture column of Data5 is left without a store."""
+    columns = [c for c in _data5_frame().columns if "_R" in c]
+    matched = [
+        c
+        for trait in m.BIOSCREEN_STORES
+        for c in columns
+        if m.bioscreen_column_re(trait).match(c)
+    ]
+    assert sorted(matched) == sorted(columns)
+    assert len(matched) == 36
 
 
 def test_two_guide_identities_under_one_name_refuse_the_bioscreen_build(
@@ -645,33 +716,49 @@ def test_real_scanomatic_store_holds_every_named_colony(
             )
 
 
+REAL_WELL3 = {
+    "GT": (2.606922563, 17.79187925, 7.39941284),
+    "Lag": (2.197056056, 46.97923173, 21.60545238),
+    "Yield": (1.966681808, 0.294017762, 0.729404822),
+}
+
+
 @pytest.mark.data
 @pytest.mark.slow
 @_needs_mirror
-def test_real_bioscreen_store_holds_every_named_culture(tmp_path: Path) -> None:
-    """200 wells x 12 generation-time columns = 2,400 cells: 2,015 records (1,140
+@pytest.mark.parametrize(
+    ("cls", "trait", "measurement_type", "first_value"),
+    BIOSCREEN_CASES,
+    ids=lambda v: getattr(v, "__name__", str(v)),
+)
+def test_real_bioscreen_store_holds_every_named_culture(
+    cls: type[Any],
+    trait: str,
+    measurement_type: MeasurementType,
+    first_value: float,
+    tmp_path: Path,
+) -> None:
+    """200 wells x 12 culture columns = 2,400 cells per quantity: 2,015 records (1,140
     basal, 357 at 150 mM, 518 at 125 mM; 1,853 targeting, 162 control-guide), the 10
-    BLANK wells' 120 cells and 265 blank cells. COG1-NRg-3 in Well 3 is named.
+    BLANK wells' 120 cells and 265 blank cells. The blank pattern is the same for the
+    generation time, the lag and the yield. COG1-NRg-3 in Well 3 is named.
     """
-    dataset = _real_build(
-        m.BioscreenGenerationTimeMukherjee2021Dataset,
-        tmp_path,
-        (m.DATA5_REL, m.DATA1_REL),
-    )
+    dataset = _real_build(cls, tmp_path, (m.DATA5_REL, m.DATA1_REL))
     assert len(dataset) == 2015
     ledger = _ledger(dataset)
+    assert ledger["released_cells"] == 2400
     assert ledger["records_by_condition"] == {"AA125": 518, "AA150": 357, "Ctrl": 1140}
     assert ledger["records_by_kind"] == {"control_guide": 162, "targeting": 1853}
     no_strain, blank = ledger["held_out"]
     assert (no_strain["n_cells"], blank["n_cells"]) == (120, 265)
+    assert no_strain["n_cells_with_value"] == 0
+    assert [entry["n_cells"] for entry in ledger["not_stored"][:2]] == [2015, 2015]
     table = dataset.df
-    for column, value in (
-        ("Ctrl_GT_R1", 2.606922563),
-        ("AA150_GT_R1", 17.79187925),
-        ("AA125_GT_R4", 7.39941284),
-    ):
+    columns = (f"Ctrl_{trait}_R1", f"AA150_{trait}_R1", f"AA125_{trait}_R4")
+    for column, value in zip(columns, REAL_WELL3[trait], strict=True):
         (index,) = table.index[table["replicate_id"] == f"COG1-NRg-3/Well 3/{column}"]
         phenotype = dataset[int(index)]["experiment"]["phenotype"]
+        assert phenotype["measurement_type"] == measurement_type
         assert phenotype["environment_response"] == pytest.approx(value, rel=1e-9)
 
 

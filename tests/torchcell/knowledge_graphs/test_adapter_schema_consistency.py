@@ -276,12 +276,16 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
             "proteome_timecourse_muenzner2024_adapter.yaml"
         ),
     },
-    # 2026-11-30: the Mukherjee 2021 CRISPRi x acetic acid stores (one module, five
-    # adapters: four Scan-o-matic quantities and the Bioscreen validation).
+    # 2026-11-30: the Mukherjee 2021 CRISPRi x acetic acid stores (one module, seven
+    # adapters: four Scan-o-matic quantities and three Bioscreen validation ones).
     "mukherjee2021_adapter.py": {
         "BioscreenGenerationTimeMukherjee2021Dataset": (
             "bioscreen_generation_time_mukherjee2021_adapter.yaml"
         ),
+        "BioscreenLagTimeMukherjee2021Dataset": (
+            "bioscreen_lag_time_mukherjee2021_adapter.yaml"
+        ),
+        "BioscreenYieldMukherjee2021Dataset": "bioscreen_yield_mukherjee2021_adapter.yaml",
         "CellYieldMukherjee2021Dataset": "cell_yield_mukherjee2021_adapter.yaml",
         "GenerationTimeMukherjee2021Dataset": (
             "generation_time_mukherjee2021_adapter.yaml"

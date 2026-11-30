@@ -606,14 +606,16 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
 
     inverse = {a.__name__: d.__name__ for d, a in dataset_adapter_map.items()}
     assert {a: inverse[a] for a in ADAPTER_TO_DATASET} == ADAPTER_TO_DATASET
-    # Re-derived from the merged tree (2026-11-30, with Mukherjee 2021's five stores):
+    # Re-derived from the merged tree (2026-11-30, with Mukherjee 2021's seven stores):
     # the served map's size, counted rather than summed from per-addition deltas.
     # Each addition and its issue is in the git history of this assertion.
-    assert len(dataset_adapter_map) == 180
+    assert len(dataset_adapter_map) == 182
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
         "AminoAcidCooper2010Dataset",
         "BioscreenGenerationTimeMukherjee2021Dataset",
+        "BioscreenLagTimeMukherjee2021Dataset",
+        "BioscreenYieldMukherjee2021Dataset",
         "Bloom2019Dataset",
         "Boocock2025Dataset",
         "CellYieldDeChiara2022Dataset",

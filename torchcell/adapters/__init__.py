@@ -281,6 +281,12 @@ from .mukherjee2021_adapter import (
     BioscreenGenerationTimeMukherjee2021Adapter as BioscreenGenerationTimeMukherjee2021Adapter,
 )
 from .mukherjee2021_adapter import (
+    BioscreenLagTimeMukherjee2021Adapter as BioscreenLagTimeMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    BioscreenYieldMukherjee2021Adapter as BioscreenYieldMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
     CellYieldMukherjee2021Adapter as CellYieldMukherjee2021Adapter,
 )
 from .mukherjee2021_adapter import (
@@ -558,6 +564,8 @@ environment_adapters = [
     "LscGenerationTimeMukherjee2021Adapter",
     "LscCellYieldMukherjee2021Adapter",
     "BioscreenGenerationTimeMukherjee2021Adapter",
+    "BioscreenLagTimeMukherjee2021Adapter",
+    "BioscreenYieldMukherjee2021Adapter",
     "EnvChemgenVanacloig2022Adapter",
     "EnvChemgenPiotrowski2017Adapter",
     "EnvChemgenWildenhain2015Adapter",

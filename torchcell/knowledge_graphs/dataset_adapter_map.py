@@ -26,6 +26,8 @@ from torchcell.adapters import (
     BetaxanthinCachera2023Adapter,
     BiofuelTiterBrunk2016Adapter,
     BioscreenGenerationTimeMukherjee2021Adapter,
+    BioscreenLagTimeMukherjee2021Adapter,
+    BioscreenYieldMukherjee2021Adapter,
     Bloom2019Adapter,
     Boocock2025Adapter,
     CampaignProteomeCarruthers2025Adapter,
@@ -449,6 +451,8 @@ from torchcell.datasets.scerevisiae.muenzner2024 import (
 )
 from torchcell.datasets.scerevisiae.mukherjee2021 import (
     BioscreenGenerationTimeMukherjee2021Dataset,
+    BioscreenLagTimeMukherjee2021Dataset,
+    BioscreenYieldMukherjee2021Dataset,
     CellYieldMukherjee2021Dataset,
     GenerationTimeMukherjee2021Dataset,
     LscCellYieldMukherjee2021Dataset,
@@ -571,6 +575,8 @@ dataset_adapter_map: dict[type, type] = {
     LscGenerationTimeMukherjee2021Dataset: LscGenerationTimeMukherjee2021Adapter,
     LscCellYieldMukherjee2021Dataset: LscCellYieldMukherjee2021Adapter,
     BioscreenGenerationTimeMukherjee2021Dataset: BioscreenGenerationTimeMukherjee2021Adapter,
+    BioscreenLagTimeMukherjee2021Dataset: BioscreenLagTimeMukherjee2021Adapter,
+    BioscreenYieldMukherjee2021Dataset: BioscreenYieldMukherjee2021Adapter,
     EnvChemgenVanacloig2022Dataset: EnvChemgenVanacloig2022Adapter,
     EnvChemgenPiotrowski2017Dataset: EnvChemgenPiotrowski2017Adapter,
     EnvChemgenWildenhain2015Dataset: EnvChemgenWildenhain2015Adapter,

@@ -69,6 +69,8 @@ Classes
    LscGenerationTimeMukherjee2021Adapter
    LscCellYieldMukherjee2021Adapter
    BioscreenGenerationTimeMukherjee2021Adapter
+   BioscreenLagTimeMukherjee2021Adapter
+   BioscreenYieldMukherjee2021Adapter
    EnvChemgenVanacloig2022Adapter
    EnvChemgenWildenhain2015Adapter
    EnvChemgenHoepfner2014Adapter

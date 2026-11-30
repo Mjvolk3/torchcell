@@ -1948,11 +1948,12 @@ _MUKHERJEE2021_LSC_REFERENCE = (
     "interpolated spatial-control surface)"
 )
 _MUKHERJEE2021_BIOSCREEN_METHOD = (
-    "One EnvironmentResponseExperiment per released CULTURE generation time of "
-    "Data5.xlsx sheet 'Raw data_validation' (200 Bioscreen wells x 12 'Absolute "
-    "Generation time' columns: basal Ctrl_GT_R1-R6, 150 mM AA150_GT_R1-R3, 125 mM "
-    "AA125_GT_R4-R6), measurement_type=growth_rate in h (PRECOG from calibrated "
-    "OD600), assay_type=liquid_od_growth, n_samples=1 sample_unit=biological_replicate, "
+    "One EnvironmentResponseExperiment per released CULTURE VALUE of one quantity of "
+    "Data5.xlsx sheet 'Raw data_validation' (200 Bioscreen wells x 12 culture "
+    "columns per quantity: basal Ctrl_<q>_R1-R6, 150 mM AA150_<q>_R1-R3, 125 mM "
+    "AA125_<q>_R4-R6; one store per quantity PRECOG extracted from the calibrated "
+    "OD600 curve, {columns}), "
+    "assay_type=liquid_od_growth, n_samples=1 sample_unit=biological_replicate, "
     "replicate_id '<gRNA_name>/<Container Name>/<column>'. 2,400 released cells = "
     "2,015 records (1,853 targeting, 162 control-guide) + 120 cells of the 10 wells "
     "labeled BLANK (no strain; none carries a value) + 265 blank value cells, both held "
@@ -1961,9 +1962,9 @@ _MUKHERJEE2021_BIOSCREEN_METHOD = (
     "genotype rule. Environment = liquid YNB + anhydrotetracycline 2 ug/mL in DMSO + "
     "pH 4.5 (+ acetic acid 150 or 125 mM), 30 C, aerobic, 96 h. Reference = the "
     "control strain in the record's own environment, "
-    "{reference}. Not stored, named in the ledger: the Lag and Yield columns (no "
-    "MeasurementType names a lag time or a PRECOG OD600 yield; held pending an owner "
-    "decision) and the CTRL_GT_Mean_all / LPI_GT_Mean_all Scan-o-matic summaries"
+    "{reference}. Not stored, named in the ledger: the CTRL_GT_Mean_all / "
+    "LPI_GT_Mean_all Scan-o-matic summaries (the other two quantities are the two "
+    "sibling Bioscreen stores)"
 )
 
 
@@ -1972,8 +1973,8 @@ def _mukherjee2021_entry(
 ) -> dict[str, Any]:
     """One Mukherjee 2021 ``ENVIRONMENT_RESPONSE_DATASETS`` entry.
 
-    The five stores share a citation and a genotype rule and differ in source file,
-    readout and reference. An ABSOLUTE store (generation time in h, yield in cells)
+    The seven stores share a citation and a genotype rule and differ in source file,
+    readout and reference. An ABSOLUTE store (generation time, yield, growth lag)
     declares ``reference_centered=False`` and every reference a typed gap, since the
     release states no summary of the control strain's absolute value; an LSC store is
     0 at its spatial control. No record carries an unedited environment (every plate
@@ -2946,7 +2947,31 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
     "bioscreen_generation_time_mukherjee2021": _mukherjee2021_entry(
         "bioscreen_generation_time_mukherjee2021",
         2015,
-        _MUKHERJEE2021_BIOSCREEN_METHOD,
+        _MUKHERJEE2021_BIOSCREEN_METHOD.replace(
+            "{columns}",
+            "here the 'Absolute Generation time' columns *_GT_R*, "
+            "measurement_type=growth_rate in h",
+        ),
+        absolute=True,
+    ),
+    "bioscreen_lag_time_mukherjee2021": _mukherjee2021_entry(
+        "bioscreen_lag_time_mukherjee2021",
+        2015,
+        _MUKHERJEE2021_BIOSCREEN_METHOD.replace(
+            "{columns}",
+            "here the 'Absolute Lag' columns *_Lag_R*, measurement_type=lag_time, "
+            "units a typed gap (the release prints no time unit for the lag)",
+        ),
+        absolute=True,
+    ),
+    "bioscreen_yield_mukherjee2021": _mukherjee2021_entry(
+        "bioscreen_yield_mukherjee2021",
+        2015,
+        _MUKHERJEE2021_BIOSCREEN_METHOD.replace(
+            "{columns}",
+            "here the 'Absolute Yield' columns *_Yield_R*, "
+            "measurement_type=optical_density_yield on the calibrated OD600 scale",
+        ),
         absolute=True,
     ),
 }

@@ -31,6 +31,8 @@ RECORD = one released table row as an ``EnvironmentResponseExperiment``:
   * ``trp1::KanMX`` (host ``BY4741 Dtrp1``, Table S1/S4) for the 9 first-round rows;
     the two second-round rows replace it with the integrated ADH1 KD (3) cassette
     (host ``BY4741 trp1::adhkd3``, Table S4/S5) and carry that cassette's own target.
+    Every released target carries its round's host verbatim in ``strain_id``
+    (``BY4741 Δtrp1`` or ``BY4741 trp1::adhkd3``, Table S4's Host column).
 - ENVIRONMENT: YSC-Trp-Leu (Table S4's growth medium for every cassette strain) as a
   typed ``dropout(SC, "L-tryptophan", "L-leucine")``, 30 C, plus the alcohol:
   9 g/L 1-butanol for Table 2, 10 g/L 1-butanol for Table 3, and for Table 1 a
@@ -61,6 +63,15 @@ WHAT IS NOT A RECORD, deliberately and with its reason:
   on every build, and reported in ``dropped_records.json`` rather than stored twice.
 - every figure (growth curves, qPCR, library selections) is bar/line art with no
   released data matrix; digitizing it would invent values.
+- the four PERCENTAGES the Results read off those figures (Hsp70 KD at 75 % in 9 g/L
+  1-butanol and ADH1 KD at 39 % in 11 g/L isobutanol "after 1 day", Fig. S4; the
+  integrated ADH1 KD (3) strain "by as much as 284 %" in 10 g/L 1-butanol, Fig. 6d;
+  the ADH1 + ENO1/2 double knockdown at 347 % and 3100 %, Fig. 7b) are the same kind
+  of number as the "% Improvement" column -- a ratio to a control growth (or a
+  one-day OD) the paper never releases -- with no absolute value, no uncertainty and
+  no stated replicate design of their own. Each is listed verbatim in
+  ``FIGURE_RELATIVE_STATEMENTS`` and in ``dropped_records.json`` so the accounting
+  names them, and none is turned into a record.
 - the knockdown insert SEQUENCES of Table S11 are READ and CHECKED at build time (each
   of the 11 has exactly the length the row's "Size (bp)" column states, which is also
   what proves the cassette-to-row mapping), but they are not deposited as construct
@@ -271,7 +282,7 @@ MACHINERY_PLASMID = _paper(
     "tolerance'; Table S2",
 )
 HOST_FIRST_ROUND = _si(
-    "BY4741 Δtrp1 (trp1::KanMX)",
+    "BY4741 Δtrp1",
     "BY4741 Δtrp1",
     page="Table S4 (Host column, strains 13-20 and 22-29); Table S1 gives the genotype "
     "'MATa; his3∆1; leu2∆0; met15∆0; ura3∆0; trp1::KanMX'",
@@ -283,12 +294,31 @@ HOST_SECOND_ROUND = _si(
     "BY4741 with the 'ADHKD insertion cassette'",
 )
 CASSETTE_SOURCE = _paper(
-    "yeast cDNA",
+    "Saccharomyces cerevisiae",
     "This purified, double-stranded, full-length cDNA was then sheared using a Covaris "
     "sonicator to an average length of 200 or 400 bp",
     page="Materials and methods, 'Construction of gene downregulation libraries'",
-    note="each cassette insert is a fragment of the S. cerevisiae transcriptome, so the "
-    "added DNA is native rather than heterologous",
+    note="each cassette insert is a fragment of the S. cerevisiae transcriptome (the "
+    "RNA of the quote's first sentence is 'extracted from yeast growing in YPD'), so "
+    "the added DNA is native rather than heterologous and its source organism is the "
+    "host species itself",
+)
+MACHINERY_REPLICON = _paper(
+    "centromeric plasmid",
+    "co-expressing the RNAi machinery on a centromeric plasmid",
+    page="Results, 'Knockdown of Hsp70 heat shock proteins improves isobutanol "
+    "tolerance'",
+)
+CASSETTE_REPLICON = _paper(
+    "centromeric plasmid",
+    "we moved the intron-containing, dual promoter construct from an episomal to a "
+    "centromeric plasmid, keeping all other features of the RNAi system the same",
+    page="Results, 'Decreasing dsRNA cassette copy number increases downregulation'",
+    note="the four screened libraries are that low-copy design, blunt-ligated 'into one "
+    "of two intron-containing dsRNA expression vectors under the control of either a "
+    "strong (pTDH3) or moderate (pCYC1) promoter' (the p414-CYC/GPD-rad9-MCS-rad9'-TEF' "
+    "backbones of Table S2); the paper calls the screened construct 'our low-copy RNAi "
+    "cassette'",
 )
 BUTANOL_9G_L = _paper(
     9.0,
@@ -344,6 +374,57 @@ ISOBUTANOL_DOSE_STATEMENT: dict[str, str] = {
     "looked_in": str(_ISOBUTANOL_DOSE_LOOKED_IN.page),
     "note": _ISOBUTANOL_DOSE_NOTE,
 }
+
+#: Every percentage the Results read off a figure for a strain of Tables 1-3, verbatim.
+#: Each is a ratio to a control growth (or one-day OD) the paper never releases, with no
+#: absolute value of its own, so none becomes a record; the ledger names all four so the
+#: accounting covers the whole article and not only its tables.
+FIGURE_RELATIVE_STATEMENTS: list[dict[str, str]] = [
+    {
+        "figure": "Fig. S4A and S4B",
+        "quote": (
+            "We indeed found that Hsp70 knockdown improves growth by $75 \\%$ after 1 "
+            "day in $9 ~ \\mathrm { g / L }$ 1 - butanol (Fig. S4A) and that $A D H I$ "
+            "knockdown improves growth by $39 \\%$ after 1 day in $1 1 \\ \\mathrm { "
+            "\\ g / L }$ isobutanol (Fig. S4B)"
+        ),
+        "source_uri": PAPER_MD,
+        "sha256": PAPER_MD_SHA256,
+        "page": "Results, 'Hsp70 and ADH knockdowns confer increased tolerance to both "
+        "isobutanol and 1-butanol'",
+        "reason": "a one-day OD improvement over an unreleased control, read off Fig. "
+        "S4; no growth rate, no uncertainty and no replicate design of its own",
+    },
+    {
+        "figure": "Fig. 6d",
+        "quote": (
+            "The resulting strain improved growth rate on $1 0 ~ \\mathrm { g / L }$ "
+            "1-butanol by as much as $284 \\%$ ."
+        ),
+        "source_uri": PAPER_MD,
+        "sha256": PAPER_MD_SHA256,
+        "page": "Results, 'Genomic integration of ADH knockdown cassette improves "
+        "1-butanol tolerance'",
+        "reason": "'as much as' over the 8-12 g/L series of Fig. 6d, relative to an "
+        "unreleased plasmid-borne control; no absolute rate is released",
+    },
+    {
+        "figure": "Fig. 7b",
+        "quote": (
+            "proves growth rate over 347 % relative to plasmid- encoded ADH knockdown "
+            "and by 3100 % relative to a strain expressing the RNAi machinery alone "
+            "(Fig. 7b)"
+        ),
+        "source_uri": PDF_FILENAME,
+        "sha256": PDF_SHA256,
+        "page": "Results, 'ENO1/2 knockdown improves 1-butanol tolerance in wild-type "
+        "yeast' (pypdf text layer of the publisher PDF)",
+        "reason": "two ratios to unreleased controls for the ADH1 + ENO1/2 double "
+        "knockdown; quoted from the PDF text layer because the MinerU OCR of paper.md "
+        "drops a digit there ('over $34 \\%$'), which is why Tables 1-3 are read from "
+        "the PDF layer and not from the OCR",
+    },
+]
 
 
 def aerobicity_gap() -> ProvenanceGap:
@@ -976,7 +1057,7 @@ def rnai_machinery() -> list[GeneAdditionPerturbation]:
             source_organism=MACHINERY_ORGANISM.value,
             is_heterologous=True,
             localization=Localization.episomal_replicon,
-            replicon_statement="centromeric plasmid",
+            replicon_statement=MACHINERY_REPLICON.value,
             construct_name=MACHINERY_PLASMID.value,
             placement=None,
             provenance_gaps=[_placement_gap()],
@@ -994,7 +1075,7 @@ def trp1_deletion() -> ReleasedIdentifierPerturbation:
         identifier_kind="strain genotype entry of Table S1, verbatim ('trp1::KanMX')",
         released_kind=ReleasedKind.deletion,
         cassette="KanMX",
-        strain_id="BY4741 Δtrp1",
+        strain_id=HOST_FIRST_ROUND.value,
     )
 
 
@@ -1006,14 +1087,14 @@ def knockdown_cassette(
         systematic_gene_name=row.target_name,
         gene_namespace="scerevisiae_s288c_sgd_systematic",
         perturbed_gene_name=row.target_name,
-        source_organism="Saccharomyces cerevisiae",
+        source_organism=CASSETTE_SOURCE.value,
         is_heterologous=False,
         localization=(
             Localization.chromosomal_integration
             if integrated
             else Localization.episomal_replicon
         ),
-        replicon_statement=None if integrated else "centromeric plasmid",
+        replicon_statement=None if integrated else CASSETTE_REPLICON.value,
         construct_name=f"{row.promoter}-driven dsRNA knockdown cassette {row.target_name}",
         integration_locus="TRP1" if integrated else None,
         placement=None,
@@ -1021,8 +1102,15 @@ def knockdown_cassette(
     )
 
 
-def knockdown_targets(row: ReleasedRow) -> list[ReleasedIdentifierPerturbation]:
-    """One perturbation per "Maps to" entry, under the identifier the table releases."""
+def knockdown_targets(
+    row: ReleasedRow, host: str = HOST_FIRST_ROUND.value
+) -> list[ReleasedIdentifierPerturbation]:
+    """One perturbation per "Maps to" entry, under the identifier the table releases.
+
+    ``host`` is the background strain Table S4's Host column names for the round the
+    row belongs to, verbatim: ``BY4741 Δtrp1`` for the nine first-round cassettes and
+    ``BY4741 trp1::adhkd3`` for the two second-round ones.
+    """
     return [
         ReleasedIdentifierPerturbation(
             systematic_gene_name=target.maps_to,
@@ -1035,7 +1123,7 @@ def knockdown_targets(row: ReleasedRow) -> list[ReleasedIdentifierPerturbation]:
             ),
             strain_label=row.target_name,
             released_kind=ReleasedKind.rnai_knockdown,
-            strain_id="BY4741",
+            strain_id=host,
         )
         for target in row.targets
     ]
@@ -1044,13 +1132,14 @@ def knockdown_targets(row: ReleasedRow) -> list[ReleasedIdentifierPerturbation]:
 def genotype_for(row: ReleasedRow) -> Genotype:
     """The strain of one released row: host edits + machinery + cassette + its targets."""
     perturbations: list[Any] = [*rnai_machinery()]
+    host = HOST_SECOND_ROUND.value if row.table == "Table 3" else HOST_FIRST_ROUND.value
     if row.table == "Table 3":
         perturbations.append(knockdown_cassette(PARENT_ROW, integrated=True))
-        perturbations.extend(knockdown_targets(PARENT_ROW))
+        perturbations.extend(knockdown_targets(PARENT_ROW, host))
     else:
         perturbations.append(trp1_deletion())
     perturbations.append(knockdown_cassette(row, integrated=False))
-    perturbations.extend(knockdown_targets(row))
+    perturbations.extend(knockdown_targets(row, host))
     return Genotype(perturbations=perturbations)
 
 
@@ -1283,6 +1372,19 @@ class RnaiToleranceCrook2016Dataset(ExperimentDataset):
                         }
                         for row in RELEASED_ROWS
                     ],
+                },
+                {
+                    "rule": "figure_percentages_are_not_records",
+                    "scope": "figure",
+                    "description": (
+                        "the percentages the Results read off Figs S4, 6d and 7b for "
+                        "these strains are ratios to a control growth (or one-day OD) "
+                        "the paper never releases, with no absolute value, no "
+                        "uncertainty and no replicate design of their own; each is "
+                        "listed verbatim here and none is turned into a record"
+                    ),
+                    "n_records": 0,
+                    "items": list(FIGURE_RELATIVE_STATEMENTS),
                 },
             ],
         )

@@ -156,8 +156,12 @@ def test_a_first_round_genotype_is_host_machinery_cassette_and_its_targets() -> 
     assert {p.strain_label for p in targets} == {"Hsp70 KD (1)"}
     assert targets[0].mechanism_so == ("SO:0000337", "RNAi_reagent")
     assert targets[0].crispr is None
+    assert {p.strain_id for p in targets} == {"BY4741 Δtrp1"}
+    assert cassette.source_organism == "Saccharomyces cerevisiae"
+    assert cassette.replicon_statement == "centromeric plasmid"
     trp1 = next(p for p in released if p.released_kind is ReleasedKind.deletion)
     assert (trp1.systematic_gene_name, trp1.cassette) == ("trp1", "KanMX")
+    assert trp1.strain_id == "BY4741 Δtrp1" == c.HOST_FIRST_ROUND.value
 
 
 def test_a_second_round_genotype_carries_the_integrated_adh1_kd_3_parent() -> None:
@@ -185,6 +189,9 @@ def test_a_second_round_genotype_carries_the_integrated_adh1_kd_3_parent() -> No
         "ENO1",
     }
     assert not [p for p in released if p.released_kind is ReleasedKind.deletion]
+    assert {p.strain_id for p in released} == {"BY4741 trp1::adhkd3"}
+    assert c.HOST_SECOND_ROUND.value == "BY4741 trp1::adhkd3"
+    assert parent.replicon_statement is None
 
 
 def test_the_rnai_machinery_is_the_same_constant_background_everywhere() -> None:
@@ -195,7 +202,33 @@ def test_the_rnai_machinery_is_the_same_constant_background_everywhere() -> None
         assert perturbation.source_organism == "Saccharomyces castellii"
         assert perturbation.construct_name == "p415-GPD-Dicer-TEF-Ago2"
         assert perturbation.localization is Localization.episomal_replicon
+        assert perturbation.replicon_statement == "centromeric plasmid"
     assert "Dicer and Argonaute from S. castelli" in c.MACHINERY_ORGANISM.quote
+    assert "on a centromeric plasmid" in c.MACHINERY_REPLICON.quote
+
+
+def test_the_figure_percentages_are_listed_verbatim_and_not_stored() -> None:
+    """The four Results percentages read off Figs S4, 6d and 7b, each with its pin."""
+    statements = c.FIGURE_RELATIVE_STATEMENTS
+    assert [s["figure"] for s in statements] == [
+        "Fig. S4A and S4B",
+        "Fig. 6d",
+        "Fig. 7b",
+    ]
+    assert {s["sha256"] for s in statements} == {c.PAPER_MD_SHA256, c.PDF_SHA256}
+    assert "75 \\%" in statements[0]["quote"] and "39 \\%" in statements[0]["quote"]
+    assert "284 \\%" in statements[1]["quote"]
+    assert "347 %" in statements[2]["quote"] and "3100 %" in statements[2]["quote"]
+    mirror_md = _mirror(c.PAPER_MD_REL)
+    mirror_pdf = _mirror(c.PDF_REL)
+    if mirror_md is None or mirror_pdf is None:
+        pytest.skip("raw mirror not mounted")
+    text = {
+        c.PAPER_MD: open(mirror_md).read(),
+        c.PDF_FILENAME: c.normalized_pdf_text(mirror_pdf),
+    }
+    for statement in statements:
+        assert statement["quote"] in text[statement["source_uri"]], statement["figure"]
 
 
 # --------------------------------------------------------------------------- #

@@ -19,6 +19,8 @@ tables, and -- because layout detection runs on the page image at the chosen DPI
 Effective resolution saturates near ~360 DPI (Qwen's pixel budget downsamples
 larger pages back to the cap), so a sweep of ~{300, 350} plus an optional budget
 -raised/tiled escalation covers the useful range; cranking DPI to 600 is wasted.
+MinerU 4.x also caps a rendered page's long edge at 3500 px, about 300 DPI on an
+A4 or Letter page, so on such pages DPIs above that render identically.
 
 The oracle proves completeness of row *coverage*, not correctness of cell values;
 for value precision on noisy scans, prefer cross-pass agreement (a separate step).
@@ -31,7 +33,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from torchcell.literature.manifest import ProcessingRecord
-from torchcell.literature.ocr import ocr_pdf, ocr_provenance_path
+from torchcell.literature.ocr import DEFAULT_TIER, Tier, ocr_pdf, ocr_provenance_path
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
@@ -87,7 +89,7 @@ def extract_scanned(
     parse_keys: Callable[[str], set[str]],
     *,
     dpis: Sequence[int] = (300, 350),
-    backend: str = "vlm-auto-engine",
+    tier: Tier = DEFAULT_TIER,
     expected_keys: Iterable[str] | None = None,
     expected_n: int | None = None,
     **ocr_kwargs: object,
@@ -107,7 +109,7 @@ def extract_scanned(
         pdf_path: The scanned PDF (route born-digital PDFs through the text layer).
         parse_keys: Maps OCR text -> the set of keys (e.g. ids) it contains.
         dpis: Ascending DPIs to try; later passes add resolution and vary the crop.
-        backend: MinerU backend (the VLM handles messy tables far better here).
+        tier: MinerU parse tier (the VLM tiers handle messy tables far better).
         expected_keys: Oracle set of keys the table should contain.
         expected_n: Oracle count of keys the table should contain.
         ocr_kwargs: Forwarded to :func:`ocr_pdf` (e.g. ``device_mode``).
@@ -124,7 +126,7 @@ def extract_scanned(
     found: set[str] = set()
     reports: list[tuple[int, ShapeReport]] = []
     for dpi in dpis:
-        md = ocr_pdf(pdf_path, backend=backend, dpi=dpi, **ocr_kwargs)  # type: ignore[arg-type]
+        md = ocr_pdf(pdf_path, tier=tier, dpi=dpi, **ocr_kwargs)  # type: ignore[arg-type]
         passes.append(
             ProcessingRecord.model_validate_json(ocr_provenance_path(md).read_text())
         )

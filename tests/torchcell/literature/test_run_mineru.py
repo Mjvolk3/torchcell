@@ -1,37 +1,46 @@
 # tests/torchcell/literature/test_run_mineru.py
 # [[tests.torchcell.literature.test_run_mineru]]
 # https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/literature/test_run_mineru.py
-"""The standalone MinerU runner with MinerU faked: per-PDF figures (issue #579).
+"""The standalone MinerU 4.x runner with MinerU faked: per-PDF figures (issue #579).
 
-Fixture: ``mineru``, ``mineru.cli.common``, ``mineru.utils.pdf_image_tools`` and
-``mineru.version`` are fake modules in ``sys.modules``. The fake ``do_parse`` writes the
-tree MinerU writes, ``<output_dir>/<stem>/auto/`` holding ``<stem>.md``,
-``<stem>_content_list.json``, ``<stem>_middle.json`` and ``images/<file>``, from a
-scripted figure list per stem (no ``images/`` at all for an empty list), and records the DPI its page loader is called with
-(``load_images_from_pdf`` defaults to 200, as MinerU's does). Its markdown references
-each figure as ``![](images/<file>)`` and its content list as
-``"img_path": "images/<file>"``; the middle JSON names the bare file. ``HF_HOME`` points
-into ``tmp_path``; no model, GPU or network is touched.
+Fixture: the MinerU 4.x modules the runner imports (``mineru.config``,
+``mineru.parser``, ``mineru.parser.writer``, ``mineru.parser.tier``, ``mineru.render``,
+``mineru.backend.analysis.pdf.images`` and ``.window``, ``mineru.model.registry`` and
+``.download``) and ``docvortex.document.pdf.raster`` are fake modules in
+``sys.modules``. The fake parser's ``parse`` renders its pages through the window
+module's ``load_images_from_pdf_bytes_range`` (default DPI 200, as docvortex's) and
+records the DPI; its ``ParseResult.save`` writes what MinerU 4.x writes into the
+writer's directory: ``markdown.md`` referencing each figure as ``![](images/<file>)``,
+``middle_json.json`` (with ``extensions.mineru.parse_mode``), a
+``structured_content.json`` the runner discards, and ``images/<file>`` from a scripted
+figure list per stem (no ``images/`` for an empty list). The fake
+``render_content_list`` turns the saved middle JSON into ``"img_path": "images/<file>"``
+items. ``sys.addaudithook`` is replaced by a recorder (a real hook cannot be removed),
+package versions are faked, and ``os.environ`` is restored after every test. No model,
+GPU or network is touched.
 
-Contract: an SI PDF run with ``--images-dir images/<stem>`` writes its figures to
-``<out-dir>/images/<stem>/`` and rewrites the markdown and content-list references to
-that directory; two SI PDFs sharing ``si/`` both keep their figures. A re-run of one PDF
-leaves exactly its new figures in its own directory and touches no sibling (another PDF's
-directory, or the flat pre-#579 ``si/images/<file>``). ``paper.pdf`` keeps the flat
-``images/`` and its references unchanged, and its re-run never touches another root
-PDF's ``images/<stem>/``. A reference to a figure MinerU did not write exits 5 before
-anything is written and leaves no scratch. The runner prints ``MINERU_VERSION`` and
-the effective ``MINERU_DPI``.
+Contract: an SI PDF run with ``--pdf <pdf> images/<stem>`` writes its figures to
+``<pdf dir>/images/<stem>/`` and rewrites the markdown and content-list references to
+that directory; two SI PDFs sharing ``si/`` both keep their figures, in one batch or
+two runs. A re-run of one PDF leaves exactly its new figures in its own directory and
+touches no sibling (another PDF's directory, or the flat pre-#579 ``si/images/<file>``).
+``paper.pdf`` keeps the flat ``images/``, and its re-run never touches another root
+PDF's ``images/<stem>/``. A reference to a figure MinerU did not write fails that PDF
+before anything of it is written and leaves no scratch. Each PDF gets one
+``TORCHCELL_OCR_JOB`` line; a failed PDF does not stop the batch.
 
-2026.10.01 (PR #585 reviews): the markdown and content list are replaced atomically and
-only after the figures are in place, so a failed copy leaves the previous markdown and
-figures untouched. A kill later can leave the markdown referencing figures parked in
-the scratch's ``.images.old``; the next run first moves them back (never deleting
-anything) and then starts from a fresh scratch, so even a next run that fails leaves
-every reference on disk resolvable. The kill tests kill the REAL runner at every
-counted filesystem operation, once and twice in a row.
-References are rewritten only in MinerU's three forms (``](images/``,
-``<img src="images/``, ``"img_path": "images/``); prose URLs pass through.
+The markdown and content list are replaced atomically and only after the figures are
+in place, so a failed copy leaves the previous markdown and figures untouched. A kill
+later can leave the markdown referencing figures parked in the scratch's
+``.images.old``; the next run first moves them back (never deleting anything) and then
+starts from a fresh scratch. The kill tests kill the REAL runner at every counted
+filesystem operation, once and twice in a row; the kill is a ``BaseException``, as a
+real kill cannot be caught by the runner's per-PDF error handling.
+
+2026.11.30 (MinerU 4.2.3 port): the runner drives ``MinerUParser`` in-process (no
+``do_parse``), takes several PDFs, sets the privacy environment and the network guard
+before importing MinerU, refuses a configured remote VLM, and fetches models only with
+``--fetch-models``.
 """
 
 from __future__ import annotations
@@ -39,108 +48,205 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import socket
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
 
 from torchcell.literature import _run_mineru as runner
 
+VERSIONS = {name: f"{i}.0" for i, name in enumerate(runner.RECORDED_PACKAGES)}
+
 
 class _FakeMinerU:
-    """Scripted MinerU: ``figures[stem]`` is the list of figure files to write."""
+    """Scripted MinerU 4.x: ``figures[stem]`` is the list of figure files to write."""
 
     def __init__(self, figures: dict[str, list[str]], extra_refs: list[str]) -> None:
         self.figures = figures
         self.extra_refs = extra_refs
         self.dpis: list[int] = []
+        self.parsers: list[dict[str, Any]] = []
+        self.parsed: list[tuple[str, str]] = []
+        self.fetched: list[tuple[str, str | None]] = []
+        self.server_url = ""
+        self.title_leveling = False
+        self.fail: dict[str, Exception] = {}
 
-    def load_images_from_pdf(self, pdf_bytes: bytes, dpi: int = 200) -> list[Any]:
+    def load_images_from_pdf_bytes_range(
+        self, pdf_bytes: bytes = b"", dpi: int = 200, **kwargs: Any
+    ) -> list[Any]:
         self.dpis.append(dpi)
         return []
 
-    def do_parse(
-        self,
-        output_dir: str,
-        pdf_file_names: list[str],
-        pdf_bytes_list: list[bytes],
-        p_lang_list: list[str],
-        backend: str,
-        parse_method: str,
-    ) -> None:
-        (stem,) = pdf_file_names
-        pit = sys.modules["mineru.utils.pdf_image_tools"]
-        pit.load_images_from_pdf(pdf_bytes_list[0])
-        auto = Path(output_dir) / stem / "auto"
-        auto.mkdir(parents=True)
-        names = self.figures[stem]
-        if names:
-            (auto / "images").mkdir()
-        for name in names:
-            (auto / "images" / name).write_bytes(f"{stem}:{name}".encode())
-        refs = names + self.extra_refs
-        (auto / f"{stem}.md").write_text(
-            f"# {stem}\n" + "".join(f"![](images/{n})\n" for n in refs)
+    def parser_class(self) -> type:
+        fake = self
+
+        class MinerUParser:
+            def __init__(self, **kwargs: Any) -> None:
+                fake.parsers.append(kwargs)
+
+            def parse(self, path: Path, page_range: str) -> Any:
+                fake.parsed.append((Path(path).name, page_range))
+                window = sys.modules["mineru.backend.analysis.pdf.window"]
+                window.load_images_from_pdf_bytes_range(pdf_bytes=b"")
+                stem = Path(path).stem
+                if stem in fake.fail:
+                    raise fake.fail[stem]
+                return _FakeResult(stem, fake.figures[stem], fake.extra_refs)
+
+        return MinerUParser
+
+
+class _FakeResult:
+    def __init__(self, stem: str, figures: list[str], extra_refs: list[str]) -> None:
+        self.stem = stem
+        self.figures = figures
+        self.refs = figures + extra_refs
+
+    def save(self, writer: Any) -> None:
+        writer.write_string(
+            "markdown.md",
+            f"# {self.stem}\n" + "".join(f"![](images/{n})\n" for n in self.refs),
         )
-        (auto / f"{stem}_content_list.json").write_text(
-            json.dumps([{"type": "image", "img_path": f"images/{n}"} for n in refs])
-        )
-        (auto / f"{stem}_middle.json").write_text(
-            json.dumps([{"image_path": n} for n in refs])
-        )
+        middle = {
+            "extensions": {"mineru": {"tier": "advanced", "parse_mode": "txt"}},
+            "refs": self.refs,
+        }
+        writer.write_string("middle_json.json", json.dumps(middle))
+        writer.write_string("structured_content.json", "{}")
+        for name in self.figures:
+            writer.write(f"images/{name}", f"{self.stem}:{name}".encode())
+
+
+class _Writer:
+    def __init__(self, parent_dir: str) -> None:
+        self.parent = Path(parent_dir)
+
+    def write(self, path: str, data: bytes) -> None:
+        target = self.parent / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+
+    def write_string(self, path: str, data: str) -> None:
+        target = self.parent / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(data)
+
+
+class _Repo:
+    def __init__(self, name: str, local: Path) -> None:
+        self.name = name
+        self.repos = {"huggingface": f"opendatalab/{name}"}
+        self.local = local
+
+    def local_dir(self) -> Path:
+        return self.local
 
 
 def _install(
     monkeypatch: pytest.MonkeyPatch,
     figures: dict[str, list[str]],
     extra_refs: list[str] | None = None,
+    models_root: Path | None = None,
 ) -> _FakeMinerU:
     fake = _FakeMinerU(figures, extra_refs or [])
-    modules: dict[str, ModuleType] = {
-        name: ModuleType(name)
-        for name in (
-            "mineru",
-            "mineru.cli",
-            "mineru.cli.common",
-            "mineru.utils",
-            "mineru.utils.pdf_image_tools",
-            "mineru.version",
-        )
-    }
-    modules["mineru.cli.common"].do_parse = fake.do_parse  # type: ignore[attr-defined]
-    pit = modules["mineru.utils.pdf_image_tools"]
-    pit.load_images_from_pdf = fake.load_images_from_pdf  # type: ignore[attr-defined]
-    modules["mineru.version"].__version__ = "2.7.6"  # type: ignore[attr-defined]
+    root = models_root or Path("/nonexistent-models")
+    small = _Repo("MinerU-4_models_torch", root / "MinerU-4_models_torch")
+    vlm = _Repo("MinerU2.5-Pro-2605-1.2B", root / "MinerU2.5-Pro-2605-1.2B")
+    names = (
+        "mineru",
+        "mineru.config",
+        "mineru.parser",
+        "mineru.parser.writer",
+        "mineru.parser.tier",
+        "mineru.render",
+        "mineru.backend",
+        "mineru.backend.analysis",
+        "mineru.backend.analysis.pdf",
+        "mineru.backend.analysis.pdf.images",
+        "mineru.backend.analysis.pdf.window",
+        "mineru.model",
+        "mineru.model.registry",
+        "mineru.model.download",
+        "docvortex",
+        "docvortex.document",
+        "docvortex.document.pdf",
+        "docvortex.document.pdf.raster",
+    )
+    modules: dict[str, ModuleType] = {name: ModuleType(name) for name in names}
+    loader = fake.load_images_from_pdf_bytes_range
+    modules[
+        "mineru.backend.analysis.pdf.images"
+    ].load_images_from_pdf_bytes_range = loader  # type: ignore[attr-defined]
+    modules[
+        "mineru.backend.analysis.pdf.window"
+    ].load_images_from_pdf_bytes_range = loader  # type: ignore[attr-defined]
+    modules["docvortex.document.pdf.raster"].DEFAULT_MAX_RENDER_EDGE = 3500  # type: ignore[attr-defined]
+    modules["mineru.config"].get_config = lambda: SimpleNamespace(  # type: ignore[attr-defined]
+        model=SimpleNamespace(vlm=SimpleNamespace(server_url=fake.server_url)),
+        llm_aided=SimpleNamespace(
+            features=SimpleNamespace(
+                title_leveling=fake.title_leveling, cross_page_table_cell_merge=False
+            )
+        ),
+    )
+    parser = modules["mineru.parser"]
+    parser.MinerUParser = fake.parser_class()  # type: ignore[attr-defined]
+    parser.ParseResult = SimpleNamespace(  # type: ignore[attr-defined]
+        from_json=lambda text: SimpleNamespace(middle_json=json.loads(text))
+    )
+    modules["mineru.parser.writer"].FileBasedDataWriter = _Writer  # type: ignore[attr-defined]
+    modules["mineru.parser.tier"].effort_for_tier = {  # type: ignore[attr-defined]
+        "basic": "medium",
+        "standard": "high",
+        "advanced": "xhigh",
+    }.__getitem__
+    modules["mineru.render"].render_content_list = lambda middle: [  # type: ignore[attr-defined]
+        {"type": "image", "img_path": f"images/{n}"} for n in middle["refs"]
+    ]
+    modules["mineru.model.registry"].small_model_repo = lambda: small  # type: ignore[attr-defined]
+    modules["mineru.model.registry"].vlm_model_repo = lambda: vlm  # type: ignore[attr-defined]
+
+    def download_model_repo(repo: _Repo, *, source: str, reuse_ready: bool) -> Path:
+        fake.fetched.append((repo.name, os.environ.get("HF_HUB_OFFLINE")))
+        return repo.local
+
+    modules["mineru.model.download"].download_model_repo = download_model_repo  # type: ignore[attr-defined]
     for name, module in modules.items():
         monkeypatch.setitem(sys.modules, name, module)
         parent, _, child = name.rpartition(".")
         if parent:
             setattr(modules[parent], child, module)
+    monkeypatch.setattr(runner, "_versions", lambda: dict(VERSIONS))
     return fake
 
 
 @pytest.fixture(autouse=True)
-def _env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HF_HOME", str(tmp_path / "hf"))
-    monkeypatch.setenv("MINERU_MODEL_SOURCE", "huggingface")
+def _env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[list[Any]]:
+    """MinerU directories set, ``os.environ`` restored, audit hooks recorded."""
+    saved = dict(os.environ)
+    os.environ["MINERU_HOME"] = str(tmp_path / "mineru-home")
+    os.environ["MINERU_MODEL_BASE_DIR"] = str(tmp_path / "models")
+    hooks: list[Any] = []
+    monkeypatch.setattr(sys, "addaudithook", hooks.append)
+    yield hooks
+    os.environ.clear()
+    os.environ.update(saved)
 
 
-def _run(monkeypatch: pytest.MonkeyPatch, pdf: Path, *extra: str) -> int:
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            "_run_mineru.py",
-            "--pdf-path",
-            str(pdf),
-            "--out-dir",
-            str(pdf.parent),
-            *extra,
-        ],
-    )
+def _run(
+    monkeypatch: pytest.MonkeyPatch,
+    *pdfs: tuple[Path, str],
+    extra: tuple[str, ...] = (),
+) -> int:
+    argv = ["_run_mineru.py"]
+    for pdf, images in pdfs:
+        argv += ["--pdf", str(pdf), images]
+    monkeypatch.setattr(sys, "argv", [*argv, "--tier", "advanced", *extra])
     return runner.main()
 
 
@@ -155,20 +261,33 @@ def _pdf(directory: Path, name: str) -> Path:
     return path
 
 
-def test_two_si_pdfs_both_keep_their_figures(
+def _jobs(out: str) -> list[dict[str, Any]]:
+    return [
+        json.loads(line[len(runner.JOB_PREFIX) :])
+        for line in out.splitlines()
+        if line.startswith(runner.JOB_PREFIX)
+    ]
+
+
+def test_two_si_pdfs_in_one_batch_both_keep_their_figures(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """si1 (two figures) then si2 (one figure) into the same ``si/``: every figure of
-    both is on disk under its own directory, each markdown and content list points at
-    it, the middle JSON is copied unchanged, and no scratch directory is left.
+    """si1 (two figures) and si2 (one figure) in one batch into the same ``si/``: one
+    parser built (tier advanced, method auto, image analysis off), every page of both
+    parsed, every figure on disk under its own directory, each markdown and content
+    list pointing at it, the middle JSON copied unchanged, the structured-content JSON
+    not kept, and no scratch directory left.
     """
     fake = _install(monkeypatch, {"si1": ["a1.jpg", "b1.png"], "si2": ["c2.jpg"]})
     si = tmp_path / "ck" / "si"
     si1, si2 = _pdf(si, "si1.pdf"), _pdf(si, "si2.pdf")
 
-    assert _run(monkeypatch, si1, "--images-dir", "images/si1") == 0
-    assert _run(monkeypatch, si2, "--images-dir", "images/si2", "--dpi", "350") == 0
+    assert _run(monkeypatch, (si1, "images/si1"), (si2, "images/si2")) == 0
 
+    assert fake.parsers == [
+        {"tier": "advanced", "parse_mode": "auto", "image_analysis": False}
+    ]
+    assert fake.parsed == [("si1.pdf", ""), ("si2.pdf", "")]
     assert _tree(si) == [
         "images/si1/a1.jpg",
         "images/si1/b1.png",
@@ -190,22 +309,249 @@ def test_two_si_pdfs_both_keep_their_figures(
         {"type": "image", "img_path": "images/si1/a1.jpg"},
         {"type": "image", "img_path": "images/si1/b1.png"},
     ]
-    assert json.loads((si / "si2_middle.json").read_text()) == [
-        {"image_path": "c2.jpg"}
-    ]
+    assert json.loads((si / "si2_middle.json").read_text())["refs"] == ["c2.jpg"]
     assert (si / "images" / "si1" / "a1.jpg").read_bytes() == b"si1:a1.jpg"
-    assert (si / "images" / "si2" / "c2.jpg").read_bytes() == b"si2:c2.jpg"
-    assert fake.dpis == [200, 350]
+    assert fake.dpis == [200, 200]
     out = capsys.readouterr().out.splitlines()
-    assert out == [
-        "MINERU_VERSION=2.7.6",
-        "MINERU_DPI=200",
+    assert [line for line in out if not line.startswith(runner.JOB_PREFIX)] == [
         f"OK: si1.pdf -> {si}/si1.md",
-        "[mineru] page rasterization DPI -> 350",
-        "MINERU_VERSION=2.7.6",
-        "MINERU_DPI=350",
         f"OK: si2.pdf -> {si}/si2.md",
     ]
+
+
+def test_each_pdf_reports_one_job_line_with_the_facts(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The job line of an ok PDF at ``--dpi 350``: status, resolved parse mode, the
+    tier's two model repos with the commits read from HuggingFace's download metadata
+    (first line of each ``.metadata`` file), versions, tier and effort, the pinned
+    engines, and the DPI facts (default 200, effective 350, edge cap 3500).
+    """
+    models = tmp_path / "models"
+    fake = _install(monkeypatch, {"paper": []}, models_root=models)
+    meta = models / "MinerU2.5-Pro-2605-1.2B" / ".cache" / "huggingface" / "download"
+    meta.mkdir(parents=True)
+    (meta / "model.safetensors.metadata").write_text("08aa\nabcdef\n1.0\n")
+    (meta / "config.json.metadata").write_text("08aa\n0123\n1.0\n")
+    paper = _pdf(tmp_path / "ck", "paper.pdf")
+
+    assert _run(monkeypatch, (paper, "images"), extra=("--dpi", "350")) == 0
+
+    (job,) = _jobs(capsys.readouterr().out)
+    seconds = job.pop("seconds")
+    assert isinstance(seconds, float)
+    assert job == {
+        "pdf": str(paper),
+        "images_dir": "images",
+        "error": None,
+        "status": "ok",
+        "parse_mode": "txt",
+        "models": [
+            {
+                "name": "MinerU-4_models_torch",
+                "repo": "opendatalab/MinerU-4_models_torch",
+                "revisions": [],
+            },
+            {
+                "name": "MinerU2.5-Pro-2605-1.2B",
+                "repo": "opendatalab/MinerU2.5-Pro-2605-1.2B",
+                "revisions": ["08aa"],
+            },
+        ],
+        "versions": VERSIONS,
+        "tier": "advanced",
+        "effort": "xhigh",
+        "method": "auto",
+        "image_analysis": False,
+        "small_backend": "torch",
+        "vlm_engine": "vllm",
+        "table_device": "cpu",
+        "dpi_default": 200,
+        "dpi": 350,
+        "max_render_edge_px": 3500,
+    }
+    assert fake.dpis == [350]
+
+
+def test_the_environment_is_pinned_and_the_guard_installed_before_mineru(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, _env: list[Any]
+) -> None:
+    """Whatever the caller exported (telemetry on, an online model source), the run
+    has telemetry, usage stats and HF telemetry off, models from the local directory
+    only with HF offline, the torch backend and vLLM engine pinned, tables on CPU, and
+    exactly one audit hook, the network guard.
+    """
+    _install(monkeypatch, {"paper": []})
+    os.environ["MINERU_TELEMETRY_DISABLED"] = "0"
+    os.environ["MINERU_MODEL_SOURCE"] = "huggingface"
+    paper = _pdf(tmp_path / "ck", "paper.pdf")
+
+    assert _run(monkeypatch, (paper, "images")) == 0
+
+    assert {k: os.environ[k] for k in runner.PRIVACY_ENV} == runner.PRIVACY_ENV
+    assert {
+        k: os.environ[k]
+        for k in (
+            "MINERU_MODEL_SOURCE",
+            "HF_HUB_OFFLINE",
+            "MINERU_MODEL_SMALL_BACKEND",
+            "MINERU_MODEL_VLM_ENGINE",
+            "MINERU_TABLE_DEVICE",
+            "VLLM_USE_FLASHINFER_SAMPLER",
+        )
+    } == {
+        "MINERU_MODEL_SOURCE": "local",
+        "HF_HUB_OFFLINE": "1",
+        "MINERU_MODEL_SMALL_BACKEND": "torch",
+        "MINERU_MODEL_VLM_ENGINE": "vllm",
+        "MINERU_TABLE_DEVICE": "cpu",
+        "VLLM_USE_FLASHINFER_SAMPLER": "0",
+    }
+    assert _env == [runner._network_guard]
+
+
+def test_fetch_models_downloads_the_tier_online_and_parses_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, _env: list[Any]
+) -> None:
+    """``--fetch-models`` with no PDF: the small and VLM repos are downloaded with HF
+    online (``HF_HUB_OFFLINE`` unset, source huggingface), no guard is installed, no
+    parser is built. A basic tier downloads only the small models.
+    """
+    fake = _install(monkeypatch, {})
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    monkeypatch.setattr(
+        sys, "argv", ["_run_mineru.py", "--tier", "standard", "--fetch-models"]
+    )
+    assert runner.main() == 0
+    assert fake.fetched == [
+        ("MinerU-4_models_torch", None),
+        ("MinerU2.5-Pro-2605-1.2B", None),
+    ]
+    assert os.environ["MINERU_MODEL_SOURCE"] == "huggingface"
+    assert _env == []
+    assert fake.parsers == []
+
+    fake.fetched.clear()
+    monkeypatch.setattr(
+        sys, "argv", ["_run_mineru.py", "--tier", "basic", "--fetch-models"]
+    )
+    assert runner.main() == 0
+    assert fake.fetched == [("MinerU-4_models_torch", None)]
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--tier", "advanced"],
+        ["--tier", "advanced", "--fetch-models", "--pdf", "x.pdf", "images"],
+    ],
+)
+def test_pdfs_and_fetch_models_are_exclusive(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], argv: list[str]
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["_run_mineru.py", *argv])
+    with pytest.raises(SystemExit) as exited:
+        runner.main()
+    assert exited.value.code == 2
+    assert "give one or more --pdf, or --fetch-models alone" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("remote", ["server_url", "title_leveling"])
+def test_a_configured_remote_service_is_exit_6_before_parsing(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    remote: str,
+) -> None:
+    """A VLM server URL or an LLM-aided feature (which calls a remote LLM) in MinerU's
+    config refuses the run: exit 6, the exact stderr line, nothing parsed.
+    """
+    fake = _install(monkeypatch, {"paper": []})
+    if remote == "server_url":
+        fake.server_url = "https://mineru.net/"
+    else:
+        fake.title_leveling = True
+    paper = _pdf(tmp_path / "ck", "paper.pdf")
+    assert _run(monkeypatch, (paper, "images")) == 6
+    assert capsys.readouterr().err == (
+        "ERROR: a remote VLM server or LLM-aided feature is configured; "
+        "torchcell OCR runs locally only\n"
+    )
+    assert fake.parsed == []
+
+
+class _Sock:
+    def __init__(self, family: int) -> None:
+        self.family = family
+
+
+_LOCAL_TRAFFIC: list[tuple[str, tuple[Any, ...]]] = [
+    ("socket.connect", (_Sock(socket.AF_UNIX), "/tmp/vllm.sock")),
+    ("socket.connect", (_Sock(socket.AF_INET), ("127.0.0.1", 5555))),
+    ("socket.connect", (_Sock(socket.AF_INET6), ("::1", 5555, 0, 0))),
+    ("socket.connect", (_Sock(socket.AF_INET), ("localhost", 80))),
+    ("socket.getaddrinfo", ("localhost", 80, 0, 0, 0)),
+    ("socket.getaddrinfo", (None, 80, 0, 0, 0)),
+    ("socket.getaddrinfo", ("127.0.0.2", 80, 0, 0, 0)),
+    ("open", ("/etc/hosts", "r", 0)),
+]
+
+
+def test_the_network_guard_lets_local_traffic_through() -> None:
+    """Unix sockets, loopback addresses and names, a ``None`` host and events other
+    than connect and DNS lookups all pass: no refusal reason for any of them.
+    """
+    assert [runner._refusal(event, args) for event, args in _LOCAL_TRAFFIC] == [
+        None
+    ] * len(_LOCAL_TRAFFIC)
+
+
+@pytest.mark.parametrize(
+    ("event", "args", "message"),
+    [
+        (
+            "socket.connect",
+            (_Sock(socket.AF_INET), ("52.84.150.39", 443)),
+            "refused connection to ('52.84.150.39', 443): MinerU OCR runs offline",
+        ),
+        (
+            "socket.connect",
+            (_Sock(socket.AF_INET), ("mineru.net", 443)),
+            "refused connection to ('mineru.net', 443): MinerU OCR runs offline",
+        ),
+        (
+            "socket.getaddrinfo",
+            ("huggingface.co", 443, 0, 0, 0),
+            "refused DNS lookup of 'huggingface.co': OCR is offline",
+        ),
+    ],
+)
+def test_the_network_guard_refuses_every_other_host(
+    event: str, args: tuple[Any, ...], message: str
+) -> None:
+    with pytest.raises(runner.NetworkRefusedError) as refused:
+        runner._network_guard(event, args)
+    assert str(refused.value) == message
+
+
+def test_a_failed_pdf_is_reported_and_the_batch_continues(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """si1's parse raises: its job line says failed with the traceback, nothing of it
+    is written, si2 is still OCR'd, and the exit code is 1.
+    """
+    fake = _install(monkeypatch, {"si1": ["a.jpg"], "si2": ["b.jpg"]})
+    fake.fail["si1"] = RuntimeError("CUDA out of memory")
+    si = tmp_path / "ck" / "si"
+    si1, si2 = _pdf(si, "si1.pdf"), _pdf(si, "si2.pdf")
+
+    assert _run(monkeypatch, (si1, "images/si1"), (si2, "images/si2")) == 1
+
+    first, second = _jobs(capsys.readouterr().out)
+    assert (first["status"], first["parse_mode"]) == ("failed", None)
+    assert first["error"].rstrip().endswith("RuntimeError: CUDA out of memory")
+    assert (second["status"], second["error"]) == ("ok", None)
+    assert sorted(p.name for p in si.iterdir() if p.suffix == ".md") == ["si2.md"]
 
 
 def test_a_rerun_replaces_only_its_own_figures(
@@ -222,18 +568,18 @@ def test_a_rerun_replaces_only_its_own_figures(
     si1, si2 = _pdf(si, "si1.pdf"), _pdf(si, "si2.pdf")
     (si / "images").mkdir(parents=True)
     (si / "images" / "legacy.jpg").write_bytes(b"legacy")
-    assert _run(monkeypatch, si1, "--images-dir", "images/si1") == 0
-    assert _run(monkeypatch, si2, "--images-dir", "images/si2") == 0
+    assert _run(monkeypatch, (si1, "images/si1")) == 0
+    assert _run(monkeypatch, (si2, "images/si2")) == 0
 
     figures["si1"] = ["z1.jpg"]
-    assert _run(monkeypatch, si1, "--images-dir", "images/si1") == 0
+    assert _run(monkeypatch, (si1, "images/si1")) == 0
     assert _tree(si / "images") == ["legacy.jpg", "si1/z1.jpg", "si2/c2.jpg"]
     assert (si / "si1.md").read_text() == "# si1\n![](images/si1/z1.jpg)\n"
     assert (si / "images" / "si2" / "c2.jpg").read_bytes() == b"si2:c2.jpg"
     assert (si / "images" / "legacy.jpg").read_bytes() == b"legacy"
 
     figures["si1"] = []
-    assert _run(monkeypatch, si1, "--images-dir", "images/si1") == 0
+    assert _run(monkeypatch, (si1, "images/si1")) == 0
     assert _tree(si / "images") == ["legacy.jpg", "si2/c2.jpg"]
     assert not (si / "images" / "si1").exists()
     assert (si / "si1.md").read_text() == "# si1\n"
@@ -243,17 +589,16 @@ def test_a_rerun_replaces_only_its_own_figures(
 def test_the_paper_keeps_the_flat_images_directory(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """``paper.pdf`` with the default ``--images-dir images``: figures directly under
-    ``images/`` and the references exactly as MinerU wrote them. A re-run replaces
-    the old figure.
+    """``paper.pdf`` with ``images``: figures directly under ``images/`` and the
+    references exactly as MinerU wrote them. A re-run replaces the old figure.
     """
     figures = {"paper": ["p1.jpg"]}
     _install(monkeypatch, figures)
     root = tmp_path / "ck"
     paper = _pdf(root, "paper.pdf")
-    assert _run(monkeypatch, paper) == 0
+    assert _run(monkeypatch, (paper, "images")) == 0
     figures["paper"] = ["p2.jpg"]
-    assert _run(monkeypatch, paper) == 0
+    assert _run(monkeypatch, (paper, "images")) == 0
 
     assert _tree(root) == [
         "images/p2.jpg",
@@ -268,19 +613,23 @@ def test_the_paper_keeps_the_flat_images_directory(
     ]
 
 
-def test_a_reference_to_an_unwritten_figure_exits_5_and_writes_nothing(
+def test_a_reference_to_an_unwritten_figure_fails_the_pdf_and_writes_nothing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The markdown references ``ghost.jpg``, which MinerU did not write: exit 5 with
-    the exact stderr line; the PDF's directory gains no markdown, JSON, figure or
-    scratch directory.
+    """The markdown references ``ghost.jpg``, which MinerU did not write: the exact
+    stderr line, a failed job naming the reason, exit 1; the PDF's directory gains no
+    markdown, JSON, figure or scratch directory.
     """
     _install(monkeypatch, {"si1": ["a1.jpg"]}, extra_refs=["ghost.jpg"])
     si = tmp_path / "ck" / "si"
     si1 = _pdf(si, "si1.pdf")
-    assert _run(monkeypatch, si1, "--images-dir", "images/si1") == 5
-    assert capsys.readouterr().err == (
-        "ERROR: si1.md references images/ghost.jpg, not produced\n"
+    assert _run(monkeypatch, (si1, "images/si1")) == 1
+    captured = capsys.readouterr()
+    assert captured.err == "ERROR: si1.md references images/ghost.jpg, not produced\n"
+    ((job),) = _jobs(captured.out)
+    assert (job["status"], job["error"]) == (
+        "failed",
+        "the markdown references a figure MinerU did not write",
     )
     assert sorted(p.name for p in si.iterdir()) == ["si1.pdf"]
 
@@ -320,12 +669,13 @@ def test_rewrite_image_refs_refuses_an_unknown_figure() -> None:
 def test_dpi_patch_reads_module_dicts_and_never_triggers_lazy_attributes(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """``_patch_dpi`` finds the modules that imported ``load_images_from_pdf`` by
-    name through their ``__dict__``: a lazy module in ``sys.modules`` whose
-    ``__getattr__`` would import heavy optional dependencies (transformers does this,
-    reaching torchvision; CI failure on PR #585) is never asked for the attribute,
-    and a ``None`` entry (an import blocked in ``sys.modules``) is skipped.
-    An importer that bound the function by name is patched to force the DPI.
+    """``_patch_dpi`` finds the modules that imported
+    ``load_images_from_pdf_bytes_range`` by name through their ``__dict__``: a lazy
+    module in ``sys.modules`` whose ``__getattr__`` would import heavy optional
+    dependencies (transformers does this, reaching torchvision; CI failure on PR #585)
+    is never asked for the attribute, and a ``None`` entry (an import blocked in
+    ``sys.modules``) is skipped. Every importer that bound the function by name is
+    patched to force the DPI, even when the caller passes one.
     """
     fake = _install(monkeypatch, {})
 
@@ -335,47 +685,49 @@ def test_dpi_patch_reads_module_dicts_and_never_triggers_lazy_attributes(
 
     monkeypatch.setitem(sys.modules, "lazy_heavy", _Lazy("lazy_heavy"))
     monkeypatch.setitem(sys.modules, "blocked_import", None)
-    importer = ModuleType("mineru_importer")
-    original = sys.modules["mineru.utils.pdf_image_tools"].load_images_from_pdf
-    importer.load_images_from_pdf = original  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "mineru_importer", importer)
+    images = sys.modules["mineru.backend.analysis.pdf.images"]
+    original = images.load_images_from_pdf_bytes_range
 
     runner._patch_dpi(350)
 
     assert capsys.readouterr().out == "[mineru] page rasterization DPI -> 350\n"
-    patched = vars(importer)["load_images_from_pdf"]
+    window = sys.modules["mineru.backend.analysis.pdf.window"]
+    patched = vars(window)["load_images_from_pdf_bytes_range"]
     assert patched is not original
-    assert sys.modules["mineru.utils.pdf_image_tools"].load_images_from_pdf is patched
-    patched(b"")
+    assert images.load_images_from_pdf_bytes_range is patched
+    patched(pdf_bytes=b"", dpi=100)
     assert fake.dpis == [350]
 
 
 def test_a_rerun_after_a_failed_copy_succeeds(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The second run of si1 dies in the figure copy (``OSError``): ``si1.md`` still
-    references the old figure, which is still in place. The third run succeeds with
-    exactly the new figures and matching references, and no scratch is left.
+    """The second run of si1 dies in the figure copy (``OSError``): the PDF is
+    reported failed, ``si1.md`` still references the old figure, which is still in
+    place. The third run succeeds with exactly the new figures and matching
+    references, and no scratch is left.
     """
     figures = {"si1": ["old.jpg"]}
     _install(monkeypatch, figures)
     si = tmp_path / "ck" / "si"
     si1 = _pdf(si, "si1.pdf")
-    assert _run(monkeypatch, si1, "--images-dir", "images/si1") == 0
+    assert _run(monkeypatch, (si1, "images/si1")) == 0
 
     figures["si1"] = ["new1.jpg", "new2.jpg"]
 
     def broken_copytree(*args: Any, **kwargs: Any) -> None:
         raise OSError("disk full")
 
+    capsys.readouterr()
     with monkeypatch.context() as patch:
         patch.setattr("shutil.copytree", broken_copytree)
-        with pytest.raises(OSError, match="disk full"):
-            _run(monkeypatch, si1, "--images-dir", "images/si1")
+        assert _run(monkeypatch, (si1, "images/si1")) == 1
+    ((job),) = _jobs(capsys.readouterr().out)
+    assert job["error"].rstrip().endswith("OSError: disk full")
     assert (si / "si1.md").read_text() == "# si1\n![](images/si1/old.jpg)\n"
     assert _tree(si / "images") == ["si1/old.jpg"]
 
-    assert _run(monkeypatch, si1, "--images-dir", "images/si1") == 0
+    assert _run(monkeypatch, (si1, "images/si1")) == 0
     assert _tree(si / "images") == ["si1/new1.jpg", "si1/new2.jpg"]
     assert (si / "si1.md").read_text() == (
         "# si1\n![](images/si1/new1.jpg)\n![](images/si1/new2.jpg)\n"
@@ -401,7 +753,7 @@ def test_a_rerun_after_a_kill_between_the_moves_succeeds(
     _install(monkeypatch, figures)
     si = tmp_path / "ck" / "si"
     si1 = _pdf(si, "si1.pdf")
-    assert _run(monkeypatch, si1, "--images-dir", "images/si1") == 0
+    assert _run(monkeypatch, (si1, "images/si1")) == 0
     scratch = si / ".mineru_scratch_si1"
     (scratch / ".images.old").mkdir(parents=True)
     (scratch / ".images.new").mkdir()
@@ -409,7 +761,7 @@ def test_a_rerun_after_a_kill_between_the_moves_succeeds(
     (scratch / ".images.new" / "half.jpg").write_bytes(b"half")
 
     figures["si1"] = ["new.jpg"]
-    assert _run(monkeypatch, si1, "--images-dir", "images/si1") == 0
+    assert _run(monkeypatch, (si1, "images/si1")) == 0
     assert _tree(si / "images") == ["si1/new.jpg"]
     assert (si / "si1.md").read_text() == "# si1\n![](images/si1/new.jpg)\n"
     assert not scratch.exists()
@@ -426,10 +778,9 @@ def test_a_paper_rerun_keeps_another_root_pdfs_figures(
     _install(monkeypatch, figures)
     root = tmp_path / "ck"
     som, paper = _pdf(root, "SOM.pdf"), _pdf(root, "paper.pdf")
-    assert _run(monkeypatch, paper) == 0
-    assert _run(monkeypatch, som, "--images-dir", "images/SOM") == 0
+    assert _run(monkeypatch, (paper, "images"), (som, "images/SOM")) == 0
     figures["paper"] = ["p2.jpg"]
-    assert _run(monkeypatch, paper) == 0
+    assert _run(monkeypatch, (paper, "images")) == 0
 
     assert _tree(root / "images") == ["SOM/s1.jpg", "p2.jpg"]
     assert (root / "images" / "SOM" / "s1.jpg").read_bytes() == b"SOM:s1.jpg"
@@ -437,12 +788,12 @@ def test_a_paper_rerun_keeps_another_root_pdfs_figures(
     assert (root / "paper.md").read_text() == "# paper\n![](images/p2.jpg)\n"
 
     figures["paper"] = []
-    assert _run(monkeypatch, paper) == 0
+    assert _run(monkeypatch, (paper, "images")) == 0
     assert _tree(root / "images") == ["SOM/s1.jpg"]
 
 
-class _Killed(Exception):
-    """Raised by :class:`_Killer` in place of a filesystem operation."""
+class _Killed(BaseException):
+    """Raised by :class:`_Killer` in place of a filesystem operation (uncatchable)."""
 
 
 class _Killer:
@@ -489,12 +840,12 @@ class _Killer:
         monkeypatch.setattr(shutil, "rmtree", wrap("rmtree"))
 
     def run(
-        self, monkeypatch: pytest.MonkeyPatch, pdf: Path, at: int, *extra: str
+        self, monkeypatch: pytest.MonkeyPatch, pdf: Path, at: int, images: str
     ) -> int | None:
         """One runner call killed at operation ``at`` (0: never); None if killed."""
         self.count, self.at, self.fired, self.active = 0, at, False, True
         try:
-            return _run(monkeypatch, pdf, *extra)
+            return _run(monkeypatch, (pdf, images))
         except _Killed:
             return None
         finally:
@@ -516,22 +867,21 @@ def _kill_sequence(
 ) -> tuple[Path, list[bool]]:
     """Run 1 writes figures a, b, c. Each later run writes d, e and is killed at
     the given operation; a final run references a figure MinerU did not write and
-    exits 5. Returns the ``si`` directory and whether each kill fired.
+    fails. Returns the ``si`` directory and whether each kill fired.
     """
     figures = {"si1": ["a.jpg", "b.jpg", "c.jpg"]}
     fake = _install(monkeypatch, figures)
     killer = _Killer(monkeypatch)
     si = tmp_path / "ck" / "si"
     si1 = _pdf(si, "si1.pdf")
-    args = ("--images-dir", "images/si1")
-    assert killer.run(monkeypatch, si1, 0, *args) == 0
+    assert killer.run(monkeypatch, si1, 0, "images/si1") == 0
     figures["si1"] = ["d.jpg", "e.jpg"]
     fired = []
     for at in kills:
-        killer.run(monkeypatch, si1, at, *args)
+        killer.run(monkeypatch, si1, at, "images/si1")
         fired.append(killer.fired)
     fake.extra_refs = ["ghost.jpg"]
-    assert killer.run(monkeypatch, si1, 0, *args) == 5
+    assert killer.run(monkeypatch, si1, 0, "images/si1") == 1
     return si, fired
 
 
@@ -539,11 +889,11 @@ def test_any_single_kill_then_a_failing_rerun_leaves_every_reference_resolvable(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """The real runner is killed at each of its counted operations in turn (the
-    MinerU writes, the figure copy, every move out of and into ``images/si1``, the
-    markdown and content-list replacement, the scratch removal), then a run exits 5.
-    After every such sequence each reference in the markdown and content list on disk
-    resolves, and no scratch remains. The loop stops at the first count that no
-    longer fires, which must be past 12 operations.
+    MinerU writes and the export renames, the figure copy, every move out of and into
+    ``images/si1``, the markdown and content-list replacement, the scratch removal),
+    then a run fails. After every such sequence each reference in the markdown and
+    content list on disk resolves, and no scratch remains. The loop stops at the first
+    count that no longer fires, which must be past 12 operations.
     """
     at = 1
     while True:
@@ -562,7 +912,7 @@ def test_any_double_kill_then_a_failing_rerun_leaves_every_reference_resolvable(
 ) -> None:
     """Two consecutive killed runs (every pair of kill points, the second run's
     kills include the move-back of the first run's parked figures and the scratch
-    removal), then a run that exits 5: every reference on disk resolves. This is
+    removal), then a run that fails: every reference on disk resolves. This is
     the sequence where a recovery that deleted files lost the only copy of a, b, c.
     """
     pairs = 0
@@ -590,15 +940,14 @@ def test_a_kill_during_install_then_during_recovery_keeps_the_old_figures(
 ) -> None:
     """The reviewer's sequence: run 2 is killed after moving a, b, c aside and
     ``d.jpg`` in; run 3 is killed while moving the parked figures back (after
-    ``a.jpg``); run 4 exits 5. ``images/si1`` holds a, b, c (and the orphan d), and
+    ``a.jpg``); run 4 fails. ``images/si1`` holds a, b, c (and the orphan d), and
     the old markdown, which references a, b, c, resolves.
     """
     figures = {"si1": ["a.jpg", "b.jpg", "c.jpg"]}
     fake = _install(monkeypatch, figures)
     si = tmp_path / "ck" / "si"
     si1 = _pdf(si, "si1.pdf")
-    args = ("--images-dir", "images/si1")
-    assert _run(monkeypatch, si1, *args) == 0
+    assert _run(monkeypatch, (si1, "images/si1")) == 0
     figures["si1"] = ["d.jpg", "e.jpg"]
     original = Path.rename
     seen: list[tuple[str, str]] = []
@@ -614,13 +963,13 @@ def test_a_kill_during_install_then_during_recovery_keeps_the_old_figures(
     with monkeypatch.context() as patch:
         patch.setattr(Path, "rename", killing_rename)
         with pytest.raises(_Killed, match="installing"):
-            _run(monkeypatch, si1, *args)
+            _run(monkeypatch, (si1, "images/si1"))
         assert _tree(si / "images") == ["si1/d.jpg"]
         with pytest.raises(_Killed, match="restoring"):
-            _run(monkeypatch, si1, *args)
+            _run(monkeypatch, (si1, "images/si1"))
     assert _tree(si / "images") == ["si1/a.jpg", "si1/d.jpg"]
     fake.extra_refs = ["ghost.jpg"]
-    assert _run(monkeypatch, si1, *args) == 5
+    assert _run(monkeypatch, (si1, "images/si1")) == 1
     assert _tree(si / "images") == ["si1/a.jpg", "si1/b.jpg", "si1/c.jpg", "si1/d.jpg"]
     assert (si / "si1.md").read_text() == (
         "# si1\n![](images/si1/a.jpg)\n![](images/si1/b.jpg)\n![](images/si1/c.jpg)\n"
@@ -629,41 +978,8 @@ def test_a_kill_during_install_then_during_recovery_keeps_the_old_figures(
 
 
 # --------------------------------------------------------------------------- #
-# 2026.10.06 (Phase 21): the early exits (2, 3, 4), ``_ensure_hf_home`` on every
-# branch, and a MinerU tree with no content list or middle JSON.
+# Early exits (2, 4) and a MinerU tree with no markdown.
 # --------------------------------------------------------------------------- #
-def test_ensure_hf_home_keeps_an_existing_hf_home(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    monkeypatch.setenv("HF_HOME", str(tmp_path / "given"))
-    monkeypatch.setenv("DATA_ROOT", str(tmp_path / "root"))
-    assert runner._ensure_hf_home() == 0
-    assert os.environ["HF_HOME"] == str(tmp_path / "given")
-    assert not (tmp_path / "root").exists()
-
-
-def test_ensure_hf_home_derives_it_from_data_root(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    """``$DATA_ROOT/models/mineru/hf_cache`` is created and exported."""
-    monkeypatch.delenv("HF_HOME")
-    monkeypatch.setenv("DATA_ROOT", str(tmp_path / "root"))
-    assert runner._ensure_hf_home() == 0
-    expected = tmp_path / "root" / "models" / "mineru" / "hf_cache"
-    assert os.environ["HF_HOME"] == str(expected)
-    assert expected.is_dir()
-
-
-def test_ensure_hf_home_without_either_variable_is_exit_4(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    monkeypatch.delenv("HF_HOME")
-    monkeypatch.delenv("DATA_ROOT", raising=False)
-    assert runner._ensure_hf_home() == 4
-    assert capsys.readouterr().err == "ERROR: set HF_HOME or DATA_ROOT for MinerU\n"
-    assert "HF_HOME" not in os.environ
-
-
 def test_find_first_returns_none_when_absent(tmp_path: Path) -> None:
     (tmp_path / "a" / "b").mkdir(parents=True)
     (tmp_path / "a" / "b" / "x.md").write_text("x")
@@ -674,65 +990,74 @@ def test_find_first_returns_none_when_absent(tmp_path: Path) -> None:
 def test_a_missing_pdf_is_exit_2_before_anything_is_made(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    _install(monkeypatch, {})
+    """The second PDF of a batch is absent: exit 2 naming it, the first is not parsed."""
+    fake = _install(monkeypatch, {"a": []})
+    a = _pdf(tmp_path / "out", "a.pdf")
     pdf = tmp_path / "out" / "nope.pdf"
-    assert _run(monkeypatch, pdf) == 2
+    assert _run(monkeypatch, (a, "images/a"), (pdf, "images/nope")) == 2
     assert capsys.readouterr().err == f"ERROR: PDF not found: {pdf.resolve()}\n"
-    assert not (tmp_path / "out").exists()
+    assert fake.parsed == []
 
 
-def test_an_underivable_hf_home_is_exit_4_before_mineru_runs(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("name", ["MINERU_HOME", "MINERU_MODEL_BASE_DIR"])
+def test_an_unset_mineru_directory_is_exit_4_before_mineru_runs(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    name: str,
 ) -> None:
-    """The out dir exists (made before the check) but MinerU never parses anything."""
     fake = _install(monkeypatch, {"si1": ["a.jpg"]})
-    monkeypatch.delenv("HF_HOME")
-    monkeypatch.delenv("DATA_ROOT", raising=False)
+    del os.environ[name]
     si1 = _pdf(tmp_path / "si", "si1.pdf")
-    assert _run(monkeypatch, si1) == 4
+    assert _run(monkeypatch, (si1, "images/si1")) == 4
     captured = capsys.readouterr()
-    assert captured.err == "ERROR: set HF_HOME or DATA_ROOT for MinerU\n"
+    assert captured.err == f"ERROR: set {name} for MinerU\n"
     assert captured.out == ""
-    assert fake.dpis == []
+    assert fake.parsers == []
     assert _tree(tmp_path / "si") == ["si1.pdf"]
 
 
-def test_no_markdown_is_exit_3_and_leaves_the_scratch(
+def test_no_markdown_fails_the_pdf_and_leaves_the_scratch(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """MinerU writes nothing: exit 3 naming the scratch. Unlike exit 5 the scratch
-    directory stays (the next run's ``_restore_after_kill`` + rmtree clears it).
+    """``_install`` finds no markdown in the scratch: the PDF fails with the reason and
+    the stderr line naming the scratch, which stays (the next run's
+    ``_restore_after_kill`` + rmtree clears it).
     """
-    _install(monkeypatch, {})
-    monkeypatch.setattr(
-        sys.modules["mineru.cli.common"], "do_parse", lambda **kwargs: None
-    )
+    _install(monkeypatch, {"si1": []})
+    monkeypatch.setattr(runner, "_export", lambda parser, pdf, out: "txt")
     si = tmp_path / "si"
     si1 = _pdf(si, "si1.pdf")
-    assert _run(monkeypatch, si1) == 3
+    assert _run(monkeypatch, (si1, "images/si1")) == 1
     scratch = si.resolve() / ".mineru_scratch_si1"
-    assert capsys.readouterr().err == (
-        f"ERROR: MinerU produced no si1.md under {scratch}\n"
-    )
+    captured = capsys.readouterr()
+    assert captured.err == f"ERROR: MinerU produced no si1.md under {scratch}\n"
+    ((job),) = _jobs(captured.out)
+    assert job["error"] == "MinerU produced no markdown"
     assert sorted(p.name for p in si.iterdir()) == [".mineru_scratch_si1", "si1.pdf"]
 
 
-def test_markdown_only_output_writes_just_the_markdown(
+def test_markdown_only_output_writes_just_the_markdown_and_its_json(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A tree with only ``<stem>.md`` and no figures: no content list, no middle JSON,
-    no images directory are created, and the scratch is removed.
+    """A document with no figures: no images directory is created, the markdown,
+    content list and middle JSON are written, and the scratch is removed.
     """
-    _install(monkeypatch, {})
-
-    def md_only(output_dir: str, pdf_file_names: list[str], **kwargs: Any) -> None:
-        (stem,) = pdf_file_names
-        auto = Path(output_dir) / stem / "auto"
-        auto.mkdir(parents=True)
-        (auto / f"{stem}.md").write_text("# only text\n")
-
-    monkeypatch.setattr(sys.modules["mineru.cli.common"], "do_parse", md_only)
+    _install(monkeypatch, {"paper": []})
     paper = _pdf(tmp_path / "ck", "paper.pdf")
-    assert _run(monkeypatch, paper) == 0
-    assert _tree(tmp_path / "ck") == ["paper.md", "paper.pdf"]
-    assert (tmp_path / "ck" / "paper.md").read_text() == "# only text\n"
+    assert _run(monkeypatch, (paper, "images")) == 0
+    assert _tree(tmp_path / "ck") == [
+        "paper.md",
+        "paper.pdf",
+        "paper_content_list.json",
+        "paper_middle.json",
+    ]
+    assert (tmp_path / "ck" / "paper.md").read_text() == "# paper\n"
+
+
+def test_is_local_host_on_odd_inputs() -> None:
+    """Bytes are decoded, a scoped IPv6 loopback passes, a non-string is not local."""
+    assert runner._is_local_host(b"127.0.0.1")
+    assert runner._is_local_host("::1%lo")
+    assert not runner._is_local_host(12345)
+    assert not runner._is_local_host("10.0.0.1")

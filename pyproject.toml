@@ -163,6 +163,7 @@ module = [
     "cobra", "cobra.*",
     "dask", "dask.*",
     "datasets", "datasets.*",
+    "docvortex", "docvortex.*",
     "gffutils", "gffutils.*",
     "geomloss", "geomloss.*",
     "goatools", "goatools.*",

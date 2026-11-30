@@ -1,39 +1,38 @@
 # tests/torchcell/literature/test_ocr.py
 # [[tests.torchcell.literature.test_ocr]]
 # https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/literature/test_ocr.py
-"""The MinerU OCR driver with the subprocess faked: exact command lines and refusals.
+"""The MinerU 4.x OCR driver with the subprocess faked: exact command lines and refusals.
 
 Fixture: ``ocr.subprocess`` is replaced by a namespace whose ``run`` records every call
 (the command list and its keyword arguments, including a snapshot of the ``env`` it was
-handed) and returns a real ``subprocess.CompletedProcess`` with a scripted return code
-and stderr. On a zero exit the fake writes ``<stem>.md`` next to the PDF and prints the
-runner's two facts on stdout (``MINERU_VERSION=2.7.6``, ``MINERU_DPI=<n>``), as the
-standalone runner ``_run_mineru.py`` does. MinerU, its conda env, HuggingFace and the
-GPU are never touched; the PDFs are empty files in ``tmp_path``. Every MinerU and HF
-variable is cleared first so the developer's shell cannot leak in.
+handed) and returns a real ``subprocess.CompletedProcess``. For each ``--pdf PATH
+IMAGES_DIR`` pair the fake writes ``<stem>.md`` next to the PDF (unless the PDF is
+scripted to fail) and prints one ``TORCHCELL_OCR_JOB=<json>`` line, as the standalone
+runner ``_run_mineru.py`` does. MinerU, its conda env, HuggingFace and the GPU are
+never touched; the PDFs are small files in ``tmp_path``. Every MinerU and HF variable
+is cleared first so the developer's shell cannot leak in, and ``DATA_ROOT`` points into
+``tmp_path``.
 
 Expected command, for ``<dir>/paper.pdf``::
 
     [<mineru python>, <ocr.py dir>/_run_mineru.py,
-     --pdf-path <dir>/paper.pdf, --out-dir <dir>,
-     --backend pipeline, --lang en, --method auto, --dpi 0, --images-dir images]
+     --pdf <dir>/paper.pdf images,
+     --tier advanced, --method auto, --dpi 0,
+     --small-backend torch, --vlm-engine vllm]
 
-and ``--images-dir images/<stem>`` for any other PDF (``si/si1.pdf`` ->
-``images/si1``, issue #579).
+with one ``--pdf`` pair per PDF of a batch (``si/si1.pdf`` -> ``images/si1``, issue
+#579), and ``env`` = the parent environment plus ``MINERU_HOME``
+(``$DATA_ROOT/torchcell-library/_mineru_home``), ``MINERU_MODEL_BASE_DIR``
+(``$DATA_ROOT/models/mineru/v4``), ``HF_HOME`` (``$HF_HOME``, else
+``$DATA_ROOT/models/mineru/hf_cache``), ``VLLM_CACHE_ROOT`` and ``TRITON_CACHE_DIR``
+(under ``$DATA_ROOT/models/mineru/cache``) and ``MINERU_DEVICE_MODE`` (argument, else
+``$MINERU_DEVICE_MODE``, else ``cuda``); ``capture_output=True, text=True`` and a
+timeout of 3600 s per PDF.
 
-with ``env`` = the parent environment plus ``MINERU_MODEL_SOURCE=huggingface``,
-``MINERU_DEVICE_MODE`` (argument, else ``$MINERU_DEVICE_MODE``, else ``cuda``) and
-``HF_HOME`` (``$HF_HOME``, else ``$DATA_ROOT/models/mineru/hf_cache``, else unset), and
-``capture_output=True, text=True, timeout=3600``. DPI: argument, else
-``$TORCHCELL_MINERU_DPI``, else 0 (MinerU's own 200).
-
-2026.10.01 (issue #546): the five findings pinned here are retired. A missing PDF
-raises ``PdfNotFoundError`` before MinerU starts; each OCR writes its
-``ProcessingRecord`` (MinerU version and effective DPI as the runner reported them, the
-arguments, the exact command, the PDF's sha256) to ``<stem>_ocr_provenance.json``, and
-a runner that does not report both facts is refused; ``ocr_artifact`` runs SI files in
-natural order (``si2`` before ``si10``) and refuses a directory with no ``paper.pdf``;
-Mormino 2022's OCR record names ``ocr_pdf``, which resolves.
+2026.11.30 (MinerU 4.2.3 port): the 2.7.6 ``backend``/``lang`` arguments are gone
+(4.x has tiers and no language hint); a batch runs in one subprocess, a failed PDF is
+reported and the rest are recorded; the record carries the tier, the resolved parse
+mode, the model repos with their commits and the package versions the runner reported.
 """
 
 from __future__ import annotations
@@ -57,31 +56,89 @@ RUNNER = str(Path(ocr.__file__).resolve().parent / "_run_mineru.py")
 _MINERU_VARS = (
     "HF_HOME",
     "MINERU_DEVICE_MODE",
-    "MINERU_MODEL_SOURCE",
+    "MINERU_HOME",
+    "MINERU_MODEL_BASE_DIR",
     "TORCHCELL_MINERU_DPI",
     "TORCHCELL_MINERU_PYTHON",
+    "VLLM_CACHE_ROOT",
+    "TRITON_CACHE_DIR",
 )
+MODELS = [
+    {
+        "name": "MinerU-4_models_torch",
+        "repo": "opendatalab/MinerU-4_models_torch",
+        "revisions": ["5b0dc6a7012ecc77ab8db30fe9b899d61fbdc86e"],
+    },
+    {
+        "name": "MinerU2.5-Pro-2605-1.2B",
+        "repo": "opendatalab/MinerU2.5-Pro-2605-1.2B",
+        "revisions": ["08aaea840498d49ce16247b6263196cf02814885"],
+    },
+]
+VERSIONS = {
+    "mineru": "4.2.3",
+    "docvortex": "0.6.26",
+    "mineru_vl_utils": "2.0.9",
+    "vllm": "0.30.0",
+    "torch": "2.13.0",
+    "transformers": "5.24.1",
+}
+
+
+def _job(
+    pdf: str, images_dir: str, cmd: list[str], error: str | None
+) -> dict[str, Any]:
+    """The JSON line the runner prints for one PDF of ``cmd``."""
+    tier = cmd[cmd.index("--tier") + 1]
+    dpi = int(cmd[cmd.index("--dpi") + 1])
+    return {
+        "pdf": str(Path(pdf).resolve()),
+        "images_dir": images_dir,
+        "status": "failed" if error else "ok",
+        "error": error,
+        "parse_mode": None if error else "txt",
+        "seconds": 1.5,
+        "models": MODELS,
+        "versions": VERSIONS,
+        "tier": tier,
+        "effort": {"standard": "high", "advanced": "xhigh"}.get(tier, "medium"),
+        "method": cmd[cmd.index("--method") + 1],
+        "image_analysis": False,
+        "small_backend": "torch",
+        "vlm_engine": "vllm",
+        "table_device": "cpu",
+        "dpi_default": 200,
+        "dpi": dpi or 200,
+        "max_render_edge_px": 3500,
+    }
+
+
+def _pairs(cmd: list[str]) -> list[tuple[str, str]]:
+    return [(cmd[i + 1], cmd[i + 2]) for i, arg in enumerate(cmd) if arg == "--pdf"]
 
 
 class _FakeRun:
-    """Records each ``subprocess.run`` call and plays back scripted outcomes.
+    """Records each ``subprocess.run`` call and plays back the runner's report.
 
-    ``outcomes`` maps a PDF name to ``(returncode, stderr)``; a name not listed
-    succeeds. A zero exit writes ``<stem>.md`` with ``markdown`` unless ``write_md``
-    is False.
+    ``errors`` maps a PDF name to the error the runner reports for it (no markdown is
+    written); every other PDF succeeds and gets ``<stem>.md`` with ``markdown``.
+    ``drop`` names PDFs the runner never reports (a crash), and ``returncode`` and
+    ``stderr`` are what the process exits with.
     """
 
     def __init__(
         self,
-        outcomes: dict[str, tuple[int, str]] | None = None,
-        write_md: bool = True,
+        errors: dict[str, str] | None = None,
         markdown: str = "# Title\nabc",
-        stdout: str | None = None,
+        drop: tuple[str, ...] = (),
+        returncode: int | None = None,
+        stderr: str = "",
     ) -> None:
-        self.outcomes = outcomes or {}
-        self.write_md = write_md
+        self.errors = errors or {}
         self.markdown = markdown
-        self.stdout = stdout
+        self.drop = drop
+        self.returncode = returncode
+        self.stderr = stderr
         self.calls: list[tuple[list[str], dict[str, Any]]] = []
 
     def __call__(
@@ -89,18 +146,20 @@ class _FakeRun:
     ) -> subprocess.CompletedProcess[str]:
         kwargs = {**kwargs, "env": dict(kwargs["env"])}
         self.calls.append((list(cmd), kwargs))
-        pdf = Path(cmd[cmd.index("--pdf-path") + 1])
-        returncode, stderr = self.outcomes.get(pdf.name, (0, ""))
-        if returncode == 0 and self.write_md:
-            pdf.with_suffix(".md").write_text(self.markdown)
-        dpi = int(cmd[cmd.index("--dpi") + 1])
-        stdout = (
-            self.stdout
-            if self.stdout is not None
-            else f"MINERU_VERSION=2.7.6\nMINERU_DPI={dpi or 200}\nOK\n"
+        lines = ["[mineru] noise on stdout"]
+        for pdf, images_dir in _pairs(cmd):
+            name = Path(pdf).name
+            if name in self.drop:
+                continue
+            error = self.errors.get(name)
+            if error is None:
+                Path(pdf).with_suffix(".md").write_text(self.markdown)
+            lines.append(ocr.JOB_PREFIX + json.dumps(_job(pdf, images_dir, cmd, error)))
+        code = (
+            self.returncode if self.returncode is not None else int(bool(self.errors))
         )
         return subprocess.CompletedProcess(
-            cmd, returncode, stdout=stdout, stderr=stderr
+            cmd, code, stdout="\n".join(lines) + "\n", stderr=self.stderr
         )
 
 
@@ -111,7 +170,7 @@ def _clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("DATA_ROOT", str(tmp_path / "data-root"))
 
 
-def _install(monkeypatch: pytest.MonkeyPatch, fake: _FakeRun) -> _FakeRun:
+def _install(monkeypatch: pytest.MonkeyPatch, fake: Any) -> Any:
     monkeypatch.setattr(ocr, "subprocess", SimpleNamespace(run=fake))
     return fake
 
@@ -119,29 +178,30 @@ def _install(monkeypatch: pytest.MonkeyPatch, fake: _FakeRun) -> _FakeRun:
 def _pdf(directory: Path, name: str = "paper.pdf") -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / name
-    path.write_bytes(b"%PDF-1.4\n")
+    path.write_bytes(b"%PDF-1.4\n" + name.encode())
     return path
 
 
 def _tail(
-    pdf: Path, backend: str, lang: str, method: str, dpi: str, images: str
+    *pairs: tuple[Path, str],
+    tier: str = "advanced",
+    method: str = "auto",
+    dpi: str = "0",
 ) -> list[str]:
-    return [
-        RUNNER,
-        "--pdf-path",
-        str(pdf),
-        "--out-dir",
-        str(pdf.parent),
-        "--backend",
-        backend,
-        "--lang",
-        lang,
+    cmd = [RUNNER]
+    for pdf, images in pairs:
+        cmd += ["--pdf", str(pdf), images]
+    return cmd + [
+        "--tier",
+        tier,
         "--method",
         method,
         "--dpi",
         dpi,
-        "--images-dir",
-        images,
+        "--small-backend",
+        "torch",
+        "--vlm-engine",
+        "vllm",
     ]
 
 
@@ -151,10 +211,10 @@ def _tail(
 def test_default_call_is_the_exact_command_env_and_timeout(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """No arguments and no MinerU variables: the default interpreter, pipeline / en /
-    auto, DPI "0", device cuda, HF_HOME derived from DATA_ROOT, one hour timeout. The
-    parent environment is copied, not mutated: a marker variable reaches the child and
-    ``MINERU_MODEL_SOURCE`` never appears in ``os.environ``.
+    """No arguments and no MinerU variables: the default interpreter, tier advanced,
+    method auto, DPI "0", device cuda, every MinerU directory derived from DATA_ROOT,
+    one hour timeout. The parent environment is copied, not mutated: a marker variable
+    reaches the child and ``MINERU_HOME`` never appears in ``os.environ``.
     """
     fake = _install(monkeypatch, _FakeRun())
     monkeypatch.setenv("TC_OCR_MARKER", "kept")
@@ -164,17 +224,23 @@ def test_default_call_is_the_exact_command_env_and_timeout(
 
     assert md == tmp_path / "ck" / "paper.md"
     ((cmd, kwargs),) = fake.calls
-    assert cmd == [
-        ocr.DEFAULT_MINERU_PYTHON,
-        *_tail(pdf, "pipeline", "en", "auto", "0", "images"),
-    ]
+    assert cmd == [ocr.DEFAULT_MINERU_PYTHON, *_tail((pdf, "images"))]
+    assert ocr.DEFAULT_MINERU_PYTHON == os.path.expanduser(
+        "~/miniconda3/envs/torchcell-mineru/bin/python"
+    )
     env = kwargs.pop("env")
     assert kwargs == {"capture_output": True, "text": True, "timeout": 3600}
-    assert env["HF_HOME"] == f"{tmp_path}/data-root/models/mineru/hf_cache"
-    assert env["MINERU_MODEL_SOURCE"] == "huggingface"
-    assert env["MINERU_DEVICE_MODE"] == "cuda"
+    root = f"{tmp_path}/data-root"
+    assert {k: env[k] for k in _MINERU_VARS if k in env} == {
+        "HF_HOME": f"{root}/models/mineru/hf_cache",
+        "MINERU_DEVICE_MODE": "cuda",
+        "MINERU_HOME": f"{root}/torchcell-library/_mineru_home",
+        "MINERU_MODEL_BASE_DIR": f"{root}/models/mineru/v4",
+        "VLLM_CACHE_ROOT": f"{root}/models/mineru/cache/vllm",
+        "TRITON_CACHE_DIR": f"{root}/models/mineru/cache/triton",
+    }
     assert env["TC_OCR_MARKER"] == "kept"
-    assert "MINERU_MODEL_SOURCE" not in os.environ
+    assert "MINERU_HOME" not in os.environ
     assert "HF_HOME" not in os.environ
 
 
@@ -192,19 +258,13 @@ def test_arguments_reach_the_command_line_and_beat_the_environment(
     pdf = _pdf(tmp_path / "ck", "si1.pdf")
 
     ocr.ocr_pdf(
-        str(pdf),
-        backend="vlm-auto-engine",
-        lang="ch",
-        method="ocr",
-        device_mode="cpu",
-        dpi=0,
-        timeout=60,
+        str(pdf), tier="standard", method="ocr", device_mode="cpu", dpi=0, timeout=60
     )
 
     ((cmd, kwargs),) = fake.calls
     assert cmd == [
         "/opt/mineru/bin/python",
-        *_tail(pdf, "vlm-auto-engine", "ch", "ocr", "0", "images/si1"),
+        *_tail((pdf, "images/si1"), tier="standard", method="ocr"),
     ]
     assert kwargs["timeout"] == 60
     assert kwargs["env"]["MINERU_DEVICE_MODE"] == "cpu"
@@ -225,63 +285,61 @@ def test_environment_defaults_apply_when_arguments_are_omitted(
     assert ocr.ocr_pdf(pdf) == tmp_path / "ck" / "paper.md"
 
     ((cmd, kwargs),) = fake.calls
-    assert cmd[-4:] == ["--dpi", "350", "--images-dir", "images"]
+    assert cmd[cmd.index("--dpi") + 1] == "350"
     assert kwargs["env"]["MINERU_DEVICE_MODE"] == "cpu"
     assert kwargs["env"]["HF_HOME"] == "/models/hf"
 
 
 @pytest.mark.parametrize(
-    ("hf_home", "data_root", "expected"),
-    [
-        ("/models/hf", "/d", "/models/hf"),
-        ("", "/d", "/d/models/mineru/hf_cache"),  # empty HF_HOME counts as unset
-        (None, "/d/", "/d/models/mineru/hf_cache"),  # Path drops the trailing slash
-        (None, None, None),
-    ],
+    ("hf_home", "expected"),
+    [("/models/hf", "/models/hf"), ("", "/d/models/mineru/hf_cache")],
 )
-def test_hf_home_resolution_order(
-    monkeypatch: pytest.MonkeyPatch,
-    hf_home: str | None,
-    data_root: str | None,
-    expected: str | None,
+def test_mineru_dirs_keep_an_explicit_hf_home(
+    monkeypatch: pytest.MonkeyPatch, hf_home: str, expected: str
 ) -> None:
-    for name, value in (("HF_HOME", hf_home), ("DATA_ROOT", data_root)):
-        if value is None:
-            monkeypatch.delenv(name, raising=False)
-        else:
-            monkeypatch.setenv(name, value)
-    assert ocr._hf_home() == expected
+    """An empty ``$HF_HOME`` counts as unset; ``/d/`` loses its trailing slash."""
+    monkeypatch.setenv("HF_HOME", hf_home)
+    monkeypatch.setenv("DATA_ROOT", "/d/")
+    assert ocr.mineru_dirs() == {
+        "MINERU_HOME": "/d/torchcell-library/_mineru_home",
+        "MINERU_MODEL_BASE_DIR": "/d/models/mineru/v4",
+        "HF_HOME": expected,
+        "VLLM_CACHE_ROOT": "/d/models/mineru/cache/vllm",
+        "TRITON_CACHE_DIR": "/d/models/mineru/cache/triton",
+    }
 
 
-def test_with_no_hf_home_and_no_data_root_the_child_gets_no_hf_home(
+def test_without_data_root_nothing_starts(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """The driver does not refuse; it leaves ``HF_HOME`` out of the child's
-    environment, and the runner's own ``_ensure_hf_home`` is what exits 4.
-    """
     fake = _install(monkeypatch, _FakeRun())
     monkeypatch.delenv("DATA_ROOT")
-    assert ocr.ocr_pdf(_pdf(tmp_path / "ck")) == tmp_path / "ck" / "paper.md"
-    ((_, kwargs),) = fake.calls
-    assert "HF_HOME" not in kwargs["env"]
+    with pytest.raises(ocr.MissingDataRootError) as refused:
+        ocr.ocr_pdf(_pdf(tmp_path / "ck"))
+    assert str(refused.value) == "set DATA_ROOT: MinerU's directories derive from it"
+    assert fake.calls == []
 
 
-def test_nonzero_exit_raises_with_the_last_2000_characters_of_stderr(
+def test_a_failed_pdf_raises_with_the_last_2000_characters_of_its_error(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Stderr is 1000 "A" then 2000 "B": the message keeps only the B tail."""
-    stderr = "A" * 1000 + "B" * 2000
-    _install(monkeypatch, _FakeRun(outcomes={"paper.pdf": (3, stderr)}))
-    with pytest.raises(RuntimeError) as refused:
-        ocr.ocr_pdf(_pdf(tmp_path / "ck"))
-    assert str(refused.value) == "MinerU failed (exit 3) on paper.pdf:\n" + "B" * 2000
+    """The runner reports 1000 "A" then 2000 "B": the message keeps only the B tail,
+    and no processing record is written.
+    """
+    _install(monkeypatch, _FakeRun(errors={"paper.pdf": "A" * 1000 + "B" * 2000}))
+    pdf = _pdf(tmp_path / "ck")
+    with pytest.raises(ocr.OcrFailedError) as refused:
+        ocr.ocr_pdf(pdf)
+    assert str(refused.value) == "MinerU failed on paper.pdf:\n" + "B" * 2000
+    assert sorted(p.name for p in pdf.parent.iterdir()) == ["paper.pdf"]
 
 
 def test_a_missing_pdf_is_refused_before_the_subprocess(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """A path that is not a file (absent, or a directory) raises ``PdfNotFoundError``
-    naming it, and MinerU's interpreter is never started.
+    naming it, and MinerU's interpreter is never started, even when it is the second
+    PDF of a batch.
     """
     fake = _install(monkeypatch, _FakeRun())
     absent = tmp_path / "ck" / "absent.pdf"
@@ -291,21 +349,29 @@ def test_a_missing_pdf_is_refused_before_the_subprocess(
     directory = tmp_path / "ck" / "dir.pdf"
     directory.mkdir(parents=True)
     with pytest.raises(ocr.PdfNotFoundError) as refused:
-        ocr.ocr_pdf(directory)
+        ocr.ocr_pdfs([_pdf(tmp_path / "ck"), directory])
     assert str(refused.value) == f"PDF not found: {directory}"
     assert fake.calls == []
 
 
-def test_success_without_the_markdown_is_refused(
+def test_a_runner_that_reports_nothing_is_refused_with_its_stderr(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    _install(monkeypatch, _FakeRun(write_md=False))
+    """The runner exits 4 before parsing (no job line): a ``RunnerReportError`` with
+    the exit code, the counts and the stderr tail; no record is written.
+    """
+    _install(
+        monkeypatch,
+        _FakeRun(drop=("paper.pdf",), returncode=4, stderr="ERROR: set MINERU_HOME\n"),
+    )
     pdf = _pdf(tmp_path / "ck")
-    with pytest.raises(RuntimeError) as refused:
+    with pytest.raises(ocr.RunnerReportError) as refused:
         ocr.ocr_pdf(pdf)
     assert str(refused.value) == (
-        f"MinerU reported success but {tmp_path}/ck/paper.md is missing"
+        "MinerU runner (exit 4) reported 0 result(s) for 1 PDF(s):\n"
+        "ERROR: set MINERU_HOME\n"
     )
+    assert not (pdf.parent / "paper_ocr_provenance.json").exists()
 
 
 def test_a_non_integer_dpi_variable_refuses_before_the_subprocess(
@@ -335,7 +401,7 @@ def test_a_timeout_propagates_unwrapped(
     assert expired.value.timeout == 5
 
 
-def test_log_lines_name_the_device_and_the_markdown_size(
+def test_log_lines_name_the_batch_and_the_markdown_size(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """The markdown is "# Title", a newline, "abc": 7 + 1 + 3 = 11 bytes."""
@@ -344,7 +410,7 @@ def test_log_lines_name_the_device_and_the_markdown_size(
     with caplog.at_level(logging.INFO, logger=ocr.log.name):
         ocr.ocr_pdf(pdf, device_mode="cpu")
     assert [r.getMessage() for r in caplog.records if r.name == ocr.log.name] == [
-        "MinerU: OCR paper.pdf (device=cpu)",
+        "MinerU: OCR 1 PDF(s), tier advanced (device=cpu)",
         f"MinerU: wrote {tmp_path}/ck/paper.md (11 bytes)",
     ]
 
@@ -352,13 +418,14 @@ def test_log_lines_name_the_device_and_the_markdown_size(
 def test_each_ocr_writes_its_processing_record_beside_the_markdown(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """CLAUDE.md's provenance rule: every OCR artifact records ``mineru_version``, the
-    arguments and the DPI. ``si/si2.pdf`` at ``dpi=350`` writes
+    """CLAUDE.md's provenance rule: every OCR artifact records the MinerU version, the
+    arguments and the resolution. ``si/si2.pdf`` at ``dpi=350`` writes
     ``si/si2_ocr_provenance.json``, the whole ``ProcessingRecord`` asserted: version
-    2.7.6 and DPI 350 as the runner printed them, the requested DPI, backend, lang,
-    method, device, figures directory ``images/si2``, the exact command list, and the
-    sha256 of the fixture PDF bytes. With ``dpi`` omitted the requested DPI
-    is 0 and the recorded effective DPI is the runner's 200.
+    4.2.3, tier, effort, the parse mode the runner resolved, the model repos and their
+    commits, the package versions, the requested and effective DPI with the default
+    and the edge cap, the figures directory ``images/si2``, the exact command list and
+    the sha256 of the fixture PDF bytes. With ``dpi`` omitted the requested DPI is 0
+    and the recorded effective DPI is the runner's 200.
     """
     fake = _install(monkeypatch, _FakeRun())
     pdf = _pdf(tmp_path / "ck" / "si", "si2.pdf")
@@ -375,21 +442,30 @@ def test_each_ocr_writes_its_processing_record_beside_the_markdown(
     assert record == {
         "processor": "torchcell.literature.ocr.ocr_pdf",
         "tool": "mineru",
-        "version": "2.7.6",
+        "version": "4.2.3",
         "params": {
-            "backend": "pipeline",
-            "lang": "en",
+            "tier": "advanced",
+            "effort": "xhigh",
             "method": "auto",
+            "parse_mode": "txt",
+            "image_analysis": False,
+            "small_backend": "torch",
+            "vlm_engine": "vllm",
+            "table_device": "cpu",
             "device_mode": "cpu",
+            "models": MODELS,
+            "package_versions": VERSIONS,
             "dpi_requested": 350,
+            "dpi_default": 200,
             "dpi": 350,
+            "max_render_edge_px": 3500,
             "images_dir": "images/si2",
             "command": [
                 ocr.DEFAULT_MINERU_PYTHON,
-                *_tail(pdf, "pipeline", "en", "auto", "350", "images/si2"),
+                *_tail((pdf, "images/si2"), dpi="350"),
             ],
         },
-        "input_sha256": [hashlib.sha256(b"%PDF-1.4\n").hexdigest()],
+        "input_sha256": [hashlib.sha256(b"%PDF-1.4\nsi2.pdf").hexdigest()],
     }
     assert cmd == record["params"]["command"]
 
@@ -402,38 +478,6 @@ def test_each_ocr_writes_its_processing_record_beside_the_markdown(
         200,
     )
     assert paper_record["params"]["images_dir"] == "images"
-
-
-@pytest.mark.parametrize(
-    ("stdout", "wrong"),
-    [
-        ("OK\n", "MINERU_VERSION, MINERU_DPI"),
-        ("MINERU_VERSION=2.7.6\n", "MINERU_DPI"),
-        (
-            "MINERU_VERSION=2.7.6\nMINERU_VERSION=2.7.7\nMINERU_DPI=200\n",
-            "MINERU_VERSION",
-        ),
-    ],
-)
-def test_a_runner_that_does_not_report_its_facts_once_is_refused(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stdout: str, wrong: str
-) -> None:
-    """Exit 0 without exactly one ``MINERU_VERSION`` and one ``MINERU_DPI`` line is a
-    ``RunnerReportError`` naming the facts with the wrong count, and no record file is
-    written (the markdown the runner wrote stays).
-    """
-    _install(monkeypatch, _FakeRun(stdout=stdout))
-    pdf = _pdf(tmp_path / "ck")
-    with pytest.raises(ocr.RunnerReportError) as refused:
-        ocr.ocr_pdf(pdf)
-    assert str(refused.value) == (
-        "MinerU runner on paper.pdf must print each of MINERU_VERSION, MINERU_DPI "
-        f"exactly once; wrong count for {wrong}"
-    )
-    assert sorted(p.name for p in (tmp_path / "ck").iterdir()) == [
-        "paper.md",
-        "paper.pdf",
-    ]
 
 
 def test_the_processor_named_by_mormino_2022_resolves_to_ocr_pdf() -> None:
@@ -451,6 +495,99 @@ def test_the_processor_named_by_mormino_2022_resolves_to_ocr_pdf() -> None:
     assert getattr(importlib.import_module(module_name), attribute) is ocr.ocr_pdf
 
 
+# ----------------------------------------------------------------- ocr_pdfs
+
+
+def test_a_batch_is_one_subprocess_and_a_failure_does_not_stop_it(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Three PDFs, the middle one fails: one subprocess with three ``--pdf`` pairs and
+    a timeout of three hours; the first and last get their markdown and record, the
+    middle is listed in ``failed`` with its error and gets neither.
+    """
+    fake = _install(monkeypatch, _FakeRun(errors={"b.pdf": "CUDA error"}))
+    a, b, c = (_pdf(tmp_path / "ck", n) for n in ("a.pdf", "b.pdf", "c.pdf"))
+
+    result = ocr.ocr_pdfs([a, b, c])
+
+    ((cmd, kwargs),) = fake.calls
+    assert cmd == [
+        ocr.DEFAULT_MINERU_PYTHON,
+        *_tail((a, "images/a"), (b, "images/b"), (c, "images/c")),
+    ]
+    assert kwargs["timeout"] == 3 * 3600
+    assert result == ocr.OcrBatchResult(
+        markdown=[a.with_suffix(".md"), c.with_suffix(".md")],
+        failed=[ocr.OcrFailure(pdf=b, error="CUDA error")],
+    )
+    assert sorted(p.name for p in (tmp_path / "ck").iterdir()) == [
+        "a.md",
+        "a.pdf",
+        "a_ocr_provenance.json",
+        "b.pdf",
+        "c.md",
+        "c.pdf",
+        "c_ocr_provenance.json",
+    ]
+
+
+def test_a_runner_crash_mid_batch_keeps_the_records_it_reported(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The runner reports ``a`` then dies (exit -6) before ``b``: ``a``'s record is
+    written, then ``RunnerReportError`` names the counts and the stderr tail.
+    """
+    _install(
+        monkeypatch, _FakeRun(drop=("b.pdf",), returncode=-6, stderr="core dumped\n")
+    )
+    a, b = _pdf(tmp_path / "ck", "a.pdf"), _pdf(tmp_path / "ck", "b.pdf")
+    with pytest.raises(ocr.RunnerReportError) as refused:
+        ocr.ocr_pdfs([a, b])
+    assert str(refused.value) == (
+        "MinerU runner (exit -6) reported 1 result(s) for 2 PDF(s):\ncore dumped\n"
+    )
+    assert (tmp_path / "ck" / "a_ocr_provenance.json").is_file()
+    assert not (tmp_path / "ck" / "b_ocr_provenance.json").exists()
+
+
+# ------------------------------------------------------------- fetch_models
+
+
+def test_fetch_models_runs_the_runner_with_no_pdf(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """``--tier standard --fetch-models`` and nothing else, under the same MinerU
+    directories; a non-zero exit raises with the stderr tail.
+    """
+    calls: list[tuple[list[str], dict[str, Any]]] = []
+
+    def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        calls.append((cmd, kwargs))
+        return subprocess.CompletedProcess(
+            cmd, len(calls) - 1, stdout="", stderr="no net"
+        )
+
+    _install(monkeypatch, run)
+    ocr.fetch_models("standard")
+    ((cmd, kwargs),) = calls
+    assert cmd == [
+        ocr.DEFAULT_MINERU_PYTHON,
+        RUNNER,
+        "--tier",
+        "standard",
+        "--fetch-models",
+    ]
+    assert kwargs["timeout"] == 7200
+    assert (
+        kwargs["env"]["MINERU_MODEL_BASE_DIR"]
+        == f"{tmp_path}/data-root/models/mineru/v4"
+    )
+    with pytest.raises(RuntimeError) as refused:
+        ocr.fetch_models()
+    assert str(refused.value) == "MinerU model fetch failed:\nno net"
+    assert calls[1][0][-2:] == ["advanced", "--fetch-models"]
+
+
 # ------------------------------------------------------------- ocr_artifact
 
 
@@ -465,31 +602,32 @@ def _artifact(root: Path) -> Path:
     return root
 
 
-def test_ocr_artifact_runs_paper_then_si_pdfs_in_natural_order(
+def test_ocr_artifact_runs_paper_then_si_pdfs_in_one_batch(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """The SI files run and are returned in natural order, ``si1``, ``si2``, ``si10``.
-    The glob is case-sensitive and not recursive (``SI3.pdf``, ``nested/si4.pdf``,
-    ``table.pdf`` and the top-level ``si5.pdf`` are skipped), the keywords reach every
-    call (``--dpi 350``), and each SI PDF gets its own figures directory.
+    """One subprocess: the paper, then the SI files in natural order, ``si1``,
+    ``si2``, ``si10``, each with its own figures directory. The glob is
+    case-sensitive and not recursive (``SI3.pdf``, ``nested/si4.pdf``, ``table.pdf``
+    and the top-level ``si5.pdf`` are skipped), and the keywords reach the call.
     """
     fake = _install(monkeypatch, _FakeRun())
     root = _artifact(tmp_path / "ck")
-
-    produced = ocr.ocr_artifact(root, dpi=350, backend="vlm-auto-engine")
-
-    assert produced == [
-        root / "paper.md",
-        root / "si" / "si1.md",
-        root / "si" / "si2.md",
-        root / "si" / "si10.md",
-    ]
     si = root / "si"
-    assert [(cmd[3], cmd[5], cmd[7], cmd[13], cmd[15]) for cmd, _ in fake.calls] == [
-        (str(root / "paper.pdf"), str(root), "vlm-auto-engine", "350", "images"),
-        (str(si / "si1.pdf"), str(si), "vlm-auto-engine", "350", "images/si1"),
-        (str(si / "si2.pdf"), str(si), "vlm-auto-engine", "350", "images/si2"),
-        (str(si / "si10.pdf"), str(si), "vlm-auto-engine", "350", "images/si10"),
+
+    produced = ocr.ocr_artifact(root, dpi=350, tier="standard")
+
+    assert produced == [root / "paper.md", si / "si1.md", si / "si2.md", si / "si10.md"]
+    ((cmd, _),) = fake.calls
+    assert cmd == [
+        ocr.DEFAULT_MINERU_PYTHON,
+        *_tail(
+            (root / "paper.pdf", "images"),
+            (si / "si1.pdf", "images/si1"),
+            (si / "si2.pdf", "images/si2"),
+            (si / "si10.pdf", "images/si10"),
+            tier="standard",
+            dpi="350",
+        ),
     ]
 
 
@@ -519,19 +657,18 @@ def test_ocr_artifact_without_a_paper_refuses(
     assert not (si_only / "si" / "si1.md").exists()
 
 
-def test_ocr_artifact_stops_at_the_first_failure(
+def test_ocr_artifact_records_the_rest_and_raises_on_a_failure(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """si1 exits 1: the paper already ran (its markdown and processing record are on
-    disk), si1's error is raised, si2 and si10 never start, and the list of what was
-    produced is lost.
+    """si1 fails: the paper, si2 and si10 are OCR'd and recorded, then
+    ``OcrFailedError`` names si1 and its error.
     """
-    fake = _install(monkeypatch, _FakeRun(outcomes={"si1.pdf": (1, "boom")}))
+    _install(monkeypatch, _FakeRun(errors={"si1.pdf": "boom"}))
     root = _artifact(tmp_path / "ck")
-    with pytest.raises(RuntimeError) as refused:
+    with pytest.raises(ocr.OcrFailedError) as refused:
         ocr.ocr_artifact(root)
-    assert str(refused.value) == "MinerU failed (exit 1) on si1.pdf:\nboom"
-    assert [Path(cmd[3]).name for cmd, _ in fake.calls] == ["paper.pdf", "si1.pdf"]
+    assert str(refused.value) == "MinerU failed on si1.pdf:\nboom"
     assert (root / "paper.md").read_text() == "# Title\nabc"
-    assert (root / "paper_ocr_provenance.json").is_file()
+    for stem in ("paper", "si/si2", "si/si10"):
+        assert (root / f"{stem}_ocr_provenance.json").is_file()
     assert not (root / "si" / "si1_ocr_provenance.json").exists()

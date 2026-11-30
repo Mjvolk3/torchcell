@@ -3,14 +3,40 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/torchcell/literature/ocr.py
 # Test file: tests/torchcell/literature/test_ocr.py
 
-"""OCR of paper and SI PDFs into markdown artifacts."""
+"""OCR of paper and SI PDFs into markdown artifacts with MinerU 4.x.
+
+MinerU runs in its own conda env, invoked as a subprocess (``_run_mineru.py``) and
+never imported into torchcell, because it pins its own torch and vLLM. The env is
+built with::
+
+    conda create -n torchcell-mineru python=3.11
+    ~/miniconda3/envs/torchcell-mineru/bin/pip install "mineru[full]==4.2.3"
+
+``mineru[full]`` adds torch (the small layout, OCR and formula models run on CUDA)
+and vLLM (the MinerU2.5-Pro VLM in bf16, from ``opendatalab/MinerU2.5-Pro-2605-1.2B``).
+The plain ``mineru`` install has neither and falls back to ONNX on CPU/Vulkan plus a
+Q8-quantized GGUF of the VLM, so the runner pins the torch backend and the vLLM
+engine explicitly. ``$TORCHCELL_MINERU_PYTHON`` overrides the interpreter.
+
+Model weights are fetched once, explicitly, with ``scripts/lit_ocr_batch.py
+--fetch-models`` (or ``fetch_models()``) into ``$DATA_ROOT/models/mineru/v4``; every
+OCR run afterwards is offline. ``MINERU_HOME`` is ``$DATA_ROOT/torchcell-library/
+_mineru_home``; the in-process parser writes nothing there (no config, no doclib
+document library), and it is set so MinerU never reads or writes ``~/.mineru``.
+
+A batch (:func:`ocr_pdfs`) parses every PDF in ONE runner process, so the models load
+once; :func:`ocr_pdf` is a batch of one.
+"""
 
 import logging
 import os
 import re
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict
 
 from torchcell.literature.manifest import (
     OCR_PROVENANCE_SUFFIX,
@@ -21,11 +47,21 @@ from torchcell.literature.manifest import (
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
 
-# The isolated MinerU env. MinerU pins torch<2.11 + PaddleOCR, so it lives in
-# its own conda env invoked as a subprocess -- never imported into torchcell.
-# Override with $TORCHCELL_MINERU_PYTHON (e.g. once a torchcell-mineru env exists).
-DEFAULT_MINERU_PYTHON = os.path.expanduser("~/miniconda3/envs/swanki-mineru/bin/python")
+DEFAULT_MINERU_PYTHON = os.path.expanduser(
+    "~/miniconda3/envs/torchcell-mineru/bin/python"
+)
 _RUNNER = Path(__file__).resolve().parent / "_run_mineru.py"
+
+Tier = Literal["flash", "basic", "standard", "advanced"]
+Method = Literal["auto", "txt", "ocr"]
+
+#: The parse tier when none is given: MinerU2.5-Pro reads the whole page (layout and
+#: content, tables included) in its two-step mode. See the PR that adopted 4.2.3 for
+#: the measured comparison against ``standard``.
+DEFAULT_TIER: Tier = "advanced"
+
+#: Line prefix of the per-PDF report ``_run_mineru.py`` prints.
+JOB_PREFIX = "TORCHCELL_OCR_JOB="
 
 
 class PdfNotFoundError(FileNotFoundError):
@@ -37,36 +73,98 @@ class MissingPaperPdfError(FileNotFoundError):
 
 
 class RunnerReportError(RuntimeError):
-    """The runner exited 0 without reporting its MinerU version and DPI."""
+    """The runner did not report exactly one result for every PDF it was given."""
 
 
-#: Facts ``_run_mineru.py`` prints on stdout, one ``KEY=value`` line each.
-_RUNNER_FACTS = ("MINERU_VERSION", "MINERU_DPI")
+class MissingDataRootError(RuntimeError):
+    """``DATA_ROOT`` is unset, so MinerU's home and model directory are unknown."""
+
+
+class OcrFailedError(RuntimeError):
+    """At least one PDF of a batch failed; the others were OCR'd and recorded."""
+
+
+class ModelRecord(BaseModel):
+    """One MinerU model repository and the commits its local files came from."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    repo: str
+    revisions: list[str]
+
+
+class RunnerJob(BaseModel):
+    """What ``_run_mineru.py`` reports for one PDF (one ``TORCHCELL_OCR_JOB`` line)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    pdf: str
+    images_dir: str
+    status: Literal["ok", "failed"]
+    error: str | None = None
+    parse_mode: str | None
+    seconds: float
+    models: list[ModelRecord]
+    versions: dict[str, str]
+    tier: str
+    effort: str
+    method: str
+    image_analysis: bool
+    small_backend: str
+    vlm_engine: str | None
+    table_device: str
+    dpi_default: int
+    dpi: int
+    max_render_edge_px: int
+
+
+class OcrFailure(BaseModel):
+    """One PDF a batch could not OCR, with the runner's error."""
+
+    pdf: Path
+    error: str
+
+
+class OcrBatchResult(BaseModel):
+    """Outcome of :func:`ocr_pdfs`: the markdown written and the PDFs that failed."""
+
+    markdown: list[Path]
+    failed: list[OcrFailure]
 
 
 def _mineru_python() -> str:
     return os.environ.get("TORCHCELL_MINERU_PYTHON", DEFAULT_MINERU_PYTHON)
 
 
-def _hf_home() -> str | None:
-    """Resolve the HuggingFace cache for MinerU models.
+def mineru_dirs() -> dict[str, str]:
+    """MinerU's directories, all derived from ``$DATA_ROOT``.
 
-    Honors an explicit $HF_HOME, else derives $DATA_ROOT/models/mineru/hf_cache.
+    ``MINERU_HOME`` (config, logs, doclib) under the mirror's service directory
+    ``_mineru_home``; model weights, the HuggingFace cache and vLLM/Triton compile
+    caches under ``$DATA_ROOT/models/mineru``, outside the mirror so the weekly
+    mirror backup does not copy gigabytes of re-downloadable weights. An explicit
+    ``$HF_HOME`` is kept.
     """
-    explicit = os.environ.get("HF_HOME")
-    if explicit:
-        return explicit
     data_root = os.environ.get("DATA_ROOT")
-    if data_root:
-        return str(Path(data_root) / "models" / "mineru" / "hf_cache")
-    return None
+    if not data_root:
+        raise MissingDataRootError("set DATA_ROOT: MinerU's directories derive from it")
+    root = Path(data_root)
+    models = root / "models" / "mineru"
+    return {
+        "MINERU_HOME": str(root / "torchcell-library" / "_mineru_home"),
+        "MINERU_MODEL_BASE_DIR": str(models / "v4"),
+        "HF_HOME": os.environ.get("HF_HOME") or str(models / "hf_cache"),
+        "VLLM_CACHE_ROOT": str(models / "cache" / "vllm"),
+        "TRITON_CACHE_DIR": str(models / "cache" / "triton"),
+    }
 
 
 def _resolve_dpi(dpi: int | None) -> int:
     """DPI to rasterize at: explicit arg, else $TORCHCELL_MINERU_DPI, else 0.
 
-    0 means "leave MinerU's default (200)". For the VLM backend on dense tables,
-    ~350 is the sweet spot -- full quality just under Qwen's pixel budget.
+    0 means "leave MinerU's default" (docvortex's 200). Page images are also capped
+    at a 3500 px long edge, which bounds the effective DPI of a large page.
     """
     if dpi is not None:
         return dpi
@@ -93,134 +191,202 @@ def natural_key(path: Path) -> list[int | str]:
     ]
 
 
-def _runner_facts(stdout: str, pdf_name: str) -> dict[str, str]:
-    """The ``KEY=value`` facts the runner printed, each required exactly once."""
-    facts: dict[str, list[str]] = {key: [] for key in _RUNNER_FACTS}
-    for line in stdout.splitlines():
-        key, sep, value = line.partition("=")
-        if sep and key in facts:
-            facts[key].append(value)
-    bad = [key for key, values in facts.items() if len(values) != 1]
-    if bad:
-        raise RunnerReportError(
-            f"MinerU runner on {pdf_name} must print each of {', '.join(_RUNNER_FACTS)} "
-            f"exactly once; wrong count for {', '.join(bad)}"
-        )
-    return {key: values[0] for key, values in facts.items()}
-
-
 def ocr_provenance_path(md_path: Path) -> Path:
     """Where :func:`ocr_pdf` writes the processing record of ``<stem>.md``."""
     return md_path.with_name(f"{md_path.stem}{OCR_PROVENANCE_SUFFIX}")
 
 
+def _runner_jobs(stdout: str) -> list[RunnerJob]:
+    return [
+        RunnerJob.model_validate_json(line[len(JOB_PREFIX) :])
+        for line in stdout.splitlines()
+        if line.startswith(JOB_PREFIX)
+    ]
+
+
+def _runner_env(device_mode: str | None) -> dict[str, str]:
+    env = os.environ.copy()
+    env.update(mineru_dirs())
+    env["MINERU_DEVICE_MODE"] = device_mode or os.environ.get(
+        "MINERU_DEVICE_MODE", "cuda"
+    )
+    return env
+
+
+def _record(
+    job: RunnerJob, pdf: Path, cmd: list[str], device_mode: str
+) -> ProcessingRecord:
+    """The ProcessingRecord of one OCR'd PDF, from what the runner reported."""
+    return ProcessingRecord(
+        processor="torchcell.literature.ocr.ocr_pdf",
+        tool="mineru",
+        version=job.versions["mineru"],
+        params={
+            "tier": job.tier,
+            "effort": job.effort,
+            "method": job.method,
+            "parse_mode": job.parse_mode,
+            "image_analysis": job.image_analysis,
+            "small_backend": job.small_backend,
+            "vlm_engine": job.vlm_engine,
+            "table_device": job.table_device,
+            "device_mode": device_mode,
+            "models": [m.model_dump() for m in job.models],
+            "package_versions": job.versions,
+            "dpi_requested": int(cmd[cmd.index("--dpi") + 1]),
+            "dpi_default": job.dpi_default,
+            "dpi": job.dpi,
+            "max_render_edge_px": job.max_render_edge_px,
+            "images_dir": job.images_dir,
+            "command": cmd,
+        },
+        input_sha256=[sha256_file(pdf)],
+    )
+
+
+def _command(pdfs: Sequence[Path], tier: Tier, method: Method, dpi: int) -> list[str]:
+    cmd = [_mineru_python(), str(_RUNNER)]
+    for pdf in pdfs:
+        cmd += ["--pdf", str(pdf), images_dir_for(pdf)]
+    cmd += ["--tier", tier, "--method", method, "--dpi", str(dpi)]
+    cmd += ["--small-backend", "torch", "--vlm-engine", "vllm"]
+    return cmd
+
+
+def ocr_pdfs(
+    pdf_paths: Sequence[str | Path],
+    *,
+    tier: Tier = DEFAULT_TIER,
+    method: Method = "auto",
+    device_mode: str | None = None,
+    dpi: int | None = None,
+    timeout_per_pdf: int = 3600,
+) -> OcrBatchResult:
+    """OCR many PDFs against ONE MinerU process (one model load), each to its markdown.
+
+    Every PDF gets ``<stem>.md`` beside it, its figures in :func:`images_dir_for`, the
+    content list and middle JSON, and ``<stem>_ocr_provenance.json``
+    (:class:`~torchcell.literature.manifest.ProcessingRecord`: MinerU and engine
+    versions, tier, resolved parse mode, model repos and their commits, DPI, the
+    exact command and the PDF's sha256). A PDF that fails is listed in
+    ``failed`` with the runner's error and the batch continues. All PDFs are checked
+    to be files before MinerU starts (:class:`PdfNotFoundError`). A runner that
+    crashes, or reports a PDF other than once, raises :class:`RunnerReportError`
+    after the records of every PDF it did report are written.
+
+    Args:
+        pdf_paths: PDFs to OCR, in order.
+        tier: MinerU parse tier (flash | basic | standard | advanced).
+        method: MinerU parse mode (auto | txt | ocr); auto picks per document.
+        device_mode: cuda | cpu; defaults to $MINERU_DEVICE_MODE or "cuda". The GPU
+            is the first CUDA device visible to the child: set CUDA_VISIBLE_DEVICES.
+        dpi: Page rasterization DPI; defaults to $TORCHCELL_MINERU_DPI or MinerU's
+            200 (capped at a 3500 px long edge).
+        timeout_per_pdf: Seconds per PDF; the subprocess timeout is this times the
+            number of PDFs.
+    """
+    pdfs = [Path(p) for p in pdf_paths]
+    for pdf in pdfs:
+        if not pdf.is_file():
+            raise PdfNotFoundError(f"PDF not found: {pdf}")
+    dpi_requested = _resolve_dpi(dpi)
+    env = _runner_env(device_mode)
+    cmd = _command(pdfs, tier, method, dpi_requested)
+    log.info(
+        "MinerU: OCR %d PDF(s), tier %s (device=%s)",
+        len(pdfs),
+        tier,
+        env["MINERU_DEVICE_MODE"],
+    )
+    proc = subprocess.run(
+        cmd,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=timeout_per_pdf * len(pdfs),
+    )
+    jobs = _runner_jobs(proc.stdout)
+    by_pdf = {Path(job.pdf): job for job in jobs}
+    markdown: list[Path] = []
+    failed: list[OcrFailure] = []
+    for pdf in pdfs:
+        job = by_pdf.get(pdf.resolve())
+        if job is None:
+            continue
+        if job.status == "failed":
+            failed.append(OcrFailure(pdf=pdf, error=str(job.error)))
+            continue
+        md_path = pdf.with_suffix(".md")
+        record = _record(job, pdf, cmd, env["MINERU_DEVICE_MODE"])
+        ocr_provenance_path(md_path).write_text(record.model_dump_json(indent=2))
+        log.info("MinerU: wrote %s (%d bytes)", md_path, md_path.stat().st_size)
+        markdown.append(md_path)
+    reported = [Path(job.pdf) for job in jobs]
+    expected = [pdf.resolve() for pdf in pdfs]
+    if sorted(reported) != sorted(expected):
+        raise RunnerReportError(
+            f"MinerU runner (exit {proc.returncode}) reported {len(jobs)} result(s) "
+            f"for {len(pdfs)} PDF(s):\n{proc.stderr[-2000:]}"
+        )
+    return OcrBatchResult(markdown=markdown, failed=failed)
+
+
 def ocr_pdf(
     pdf_path: str | Path,
     *,
-    backend: str = "pipeline",
-    lang: str = "en",
-    method: str = "auto",
+    tier: Tier = DEFAULT_TIER,
+    method: Method = "auto",
     device_mode: str | None = None,
     dpi: int | None = None,
     timeout: int = 3600,
 ) -> Path:
     """OCR one PDF to markdown next to it (``<stem>.pdf`` -> ``<stem>.md``).
 
-    Runs the standalone ``_run_mineru.py`` under the isolated MinerU env. The
-    runner writes ``<stem>.md`` (plus its figures in :func:`images_dir_for` and the
-    layout JSON) into the PDF's directory. Then the processing record
-    (:class:`~torchcell.literature.manifest.ProcessingRecord`: the MinerU version
-    and effective DPI the runner reported, the arguments, the exact command and
-    the PDF's sha256) is written to ``<stem>_ocr_provenance.json`` beside the
-    markdown, where ``build_manifest`` attaches it to the markdown's record.
-    Raises :class:`PdfNotFoundError` before starting MinerU when the PDF is not a
-    file, ``RuntimeError`` on a non-zero exit -- no silent skip.
-
-    Args:
-        pdf_path: PDF to OCR.
-        backend: MinerU backend (pipeline | vlm-auto-engine | hybrid-auto-engine).
-        lang: OCR language hint passed to MinerU.
-        method: MinerU parse method (auto | txt | ocr).
-        device_mode: cuda | cpu; defaults to $MINERU_DEVICE_MODE or "cuda".
-        dpi: Page rasterization DPI; defaults to $TORCHCELL_MINERU_DPI or MinerU's
-            200. Raising this (e.g. 350) recovers rows that low resolution drops.
-        timeout: Subprocess timeout (s). First run downloads models -- be generous.
-
-    Returns:
-        Path to the produced markdown file.
+    A batch of one (:func:`ocr_pdfs`); raises :class:`OcrFailedError` with the
+    runner's error when the PDF fails. Returns the markdown path.
     """
-    pdf_path = Path(pdf_path)
-    if not pdf_path.is_file():
-        raise PdfNotFoundError(f"PDF not found: {pdf_path}")
-    out_dir = pdf_path.parent
-    images_rel = images_dir_for(pdf_path)
-    env = os.environ.copy()
-    hf_home = _hf_home()
-    if hf_home:
-        env["HF_HOME"] = hf_home
-    env["MINERU_MODEL_SOURCE"] = "huggingface"
-    env["MINERU_DEVICE_MODE"] = device_mode or os.environ.get(
-        "MINERU_DEVICE_MODE", "cuda"
+    result = ocr_pdfs(
+        [pdf_path],
+        tier=tier,
+        method=method,
+        device_mode=device_mode,
+        dpi=dpi,
+        timeout_per_pdf=timeout,
     )
-
-    dpi_requested = _resolve_dpi(dpi)
-    cmd = [
-        _mineru_python(),
-        str(_RUNNER),
-        "--pdf-path",
-        str(pdf_path),
-        "--out-dir",
-        str(out_dir),
-        "--backend",
-        backend,
-        "--lang",
-        lang,
-        "--method",
-        method,
-        "--dpi",
-        str(dpi_requested),
-        "--images-dir",
-        images_rel,
-    ]
-    log.info("MinerU: OCR %s (device=%s)", pdf_path.name, env["MINERU_DEVICE_MODE"])
-    proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout)
-    if proc.returncode != 0:
-        raise RuntimeError(
-            f"MinerU failed (exit {proc.returncode}) on {pdf_path.name}:\n"
-            f"{proc.stderr[-2000:]}"
+    if result.failed:
+        (failure,) = result.failed
+        raise OcrFailedError(
+            f"MinerU failed on {failure.pdf.name}:\n{failure.error[-2000:]}"
         )
-    md_path = pdf_path.with_suffix(".md")
-    if not md_path.exists():
-        raise RuntimeError(f"MinerU reported success but {md_path} is missing")
-    facts = _runner_facts(proc.stdout, pdf_path.name)
-    record = ProcessingRecord(
-        processor="torchcell.literature.ocr.ocr_pdf",
-        tool="mineru",
-        version=facts["MINERU_VERSION"],
-        params={
-            "backend": backend,
-            "lang": lang,
-            "method": method,
-            "device_mode": env["MINERU_DEVICE_MODE"],
-            "dpi_requested": dpi_requested,
-            "dpi": int(facts["MINERU_DPI"]),
-            "images_dir": images_rel,
-            "command": cmd,
-        },
-        input_sha256=[sha256_file(pdf_path)],
-    )
-    ocr_provenance_path(md_path).write_text(record.model_dump_json(indent=2))
-    log.info("MinerU: wrote %s (%d bytes)", md_path, md_path.stat().st_size)
+    (md_path,) = result.markdown
     return md_path
+
+
+def fetch_models(tier: Tier = DEFAULT_TIER, *, timeout: int = 7200) -> None:
+    """Download the model weights ``tier`` needs into ``$DATA_ROOT/models/mineru/v4``.
+
+    The one step that reaches the network (HuggingFace only): the runner is started
+    with ``--fetch-models`` and no PDF. OCR runs are offline and fail on a model that
+    is not on disk.
+    """
+    cmd = [_mineru_python(), str(_RUNNER), "--tier", tier, "--fetch-models"]
+    proc = subprocess.run(
+        cmd, env=_runner_env(None), capture_output=True, text=True, timeout=timeout
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"MinerU model fetch failed:\n{proc.stderr[-2000:]}")
+    log.info("MinerU: models for tier %s ready", tier)
 
 
 def ocr_artifact(artifact_dir: str | Path, **kwargs: Any) -> list[Path]:
     """OCR every PDF in an artifact directory: ``paper.pdf`` and each ``si/si*.pdf``.
 
-    The SI PDFs run in natural order (``si2`` before ``si10``). A directory with no
-    ``paper.pdf`` raises :class:`MissingPaperPdfError` before any OCR: every artifact
-    is captured with its article as ``paper.pdf`` (``ZoteroLibrary.download_artifact``),
-    so its absence means a broken capture, not an SI-only paper.
+    All of them run in one MinerU process (:func:`ocr_pdfs`), the SI PDFs in natural
+    order (``si2`` before ``si10``). A directory with no ``paper.pdf`` raises
+    :class:`MissingPaperPdfError` before any OCR: every artifact is captured with its
+    article as ``paper.pdf`` (``ZoteroLibrary.download_artifact``), so its absence
+    means a broken capture, not an SI-only paper. When any PDF fails, the others are
+    still OCR'd and recorded and :class:`OcrFailedError` names every failure.
 
     Returns the list of markdown paths produced (``paper.md``, ``si/si1.md``,
     ``si/si2.md``...).
@@ -229,9 +395,16 @@ def ocr_artifact(artifact_dir: str | Path, **kwargs: Any) -> list[Path]:
     paper = artifact_dir / "paper.pdf"
     if not paper.is_file():
         raise MissingPaperPdfError(f"no paper.pdf in artifact directory {artifact_dir}")
-    produced = [ocr_pdf(paper, **kwargs)]
+    pdfs = [paper]
     si_dir = artifact_dir / "si"
     if si_dir.is_dir():
-        for si_pdf in sorted(si_dir.glob("si*.pdf"), key=natural_key):
-            produced.append(ocr_pdf(si_pdf, **kwargs))
-    return produced
+        pdfs += sorted(si_dir.glob("si*.pdf"), key=natural_key)
+    result = ocr_pdfs(pdfs, **kwargs)
+    if result.failed:
+        raise OcrFailedError(
+            "MinerU failed on "
+            + ", ".join(f.pdf.name for f in result.failed)
+            + ":\n"
+            + "\n".join(f.error[-2000:] for f in result.failed)
+        )
+    return result.markdown

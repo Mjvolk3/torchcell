@@ -255,6 +255,10 @@ def _pins_from_constants(
             m.TABLE_S6_NAME: m.TABLE_S6_SHA256
         },
         "ProteinFluorescenceValenti2025Dataset": lambda: dict(m.RAW_PINS),
+        "CrispriGuideFitnessMcGlincy2021Dataset": lambda: {
+            m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256,
+            m.TABLE_S4_FILENAME: m.TABLE_S4_SHA256,
+        },
         "NucleosomePositionBrogaard2012Dataset": lambda: {
             released.filename: released.sha256 for released in m.RELEASED_MAPS
         },
@@ -689,6 +693,20 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DATA_REL",
         "DATA_SHA256",
         (),
+    ),
+    (
+        "mcglincy2021",
+        "CrispriGuideFitnessMcGlincy2021Dataset",
+        "TABLE_S1_REL",
+        "TABLE_S1_SHA256",
+        (),
+    ),
+    (
+        "mcglincy2021",
+        "CrispriGuideFitnessMcGlincy2021Dataset",
+        "TABLE_S4_REL",
+        "TABLE_S4_SHA256",
+        (("TABLE_S1_REL", "TABLE_S1_SHA256", "TABLE_S1_FILENAME"),),
     ),
     (
         "wildenhain2015",

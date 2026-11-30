@@ -78,6 +78,9 @@ from .lopez2024 import (
 from .lopez2024 import (
     IsobutanolValidatedLopez2024Dataset as IsobutanolValidatedLopez2024Dataset,
 )
+from .mcglincy2021 import (
+    CrispriGuideFitnessMcGlincy2021Dataset as CrispriGuideFitnessMcGlincy2021Dataset,
+)
 from .messner2021 import ProteomeMessner2021Dataset as ProteomeMessner2021Dataset
 from .messner2023 import ProteomeMessner2023Dataset as ProteomeMessner2023Dataset
 from .momen_roknabadi2020 import (
@@ -288,6 +291,8 @@ yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 dong_datasets = ["RnaseqDong2021Dataset"]
 
+mcglincy2021_datasets = ["CrispriGuideFitnessMcGlincy2021Dataset"]
+
 momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
 __all__ = (
@@ -348,5 +353,6 @@ __all__ = (
     + weinberg2016_datasets
     + yoshikawa_datasets
     + dong_datasets
+    + mcglincy2021_datasets
     + momen_roknabadi_datasets
 )

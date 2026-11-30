@@ -2304,6 +2304,11 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # 10,654 culture records, one per replicate culture Additional files 6 and 7
         # release (7,216 + 3,438)
         "crispri_chemgen_smith2016": 17707,
+        # Guo 2018: the targeting members of each table x its screens (381 - 144
+        # controls; (132 - 18) x 4 HU doses; (660 - 38) x 4 screens)
+        "crispr_sgs1_tiling_guo2018": 237,
+        "crispr_sgs1_substitution_guo2018": 456,
+        "crispr_orf_smorf_guo2018": 2488,
     }
     assert {
         name
@@ -2323,7 +2328,13 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         name: set(spec["background_genes"])
         for name, spec in runners.ENVIRONMENT_RESPONSE_DATASETS.items()
         if spec["background_genes"]
-    } == {"crispri_mormino2022": {"BM3R1-HAA1-mTurquoise2", "sfpHluorin"}}
+    } == {
+        "crispri_mormino2022": {"BM3R1-HAA1-mTurquoise2", "sfpHluorin"},
+        # the Cas9 cassette at HO is in every Guo 2018 strain and in its control arm
+        "crispr_sgs1_tiling_guo2018": {"cas9"},
+        "crispr_sgs1_substitution_guo2018": {"cas9"},
+        "crispr_orf_smorf_guo2018": {"cas9"},
+    }
     assert _oracles(runners.FITNESS_DATASETS) == {
         "smf_oduibhir2014": 1312,
         "smf_baryshnikova2010": 6023,
@@ -2419,7 +2430,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 14  # METABOLITE_DATASETS
         + 5  # PROTEIN_DATASETS
         + 6  # RNASEQ_DATASETS
-        + 16  # ENVIRONMENT_RESPONSE_DATASETS
+        + 19  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

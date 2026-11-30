@@ -1,0 +1,18 @@
+# Stage: raw
+
+Fetch the raw files the loader will consume and record where each came from.
+
+1. From the paper, the SI and the gate verdict, list exactly the files the loader
+   needs. Fetch only those, from the source the paper names (journal SI, GEO,
+   PRIDE, Dryad, figshare, GitHub). Do not use Mendeley Data.
+2. Put them in `{raw_dir}` and write `{raw_dir}/manifest.json` with one record per
+   file: source URL, retrieval method, the exact retrieval command, sha256 and
+   retrieval time. Follow an existing loader's `deposit_raw_mirror` for the record
+   shape (for example `torchcell/datasets/scerevisiae/hu2007.py`), using the
+   retrievers in `torchcell/literature/retrieve.py`.
+3. Check each file opens and that its row counts match what the gate stage
+   expected. Record any difference.
+
+Return `done` when the manifest exists and every file's sha256 is recorded. Return
+`blocked` when a needed file cannot be fetched by a script (login, proof-of-work
+page, author request), naming the file and its URL so it can be deposited by hand.

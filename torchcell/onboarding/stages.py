@@ -1,0 +1,210 @@
+# torchcell/onboarding/stages.py
+# [[torchcell.onboarding.stages]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/onboarding/stages.py
+# Test file: tests/torchcell/onboarding/test_stages.py
+"""The stages a candidate passes through, and the check that closes each one.
+
+A stage is either ``code`` (the check alone decides) or ``model`` (a headless
+Claude session does the work, then the check decides). The check is always code:
+a stage passes because a file exists, a validator exits 0 or a test passes, never
+because the model said it finished. Prompts live in ``prompts/<stage>.md`` and are
+the place to improve a stage.
+"""
+
+import json
+import os
+import subprocess
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+from torchcell.onboarding.state import CandidateRun, StageName
+from torchcell.verification.report import VerificationReport
+
+PROMPTS = Path(__file__).parent / "prompts"
+LIBRARY_DIRNAME = "torchcell-library"
+RAW_DIRNAME = "torchcell-raw"
+
+
+class CheckResult(BaseModel):
+    """Whether a stage's postcondition holds, with the evidence or the reason."""
+
+    ok: bool
+    message: str
+
+
+Check = Callable[[CandidateRun], CheckResult]
+
+
+class Stage(BaseModel):
+    """One stage: its kind, its turn limit and the check that closes it."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    name: StageName
+    kind: Literal["code", "model"]
+    max_turns: int
+    check: Check
+
+    def prompt(self, run: CandidateRun) -> str:
+        """Shared rules, then this stage's instructions, filled for the candidate."""
+        c = run.candidate
+        fields = {
+            "row_name": c.row_name,
+            "doi": c.doi,
+            "organism": c.organism,
+            "slug": c.slug,
+            "branch": c.branch,
+            "worktree": run.worktree,
+            "citation_key": run.citation_key or "",
+            "mirror_dir": str(mirror_root() / (run.citation_key or "")),
+            "raw_dir": str(raw_root() / (run.citation_key or "")),
+            "dataset_classes": ", ".join(run.dataset_classes()),
+        }
+        text = (PROMPTS / "rules.md").read_text() + "\n\n"
+        text += (PROMPTS / f"{self.name}.md").read_text()
+        return text.format(**fields)
+
+
+def mirror_root() -> Path:
+    """The literature mirror under ``$DATA_ROOT``."""
+    return Path(os.environ["DATA_ROOT"]) / LIBRARY_DIRNAME
+
+
+def raw_root() -> Path:
+    """The raw-data mirror under ``$DATA_ROOT``."""
+    return Path(os.environ["DATA_ROOT"]) / RAW_DIRNAME
+
+
+def in_worktree(run: CandidateRun, cmd: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run a command in the candidate's worktree with that checkout importable."""
+    env = dict(os.environ)
+    env["PYTHONPATH"] = run.worktree
+    return subprocess.run(
+        cmd, cwd=run.worktree, env=env, capture_output=True, text=True
+    )
+
+
+def tail(text: str, lines: int = 25) -> str:
+    """The last lines of a command's output, for a check message."""
+    return "\n".join(text.strip().splitlines()[-lines:])
+
+
+def check_mirror(run: CandidateRun) -> CheckResult:
+    """The paper is in the mirror with its OCR text; records its citation key."""
+    doi = run.candidate.doi.lower()
+    for manifest in sorted(mirror_root().glob("*/manifest.json")):
+        if str(json.loads(manifest.read_text()).get("doi") or "").lower() != doi:
+            continue
+        run.citation_key = manifest.parent.name
+        if (manifest.parent / "paper.md").exists():
+            return CheckResult(ok=True, message=f"mirrored as {run.citation_key}")
+        return CheckResult(
+            ok=False, message=f"{run.citation_key} is mirrored without paper.md (OCR)"
+        )
+    return CheckResult(
+        ok=False,
+        message=f"doi {doi} is not in the mirror; capture it with "
+        "scripts/lit_sync.py --no-personal --collection database",
+    )
+
+
+def check_gate(run: CandidateRun) -> CheckResult:
+    """A verdict for the citation key is committed and validates."""
+    verdict = (
+        Path(run.worktree) / "database" / "candidates" / f"{run.citation_key}.json"
+    )
+    if not verdict.exists():
+        return CheckResult(ok=False, message=f"no verdict at {verdict}")
+    proc = in_worktree(
+        run, [sys.executable, "-m", "torchcell.candidates", "validate", str(verdict)]
+    )
+    return CheckResult(
+        ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr) or "validated"
+    )
+
+
+def check_raw(run: CandidateRun) -> CheckResult:
+    """The raw mirror holds a manifest for the citation key."""
+    manifest = raw_root() / str(run.citation_key) / "manifest.json"
+    return CheckResult(
+        ok=manifest.exists(),
+        message=f"{manifest} {'exists' if manifest.exists() else 'is missing'}",
+    )
+
+
+def added_files(run: CandidateRun) -> list[str]:
+    """Files the branch adds relative to ``origin/main``."""
+    proc = in_worktree(
+        run, ["git", "diff", "--name-only", "--diff-filter=A", "origin/main...HEAD"]
+    )
+    return proc.stdout.split()
+
+
+def check_loader(run: CandidateRun) -> CheckResult:
+    """A loader and its tests are committed, the classes are named, the tests pass."""
+    organism = run.candidate.organism
+    added = added_files(run)
+    loaders = [f for f in added if f.startswith(f"torchcell/datasets/{organism}/")]
+    tests = [f for f in added if f.startswith("tests/") and "/test_" in f]
+    if not loaders or not tests:
+        return CheckResult(
+            ok=False,
+            message=f"committed loaders: {loaders}; committed tests: {tests}; both needed",
+        )
+    if not run.dataset_classes():
+        return CheckResult(ok=False, message="the stage named no dataset class")
+    proc = in_worktree(run, [sys.executable, "-m", "pytest", "-x", "-q", *tests])
+    return CheckResult(ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr))
+
+
+def check_build(run: CandidateRun) -> CheckResult:
+    """Every verification report the stage names exists and passes."""
+    outcome = run.stages[StageName.build].outcome
+    reports = [
+        Path(a)
+        for a in (outcome.artifacts if outcome else [])
+        if a.endswith("verification_report.json")
+    ]
+    if not reports:
+        return CheckResult(ok=False, message="the stage named no verification report")
+    lines = []
+    for path in reports:
+        if not path.exists():
+            return CheckResult(ok=False, message=f"{path} is missing")
+        report = VerificationReport.model_validate_json(path.read_text())
+        lines.append(f"{report.dataset_name}: {'PASS' if report.passed else 'FAIL'}")
+        if not report.passed:
+            return CheckResult(ok=False, message="\n".join(lines))
+    return CheckResult(ok=True, message="\n".join(lines))
+
+
+def check_pr(run: CandidateRun) -> CheckResult:
+    """The branch is pushed, clean and has an open pull request."""
+    dirty = in_worktree(run, ["git", "status", "--short"]).stdout.strip()
+    if dirty:
+        return CheckResult(ok=False, message=f"uncommitted changes:\n{tail(dirty, 10)}")
+    proc = in_worktree(
+        run,
+        [
+            "gh", "pr", "list", "--head", run.candidate.branch, "--state", "open",
+            "--json", "number", "--jq", ".[0].number",
+        ],
+    )  # fmt: skip
+    number = proc.stdout.strip()
+    return CheckResult(
+        ok=bool(number), message=f"PR #{number}" if number else "no open pull request"
+    )
+
+
+STAGES: tuple[Stage, ...] = (
+    Stage(name=StageName.mirror, kind="code", max_turns=0, check=check_mirror),
+    Stage(name=StageName.gate, kind="model", max_turns=80, check=check_gate),
+    Stage(name=StageName.raw, kind="model", max_turns=80, check=check_raw),
+    Stage(name=StageName.loader, kind="model", max_turns=300, check=check_loader),
+    Stage(name=StageName.build, kind="model", max_turns=120, check=check_build),
+    Stage(name=StageName.pr, kind="model", max_turns=60, check=check_pr),
+)

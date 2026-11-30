@@ -1,0 +1,171 @@
+# torchcell/onboarding/state.py
+# [[torchcell.onboarding.state]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/onboarding/state.py
+# Test file: tests/torchcell/onboarding/test_state.py
+"""Per-candidate state of the dataset onboarding pipeline.
+
+One ``CandidateRun`` per dataset records which stage it reached, what each stage
+cost, the Claude session that ran it (so a failed stage resumes with its context)
+and why a stage stopped. The record is runtime state, not provenance, so it lives
+under ``$DATA_ROOT/torchcell-onboarding/<slug>/`` beside the stage transcripts and
+is never committed.
+"""
+
+import os
+import re
+from datetime import UTC, datetime
+from enum import StrEnum
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+STATE_DIRNAME = "torchcell-onboarding"
+STATE_FILENAME = "state.json"
+
+
+class StageName(StrEnum):
+    """Stages in the order a candidate passes through them."""
+
+    mirror = "mirror"
+    gate = "gate"
+    raw = "raw"
+    loader = "loader"
+    build = "build"
+    pr = "pr"
+
+
+class StageStatus(StrEnum):
+    """Where one stage of one candidate stands."""
+
+    pending = "pending"
+    running = "running"
+    passed = "passed"
+    blocked = "blocked"
+    failed = "failed"
+
+
+class StageOutcome(BaseModel):
+    """What a model stage returns as its structured output."""
+
+    status: Literal["done", "blocked"] = Field(
+        description="done when the stage's work is complete; blocked when it cannot "
+        "proceed without something outside the session (a paywalled file, an owner "
+        "decision, a schema question)."
+    )
+    summary: str = Field(description="Two to five sentences: what was done or found.")
+    artifacts: list[str] = Field(
+        default_factory=list,
+        description="Paths written or commands whose output is the stage's evidence.",
+    )
+    blockers: list[str] = Field(
+        default_factory=list,
+        description="One entry per thing that blocks the stage; empty when done.",
+    )
+    dataset_classes: list[str] = Field(
+        default_factory=list,
+        description="Registered dataset class names this candidate adds, once known.",
+    )
+
+
+class StageRecord(BaseModel):
+    """What happened in one stage: status, sessions, cost, outcome, check message."""
+
+    status: StageStatus = StageStatus.pending
+    attempts: int = 0
+    session_id: str | None = None
+    started_at: str | None = None
+    ended_at: str | None = None
+    turns: int = 0
+    cost_usd: float = 0.0
+    outcome: StageOutcome | None = None
+    check_message: str = ""
+    transcripts: list[str] = Field(default_factory=list)
+
+
+class Candidate(BaseModel):
+    """One row of a batch file: the dataset and its primary paper."""
+
+    slug: str = Field(pattern=r"^[a-z][a-z0-9]*$")
+    row_name: str
+    doi: str
+    organism: Literal["scerevisiae", "ecoli", "pputida"] = "scerevisiae"
+
+    @property
+    def branch(self) -> str:
+        """The candidate's branch name, ``feat/<organism>-<slug>``."""
+        return f"feat/{self.organism}-{self.slug}"
+
+
+class CandidateRun(BaseModel):
+    """One candidate's progress through every stage."""
+
+    candidate: Candidate
+    worktree: str
+    citation_key: str | None = None
+    stages: dict[StageName, StageRecord] = Field(
+        default_factory=lambda: {s: StageRecord() for s in StageName}
+    )
+
+    def next_stage(self) -> StageName | None:
+        """The first stage that has not passed, or None when all have."""
+        for name in StageName:
+            if self.stages[name].status is not StageStatus.passed:
+                return name
+        return None
+
+    def dataset_classes(self) -> list[str]:
+        """Class names reported by the latest stage that named any."""
+        for name in reversed(list(StageName)):
+            outcome = self.stages[name].outcome
+            if outcome and outcome.dataset_classes:
+                return outcome.dataset_classes
+        return []
+
+    def total_cost_usd(self) -> float:
+        """Estimated spend across all stages, as the sessions reported it."""
+        return sum(r.cost_usd for r in self.stages.values())
+
+
+def now() -> str:
+    """Current UTC time, ISO 8601 to the second."""
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def slugify(row_name: str) -> str:
+    """``Albert 2018 (eQTL in 1,012 segregants)`` becomes ``albert2018``."""
+    head = row_name.split("(")[0]
+    return re.sub(r"[^a-z0-9]", "", head.lower())
+
+
+def state_root() -> Path:
+    """Directory holding every candidate's state, under ``$DATA_ROOT``."""
+    return Path(os.environ["DATA_ROOT"]) / STATE_DIRNAME
+
+
+def run_dir(slug: str) -> Path:
+    """One candidate's state directory."""
+    return state_root() / slug
+
+
+def save_run(run: CandidateRun) -> Path:
+    """Write the state record; return its path."""
+    path = run_dir(run.candidate.slug) / STATE_FILENAME
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(run.model_dump_json(indent=2) + "\n")
+    return path
+
+
+def load_run(slug: str) -> CandidateRun:
+    """Read one candidate's state record."""
+    return CandidateRun.model_validate_json(
+        (run_dir(slug) / STATE_FILENAME).read_text()
+    )
+
+
+def all_runs() -> list[CandidateRun]:
+    """Every state record on disk, in slug order."""
+    return [
+        CandidateRun.model_validate_json(p.read_text())
+        for p in sorted(state_root().glob(f"*/{STATE_FILENAME}"))
+    ]

@@ -4,6 +4,9 @@
 # Test file: tests/torchcell/datasets/scerevisiae/test___init__.py
 """S. cerevisiae fitness and morphology datasets (Costanzo, Kuzmin, Ohya, Sameith)."""
 
+from .albert2018 import (
+    SegregantRNASeqAlbert2018Dataset as SegregantRNASeqAlbert2018Dataset,
+)
 from .auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset as EnvChemgenAuesukaree2009Dataset,
 )
@@ -184,6 +187,7 @@ bloom_datasets = ["Bloom2019Dataset"]
 
 peter2018_datasets = ["IsolateGrowthPeter2018Dataset"]
 boocock_datasets = ["Boocock2025Dataset"]
+albert2018_datasets = ["SegregantRNASeqAlbert2018Dataset"]
 
 nguessan_datasets = ["Nguessan2025Dataset"]
 
@@ -244,6 +248,7 @@ __all__ = (
     + bloom_datasets
     + peter2018_datasets
     + boocock_datasets
+    + albert2018_datasets
     + nguessan_datasets
     + jackson2020_datasets
     + puddu2019_datasets

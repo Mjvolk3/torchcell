@@ -35,3 +35,19 @@ doi:10.1016/j.ymben.2021.03.005).
   None and a typed gap on `n_mapped_reads`.
 - **Not loaded here**: `si/si3.xlsx` (LC/MS metabolomics) and `si/si4.xlsx` (per-sgRNA
   library read counts), both a different measurement family.
+
+## Build verification (RnaseqDong2021Dataset)
+
+Store: `/scratch/projects/torchcell-scratch/data/torchcell/rnaseq_dong2021` (12 records; 12 released libraries, 0 dropped). Report: `preprocess/verification_report.json`.
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | 12 records validated |
+| L1 | count | observed 12, expected 12 |
+| L1 | replicate_groups | 12 distinct profiles over 4 (genotype, environment) groups |
+| L1 | replicate_id_per_library | 12 records each name their own library |
+| L2 | tpm_value_fidelity | 85524 values checked |
+| L2 | count_value_fidelity | 85524 non-negative integer counts |
+| L3 | measurement_type_consistent | rnaseq_tpm_from_released_counts |
+| L3 | reference_finite | finite for all 85524 values |
+| L4 | gene_containment_sgd (finding) | 0.941 of 7127 measured genes are S288C reference genes |

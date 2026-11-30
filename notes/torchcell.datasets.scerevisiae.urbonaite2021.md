@@ -43,3 +43,25 @@ Drop-seq is not 10x Chromium, and `SingleCellExpressionPhenotype` pins its one t
 ### Verifier, throwaway build
 
 All gate rules passed on a `/tmp` build of the real mirror (L0 structural, L1 count 844 and cell uniqueness, L2 release fidelity, reference fidelity and release totals, L3 measurement type, feature universe, conditions, 30 sourced values, compound and media identity, L4 paper statistics). This is not the dev-store verification; that table is appended when the store is built under slurm.
+
+## 2026.11.30 - Dev build verification (L0-L4)
+
+Build: slurm job 8172, `DrugTreatmentDropSeqUrbonaite2021Dataset`, 844 stored records, 844 released cells, 0 differences, 1 reference (233 DMSO cells summed). Report: `/scratch/projects/torchcell-scratch/data/torchcell/drug_treatment_dropseq_urbonaite2021/preprocess/verification_report.json`. Verdict: PASS.
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | 844 records, 1 reference validated |
+| L1 | count | observed 844, expected 844 |
+| L1 | cell_uniqueness | one record per released (library, barcode) cell |
+| L1 | provenance_gaps | 2532 documented gaps over 844/844 records, 0 deferred |
+| L2 | release_fidelity | 844 records equal the released cell |
+| L2 | reference_fidelity | one reference, 233 DMSO cells summed |
+| L2 | release_totals | 460503 nonzero entries, 910561 UMIs, matches release |
+| L2 | uncertainty_sanity | 0 labeled uncertainties, none zero |
+| L3 | measurement_type_consistent | dropseq_umi_count |
+| L3 | feature_universe | 4777 released features, every key inside |
+| L3 | conditions_documented | 4 environments |
+| L3 | sourced_values | 30 audited against the mirror |
+| L3 | compound_identity / media_compound_identity / media_membership | pass |
+| L4 | paper_statistics | cells per sample, mean UMIs and features per cell match the paper |
+| report | feature_containment | 0.99058 of 4777 are SGD systematic names; 45 stored as released |

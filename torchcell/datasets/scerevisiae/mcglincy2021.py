@@ -23,7 +23,8 @@ RECORD = one released guide RNA row of Table S4:
   plasmid lowers the expression of each of those genes. Placement follows the schema's
   own rule: a target whose released name has the S288C systematic form goes on
   ``CrisprInterferencePerturbation``; the 140 perturbations whose released name is a
-  non-ORF SGD feature name (``snR67``, ``RDN25-1``, ``RUF5-1``, ``ETS1-1``, ``tL(CAA)A``)
+  non-ORF SGD feature name (32 distinct names in Table S4, e.g. ``snR67``, ``RDN25-1``,
+  ``RUF5-1``, ``SCR1``, ``ICR1``)
   go on ``ReleasedIdentifierPerturbation`` with ``released_kind=crispr_interference``
   and the same construct, since no annotation is consulted to key a record.
 - ENVIRONMENT: the paper's minimal media (YNB with ammonium sulfate and without amino
@@ -41,9 +42,12 @@ RECORD = one released guide RNA row of Table S4:
   Uncertainty is the released ``lfcSE`` as ``standard_error`` over ``n_samples=nbc``,
   the number of distinct barcodes the weighted mean averaged, each an independent clone
   lineage expressing the same guide (``BARCODE_LINEAGES``).
-- REFERENCE: the release's own "Empty" row, the 167 barcodes that carry no guide at all
-  and that the paper "treat[s] ... as internal negative controls" (``EMPTY_CONTROLS``),
-  at its released lfcMean 0.0443673214827499 +/- 0.0050001566864117.
+- REFERENCE: the fitness score's defined zero (``FITNESS_SCORE``), with no standard
+  error and an ``n_samples`` gap, because a definition is not a measurement. The
+  release's own "Empty" row, the 167 barcodes that carry no guide at all and that the
+  paper "treat[s] ... as internal negative controls" (``EMPTY_CONTROLS``), is stated
+  verbatim in the reference's ``units`` (lfcMean 0.0443673214827499, lfcSE
+  0.00500015668641175, nbc 167) and in the build accounting's ``held_out_rows``.
 
 WHAT THE 3,615 UNANNOTATED ROWS CARRY. The release assigns 3,615 guide rows no target
 gene at all (``Yorfs`` and every ``Yorf``/``Offset``/``StartType`` column blank in both
@@ -730,21 +734,31 @@ def reference_phenotype(
     """The baseline of the score: its defined zero, with the ``Empty`` row stated.
 
     The score is relative (0 = the population's own rate), so a log2-ratio reference is
-    0 by definition, which is what the L3 ``reference_zero`` rule requires. The release's
-    own ``Empty`` row (no-guide barcodes) is not 0: it is kept verbatim in ``units``
-    (value, SE, barcodes) and in the build accounting, not dropped.
+    0 by definition, which is what the L3 ``reference_zero`` rule requires. That zero is
+    a definition, not a measurement, so it carries no standard error and no sample
+    count: the ``Empty`` row's lfcSE and nbc describe the Empty row's own estimate
+    (0.0444, not 0) and are not attached to a value they were not computed for. The
+    release's ``Empty`` row (no-guide barcodes) is kept verbatim in ``units`` (value,
+    SE, barcodes) and in the build accounting's ``held_out_rows``, not dropped.
     """
     return EnvironmentResponsePhenotype(
         measurement_type=MeasurementType.log2_ratio,
         assay_type=AssayType.pooled_competitive_growth_barcode,
         environment_response=0.0,
-        environment_response_uncertainty=lfc_se,
-        environment_response_uncertainty_type=UncertaintyType.standard_error,
-        n_samples=n_barcodes,
-        sample_unit=SampleUnit.biological_replicate,
         units=f"{_UNITS_REFERENCE}; released Empty row: lfcMean={lfc_mean!r}, "
         f"lfcSE={lfc_se!r}, nbc={n_barcodes}",
         screen_id=SCREEN_ID,
+        provenance_gaps=[
+            ProvenanceGap(
+                field="n_samples",
+                reason=ProvenanceGapReason.not_reported_by_primary,
+                note="the reference value 0 is the fitness score's defined zero "
+                "('a fitness score of 0 corresponds to doubling at the same rate as "
+                "the population overall'), not a measured set of samples; the "
+                "released Empty row's own estimate, SE and barcode count are stated "
+                "verbatim in units",
+            )
+        ],
     )
 
 
@@ -811,8 +825,12 @@ class ReleaseShapeError(ValueError):
 
 
 def read_design_table(path: str | Path) -> pd.DataFrame:
-    """Table S1, the designed guide library, indexed by guide id."""
-    frame = pd.read_csv(path, sep="\t")
+    """Table S1, the designed guide library, indexed by guide id.
+
+    ``float_precision="round_trip"`` parses every released decimal to its nearest
+    double, which pandas' default fast parser does not guarantee.
+    """
+    frame = pd.read_csv(path, sep="\t", float_precision="round_trip")
     if tuple(frame.columns) != TABLE_S1_COLUMNS:
         raise ReleaseShapeError(
             f"Table S1 header is {tuple(frame.columns)!r}, not {TABLE_S1_COLUMNS!r}"
@@ -825,8 +843,13 @@ def read_design_table(path: str | Path) -> pd.DataFrame:
 
 
 def read_fitness_table(path: str | Path) -> pd.DataFrame:
-    """Table S4, the guide-level fitness estimates, indexed by its row label."""
-    frame = pd.read_csv(path, index_col=0)
+    """Table S4, the guide-level fitness estimates, indexed by its row label.
+
+    Parsed with ``float_precision="round_trip"``: pandas' default parser misreads 1,865
+    released ``lfcMean`` and 70 ``lfcSE`` decimals by one unit in the last place, and a
+    stored value is the released decimal's own double.
+    """
+    frame = pd.read_csv(path, index_col=0, float_precision="round_trip")
     if tuple(frame.columns) != TABLE_S4_COLUMNS:
         raise ReleaseShapeError(
             f"Table S4 header is {tuple(frame.columns)!r}, not {TABLE_S4_COLUMNS!r}"
@@ -1037,7 +1060,7 @@ def build_perturbation(
 
     Placement is by the identifier's form, which is the schema's own rule: an S288C
     systematic name goes on the placed CRISPRi leaf, and a released SGD feature name
-    that is not systematic (``snR67``, ``RDN25-1``, ``tL(CAA)A``) goes on
+    that is not systematic (``snR67``, ``RDN25-1``, ``SCR1``) goes on
     ``ReleasedIdentifierPerturbation`` with ``released_kind=crispr_interference`` and
     the same construct. No annotation is consulted either way.
     """
@@ -1092,6 +1115,7 @@ class BuildAccounting(BaseModel):
     stored_barcodes: int
     bad_row_barcodes: int
     empty_row_barcodes: int
+    held_out_rows: dict[str, dict[str, float | int]]
     targets_per_record: dict[int, int]
     paper_guide_count: int
     paper_barcode_count: int
@@ -1165,6 +1189,14 @@ def accounting_notes() -> list[str]:
         "no-guide internal negative controls, stored as the phenotype reference) + the "
         "'bad' row (the pooled estimate over 20,933 barcodes whose linked guide carries "
         "a cloning or synthesis error, which names no guide and no gene)",
+        "the 'bad' row is held out, not dropped: what went into the flask is a pool of "
+        "unidentified defective constructs, which the ontology cannot state as a "
+        "genotype, and the authors themselves set these barcodes aside ('We excluded "
+        "$\\sim 1 0 \\%$ of barcodes that were linked to guides with errors introduced "
+        "in cloning and synthesis (Fig. 3c).', paper.md sha256 "
+        "fa776c371c851f153e41c3c5f0f5c53ac520b23486059b64086292023bccb28e, Results, "
+        "'Construction of a barcoded library'); its released lfcMean, lfcSE and nbc "
+        "are kept verbatim in held_out_rows, as are the Empty row's",
         "the paper's prose says 'the fitness effect of 35,223 guide RNAs', 23 fewer "
         "than the released table's 35,246 guide rows; no rule in the paper removes 23 "
         "rows, so every released row is stored and the difference is reported here",
@@ -1334,6 +1366,14 @@ class CrispriGuideFitnessMcGlincy2021Dataset(ExperimentDataset):
             stored_barcodes=sum(row.n_barcodes for row in rows),
             bad_row_barcodes=int(bad["nbc"]),
             empty_row_barcodes=int(empty["nbc"]),
+            held_out_rows={
+                label: {
+                    "lfcMean": float(released["lfcMean"]),
+                    "lfcSE": float(released["lfcSE"]),
+                    "nbc": int(released["nbc"]),
+                }
+                for label, released in ((ROW_EMPTY, empty), (ROW_BAD, bad))
+            },
             targets_per_record=dict(sorted(counts.items())),
             paper_guide_count=PAPER_GUIDES,
             paper_barcode_count=PAPER_BARCODES,

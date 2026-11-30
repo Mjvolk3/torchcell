@@ -11,6 +11,7 @@ asserted from the paper's prose.
 
 from __future__ import annotations
 
+import csv
 import os
 from pathlib import Path
 from typing import Any, cast
@@ -125,7 +126,7 @@ S1_Q0010_01: dict[str, Any] = {
 
 #: ``YCL042W_03``: the three-target case Table S4 drops a column for.
 S4_YCL042W_03: dict[str, Any] = {
-    "lfcMean": 0.0060241482897682,
+    "lfcMean": 0.00602414828976822,
     "lfcSE": 0.0369524605987315,
     "nbc": 2,
     "Gene1": None,
@@ -261,10 +262,17 @@ def test_the_phenotype_is_a_signed_log2_ratio_with_the_released_standard_error()
 
 
 def test_the_reference_is_the_score_zero_with_the_empty_row_stated() -> None:
-    reference = m.reference_phenotype(0.0443673214827499, 0.0050001566864117, 167)
+    reference = m.reference_phenotype(0.0443673214827499, 0.00500015668641175, 167)
     assert reference.environment_response == 0.0
-    assert "0.0443673214827499" in str(reference.units)
-    assert reference.n_samples == 167
+    # the defined zero is not a measurement: the Empty row's SE and barcode count are
+    # stated in units, never attached to the 0
+    assert reference.environment_response_uncertainty is None
+    assert reference.n_samples is None
+    assert [gap.field for gap in reference.provenance_gaps] == ["n_samples"]
+    assert str(reference.units).endswith(
+        "released Empty row: lfcMean=0.0443673214827499, "
+        "lfcSE=0.00500015668641175, nbc=167"
+    )
     assert "no guide RNA at all" in str(reference.units)
 
 
@@ -333,6 +341,7 @@ def test_the_accounting_refuses_a_build_that_lost_rows() -> None:
         stored_barcodes=m.EXPECTED_STORED_BARCODES,
         bad_row_barcodes=20933,
         empty_row_barcodes=167,
+        held_out_rows={},
         targets_per_record=dict(m.EXPECTED_TARGETS_PER_RECORD),
         paper_guide_count=m.PAPER_GUIDES,
         paper_barcode_count=m.PAPER_BARCODES,
@@ -381,6 +390,9 @@ def test_the_released_tables_hold_exactly_the_pinned_counts() -> None:
     assert int(cast(Any, fitness.loc[m.ROW_BAD, "nbc"])) == 20933
     assert int(cast(Any, fitness.loc[m.ROW_EMPTY, "nbc"])) == 167
     assert float(cast(Any, fitness.loc[m.ROW_EMPTY, "lfcMean"])) == 0.0443673214827499
+    assert float(cast(Any, fitness.loc[m.ROW_EMPTY, "lfcSE"])) == 0.00500015668641175
+    assert float(cast(Any, fitness.loc[m.ROW_BAD, "lfcMean"])) == 1.61020261917265e-05
+    assert float(cast(Any, fitness.loc[m.ROW_BAD, "lfcSE"])) == 0.000557023401142679
     assert int((guides["lfcMean"] < 0).sum()) == m.EXPECTED_NEGATIVE
     assert int(guides["Yorfs"].isna().sum()) == m.EXPECTED_UNANNOTATED_RECORDS
     assert set(guides.index) <= set(design.index)
@@ -438,3 +450,22 @@ def test_named_records_hold_the_released_values_verbatim() -> None:
                 assert pd.isna(got), (guide_id, column, got)
             else:
                 assert got == value, (guide_id, column, got, value)
+
+
+@pytest.mark.data
+@pytest.mark.skipif(
+    not (_RAW / m.TABLE_S4_REL).is_file(), reason="McGlincy 2021 raw mirror not on disk"
+)
+def test_every_released_decimal_is_read_as_its_own_double() -> None:
+    fitness = m.read_fitness_table(_RAW / m.TABLE_S4_REL)
+    with open(_RAW / m.TABLE_S4_REL, newline="") as handle:
+        released = {row[""]: row for row in csv.DictReader(handle)}
+    assert len(released) == m.EXPECTED_SOURCE_ROWS
+    for column in ("lfcMean", "lfcSE"):
+        parsed = fitness[column].to_dict()
+        mismatched = [
+            label
+            for label, row in released.items()
+            if float(row[column]) != parsed[label]
+        ]
+        assert mismatched == [], (column, len(mismatched), mismatched[:3])

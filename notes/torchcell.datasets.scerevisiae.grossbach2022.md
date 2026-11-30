@@ -40,3 +40,17 @@ Held out (no `fullGenotype` column, so no `SegregantGenotype` can be stated): LG
 ## 2026.11.30 - Registration
 
 Each of the five classes now declares its own `__init__` with the store's root as the `root` default (the build CLI reads that default; the base class's `None` would have resolved to `$DATA_ROOT/None`). `verify_build(dataset_root, data_root)` dispatches on the root's basename to [[torchcell.verification.segregant_multiomics]] through `runners.verify_segregant_multiomics_dataset`, and refuses a root that is none of the five stores. Served through [[torchcell.adapters.grossbach2022_adapter]].
+
+## Build verification (dev store, 2026-11-30)
+
+Stored records: transcriptome 150, proteome 161, phosphoproteome 160, protein_residual 150, phospho_residual 150.
+Proteome and phosphoproteome differ from released cultures (170, 169) by 9 held-out cultures each (strains with no released fullGenotype; listed in the ledger). All gate rules pass.
+
+| Level | Rule | Result (all five stores) |
+|---|---|---|
+| L0 | structural | all records validate |
+| L1 | count, culture_uniqueness, held_out_partition, ledger_balance, provenance_gaps | pass; counts as above |
+| L1 | canonical_gene_names | report, no gene perturbations |
+| L2 | uncertainty_sanity, value_fidelity, trait_identity, mosaic_round_trip | pass; values equal released exactly |
+| L3 | compound/media identity, media_membership, reference_mean, measurement_typed, parent_orientation, sourced_values | pass |
+| L4 | parents_pinned, gene_containment_sgd | report; containment 1.0 except proteome 1861/1862 (0.9995, finding only) |

@@ -692,6 +692,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1176 Muenzner 2024 SI Table 13 time course
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
+        + 1  # McGlincy 2021 genome-scale CRISPRi guide fitness (Table S4)
     )
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
@@ -701,6 +702,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "CellYieldDeChiara2022Dataset",
         "CrisprMagicLian2019Dataset",
         "CrispriChemgenSmith2016Dataset",
+        "CrispriGuideFitnessMcGlincy2021Dataset",
         "CrispriMormino2022Dataset",
         "CrispriSegregantHale2024Dataset",
         "DoublingTimeDeChiara2022Dataset",

@@ -1261,6 +1261,7 @@ class _Guo2018Dataset(ExperimentDataset):
 class CrisprSgs1TilingGuo2018Dataset(_Guo2018Dataset):
     """Guo 2018 Supplementary Data 1: SGS1 tiling deletions in 40 mM hydroxyurea."""
 
+    organism = Organism.scerevisiae
     table = (TILING_REL, TILING_FILENAME, TILING_SHA256)
     library = LIBRARY_TILING
     alpha = TILING_ALPHA
@@ -1285,6 +1286,7 @@ class CrisprSgs1TilingGuo2018Dataset(_Guo2018Dataset):
 class CrisprSgs1SubstitutionGuo2018Dataset(_Guo2018Dataset):
     """Guo 2018 Supplementary Data 2: Sgs1 residue substitutions at four HU doses."""
 
+    organism = Organism.scerevisiae
     table = (SUBSTITUTION_REL, SUBSTITUTION_FILENAME, SUBSTITUTION_SHA256)
     library = LIBRARY_SUBSTITUTION
     alpha = SUBSTITUTION_ALPHA
@@ -1309,6 +1311,7 @@ class CrisprSgs1SubstitutionGuo2018Dataset(_Guo2018Dataset):
 class CrisprOrfSmorfDeletionGuo2018Dataset(_Guo2018Dataset):
     """Guo 2018 Supplementary Data 3: ORF/smORF 5' deletions in four screens."""
 
+    organism = Organism.scerevisiae
     table = (ORF_REL, ORF_FILENAME, ORF_SHA256)
     library = LIBRARY_ORF_SMORF
     alpha = ORF_ALPHA

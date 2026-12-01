@@ -41,3 +41,8 @@ PR #585 review. A non-paper PDF at the key root (`SOM.pdf`, `References_Cited_SO
 ## 2026.10.11 - `scan_mirror` and the `validate` command (#923)
 
 `scan_mirror(root)` validates every `<root>/<key>/manifest.json` (skipping `_`-prefixed service stores) and returns a `MirrorScan`: the valid manifests by key, and a `ManifestFailure` per manifest that does not validate, carrying the verbatim pydantic error. `python -m torchcell.literature.manifest validate --data-root $DATA_ROOT` runs it over both mirrors and exits 1 naming each failing key, the command-line counterpart of `tc-lit`'s HTTP 500 on a corrupt manifest. The `--data` test `test_every_real_mirror_manifest_validates` asserts it finds none. The one failing manifest it found (Zhang 2020 raw) was regenerated, see [[scripts.lit_migrate_legacy_raw_manifest]].
+
+## 2026.11.30 - Versioned OCR tree ocr/<variant>/ and file_record
+
+- New role `ocr_versioned` for the markdown of a versioned re-OCR at `ocr/<variant>/paper.md` or `ocr/<variant>/si/<x>.md`; its figures, layout JSON, `<stem>_ocr_provenance.json` and the backfill ledger `versioned_ocr.json` take `ocr_image`, `ocr_layout`, `ocr_provenance`. Every file under `ocr/<variant>/` gets an `ocr_` role, so tc-data withholds it. No existing key has an `ocr/` directory, so no current manifest changes on a rebuild.
+- `file_record(artifact_dir, path)`: the one-file record `build_manifest` writes, factored out so [[torchcell.literature.ocr_backfill]] can register a variant without hashing the whole key. A versioned markdown gets source `mineru-ocr` and its processing record, like `paper.md`.

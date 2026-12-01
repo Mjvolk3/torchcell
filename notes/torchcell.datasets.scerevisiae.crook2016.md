@@ -82,3 +82,50 @@ named at 10 g/L); reading the tables' "+/-" as a standard error over 3 biologica
 replicates; and keeping the "% Improvement" column out of the store, since the L1
 `pair_uniqueness` rule is one record per (strain, condition) and the percentage is that
 record's own value over an unreleased control.
+
+## 2026.12.01 - Build-time reads move from the PDF text layer to MinerU 4.2.3 OCR
+
+The loader no longer reads any PDF text layer (pypdf was never a project dependency, and
+PDF processing defaults to MinerU). Every build-time read is now the MinerU 4.2.3
+(tier standard) OCR that sits beside the first OCR in the literature mirror's versioned
+tree, `ocr/mineru-4.2.3-standard/` (ledger `versioned_ocr.json`), copied into the raw
+mirror at the same relative paths by `deposit_raw_mirror`, with each ledger entry's
+processing record carried verbatim into the raw manifest:
+
+| Raw mirror path | sha256 | Read for |
+|---|---|---|
+| `ocr/mineru-4.2.3-standard/paper.md` | `26eea0cf...b2d41ada` | Tables 1-3 (row audit), Fig. 7b quote |
+| `ocr/mineru-4.2.3-standard/si/si1.md` | `12f73dc6...f01c1cd` | Table S11 sequences, Table S4 quotes |
+
+The first OCR (`paper.md`, `c0c7ffb3...`) is unchanged and still backs the article
+quotes it already held.
+
+- The row audit (`audit_released_rows`) parses the OCR's HTML tables and checks every
+  cell of every stored row: the target names are the OCR labels in order, each row's
+  size, promoter, growth rate +/- and % improvement are the one filled value run in its
+  label's span, each target is exactly one OCR row in that span, and every OCR row is
+  claimed by exactly one stored target. Every cell of Tables 1-3 is present in the 4.2.3
+  text, including the 16.3 % of Hsp70 KD (2) and Fig. 7b's 347 % that the first OCR lost.
+- 11 cell spellings differ in the OCR and are listed one by one in
+  `OCR_CELL_SPELLINGS` (an unused entry fails the audit): the six Table 2 coordinate
+  ranges (hyphen for the PDF's en dash), three "3′ UTR" annotations (apostrophe, no
+  space), and the promoter `pTDH3` wrapped in inline math in Tables 1 and 3. The stored
+  literals keep the PDF's glyphs, so the records do not change.
+- One target is grouped differently: the OCR places Hsp70 KD (1)'s last hit (ECM10,
+  69/95, 4e-8) in the first row of the "Hsp70 KD (2)" span. It stays with Hsp70 KD (1)
+  (its match length is out of 95 like that 104 bp cassette's other hits, and the PDF's
+  text order puts it before the "Hsp70 KD (2)" label); `OCR_REGROUPED_TARGETS` accepts it
+  only in that one row.
+- Table S11's interleaved names (`Hsp70KD`, first line, `1`, remaining lines) are parsed
+  by token; all 11 inserts have exactly their row's "Size (bp)" and are character
+  identical to the sequences the previous PDF-text-layer parse produced.
+
+Before/after check: the store built from the previous commit and the store built from
+this change hold the same 11 records once `provenance` and `provenance_gaps` are set
+aside (growth rates, uncertainties, genotypes, environments identical). The provenance
+that changes is the Table S4 medium quote (now the OCR's row 17 text, its interleaving
+explained in the note) and the source, sha256 and method of the SI quotes and of the
+cassette placement gap, which now name the 4.2.3 SI OCR. The dev store
+`rnai_tolerance_crook2016` was rebuilt (old `processed/` kept as
+`processed.superseded.20261201-114735`) and `verify_build` passes with the same findings
+as before.

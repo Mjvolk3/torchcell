@@ -145,6 +145,8 @@ def _pins_from_constants(
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
             m.ESM_FILENAME: m.ESM_SHA256,
+            m.ARTICLE_OCR: m.ARTICLE_OCR_SHA256,
+            m.SI_OCR: m.SI_OCR_SHA256,
         },
         "CrispriMormino2022Dataset": lambda: {
             m.PDF_FILENAME: m.PDF_SHA256,
@@ -580,6 +582,29 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         (
             ("PDF_REL", "PDF_SHA256", "PDF_FILENAME"),
             ("PAPER_MD_REL", "PAPER_MD_SHA256", "PAPER_MD"),
+        ),
+    ),
+    (
+        "crook2016",
+        "RnaiToleranceCrook2016Dataset",
+        "ARTICLE_OCR_REL",
+        "ARTICLE_OCR_SHA256",
+        (
+            ("PDF_REL", "PDF_SHA256", "PDF_FILENAME"),
+            ("PAPER_MD_REL", "PAPER_MD_SHA256", "PAPER_MD"),
+            ("ESM_REL", "ESM_SHA256", "ESM_FILENAME"),
+        ),
+    ),
+    (
+        "crook2016",
+        "RnaiToleranceCrook2016Dataset",
+        "SI_OCR_REL",
+        "SI_OCR_SHA256",
+        (
+            ("PDF_REL", "PDF_SHA256", "PDF_FILENAME"),
+            ("PAPER_MD_REL", "PAPER_MD_SHA256", "PAPER_MD"),
+            ("ESM_REL", "ESM_SHA256", "ESM_FILENAME"),
+            ("ARTICLE_OCR_REL", "ARTICLE_OCR_SHA256", "ARTICLE_OCR"),
         ),
     ),
     ("mormino2022", "CrispriMormino2022Dataset", "PDF_REL", "PDF_SHA256", ()),

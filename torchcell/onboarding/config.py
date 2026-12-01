@@ -13,8 +13,9 @@ with ``--config`` overrides any subset of the defaults.
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from torchcell.onboarding.accounts import AccountBudget
 from torchcell.onboarding.state import StageName
 
 Credential = Literal["api_key", "subscription"]
@@ -116,6 +117,11 @@ class PipelineConfig(BaseModel):
         "CLAUDE_CODE_OAUTH_TOKEN_MJVOLK (or ANTHROPIC_API_KEY_MJVOLK). None "
         "reads the standard variable.",
     )
+    accounts: list[AccountBudget] = Field(
+        default_factory=list,
+        description="Subscription accounts to rotate over, in the order they are "
+        "spent, each with its usage cap. Replaces 'account' when given.",
+    )
     limits: Limits = Field(default_factory=Limits)
     ocr: OcrConfig = Field(default_factory=OcrConfig)
     models: dict[StageName, str] = Field(default_factory=lambda: dict(DEFAULT_MODELS))
@@ -126,6 +132,17 @@ class PipelineConfig(BaseModel):
         default_factory=lambda: list(DEFAULT_LEAN_STAGES),
         description="Stages run with --bare (small fixed prompt, no web search).",
     )
+
+    @model_validator(mode="after")
+    def rotation_is_subscription_only(self) -> "PipelineConfig":
+        """Usage caps exist only for subscription plans."""
+        if self.accounts and self.credential != "subscription":
+            raise ValueError("'accounts' needs credential 'subscription'")
+        return self
+
+    def lean(self, stage: StageName) -> bool:
+        """Whether the stage runs with --bare, which only an API key can use."""
+        return self.credential == "api_key" and stage in self.lean_stages
 
 
 def load_config(path: Path | None) -> PipelineConfig:

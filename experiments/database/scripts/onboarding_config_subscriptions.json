@@ -1,0 +1,10 @@
+{
+  "credential": "subscription",
+  "accounts": [
+    {"name": "MJVOLK", "max_utilization": 0.95},
+    {"name": "V01K792", "max_utilization": 0.95},
+    {"name": "MICHAELJVOLK1995", "max_utilization": 0.95},
+    {"name": "MICHAELJVOLK7", "max_utilization": 0.5}
+  ],
+  "limits": {"concurrency": 2}
+}

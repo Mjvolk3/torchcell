@@ -92,6 +92,17 @@ ops-sync:
 # scripts/cron_run.sh; the drainer by its heartbeat), what slurm and docker are running,
 # the latest GitHub Actions run of each workflow on main, open PRs with CI, and open
 # issues. `make jobs-fast` skips the three gh calls. Read-only, exit 0. See scripts/jobs.py.
+# --- Claude subscription usage (torchcell/onboarding) ---
+# One line per saved account (CLAUDE_CODE_OAUTH_TOKEN_<ACCOUNT> in .env): how much
+# of each plan window is used and when it resets. Each account is asked with a
+# one-turn session, so a poll spends a few thousand tokens of that plan.
+# `make claude-usage ONBOARDING_CONFIG=<config.json>` shows usage against that
+# config's per-account caps instead.
+ONBOARDING_CONFIG ?=
+.PHONY: claude-usage
+claude-usage:
+	@$(PYTHON) -m torchcell.onboarding $(if $(ONBOARDING_CONFIG),--config $(ONBOARDING_CONFIG)) usage
+
 .PHONY: jobs jobs-fast
 jobs:
 	@$(PYTHON) scripts/jobs.py

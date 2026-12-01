@@ -28,8 +28,10 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from torchcell.literature.zotero import ZoteroLibrary
+from torchcell.onboarding.accounts import AccountPool
 from torchcell.onboarding.claude import (
     CREDENTIAL_VAR,
+    poll_account,
     poll_usage,
     source_var,
     subscription_accounts,
@@ -94,6 +96,9 @@ def preflight(config: PipelineConfig) -> list[tuple[str, bool, str]]:
 def main() -> None:
     """Parse the command line and run the chosen subcommand."""
     load_dotenv()
+    # Credentials are kept once, in the primary checkout's .env; a worktree's
+    # own .env is a copy made when the worktree was set up.
+    load_dotenv(main_repo(Path.cwd()) / ".env")
     parser = argparse.ArgumentParser(prog="python -m torchcell.onboarding")
     parser.add_argument("--config", type=Path, default=None)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -165,6 +170,10 @@ def main() -> None:
         print(f"MinerU {mineru_version(config.ocr)}; {len(pdfs)} PDFs", flush=True)
         ocr_pdfs(pdfs, config.ocr, force=args.force)
     elif args.command == "usage":
+        if config.accounts:
+            for line in AccountPool(config.accounts, poll_account).lines():
+                print(line, flush=True)
+            return
         accounts: list[str | None] = [*subscription_accounts(dict(os.environ))]
         if os.environ.get(CREDENTIAL_VAR["subscription"]):
             accounts.append(None)

@@ -201,7 +201,7 @@ def test_usage_windows_parse_from_the_rate_limit_event() -> None:
     result = parse_result(0, stream)
     assert result.rate_limit_info == info
     assert usage_lines("MJVOLK", result) == [
-        "MJVOLK           seven_day    used  25.0%  allowed  "
+        "MJVOLK             seven_day  used  25.0%  allowed  "
         "resets 2026-12-07T12:00+00:00"
     ]
 
@@ -218,5 +218,5 @@ def test_a_session_without_a_usage_event_says_so() -> None:
         structured=None,
     )
     assert usage_lines(None, result) == [
-        "(default)        no usage reported: Invalid token"
+        "(default)          no usage reported: Invalid token"
     ]

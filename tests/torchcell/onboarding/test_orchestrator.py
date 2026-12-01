@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from torchcell.onboarding import orchestrator, stages
+from torchcell.onboarding.accounts import AccountBudget, AccountPool
 from torchcell.onboarding.claude import ClaudeResult
 from torchcell.onboarding.config import PipelineConfig
 from torchcell.onboarding.ledger import read_events
@@ -369,3 +370,66 @@ def test_a_check_first_stage_that_already_holds_spends_no_session(
     assert len(runner.calls) == 1
     assert runner.calls[0]["prompt"].endswith("pytest-coverage (FAILURE)")
     assert runner.calls[0]["lean"] is True
+
+
+def rotation(runner: FakeRunner, used: dict[str, float]) -> orchestrator.Context:
+    """A context rotating over accounts A (cap 0.95) and B (cap 0.5)."""
+    sleeps: list[float] = []
+    budgets = [AccountBudget(name="A"), AccountBudget(name="B", max_utilization=0.5)]
+    config = PipelineConfig.model_validate(
+        {
+            "credential": "subscription",
+            "accounts": [b.model_dump() for b in budgets],
+            "limits": {"launch_interval_s": 0},
+        }
+    )
+    window = {"resetsAt": 4e9, "status": "allowed"}
+    return orchestrator.Context(
+        config,
+        runner=runner,
+        sleep=sleeps.append,
+        pipeline=("abc123def", True),
+        ensure_mirrored=lambda candidate, ocr: "already mirrored",
+        accounts=AccountPool(
+            budgets,
+            lambda name: {
+                "unifiedWindows": {"seven_day": {"utilization": used[name], **window}}
+            },
+        ),
+    )
+
+
+def test_sessions_move_to_the_next_account_when_one_reaches_its_cap(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        fake_stages(
+            {StageName.mirror: [True], StageName.gate: [True], StageName.raw: [True]}
+        ),
+    )
+    full = {
+        "unifiedWindows": {
+            "seven_day": {"utilization": 0.96, "resetsAt": 4e9, "status": "allowed"}
+        }
+    }
+    runner = FakeRunner([result(DONE, rate_limit_info=full), result(DONE)])
+    run = orchestrator.advance(make_run(), rotation(runner, {"A": 0.9, "B": 0.1}))
+    assert [c["account"] for c in runner.calls] == ["A", "B"]
+    assert [c["lean"] for c in runner.calls] == [False, False]
+    assert run.stages[StageName.raw].status is StageStatus.passed
+
+
+def test_no_session_starts_when_every_account_is_at_its_cap(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages, "STAGES", fake_stages({StageName.mirror: [True], StageName.gate: []})
+    )
+    runner = FakeRunner([])
+    run = orchestrator.advance(make_run(), rotation(runner, {"A": 0.95, "B": 0.5}))
+    gate = run.stages[StageName.gate]
+    assert runner.calls == []
+    assert gate.status is StageStatus.pending and gate.attempts == 0
+    assert gate.check_message == "every subscription account is at its usage cap"

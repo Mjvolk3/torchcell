@@ -24,7 +24,8 @@ from pathlib import Path
 from typing import Any
 
 from torchcell.onboarding import stages as stage_defs
-from torchcell.onboarding.claude import ClaudeResult, run_claude
+from torchcell.onboarding.accounts import AccountPool
+from torchcell.onboarding.claude import ClaudeResult, poll_account, run_claude
 from torchcell.onboarding.config import PipelineConfig
 from torchcell.onboarding.ledger import append_event, git_head, new_event, sha256_text
 from torchcell.onboarding.ocr import ensure_mirrored as ensure_mirrored_default
@@ -75,6 +76,7 @@ class Context:
         sleep: Callable[[float], None] = time.sleep,
         pipeline: tuple[str, bool] | None = None,
         ensure_mirrored: Callable[..., str] | None = None,
+        accounts: AccountPool | None = None,
     ):
         """Stamp the invocation with a run id and the pipeline's git state."""
         self.config = config
@@ -84,6 +86,9 @@ class Context:
             lambda candidate, ocr: ensure_mirrored_default(
                 candidate, ocr, mirrored=stage_defs.mirrored_dois
             )
+        )
+        self.accounts = accounts or (
+            AccountPool(config.accounts, poll_account) if config.accounts else None
         )
         self.gate = LaunchGate(config.limits.launch_interval_s, sleep)
         self.commit, self.dirty = pipeline or git_head(PIPELINE_CHECKOUT)
@@ -222,7 +227,7 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             return finish(StageStatus.passed)
     schema: dict[str, Any] = StageOutcome.model_json_schema()
     model = ctx.config.models[stage.name]
-    lean = stage.name in ctx.config.lean_stages
+    lean = ctx.config.lean(stage.name)
     system = stage_defs.system_prompt(lean=lean)
     prompt = (
         retry_prompt(record.check_message) if record.session_id else stage.prompt(run)
@@ -232,6 +237,13 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
     wait_s = limits.rate_limit_backoff_s
     waits_this_call = 0
     while record.attempts < limits.max_attempts:
+        account = ctx.accounts.pick() if ctx.accounts else ctx.config.account
+        if ctx.accounts and account is None:
+            # Not a failure of the stage: it stays pending and is picked up
+            # again once an account's window resets.
+            record.check_message = "every subscription account is at its usage cap"
+            log("no_account", message=record.check_message)
+            return finish(StageStatus.pending)
         record.attempts += 1
         transcript = run_dir(slug) / f"{stage.name}-{record.attempts}.jsonl"
         if waits_this_call:
@@ -247,7 +259,7 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             max_turns=ctx.config.max_turns[stage.name],
             transcript=transcript,
             credential=ctx.config.credential,
-            account=ctx.config.account,
+            account=account,
             model=model,
             resume=record.session_id,
             lean=lean,
@@ -255,6 +267,11 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         record.session_id = claude.session_id or record.session_id
         record.turns += claude.num_turns
         record.cost_usd += claude.cost_usd
+        used = (
+            ctx.accounts.observe(account, claude.rate_limit_info).utilization
+            if ctx.accounts and account and claude.rate_limit_info
+            else None
+        )
         log(
             "session",
             status=claude.subtype,
@@ -264,6 +281,8 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             turns=claude.num_turns,
             api_calls=claude.api_calls,
             lean=lean,
+            account=account or "",
+            account_used=used,
             cost_usd=claude.cost_usd,
             input_tokens=claude.input_tokens,
             output_tokens=claude.output_tokens,

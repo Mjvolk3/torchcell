@@ -30,6 +30,7 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -304,17 +305,30 @@ def poll_usage(account: str | None, cwd: Path) -> ClaudeResult:
     return parse_result(proc.returncode, proc.stdout)
 
 
+def poll_account(account: str) -> dict[str, Any]:
+    """The usage one saved account reports; an account that reports none is an error.
+
+    A token that does not authenticate ends here, so a rotation never treats a
+    broken account as an empty one.
+    """
+    with tempfile.TemporaryDirectory() as empty:
+        result = poll_usage(account, Path(empty))
+    if result.rate_limit_info is None:
+        raise RuntimeError(
+            f"account {account} reported no usage: {result.result_text[:200]}"
+        )
+    return result.rate_limit_info
+
+
 def usage_lines(account: str | None, result: ClaudeResult) -> list[str]:
     """Printable usage of one account: one line per reported window."""
     name = account or "(default)"
     info = result.rate_limit_info
     if info is None:
-        return [f"{name:<16} no usage reported: {result.result_text[:120]}"]
-    windows = info.get("unifiedWindows") or {
-        info["rateLimitType"]: {"status": info["status"], "resetsAt": info["resetsAt"]}
-    }
+        return [f"{name:<18} no usage reported: {result.result_text[:120]}"]
+    windows = info.get("unifiedWindows") or {info["rateLimitType"]: info}
     return [
-        f"{name:<16} {window:<12} used {w.get('utilization', float('nan')):6.1%}  "
+        f"{name:<18} {window:<10} used {w.get('utilization', float('nan')):6.1%}  "
         f"{w['status']:<8} resets "
         f"{datetime.fromtimestamp(w['resetsAt'], UTC).isoformat(timespec='minutes')}"
         for window, w in windows.items()

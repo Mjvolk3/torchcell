@@ -18,6 +18,7 @@ from .cooper2010 import AminoAcidCooper2010Dataset as AminoAcidCooper2010Dataset
 from .costanzo2016 import DmfCostanzo2016Dataset as DmfCostanzo2016Dataset
 from .costanzo2016 import SmfCostanzo2016Dataset as SmfCostanzo2016Dataset
 from .costanzo2021 import EnvChemgenCostanzo2021Dataset as EnvChemgenCostanzo2021Dataset
+from .crook2016 import RnaiToleranceCrook2016Dataset as RnaiToleranceCrook2016Dataset
 from .dasilveira2014 import (
     MetaboliteDaSilveira2014Dataset as MetaboliteDaSilveira2014Dataset,
 )
@@ -207,6 +208,8 @@ hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
+crook2016_datasets = ["RnaiToleranceCrook2016Dataset"]
+
 __all__ = (
     costanzo_datasets
     + kuzmin_datasets
@@ -253,4 +256,5 @@ __all__ = (
     + dechiara_datasets
     + hale_datasets
     + yoshikawa_datasets
+    + crook2016_datasets
 )

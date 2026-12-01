@@ -136,6 +136,7 @@ from .desiqueira2025_proteome_percent_adapter import (
 from .desiqueira2025_titer_adapter import (
     IsoprenolTiterDeSiqueira2025Adapter as IsoprenolTiterDeSiqueira2025Adapter,
 )
+from .dong2021_adapter import RnaseqDong2021Adapter as RnaseqDong2021Adapter
 from .fang2025_adapter import (
     CrispriGuideFfaEnrichmentFang2025Adapter as CrispriGuideFfaEnrichmentFang2025Adapter,
 )
@@ -578,6 +579,7 @@ ecoli_adapters = [
     "GeneEssentialityGerdes2003Adapter",
     "GeneEssentialityGoodall2018Adapter",
     "GradedGeneEssentialityGoodall2018Adapter",
+    "RnaseqDong2021Adapter",
     "RnaseqGuzman2018Adapter",
     "GeneEssentialityPrice2018EcoliAdapter",
     "ProteinTurnoverGupta2024Adapter",

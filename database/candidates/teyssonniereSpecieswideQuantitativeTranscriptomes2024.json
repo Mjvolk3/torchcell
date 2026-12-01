@@ -1,0 +1,115 @@
+{
+  "citation_key": "teyssonniereSpecieswideQuantitativeTranscriptomes2024",
+  "table": "yeast",
+  "row_name": "Teyssonniere 2024 (species-wide proteome against transcriptome)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Natural variation', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: Peter 2018 isolates -> peter2018_1011_assemblies resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "2 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "ProteinAbundancePhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "Peter 2018 isolates",
+        "assembly_set": "peter2018_1011_assemblies",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "teyssonniereSpecieswideQuantitativeTranscriptomes2024",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/data_upload.zip",
+        "role": "raw_data",
+        "bytes": 121876158,
+        "sha256_manifest": "a44335e5d9174a14bd67687df4f4e86c535d0eb52132b61201b539c0ab6fea38",
+        "sha256_disk": "a44335e5d9174a14bd67687df4f4e86c535d0eb52132b61201b539c0ab6fea38",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/analysis_and_figure.R",
+        "role": "raw_data",
+        "bytes": 68744,
+        "sha256_manifest": "203da2f7e19c23b0f508c4a8d4e88eeca50b9d933b3ed4472a32bb8dcfc597bd",
+        "sha256_disk": "203da2f7e19c23b0f508c4a8d4e88eeca50b9d933b3ed4472a32bb8dcfc597bd",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1073/pnas.2319211121",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "ProteinAbundancePhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-11-30",
+  "torchcell_commit": "d6462a0c669df5d52a8ce08c9df4c8be011b6ca8"
+}

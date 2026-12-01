@@ -6,7 +6,7 @@ raw-mirror manifests (how each file was actually fetched: GEO, PMC, Zenodo, Spri
 ESM, Elsevier, eLife, GitHub, manual browser deposits), the retrieval scripts and the
 database policy. Query it before solving a step an earlier dataset already solved:
 fetching from a repository, pinning a supplement, a download that is blocked,
-choosing a phenotype class, shaping records. From the worktree root (CPU, about 10 s):
+choosing a phenotype class, shaping records. From the worktree root (CPU, about 6 s):
 
     bash scripts/knowledge_index.sh search "GEO series supplementary tar fetched and pinned by sha256" --kind raw_manifest -k 5
     bash scripts/knowledge_index.sh search "pooled CRISPRi guide-level log2 fold change phenotype class" --kind loader

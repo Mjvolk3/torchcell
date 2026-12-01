@@ -118,14 +118,40 @@
 <span class="c1"># https://github.com/Mjvolk3/torchcell/tree/main/torchcell/literature/ocr.py</span>
 <span class="c1"># Test file: tests/torchcell/literature/test_ocr.py</span>
 
-<span class="sd">"""OCR of paper and SI PDFs into markdown artifacts."""</span>
+<span class="sd">"""OCR of paper and SI PDFs into markdown artifacts with MinerU 4.x.</span>
+
+<span class="sd">MinerU runs in its own conda env, invoked as a subprocess (``_run_mineru.py``) and</span>
+<span class="sd">never imported into torchcell, because it pins its own torch and vLLM. The env is</span>
+<span class="sd">built with::</span>
+
+<span class="sd">    conda create -n torchcell-mineru python=3.11</span>
+<span class="sd">    ~/miniconda3/envs/torchcell-mineru/bin/pip install "mineru[full]==4.2.3"</span>
+
+<span class="sd">``mineru[full]`` adds torch (the small layout, OCR and formula models run on CUDA)</span>
+<span class="sd">and vLLM (the MinerU2.5-Pro VLM in bf16, from ``opendatalab/MinerU2.5-Pro-2605-1.2B``).</span>
+<span class="sd">The plain ``mineru`` install has neither and falls back to ONNX on CPU/Vulkan plus a</span>
+<span class="sd">Q8-quantized GGUF of the VLM, so the runner pins the torch backend and the vLLM</span>
+<span class="sd">engine explicitly. ``$TORCHCELL_MINERU_PYTHON`` overrides the interpreter.</span>
+
+<span class="sd">Model weights are fetched once, explicitly, with ``scripts/lit_ocr_batch.py</span>
+<span class="sd">--fetch-models`` (or ``fetch_models()``) into ``$DATA_ROOT/models/mineru/v4``; every</span>
+<span class="sd">OCR run afterwards is offline. ``MINERU_HOME`` is ``$DATA_ROOT/torchcell-library/</span>
+<span class="sd">_mineru_home``; the in-process parser writes nothing there (no config, no doclib</span>
+<span class="sd">document library), and it is set so MinerU never reads or writes ``~/.mineru``.</span>
+
+<span class="sd">A batch (:func:`ocr_pdfs`) parses every PDF in ONE runner process, so the models load</span>
+<span class="sd">once; :func:`ocr_pdf` is a batch of one.</span>
+<span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">ConfigDict</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.literature.manifest</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">OCR_PROVENANCE_SUFFIX</span><span class="p">,</span>
@@ -136,11 +162,24 @@
 <span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
 <span class="n">log</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
-<span class="c1"># The isolated MinerU env. MinerU pins torch&lt;2.11 + PaddleOCR, so it lives in</span>
-<span class="c1"># its own conda env invoked as a subprocess -- never imported into torchcell.</span>
-<span class="c1"># Override with $TORCHCELL_MINERU_PYTHON (e.g. once a torchcell-mineru env exists).</span>
-<span class="n">DEFAULT_MINERU_PYTHON</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="s2">"~/miniconda3/envs/swanki-mineru/bin/python"</span><span class="p">)</span>
+<span class="n">DEFAULT_MINERU_PYTHON</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span>
+    <span class="s2">"~/miniconda3/envs/torchcell-mineru/bin/python"</span>
+<span class="p">)</span>
 <span class="n">_RUNNER</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"_run_mineru.py"</span>
+
+<span class="n">Tier</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"flash"</span><span class="p">,</span> <span class="s2">"basic"</span><span class="p">,</span> <span class="s2">"standard"</span><span class="p">,</span> <span class="s2">"advanced"</span><span class="p">]</span>
+<span class="n">Method</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"txt"</span><span class="p">,</span> <span class="s2">"ocr"</span><span class="p">]</span>
+
+<span class="c1">#: The parse tier when none is given: the local layout model, the PDF's own text layer</span>
+<span class="c1">#: for born-digital text, and MinerU2.5-Pro for tables, formulas and scanned pages.</span>
+<span class="c1">#: Measured against ``advanced`` (VLM reads every block) by</span>
+<span class="c1">#: ``experiments/database/scripts/mineru4_vs_276_comparison.py``: the same table</span>
+<span class="c1">#: numbers kept, and the source's characters kept (``advanced`` rewrites the micro</span>
+<span class="c1">#: sign U+00B5 as Greek mu U+03BC).</span>
+<span class="n">DEFAULT_TIER</span><span class="p">:</span> <span class="n">Tier</span> <span class="o">=</span> <span class="s2">"standard"</span>
+
+<span class="c1">#: Line prefix of the per-PDF report ``_run_mineru.py`` prints.</span>
+<span class="n">JOB_PREFIX</span> <span class="o">=</span> <span class="s2">"TORCHCELL_OCR_JOB="</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">PdfNotFoundError</span><span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">):</span>
@@ -152,36 +191,103 @@
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">RunnerReportError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""The runner exited 0 without reporting its MinerU version and DPI."""</span>
+<span class="w">    </span><span class="sd">"""The runner did not report exactly one result for every PDF it was given."""</span>
 
 
-<span class="c1">#: Facts ``_run_mineru.py`` prints on stdout, one ``KEY=value`` line each.</span>
-<span class="n">_RUNNER_FACTS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"MINERU_VERSION"</span><span class="p">,</span> <span class="s2">"MINERU_DPI"</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MissingDataRootError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``DATA_ROOT`` is unset, so MinerU's home and model directory are unknown."""</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">OcrFailedError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""At least one PDF of a batch failed; the others were OCR'd and recorded."""</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ModelRecord</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One MinerU model repository and the commits its local files came from."""</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">extra</span><span class="o">=</span><span class="s2">"forbid"</span><span class="p">)</span>
+
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">repo</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">revisions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RunnerJob</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""What ``_run_mineru.py`` reports for one PDF (one ``TORCHCELL_OCR_JOB`` line)."""</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">extra</span><span class="o">=</span><span class="s2">"forbid"</span><span class="p">)</span>
+
+    <span class="n">pdf</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">images_dir</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">status</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"ok"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">]</span>
+    <span class="n">error</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">parse_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">seconds</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">models</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ModelRecord</span><span class="p">]</span>
+    <span class="n">versions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
+    <span class="n">tier</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">effort</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">image_analysis</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="n">small_backend</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">vlm_engine</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">table_device</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">dpi_default</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">dpi</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">max_render_edge_px</span><span class="p">:</span> <span class="nb">int</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">OcrFailure</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One PDF a batch could not OCR, with the runner's error."""</span>
+
+    <span class="n">pdf</span><span class="p">:</span> <span class="n">Path</span>
+    <span class="n">error</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">OcrBatchResult</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Outcome of :func:`ocr_pdfs`: the markdown written and the PDFs that failed.</span>
+
+<span class="sd">    ``reports`` holds the runner's report for every PDF, in batch order (per-PDF</span>
+<span class="sd">    seconds; the first PDF's include loading the models).</span>
+<span class="sd">    """</span>
+
+    <span class="n">markdown</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span>
+    <span class="n">failed</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">OcrFailure</span><span class="p">]</span>
+    <span class="n">reports</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">RunnerJob</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_mineru_python</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TORCHCELL_MINERU_PYTHON"</span><span class="p">,</span> <span class="n">DEFAULT_MINERU_PYTHON</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_hf_home</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Resolve the HuggingFace cache for MinerU models.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mineru_dirs</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""MinerU's directories, all derived from ``$DATA_ROOT``.</span>
 
-<span class="sd">    Honors an explicit $HF_HOME, else derives $DATA_ROOT/models/mineru/hf_cache.</span>
+<span class="sd">    ``MINERU_HOME`` (config, logs, doclib) under the mirror's service directory</span>
+<span class="sd">    ``_mineru_home``; model weights, the HuggingFace cache and vLLM/Triton compile</span>
+<span class="sd">    caches under ``$DATA_ROOT/models/mineru``, outside the mirror so the weekly</span>
+<span class="sd">    mirror backup does not copy gigabytes of re-downloadable weights. An explicit</span>
+<span class="sd">    ``$HF_HOME`` is kept.</span>
 <span class="sd">    """</span>
-    <span class="n">explicit</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"HF_HOME"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">explicit</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">explicit</span>
     <span class="n">data_root</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"DATA_ROOT"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">data_root</span><span class="p">:</span>
-        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">data_root</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"models"</span> <span class="o">/</span> <span class="s2">"mineru"</span> <span class="o">/</span> <span class="s2">"hf_cache"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">data_root</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">MissingDataRootError</span><span class="p">(</span><span class="s2">"set DATA_ROOT: MinerU's directories derive from it"</span><span class="p">)</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">data_root</span><span class="p">)</span>
+    <span class="n">models</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"models"</span> <span class="o">/</span> <span class="s2">"mineru"</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"MINERU_HOME"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"torchcell-library"</span> <span class="o">/</span> <span class="s2">"_mineru_home"</span><span class="p">),</span>
+        <span class="s2">"MINERU_MODEL_BASE_DIR"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">models</span> <span class="o">/</span> <span class="s2">"v4"</span><span class="p">),</span>
+        <span class="s2">"HF_HOME"</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"HF_HOME"</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">models</span> <span class="o">/</span> <span class="s2">"hf_cache"</span><span class="p">),</span>
+        <span class="s2">"VLLM_CACHE_ROOT"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">models</span> <span class="o">/</span> <span class="s2">"cache"</span> <span class="o">/</span> <span class="s2">"vllm"</span><span class="p">),</span>
+        <span class="s2">"TRITON_CACHE_DIR"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">models</span> <span class="o">/</span> <span class="s2">"cache"</span> <span class="o">/</span> <span class="s2">"triton"</span><span class="p">),</span>
+    <span class="p">}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_dpi</span><span class="p">(</span><span class="n">dpi</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""DPI to rasterize at: explicit arg, else $TORCHCELL_MINERU_DPI, else 0.</span>
 
-<span class="sd">    0 means "leave MinerU's default (200)". For the VLM backend on dense tables,</span>
-<span class="sd">    ~350 is the sweet spot -- full quality just under Qwen's pixel budget.</span>
+<span class="sd">    0 means "leave MinerU's default" (docvortex's 200). Page images are also capped</span>
+<span class="sd">    at a 3500 px long edge, which bounds the effective DPI of a large page.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">dpi</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">dpi</span>
@@ -208,25 +314,148 @@
     <span class="p">]</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_runner_facts</span><span class="p">(</span><span class="n">stdout</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pdf_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""The ``KEY=value`` facts the runner printed, each required exactly once."""</span>
-    <span class="n">facts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">_RUNNER_FACTS</span><span class="p">}</span>
-    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdout</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
-        <span class="n">key</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"="</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">sep</span> <span class="ow">and</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">facts</span><span class="p">:</span>
-            <span class="n">facts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-    <span class="n">bad</span> <span class="o">=</span> <span class="p">[</span><span class="n">key</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">facts</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">bad</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">RunnerReportError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"MinerU runner on </span><span class="si">{</span><span class="n">pdf_name</span><span class="si">}</span><span class="s2"> must print each of </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_RUNNER_FACTS</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
-            <span class="sa">f</span><span class="s2">"exactly once; wrong count for </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-        <span class="p">)</span>
-    <span class="k">return</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">facts</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">ocr_provenance_path</span><span class="p">(</span><span class="n">md_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Where :func:`ocr_pdf` writes the processing record of ``&lt;stem&gt;.md``."""</span>
     <span class="k">return</span> <span class="n">md_path</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">md_path</span><span class="o">.</span><span class="n">stem</span><span class="si">}{</span><span class="n">OCR_PROVENANCE_SUFFIX</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_runner_jobs</span><span class="p">(</span><span class="n">stdout</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">RunnerJob</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">RunnerJob</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">JOB_PREFIX</span><span class="p">)</span> <span class="p">:])</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">stdout</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">JOB_PREFIX</span><span class="p">)</span>
+    <span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_runner_env</span><span class="p">(</span><span class="n">device_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+    <span class="n">env</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">env</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">mineru_dirs</span><span class="p">())</span>
+    <span class="n">env</span><span class="p">[</span><span class="s2">"MINERU_DEVICE_MODE"</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_mode</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+        <span class="s2">"MINERU_DEVICE_MODE"</span><span class="p">,</span> <span class="s2">"cuda"</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">env</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_record</span><span class="p">(</span>
+    <span class="n">job</span><span class="p">:</span> <span class="n">RunnerJob</span><span class="p">,</span> <span class="n">pdf</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">cmd</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">device_mode</span><span class="p">:</span> <span class="nb">str</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ProcessingRecord</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ProcessingRecord of one OCR'd PDF, from what the runner reported."""</span>
+    <span class="k">return</span> <span class="n">ProcessingRecord</span><span class="p">(</span>
+        <span class="n">processor</span><span class="o">=</span><span class="s2">"torchcell.literature.ocr.ocr_pdf"</span><span class="p">,</span>
+        <span class="n">tool</span><span class="o">=</span><span class="s2">"mineru"</span><span class="p">,</span>
+        <span class="n">version</span><span class="o">=</span><span class="n">job</span><span class="o">.</span><span class="n">versions</span><span class="p">[</span><span class="s2">"mineru"</span><span class="p">],</span>
+        <span class="n">params</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">"tier"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">tier</span><span class="p">,</span>
+            <span class="s2">"effort"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">effort</span><span class="p">,</span>
+            <span class="s2">"method"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">method</span><span class="p">,</span>
+            <span class="s2">"parse_mode"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">parse_mode</span><span class="p">,</span>
+            <span class="s2">"image_analysis"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">image_analysis</span><span class="p">,</span>
+            <span class="s2">"small_backend"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">small_backend</span><span class="p">,</span>
+            <span class="s2">"vlm_engine"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">vlm_engine</span><span class="p">,</span>
+            <span class="s2">"table_device"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">table_device</span><span class="p">,</span>
+            <span class="s2">"device_mode"</span><span class="p">:</span> <span class="n">device_mode</span><span class="p">,</span>
+            <span class="s2">"models"</span><span class="p">:</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">model_dump</span><span class="p">()</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">job</span><span class="o">.</span><span class="n">models</span><span class="p">],</span>
+            <span class="s2">"package_versions"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">versions</span><span class="p">,</span>
+            <span class="s2">"dpi_requested"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">cmd</span><span class="p">[</span><span class="n">cmd</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"--dpi"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]),</span>
+            <span class="s2">"dpi_default"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">dpi_default</span><span class="p">,</span>
+            <span class="s2">"dpi"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">dpi</span><span class="p">,</span>
+            <span class="s2">"max_render_edge_px"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">max_render_edge_px</span><span class="p">,</span>
+            <span class="s2">"images_dir"</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">images_dir</span><span class="p">,</span>
+            <span class="s2">"command"</span><span class="p">:</span> <span class="n">cmd</span><span class="p">,</span>
+        <span class="p">},</span>
+        <span class="n">input_sha256</span><span class="o">=</span><span class="p">[</span><span class="n">sha256_file</span><span class="p">(</span><span class="n">pdf</span><span class="p">)],</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_command</span><span class="p">(</span><span class="n">pdfs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Path</span><span class="p">],</span> <span class="n">tier</span><span class="p">:</span> <span class="n">Tier</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="n">Method</span><span class="p">,</span> <span class="n">dpi</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="n">_mineru_python</span><span class="p">(),</span> <span class="nb">str</span><span class="p">(</span><span class="n">_RUNNER</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">pdf</span> <span class="ow">in</span> <span class="n">pdfs</span><span class="p">:</span>
+        <span class="n">cmd</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"--pdf"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">pdf</span><span class="p">),</span> <span class="n">images_dir_for</span><span class="p">(</span><span class="n">pdf</span><span class="p">)]</span>
+    <span class="n">cmd</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"--tier"</span><span class="p">,</span> <span class="n">tier</span><span class="p">,</span> <span class="s2">"--method"</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="s2">"--dpi"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">dpi</span><span class="p">)]</span>
+    <span class="n">cmd</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"--small-backend"</span><span class="p">,</span> <span class="s2">"torch"</span><span class="p">,</span> <span class="s2">"--vlm-engine"</span><span class="p">,</span> <span class="s2">"vllm"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">cmd</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ocr_pdfs</span><span class="p">(</span>
+    <span class="n">pdf_paths</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">tier</span><span class="p">:</span> <span class="n">Tier</span> <span class="o">=</span> <span class="n">DEFAULT_TIER</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="n">Method</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+    <span class="n">device_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">dpi</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">timeout_per_pdf</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3600</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OcrBatchResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""OCR many PDFs against ONE MinerU process (one model load), each to its markdown.</span>
+
+<span class="sd">    Every PDF gets ``&lt;stem&gt;.md`` beside it, its figures in :func:`images_dir_for`, the</span>
+<span class="sd">    content list and middle JSON, and ``&lt;stem&gt;_ocr_provenance.json``</span>
+<span class="sd">    (:class:`~torchcell.literature.manifest.ProcessingRecord`: MinerU and engine</span>
+<span class="sd">    versions, tier, resolved parse mode, model repos and their commits, DPI, the</span>
+<span class="sd">    exact command and the PDF's sha256). A PDF that fails is listed in</span>
+<span class="sd">    ``failed`` with the runner's error and the batch continues. All PDFs are checked</span>
+<span class="sd">    to be files before MinerU starts (:class:`PdfNotFoundError`). A runner that</span>
+<span class="sd">    crashes, or reports a PDF other than once, raises :class:`RunnerReportError`</span>
+<span class="sd">    after the records of every PDF it did report are written.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        pdf_paths: PDFs to OCR, in order.</span>
+<span class="sd">        tier: MinerU parse tier (flash | basic | standard | advanced).</span>
+<span class="sd">        method: MinerU parse mode (auto | txt | ocr); auto picks per document.</span>
+<span class="sd">        device_mode: cuda | cpu; defaults to $MINERU_DEVICE_MODE or "cuda". The GPU</span>
+<span class="sd">            is the first CUDA device visible to the child: set CUDA_VISIBLE_DEVICES.</span>
+<span class="sd">        dpi: Page rasterization DPI; defaults to $TORCHCELL_MINERU_DPI or MinerU's</span>
+<span class="sd">            200 (capped at a 3500 px long edge).</span>
+<span class="sd">        timeout_per_pdf: Seconds per PDF; the subprocess timeout is this times the</span>
+<span class="sd">            number of PDFs.</span>
+<span class="sd">    """</span>
+    <span class="n">pdfs</span> <span class="o">=</span> <span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pdf_paths</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">pdf</span> <span class="ow">in</span> <span class="n">pdfs</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">pdf</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="n">PdfNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PDF not found: </span><span class="si">{</span><span class="n">pdf</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">dpi_requested</span> <span class="o">=</span> <span class="n">_resolve_dpi</span><span class="p">(</span><span class="n">dpi</span><span class="p">)</span>
+    <span class="n">env</span> <span class="o">=</span> <span class="n">_runner_env</span><span class="p">(</span><span class="n">device_mode</span><span class="p">)</span>
+    <span class="n">cmd</span> <span class="o">=</span> <span class="n">_command</span><span class="p">(</span><span class="n">pdfs</span><span class="p">,</span> <span class="n">tier</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">dpi_requested</span><span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+        <span class="s2">"MinerU: OCR </span><span class="si">%d</span><span class="s2"> PDF(s), tier </span><span class="si">%s</span><span class="s2"> (device=</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span>
+        <span class="nb">len</span><span class="p">(</span><span class="n">pdfs</span><span class="p">),</span>
+        <span class="n">tier</span><span class="p">,</span>
+        <span class="n">env</span><span class="p">[</span><span class="s2">"MINERU_DEVICE_MODE"</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="n">cmd</span><span class="p">,</span>
+        <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">,</span>
+        <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">timeout</span><span class="o">=</span><span class="n">timeout_per_pdf</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">pdfs</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">jobs</span> <span class="o">=</span> <span class="n">_runner_jobs</span><span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span>
+    <span class="n">by_pdf</span> <span class="o">=</span> <span class="p">{</span><span class="n">Path</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">pdf</span><span class="p">):</span> <span class="n">job</span> <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">}</span>
+    <span class="n">markdown</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">failed</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">OcrFailure</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">pdf</span> <span class="ow">in</span> <span class="n">pdfs</span><span class="p">:</span>
+        <span class="n">job</span> <span class="o">=</span> <span class="n">by_pdf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">pdf</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">job</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">job</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"failed"</span><span class="p">:</span>
+            <span class="n">failed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">OcrFailure</span><span class="p">(</span><span class="n">pdf</span><span class="o">=</span><span class="n">pdf</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">error</span><span class="p">)))</span>
+            <span class="k">continue</span>
+        <span class="n">md_path</span> <span class="o">=</span> <span class="n">pdf</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".md"</span><span class="p">)</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="n">_record</span><span class="p">(</span><span class="n">job</span><span class="p">,</span> <span class="n">pdf</span><span class="p">,</span> <span class="n">cmd</span><span class="p">,</span> <span class="n">env</span><span class="p">[</span><span class="s2">"MINERU_DEVICE_MODE"</span><span class="p">])</span>
+        <span class="n">ocr_provenance_path</span><span class="p">(</span><span class="n">md_path</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">model_dump_json</span><span class="p">(</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"MinerU: wrote </span><span class="si">%s</span><span class="s2"> (</span><span class="si">%d</span><span class="s2"> bytes)"</span><span class="p">,</span> <span class="n">md_path</span><span class="p">,</span> <span class="n">md_path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="p">)</span>
+        <span class="n">markdown</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">md_path</span><span class="p">)</span>
+    <span class="n">reported</span> <span class="o">=</span> <span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">pdf</span><span class="p">)</span> <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">]</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="p">[</span><span class="n">pdf</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="k">for</span> <span class="n">pdf</span> <span class="ow">in</span> <span class="n">pdfs</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">reported</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">expected</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">RunnerReportError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"MinerU runner (exit </span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2">) reported </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span><span class="si">}</span><span class="s2"> result(s) "</span>
+            <span class="sa">f</span><span class="s2">"for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pdfs</span><span class="p">)</span><span class="si">}</span><span class="s2"> PDF(s):</span><span class="se">\n</span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">stderr</span><span class="p">[</span><span class="o">-</span><span class="mi">2000</span><span class="p">:]</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">OcrBatchResult</span><span class="p">(</span>
+        <span class="n">markdown</span><span class="o">=</span><span class="n">markdown</span><span class="p">,</span>
+        <span class="n">failed</span><span class="o">=</span><span class="n">failed</span><span class="p">,</span>
+        <span class="n">reports</span><span class="o">=</span><span class="p">[</span><span class="n">by_pdf</span><span class="p">[</span><span class="n">pdf</span><span class="o">.</span><span class="n">resolve</span><span class="p">()]</span> <span class="k">for</span> <span class="n">pdf</span> <span class="ow">in</span> <span class="n">pdfs</span><span class="p">],</span>
+    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="ocr_pdf">
@@ -234,102 +463,49 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">ocr_pdf</span><span class="p">(</span>
     <span class="n">pdf_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pipeline"</span><span class="p">,</span>
-    <span class="n">lang</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"en"</span><span class="p">,</span>
-    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+    <span class="n">tier</span><span class="p">:</span> <span class="n">Tier</span> <span class="o">=</span> <span class="n">DEFAULT_TIER</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="n">Method</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
     <span class="n">device_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">dpi</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3600</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""OCR one PDF to markdown next to it (``&lt;stem&gt;.pdf`` -&gt; ``&lt;stem&gt;.md``).</span>
 
-<span class="sd">    Runs the standalone ``_run_mineru.py`` under the isolated MinerU env. The</span>
-<span class="sd">    runner writes ``&lt;stem&gt;.md`` (plus its figures in :func:`images_dir_for` and the</span>
-<span class="sd">    layout JSON) into the PDF's directory. Then the processing record</span>
-<span class="sd">    (:class:`~torchcell.literature.manifest.ProcessingRecord`: the MinerU version</span>
-<span class="sd">    and effective DPI the runner reported, the arguments, the exact command and</span>
-<span class="sd">    the PDF's sha256) is written to ``&lt;stem&gt;_ocr_provenance.json`` beside the</span>
-<span class="sd">    markdown, where ``build_manifest`` attaches it to the markdown's record.</span>
-<span class="sd">    Raises :class:`PdfNotFoundError` before starting MinerU when the PDF is not a</span>
-<span class="sd">    file, ``RuntimeError`` on a non-zero exit -- no silent skip.</span>
-
-<span class="sd">    Args:</span>
-<span class="sd">        pdf_path: PDF to OCR.</span>
-<span class="sd">        backend: MinerU backend (pipeline | vlm-auto-engine | hybrid-auto-engine).</span>
-<span class="sd">        lang: OCR language hint passed to MinerU.</span>
-<span class="sd">        method: MinerU parse method (auto | txt | ocr).</span>
-<span class="sd">        device_mode: cuda | cpu; defaults to $MINERU_DEVICE_MODE or "cuda".</span>
-<span class="sd">        dpi: Page rasterization DPI; defaults to $TORCHCELL_MINERU_DPI or MinerU's</span>
-<span class="sd">            200. Raising this (e.g. 350) recovers rows that low resolution drops.</span>
-<span class="sd">        timeout: Subprocess timeout (s). First run downloads models -- be generous.</span>
-
-<span class="sd">    Returns:</span>
-<span class="sd">        Path to the produced markdown file.</span>
+<span class="sd">    A batch of one (:func:`ocr_pdfs`); raises :class:`OcrFailedError` with the</span>
+<span class="sd">    runner's error when the PDF fails. Returns the markdown path.</span>
 <span class="sd">    """</span>
-    <span class="n">pdf_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">pdf_path</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">pdf_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="n">PdfNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PDF not found: </span><span class="si">{</span><span class="n">pdf_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">out_dir</span> <span class="o">=</span> <span class="n">pdf_path</span><span class="o">.</span><span class="n">parent</span>
-    <span class="n">images_rel</span> <span class="o">=</span> <span class="n">images_dir_for</span><span class="p">(</span><span class="n">pdf_path</span><span class="p">)</span>
-    <span class="n">env</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-    <span class="n">hf_home</span> <span class="o">=</span> <span class="n">_hf_home</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">hf_home</span><span class="p">:</span>
-        <span class="n">env</span><span class="p">[</span><span class="s2">"HF_HOME"</span><span class="p">]</span> <span class="o">=</span> <span class="n">hf_home</span>
-    <span class="n">env</span><span class="p">[</span><span class="s2">"MINERU_MODEL_SOURCE"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"huggingface"</span>
-    <span class="n">env</span><span class="p">[</span><span class="s2">"MINERU_DEVICE_MODE"</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_mode</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-        <span class="s2">"MINERU_DEVICE_MODE"</span><span class="p">,</span> <span class="s2">"cuda"</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">ocr_pdfs</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">pdf_path</span><span class="p">],</span>
+        <span class="n">tier</span><span class="o">=</span><span class="n">tier</span><span class="p">,</span>
+        <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
+        <span class="n">device_mode</span><span class="o">=</span><span class="n">device_mode</span><span class="p">,</span>
+        <span class="n">dpi</span><span class="o">=</span><span class="n">dpi</span><span class="p">,</span>
+        <span class="n">timeout_per_pdf</span><span class="o">=</span><span class="n">timeout</span><span class="p">,</span>
     <span class="p">)</span>
-
-    <span class="n">dpi_requested</span> <span class="o">=</span> <span class="n">_resolve_dpi</span><span class="p">(</span><span class="n">dpi</span><span class="p">)</span>
-    <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="n">_mineru_python</span><span class="p">(),</span>
-        <span class="nb">str</span><span class="p">(</span><span class="n">_RUNNER</span><span class="p">),</span>
-        <span class="s2">"--pdf-path"</span><span class="p">,</span>
-        <span class="nb">str</span><span class="p">(</span><span class="n">pdf_path</span><span class="p">),</span>
-        <span class="s2">"--out-dir"</span><span class="p">,</span>
-        <span class="nb">str</span><span class="p">(</span><span class="n">out_dir</span><span class="p">),</span>
-        <span class="s2">"--backend"</span><span class="p">,</span>
-        <span class="n">backend</span><span class="p">,</span>
-        <span class="s2">"--lang"</span><span class="p">,</span>
-        <span class="n">lang</span><span class="p">,</span>
-        <span class="s2">"--method"</span><span class="p">,</span>
-        <span class="n">method</span><span class="p">,</span>
-        <span class="s2">"--dpi"</span><span class="p">,</span>
-        <span class="nb">str</span><span class="p">(</span><span class="n">dpi_requested</span><span class="p">),</span>
-        <span class="s2">"--images-dir"</span><span class="p">,</span>
-        <span class="n">images_rel</span><span class="p">,</span>
-    <span class="p">]</span>
-    <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"MinerU: OCR </span><span class="si">%s</span><span class="s2"> (device=</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">pdf_path</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">env</span><span class="p">[</span><span class="s2">"MINERU_DEVICE_MODE"</span><span class="p">])</span>
-    <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"MinerU failed (exit </span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2">) on </span><span class="si">{</span><span class="n">pdf_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">:</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">stderr</span><span class="p">[</span><span class="o">-</span><span class="mi">2000</span><span class="p">:]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">failed</span><span class="p">:</span>
+        <span class="p">(</span><span class="n">failure</span><span class="p">,)</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">failed</span>
+        <span class="k">raise</span> <span class="n">OcrFailedError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"MinerU failed on </span><span class="si">{</span><span class="n">failure</span><span class="o">.</span><span class="n">pdf</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">:</span><span class="se">\n</span><span class="si">{</span><span class="n">failure</span><span class="o">.</span><span class="n">error</span><span class="p">[</span><span class="o">-</span><span class="mi">2000</span><span class="p">:]</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
-    <span class="n">md_path</span> <span class="o">=</span> <span class="n">pdf_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".md"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">md_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"MinerU reported success but </span><span class="si">{</span><span class="n">md_path</span><span class="si">}</span><span class="s2"> is missing"</span><span class="p">)</span>
-    <span class="n">facts</span> <span class="o">=</span> <span class="n">_runner_facts</span><span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span> <span class="n">pdf_path</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-    <span class="n">record</span> <span class="o">=</span> <span class="n">ProcessingRecord</span><span class="p">(</span>
-        <span class="n">processor</span><span class="o">=</span><span class="s2">"torchcell.literature.ocr.ocr_pdf"</span><span class="p">,</span>
-        <span class="n">tool</span><span class="o">=</span><span class="s2">"mineru"</span><span class="p">,</span>
-        <span class="n">version</span><span class="o">=</span><span class="n">facts</span><span class="p">[</span><span class="s2">"MINERU_VERSION"</span><span class="p">],</span>
-        <span class="n">params</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"backend"</span><span class="p">:</span> <span class="n">backend</span><span class="p">,</span>
-            <span class="s2">"lang"</span><span class="p">:</span> <span class="n">lang</span><span class="p">,</span>
-            <span class="s2">"method"</span><span class="p">:</span> <span class="n">method</span><span class="p">,</span>
-            <span class="s2">"device_mode"</span><span class="p">:</span> <span class="n">env</span><span class="p">[</span><span class="s2">"MINERU_DEVICE_MODE"</span><span class="p">],</span>
-            <span class="s2">"dpi_requested"</span><span class="p">:</span> <span class="n">dpi_requested</span><span class="p">,</span>
-            <span class="s2">"dpi"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">facts</span><span class="p">[</span><span class="s2">"MINERU_DPI"</span><span class="p">]),</span>
-            <span class="s2">"images_dir"</span><span class="p">:</span> <span class="n">images_rel</span><span class="p">,</span>
-            <span class="s2">"command"</span><span class="p">:</span> <span class="n">cmd</span><span class="p">,</span>
-        <span class="p">},</span>
-        <span class="n">input_sha256</span><span class="o">=</span><span class="p">[</span><span class="n">sha256_file</span><span class="p">(</span><span class="n">pdf_path</span><span class="p">)],</span>
-    <span class="p">)</span>
-    <span class="n">ocr_provenance_path</span><span class="p">(</span><span class="n">md_path</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">model_dump_json</span><span class="p">(</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
-    <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"MinerU: wrote </span><span class="si">%s</span><span class="s2"> (</span><span class="si">%d</span><span class="s2"> bytes)"</span><span class="p">,</span> <span class="n">md_path</span><span class="p">,</span> <span class="n">md_path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">md_path</span><span class="p">,)</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">markdown</span>
     <span class="k">return</span> <span class="n">md_path</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_models</span><span class="p">(</span><span class="n">tier</span><span class="p">:</span> <span class="n">Tier</span> <span class="o">=</span> <span class="n">DEFAULT_TIER</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">7200</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Download the model weights ``tier`` needs into ``$DATA_ROOT/models/mineru/v4``.</span>
+
+<span class="sd">    The one step that reaches the network (HuggingFace only): the runner is started</span>
+<span class="sd">    with ``--fetch-models`` and no PDF. OCR runs are offline and fail on a model that</span>
+<span class="sd">    is not on disk.</span>
+<span class="sd">    """</span>
+    <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="n">_mineru_python</span><span class="p">(),</span> <span class="nb">str</span><span class="p">(</span><span class="n">_RUNNER</span><span class="p">),</span> <span class="s2">"--tier"</span><span class="p">,</span> <span class="n">tier</span><span class="p">,</span> <span class="s2">"--fetch-models"</span><span class="p">]</span>
+    <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="n">cmd</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">_runner_env</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"MinerU model fetch failed:</span><span class="se">\n</span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">stderr</span><span class="p">[</span><span class="o">-</span><span class="mi">2000</span><span class="p">:]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"MinerU: models for tier </span><span class="si">%s</span><span class="s2"> ready"</span><span class="p">,</span> <span class="n">tier</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="ocr_artifact">
@@ -337,10 +513,12 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">ocr_artifact</span><span class="p">(</span><span class="n">artifact_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""OCR every PDF in an artifact directory: ``paper.pdf`` and each ``si/si*.pdf``.</span>
 
-<span class="sd">    The SI PDFs run in natural order (``si2`` before ``si10``). A directory with no</span>
-<span class="sd">    ``paper.pdf`` raises :class:`MissingPaperPdfError` before any OCR: every artifact</span>
-<span class="sd">    is captured with its article as ``paper.pdf`` (``ZoteroLibrary.download_artifact``),</span>
-<span class="sd">    so its absence means a broken capture, not an SI-only paper.</span>
+<span class="sd">    All of them run in one MinerU process (:func:`ocr_pdfs`), the SI PDFs in natural</span>
+<span class="sd">    order (``si2`` before ``si10``). A directory with no ``paper.pdf`` raises</span>
+<span class="sd">    :class:`MissingPaperPdfError` before any OCR: every artifact is captured with its</span>
+<span class="sd">    article as ``paper.pdf`` (``ZoteroLibrary.download_artifact``), so its absence</span>
+<span class="sd">    means a broken capture, not an SI-only paper. When any PDF fails, the others are</span>
+<span class="sd">    still OCR'd and recorded and :class:`OcrFailedError` names every failure.</span>
 
 <span class="sd">    Returns the list of markdown paths produced (``paper.md``, ``si/si1.md``,</span>
 <span class="sd">    ``si/si2.md``...).</span>
@@ -349,12 +527,19 @@
     <span class="n">paper</span> <span class="o">=</span> <span class="n">artifact_dir</span> <span class="o">/</span> <span class="s2">"paper.pdf"</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">paper</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
         <span class="k">raise</span> <span class="n">MissingPaperPdfError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no paper.pdf in artifact directory </span><span class="si">{</span><span class="n">artifact_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">produced</span> <span class="o">=</span> <span class="p">[</span><span class="n">ocr_pdf</span><span class="p">(</span><span class="n">paper</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)]</span>
+    <span class="n">pdfs</span> <span class="o">=</span> <span class="p">[</span><span class="n">paper</span><span class="p">]</span>
     <span class="n">si_dir</span> <span class="o">=</span> <span class="n">artifact_dir</span> <span class="o">/</span> <span class="s2">"si"</span>
     <span class="k">if</span> <span class="n">si_dir</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
-        <span class="k">for</span> <span class="n">si_pdf</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">si_dir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"si*.pdf"</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="n">natural_key</span><span class="p">):</span>
-            <span class="n">produced</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ocr_pdf</span><span class="p">(</span><span class="n">si_pdf</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">produced</span></div>
+        <span class="n">pdfs</span> <span class="o">+=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">si_dir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"si*.pdf"</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="n">natural_key</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">ocr_pdfs</span><span class="p">(</span><span class="n">pdfs</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">failed</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">OcrFailedError</span><span class="p">(</span>
+            <span class="s2">"MinerU failed on "</span>
+            <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">pdf</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">failed</span><span class="p">)</span>
+            <span class="o">+</span> <span class="s2">":</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">error</span><span class="p">[</span><span class="o">-</span><span class="mi">2000</span><span class="p">:]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">failed</span><span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">markdown</span></div>
 
 </pre></div>
 

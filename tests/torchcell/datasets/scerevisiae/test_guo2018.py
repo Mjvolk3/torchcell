@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import os
 import os.path as osp
+from pathlib import Path
 
+import openpyxl
 import pytest
 
 from torchcell.datamodels.media import SC_URA
@@ -24,6 +26,7 @@ from torchcell.datamodels.schema import (
     SmallMoleculePerturbation,
 )
 from torchcell.datasets.scerevisiae import guo2018 as g
+from torchcell.literature.manifest import ArtifactRecord, Manifest
 from torchcell.verification.sourced import SourcedValue, audit_sourced_value
 
 
@@ -478,3 +481,256 @@ def test_every_sourced_value_is_backed_by_its_verbatim_quote() -> None:
     for value in values:
         result = audit_sourced_value(value, root)
         assert result.passed, f"{value.value!r}: {result.message}"
+
+
+# --------------------------------------------------------------------------- #
+# The table readers on small workbooks written in each table's column layout, so the
+# parsing runs where the raw mirror is not mounted.
+# --------------------------------------------------------------------------- #
+def _contig(guide: str) -> str:
+    """A released-layout contig whose N20 is one repeated base."""
+    return (
+        g.AMPLICON_HEAD
+        + guide * g.GUIDE_LENGTH
+        + g.SGTAIL
+        + "C" * g.DONOR_LENGTH
+        + g.AMPLICON_TAIL
+    )
+
+
+def _write_sheet(path: Path, rows: list[list[object]]) -> str:
+    """Write ``rows`` to ``Sheet1`` of a new workbook at ``path``."""
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    assert sheet is not None
+    sheet.title = "Sheet1"
+    for row in rows:
+        sheet.append(row)
+    workbook.save(path)
+    return str(path)
+
+
+def _tiling_rows(alpha: float) -> list[list[object]]:
+    return [
+        ["guide+donor", "contig", "log2FC", "p", "Bonferroni"],
+        [None, None, None, None, alpha],
+        ["sgs1Δ1_20", _contig("A"), -3.9444, 2.0e-47, "TRUE**"],
+        ["sgs1Δ21_40", _contig("G") + g.EXCEL_ILLEGAL_ESCAPE * 3, -0.25, 0.5, False],
+        ["control_junkguide+junkdonor_1", _contig("T"), 0.125, 1.0e-6, True],
+        [None, None, None, None, None],
+    ]
+
+
+def test_read_tiling_parses_each_row_of_a_written_sheet(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(g, "TILING_ROWS", 3)
+    path = _write_sheet(tmp_path / "si4.xlsx", _tiling_rows(g.TILING_ALPHA))
+    first, second, control = g.read_tiling(path)
+    assert first == g.Measurement(
+        library="SGS1 tiling deletion",
+        screen="40 mM HU",
+        member_name="sgs1Δ1_20",
+        target="SGS1",
+        target_class=None,
+        contig=_contig("A"),
+        log2_fold_change=-3.9444,
+        p_value=2.0e-47,
+        significance_call="TRUE**",
+        significant=True,
+        is_control=False,
+    )
+    assert second.contig == _contig("G")
+    assert (second.significance_call, second.significant) == ("False", False)
+    assert (control.target, control.is_control) == (None, True)
+    assert (control.significance_call, control.significant) == ("True", True)
+    dataset = g.CrisprSgs1TilingGuo2018Dataset.__new__(g.CrisprSgs1TilingGuo2018Dataset)
+    assert dataset.read_measurements(path) == [first, second, control]
+
+
+def test_read_tiling_refuses_a_row_count_or_alpha_it_does_not_pin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = _write_sheet(tmp_path / "si4.xlsx", _tiling_rows(g.TILING_ALPHA))
+    with pytest.raises(ValueError, match="has 3 rows, expected 381"):
+        g.read_tiling(path)
+    monkeypatch.setattr(g, "TILING_ROWS", 3)
+    wrong_alpha = _write_sheet(tmp_path / "alpha.xlsx", _tiling_rows(0.05))
+    with pytest.raises(ValueError, match="header states alpha 0.05"):
+        g.read_tiling(wrong_alpha)
+
+
+def _substitution_rows(first_label: str, second_name: str) -> list[list[object]]:
+    """Two members x the four dose blocks at columns 3, 9, 15 and 21."""
+    header: list[object] = [None] * 25
+    alphas: list[object] = [None] * 25
+    members: list[list[object]] = [[None] * 25 for _ in range(2)]
+    names = ["Ala_K706", "control_junk_1"]
+    for block, (label, _dose, column) in enumerate(g.SUBSTITUTION_SCREENS):
+        header[column] = first_label if block == 0 else label
+        alphas[column + 3] = g.SUBSTITUTION_ALPHA
+        for i, row in enumerate(members):
+            row[0] = i + 1
+            row[2] = _contig("AG"[i])
+            row[3] = names[i]
+            row[column] = second_name if (i == 1 and block == 3) else names[i]
+            row[column + 1] = -1.0 * (block + 1) if i == 0 else 0.5
+            row[column + 2] = 1.0e-9 if i == 0 else 0.25
+            row[column + 3] = i == 0
+    return [header, alphas, *members]
+
+
+def test_read_substitutions_reads_the_four_dose_blocks_value_for_value(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(g, "SUBSTITUTION_ROWS", 2)
+    path = _write_sheet(
+        tmp_path / "si5.xlsx", _substitution_rows("5mM HU", "control_junk_1")
+    )
+    measurements = g.read_substitutions(path)
+    assert [(m.screen, m.member_name) for m in measurements] == [
+        ("5mM HU", "Ala_K706"),
+        ("5mM HU", "control_junk_1"),
+        ("10mM HU", "Ala_K706"),
+        ("10mM HU", "control_junk_1"),
+        ("20mM HU", "Ala_K706"),
+        ("20mM HU", "control_junk_1"),
+        ("40mM HU", "Ala_K706"),
+        ("40mM HU", "control_junk_1"),
+    ]
+    k706 = [m for m in measurements if m.member_name == "Ala_K706"]
+    assert [m.log2_fold_change for m in k706] == [-1.0, -2.0, -3.0, -4.0]
+    assert {(m.target, m.p_value, m.significant) for m in k706} == {
+        ("SGS1", 1.0e-9, True)
+    }
+    controls = [m for m in measurements if m.is_control]
+    assert {(m.target, m.p_value, m.significance_call) for m in controls} == {
+        (None, 0.25, "False")
+    }
+    assert {m.contig for m in controls} == {_contig("G")}
+    dataset = g.CrisprSgs1SubstitutionGuo2018Dataset.__new__(
+        g.CrisprSgs1SubstitutionGuo2018Dataset
+    )
+    assert dataset.read_measurements(path) == measurements
+
+
+def test_read_substitutions_refuses_a_misnamed_block_or_member(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rows = _substitution_rows("5mM HU", "control_junk_1")
+    path = _write_sheet(tmp_path / "count.xlsx", rows)
+    with pytest.raises(ValueError, match="has 2 rows, expected 132"):
+        g.read_substitutions(path)
+    monkeypatch.setattr(g, "SUBSTITUTION_ROWS", 2)
+    header = _write_sheet(
+        tmp_path / "header.xlsx", _substitution_rows("5 mM HU", "control_junk_1")
+    )
+    with pytest.raises(ValueError, match="column 3 is headed '5 mM HU'"):
+        g.read_substitutions(header)
+    member = _write_sheet(
+        tmp_path / "member.xlsx", _substitution_rows("5mM HU", "control_junk_2")
+    )
+    with pytest.raises(ValueError, match="is 'control_junk_2' in block 40mM HU"):
+        g.read_substitutions(member)
+
+
+def _orf_rows(heat_rows: int) -> list[list[object]]:
+    """A named ORF and a control in each of the four blocks; heat lists them reversed."""
+    header: list[object] = [None] * 24
+    alphas: list[object] = [None] * 24
+    members: list[list[object]] = [[None] * 24 for _ in range(2)]
+    released = [("YGR098C", "Essential ORFs"), ("control_7", "No target controls")]
+    for i, row in enumerate(members):
+        row[1] = _contig("AG"[i])
+    for label, column, offset in g.ORF_SCREENS:
+        header[column] = label
+        alphas[column + 4 + offset] = g.ORF_ALPHA
+        order = released[::-1] if label == "Heat screen" else released
+        for i, (target, target_class) in enumerate(order):
+            if label == "Heat screen" and i >= heat_rows:
+                continue
+            row = members[i]
+            row[column] = target
+            row[column + 1 + offset] = target_class
+            row[column + 2 + offset] = -2.5 if target == "YGR098C" else 0.0625
+            row[column + 3 + offset] = 1.0e-12 if target == "YGR098C" else 0.75
+            row[column + 4 + offset] = target == "YGR098C"
+    return [header, alphas, *members]
+
+
+def test_read_orf_smorf_reads_each_block_in_its_own_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(g, "ORF_ROWS", 2)
+    path = _write_sheet(tmp_path / "si6.xlsx", _orf_rows(heat_rows=2))
+    measurements = g.read_orf_smorf(path)
+    assert [(m.screen, m.member_name) for m in measurements] == [
+        ("Essentiality screen", "YGR098C"),
+        ("Essentiality screen", "control_7"),
+        ("Heat screen", "control_7"),
+        ("Heat screen", "YGR098C"),
+        ("HU screen", "YGR098C"),
+        ("HU screen", "control_7"),
+        ("FLU screen", "YGR098C"),
+        ("FLU screen", "control_7"),
+    ]
+    targets = [m for m in measurements if not m.is_control]
+    # The contig is joined by name from the essentiality block, whatever the order.
+    assert {
+        (m.target, m.target_class, m.contig, m.log2_fold_change, m.p_value)
+        for m in targets
+    } == {("YGR098C", "Essential ORFs", _contig("A"), -2.5, 1.0e-12)}
+    assert {m.significance_call for m in targets} == {"True"}
+    controls = [m for m in measurements if m.is_control]
+    assert {(m.target, m.contig, m.target_class) for m in controls} == {
+        (None, None, "No target controls")
+    }
+    dataset = g.CrisprOrfSmorfDeletionGuo2018Dataset.__new__(
+        g.CrisprOrfSmorfDeletionGuo2018Dataset
+    )
+    assert dataset.read_measurements(path) == measurements
+
+
+def test_read_orf_smorf_refuses_a_short_block_or_a_misnamed_header(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(g, "ORF_ROWS", 2)
+    short = _write_sheet(tmp_path / "short.xlsx", _orf_rows(heat_rows=1))
+    with pytest.raises(ValueError, match="Heat screen has 1 rows, expected 2"):
+        g.read_orf_smorf(short)
+    rows = _orf_rows(heat_rows=2)
+    rows[0][13] = "HU"
+    header = _write_sheet(tmp_path / "header.xlsx", rows)
+    with pytest.raises(ValueError, match="column 13 is headed 'HU'"):
+        g.read_orf_smorf(header)
+
+
+def test_an_orf_member_without_a_released_contig_is_refused() -> None:
+    with pytest.raises(ValueError, match="'YGR098C' has no released contig"):
+        g.genotype_for(
+            _measurement(
+                library=g.LIBRARY_ORF_SMORF,
+                member_name="YGR098C",
+                target="YGR098C",
+                contig=None,
+            )
+        )
+
+
+def test_the_raw_mirror_manifest_names_each_tables_sha256(tmp_path: Path) -> None:
+    mirror = g.raw_mirror_dir(str(tmp_path))
+    assert mirror == tmp_path / "torchcell-raw" / g.CITATION_KEY
+    mirror.mkdir(parents=True)
+    manifest = Manifest(
+        citation_key=g.CITATION_KEY,
+        files=[
+            ArtifactRecord(
+                path=g.TILING_REL, role="si_data", bytes=10, sha256=g.TILING_SHA256
+            )
+        ],
+    )
+    (mirror / "manifest.json").write_text(manifest.model_dump_json())
+    loaded = g.load_manifest(str(tmp_path))
+    assert g.manifest_sha256(loaded, g.TILING_REL) == g.TILING_SHA256
+    with pytest.raises(KeyError, match="si/si5.xlsx is not in the raw-mirror manifest"):
+        g.manifest_sha256(loaded, g.SUBSTITUTION_REL)

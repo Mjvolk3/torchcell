@@ -416,6 +416,7 @@ NODE_METHODS = [
     "single cell expression phenotype (chunked)",
     "life cycle phenotype (chunked)",
     "genome architecture phenotype (chunked)",
+    "single cell normalized expression phenotype (chunked)",
     "fitness phenotype reference",
     "gene interaction phenotype reference",
     "gene essentiality phenotype reference",
@@ -448,6 +449,7 @@ NODE_METHODS = [
     "single cell expression phenotype reference",
     "life cycle phenotype reference",
     "genome architecture phenotype reference",
+    "single cell normalized expression phenotype reference",
     "dataset",
     "publication (chunked)",
 ]

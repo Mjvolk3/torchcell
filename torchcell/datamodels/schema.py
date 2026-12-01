@@ -13377,6 +13377,167 @@ class GenomeArchitectureExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# SINGLE-CELL NORMALIZED EXPRESSION BLOCK START (issue #1292). ADDITIVE: a new leaf
+# under ``Phenotype``, the sibling of ``SingleCellExpressionPhenotype``, with its own
+# experiment pair. Nothing above this block changes.
+#
+# Nadal-Ribelles 2019 (Nat. Microbiol. 4:683, GEO GSE122392) releases its yscRNA-seq
+# single cells as a "Table for normalized express value per gene per cell": each
+# value is a cell's UMI count of a transcript feature scaled by that cell's size
+# factor, a non-negative real number. ``SingleCellExpressionPhenotype`` holds integer
+# UMI counts of the 10x Chromium 3' assay and refuses any other number or platform;
+# ``RNASeqExpressionPhenotype`` requires TPM beside read counts; and
+# ``MrnaNumberFractionPhenotype`` is a fraction in [0, 1]. Dividing the released value
+# by the cell's smallest positive value does give integers, but that is a conversion
+# the loader would be making, not the quantity the release holds, so the leaf below
+# stores the released number and the conversion stays a modeling-time step.
+# --------------------------------------------------------------------------- #
+class SingleCellNormalizedExpressionPhenotype(Phenotype, ModelStrict):
+    """Per-feature normalized expression of single cells, as the release prints it.
+
+    The physical measurement is plate-based single-cell RNA-seq with unique molecular
+    identifiers (yscRNA-seq: FACS index-sorted cells, template-switching 5' UMI
+    libraries, ERCC spike-ins), released after the authors' cell-wise normalization
+    and WITHOUT the integer counts. ``normalized_expression`` is that released number:
+    non-negative, linear (not log), in the release's own scale.
+
+    Key semantics:
+
+    - A key is a released feature name, verbatim (``YAL067C``, ``SUT432``,
+      ``YIR036W-A, YIR037W`` for a transcript the annotation assigns to two ORFs).
+    - The value is a LIST: one number per released row of that name, in release row
+      order. A release may print one name on more than one row (Nadal-Ribelles 2019
+      prints 25 names on two rows each); every row is kept, none is summed or dropped,
+      and a name released once has a one-element list.
+    - ``0.0`` is a released value (no molecule of that feature counted in the cell),
+      not a missing one, so every released row is a stored number.
+
+    ``n_cells`` is how many cells the stored numbers are taken over and ``cell_ids``
+    names them by the release's own cell labels, in release column order. A record of
+    one cell has ``n_cells == 1`` and stores that cell's column verbatim. A
+    ``phenotype_reference`` over several cells stores the per-row arithmetic mean of
+    their released values, a reference summary the loader computes and names.
+
+    ``normalization`` is the closed vocabulary of the scaling the release applied and
+    ``measurement_type`` the leaf's one assay tag. A different single-cell platform or
+    a different released quantity (log-transformed, imputed, regressed) is a sibling
+    leaf or a new vocabulary member with its own record, never a second meaning of
+    this field.
+
+    Provenance: Nadal-Ribelles et al. 2019, Nat. Microbiol. See
+    ``[[torchcell.datasets.scerevisiae.nadal_ribelles2019]]``.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "normalized_expression"
+    label_statistic_name: str | None = None
+
+    normalized_expression: dict[str, list[float]] = Field(
+        description=(
+            "SortedDict of released feature name -> the normalized expression of each "
+            "released row of that name, in release row order (one element for a name "
+            "released once); non-negative, linear, zeros stored"
+        ),
+        repr=False,
+    )
+    n_cells: int = Field(
+        description="number of cells the values are taken over: 1 for a single cell, "
+        "more for a reference that averages cells"
+    )
+    cell_ids: list[str] = Field(
+        description="the release's own labels of those cells, in release column order",
+        repr=False,
+    )
+    normalization: Literal["deseq2_median_ratio_size_factor"] = Field(
+        description="the cell-wise scaling the release applied to the UMI counts: "
+        "division by the cell's DESeq2 median-ratio size factor"
+    )
+    measurement_type: Literal["yscrnaseq_normalized_umi_count"] = Field(
+        default="yscrnaseq_normalized_umi_count",
+        description="the leaf's one assay tag: yscRNA-seq (plate-sorted single cells, "
+        "5' UMI libraries) UMI counts per transcript feature after cell-wise "
+        "normalization; another platform is a sibling leaf, not another tag",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the per-feature dict."""
+        return (
+            f"SingleCellNormalizedExpressionPhenotype("
+            f"features={len(self.normalized_expression)}, n_cells={self.n_cells})"
+        )
+
+    @field_validator("normalized_expression", mode="before")
+    @classmethod
+    def convert_and_validate_expression(cls, v: Any) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict; refuse an empty map, an empty row list, and any
+        value that is not a finite non-negative number.
+        """
+        if not isinstance(v, dict):
+            raise ValueError(
+                "normalized_expression must be a per-feature dict, got "
+                f"{type(v).__name__}"
+            )
+        if not v:
+            raise ValueError("normalized_expression cannot be empty")
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        for key, rows in v.items():
+            if not isinstance(rows, list) or not rows:
+                raise ValueError(
+                    f"normalized_expression for {key} must be a non-empty list of the "
+                    f"feature's released rows, got {rows!r}"
+                )
+            for value in rows:
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    raise ValueError(
+                        f"normalized_expression for {key} is not a number: {value!r}"
+                    )
+                if not math.isfinite(value) or value < 0.0:
+                    raise ValueError(
+                        f"normalized_expression for {key} must be finite and "
+                        f"non-negative, got {value}"
+                    )
+        return v
+
+    @model_validator(mode="after")
+    def _check_cells(self) -> "SingleCellNormalizedExpressionPhenotype":
+        """``cell_ids`` lists ``n_cells`` distinct, non-blank cell labels."""
+        if self.n_cells < 1:
+            raise ValueError(f"n_cells must be a positive integer, got {self.n_cells}")
+        if len(self.cell_ids) != self.n_cells:
+            raise ValueError(
+                f"cell_ids lists {len(self.cell_ids)} cells for n_cells {self.n_cells}"
+            )
+        if any(not cell.strip() for cell in self.cell_ids):
+            raise ValueError("cell_ids holds a blank cell label")
+        if len(set(self.cell_ids)) != self.n_cells:
+            raise ValueError("a cell label repeats in cell_ids")
+        return self
+
+
+class SingleCellNormalizedExpressionExperimentReference(
+    ExperimentReference, ModelStrict
+):
+    """Reference context for a single-cell normalized-expression experiment."""
+
+    experiment_reference_type: str = "single_cell_normalized_expression"
+    phenotype_reference: SingleCellNormalizedExpressionPhenotype
+
+
+class SingleCellNormalizedExpressionExperiment(Experiment, ModelStrict):
+    """One single cell's transcriptome, released as normalized expression values."""
+
+    experiment_type: str = "single_cell_normalized_expression"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: SingleCellNormalizedExpressionPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# SINGLE-CELL NORMALIZED EXPRESSION BLOCK END (issue #1292)
+# --------------------------------------------------------------------------- #
+
+
 PhenotypeType = (
     Phenotype
     | FitnessPhenotype
@@ -13414,6 +13575,7 @@ PhenotypeType = (
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
+    | SingleCellNormalizedExpressionPhenotype  # issue #1292
 )
 
 ExperimentType = (
@@ -13457,6 +13619,7 @@ ExperimentType = (
     | PseudobulkUmiCountExperiment  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
+    | SingleCellNormalizedExpressionExperiment  # issue #1292
 )
 
 ExperimentReferenceType = (
@@ -13500,6 +13663,7 @@ ExperimentReferenceType = (
     | PseudobulkUmiCountExperimentReference  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
+    | SingleCellNormalizedExpressionExperimentReference  # issue #1292
 )
 
 
@@ -13547,6 +13711,9 @@ EXPERIMENT_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
+    "single_cell_normalized_expression": (  # issue #1292
+        SingleCellNormalizedExpressionExperiment
+    ),
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -13603,6 +13770,9 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
+    "single_cell_normalized_expression": (  # issue #1292
+        SingleCellNormalizedExpressionExperimentReference
+    ),
 }
 
 

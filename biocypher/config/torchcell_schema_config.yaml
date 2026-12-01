@@ -876,6 +876,24 @@ genome architecture phenotype:
         sample_unit: str
         sample_id: str
         sample_accession: str
+# One single cell's transcriptome as the release prints it
+# (SingleCellNormalizedExpressionPhenotype, issue #1292: Nadal-Ribelles 2019's yscRNA-seq
+# cells): each feature's UMI count scaled by the cell's size factor, released without
+# the integer counts. The per-feature dict (one list of values per released name) and
+# the cell labels serialize to JSON strings, the multi-valued phenotype convention;
+# every property is named by its field.
+single cell normalized expression phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        normalized_expression: str
+        n_cells: int
+        cell_ids: str
+        normalization: str
+        measurement_type: str
 # A released significance test of one gene's fitness between two culture arms
 # (FitnessContrastPhenotype, issue #913: Borchert 2023's t, p, pFDR q and adjusted q).
 # Every field but provenance_gaps is a scalar property named by its field.
@@ -1005,6 +1023,7 @@ phenotype member of:
             life cycle phenotype,
             genome architecture phenotype,
             fitness contrast phenotype,
+            single cell normalized expression phenotype,
         ]
     target: [experiment, experiment reference]
 

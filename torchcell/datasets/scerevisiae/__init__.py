@@ -60,6 +60,9 @@ from .muenzner2024 import (
     ProteomeTimecourseMuenzner2024Dataset as ProteomeTimecourseMuenzner2024Dataset,
 )
 from .mulleder2016 import AminoAcidMulleder2016Dataset as AminoAcidMulleder2016Dataset
+from .nadal_ribelles2019 import (
+    SingleCellExpressionNadalRibelles2019Dataset as SingleCellExpressionNadalRibelles2019Dataset,
+)
 from .nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset as NadalRibellesPerturbSeq2025Dataset,
 )
@@ -191,6 +194,8 @@ jackson2020_datasets = ["TfDeletionPseudobulkJackson2020Dataset"]
 
 puddu2019_datasets = ["GenomeArchitecturePuddu2019Dataset"]
 
+nadal_ribelles2019_datasets = ["SingleCellExpressionNadalRibelles2019Dataset"]
+
 piotrowski2017_datasets = ["EnvChemgenPiotrowski2017Dataset"]
 
 smith2016_datasets = ["CrispriChemgenSmith2016Dataset"]
@@ -247,6 +252,7 @@ __all__ = (
     + nguessan_datasets
     + jackson2020_datasets
     + puddu2019_datasets
+    + nadal_ribelles2019_datasets
     + piotrowski2017_datasets
     + smith2016_datasets
     + baryshnikova_datasets

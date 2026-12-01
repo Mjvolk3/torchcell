@@ -3709,6 +3709,148 @@ def run_pooled_sort_seq(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Single-cell normalized expression (#1292): one record per released single cell,
+# storing the cell's released column. The verifier re-reads the released tables, so
+# L2 compares every stored value with the bytes the build consumed.
+# --------------------------------------------------------------------------- #
+SINGLE_CELL_NORMALIZED_EXPRESSION_DATASETS: dict[str, dict[str, Any]] = {
+    "single_cell_expression_nadal_ribelles2019": {
+        "root": "data/torchcell/single_cell_expression_nadal_ribelles2019",
+        "raw_mirror": (
+            "torchcell-raw/nadal-ribellesSensitiveHighthroughputSinglecell2019"
+        ),
+        # 127 BY4741 + 48 YJM789 released cell columns (GEO GSE122392)
+        "expected_count": 175,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "nadal-ribellesSensitiveHighthroughputSinglecell2019/data/"
+                "GSE122392_normExpression_YPD_NatMicro.tab.gz and "
+                "GSE122392_normExpression_YJM_NatMicro.tab.gz (GEO GSE122392 "
+                "supplementary files), with GSE122392_series_matrix.txt.gz"
+            ),
+            citation_key="nadal-ribellesSensitiveHighthroughputSinglecell2019",
+            sha256="2d64664d20c027bb5659d4caeed76f3470254aeb5ab84c78a775efba0c90a61c",
+            method=(
+                "one record per released cell column: the column's 7,272 normalized "
+                "expression values (yscRNA-seq UMI counts over the cell's DESeq2 "
+                "size factor) verbatim, keyed by the released geneName, a name on "
+                "two rows keeping both values; one reference per strain, the "
+                "per-row mean of its cells"
+            ),
+            page=(
+                "Nat. Microbiol. 4:683 (doi:10.1038/s41564-018-0346-9); Methods "
+                "'Normalization'; Data availability; GEO GSE122392"
+            ),
+        ),
+    }
+}
+
+
+def verify_single_cell_normalized_expression_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One SINGLE_CELL_NORMALIZED_EXPRESSION_DATASETS entry's report.
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built. The released tables and the
+    series matrix are re-read from the store's own ``raw/`` directory. The L4
+    ``gene_containment_sgd`` row compares the released names with the S288C
+    annotation and is a finding, never a gate: the release's rows are transcripts of
+    the Xu et al. annotation (SUTs, CUTs and multi-ORF transcripts among them).
+    """
+    import torchcell.datasets.scerevisiae.nadal_ribelles2019 as nadal
+    from torchcell.verification.single_cell_normalized_expression import (
+        verify_single_cell_normalized_expression_streaming,
+    )
+    from torchcell.verification.sourced import audit_sourced_value, library_available
+
+    spec = SINGLE_CELL_NORMALIZED_EXPRESSION_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    raw = osp.join(root, "raw")
+    tables = {
+        strain: nadal.read_expression_table(osp.join(raw, table_name))
+        for strain, table_name in nadal.STRAIN_TABLES.items()
+    }
+    positions = nadal.row_positions(tables["BY4741"].feature_names)
+    released = {
+        cell_id: nadal.column_expression(positions, column)
+        for table in tables.values()
+        for cell_id, column in zip(table.cell_ids, table.values, strict=True)
+    }
+    report = verify_single_cell_normalized_expression_streaming(
+        lambda: stream_records(root),
+        dataset_name=nadal.SingleCellExpressionNadalRibelles2019Dataset.__name__,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        released=released,
+        normalization=nadal.NORMALIZATION,
+        measurement_type=nadal.MEASUREMENT_TYPE,
+    )
+    matrix_text = nadal.series_matrix_text(osp.join(raw, nadal.SERIES_MATRIX_NAME))
+    missing = [quote for quote in nadal.GEO_QUOTES if quote not in matrix_text]
+    report.add(
+        LevelResult(
+            level=Level.L3,
+            name="geo_statements_present",
+            passed=not missing,
+            message=(
+                f"all {len(nadal.GEO_QUOTES)} quoted GEO statements are in the "
+                "series matrix"
+                if not missing
+                else f"{len(missing)} quoted GEO statements are not in the series "
+                "matrix"
+            ),
+            details={"missing": missing},
+        )
+    )
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in nadal.SOURCED_VALUES.values():
+            report.add(audit_sourced_value(value, library_root))
+    by4741 = tables["BY4741"]
+    undetected = sum(
+        1
+        for row in range(len(by4741.feature_names))
+        if all(column[row] == 0.0 for column in by4741.values)
+    )
+    report.add(
+        LevelResult(
+            level=Level.L4,
+            name="paper_undetected_feature_rows",
+            passed=(
+                undetected == nadal.PAPER_UNDETECTED_ROWS_BY4741
+                and len(by4741.feature_names) == nadal.N_FEATURE_ROWS
+            ),
+            message=(
+                f"{undetected} of {len(by4741.feature_names)} released rows are 0 in "
+                f"all {len(by4741.cell_ids)} BY4741 cells; the paper states "
+                f"{nadal.PAPER_UNDETECTED_ROWS_BY4741} of {nadal.N_FEATURE_ROWS}"
+            ),
+            details={
+                "undetected": undetected,
+                "n_rows": len(by4741.feature_names),
+                "paper_undetected": nadal.PAPER_UNDETECTED_ROWS_BY4741,
+            },
+        )
+    )
+    report.add(_l4_rnaseq_gene_containment(_sgd_gene_set(data_root), set(positions)))
+    return report
+
+
+def run_single_cell_normalized_expression(data_root: str) -> bool:
+    """Verify single-cell normalized-expression datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in SINGLE_CELL_NORMALIZED_EXPRESSION_DATASETS.items():
+        report = verify_single_cell_normalized_expression_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Perturbation-on-segregant datasets (a CRISPRi guide on a haplotype mosaic)
 # --------------------------------------------------------------------------- #
 SEGREGANT_PERTURBATION_DATASETS: dict[str, dict[str, Any]] = {
@@ -5358,6 +5500,7 @@ def run_all(data_root: str) -> bool:
     phosphosite_ok = run_phosphosite_intensity(data_root)
     natural_isolate_panel_ok = run_natural_isolate(data_root)
     pooled_sort_seq_ok = run_pooled_sort_seq(data_root)
+    single_cell_normalized_ok = run_single_cell_normalized_expression(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5387,6 +5530,7 @@ def run_all(data_root: str) -> bool:
         and phosphosite_ok
         and natural_isolate_panel_ok
         and pooled_sort_seq_ok
+        and single_cell_normalized_ok
     )
 
 

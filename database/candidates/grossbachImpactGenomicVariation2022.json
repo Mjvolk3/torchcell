@@ -1,0 +1,336 @@
+{
+  "citation_key": "grossbachImpactGenomicVariation2022",
+  "table": "yeast",
+  "row_name": "Grossbach 2022 (BY x RM transcriptome, proteome and phosphoproteome)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Natural variation', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "haplotype_mosaic: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; RM11-1a -> peter2018_1011_assemblies resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "8 file(s) in library+raw, 53875 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "gap",
+      "reason": "no Phenotype subclass 'PhosphopeptideAbundancePhenotype' in schema.py",
+      "evidence": [],
+      "issue": 1298,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "haplotype_mosaic",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      },
+      {
+        "name": "RM11-1a",
+        "assembly_set": "peter2018_1011_assemblies",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "grossbachImpactGenomicVariation2022",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/MSB-18-e10712-s001.xlsx",
+        "role": "raw_data",
+        "bytes": 56764,
+        "sha256_manifest": "ed996e124b845f7ea7fa0a1c9709a86934b0fce26bdb43faf70877c3e5663d24",
+        "sha256_disk": "ed996e124b845f7ea7fa0a1c9709a86934b0fce26bdb43faf70877c3e5663d24",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Description",
+            "rows": 14
+          },
+          {
+            "sheet": "s1",
+            "rows": 6
+          },
+          {
+            "sheet": "s2",
+            "rows": 27
+          },
+          {
+            "sheet": "s3",
+            "rows": 105
+          },
+          {
+            "sheet": "s4",
+            "rows": 8
+          },
+          {
+            "sheet": "s5",
+            "rows": 29
+          },
+          {
+            "sheet": "s6",
+            "rows": 16
+          },
+          {
+            "sheet": "s7",
+            "rows": 6
+          },
+          {
+            "sheet": "s8",
+            "rows": 7
+          },
+          {
+            "sheet": "s9",
+            "rows": 49
+          },
+          {
+            "sheet": "s10",
+            "rows": 137
+          },
+          {
+            "sheet": "s11",
+            "rows": 104
+          },
+          {
+            "sheet": "s12",
+            "rows": 22
+          },
+          {
+            "sheet": "s13",
+            "rows": 17
+          },
+          {
+            "sheet": "s14",
+            "rows": 47
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/MSB-18-e10712-s002.docx",
+        "role": "raw_data",
+        "bytes": 2483324,
+        "sha256_manifest": "10ea171b64a2708e5c4876da05a46adf2898b588f7422c47ef55a48660483b6d",
+        "sha256_disk": "10ea171b64a2708e5c4876da05a46adf2898b588f7422c47ef55a48660483b6d",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/MSB-18-e10712-s003.xlsx",
+        "role": "raw_data",
+        "bytes": 24739893,
+        "sha256_manifest": "4d33f227fb7bb028cb7f3494def95b2bf680f15b1a96200dc3cf86fa2cd1eeba",
+        "sha256_disk": "4d33f227fb7bb028cb7f3494def95b2bf680f15b1a96200dc3cf86fa2cd1eeba",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Description",
+            "rows": 5
+          },
+          {
+            "sheet": "transcriptome",
+            "rows": 5430
+          },
+          {
+            "sheet": "protein residuals",
+            "rows": 1858
+          },
+          {
+            "sheet": "proteome",
+            "rows": 1863
+          },
+          {
+            "sheet": "phosphoresiduals",
+            "rows": 880
+          },
+          {
+            "sheet": "phosphopeptides",
+            "rows": 2117
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/MSB-18-e10712-s004.xlsx",
+        "role": "raw_data",
+        "bytes": 733261,
+        "sha256_manifest": "c1641b1ac64d2f04840b465b724450dc78dabd9fda3aa7ab5745ef03f8af1845",
+        "sha256_disk": "c1641b1ac64d2f04840b465b724450dc78dabd9fda3aa7ab5745ef03f8af1845",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Description",
+            "rows": 11
+          },
+          {
+            "sheet": "eQTL",
+            "rows": 5916
+          },
+          {
+            "sheet": "ptQTL",
+            "rows": 1369
+          },
+          {
+            "sheet": "pQTL",
+            "rows": 2161
+          },
+          {
+            "sheet": "phResQTL",
+            "rows": 486
+          },
+          {
+            "sheet": "phQTL",
+            "rows": 1672
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/MSB-18-e10712-s005.pdf",
+        "role": "raw_data",
+        "bytes": 2950526,
+        "sha256_manifest": "8fade13c672ab1aa9af6df21c9a95289317a973901364c0411eda41e31089e3a",
+        "sha256_disk": "8fade13c672ab1aa9af6df21c9a95289317a973901364c0411eda41e31089e3a",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/MSB-18-e10712-s006.pdf",
+        "role": "raw_data",
+        "bytes": 4521788,
+        "sha256_manifest": "91b882a91fda1299ec9b66220d1875d95d8205e4e2b48369644a09895f15074a",
+        "sha256_disk": "91b882a91fda1299ec9b66220d1875d95d8205e4e2b48369644a09895f15074a",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/MSB-18-e10712-s007.xlsx",
+        "role": "raw_data",
+        "bytes": 32799,
+        "sha256_manifest": "4f40f8a3275a98502519e1c764c4c67ec0255b6fbbb481c8709bbb61fb9ec1d7",
+        "sha256_disk": "4f40f8a3275a98502519e1c764c4c67ec0255b6fbbb481c8709bbb61fb9ec1d7",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Description",
+            "rows": 19
+          },
+          {
+            "sheet": "metadata",
+            "rows": 181
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/MSB-18-e10712-s008.xlsx",
+        "role": "raw_data",
+        "bytes": 10787870,
+        "sha256_manifest": "d04ecbfaf00679cd56373faaa17d7e7cebecb544361e0316668cc24a7bd5dfe2",
+        "sha256_disk": "d04ecbfaf00679cd56373faaa17d7e7cebecb544361e0316668cc24a7bd5dfe2",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Description",
+            "rows": 15
+          },
+          {
+            "sheet": "mappingGenotype",
+            "rows": 3594
+          },
+          {
+            "sheet": "fullGenotype",
+            "rows": 25591
+          },
+          {
+            "sheet": "populationCovariates",
+            "rows": 113
+          }
+        ]
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.15252/msb.202110712",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "PhosphopeptideAbundancePhenotype",
+    "class_exists": false,
+    "unresolved_compounds": [],
+    "proposed_class": "PhosphopeptideAbundancePhenotype"
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-11-30",
+  "torchcell_commit": "9a1d04b598be16d7227cc10af7cdca59e4badeda"
+}

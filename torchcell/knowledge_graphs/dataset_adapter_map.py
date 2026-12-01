@@ -131,11 +131,14 @@ from torchcell.adapters import (
     Nguessan2025Adapter,
     OrganicAcidYoshida2012Adapter,
     PhageRbTnseqMutalik2020Adapter,
+    PhosphoproteomeGrossbach2022Adapter,
+    PhosphoResidualGrossbach2022Adapter,
     PhosphositeIntensityPotel2018Adapter,
     PineneFoldChangeNiu2019Adapter,
     PooledPromoterExpressionVaishnav2022Adapter,
     PromoterReporterMohiuddin2022Adapter,
     ProteinFoldChangeCaglar2017Adapter,
+    ProteinResidualGrossbach2022Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
     ProteinTurnoverMuenzner2024Adapter,
@@ -144,6 +147,7 @@ from torchcell.adapters import (
     ProteomeCaglar2017Adapter,
     ProteomeCarruthers2025Adapter,
     ProteomeDeSiqueira2025Adapter,
+    ProteomeGrossbach2022Adapter,
     ProteomeIshii2007Adapter,
     ProteomeLim2025Adapter,
     ProteomeLog10PercentDeSiqueira2025Adapter,
@@ -190,6 +194,7 @@ from torchcell.adapters import (
     TmiKuzmin2018Adapter,
     TmiKuzmin2020Adapter,
     TranscriptionFactorKnockoutChoe2019Adapter,
+    TranscriptomeGrossbach2022Adapter,
     ValerolactamTiterThompson2019Adapter,
 )
 from torchcell.adapters.carruthers2025_proteome_fold_change_adapter import (
@@ -400,6 +405,13 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.grossbach2022 import (
+    PhosphoproteomeGrossbach2022Dataset,
+    PhosphoResidualGrossbach2022Dataset,
+    ProteinResidualGrossbach2022Dataset,
+    ProteomeGrossbach2022Dataset,
+    TranscriptomeGrossbach2022Dataset,
+)
 from torchcell.datasets.scerevisiae.hackett2020 import (
     InductionTimecourseHackett2020Dataset,
 )
@@ -546,6 +558,12 @@ dataset_adapter_map: dict[type, type] = {
     TfDeletionPseudobulkJackson2020Dataset: TfDeletionPseudobulkJackson2020Adapter,
     GenomeArchitecturePuddu2019Dataset: GenomeArchitecturePuddu2019Adapter,
     CrispriSegregantHale2024Dataset: Hale2024Adapter,
+    # Grossbach 2022: one store per released trait sheet of BY x RM segregant cultures
+    TranscriptomeGrossbach2022Dataset: TranscriptomeGrossbach2022Adapter,
+    ProteomeGrossbach2022Dataset: ProteomeGrossbach2022Adapter,
+    PhosphoproteomeGrossbach2022Dataset: PhosphoproteomeGrossbach2022Adapter,
+    ProteinResidualGrossbach2022Dataset: ProteinResidualGrossbach2022Adapter,
+    PhosphoResidualGrossbach2022Dataset: PhosphoResidualGrossbach2022Adapter,
     SmfBaryshnikova2010Dataset: SmfBaryshnikova2010Adapter,
     EnvChemgenCostanzo2021Dataset: EnvChemgenCostanzo2021Adapter,
     EnvChemgenAuesukaree2009Dataset: EnvChemgenAuesukaree2009Adapter,

@@ -11003,6 +11003,341 @@ class SegregantPerturbationExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# --- begin grossbach2022 (#1298, #1299): segregant multi-omics ----------------
+#
+# Grossbach 2022 (Mol Syst Biol 18:e10712, doi 10.15252/msb.202110712) measures the
+# transcriptome (RNA-seq), proteome and phosphoproteome (SWATH-MS) of BY x RM
+# segregant cultures and releases five per-culture trait matrices. Three released
+# quantities have no leaf, and no segregant experiment pair holds the fourth:
+#
+# * RNA-seq released as DESeq2 rlog, ComBat-corrected, gene-length-corrected log2
+#   values, with no TPM and no counts (#1299). ``RNASeqExpressionPhenotype`` stores TPM;
+#   a log2 normalized value is a different released quantity on the same technology,
+#   so it is a SIBLING leaf (Rule 6, the ``MicroarrayExpressionScorePhenotype``
+#   precedent), never TPM under another name.
+# * Phosphopeptide abundance keyed by peptide trait (stripped sequence, number of
+#   phosphogroups, uniqueness index) with no site assignment (#1298).
+#   ``PhosphositeIntensityPhenotype`` is keyed by a localized site and stores a
+#   precursor intensity; a peptide-level normalized abundance is a sibling.
+# * Residual traits: the per-culture residual of a robust regression of one molecular
+#   layer on another (protein on transcript, phosphopeptide on protein). One leaf with
+#   the two layers as typed fields, since both are the same released quantity.
+# * Protein abundance reuses ``ProteinAbundancePhenotype`` unchanged; only the
+#   experiment pair above it is new, because the genotype is a haplotype mosaic.
+#
+# Every name below is new; no served class, field or binding changes meaning.
+# --------------------------------------------------------------------------- #
+class RNASeqLogExpressionPhenotype(Phenotype, ModelStrict):
+    """Per-gene normalized RNA-seq expression on a log2 scale, as released.
+
+    For a release that publishes normalized log2 expression (DESeq2 rlog, optionally
+    batch- or length-corrected) and neither TPM nor read counts. The number is absolute
+    per sample on the release's own normalized scale, not a ratio against a reference;
+    ``measurement_type`` names the normalization chain so two releases are never mixed
+    silently. A sibling of ``RNASeqExpressionPhenotype`` (TPM), not a mode of it.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "expression_log2"
+    label_statistic_name: str | None = None
+
+    expression_log2: dict[str, float] = Field(
+        description="gene id as released -> normalized log2 expression in this sample",
+        repr=False,
+    )
+    measurement_type: str = Field(
+        description="the normalization chain, e.g. "
+        "'rnaseq_deseq2_rlog_combat_gene_length_log2'"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE sample (culture) this record is, the release's own label; "
+        "None on an aggregate such as a phenotype_reference",
+    )
+
+    @model_validator(mode="after")
+    def _check_expression(self) -> "RNASeqLogExpressionPhenotype":
+        """Non-empty, finite values and a stated measurement type."""
+        if not self.expression_log2:
+            raise ValueError("expression_log2 cannot be empty")
+        for gene, value in self.expression_log2.items():
+            if not math.isfinite(value):
+                raise ValueError(f"expression_log2 for {gene} is not finite: {value}")
+        if not self.measurement_type.strip():
+            raise ValueError("measurement_type cannot be blank")
+        return self
+
+
+PHOSPHOPEPTIDE_TRAIT_PATTERN: Final = re.compile(
+    r"^(?P<sequence>(?:[ACDEFGHIKLMNPQRSTVWY](?:\[UniMod:\d+\])?)+)"
+    r"\((?P<n_phosphogroups>[1-9]\d*)P\)_(?P<trait_index>[1-9]\d*)$"
+)
+"""A released phosphopeptide trait name: sequence, '(<n>P)', '_<index>'.
+
+The sequence is the stripped peptide sequence as the release writes it, with any
+fixed modification kept in its UniMod bracket (Grossbach 2022 writes carbamidomethyl
+cysteine as ``C[UniMod:4]``)."""
+
+
+class Phosphopeptide(ModelStrict):
+    """One phosphopeptide trait as its release names it, with its protein of origin.
+
+    ``sequence`` is the released peptide sequence (fixed modifications in UniMod
+    brackets, verbatim), ``n_phosphogroups`` the number of phosphate groups the trait
+    name states, ``trait_index`` the release's suffix that keeps two traits of one
+    sequence and phosphogroup count distinct (two chromatographic peak clusters), and
+    ``protein`` the release's protein column, verbatim. No site is assigned: the
+    release quantifies the peptide, not a localized residue.
+    """
+
+    sequence: str
+    n_phosphogroups: int
+    trait_index: int
+    protein: str
+
+    @model_validator(mode="after")
+    def _check_peptide(self) -> "Phosphopeptide":
+        """The parts recompose a trait name the release's pattern accepts."""
+        if not self.protein.strip():
+            raise ValueError("a phosphopeptide names its protein of origin")
+        if PHOSPHOPEPTIDE_TRAIT_PATTERN.match(self.key()) is None:
+            raise ValueError(f"{self.key()!r} is not a phosphopeptide trait name")
+        return self
+
+    def key(self) -> str:
+        """The released trait name, e.g. ``FGSDDEEADAEAEK(1P)_1``."""
+        return f"{self.sequence}({self.n_phosphogroups}P)_{self.trait_index}"
+
+    @classmethod
+    def from_trait(cls, trait: str, protein: str) -> "Phosphopeptide":
+        """Parse a released trait name and its protein column into the typed parts."""
+        match = PHOSPHOPEPTIDE_TRAIT_PATTERN.match(trait)
+        if match is None:
+            raise ValueError(f"{trait!r} is not a phosphopeptide trait name")
+        return cls(
+            sequence=match["sequence"],
+            n_phosphogroups=int(match["n_phosphogroups"]),
+            trait_index=int(match["trait_index"]),
+            protein=protein,
+        )
+
+
+class PhosphopeptideAbundancePhenotype(Phenotype, ModelStrict):
+    """Per-sample abundance of phosphopeptide traits, keyed by the released trait name.
+
+    One record is one sample. ``phosphopeptides`` describes every trait the release
+    quantifies (keyed by :meth:`Phosphopeptide.key`), and
+    ``phosphopeptide_abundance`` holds the released number for the traits this sample
+    carries; a trait the release leaves empty for this sample is absent from the
+    abundance map and named in a per-key ``ProvenanceGap``, never a stored zero and
+    never a dropped trait. The number is normalized label-free signal on the release's
+    own scale (``measurement_type``), comparable within one release. A sibling of
+    ``PhosphositeIntensityPhenotype`` (site-keyed precursor intensity) and of
+    ``ProteinAbundancePhenotype`` (protein-keyed abundance).
+    """
+
+    graph_level: str = "node"
+    label_name: str = "phosphopeptide_abundance"
+    label_statistic_name: str | None = None
+
+    phosphopeptide_abundance: dict[str, float] = Field(
+        description="trait name -> the released abundance, for the traits this sample "
+        "carries",
+        repr=False,
+    )
+    phosphopeptides: dict[str, Phosphopeptide] = Field(
+        description="trait name -> its sequence, phosphogroup count, index and protein, "
+        "for every trait the release quantifies",
+        repr=False,
+    )
+    measurement_type: str = Field(
+        description="the acquisition and processing, e.g. "
+        "'swath_ms_openswath_mapdia_combat'"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE sample (culture) this record is, the release's own label; "
+        "None on an aggregate such as a phenotype_reference",
+    )
+
+    @model_validator(mode="after")
+    def _check_abundance(self) -> "PhosphopeptideAbundancePhenotype":
+        """Keys match their peptides; values are finite; a trait has a value or a gap."""
+        if not self.phosphopeptide_abundance:
+            raise ValueError("phosphopeptide_abundance cannot be empty")
+        for key, peptide in self.phosphopeptides.items():
+            if key != peptide.key():
+                raise ValueError(f"key {key!r} is not its peptide's {peptide.key()!r}")
+        unknown = sorted(set(self.phosphopeptide_abundance) - set(self.phosphopeptides))
+        if unknown:
+            raise ValueError(f"abundances for undescribed traits {unknown[:5]}")
+        for key, value in self.phosphopeptide_abundance.items():
+            if not math.isfinite(value):
+                raise ValueError(f"abundance for {key} is not finite: {value}")
+        gapped = {
+            key
+            for gap in self.provenance_gaps
+            if gap.field == "phosphopeptide_abundance"
+            for key in gap.keys
+        }
+        silent = sorted(
+            set(self.phosphopeptides) - set(self.phosphopeptide_abundance) - gapped
+        )
+        if silent:
+            raise ValueError(
+                f"traits {silent[:5]} carry neither a value nor a per-key gap"
+            )
+        if not self.measurement_type.strip():
+            raise ValueError("measurement_type cannot be blank")
+        return self
+
+
+class MolecularLayer(StrEnum):
+    """A molecular layer one trait matrix quantifies, for naming a regression's sides."""
+
+    transcript_abundance = "transcript_abundance"
+    protein_abundance = "protein_abundance"
+    phosphopeptide_abundance = "phosphopeptide_abundance"
+
+
+class MolecularTraitResidualPhenotype(Phenotype, ModelStrict):
+    """Per-sample residual of one molecular layer regressed on another, as released.
+
+    A residual trait (Foss 2011) is what remains of a trait after the part its
+    upstream layer explains is regressed out across samples: protein on transcript
+    (post-transcriptional traits), phosphopeptide on protein (phosphorylation
+    residuals). ``response_layer`` and ``predictor_layer`` name the two sides,
+    ``regression`` the procedure as the source states it. ``trait_protein`` maps every
+    trait the release carries to the protein it is quantified on (a gene-keyed trait
+    maps to its own id); ``residual`` holds the released number for the traits this
+    sample carries, and an empty cell is a per-key ``ProvenanceGap``.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "residual"
+    label_statistic_name: str | None = None
+
+    residual: dict[str, float] = Field(
+        description="trait name -> the released residual, for the traits this sample "
+        "carries",
+        repr=False,
+    )
+    trait_protein: dict[str, str] = Field(
+        description="trait name -> the protein (gene id) the trait is quantified on, "
+        "for every trait the release carries",
+        repr=False,
+    )
+    response_layer: MolecularLayer = Field(description="the layer regressed")
+    predictor_layer: MolecularLayer = Field(description="the layer regressed on")
+    regression: str = Field(
+        description="the regression procedure, as the source states"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE sample (culture) this record is, the release's own label; "
+        "None on an aggregate such as a phenotype_reference",
+    )
+
+    @model_validator(mode="after")
+    def _check_residual(self) -> "MolecularTraitResidualPhenotype":
+        """Two distinct layers; finite residuals; a trait has a value or a gap."""
+        if self.response_layer is self.predictor_layer:
+            raise ValueError("a residual regresses one layer on a different layer")
+        if not self.residual:
+            raise ValueError("residual cannot be empty")
+        unknown = sorted(set(self.residual) - set(self.trait_protein))
+        if unknown:
+            raise ValueError(f"residuals for traits without a protein {unknown[:5]}")
+        for key, value in self.residual.items():
+            if not math.isfinite(value):
+                raise ValueError(f"residual for {key} is not finite: {value}")
+        for key, protein in self.trait_protein.items():
+            if not protein.strip():
+                raise ValueError(f"trait {key} names no protein")
+        gapped = {
+            key
+            for gap in self.provenance_gaps
+            if gap.field == "residual"
+            for key in gap.keys
+        }
+        silent = sorted(set(self.trait_protein) - set(self.residual) - gapped)
+        if silent:
+            raise ValueError(
+                f"traits {silent[:5]} carry neither a value nor a per-key gap"
+            )
+        if not self.regression.strip():
+            raise ValueError("regression cannot be blank")
+        return self
+
+
+class SegregantRNASeqLogExpressionExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a segregant's normalized log2 RNA-seq expression."""
+
+    experiment_reference_type: str = "segregant_rnaseq_log_expression"
+    phenotype_reference: RNASeqLogExpressionPhenotype
+
+
+class SegregantRNASeqLogExpressionExperiment(Experiment, ModelStrict):
+    """Normalized log2 RNA-seq expression of a haplotype-mosaic segregant culture."""
+
+    experiment_type: str = "segregant_rnaseq_log_expression"
+    genotype: SegregantGenotype  # type: ignore[assignment]  # sibling of Genotype, deliberately narrowed
+    phenotype: RNASeqLogExpressionPhenotype
+
+
+class SegregantProteinAbundanceExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a segregant's protein abundance."""
+
+    experiment_reference_type: str = "segregant_protein_abundance"
+    phenotype_reference: ProteinAbundancePhenotype
+
+
+class SegregantProteinAbundanceExperiment(Experiment, ModelStrict):
+    """Protein abundance of a haplotype-mosaic segregant culture."""
+
+    experiment_type: str = "segregant_protein_abundance"
+    genotype: SegregantGenotype  # type: ignore[assignment]  # sibling of Genotype, deliberately narrowed
+    phenotype: ProteinAbundancePhenotype
+
+
+class SegregantPhosphopeptideAbundanceExperimentReference(
+    ExperimentReference, ModelStrict
+):
+    """Reference context for a segregant's phosphopeptide abundance."""
+
+    experiment_reference_type: str = "segregant_phosphopeptide_abundance"
+    phenotype_reference: PhosphopeptideAbundancePhenotype
+
+
+class SegregantPhosphopeptideAbundanceExperiment(Experiment, ModelStrict):
+    """Phosphopeptide abundance of a haplotype-mosaic segregant culture."""
+
+    experiment_type: str = "segregant_phosphopeptide_abundance"
+    genotype: SegregantGenotype  # type: ignore[assignment]  # sibling of Genotype, deliberately narrowed
+    phenotype: PhosphopeptideAbundancePhenotype
+
+
+class SegregantMolecularTraitResidualExperimentReference(
+    ExperimentReference, ModelStrict
+):
+    """Reference context for a segregant's molecular-trait residuals."""
+
+    experiment_reference_type: str = "segregant_molecular_trait_residual"
+    phenotype_reference: MolecularTraitResidualPhenotype
+
+
+class SegregantMolecularTraitResidualExperiment(Experiment, ModelStrict):
+    """Molecular-trait residuals of a haplotype-mosaic segregant culture."""
+
+    experiment_type: str = "segregant_molecular_trait_residual"
+    genotype: SegregantGenotype  # type: ignore[assignment]  # sibling of Genotype, deliberately narrowed
+    phenotype: MolecularTraitResidualPhenotype
+
+
+# --- end grossbach2022 ---
+
+
+# --------------------------------------------------------------------------- #
 # Bacterial phenotypes (plan 3c). Three record types the fifty bacterial rows need
 # and that no existing class can hold; the other eight families they need are
 # REUSED unchanged, and get bacterial experiment pairs further below purely so
@@ -13414,6 +13749,11 @@ PhenotypeType = (
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
+    # --- begin grossbach2022 (#1298, #1299) ---
+    | RNASeqLogExpressionPhenotype
+    | PhosphopeptideAbundancePhenotype
+    | MolecularTraitResidualPhenotype
+    # --- end grossbach2022 ---
 )
 
 ExperimentType = (
@@ -13457,6 +13797,12 @@ ExperimentType = (
     | PseudobulkUmiCountExperiment  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
+    # --- begin grossbach2022 (#1298, #1299) ---
+    | SegregantRNASeqLogExpressionExperiment
+    | SegregantProteinAbundanceExperiment
+    | SegregantPhosphopeptideAbundanceExperiment
+    | SegregantMolecularTraitResidualExperiment
+    # --- end grossbach2022 ---
 )
 
 ExperimentReferenceType = (
@@ -13500,6 +13846,12 @@ ExperimentReferenceType = (
     | PseudobulkUmiCountExperimentReference  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
+    # --- begin grossbach2022 (#1298, #1299) ---
+    | SegregantRNASeqLogExpressionExperimentReference
+    | SegregantProteinAbundanceExperimentReference
+    | SegregantPhosphopeptideAbundanceExperimentReference
+    | SegregantMolecularTraitResidualExperimentReference
+    # --- end grossbach2022 ---
 )
 
 
@@ -13547,6 +13899,12 @@ EXPERIMENT_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
+    # --- begin grossbach2022 (#1298, #1299) ---
+    "segregant_rnaseq_log_expression": SegregantRNASeqLogExpressionExperiment,
+    "segregant_protein_abundance": SegregantProteinAbundanceExperiment,
+    "segregant_phosphopeptide_abundance": SegregantPhosphopeptideAbundanceExperiment,
+    "segregant_molecular_trait_residual": SegregantMolecularTraitResidualExperiment,
+    # --- end grossbach2022 ---
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -13603,6 +13961,18 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
+    # --- begin grossbach2022 (#1298, #1299) ---
+    "segregant_rnaseq_log_expression": (
+        SegregantRNASeqLogExpressionExperimentReference
+    ),
+    "segregant_protein_abundance": SegregantProteinAbundanceExperimentReference,
+    "segregant_phosphopeptide_abundance": (
+        SegregantPhosphopeptideAbundanceExperimentReference
+    ),
+    "segregant_molecular_trait_residual": (
+        SegregantMolecularTraitResidualExperimentReference
+    ),
+    # --- end grossbach2022 ---
 }
 
 

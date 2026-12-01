@@ -364,6 +364,15 @@ node.MicroarrayExpressionScorePhenotype {
   caption: "{id}";
 }
 
+node.MolecularTraitResidualPhenotype {
+  color: #E1D5E7;
+  border-color: #9673A6;
+  border-width: 2px;
+  text-color-internal: #000000;
+  diameter: 50px;
+  caption: "{id}";
+}
+
 node.MrnaNumberFractionPhenotype {
   color: #E1D5E7;
   border-color: #9673A6;
@@ -398,6 +407,15 @@ node.PhagePerturbation {
   text-color-internal: #000000;
   diameter: 50px;
   caption: "{phage_name}";
+}
+
+node.PhosphopeptideAbundancePhenotype {
+  color: #E1D5E7;
+  border-color: #9673A6;
+  border-width: 2px;
+  text-color-internal: #000000;
+  diameter: 50px;
+  caption: "{id}";
 }
 
 node.PhosphositeIntensityPhenotype {
@@ -491,6 +509,15 @@ node.Publication {
 }
 
 node.RnaseqExpressionPhenotype {
+  color: #E1D5E7;
+  border-color: #9673A6;
+  border-width: 2px;
+  text-color-internal: #000000;
+  diameter: 50px;
+  caption: "{id}";
+}
+
+node.RnaseqLogExpressionPhenotype {
   color: #E1D5E7;
   border-color: #9673A6;
   border-width: 2px;

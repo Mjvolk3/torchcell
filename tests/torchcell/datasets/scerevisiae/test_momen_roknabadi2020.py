@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 import os
 import os.path as osp
+from pathlib import Path
 from typing import cast
 
 import pandas as pd
@@ -31,6 +32,7 @@ from torchcell.datamodels.schema import (
     SmallMoleculePerturbation,
 )
 from torchcell.datasets.scerevisiae import momen_roknabadi2020 as m
+from torchcell.literature.manifest import ArtifactRecord, Manifest
 from torchcell.verification.sourced import SourcedValue, audit_sourced_value
 
 #: Records stored per released score sheet, measured on the pinned ``si8.xls``:
@@ -287,6 +289,284 @@ def test_the_reference_is_the_control_arms_zero_over_its_released_cultures() -> 
     assert phenotype.replicate_id is None
     assert phenotype.screen_id == m.SHEET_INDUCTION
     assert reference.genome_reference.strain == "BY4741"
+
+
+# --------------------------------------------------------------------------- #
+# A synthetic build: the two raw files in the released layout, a few rows each
+# --------------------------------------------------------------------------- #
+#: Replicate cells per sheet; ``"nan"`` is the released text for a cell with no number.
+SYNTHETIC_REPLICATES: dict[str, dict[str, list[float | str]]] = {
+    m.SHEET_INDUCTION: {
+        "YAL001C": [1.0, 2.0, 3.0],
+        "YAL002W": [-1.0, "nan", 0.5],
+        "YAL003W": [0.25, 0.25, 0.25],
+    },
+    m.SHEET_ADE_ARG_ALL: {
+        "YAL001C": [1.0, 1.0, 1.0, 1.0, 1.0],
+        "YAL002W": [2.0, "nan", "nan", 1.0, 1.0],
+    },
+    m.SHEET_ADE_ARG_PAM: {"YAL001C": [0.5, 0.5, 0.5, 0.5, 0.5]},
+}
+SYNTHETIC_HITS = [("YAL001C", "PMID 1"), ("YAL003W", "PMID 2")]
+
+
+def _stouffer(cells: list[float | str]) -> float:
+    values = [float(cell) for cell in cells if cell != "nan"]
+    return sum(values) / math.sqrt(len(values))
+
+
+def _score_frame(sheet: str, rows: dict[str, list[float | str]]) -> pd.DataFrame:
+    """One score sheet in the released header, its average the Stouffer combination."""
+    records = [[orf, _stouffer(cells), *cells] for orf, cells in rows.items()]
+    return pd.DataFrame(records, columns=m.SHEET_COLUMNS[sheet])
+
+
+def _frequency_header() -> list[str]:
+    """Supplementary Data 4's columns: the row label, then '<arm> Rep <k>' samples."""
+    return ["Barcode"] + [
+        f"{arm} Rep {k}"
+        for arm, n in m.EXPECTED_ARM_REPLICATES.items()
+        for k in range(1, n + 1)
+    ]
+
+
+def _write_raw(
+    raw_dir: str,
+    replicates: dict[str, dict[str, list[float | str]]],
+    hits: list[tuple[str, str]],
+) -> None:
+    """``si8.xls`` (an xlsx container, which read_excel detects by content) + ``si7.csv``."""
+    os.makedirs(raw_dir, exist_ok=True)
+    staged = osp.join(raw_dir, "scores.xlsx")
+    with pd.ExcelWriter(staged, engine="openpyxl") as writer:
+        for sheet, rows in replicates.items():
+            _score_frame(sheet, rows).to_excel(writer, sheet_name=sheet, index=False)
+        pd.DataFrame(hits).to_excel(
+            writer, sheet_name=m.SHEET_HITS, index=False, header=False
+        )
+    os.replace(staged, osp.join(raw_dir, m.SCORES_FILENAME))
+    header = _frequency_header()
+    pd.DataFrame([["BC1", *[0.1] * (len(header) - 1)]], columns=header).to_csv(
+        osp.join(raw_dir, m.FREQUENCY_FILENAME), index=False
+    )
+
+
+@pytest.fixture
+def presence_only_pins(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, str]]:
+    """Replace the build-time byte check with a presence check that records the pins."""
+    calls: list[dict[str, str]] = []
+
+    def record(raw_dir: str, pins: dict[str, str]) -> None:
+        missing = [name for name in pins if not osp.exists(osp.join(raw_dir, name))]
+        if missing:
+            raise FileNotFoundError(f"pinned raw files absent: {missing}")
+        calls.append(dict(pins))
+
+    monkeypatch.setattr(m, "verify_raw_files", record)
+    return calls
+
+
+@pytest.fixture
+def built(
+    tmp_path: Path, presence_only_pins: list[dict[str, str]]
+) -> m.CrispriDepletionMomenRoknabadi2020Dataset:
+    root = tmp_path / "crispri_depletion_momen_roknabadi2020"
+    _write_raw(str(root / "raw"), SYNTHETIC_REPLICATES, SYNTHETIC_HITS)
+    return m.CrispriDepletionMomenRoknabadi2020Dataset(root=str(root))
+
+
+def test_the_synthetic_build_stores_one_record_per_released_number(
+    built: m.CrispriDepletionMomenRoknabadi2020Dataset,
+    presence_only_pins: list[dict[str, str]],
+) -> None:
+    assert presence_only_pins == [
+        {m.SCORES_FILENAME: m.SCORES_SHA256, m.FREQUENCY_FILENAME: m.FREQUENCY_SHA256}
+    ]
+    assert len(built) == 21
+    stored = [
+        (
+            item["experiment"]["phenotype"]["screen_id"],
+            item["experiment"]["genotype"]["perturbations"][0]["systematic_gene_name"],
+            item["experiment"]["phenotype"]["replicate_id"],
+            item["experiment"]["phenotype"]["environment_response"],
+        )
+        for item in (built[i] for i in range(len(built)))
+    ]
+    assert stored[:8] == [
+        (m.SHEET_INDUCTION, "YAL001C", "Rep_1", 1.0),
+        (m.SHEET_INDUCTION, "YAL001C", "Rep_2", 2.0),
+        (m.SHEET_INDUCTION, "YAL001C", "Rep_3", 3.0),
+        (m.SHEET_INDUCTION, "YAL002W", "Rep_1", -1.0),
+        (m.SHEET_INDUCTION, "YAL002W", "Rep_3", 0.5),
+        (m.SHEET_INDUCTION, "YAL003W", "Rep_1", 0.25),
+        (m.SHEET_INDUCTION, "YAL003W", "Rep_2", 0.25),
+        (m.SHEET_INDUCTION, "YAL003W", "Rep_3", 0.25),
+    ]
+    assert [s[:3] for s in stored[8:16]] == [
+        (m.SHEET_ADE_ARG_ALL, "YAL001C", f"Rep_{k}") for k in range(1, 6)
+    ] + [
+        (m.SHEET_ADE_ARG_ALL, "YAL002W", "Rep_1"),
+        (m.SHEET_ADE_ARG_ALL, "YAL002W", "Rep_4"),
+        (m.SHEET_ADE_ARG_ALL, "YAL002W", "Rep_5"),
+    ]
+    assert stored[16:] == [
+        (m.SHEET_ADE_ARG_PAM, "YAL001C", f"Rep_{k}", 0.5) for k in range(1, 6)
+    ]
+
+
+def test_the_synthetic_build_references_carry_the_control_arm_counts(
+    built: m.CrispriDepletionMomenRoknabadi2020Dataset,
+) -> None:
+    first, drop_out = built[0], built[8]
+    assert first["reference"]["phenotype_reference"]["n_samples"] == 3
+    assert first["reference"]["phenotype_reference"]["environment_response"] == 0.0
+    assert drop_out["reference"]["phenotype_reference"]["n_samples"] == 5
+    assert first["publication"]["pubmed_id"] == "33247197"
+    assert first["publication"]["doi"] == "10.1038/s42003-020-01452-9"
+
+
+def test_the_synthetic_build_ledger_accounts_for_every_released_cell(
+    built: m.CrispriDepletionMomenRoknabadi2020Dataset,
+) -> None:
+    with open(osp.join(built.preprocess_dir, "dropped_records.json")) as handle:
+        log = m.DropLog.model_validate_json(handle.read())
+    assert log.released_replicate_cells == 24
+    assert log.stored_records == 21
+    assert log.unstored_cells == 3
+    rules = {rule.rule: rule for rule in log.rules}
+    assert rules["replicate_cell_is_released_as_nan"].per_sheet == {
+        m.SHEET_INDUCTION: 1,
+        m.SHEET_ADE_ARG_ALL: 2,
+        m.SHEET_ADE_ARG_PAM: 0,
+    }
+    assert rules["replicate_cell_is_released_as_nan"].n_cells == 3
+    assert rules["released_average_is_the_stouffer_combination"].per_sheet == {
+        m.SHEET_INDUCTION: 3,
+        m.SHEET_ADE_ARG_ALL: 2,
+        m.SHEET_ADE_ARG_PAM: 1,
+    }
+    assert rules["hit_list_sheet_carries_no_measured_value"].per_sheet == {
+        m.SHEET_HITS: 2
+    }
+
+
+def _raw_dataset(raw_parent: Path) -> m.CrispriDepletionMomenRoknabadi2020Dataset:
+    """An unbuilt dataset whose ``raw/`` sits under ``raw_parent``."""
+    dataset = _dataset()
+    dataset.root = str(raw_parent)
+    return dataset
+
+
+def test_a_score_sheet_with_a_changed_header_or_a_repeated_orf_is_refused(
+    tmp_path: Path,
+) -> None:
+    dataset = _raw_dataset(tmp_path)
+    single: dict[str, dict[str, list[float | str]]] = {
+        **SYNTHETIC_REPLICATES,
+        m.SHEET_INDUCTION: {"YAL001C": [1.0, 1.0, 1.0]},
+    }
+    _write_raw(dataset.raw_dir, single, SYNTHETIC_HITS)
+    frame = dataset._score_sheet(m.SHEET_INDUCTION)
+    assert frame["ORF"].tolist() == ["YAL001C"]
+    assert frame[m.average_column(m.SHEET_INDUCTION)].tolist() == [
+        pytest.approx(3 / math.sqrt(3))
+    ]
+
+    staged = osp.join(dataset.raw_dir, "scores.xlsx")
+    with pd.ExcelWriter(staged, engine="openpyxl") as writer:
+        doubled = _score_frame(m.SHEET_INDUCTION, {"YAL001C": [1.0, 1.0, 1.0]})
+        pd.concat([doubled, doubled]).to_excel(
+            writer, sheet_name=m.SHEET_INDUCTION, index=False
+        )
+        renamed = _score_frame(m.SHEET_ADE_ARG_ALL, {"YAL001C": [1.0] * 5})
+        renamed.rename(columns={"ORF": "Gene"}).to_excel(
+            writer, sheet_name=m.SHEET_ADE_ARG_ALL, index=False
+        )
+    os.replace(staged, osp.join(dataset.raw_dir, m.SCORES_FILENAME))
+    with pytest.raises(ValueError, match="'Induced versus Uninduced' repeats 1 ORFs"):
+        dataset._score_sheet(m.SHEET_INDUCTION)
+    with pytest.raises(
+        ValueError,
+        match="sheet 'Adenine_Arginine_All_gRNAs' header changed: \\['Gene', ",
+    ):
+        dataset._score_sheet(m.SHEET_ADE_ARG_ALL)
+
+
+def test_the_stouffer_check_refuses_an_empty_row_and_a_drifted_average() -> None:
+    frame = _score_frame(m.SHEET_INDUCTION, SYNTHETIC_REPLICATES[m.SHEET_INDUCTION])
+    numeric = frame.copy()
+    for column in m.replicate_columns(m.SHEET_INDUCTION):
+        numeric[column] = [float(cell) for cell in numeric[column]]
+    m.CrispriDepletionMomenRoknabadi2020Dataset._check_stouffer(
+        m.SHEET_INDUCTION, numeric
+    )
+    drifted = numeric.copy()
+    drifted.loc[0, m.average_column(m.SHEET_INDUCTION)] = 3.5
+    with pytest.raises(
+        ValueError,
+        match="the released average is not the Stouffer combination of the released "
+        "replicates \\(max deviation 0.03589",
+    ):
+        m.CrispriDepletionMomenRoknabadi2020Dataset._check_stouffer(
+            m.SHEET_INDUCTION, drifted
+        )
+    empty = numeric.copy()
+    empty.loc[2, m.replicate_columns(m.SHEET_INDUCTION)] = float("nan")
+    with pytest.raises(ValueError, match="has a row with no replicate value"):
+        m.CrispriDepletionMomenRoknabadi2020Dataset._check_stouffer(
+            m.SHEET_INDUCTION, empty
+        )
+
+
+def test_the_arm_counts_are_read_and_a_changed_sample_set_is_refused(
+    tmp_path: Path,
+) -> None:
+    dataset = _raw_dataset(tmp_path)
+    _write_raw(dataset.raw_dir, SYNTHETIC_REPLICATES, SYNTHETIC_HITS)
+    assert dataset._arm_counts() == m.EXPECTED_ARM_REPLICATES
+    header = _frequency_header()[:-1]
+    pd.DataFrame(columns=header).to_csv(
+        osp.join(dataset.raw_dir, m.FREQUENCY_FILENAME), index=False
+    )
+    with pytest.raises(
+        ValueError, match="Supplementary Data 4's sample columns changed: "
+    ):
+        dataset._arm_counts()
+
+
+def test_the_hit_list_counts_its_rows_and_refuses_an_unstored_orf(
+    tmp_path: Path,
+) -> None:
+    dataset = _raw_dataset(tmp_path)
+    _write_raw(dataset.raw_dir, SYNTHETIC_REPLICATES, SYNTHETIC_HITS)
+    assert dataset._check_hit_list({"YAL001C", "YAL002W", "YAL003W"}) == 2
+    with pytest.raises(
+        ValueError, match="1 hit-list ORFs have no stored record: \\['YAL003W'\\]"
+    ):
+        dataset._check_hit_list({"YAL001C"})
+
+
+def test_replicate_and_average_columns_follow_the_released_header() -> None:
+    assert m.replicate_columns(m.SHEET_INDUCTION) == [
+        "Essential_Dosage_Sensitivity_Depletion_Score_Rep_1",
+        "Essential_Dosage_Sensitivity_Depletion_Score_Rep_2",
+        "Essential_Dosage_Sensitivity_Depletion_Score _Rep_3",
+    ]
+    assert m.average_column(m.SHEET_ADE_ARG_PAM) == "Arg_Ade_Depletion_Score_Average"
+
+
+def test_manifest_sha256_returns_the_pin_and_refuses_an_absent_path() -> None:
+    manifest = Manifest(
+        citation_key=m.CITATION_KEY,
+        files=[
+            ArtifactRecord(
+                path=m.SCORES_REL, role="si_data", bytes=1, sha256=m.SCORES_SHA256
+            )
+        ],
+    )
+    assert m.manifest_sha256(manifest, m.SCORES_REL) == m.SCORES_SHA256
+    with pytest.raises(KeyError, match="si/si7.csv is not in the raw-mirror manifest"):
+        m.manifest_sha256(manifest, m.FREQUENCY_REL)
 
 
 # --------------------------------------------------------------------------- #

@@ -19,11 +19,13 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from torchcell.datamodels.media import MEDIA_LIBRARY, SED_MET_URA_G418
 from torchcell.datamodels.schema import ReleasedIdentifierPerturbation, ReleasedKind
 from torchcell.datasets.scerevisiae import dong2021 as m
+from torchcell.literature.manifest import ArtifactRecord, Manifest
 from torchcell.verification.sourced import SourcedValue, audit_sourced_value
 
 DATA_ROOT = os.environ.get("DATA_ROOT")
@@ -268,6 +270,105 @@ def test_audit_table_s2_refuses_a_changed_spacer(tmp_path: Path) -> None:
     path = _docx(tmp_path / "s2.docx", _table_s2_paragraphs(rows))
     with pytest.raises(RuntimeError, match="exactly one Activation guide"):
         m.audit_table_s2(path)
+
+
+def test_parse_table_s2_refuses_a_document_without_the_table_s3_delimiter(
+    tmp_path: Path,
+) -> None:
+    rows = [("Sg581", "RFC4", "Activation", "tctcatcattggacatgttgttt")]
+    paragraphs = _table_s2_paragraphs(rows)[:-1]
+    path = _docx(tmp_path / "s2.docx", paragraphs)
+    with pytest.raises(RuntimeError, match="not delimited as expected in si1.docx"):
+        m.parse_table_s2(path)
+
+
+def test_parse_table_s2_refuses_a_partial_row(tmp_path: Path) -> None:
+    paragraphs = _table_s2_paragraphs(
+        [("Sg581", "RFC4", "Activation", "tctcatcattggacatgttgttt")]
+    )
+    paragraphs.insert(-1, "Sg635")
+    path = _docx(tmp_path / "s2.docx", paragraphs)
+    with pytest.raises(RuntimeError, match="Table S2 holds 5 cells, not a whole"):
+        m.parse_table_s2(path)
+
+
+# --------------------------------------------------------------------------- #
+# The mirror manifest and the released sheets' shape
+# --------------------------------------------------------------------------- #
+def test_manifest_sha256_returns_the_recorded_pin_and_refuses_an_absent_path() -> None:
+    manifest = Manifest(
+        citation_key="dong2021",
+        files=[
+            ArtifactRecord(path=m.SI1_REL, role="raw_data", bytes=3, sha256="a" * 64),
+            ArtifactRecord(path=m.SI2_REL, role="raw_data", bytes=5, sha256="b" * 64),
+        ],
+    )
+    assert m.manifest_sha256(manifest, m.SI2_REL) == "b" * 64
+    assert m.manifest_sha256(manifest, m.SI1_REL) == "a" * 64
+    with pytest.raises(KeyError, match="si/absent.xlsx is not in the raw-mirror"):
+        m.manifest_sha256(manifest, "si/absent.xlsx")
+
+
+def _released_sheets(n_genes: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """A counts sheet of ``n_genes`` rows and a totals sheet, both well formed."""
+    counts = pd.DataFrame(
+        {
+            m.GENE_COLUMN: [f"Y{i:06d}" for i in range(n_genes)],
+            m.LENGTH_COLUMN: [1000] * n_genes,
+            **{column: [1] * n_genes for column in m.LIBRARY_COLUMNS},
+        }
+    )
+    totals = pd.DataFrame(
+        [[10] * len(m.LIBRARY_COLUMNS)],
+        index=[m.MAPPED_READS_ROW],
+        columns=m.LIBRARY_COLUMNS,
+    )
+    return counts, totals
+
+
+def test_check_released_shape_accepts_the_pinned_rows_and_columns() -> None:
+    counts, totals = _released_sheets(m.N_RELEASED_GENES)
+    assert m.RnaseqDong2021Dataset._check_released_shape(counts, totals) is None
+
+
+def test_check_released_shape_refuses_a_changed_gene_row_count() -> None:
+    counts, totals = _released_sheets(m.N_RELEASED_GENES - 1)
+    with pytest.raises(RuntimeError, match="'Read counts' holds 7126 gene rows, not"):
+        m.RnaseqDong2021Dataset._check_released_shape(counts, totals)
+
+
+def test_check_released_shape_refuses_a_missing_library_column() -> None:
+    counts, totals = _released_sheets(m.N_RELEASED_GENES)
+    with pytest.raises(
+        RuntimeError, match=r"released library columns absent: \['R3-3'\]"
+    ):
+        m.RnaseqDong2021Dataset._check_released_shape(
+            counts.drop(columns=["R3-3"]), totals
+        )
+
+
+def test_check_released_shape_refuses_a_repeated_geneid() -> None:
+    counts, totals = _released_sheets(m.N_RELEASED_GENES)
+    genes = [str(g) for g in counts[m.GENE_COLUMN]]
+    counts[m.GENE_COLUMN] = [genes[0], *genes[1:-1], genes[0]]
+    with pytest.raises(RuntimeError, match="'Read counts' repeats a Geneid"):
+        m.RnaseqDong2021Dataset._check_released_shape(counts, totals)
+
+
+def test_check_released_shape_refuses_totals_without_the_mapped_reads() -> None:
+    counts, totals = _released_sheets(m.N_RELEASED_GENES)
+    with pytest.raises(
+        RuntimeError, match=r"'Total reads' lacks 'Mapped reads' for \['WT-2'\]"
+    ):
+        m.RnaseqDong2021Dataset._check_released_shape(
+            counts, totals.drop(columns=["WT-2"])
+        )
+    with pytest.raises(
+        RuntimeError, match="'Total reads' lacks 'Mapped reads' for all"
+    ):
+        m.RnaseqDong2021Dataset._check_released_shape(
+            counts, totals.rename(index={m.MAPPED_READS_ROW: "Total reads"})
+        )
 
 
 # --------------------------------------------------------------------------- #

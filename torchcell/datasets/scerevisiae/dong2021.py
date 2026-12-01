@@ -692,9 +692,12 @@ class RnaseqDong2021Dataset(ExperimentDataset):
         genes = [str(g) for g in counts[GENE_COLUMN]]
         lengths = counts[LENGTH_COLUMN].to_numpy(dtype=np.float64)
         matrix = counts[LIBRARY_COLUMNS].to_numpy(dtype=np.int64)
+        mapped_row = totals.loc[MAPPED_READS_ROW].astype("int64")
         mapped = {
             str(column): int(reads)
-            for column, reads in totals.loc[MAPPED_READS_ROW].astype("int64").items()
+            for column, reads in zip(
+                mapped_row.index, mapped_row.to_numpy(), strict=True
+            )
         }
 
         environment = self._environment()

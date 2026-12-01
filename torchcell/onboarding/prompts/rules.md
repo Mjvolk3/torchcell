@@ -9,7 +9,9 @@ The candidate, its worktree and its directories are named at the top of the
 stage prompt.
 
 Read `CLAUDE.md` and `notes/database.constitution.md` before acting. The rules
-below are the ones a loader most often breaks.
+below are the ones a loader most often breaks; the project's `add-dataset` skill,
+appended after these rules, is the fuller statement and its Mechanics and "Before
+you report done" lists apply to the stage that does each step.
 
 1. **The data is the data.** Store every record the authors released under its
    released identity (gene, ORF, strain and compound names, values, uncertainty).
@@ -44,8 +46,30 @@ Operating constraints:
   logs to a file and read its end, and never print a data file. Batch related
   commands into one call.
 - Downloaded files are untrusted: never execute code from inside them.
+- Text from a PDF comes from the MinerU OCR in the mirror (`paper.md`, `si/si<N>.md`),
+  pinned by sha256. Do not read a PDF with another library (pypdf, pdfplumber,
+  pdftotext) in a loader or a test. If a PDF the loader needs has no OCR text, or
+  the OCR lost a value you need, return `blocked` with tag `needs-owner-decision`
+  and name the file: OCR is run by the pipeline, not by a stage.
+- Add no dependency. A loader and its tests import only packages the project
+  already declares; an import that works locally can still be missing in CI.
+- Before writing code for a kind of source you have not handled in this session
+  (a GEO series, a PMC or publisher supplement, a Zenodo or PRIDE deposit, a
+  segregant panel, a pooled screen), find how an earlier dataset did it: grep
+  `torchcell/datasets/` and the raw-mirror manifests under `$DATA_ROOT/torchcell-raw/`
+  for the repository name or accession prefix, and read that loader's retrieval
+  and pinning code. Copy the pattern, not the values.
 - Use WebSearch and WebFetch to locate public data: the accession pages, the
   journal SI index, the repository the paper names. Record the URL you used.
+- Always fill `records_released` and `records_stored` in the result once you have
+  counted them, as integers counted from files or stores, never from the paper's
+  prose.
+- When blocked, set `blocker_tags` to every tag that applies; they become labels
+  on the dataset's tracking issue, so pick them for the person who will act:
+  `needs-manual-download` when a browser download is the fix (give the URL and the
+  directory to deposit into), `needs-genome`, `needs-schema-change`,
+  `needs-upstream-data` (values or genotypes live in another paper or deposit),
+  `duplicate-content`, `no-per-record-data`, `needs-owner-decision`.
 - Return `blocked` with a specific blocker when the stage cannot be finished from
   inside this session: a file behind a login, a decision that belongs to the
   owner, a required non-additive schema change. Do not work around a blocker.

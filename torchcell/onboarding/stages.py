@@ -29,6 +29,7 @@ from torchcell.onboarding.state import Candidate, CandidateRun, StageName
 from torchcell.verification.report import VerificationReport
 
 PROMPTS = Path(__file__).parent / "prompts"
+REPO = Path(__file__).parents[2]
 LIBRARY_DIRNAME = "torchcell-library"
 RAW_DIRNAME = "torchcell-raw"
 
@@ -83,7 +84,19 @@ def system_prompt(*, lean: bool = False) -> str:
     brief that stands in for it.
     """
     parts = ["rules.md", "lessons.md"] + (["project.md"] if lean else [])
-    return "\n".join((PROMPTS / name).read_text() for name in parts)
+    text = "\n".join((PROMPTS / name).read_text() for name in parts)
+    return text + "\n" + skill_text()
+
+
+def skill_text() -> str:
+    """The body of the project's ``add-dataset`` skill, without its frontmatter.
+
+    The skill is where dataset know-how is kept for interactive work; reading it
+    here means the pipeline follows the same text, and an edit to the skill
+    reaches the next run.
+    """
+    body = (REPO / ".claude/skills/add-dataset/SKILL.md").read_text()
+    return body.split("---", 2)[2].lstrip()
 
 
 def mirror_root() -> Path:

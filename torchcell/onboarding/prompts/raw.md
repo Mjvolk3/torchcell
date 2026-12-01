@@ -13,6 +13,9 @@ Fetch the raw files the loader will consume and record where each came from.
 3. Check each file opens and that its row counts match what the gate stage
    expected. Record any difference.
 
+4. If the per-record values the loader needs are in a PDF supplement, list that
+   PDF in the result so the pipeline can OCR it; do not parse it yourself.
+
 Return `done` when the manifest exists and every file's sha256 is recorded. Return
 `blocked` when a needed file cannot be fetched by a script (login, proof-of-work
 page, author request), naming the file and its URL so it can be deposited by hand.

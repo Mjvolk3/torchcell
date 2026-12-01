@@ -35,3 +35,20 @@ teaches a new one; keep them general, one or two sentences each.
   tests pass strict mypy with CI's command; the ontology figure is regenerated
   after any schema change; and the changed lines are at least 80 percent covered
   by tests.
+- Four of the first thirteen loaders held out released rows (non-targeting
+  controls, cultures with no released genotype, an isolate with no genome) and
+  reported the store as complete. A row the release carries that the loader does
+  not store is never silent: count it in `records_released`, leave it out of
+  `records_stored`, and state the rule you applied. The minimal criterion for a
+  record is a host with a sequence and annotation plus a stated perturbation;
+  when a row fails only that, say so and let the owner decide.
+- One loader read a PDF with pypdf, which CI does not have, and three CI jobs
+  failed. PDF text comes from the MinerU OCR in the mirror.
+- Seven runs edited the owner's candidate table to get past the host gate. When
+  the gate refuses only because the row names no host, the one permitted edit to
+  `build_candidate_datasets_table.py` is adding the host strain names the paper
+  states to that row's genotype text. Quote the paper's sentence in the result
+  and say that you made the edit; change nothing else in that file.
+- Every one of thirteen pull requests edited the same registry and pin files, so
+  they conflict with each other on landing. Keep registry edits to the minimum
+  lines the dataset needs and never reformat or reorder those files.

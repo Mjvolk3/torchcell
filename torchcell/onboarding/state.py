@@ -48,6 +48,23 @@ class StageStatus(StrEnum):
     failed = "failed"
 
 
+class StatusTag(StrEnum):
+    """Why a dataset is where it is; each is a label on its tracking issue."""
+
+    needs_manual_download = "needs-manual-download"
+    needs_genome = "needs-genome"
+    needs_schema_change = "needs-schema-change"
+    needs_upstream_data = "needs-upstream-data"
+    needs_owner_decision = "needs-owner-decision"
+    duplicate_content = "duplicate-content"
+    no_per_record_data = "no-per-record-data"
+    records_held_out = "records-held-out"
+    ci_failing = "ci-failing"
+    ready_for_review = "ready-for-review"
+    in_progress = "in-progress"
+    failed = "failed"
+
+
 class StageOutcome(BaseModel):
     """What a model stage returns as its structured output."""
 
@@ -68,6 +85,23 @@ class StageOutcome(BaseModel):
     dataset_classes: list[str] = Field(
         default_factory=list,
         description="Registered dataset class names this candidate adds, once known.",
+    )
+    blocker_tags: list[StatusTag] = Field(
+        default_factory=list,
+        description="When blocked, every tag that applies: needs-manual-download (a "
+        "file only a browser can fetch), needs-genome (no assembly for the host), "
+        "needs-schema-change, needs-upstream-data (values live in another paper or "
+        "deposit not yet mirrored), needs-owner-decision, duplicate-content, "
+        "no-per-record-data. Empty when done.",
+    )
+    records_released: int | None = Field(
+        default=None,
+        description="Per-record measurements the release holds, counted from the "
+        "files, once counted.",
+    )
+    records_stored: int | None = Field(
+        default=None,
+        description="Records the loader stores, once a loader or a store exists.",
     )
 
 
@@ -107,6 +141,8 @@ class CandidateRun(BaseModel):
     candidate: Candidate
     worktree: str
     citation_key: str | None = None
+    issue: int | None = None
+    issue_status: str = ""
     stages: dict[StageName, StageRecord] = Field(
         default_factory=lambda: {s: StageRecord() for s in StageName}
     )
@@ -149,6 +185,17 @@ class CandidateRun(BaseModel):
             if outcome and outcome.dataset_classes:
                 return outcome.dataset_classes
         return []
+
+    def record_counts(self) -> tuple[int | None, int | None]:
+        """Released and stored record counts from the latest stage that gave each."""
+        released = stored = None
+        for name in StageName:
+            outcome = self.stages[name].outcome
+            if outcome and outcome.records_released is not None:
+                released = outcome.records_released
+            if outcome and outcome.records_stored is not None:
+                stored = outcome.records_stored
+        return released, stored
 
     def total_cost_usd(self) -> float:
         """Estimated spend across all stages, as the sessions reported it."""

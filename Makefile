@@ -103,6 +103,18 @@ ONBOARDING_CONFIG ?=
 claude-usage:
 	@$(PYTHON) -m torchcell.onboarding $(if $(ONBOARDING_CONFIG),--config $(ONBOARDING_CONFIG)) usage
 
+# --- Dataset onboarding status (torchcell/onboarding) ---
+# onboarding-status: one line per dataset. onboarding-issues: bring every
+# dataset's GitHub tracking issue (label `onboarding`) up to date. onboarding-db:
+# rebuild the SQLite database of runs, sessions and trajectories.
+.PHONY: onboarding-status onboarding-issues onboarding-db
+onboarding-status:
+	@$(PYTHON) -m torchcell.onboarding status
+onboarding-issues:
+	@$(PYTHON) -m torchcell.onboarding issues
+onboarding-db:
+	@$(PYTHON) -m torchcell.onboarding db
+
 .PHONY: jobs jobs-fast
 jobs:
 	@$(PYTHON) scripts/jobs.py

@@ -104,7 +104,10 @@ def test_system_prompt_is_static_and_holds_rules_and_lessons() -> None:
     assert "albert" not in text.lower()
     assert "# Project brief" not in text
     lean = system_prompt(lean=True)
-    assert lean.startswith(text) and "# Project brief" in lean
+    assert "# Project brief" in lean
+    assert "# Add or revise a dataset" in text and text.count("name: add-dataset") == 0
+    assert lean.endswith(text[text.index("# Add or revise a dataset") :])
+    assert "MinerU OCR in the mirror" in text
     assert "{" not in lean and "}" not in lean
     assert "Keep tool output small" in text
 

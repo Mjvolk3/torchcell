@@ -1,0 +1,134 @@
+# tests/torchcell/onboarding/test_issues.py
+# [[tests.torchcell.onboarding.test_issues]]
+# https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/onboarding/test_issues.py
+"""Tracking issues: the status a run maps to, and what is sent to GitHub."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from torchcell.onboarding.issues import label, status_of, sync_issue
+from torchcell.onboarding.state import (
+    Candidate,
+    CandidateRun,
+    StageName,
+    StageOutcome,
+    StageStatus,
+    StatusTag,
+    load_run,
+)
+
+
+@pytest.fixture(autouse=True)
+def data_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+
+
+def run_at(stage: StageName | None) -> CandidateRun:
+    """A run whose stages before ``stage`` have passed."""
+    run = CandidateRun(
+        candidate=Candidate(slug="bao2018", row_name="Bao 2018 (CHAnGE)", doi="d"),
+        worktree="/w",
+    )
+    for name in StageName:
+        if name is stage:
+            break
+        run.stages[name].status = StageStatus.passed
+    return run
+
+
+def blocked_at_gate() -> CandidateRun:
+    run = run_at(StageName.gate)
+    run.stages[StageName.gate].status = StageStatus.blocked
+    run.stages[StageName.gate].cost_usd = 0.31
+    run.stages[StageName.gate].outcome = StageOutcome(
+        status="blocked",
+        summary="SI is not in the mirror.",
+        blockers=["Supplementary Tables 1-6 are behind nature.com (403)."],
+        blocker_tags=[StatusTag.needs_manual_download],
+    )
+    return run
+
+
+class Gh:
+    """Records every gh call and answers the ones that return data."""
+
+    def __init__(self, existing: list[dict[str, object]]):
+        """Start with the issues GitHub already holds."""
+        self.existing = existing
+        self.calls: list[list[str]] = []
+
+    def __call__(self, args: list[str]) -> str:
+        """Answer one call."""
+        self.calls.append(args)
+        if args[:2] == ["issue", "list"]:
+            return json.dumps(self.existing)
+        if args[:2] == ["issue", "create"]:
+            return "https://github.com/o/r/issues/77\n"
+        return ""
+
+
+def test_a_blocked_stage_reports_its_tags_and_what_it_needs() -> None:
+    status = status_of(blocked_at_gate())
+    assert status.tags == [StatusTag.needs_manual_download]
+    assert status.body.splitlines()[:3] == [
+        "**Status:** needs-manual-download",
+        "**Stage:** gate (blocked)",
+        "**Pipeline cost so far:** $0.31",
+    ]
+    assert "- Supplementary Tables 1-6 are behind nature.com (403)." in status.body
+
+
+def test_a_blocked_stage_without_tags_is_an_owner_decision() -> None:
+    run = blocked_at_gate()
+    outcome = run.stages[StageName.gate].outcome
+    assert outcome is not None
+    outcome.blocker_tags = []
+    assert status_of(run).tags == [StatusTag.needs_owner_decision]
+
+
+def test_ci_states_decide_between_failing_ready_and_in_progress() -> None:
+    run = run_at(StageName.ci)
+    run.stages[StageName.pr].check_message = "PR #1300"
+    assert status_of(run, ["SUCCESS", "FAILURE"]).tags == [StatusTag.ci_failing]
+    assert status_of(run, ["SUCCESS", "SKIPPED"]).tags == [StatusTag.ready_for_review]
+    assert status_of(run, ["SUCCESS", "PENDING"]).tags == [StatusTag.in_progress]
+    assert "**Pull request:** #1300" in status_of(run, ["SUCCESS"]).body
+
+
+def test_fewer_stored_than_released_adds_the_held_out_tag() -> None:
+    run = run_at(StageName.ci)
+    run.stages[StageName.build].outcome = StageOutcome(
+        status="done", summary="built", records_released=3549, records_stored=3181
+    )
+    status = status_of(run, ["SUCCESS"])
+    assert status.tags == [StatusTag.ready_for_review, StatusTag.records_held_out]
+    assert "**Records:** released 3549, stored 3181" in status.body
+
+
+def test_first_sync_creates_the_issue_and_a_repeat_sends_nothing() -> None:
+    run = blocked_at_gate()
+    status = status_of(run)
+    gh = Gh(existing=[])
+    assert sync_issue(run, status, gh) == "created #77"
+    create = gh.calls[1]
+    assert create[:4] == ["issue", "create", "--title", "Onboarding: Bao 2018 (CHAnGE)"]
+    assert create[-1] == "onboarding,onboarding:needs-manual-download"
+    assert gh.calls[2] == ["issue", "comment", "77", "--body", status.body]
+    assert load_run("bao2018").issue == 77
+    assert sync_issue(run, status, gh) == "unchanged"
+    assert len(gh.calls) == 3
+
+
+def test_a_changed_status_swaps_labels_on_the_existing_issue() -> None:
+    run = blocked_at_gate()
+    gh = Gh(existing=[{"number": 12, "title": "Onboarding: Bao 2018 (CHAnGE)"}])
+    run.issue_status = "an older status"
+    assert sync_issue(run, status_of(run), gh) == "updated #12"
+    edit = gh.calls[1]
+    assert edit[:3] == ["issue", "edit", "12"]
+    assert edit[4] == "onboarding,onboarding:needs-manual-download"
+    removed = edit[6].split(",")
+    assert label(StatusTag.needs_manual_download) not in removed
+    assert label(StatusTag.ci_failing) in removed and len(removed) == 11

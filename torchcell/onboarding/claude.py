@@ -54,6 +54,7 @@ ALLOWED_TOOLS = (
     "Bash",
     "WebFetch",
     "WebSearch",
+    "Skill",
 )
 # Text an API or usage limit leaves in a failed run's result. The 429 and 529
 # status codes are the reliable signal; the phrases cover a limit reported as text.
@@ -170,7 +171,8 @@ def parse_result(returncode: int, stdout: str) -> ClaudeResult:
     result whose text is the tail of what was printed.
     """
     events = []
-    for line in stdout.splitlines():
+    # Newlines only: a message can hold other Unicode line separators.
+    for line in stdout.split("\n"):
         if line.startswith("{"):
             events.append(json.loads(line))
     results = [e for e in events if e.get("type") == "result"]

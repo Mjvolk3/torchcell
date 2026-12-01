@@ -38,6 +38,8 @@ from torchcell.onboarding.claude import (
     usage_lines,
 )
 from torchcell.onboarding.config import PipelineConfig, load_config
+from torchcell.onboarding.db import db_path, sync
+from torchcell.onboarding.issues import Status, ensure_labels, status_of, sync_issue
 from torchcell.onboarding.ledger import (
     cost_rows,
     cost_summary,
@@ -53,7 +55,7 @@ from torchcell.onboarding.orchestrator import (
     main_repo,
     run_batch,
 )
-from torchcell.onboarding.stages import capture_missing, mirror_root
+from torchcell.onboarding.stages import capture_missing, ci_checks, mirror_root
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
@@ -76,6 +78,18 @@ def status_line(run: CandidateRun) -> str:
     """One line per candidate: slug, cost so far, and each stage's status."""
     marks = " ".join(f"{n}={run.stages[n].status}" for n in StageName)
     return f"{run.candidate.slug:<22} ${run.total_cost_usd():7.2f}  {marks}"
+
+
+def run_status(run: CandidateRun) -> Status:
+    """A run's status, reading the pull request's checks when it has reached CI."""
+    at_ci = run.next_stage() in (None, StageName.ci)
+    return status_of(run, [c["state"] for c in ci_checks(run)] if at_ci else None)
+
+
+def report_run(run: CandidateRun) -> None:
+    """Print a finished candidate's line and bring its tracking issue up to date."""
+    print(status_line(run), flush=True)
+    print(f"  issue: {sync_issue(run, run_status(run))}", flush=True)
 
 
 def preflight(config: PipelineConfig) -> list[tuple[str, bool, str]]:
@@ -122,6 +136,10 @@ def main() -> None:
     p_ocr.add_argument(
         "--force", action="store_true", help="redo PDFs that have markdown"
     )
+    p_issues = sub.add_parser("issues", help="sync each dataset's tracking issue")
+    p_issues.add_argument("--slug", action="append", default=None)
+    p_issues.add_argument("--dry-run", action="store_true")
+    sub.add_parser("db", help="rebuild the SQLite database of all runs")
     sub.add_parser("usage", help="poll each saved subscription account's usage")
     sub.add_parser("status", help="one line per candidate")
     sub.add_parser("report", help="ledger totals per stage and recurring failures")
@@ -151,7 +169,7 @@ def main() -> None:
             ctx,
             until=args.until,
             hours=args.hours,
-            report=lambda run: print(status_line(run), flush=True),
+            report=report_run,
         )
     elif args.command == "capture":
         capture_missing(read_batch(args.batch), ZoteroLibrary.from_env())
@@ -169,6 +187,19 @@ def main() -> None:
             ]
         print(f"MinerU {mineru_version(config.ocr)}; {len(pdfs)} PDFs", flush=True)
         ocr_pdfs(pdfs, config.ocr, force=args.force)
+    elif args.command == "issues":
+        runs = [r for r in all_runs() if not args.slug or r.candidate.slug in args.slug]
+        if not args.dry_run:
+            ensure_labels()
+        for run in runs:
+            status = run_status(run)
+            done = "dry run" if args.dry_run else sync_issue(run, status)
+            tags = ", ".join(t.value for t in status.tags)
+            print(f"{run.candidate.slug:<22} {tags:<45} {done}", flush=True)
+    elif args.command == "db":
+        for table, count in sync().items():
+            print(f"{table:<12} {count}")
+        print(db_path())
     elif args.command == "usage":
         if config.accounts:
             for line in AccountPool(config.accounts, poll_account).lines():

@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "full-length-single-cell-expression-leaf",
   "date": "2026-11-30",
-  "pr": null,
+  "pr": 1297,
   "author_kind": "agent",
   "base_commit": "1692556414003605c716b7b01dfa19ef1f816f3b",
   "python_version": "3.13.0",

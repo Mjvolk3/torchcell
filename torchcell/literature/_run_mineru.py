@@ -11,8 +11,10 @@
 # same shape 2.x wrote) and ``<stem>_middle.json`` (MinerU's middle JSON), with the
 # figures in ``<pdf dir>/<IMAGES_DIR>/`` (``images`` for paper.pdf, ``images/<stem>``
 # for every other PDF, chosen by ocr.py) and the markdown and content-list references
-# rewritten to that directory. A run replaces only the files directly in its own
-# figures directory, never a sibling PDF's directory or a nested one.
+# rewritten to that directory. ``--pdf-out PATH OUT_DIR IMAGES_DIR`` writes the same
+# outputs into OUT_DIR instead of beside the PDF (a version-named backfill directory,
+# so the existing markdown is never replaced). A run replaces only the files directly
+# in its own figures directory, never a sibling PDF's directory or a nested one.
 #
 # Nothing leaves the machine: telemetry, vLLM usage stats and HuggingFace calls are
 # switched off in the environment before MinerU is imported, models load from the
@@ -81,6 +83,14 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument(
         "--pdf", nargs=2, action="append", default=[], metavar=("PDF", "IMAGES_DIR")
     )
+    # A PDF whose outputs go into OUT_DIR rather than beside it.
+    p.add_argument(
+        "--pdf-out",
+        nargs=3,
+        action="append",
+        default=[],
+        metavar=("PDF", "OUT_DIR", "IMAGES_DIR"),
+    )
     p.add_argument(
         "--tier", required=True, choices=("flash", "basic", "standard", "advanced")
     )
@@ -96,8 +106,8 @@ def _parse_args() -> argparse.Namespace:
     # Without it the run is offline: models must already be in $MINERU_MODEL_BASE_DIR.
     p.add_argument("--fetch-models", action="store_true")
     args = p.parse_args()
-    if bool(args.pdf) == args.fetch_models:
-        p.error("give one or more --pdf, or --fetch-models alone")
+    if bool(args.pdf or args.pdf_out) == args.fetch_models:
+        p.error("give one or more --pdf or --pdf-out, or --fetch-models alone")
     return args
 
 
@@ -383,9 +393,8 @@ def _export(parser: Any, pdf_path: Path, out: Path) -> str:
     return str(json.loads(middle_text)["extensions"]["mineru"]["parse_mode"])
 
 
-def _install(pdf_path: Path, images_rel: str, scratch: Path) -> int:
-    """Move one PDF's outputs from ``scratch`` beside the PDF. Return 0, 3 or 5."""
-    out_dir = pdf_path.parent
+def _install(pdf_path: Path, out_dir: Path, images_rel: str, scratch: Path) -> int:
+    """Move one PDF's outputs from ``scratch`` into ``out_dir``. Return 0, 3 or 5."""
     stem = pdf_path.stem
     md_src = _find_first(scratch, f"{stem}.md")
     if md_src is None:
@@ -433,21 +442,22 @@ def _install(pdf_path: Path, images_rel: str, scratch: Path) -> int:
     return 0
 
 
-def _ocr_one(parser: Any, pdf_path: Path, images_rel: str) -> tuple[int, str]:
-    """Parse one PDF into its private scratch and install the outputs.
+def _ocr_one(
+    parser: Any, pdf_path: Path, out_dir: Path, images_rel: str
+) -> tuple[int, str]:
+    """Parse one PDF into its private scratch and install the outputs in ``out_dir``.
 
     Returns the install code (0, 3 or 5) and the resolved parse mode. A run killed
     earlier can leave the scratch behind; the figures that run moved aside are put
     back first, then every run starts from a fresh scratch.
     """
-    out_dir = pdf_path.parent
     scratch = out_dir / f".mineru_scratch_{pdf_path.stem}"
     if scratch.exists():
         _restore_after_kill(scratch, out_dir / images_rel)
         shutil.rmtree(scratch)
     scratch.mkdir(parents=True)
     parse_mode = _export(parser, pdf_path, scratch / "out")
-    return _install(pdf_path, images_rel, scratch), parse_mode
+    return _install(pdf_path, out_dir, images_rel, scratch), parse_mode
 
 
 _INSTALL_ERRORS = {
@@ -458,8 +468,14 @@ _INSTALL_ERRORS = {
 
 def main() -> int:
     args = _parse_args()
-    jobs = [(Path(pdf).resolve(), images_rel) for pdf, images_rel in args.pdf]
-    for pdf_path, _ in jobs:
+    jobs = [
+        (Path(pdf).resolve(), Path(pdf).resolve().parent, images_rel)
+        for pdf, images_rel in args.pdf
+    ] + [
+        (Path(pdf).resolve(), Path(out_dir).resolve(), images_rel)
+        for pdf, out_dir, images_rel in args.pdf_out
+    ]
+    for pdf_path, _, _ in jobs:
         if not pdf_path.is_file():
             print(f"ERROR: PDF not found: {pdf_path}", file=sys.stderr)
             return 2
@@ -515,7 +531,7 @@ def main() -> int:
         **render,
     }
     failed = 0
-    for pdf_path, images_rel in jobs:
+    for pdf_path, out_dir, images_rel in jobs:
         started = time.perf_counter()
         job: dict[str, Any] = {
             "pdf": str(pdf_path),
@@ -523,7 +539,7 @@ def main() -> int:
             "error": None,
         }
         try:
-            code, parse_mode = _ocr_one(parser, pdf_path, images_rel)
+            code, parse_mode = _ocr_one(parser, pdf_path, out_dir, images_rel)
         except Exception:  # noqa: BLE001  # one PDF's failure is reported; the batch continues
             code, parse_mode = -1, None
             job["error"] = traceback.format_exc()[-4000:]

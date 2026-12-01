@@ -117,6 +117,15 @@ def _pairs(cmd: list[str]) -> list[tuple[str, str]]:
     return [(cmd[i + 1], cmd[i + 2]) for i, arg in enumerate(cmd) if arg == "--pdf"]
 
 
+def _outs(cmd: list[str]) -> list[tuple[str, str, str]]:
+    """The ``--pdf-out PDF OUT_DIR IMAGES_DIR`` triples of ``cmd``."""
+    return [
+        (cmd[i + 1], cmd[i + 2], cmd[i + 3])
+        for i, arg in enumerate(cmd)
+        if arg == "--pdf-out"
+    ]
+
+
 class _FakeRun:
     """Records each ``subprocess.run`` call and plays back the runner's report.
 
@@ -147,13 +156,15 @@ class _FakeRun:
         kwargs = {**kwargs, "env": dict(kwargs["env"])}
         self.calls.append((list(cmd), kwargs))
         lines = ["[mineru] noise on stdout"]
-        for pdf, images_dir in _pairs(cmd):
+        jobs = [(pdf, str(Path(pdf).parent), images) for pdf, images in _pairs(cmd)]
+        for pdf, out_dir, images_dir in jobs + _outs(cmd):
             name = Path(pdf).name
             if name in self.drop:
                 continue
             error = self.errors.get(name)
             if error is None:
-                Path(pdf).with_suffix(".md").write_text(self.markdown)
+                Path(out_dir).mkdir(parents=True, exist_ok=True)
+                (Path(out_dir) / f"{Path(pdf).stem}.md").write_text(self.markdown)
             lines.append(ocr.JOB_PREFIX + json.dumps(_job(pdf, images_dir, cmd, error)))
         code = (
             self.returncode if self.returncode is not None else int(bool(self.errors))
@@ -553,6 +564,96 @@ def test_a_runner_crash_mid_batch_keeps_the_records_it_reported(
     )
     assert (tmp_path / "ck" / "a_ocr_provenance.json").is_file()
     assert not (tmp_path / "ck" / "b_ocr_provenance.json").exists()
+
+
+# ------------------------------------------------------------ ocr_pdfs_into
+
+
+def test_ocr_pdfs_into_writes_only_into_the_given_directories(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """``paper.pdf`` and ``si/si1.pdf`` into ``ocr/v/`` and ``ocr/v/si/``: one
+    subprocess with two ``--pdf-out PDF OUT_DIR IMAGES_DIR`` triples (the figures
+    directory still chosen by ``images_dir_for``), each markdown and its processing
+    record (processor ``ocr_pdfs_into``, the PDF's sha256) in its own directory, and
+    the files beside the PDFs untouched: the old ``paper.md`` keeps its bytes.
+    """
+    fake = _install(monkeypatch, _FakeRun(markdown="# new"))
+    key = tmp_path / "ck"
+    paper, si1 = _pdf(key), _pdf(key / "si", "si1.pdf")
+    (key / "paper.md").write_text("# old")
+    out, si_out = key / "ocr" / "v", key / "ocr" / "v" / "si"
+
+    result = ocr.ocr_pdfs_into([(paper, out), (si1, si_out)])
+
+    ((cmd, kwargs),) = fake.calls
+    assert cmd[:10] == [
+        ocr.DEFAULT_MINERU_PYTHON,
+        RUNNER,
+        "--pdf-out",
+        str(paper),
+        str(out),
+        "images",
+        "--pdf-out",
+        str(si1),
+        str(si_out),
+        "images/si1",
+    ]
+    assert cmd[10:] == _tail()[1:]
+    assert kwargs["timeout"] == 2 * 3600
+    assert result.markdown == [out / "paper.md", si_out / "si1.md"]
+    assert result.failed == []
+    assert (key / "paper.md").read_text() == "# old"
+    assert sorted(p.name for p in key.iterdir()) == [
+        "ocr",
+        "paper.md",
+        "paper.pdf",
+        "si",
+    ]
+    assert sorted(p.name for p in (key / "si").iterdir()) == ["si1.pdf"]
+    record = json.loads((si_out / "si1_ocr_provenance.json").read_text())
+    assert record["processor"] == "torchcell.literature.ocr.ocr_pdfs_into"
+    assert record["version"] == "4.2.3"
+    assert record["params"]["images_dir"] == "images/si1"
+    assert record["params"]["command"] == cmd
+    assert record["input_sha256"] == [hashlib.sha256(b"%PDF-1.4\nsi1.pdf").hexdigest()]
+    assert json.loads((out / "paper_ocr_provenance.json").read_text())["processor"] == (
+        "torchcell.literature.ocr.ocr_pdfs_into"
+    )
+
+
+def test_the_processor_named_by_ocr_pdfs_into_resolves() -> None:
+    """The processor string the versioned records carry names a real function."""
+    module_name, _, attribute = "torchcell.literature.ocr.ocr_pdfs_into".rpartition(".")
+    assert getattr(importlib.import_module(module_name), attribute) is ocr.ocr_pdfs_into
+
+
+def test_installed_mineru_version_reads_package_metadata_in_the_env(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One subprocess on the MinerU interpreter reading ``importlib.metadata`` (MinerU
+    is never imported), checked, and its stdout stripped.
+    """
+    calls: list[tuple[list[str], dict[str, Any]]] = []
+
+    def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        calls.append((cmd, kwargs))
+        return subprocess.CompletedProcess(cmd, 0, stdout="4.2.3\n", stderr="")
+
+    monkeypatch.setattr(ocr, "subprocess", SimpleNamespace(run=run))
+    monkeypatch.setenv("TORCHCELL_MINERU_PYTHON", "/opt/mineru/bin/python")
+
+    assert ocr.installed_mineru_version() == "4.2.3"
+    assert calls == [
+        (
+            [
+                "/opt/mineru/bin/python",
+                "-c",
+                "from importlib.metadata import version; print(version('mineru'))",
+            ],
+            {"capture_output": True, "text": True, "timeout": 120, "check": True},
+        )
+    ]
 
 
 # ------------------------------------------------------------- fetch_models

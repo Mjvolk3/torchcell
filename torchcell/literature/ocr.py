@@ -222,11 +222,11 @@ def _runner_env(device_mode: str | None) -> dict[str, str]:
 
 
 def _record(
-    job: RunnerJob, pdf: Path, cmd: list[str], device_mode: str
+    job: RunnerJob, pdf: Path, cmd: list[str], device_mode: str, processor: str
 ) -> ProcessingRecord:
     """The ProcessingRecord of one OCR'd PDF, from what the runner reported."""
     return ProcessingRecord(
-        processor="torchcell.literature.ocr.ocr_pdf",
+        processor=processor,
         tool="mineru",
         version=job.versions["mineru"],
         params={
@@ -252,13 +252,83 @@ def _record(
     )
 
 
-def _command(pdfs: Sequence[Path], tier: Tier, method: Method, dpi: int) -> list[str]:
+def _command(
+    jobs: Sequence[tuple[Path, Path | None]], tier: Tier, method: Method, dpi: int
+) -> list[str]:
+    """The runner command: ``--pdf`` writes beside the PDF, ``--pdf-out`` into a dir."""
     cmd = [_mineru_python(), str(_RUNNER)]
-    for pdf in pdfs:
-        cmd += ["--pdf", str(pdf), images_dir_for(pdf)]
+    for pdf, out_dir in jobs:
+        if out_dir is None:
+            cmd += ["--pdf", str(pdf), images_dir_for(pdf)]
+        else:
+            cmd += ["--pdf-out", str(pdf), str(out_dir), images_dir_for(pdf)]
     cmd += ["--tier", tier, "--method", method, "--dpi", str(dpi)]
     cmd += ["--small-backend", "torch", "--vlm-engine", "vllm"]
     return cmd
+
+
+def _ocr_jobs(
+    jobs: Sequence[tuple[Path, Path | None]],
+    *,
+    tier: Tier,
+    method: Method,
+    device_mode: str | None,
+    dpi: int | None,
+    timeout_per_pdf: int,
+    processor: str,
+) -> OcrBatchResult:
+    """Run one MinerU process over ``(pdf, out_dir)`` jobs and record every ok PDF.
+
+    ``out_dir`` None writes beside the PDF; otherwise ``<out_dir>/<stem>.md``, its
+    figures under ``<out_dir>/<images_dir_for(pdf)>`` and its processing record.
+    """
+    for pdf, _ in jobs:
+        if not pdf.is_file():
+            raise PdfNotFoundError(f"PDF not found: {pdf}")
+    dpi_requested = _resolve_dpi(dpi)
+    env = _runner_env(device_mode)
+    cmd = _command(jobs, tier, method, dpi_requested)
+    log.info(
+        "MinerU: OCR %d PDF(s), tier %s (device=%s)",
+        len(jobs),
+        tier,
+        env["MINERU_DEVICE_MODE"],
+    )
+    proc = subprocess.run(
+        cmd,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=timeout_per_pdf * len(jobs),
+    )
+    reported_jobs = _runner_jobs(proc.stdout)
+    by_pdf = {Path(job.pdf): job for job in reported_jobs}
+    markdown: list[Path] = []
+    failed: list[OcrFailure] = []
+    for pdf, out_dir in jobs:
+        job = by_pdf.get(pdf.resolve())
+        if job is None:
+            continue
+        if job.status == "failed":
+            failed.append(OcrFailure(pdf=pdf, error=str(job.error)))
+            continue
+        md_path = (pdf.parent if out_dir is None else out_dir) / f"{pdf.stem}.md"
+        record = _record(job, pdf, cmd, env["MINERU_DEVICE_MODE"], processor)
+        ocr_provenance_path(md_path).write_text(record.model_dump_json(indent=2))
+        log.info("MinerU: wrote %s (%d bytes)", md_path, md_path.stat().st_size)
+        markdown.append(md_path)
+    reported = [Path(job.pdf) for job in reported_jobs]
+    expected = [pdf.resolve() for pdf, _ in jobs]
+    if sorted(reported) != sorted(expected):
+        raise RunnerReportError(
+            f"MinerU runner (exit {proc.returncode}) reported {len(reported_jobs)} "
+            f"result(s) for {len(jobs)} PDF(s):\n{proc.stderr[-2000:]}"
+        )
+    return OcrBatchResult(
+        markdown=markdown,
+        failed=failed,
+        reports=[by_pdf[pdf.resolve()] for pdf, _ in jobs],
+    )
 
 
 def ocr_pdfs(
@@ -293,54 +363,62 @@ def ocr_pdfs(
         timeout_per_pdf: Seconds per PDF; the subprocess timeout is this times the
             number of PDFs.
     """
-    pdfs = [Path(p) for p in pdf_paths]
-    for pdf in pdfs:
-        if not pdf.is_file():
-            raise PdfNotFoundError(f"PDF not found: {pdf}")
-    dpi_requested = _resolve_dpi(dpi)
-    env = _runner_env(device_mode)
-    cmd = _command(pdfs, tier, method, dpi_requested)
-    log.info(
-        "MinerU: OCR %d PDF(s), tier %s (device=%s)",
-        len(pdfs),
-        tier,
-        env["MINERU_DEVICE_MODE"],
+    return _ocr_jobs(
+        [(Path(p), None) for p in pdf_paths],
+        tier=tier,
+        method=method,
+        device_mode=device_mode,
+        dpi=dpi,
+        timeout_per_pdf=timeout_per_pdf,
+        processor="torchcell.literature.ocr.ocr_pdf",
     )
+
+
+def ocr_pdfs_into(
+    jobs: Sequence[tuple[Path, Path]],
+    *,
+    tier: Tier = DEFAULT_TIER,
+    method: Method = "auto",
+    device_mode: str | None = None,
+    dpi: int | None = None,
+    timeout_per_pdf: int = 3600,
+) -> OcrBatchResult:
+    """:func:`ocr_pdfs`, but each PDF's outputs go into its own directory.
+
+    ``jobs`` pairs each PDF with the directory that receives ``<stem>.md``, the
+    content list and middle JSON, ``<stem>_ocr_provenance.json`` (processor
+    ``torchcell.literature.ocr.ocr_pdfs_into``) and the figures under
+    ``<out_dir>/<images_dir_for(pdf)>``. Nothing is written beside the PDF, so a
+    re-OCR at another MinerU version leaves the existing markdown's bytes alone
+    (``ocr_backfill``).
+    """
+    return _ocr_jobs(
+        jobs,
+        tier=tier,
+        method=method,
+        device_mode=device_mode,
+        dpi=dpi,
+        timeout_per_pdf=timeout_per_pdf,
+        processor="torchcell.literature.ocr.ocr_pdfs_into",
+    )
+
+
+def installed_mineru_version(timeout: int = 120) -> str:
+    """The ``mineru`` version installed in the MinerU env (package metadata only).
+
+    Reads ``importlib.metadata`` in the env's interpreter; MinerU itself is not
+    imported, so no model, GPU or network is touched. A failing interpreter raises
+    ``subprocess.CalledProcessError``.
+    """
+    cmd = [
+        _mineru_python(),
+        "-c",
+        "from importlib.metadata import version; print(version('mineru'))",
+    ]
     proc = subprocess.run(
-        cmd,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=timeout_per_pdf * len(pdfs),
+        cmd, capture_output=True, text=True, timeout=timeout, check=True
     )
-    jobs = _runner_jobs(proc.stdout)
-    by_pdf = {Path(job.pdf): job for job in jobs}
-    markdown: list[Path] = []
-    failed: list[OcrFailure] = []
-    for pdf in pdfs:
-        job = by_pdf.get(pdf.resolve())
-        if job is None:
-            continue
-        if job.status == "failed":
-            failed.append(OcrFailure(pdf=pdf, error=str(job.error)))
-            continue
-        md_path = pdf.with_suffix(".md")
-        record = _record(job, pdf, cmd, env["MINERU_DEVICE_MODE"])
-        ocr_provenance_path(md_path).write_text(record.model_dump_json(indent=2))
-        log.info("MinerU: wrote %s (%d bytes)", md_path, md_path.stat().st_size)
-        markdown.append(md_path)
-    reported = [Path(job.pdf) for job in jobs]
-    expected = [pdf.resolve() for pdf in pdfs]
-    if sorted(reported) != sorted(expected):
-        raise RunnerReportError(
-            f"MinerU runner (exit {proc.returncode}) reported {len(jobs)} result(s) "
-            f"for {len(pdfs)} PDF(s):\n{proc.stderr[-2000:]}"
-        )
-    return OcrBatchResult(
-        markdown=markdown,
-        failed=failed,
-        reports=[by_pdf[pdf.resolve()] for pdf in pdfs],
-    )
+    return proc.stdout.strip()
 
 
 def ocr_pdf(

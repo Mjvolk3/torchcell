@@ -45,3 +45,8 @@ PR #585 review. A non-paper PDF at the key root (`SOM.pdf`, `References_Cited_SO
 ## 2026.12.07 - `RetrievalMethod.internet_archive`
 
 New member for a file read from a Wayback capture ([[torchcell.literature.wayback]]): the record's `source_url` is the `id_` URL, and its params name the original URL and the capture timestamp.
+
+## 2026.11.30 - Versioned OCR tree ocr/<variant>/ and file_record
+
+- New role `ocr_versioned` for the markdown of a versioned re-OCR at `ocr/<variant>/paper.md` or `ocr/<variant>/si/<x>.md`; its figures, layout JSON, `<stem>_ocr_provenance.json` and the backfill ledger `versioned_ocr.json` take `ocr_image`, `ocr_layout`, `ocr_provenance`. Every file under `ocr/<variant>/` gets an `ocr_` role, so tc-data withholds it. No existing key has an `ocr/` directory, so no current manifest changes on a rebuild.
+- `file_record(artifact_dir, path)`: the one-file record `build_manifest` writes, factored out so [[torchcell.literature.ocr_backfill]] can register a variant without hashing the whole key. A versioned markdown gets source `mineru-ocr` and its processing record, like `paper.md`.

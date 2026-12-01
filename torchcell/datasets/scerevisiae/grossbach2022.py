@@ -1234,6 +1234,7 @@ def release_ledger(
 class TranscriptomeGrossbach2022Dataset(_Grossbach2022Dataset):
     """Grossbach 2022 ``transcriptome``: 150 cultures x 5,429 genes, normalized log2."""
 
+    organism = Organism.scerevisiae
     layer = SheetLayer.transcript
     default_root = "data/torchcell/grossbach2022_transcriptome"
 
@@ -1263,6 +1264,7 @@ class TranscriptomeGrossbach2022Dataset(_Grossbach2022Dataset):
 class ProteomeGrossbach2022Dataset(_Grossbach2022Dataset):
     """Grossbach 2022 ``proteome``: 161 stored cultures x 1,862 proteins (SWATH-MS)."""
 
+    organism = Organism.scerevisiae
     layer = SheetLayer.protein
     default_root = "data/torchcell/grossbach2022_proteome"
 
@@ -1292,6 +1294,7 @@ class ProteomeGrossbach2022Dataset(_Grossbach2022Dataset):
 class PhosphoproteomeGrossbach2022Dataset(_Grossbach2022Dataset):
     """Grossbach 2022 ``phosphopeptides``: 160 stored cultures x 2,116 phosphopeptides."""
 
+    organism = Organism.scerevisiae
     layer = SheetLayer.phosphopeptide
     default_root = "data/torchcell/grossbach2022_phosphoproteome"
 
@@ -1321,6 +1324,7 @@ class PhosphoproteomeGrossbach2022Dataset(_Grossbach2022Dataset):
 class ProteinResidualGrossbach2022Dataset(_Grossbach2022Dataset):
     """Grossbach 2022 ``protein residuals``: protein on transcript, 150 x 1,857."""
 
+    organism = Organism.scerevisiae
     layer = SheetLayer.protein_residual
     default_root = "data/torchcell/grossbach2022_protein_residual"
 
@@ -1350,6 +1354,7 @@ class ProteinResidualGrossbach2022Dataset(_Grossbach2022Dataset):
 class PhosphoResidualGrossbach2022Dataset(_Grossbach2022Dataset):
     """Grossbach 2022 ``phosphoresiduals``: phosphopeptide on protein, 150 x 879."""
 
+    organism = Organism.scerevisiae
     layer = SheetLayer.phospho_residual
     default_root = "data/torchcell/grossbach2022_phospho_residual"
 

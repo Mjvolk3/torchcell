@@ -59,7 +59,7 @@ WHAT IS NOT A RECORD, deliberately and with its reason:
 
 - the "% Improvement" column is a RATIO of the row's stored growth rate to a control
   growth rate the paper never releases, not a second measurement of the strain; it is
-  kept verbatim in ``ReleasedRow.percent_improvement``, audited against the pinned PDF
+  kept verbatim in ``ReleasedRow.percent_improvement``, audited against the pinned OCR
   on every build, and reported in ``dropped_records.json`` rather than stored twice.
 - every figure (growth curves, qPCR, library selections) is bar/line art with no
   released data matrix; digitizing it would invent values.
@@ -79,17 +79,22 @@ WHAT IS NOT A RECORD, deliberately and with its reason:
   typed gap naming the SI table that holds the bytes.
 
 DATA SOURCE: the raw mirror ``$DATA_ROOT/torchcell-raw/crookIdentificationGeneKnockdown2016/``
-holds the publisher PDF (``paper.pdf``), its MinerU OCR (``paper.md``) and the Springer
-ESM (``si/ESM1.pdf``), each sha256-pinned here and in the mirror manifest. Tables 1-3
-are read from the PDF's own text layer (pypdf) rather than from ``paper.md``, because
-the OCR of Table 1 is shifted: it loses the 16.3 % cell of the Hsp70 KD (2) row and
-merges neighbouring cells. Every stored row is asserted VERBATIM against that text
-layer at build time.
+holds the publisher PDF (``paper.pdf``), its first MinerU OCR (``paper.md``), the
+Springer ESM (``si/ESM1.pdf``) and the MinerU 4.2.3 (tier standard) OCR of both PDFs
+(``ocr/mineru-4.2.3-standard/paper.md`` and ``ocr/mineru-4.2.3-standard/si/si1.md``,
+copied from the literature mirror's versioned OCR tree with its ledger's processing
+record), each sha256-pinned here and in the mirror manifest. Tables 1-3 and the Fig. 7b
+quote are read from the 4.2.3 article OCR rather than from ``paper.md``, because the
+first OCR of Table 1 is shifted: it loses the 16.3 % cell of the Hsp70 KD (2) row and
+merges neighbouring cells. Every stored row is asserted cell by cell against the 4.2.3
+OCR's HTML tables at build time (``audit_released_rows``), and Table S11's insert
+sequences are read from the 4.2.3 SI OCR. No PDF text layer is read anywhere.
 """
 
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import logging
 import os
@@ -102,7 +107,6 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
-from pypdf import PdfReader
 from tqdm import tqdm
 
 from torchcell.data import (
@@ -145,6 +149,7 @@ from torchcell.datasets.dataset_registry import register_dataset
 from torchcell.literature.manifest import (
     ROLE_PAPER_OCR,
     ROLE_PAPER_PDF,
+    ROLE_SI_OCR,
     ROLE_SI_PDF,
     ArtifactRecord,
     Manifest,
@@ -188,6 +193,26 @@ ESM_URL = (
 )
 RETRIEVED_AT = "2026-11-30"
 
+#: The MinerU OCR variant every build-time read uses: MinerU 4.2.3, tier ``standard``,
+#: run side by side with the first OCR in the literature mirror's versioned OCR tree
+#: (``ocr/<variant>/``), whose ledger ``versioned_ocr.json`` records the version, tier,
+#: arguments, model revisions and the sha256 of each input PDF and output markdown.
+OCR_VARIANT = "mineru-4.2.3-standard"
+OCR_LEDGER_REL = f"ocr/{OCR_VARIANT}/versioned_ocr.json"
+OCR_METHOD = (
+    "MinerU 4.2.3 OCR, tier standard (versioned OCR, torchcell-library mirror "
+    f"ocr/{OCR_VARIANT})"
+)
+#: The 4.2.3 OCR of ``paper.pdf``: Tables 1-3 and the Fig. 7b quote.
+ARTICLE_OCR = f"paper.{OCR_VARIANT}.md"
+ARTICLE_OCR_REL = f"ocr/{OCR_VARIANT}/paper.md"
+ARTICLE_OCR_SHA256 = "26eea0cf797c401b81e0a6cfe396d64900c34b6550abd33c8f707517b2d41ada"
+#: The 4.2.3 OCR of the Springer ESM (``si/ESM1.pdf``, the literature mirror's
+#: ``si/si1.pdf``, same bytes): Tables S4 and S11.
+SI_OCR = f"si1.{OCR_VARIANT}.md"
+SI_OCR_REL = f"ocr/{OCR_VARIANT}/si/si1.md"
+SI_OCR_SHA256 = "12f73dc6b67ef640f4271c735d26d3d7539742219464885d688ae4363f01c1cd"
+
 
 def _paper(
     value: Any, quote: str, *, page: str, note: str | None = None
@@ -208,16 +233,16 @@ def _paper(
 
 
 def _si(value: Any, quote: str, *, page: str, note: str | None = None) -> SourcedValue:
-    """Bind a value to a verbatim quote in the sha256-pinned Springer ESM PDF."""
+    """Bind a value to a verbatim quote in the sha256-pinned OCR of the Springer ESM."""
     return SourcedValue(
         value=value,
         quote=quote,
         note=note,
         provenance=Provenance(
-            source_uri=ESM_REL,
+            source_uri=SI_OCR_REL,
             citation_key=CITATION_KEY,
-            sha256=ESM_SHA256,
-            method="pypdf text layer of the Springer electronic supplementary material",
+            sha256=SI_OCR_SHA256,
+            method=OCR_METHOD,
             page=page,
         ),
     )
@@ -236,12 +261,16 @@ MEDIUM_RECIPE = _paper(
 )
 MEDIUM_SELECTION = _si(
     "YSC-Trp-Leu",
-    "YSC-Trp- Leu",
-    page="Table S4, 'Strains generated through plasmid transformation', Growth Medium "
-    "column (strains 13-20, 22-29, 34-37)",
+    "p415-GPD- p414-GPD-rad9- none BY4741 Δtrp1 YSC-Trp-Dicer-TEF-Ago2 "
+    "Hsp70KD1-rad9'-TEF' Leu",
+    page="Table S4, 'Strains generated through plasmid transformation', row 17; the "
+    "same Growth Medium cell in strains 13-20, 22-29, 34-37",
     note="every strain that carries a knockdown cassette (p414, TRP1) plus the RNAi "
     "machinery (p415, LEU2) is grown in YSC minus tryptophan and leucine; the two "
-    "drop-outs are the plasmid selections, so the medium is SC with those two removed",
+    "drop-outs are the plasmid selections, so the medium is SC with those two removed. "
+    "The OCR prints each wrapped cell's two lines apart, first lines then second "
+    "lines: Plasmid 1 'p415-GPD-' + 'Dicer-TEF-Ago2', Plasmid 2 'p414-GPD-rad9-' + "
+    "'Hsp70KD1-rad9'-TEF'', Growth Medium 'YSC-Trp-' + 'Leu', which reads YSC-Trp-Leu",
 )
 TEMPERATURE_C = _paper(
     30.0,
@@ -411,18 +440,18 @@ FIGURE_RELATIVE_STATEMENTS: list[dict[str, str]] = [
     {
         "figure": "Fig. 7b",
         "quote": (
-            "proves growth rate over 347 % relative to plasmid- encoded ADH knockdown "
+            "improves growth rate over 347 % relative to plasmidencoded ADH knockdown "
             "and by 3100 % relative to a strain expressing the RNAi machinery alone "
             "(Fig. 7b)"
         ),
-        "source_uri": PDF_FILENAME,
-        "sha256": PDF_SHA256,
+        "source_uri": ARTICLE_OCR_REL,
+        "sha256": ARTICLE_OCR_SHA256,
         "page": "Results, 'ENO1/2 knockdown improves 1-butanol tolerance in wild-type "
-        "yeast' (pypdf text layer of the publisher PDF)",
+        "yeast' (MinerU 4.2.3 OCR of the publisher PDF)",
         "reason": "two ratios to unreleased controls for the ADH1 + ENO1/2 double "
-        "knockdown; quoted from the PDF text layer because the MinerU OCR of paper.md "
-        "drops a digit there ('over $34 \\%$'), which is why Tables 1-3 are read from "
-        "the PDF layer and not from the OCR",
+        "knockdown; quoted from the MinerU 4.2.3 OCR because the first OCR (paper.md) "
+        "drops a digit there ('over $34 \\%$'), which is also why Tables 1-3 are read "
+        "from the 4.2.3 OCR",
     },
 ]
 
@@ -452,15 +481,16 @@ def _placement_gap() -> ProvenanceGap:
         field="placement",
         reason=ProvenanceGapReason.not_released_by_primary,
         looked_in=Provenance(
-            source_uri=ESM_REL,
+            source_uri=SI_OCR_REL,
             citation_key=CITATION_KEY,
-            sha256=ESM_SHA256,
-            method="pypdf text layer of the Springer electronic supplementary material",
+            sha256=SI_OCR_SHA256,
+            method=OCR_METHOD,
             page="Tables S2, S6, S7, S8 (plasmid and fragment names) and Table S11 "
             "(cassette insert sequences)",
         ),
         note="Table S11 releases each cassette's insert sequence as text in the SI PDF "
-        "(read and length-checked against the row's 'Size (bp)' cell on every build), "
+        "(read from its MinerU 4.2.3 OCR and length-checked against the row's 'Size "
+        "(bp)' cell on every build), "
         "but no construct contig is deposited: the vector backbones "
         "(p414-CYC/GPD-rad9-MCS-rad9'-TEF') are cited to Lee et al. 2016 and no map or "
         "accession is released, so there are no whole-construct bytes to point at",
@@ -484,7 +514,7 @@ surface of the served graph."""
 
 
 # --------------------------------------------------------------------------- #
-# The released rows (Tables 1-3), each with the verbatim run that audits it
+# The released rows (Tables 1-3), as the publisher PDF prints them
 # --------------------------------------------------------------------------- #
 class ReleasedTarget(BaseModel):
     """One "Maps to" entry of a released row: what the cassette's insert aligns to."""
@@ -507,7 +537,6 @@ class ReleasedRow(BaseModel):
     growth_rate: float
     uncertainty: float
     percent_improvement: float
-    audit: str
 
 
 def _t(
@@ -551,16 +580,6 @@ TABLE_1_ROWS: list[ReleasedRow] = [
         growth_rate=0.103,
         uncertainty=0.008,
         percent_improvement=33.8,
-        audit=(
-            "Hsp70 KD (1) SSB1 96/96 5e-44 Ribosome-associated molecular chaperone 104 "
-            "pTDH3 0.103 ± 0.008 33.8 SSB2 94/96 3e-41 Ribosome-associated molecular "
-            "chaperone SSA2 84/95 3e-28 Involved in the folding and vacuolar import of "
-            "proteins SSA1 84/95 3e-28 Involved in the folding and nuclear import of "
-            "proteins SSC1 76/95 2e-17 Motor component of mitochondrial translocase "
-            "KAR2 76/95 2e-17 Involved in endoplasmic reticulum protein import SSA3 "
-            "74/95 1e-14 Involved in stress response and membrane targeting ECM10 69/95 "
-            "4e-8 Plays a role in mitochondrial protein translocation"
-        ),
     ),
     ReleasedRow(
         table="Table 1",
@@ -583,18 +602,6 @@ TABLE_1_ROWS: list[ReleasedRow] = [
         growth_rate=0.089,
         uncertainty=0.007,
         percent_improvement=16.3,
-        audit=(
-            "Hsp70 KD (2) SSB1 217/217 1e- 109 Ribosome-associated molecular chaperone "
-            "256 pTDH3 0.089 ± 0.007 16.3 SSB2 217/217 1e- 109 Ribosome-associated "
-            "molecular chaperone SSA2 156/217 1e-26 Involved in the folding and "
-            "vacuolar import of proteins SSA1 155/217 1e-25 Involved in the folding and "
-            "nuclear import of proteins SSA3 156/218 6e-24 Involved in stress response "
-            "and membrane targeting SSC1 89/116 6e-18 Motor component of mitochondrial "
-            "translocase SSA4 77/101 4e-14 Involved in stress response and membrane "
-            "targeting KAR2 77/104 2e-11 Involved in endoplasmic reticulum protein "
-            "import ECM10 99/142 2e-10 Plays a role in mitochondrial protein "
-            "translocation SSQ1 73/105 2e-5 Mitochondrial chaperone"
-        ),
     ),
 ]
 
@@ -610,10 +617,6 @@ TABLE_2_ROWS: list[ReleasedRow] = [
         growth_rate=0.046,
         uncertainty=0.004,
         percent_improvement=23.1,
-        audit=(
-            "ADE5,7 KD ADE5,7 403/403 0 Purine biosynthesis pathway 403 pTDH3 0.046 ± "
-            "0.004 23.1"
-        ),
     ),
     ReleasedRow(
         table="Table 2",
@@ -632,10 +635,6 @@ TABLE_2_ROWS: list[ReleasedRow] = [
         growth_rate=0.046,
         uncertainty=0.004,
         percent_improvement=25.0,
-        audit=(
-            "TPI1 KD ChrIV:555646 – 555779 133/134 3e-63 CDS and 3′ UTR of triose "
-            "phosphate isomerase TPI1 180 pTDH3 0.046 ± 0.004 25.0"
-        ),
     ),
     ReleasedRow(
         table="Table 2",
@@ -657,12 +656,6 @@ TABLE_2_ROWS: list[ReleasedRow] = [
         growth_rate=0.063,
         uncertainty=0.001,
         percent_improvement=68.8,
-        audit=(
-            "ADH KD (1) ChrXV:159449– 159616 161/168 5e-74 CDS and 3′ UTR of ADH1, also "
-            "small CDS of MHF1 212 pTDH3 0.063 ± 0.001 68.8 ChrXIII:873262– 873359 "
-            "86/98 2e-27 CDS and 3′ UTR of ADH2 ADH5 57/67 3e-14 Alcohol dehydrogenase "
-            "ADH3 41/52 4e-5 Alcohol dehydrogenase"
-        ),
     ),
     ReleasedRow(
         table="Table 2",
@@ -677,11 +670,6 @@ TABLE_2_ROWS: list[ReleasedRow] = [
         growth_rate=0.045,
         uncertainty=0.001,
         percent_improvement=22.0,
-        audit=(
-            "RPS6B KD ChrII:591628 – 591690 63/63 5e-26 22 bp downstream of RPS6B 112 "
-            "pTDH3 0.045 ± 0.001 22.0 ChrXVI:909696– 909729 31/34 7e-5 5 bp downstream "
-            "of PZF1"
-        ),
     ),
     ReleasedRow(
         table="Table 2",
@@ -698,12 +686,6 @@ TABLE_2_ROWS: list[ReleasedRow] = [
         growth_rate=0.044,
         uncertainty=0.004,
         percent_improvement=19.2,
-        audit=(
-            "ADH KD (2) ADH1 217/217 3e-109 Alcohol dehydrogenase 218 pCYC1 0.044 ± "
-            "0.004 19.2 ADH2 209/215 4e-100 Alcohol dehydrogenase ADH3 171/215 2e-48 "
-            "Mitochondrial alcohol dehydrogenase ADH5 162/202 7e-47 Alcohol "
-            "dehydrogenase"
-        ),
     ),
     ReleasedRow(
         table="Table 2",
@@ -722,10 +704,6 @@ TABLE_2_ROWS: list[ReleasedRow] = [
         growth_rate=0.047,
         uncertainty=0.001,
         percent_improvement=26.5,
-        audit=(
-            "ADH1 KD (3) ChrXV:159449– 159532 82/84 7e-35 15 bp downstream of ADH1 and "
-            "3 bp downstream of MHF1 90 pCYC1 0.047 ± 0.001 26.5"
-        ),
     ),
     ReleasedRow(
         table="Table 2",
@@ -744,10 +722,6 @@ TABLE_2_ROWS: list[ReleasedRow] = [
         growth_rate=0.049,
         uncertainty=0.003,
         percent_improvement=33.2,
-        audit=(
-            "Ty1 gag- pol KD Ty1 gag-pol (40 matches) (231/231)- (50/51) 4e-114 to "
-            "2e-16 Retrotransposon 231 pCYC1 0.049 ± 0.003 33.2"
-        ),
     ),
 ]
 
@@ -765,10 +739,6 @@ TABLE_3_ROWS: list[ReleasedRow] = [
         growth_rate=0.075,
         uncertainty=0.014,
         percent_improvement=18.6,
-        audit=(
-            "VMA1 KD ChrIV:130188 – 130238 50/51 3e-18 110 bp downstream of VMA1 64 "
-            "pTDH3 0.075 ± 0.014 18.6"
-        ),
     ),
     ReleasedRow(
         table="Table 3",
@@ -783,11 +753,6 @@ TABLE_3_ROWS: list[ReleasedRow] = [
         growth_rate=0.081,
         uncertainty=0.017,
         percent_improvement=28.6,
-        audit=(
-            "ENO1/2 KD ENO2 137/139 2e-64 Enolase II, a phosphopyruvate hydratase 163 "
-            "pTDH3 0.081 ± 0.017 28.6 ENO1 131/139 3e-56 Enolase I, a phosphopyruvate "
-            "hydratase"
-        ),
     ),
 ]
 
@@ -798,7 +763,10 @@ PARENT_ROW: ReleasedRow = next(
     row for row in TABLE_2_ROWS if row.target_name == "ADH1 KD (3)"
 )
 
-#: Table S11's cassette names, in the order the SI prints them (the parse keys).
+#: Table S11's cassette names, in the order the SI prints them (the parse keys). The
+#: OCR prints a name's last token apart from the rest: the cell reads ``Hsp70KD``, the
+#: first wrapped line of the sequence, then ``1``, then the remaining lines, so a name
+#: here is its leading token plus, after a space, the token the OCR interleaves.
 SEQUENCE_NAMES: list[str] = [
     "Hsp70KD 1",
     "Hsp70KD 2",
@@ -819,55 +787,200 @@ UNITS = (
     "1-butanol) or Table 3 (10 g/L 1-butanol)"
 )
 
+RELEASED_TABLES: tuple[str, ...] = ("Table 1", "Table 2", "Table 3")
+
+#: The cells the MinerU 4.2.3 OCR spells differently from the stored literal, each
+#: listed by ``(table, literal)`` with the OCR's exact text. The literals keep the
+#: publisher PDF's glyphs (an en dash in a coordinate range, a prime and a space in
+#: "3′ UTR", the promoter in roman type); the OCR writes a hyphen in Table 2's ranges
+#: (and an en dash in Table 3's), an apostrophe with no space, and wraps the italic
+#: promoter of Tables 1 and 3 in inline math. Each pair is the same printed cell, so
+#: the audit compares the OCR cell with exactly this text, and an entry no row uses
+#: fails the audit as stale.
+OCR_CELL_SPELLINGS: dict[tuple[str, str], str] = {
+    ("Table 1", "pTDH3"): "$pTDH3$",
+    ("Table 3", "pTDH3"): "$pTDH3$",
+    ("Table 2", "ChrIV:555646–555779"): "ChrIV:555646-555779",
+    ("Table 2", "ChrXV:159449–159616"): "ChrXV:159449-159616",
+    ("Table 2", "ChrXIII:873262–873359"): "ChrXIII:873262-873359",
+    ("Table 2", "ChrII:591628–591690"): "ChrII:591628-591690",
+    ("Table 2", "ChrXVI:909696–909729"): "ChrXVI:909696-909729",
+    ("Table 2", "ChrXV:159449–159532"): "ChrXV:159449-159532",
+    (
+        "Table 2",
+        "CDS and 3′ UTR of triose phosphate isomerase TPI1",
+    ): "CDS and 3'UTR of triose phosphate isomerase TPI1",
+    (
+        "Table 2",
+        "CDS and 3′ UTR of ADH1, also small CDS of MHF1",
+    ): "CDS and 3'UTR of ADH1, also small CDS of MHF1",
+    ("Table 2", "CDS and 3′ UTR of ADH2"): "CDS and 3'UTR of ADH2",
+}
+
+#: Targets the OCR's row grouping places one row late: ``(target name, maps to, match
+#: length)``. Hsp70 KD (1)'s last hit (ECM10, 69/95, 4e-8) shares an OCR row with the
+#: "Hsp70 KD (2)" label, the first row of that label's span. It belongs to Hsp70 KD (1):
+#: its match length is out of 95 like the other six hits of that 104 bp cassette (the
+#: 256 bp Hsp70 KD (2) cassette's hits are out of 101-218), and the publisher PDF's text
+#: order puts it after Hsp70 KD (1)'s SSA3 and before the "Hsp70 KD (2)" label. The
+#: audit accepts such a target only in the first row of the NEXT label's span.
+OCR_REGROUPED_TARGETS: frozenset[tuple[str, str, str]] = frozenset(
+    {("Hsp70 KD (1)", "ECM10", "69/95")}
+)
+
 
 # --------------------------------------------------------------------------- #
-# Build-time audits against the pinned PDFs
+# Build-time audits against the pinned MinerU 4.2.3 OCR
 # --------------------------------------------------------------------------- #
-def normalized_pdf_text(path: str | Path) -> str:
-    """Whitespace-normalized text layer of a PDF (pypdf), the audit surface."""
-    reader = PdfReader(str(path))
-    return re.sub(
-        r"\s+", " ", "\n".join(page.extract_text() or "" for page in reader.pages)
-    )
+def read_released_tables(article_text: str) -> dict[str, list[list[str]]]:
+    """Tables 1-3 of the 4.2.3 article OCR as body rows of cell texts.
+
+    MinerU writes each table as one HTML ``<table>`` after its caption line. A cell's
+    text is HTML-unescaped (``&#x27;`` is the apostrophe it encodes) and stripped of
+    the spaces MinerU pads inline math with; the header row is dropped.
+    """
+    tables: dict[str, list[list[str]]] = {}
+    for table in RELEASED_TABLES:
+        caption = article_text.find(f"\n{table} ")
+        if caption < 0:
+            raise RuntimeError(f"{table} is not present in {ARTICLE_OCR_REL}")
+        start = article_text.find("<table>", caption)
+        end = article_text.find("</table>", start)
+        rows = re.findall(r"<tr>(.*?)</tr>", article_text[start:end])
+        tables[table] = [
+            [
+                html.unescape(cell).strip()
+                for cell in re.findall(r"<td[^>]*>(.*?)</td>", row)
+            ]
+            for row in rows[1:]
+        ]
+    return tables
 
 
-def audit_released_rows(paper_text: str) -> None:
-    """Assert every stored row appears VERBATIM in the article PDF's own text layer.
+def _split_cells(
+    table: str, cells: list[str]
+) -> tuple[str | None, list[str], list[str]]:
+    """One OCR row as (target name or None, the 4 target cells, the 4 value cells)."""
+    if len(cells) == 9:
+        return cells[0], cells[1:5], cells[5:9]
+    if len(cells) == 8:
+        return None, cells[0:4], cells[4:8]
+    raise RuntimeError(f"{table} has an OCR row of {len(cells)} cells: {cells}")
+
+
+def audit_released_rows(article_text: str) -> dict[str, int]:
+    """Assert every cell of every stored row is a cell of its table in the 4.2.3 OCR.
 
     The values are a literal in this module, so the build re-derives nothing; this check
-    is what makes the literal auditable instead of merely transcribed. A row that no
-    longer matches means the pinned bytes or the extractor changed under us, and the
-    build raises rather than ingesting a value nobody can trace.
+    is what makes the literal auditable instead of merely transcribed. Per table: the
+    target names are the OCR's labels in order; each row's size, promoter, growth rate
+    +/- and % improvement are the one filled value run in its label's span of OCR rows;
+    each of its targets (maps to, match length, e value, annotation) is exactly one OCR
+    row in that span (``OCR_REGROUPED_TARGETS`` aside); and every OCR row is claimed by
+    exactly one stored target, so nothing the table prints is left out. A literal is
+    compared through ``OCR_CELL_SPELLINGS`` and nothing else. Any disagreement raises;
+    otherwise the number of OCR rows each table's stored targets claimed is returned.
     """
-    missing = [row.target_name for row in RELEASED_ROWS if row.audit not in paper_text]
-    if missing:
+    tables = read_released_tables(article_text)
+    used: set[tuple[str, str]] = set()
+
+    def ocr(table: str, literal: str) -> str:
+        if (table, literal) in OCR_CELL_SPELLINGS:
+            used.add((table, literal))
+            return OCR_CELL_SPELLINGS[(table, literal)]
+        return literal
+
+    problems: list[str] = []
+    claimed_rows: dict[str, int] = {}
+    for table, body in tables.items():
+        rows = [row for row in RELEASED_ROWS if row.table == table]
+        split = [_split_cells(table, cells) for cells in body]
+        starts = [i for i, (name, _, _) in enumerate(split) if name is not None]
+        labels = [split[i][0] for i in starts]
+        if labels != [row.target_name for row in rows]:
+            problems.append(f"{table}: OCR target names {labels}")
+            continue
+        bounds = [*starts, len(split)]
+        claimed: list[int] = []
+        for k, row in enumerate(rows):
+            span = range(bounds[k], bounds[k + 1])
+            values = [
+                ocr(table, str(row.size_bp)),
+                ocr(table, row.promoter),
+                f"{row.growth_rate} ± {row.uncertainty}",
+                str(row.percent_improvement),
+            ]
+            filled = [split[i][2] for i in span if any(split[i][2])]
+            if filled != [values]:
+                problems.append(f"{row.target_name}: values {values}, OCR has {filled}")
+            for target in row.targets:
+                cells = [
+                    ocr(table, target.maps_to),
+                    ocr(table, target.match_length),
+                    ocr(table, target.e_value),
+                    ocr(table, target.annotation),
+                ]
+                key = (row.target_name, target.maps_to, target.match_length)
+                allowed = [bounds[k + 1]] if key in OCR_REGROUPED_TARGETS else span
+                found = [i for i in allowed if i < len(split) and split[i][1] == cells]
+                if len(found) != 1:
+                    problems.append(
+                        f"{row.target_name}: target {cells} not in its rows"
+                    )
+                claimed.extend(found)
+        if sorted(claimed) != list(range(len(split))):
+            problems.append(f"{table}: OCR rows claimed {sorted(claimed)}")
+        claimed_rows[table] = len(claimed)
+    stale = sorted(set(OCR_CELL_SPELLINGS) - used)
+    if stale:
+        problems.append(f"OCR_CELL_SPELLINGS entries no row uses: {stale}")
+    if problems:
         raise RuntimeError(
-            f"{len(missing)} released rows are not present verbatim in {PDF_FILENAME}: "
-            f"{missing}"
+            f"{len(problems)} released-row cells disagree with {ARTICLE_OCR_REL}: "
+            f"{problems}"
         )
+    return claimed_rows
 
 
 def read_cassette_sequences(si_text: str) -> dict[str, str]:
     """The 11 Table S11 knockdown-cassette insert sequences, by their SI name.
 
-    The table prints ``Name`` then ``Sequence`` wrapped over several lines, so each
-    cassette's sequence is every IUPAC character between its name and the next name.
+    The OCR prints each cassette as its name's leading token, the sequence's wrapped
+    lines separated by spaces, and the name's last token (``1``, ``2``, ``3``, ``D``)
+    between the first and second line. Each body runs from its leading token to the
+    next name's, with the markdown table pipes and bold markers blanked; the
+    interleaved token must be the name's own, and every other token must be pure
+    nucleotides (``ACGTN``), which are joined in order.
     """
     start = si_text.find("Table S11")
     if start < 0:
-        raise RuntimeError("Table S11 is not present in the SI text layer")
-    end = si_text.find("References", start)
+        raise RuntimeError(f"Table S11 is not present in {SI_OCR_REL}")
+    end = si_text.find("## References", start)
     table = si_text[start : end if end > 0 else len(si_text)]
-    positions = sorted((table.find(name), name) for name in SEQUENCE_NAMES)
-    if positions[0][0] < 0:
-        raise RuntimeError(
-            f"Table S11 does not name {[n for p, n in positions if p < 0]}"
-        )
+    heads = [name.split(" ") for name in SEQUENCE_NAMES]
+    positions: list[int] = []
+    cursor = 0
+    for head in heads:
+        position = table.find(head[0], cursor)
+        if position < 0:
+            raise RuntimeError(
+                f"Table S11 does not name {head[0]} after offset {cursor}"
+            )
+        positions.append(position)
+        cursor = position + len(head[0])
     sequences: dict[str, str] = {}
-    for index, (position, name) in enumerate(positions):
-        stop = positions[index + 1][0] if index + 1 < len(positions) else len(table)
-        body = table[position + len(name) : stop]
-        sequences[name] = re.sub(r"[^ACGTN]", "", body)
+    for index, (name, head) in enumerate(zip(SEQUENCE_NAMES, heads, strict=True)):
+        stop = positions[index + 1] if index + 1 < len(positions) else len(table)
+        tokens = re.sub(
+            r"[|*]", " ", table[positions[index] + len(head[0]) : stop]
+        ).split()
+        interleaved = tokens[1:2] if len(head) == 2 else []
+        if interleaved != head[1:]:
+            raise RuntimeError(f"Table S11 {name}: interleaved token {tokens[1:2]}")
+        chunks = tokens[:1] + tokens[1 + len(interleaved) :]
+        if not all(re.fullmatch(r"[ACGTN]+", chunk) for chunk in chunks):
+            raise RuntimeError(f"Table S11 {name}: a non-nucleotide token in {chunks}")
+        sequences[name] = "".join(chunks)
     return sequences
 
 
@@ -899,9 +1012,59 @@ def _data_root() -> str:
     return os.environ["DATA_ROOT"]
 
 
+def raw_files() -> list[tuple[str, str, str]]:
+    """Every mirror file the build links into ``raw/``: (mirror path, pin, raw name)."""
+    return [
+        (PDF_REL, PDF_SHA256, PDF_FILENAME),
+        (PAPER_MD_REL, PAPER_MD_SHA256, PAPER_MD),
+        (ESM_REL, ESM_SHA256, ESM_FILENAME),
+        (ARTICLE_OCR_REL, ARTICLE_OCR_SHA256, ARTICLE_OCR),
+        (SI_OCR_REL, SI_OCR_SHA256, SI_OCR),
+    ]
+
+
 def raw_mirror_dir(data_root: str | None = None) -> Path:
     """``$DATA_ROOT/torchcell-raw/crookIdentificationGeneKnockdown2016``."""
     return Path(data_root or _data_root()) / RAW_DIR_REL
+
+
+def _read_text(path: str | Path) -> str:
+    """A pinned OCR markdown file's text."""
+    return Path(path).read_text(encoding="utf-8")
+
+
+class VersionedOcrEntry(BaseModel):
+    """One PDF's entry in a versioned OCR ledger (``ocr/<variant>/versioned_ocr.json``)."""
+
+    pdf: str
+    pdf_sha256: str
+    markdown: str
+    markdown_sha256: str
+    mineru_version: str
+    tier: str
+    processing: ProcessingRecord
+    ocr_at: str
+
+
+class VersionedOcrLedger(BaseModel):
+    """The literature mirror's ledger of one key's side-by-side OCR variant."""
+
+    citation_key: str
+    variant: str
+    entries: list[VersionedOcrEntry]
+
+
+def ocr_ledger_entry(ledger: VersionedOcrLedger, markdown: str) -> VersionedOcrEntry:
+    """The ledger entry of one OCR markdown, refusing a ledger of another key/variant."""
+    if (ledger.citation_key, ledger.variant) != (CITATION_KEY, OCR_VARIANT):
+        raise RuntimeError(
+            f"ledger is {ledger.citation_key}/{ledger.variant}, not "
+            f"{CITATION_KEY}/{OCR_VARIANT}"
+        )
+    matches = [entry for entry in ledger.entries if entry.markdown == markdown]
+    if len(matches) != 1:
+        raise RuntimeError(f"ledger has {len(matches)} entries for {markdown}")
+    return matches[0]
 
 
 def _sha256(path: str | Path) -> str:
@@ -917,20 +1080,43 @@ def deposit_raw_mirror(
     *,
     pdf_path: str | Path,
     paper_md_path: str | Path,
+    ocr_ledger_path: str | Path,
     retrieved_at: str = RETRIEVED_AT,
     data_root: str | None = None,
 ) -> Path:
-    """Add the article PDF and its OCR to the mirror beside the Springer ESM.
+    """Add the article PDF, its OCR and the 4.2.3 OCR of both PDFs beside the ESM.
 
     Idempotent by sha256: a file already present with the pinned digest is kept, one
     present with another digest is refused. ``si/ESM1.pdf`` is deposited by
     ``experiments/database/scripts/crook2016_mirror_si.py`` and its retrieval record is
     carried over verbatim, so the rewritten manifest never loses the ESM's provenance.
+    The two 4.2.3 markdowns are copied from the literature mirror's versioned OCR tree
+    (``ocr_ledger_path`` is its ``versioned_ocr.json``, whose key directory holds them at
+    the same relative paths), and each carries its ledger entry's processing record
+    verbatim after the ledger's input and output digests are checked against the pins.
     """
     root = raw_mirror_dir(data_root)
+    ledger = VersionedOcrLedger.model_validate_json(Path(ocr_ledger_path).read_text())
+    library_dir = Path(ocr_ledger_path).parents[2]
+    ocr_entries = {
+        ARTICLE_OCR_REL: ocr_ledger_entry(ledger, ARTICLE_OCR_REL),
+        SI_OCR_REL: ocr_ledger_entry(ledger, SI_OCR_REL),
+    }
+    for relpath, pdf_pin, md_pin in (
+        (ARTICLE_OCR_REL, PDF_SHA256, ARTICLE_OCR_SHA256),
+        (SI_OCR_REL, ESM_SHA256, SI_OCR_SHA256),
+    ):
+        entry = ocr_entries[relpath]
+        if (entry.pdf_sha256, entry.markdown_sha256) != (pdf_pin, md_pin):
+            raise RuntimeError(
+                f"ledger records {entry.pdf_sha256} -> {entry.markdown_sha256} for "
+                f"{relpath}, not the pinned {pdf_pin} -> {md_pin}"
+            )
     deposits = (
         (pdf_path, PDF_REL, PDF_SHA256),
         (paper_md_path, PAPER_MD_REL, PAPER_MD_SHA256),
+        (library_dir / ARTICLE_OCR_REL, ARTICLE_OCR_REL, ARTICLE_OCR_SHA256),
+        (library_dir / SI_OCR_REL, SI_OCR_REL, SI_OCR_SHA256),
     )
     for source, _, expected in deposits:
         verify_sha256(source, expected)
@@ -945,6 +1131,7 @@ def deposit_raw_mirror(
             if _sha256(dest) != expected:
                 raise RuntimeError(f"{dest} exists with a different sha256; refusing")
         else:
+            dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, dest)
     files = [
         ArtifactRecord(
@@ -994,6 +1181,22 @@ def deposit_raw_mirror(
                 sha256=ESM_SHA256,
                 retrieved_at=RETRIEVED_AT,
             ),
+        ),
+        ArtifactRecord(
+            path=ARTICLE_OCR_REL,
+            role=ROLE_PAPER_OCR,
+            bytes=(root / ARTICLE_OCR_REL).stat().st_size,
+            sha256=ARTICLE_OCR_SHA256,
+            source="mineru-ocr",
+            processing=ocr_entries[ARTICLE_OCR_REL].processing,
+        ),
+        ArtifactRecord(
+            path=SI_OCR_REL,
+            role=ROLE_SI_OCR,
+            bytes=(root / SI_OCR_REL).stat().st_size,
+            sha256=SI_OCR_SHA256,
+            source="mineru-ocr",
+            processing=ocr_entries[SI_OCR_REL].processing,
         ),
     ]
     manifest = Manifest(
@@ -1220,24 +1423,20 @@ class RnaiToleranceCrook2016Dataset(ExperimentDataset):
 
     @property
     def raw_file_names(self) -> list[str]:
-        """The article PDF (Tables 1-3), its OCR (the quotes) and the ESM (Table S11)."""
-        return [PDF_FILENAME, PAPER_MD, ESM_FILENAME]
+        """The two PDFs, the first article OCR (quotes) and the 4.2.3 OCR of both."""
+        return [PDF_FILENAME, PAPER_MD, ESM_FILENAME, ARTICLE_OCR, SI_OCR]
 
     def download(self) -> None:
         """Link the mirror files into ``raw/`` after verifying each against its pin."""
         data_root = _data_root()
         manifest = load_manifest(data_root)
         os.makedirs(self.raw_dir, exist_ok=True)
-        for relpath, expected in (
-            (PDF_REL, PDF_SHA256),
-            (PAPER_MD_REL, PAPER_MD_SHA256),
-            (ESM_REL, ESM_SHA256),
-        ):
+        for relpath, expected, name in raw_files():
             check_manifest_pin(relpath, manifest_sha256(manifest, relpath), expected)
             src = raw_mirror_dir(data_root) / relpath
             if not src.exists():
                 raise RuntimeError(f"required raw artifact missing from mirror: {src}")
-            link_verified(src, osp.join(self.raw_dir, osp.basename(relpath)), expected)
+            link_verified(src, osp.join(self.raw_dir, name), expected)
         log.info("Crook 2016 artifacts linked into %s (sha256 verified)", self.raw_dir)
 
     def _reference(
@@ -1274,12 +1473,12 @@ class RnaiToleranceCrook2016Dataset(ExperimentDataset):
                 PDF_FILENAME: PDF_SHA256,
                 PAPER_MD: PAPER_MD_SHA256,
                 ESM_FILENAME: ESM_SHA256,
+                ARTICLE_OCR: ARTICLE_OCR_SHA256,
+                SI_OCR: SI_OCR_SHA256,
             },
         )
-        audit_released_rows(normalized_pdf_text(osp.join(self.raw_dir, PDF_FILENAME)))
-        audit_cassette_sequences(
-            normalized_pdf_text(osp.join(self.raw_dir, ESM_FILENAME))
-        )
+        audit_released_rows(_read_text(osp.join(self.raw_dir, ARTICLE_OCR)))
+        audit_cassette_sequences(_read_text(osp.join(self.raw_dir, SI_OCR)))
         publication = Publication(
             pubmed_id=PMID,
             pubmed_url=f"https://pubmed.ncbi.nlm.nih.gov/{PMID}/",
@@ -1362,7 +1561,7 @@ class RnaiToleranceCrook2016Dataset(ExperimentDataset):
                         "to a control growth rate the paper never releases, so it is a "
                         "ratio of the stored value against an unstored one rather than "
                         "a second measurement of the strain; it is kept verbatim in "
-                        "ReleasedRow.percent_improvement and audited against the PDF"
+                        "ReleasedRow.percent_improvement and audited against the article OCR"
                     ),
                     "n_records": 0,
                     "items": [

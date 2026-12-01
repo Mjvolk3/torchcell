@@ -58,6 +58,9 @@ from .schema import (
     FluxExperimentReference,
     FluxPhenotype,
     FoldChangeScale,
+    FullLengthSingleCellExpressionExperiment,
+    FullLengthSingleCellExpressionExperimentReference,
+    FullLengthSingleCellExpressionPhenotype,
     GeneIdNamespace,
     GeneInteractionExperiment,
     GeneInteractionExperimentReference,
@@ -129,6 +132,7 @@ from .schema import (
     PseudobulkUmiCountExperiment,
     PseudobulkUmiCountExperimentReference,
     Publication,
+    ReadCountNormalization,
     ReferenceGenome,
     ReleasedGeneIdNamespace,
     ReleasedIdentifierPerturbation,
@@ -316,6 +320,11 @@ __all__ = [
     # jackson2020: the pseudobulk UMI-count family
     "PseudobulkUmiCountExperiment",
     "PseudobulkUmiCountExperimentReference",
+    # gasch2017 (#1294): the full-length single-cell read-count family
+    "FullLengthSingleCellExpressionPhenotype",
+    "FullLengthSingleCellExpressionExperiment",
+    "FullLengthSingleCellExpressionExperimentReference",
+    "ReadCountNormalization",
     # #991 Vaishnav 2022: the pooled sort-seq expression family and its genotype leaf
     "PooledSortSeqExpressionPhenotype",
     "PooledSortSeqExpressionExperiment",

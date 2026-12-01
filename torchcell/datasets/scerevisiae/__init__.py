@@ -26,6 +26,7 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .gasch2017 import SingleCellNaClGasch2017Dataset as SingleCellNaClGasch2017Dataset
 from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
 )
@@ -189,6 +190,8 @@ nguessan_datasets = ["Nguessan2025Dataset"]
 
 jackson2020_datasets = ["TfDeletionPseudobulkJackson2020Dataset"]
 
+gasch2017_datasets = ["SingleCellNaClGasch2017Dataset"]
+
 puddu2019_datasets = ["GenomeArchitecturePuddu2019Dataset"]
 
 piotrowski2017_datasets = ["EnvChemgenPiotrowski2017Dataset"]
@@ -246,6 +249,7 @@ __all__ = (
     + boocock_datasets
     + nguessan_datasets
     + jackson2020_datasets
+    + gasch2017_datasets
     + puddu2019_datasets
     + piotrowski2017_datasets
     + smith2016_datasets

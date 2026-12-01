@@ -487,6 +487,14 @@ EXAMPLES: dict[str, dict[str, Any]] = {
     # and its per-cell lists, and its library partition with the per-cell libraries,
     # which the generic builder cannot arrange (Jackson 2020 shape: markers stored, the
     # stage partition a typed gap).
+    # Gasch 2017 (#1294): a spike-in is never also a gene key, and the cell is named.
+    "torchcell.datamodels.schema.FullLengthSingleCellExpressionPhenotype": {
+        "normalized_read_count": {"YAL001C": 3.5, "YAL002W": 0.0},
+        "spike_in_normalized_read_count": {"ERCC-00002": 1.25},
+        "n_cells": 1,
+        "cell_ids": ["BY4741_Unstressed_1784042189_BY1"],
+        "normalization": "scnorm",
+    },
     "torchcell.datamodels.schema.SingleCellExpressionPhenotype": {
         "umi_count": {"YAL001C": 3},
         "marker_umi_count": {"KANMX": 1},

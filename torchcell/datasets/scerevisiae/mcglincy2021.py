@@ -1267,8 +1267,8 @@ class CrispriGuideFitnessMcGlincy2021Dataset(ExperimentDataset):
         )
         design = read_design_table(osp.join(self.raw_dir, TABLE_S1_FILENAME))
         fitness = read_fitness_table(osp.join(self.raw_dir, TABLE_S4_FILENAME))
-        empty = fitness.loc[ROW_EMPTY]
-        bad = fitness.loc[ROW_BAD]
+        empty = fitness.loc[ROW_EMPTY].to_dict()
+        bad = fitness.loc[ROW_BAD].to_dict()
         guides = fitness.drop(index=[ROW_EMPTY, ROW_BAD])
         missing = [str(g) for g in guides.index if g not in design.index]
         if missing:

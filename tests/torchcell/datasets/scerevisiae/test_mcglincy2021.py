@@ -32,6 +32,7 @@ from torchcell.datamodels.schema import (
     UncertaintyType,
 )
 from torchcell.datasets.scerevisiae import mcglincy2021 as m
+from torchcell.literature.manifest import ArtifactRecord, Manifest
 from torchcell.verification.sourced import audit_sourced_value
 
 # --------------------------------------------------------------------------- #
@@ -348,6 +349,249 @@ def test_the_accounting_refuses_a_build_that_lost_rows() -> None:
     )
     with pytest.raises(m.ReleaseShapeError):
         accounting.check()
+
+
+def _pinned_accounting(**changes: Any) -> m.BuildAccounting:
+    """The accounting of a build that reproduces every pinned count, plus ``changes``."""
+    fields: dict[str, Any] = {
+        "dataset": "x",
+        "released_rows": m.EXPECTED_SOURCE_ROWS,
+        "kept_records": m.EXPECTED_RECORDS,
+        "dropped_rows": 2,
+        "dropped_rows_by_reason": dict(m.EXPECTED_DROPS),
+        "stored_perturbations": m.EXPECTED_PERTURBATIONS,
+        "stored_systematic_perturbations": m.EXPECTED_SYSTEMATIC_PERTURBATIONS,
+        "stored_released_name_perturbations": m.EXPECTED_RELEASED_NAME_PERTURBATIONS,
+        "stored_targets": m.EXPECTED_TARGETS,
+        "stored_unannotated_records": m.EXPECTED_UNANNOTATED_RECORDS,
+        "stored_negative": m.EXPECTED_NEGATIVE,
+        "stored_barcodes": m.EXPECTED_STORED_BARCODES,
+        "bad_row_barcodes": 20933,
+        "empty_row_barcodes": 167,
+        "held_out_rows": {},
+        "targets_per_record": dict(m.EXPECTED_TARGETS_PER_RECORD),
+        "paper_guide_count": m.PAPER_GUIDES,
+        "paper_barcode_count": m.PAPER_BARCODES,
+    }
+    fields.update(changes)
+    return m.BuildAccounting(**fields)
+
+
+def test_the_accounting_of_a_build_with_every_pinned_count_passes() -> None:
+    accounting = _pinned_accounting()
+    accounting.check()
+    assert (
+        accounting.stored_barcodes
+        + accounting.bad_row_barcodes
+        + accounting.empty_row_barcodes
+        == 123506
+    )
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        (
+            {"dropped_rows_by_reason": {m.DROP_EMPTY: 2, m.DROP_BAD: 0}},
+            "drops {'empty_guide_control_row': 2, 'defective_guide_aggregate_row': 0} "
+            "are not the pinned",
+        ),
+        (
+            {"stored_released_name_perturbations": 139},
+            "39504 systematic \\+ 139 released-name != 39644 perturbations",
+        ),
+        (
+            {"stored_negative": 25439},
+            "\\(35246, 39644, 39504, 140, 6639, 3615, 25439, 102406\\) are not the "
+            "pinned \\(35246, 39644, 39504, 140, 6639, 3615, 25440, 102406\\)",
+        ),
+        (
+            {"targets_per_record": {1: 30877, 2: 4341, 3: 28}},
+            "targets per record \\{1: 30877, 2: 4341, 3: 28\\} are not the pinned",
+        ),
+        (
+            {"bad_row_barcodes": 20932},
+            "123505 barcodes over the whole table, not the paper's 123506",
+        ),
+    ],
+)
+def test_the_accounting_refuses_each_broken_pin(
+    changes: dict[str, Any], message: str
+) -> None:
+    with pytest.raises(m.ReleaseShapeError, match=f"^x: {message}"):
+        _pinned_accounting(**changes).check()
+
+
+def test_the_accounting_notes_tie_the_rows_and_barcodes_to_the_paper() -> None:
+    notes = m.accounting_notes()
+    assert len(notes) == 8
+    assert notes[0].startswith("35,248 released rows = 35,246 stored guide records")
+    assert notes[3] == (
+        "the nbc column ties the store to the paper: 102,406 barcodes over the "
+        "stored guides + 20,933 (bad) + 167 (Empty) = 123,506, the paper's own "
+        "barcode count"
+    )
+
+
+def test_the_publication_is_the_doi_with_no_pubmed_id() -> None:
+    pub = m.publication()
+    assert pub.doi == "10.1186/s12864-021-07518-0"
+    assert pub.doi_url == "https://doi.org/10.1186/s12864-021-07518-0"
+    assert pub.pubmed_id is None
+    assert pub.pubmed_url is None
+
+
+# --------------------------------------------------------------------------- #
+# Release guards on literal and synthetic rows
+# --------------------------------------------------------------------------- #
+def test_a_spacer_with_a_non_acgt_base_is_refused() -> None:
+    oligo = m.OLIGO_PREFIX + "ATTACCTTGCTACTTGCGTN" + m.OLIGO_SUFFIX
+    with pytest.raises(
+        m.ReleaseShapeError, match="spacer 'ATTACCTTGCTACTTGCGTN' is not a 20-nt"
+    ):
+        m.spacer_of(oligo)
+
+
+def test_a_blank_cell_against_a_filled_one_is_a_disagreement() -> None:
+    s1 = {**S1_YHR019C_02, "Yorf2": "YHR020W"}
+    with pytest.raises(
+        m.ReleaseShapeError,
+        match="YHR019C_02: Table S4 Yorf2=None but Table S1 Yorf2='YHR020W'",
+    ):
+        _row("YHR019C_02", S4_YHR019C_02, s1)
+
+
+def test_a_blank_yorfs_with_filled_yorf_columns_is_refused() -> None:
+    s4 = {**S4_YHR019C_02, "Yorfs": None}
+    s1 = {**S1_YHR019C_02, "Yorfs": None}
+    with pytest.raises(
+        m.ReleaseShapeError, match="YHR019C_02: Yorfs is blank but Yorf columns are not"
+    ):
+        _row("YHR019C_02", s4, s1)
+
+
+def test_a_common_name_on_a_guide_with_no_target_is_refused() -> None:
+    s4 = {**S4_Q0010_01, "Gene1": "COX1"}
+    with pytest.raises(
+        m.ReleaseShapeError,
+        match="Q0010_01: no target gene but Gene1='COX1' is released",
+    ):
+        _row("Q0010_01", s4, S1_Q0010_01)
+
+
+def test_manifest_sha256_returns_the_pin_and_refuses_an_absent_path() -> None:
+    manifest = Manifest(
+        citation_key=m.CITATION_KEY,
+        files=[
+            ArtifactRecord(
+                path=m.TABLE_S1_REL, role="si_data", bytes=1, sha256="c" * 64
+            )
+        ],
+    )
+    assert m.manifest_sha256(manifest, m.TABLE_S1_REL) == "c" * 64
+    with pytest.raises(KeyError, match="si/si5.txt is not in the raw-mirror manifest"):
+        m.manifest_sha256(manifest, m.TABLE_S4_REL)
+
+
+def test_linking_refuses_a_pinned_table_absent_from_the_mirror(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mirror = tmp_path / m.RAW_DIR_REL
+    mirror.mkdir(parents=True)
+    manifest = Manifest(
+        citation_key=m.CITATION_KEY,
+        files=[
+            ArtifactRecord(
+                path=m.TABLE_S1_REL, role="si_data", bytes=1, sha256=m.TABLE_S1_SHA256
+            ),
+            ArtifactRecord(
+                path=m.TABLE_S4_REL, role="si_data", bytes=1, sha256=m.TABLE_S4_SHA256
+            ),
+        ],
+    )
+    (mirror / "manifest.json").write_text(manifest.model_dump_json())
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    raw_dir = tmp_path / "raw"
+    with pytest.raises(
+        RuntimeError,
+        match=f"required raw artifact missing from mirror: {mirror / m.TABLE_S1_REL}",
+    ):
+        m._link_tables(str(raw_dir))
+    assert raw_dir.is_dir()
+    assert list(raw_dir.iterdir()) == []
+
+
+def _write_design(path: Path, n_rows: int, columns: tuple[str, ...]) -> Path:
+    """A tab-separated Table S1 of ``n_rows`` guides ``G0..`` with blank cells."""
+    frame = pd.DataFrame({column: [""] * n_rows for column in columns})
+    frame[columns[0]] = [f"G{i}" for i in range(n_rows)]
+    frame.to_csv(path, sep="\t", index=False)
+    return path
+
+
+def test_read_design_table_indexes_the_pinned_rows_by_guide(tmp_path: Path) -> None:
+    path = _write_design(
+        tmp_path / "si1.txt", m.EXPECTED_DESIGN_ROWS, m.TABLE_S1_COLUMNS
+    )
+    frame = m.read_design_table(path)
+    assert frame.index.name == "Guide"
+    assert len(frame) == 61094
+    assert frame.index[0] == "G0" and frame.index[-1] == "G61093"
+    assert tuple(frame.columns) == m.TABLE_S1_COLUMNS[1:]
+
+
+def test_read_design_table_refuses_a_changed_header_or_row_count(
+    tmp_path: Path,
+) -> None:
+    renamed = ("Guide", *m.TABLE_S1_COLUMNS[1:-1], "Spacer")
+    with pytest.raises(m.ReleaseShapeError, match="Table S1 header is"):
+        m.read_design_table(_write_design(tmp_path / "a.txt", 3, renamed))
+    with pytest.raises(
+        m.ReleaseShapeError, match="Table S1 has 3 rows, not the pinned 61094"
+    ):
+        m.read_design_table(_write_design(tmp_path / "b.txt", 3, m.TABLE_S1_COLUMNS))
+
+
+def _write_fitness(path: Path, labels: list[str], columns: tuple[str, ...]) -> Path:
+    """A comma-separated Table S4 whose row labels are ``labels``."""
+    frame = pd.DataFrame(
+        {column: [0.5] * len(labels) for column in columns},
+        index=pd.Index(labels, name=""),
+    )
+    frame.to_csv(path)
+    return path
+
+
+def test_read_fitness_table_keeps_the_pinned_rows_and_the_two_held_out_labels(
+    tmp_path: Path,
+) -> None:
+    labels = [f"G{i}" for i in range(m.EXPECTED_RECORDS)] + [m.ROW_EMPTY, m.ROW_BAD]
+    frame = m.read_fitness_table(
+        _write_fitness(tmp_path / "si5.txt", labels, m.TABLE_S4_COLUMNS)
+    )
+    assert len(frame) == 35248
+    assert frame.index[-2:].tolist() == ["Empty", "bad"]
+    assert frame["lfcMean"].tolist()[-2:] == [0.5, 0.5]
+
+
+def test_read_fitness_table_refuses_a_changed_shape_or_a_lost_label(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(m.ReleaseShapeError, match="Table S4 header is"):
+        m.read_fitness_table(
+            _write_fitness(tmp_path / "a.txt", ["G0"], m.TABLE_S4_COLUMNS[:-1])
+        )
+    with pytest.raises(
+        m.ReleaseShapeError, match="Table S4 has 1 rows, not the pinned 35248"
+    ):
+        m.read_fitness_table(
+            _write_fitness(tmp_path / "b.txt", ["G0"], m.TABLE_S4_COLUMNS)
+        )
+    labels = [f"G{i}" for i in range(m.EXPECTED_SOURCE_ROWS - 1)] + [m.ROW_EMPTY]
+    with pytest.raises(m.ReleaseShapeError, match="Table S4 has no 'bad' row"):
+        m.read_fitness_table(
+            _write_fitness(tmp_path / "c.txt", labels, m.TABLE_S4_COLUMNS)
+        )
 
 
 # --------------------------------------------------------------------------- #

@@ -644,55 +644,11 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 1 (#913, Borchert 2023 two-arm fitness contrasts).
     # + 2 (#1175, Choe 2019's per-culture absolute growth rates and metabolites).
     # + 1 (#1176, Muenzner 2024 SI Table 13 time course, one record per culture).
-    assert (
-        len(dataset_adapter_map)
-        == 110
-        + 1
-        + 1
-        + 6
-        + 2
-        + 3
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 4
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 2
-        + 3
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 2
-        + 1  # #879 Wang 2018 Supplementary Data 5 gene-level calls
-        + 1
-        + 2  # #1175 Choe 2019 absolute growth rates and metabolites
-        + 1  # #1178 Schmidt 2016 Table S8 per-culture intensities
-        + 1  # #1176 Muenzner 2024 SI Table 13 time course
-        + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
-        + 1  # #1178 Fang 2025's per-replicate FFA titers
-    )
+    # Re-derived 2026-11-30 from the merged tree (len(dataset_adapter_map) with the
+    # Momen-Roknabadi 2020 CRISPRi depletion class registered): 176. The per-row
+    # history above is kept; a later registration re-derives this total, it does not
+    # append a delta.
+    assert len(dataset_adapter_map) == 176
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
         "AminoAcidCooper2010Dataset",
@@ -701,6 +657,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "CellYieldDeChiara2022Dataset",
         "CrisprMagicLian2019Dataset",
         "CrispriChemgenSmith2016Dataset",
+        "CrispriDepletionMomenRoknabadi2020Dataset",
         "CrispriMormino2022Dataset",
         "CrispriSegregantHale2024Dataset",
         "DoublingTimeDeChiara2022Dataset",

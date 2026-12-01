@@ -2304,6 +2304,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # 10,654 culture records, one per replicate culture Additional files 6 and 7
         # release (7,216 + 3,438)
         "crispri_chemgen_smith2016": 17707,
+        # one record per released replicate cell of Supplementary Data 5 (85,219 minus
+        # the 3,767 released as the text 'nan')
+        "crispri_depletion_momen_roknabadi2020": 81452,
     }
     assert {
         name
@@ -2419,7 +2422,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 14  # METABOLITE_DATASETS
         + 5  # PROTEIN_DATASETS
         + 6  # RNASEQ_DATASETS
-        + 16  # ENVIRONMENT_RESPONSE_DATASETS
+        + 17  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

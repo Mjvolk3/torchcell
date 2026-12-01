@@ -145,6 +145,10 @@ def _pins_from_constants(
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
         },
+        "CrispriDepletionMomenRoknabadi2020Dataset": lambda: {
+            m.SCORES_FILENAME: m.SCORES_SHA256,
+            m.FREQUENCY_FILENAME: m.FREQUENCY_SHA256,
+        },
         "EnvChemgenMota2024Dataset": lambda: {
             spec["filename"]: spec["sha256"] for spec in m._ACID_SPECS
         },
@@ -558,6 +562,20 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "INFO_REL",
         "INFO_SHA256",
         (("REPORT_REL", "REPORT_SHA256", "REPORT_FILENAME"),),
+    ),
+    (
+        "momen_roknabadi2020",
+        "CrispriDepletionMomenRoknabadi2020Dataset",
+        "SCORES_REL",
+        "SCORES_SHA256",
+        (),
+    ),
+    (
+        "momen_roknabadi2020",
+        "CrispriDepletionMomenRoknabadi2020Dataset",
+        "FREQUENCY_REL",
+        "FREQUENCY_SHA256",
+        (("SCORES_REL", "SCORES_SHA256", "SCORES_FILENAME"),),
     ),
     ("mormino2022", "CrispriMormino2022Dataset", "PDF_REL", "PDF_SHA256", ()),
     (

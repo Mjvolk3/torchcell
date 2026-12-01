@@ -30,7 +30,7 @@ DEFAULT_MODELS: dict[StageName, str] = {
     StageName.register: "claude-fable-5-2",
     StageName.build: "claude-sonnet-5-5",
     StageName.review: "claude-opus-5-5",
-    StageName.pr: "claude-haiku-5-5",
+    StageName.pr: "claude-sonnet-5-5",
     StageName.ci: "claude-sonnet-5-5",
 }
 DEFAULT_MAX_TURNS: dict[StageName, int] = {
@@ -40,7 +40,7 @@ DEFAULT_MAX_TURNS: dict[StageName, int] = {
     StageName.register: 200,
     StageName.build: 120,
     StageName.review: 120,
-    StageName.pr: 60,
+    StageName.pr: 100,
     StageName.ci: 150,
 }
 

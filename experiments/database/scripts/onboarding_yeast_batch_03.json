@@ -1,0 +1,127 @@
+[
+ {
+  "row_name": "Jackson 2023 (wild-type scRNA-seq time course for RNA kinetics)",
+  "doi": "10.1101/2023.09.21.558277",
+  "slug": "jackson2023"
+ },
+ {
+  "row_name": "Brettner 2024 (ultra-high-throughput yeast scRNA-seq)",
+  "doi": "10.1002/yea.3927",
+  "slug": "brettner2024"
+ },
+ {
+  "row_name": "Mulleder 2012 (prototrophic deletion collection)",
+  "doi": "10.1038/nbt.2442",
+  "slug": "mulleder2012"
+ },
+ {
+  "row_name": "Su 2023 (single-cell transcriptomes under four stresses)",
+  "doi": "10.1186/s12864-023-09184-w",
+  "slug": "su2023"
+ },
+ {
+  "row_name": "Wang 2022 (single-cell transcriptomes across replicative aging)",
+  "doi": "10.1111/acel.13712",
+  "slug": "wang2022"
+ },
+ {
+  "row_name": "Aulakh 2025 (genome-scale ionome)",
+  "doi": "10.1016/j.cels.2025.101319",
+  "slug": "aulakh2025"
+ },
+ {
+  "row_name": "Leutert 2023 (phosphoproteome x 101 conditions)",
+  "doi": "10.1038/s41594-023-01115-3",
+  "slug": "leutert2023"
+ },
+ {
+  "row_name": "Brauer 2008 (growth-rate-controlled chemostat transcriptome)",
+  "doi": "10.1091/mbc.e07-08-0779",
+  "slug": "brauer2008"
+ },
+ {
+  "row_name": "Hackett 2016 (SIMMER multi-omic flux)",
+  "doi": "10.1126/science.aaf2786",
+  "slug": "hackett2016"
+ },
+ {
+  "row_name": "Ambroset 2014 (metabolite QTL)",
+  "doi": "10.1371/journal.pgen.1004142",
+  "slug": "ambroset2014"
+ },
+ {
+  "row_name": "Blank 2005 (13C metabolic flux)",
+  "doi": "10.1186/gb-2005-6-6-r49",
+  "slug": "blank2005"
+ },
+ {
+  "row_name": "Airoldi 2016 (nitrogen-limited steady-state and dynamic transcriptome)",
+  "doi": "10.1091/mbc.e14-05-1013",
+  "slug": "airoldi2016"
+ },
+ {
+  "row_name": "Martin-Perez 2017 (protein half-lives)",
+  "doi": "10.1016/j.cels.2017.08.008",
+  "slug": "martinperez2017"
+ },
+ {
+  "row_name": "Boer 2010 (metabolome across nutrient limitations)",
+  "doi": "10.1091/mbc.e09-07-0597",
+  "slug": "boer2010"
+ },
+ {
+  "row_name": "Tengolics 2024 (domestication metabolome)",
+  "doi": "10.1073/pnas.2313354121",
+  "slug": "tengolics2024"
+ },
+ {
+  "row_name": "Eder 2020 (flux QTL)",
+  "doi": "10.1038/s41598-020-57857-3",
+  "slug": "eder2020"
+ },
+ {
+  "row_name": "Yu 2021 (proteome and metabolome under nitrogen limitation)",
+  "doi": "10.7554/elife.65722",
+  "slug": "yu2021"
+ },
+ {
+  "row_name": "de Boer 2020 (100M random promoters)",
+  "doi": "10.1038/s41587-019-0315-8",
+  "slug": "deboer2020"
+ },
+ {
+  "row_name": "Lee 2014 (HIP-HOP fitness signatures)",
+  "doi": "10.1126/science.1250217",
+  "slug": "lee2014"
+ },
+ {
+  "row_name": "Nguyen Ba 2022 (barcoded bulk QTL, 100k segregants)",
+  "doi": "10.7554/elife.73983",
+  "slug": "nguyenba2022"
+ },
+ {
+  "row_name": "Galardini 2019 (four backgrounds x 38 conditions)",
+  "doi": "10.15252/msb.20198831",
+  "slug": "galardini2019"
+ },
+ {
+  "row_name": "Dutta 2026 (barcoded natural-isolate chemical response)",
+  "doi": "10.1038/s41467-026-73532-z",
+  "slug": "dutta2026"
+ },
+ {
+  "row_name": "Li 2016 (tRNA fitness landscape)",
+  "doi": "10.1126/science.aae0568",
+  "slug": "li2016"
+ },
+ {
+  "row_name": "Domingo 2018 (tRNA double-mutant landscape)",
+  "doi": "10.1038/s41586-018-0170-7",
+  "slug": "domingo2018"
+ },
+ {
+  "row_name": "Peeters 2021 (fermentation-trait QTL atlas)",
+  "doi": "10.1186/s13068-021-02059-w",
+  "slug": "peeters2021"
+ }
+]

@@ -176,3 +176,62 @@ def test_ci_check_gives_up_after_the_timeout(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(stages_module, "in_worktree", fake_gh([pending] * 5))
     result = check_ci(make_run(), sleep=lambda s: None, timeout_s=120.0)
     assert result.ok is False and result.message == "CI still pending after 120 s"
+
+
+def pr_gh(body: str | None, dirty: str = "") -> object:
+    """An ``in_worktree`` stand-in for the pull request check."""
+
+    class Proc:
+        def __init__(self, stdout: str) -> None:
+            self.stdout, self.stderr, self.returncode = stdout, "", 0
+
+    def run(run: object, cmd: list[str]) -> Proc:
+        if cmd[:2] == ["git", "status"]:
+            return Proc(dirty)
+        found = [] if body is None else [{"number": 1400, "body": body}]
+        return Proc(json.dumps(found))
+
+    return run
+
+
+def test_pr_check_requires_every_template_section(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    headings = stages_module.pr_headings()
+    assert headings == [
+        "## Dataset",
+        "## Record accounting",
+        "## What the data looks like",
+        "## Shape in the ontology",
+        "## Ontology and schema changes",
+        "## Similar datasets",
+        "## Difficulties and how they were resolved",
+        "## Unusual properties",
+        "## Verification",
+    ]
+    full = "\n\ntext\n\n".join(headings)
+    monkeypatch.setattr(stages_module, "in_worktree", pr_gh(full))
+    assert stages_module.check_pr(make_run()).message == "PR #1400"
+    partial = full.replace("## Similar datasets", "## Related")
+    monkeypatch.setattr(stages_module, "in_worktree", pr_gh(partial))
+    result = stages_module.check_pr(make_run())
+    assert not result.ok
+    assert result.message == (
+        "PR #1400 body lacks the template sections: ## Similar datasets"
+    )
+    monkeypatch.setattr(stages_module, "in_worktree", pr_gh(None))
+    assert stages_module.check_pr(make_run()).message == "no open pull request"
+    monkeypatch.setattr(stages_module, "in_worktree", pr_gh(full, dirty=" M a.py"))
+    assert stages_module.check_pr(make_run()).message == "uncommitted changes:\nM a.py"
+
+
+def test_pr_prompt_carries_the_template_and_the_card_command(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    stage = next(s for s in stages_module.STAGES if s.name is StageName.pr)
+    prompt = stage.prompt(make_run())
+    assert "scripts/onboarding_data_card.py <Class>" in prompt
+    assert "{" not in prompt.split("The body template:")[0]
+    assert prompt.rstrip().endswith("tracking issue number.")
+    assert all(h in prompt for h in stages_module.pr_headings())

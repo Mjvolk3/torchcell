@@ -30,6 +30,7 @@ from torchcell.verification.report import VerificationReport
 
 PROMPTS = Path(__file__).parent / "prompts"
 REPO = Path(__file__).parents[2]
+PR_TEMPLATE = PROMPTS / "pr_template.md"
 LIBRARY_DIRNAME = "torchcell-library"
 RAW_DIRNAME = "torchcell-raw"
 
@@ -69,10 +70,14 @@ class Stage(BaseModel):
             "mirror_dir": str(mirror_root() / (run.citation_key or "")),
             "raw_dir": str(raw_root() / (run.citation_key or "")),
             "dataset_classes": ", ".join(run.dataset_classes()),
+            "pipeline_checkout": str(REPO),
         }
         text = (PROMPTS / "candidate.md").read_text() + "\n"
         text += (PROMPTS / f"{self.name}.md").read_text()
-        return text.format(**fields)
+        text = text.format(**fields)
+        if self.name is StageName.pr:
+            text += PR_TEMPLATE.read_text()
+        return text
 
 
 def system_prompt(*, lean: bool = False) -> str:
@@ -372,8 +377,15 @@ def check_build(run: CandidateRun) -> CheckResult:
     return CheckResult(ok=True, message="\n".join(lines))
 
 
+def pr_headings() -> list[str]:
+    """The section headings every dataset pull request body must carry."""
+    return [
+        line for line in PR_TEMPLATE.read_text().splitlines() if line.startswith("## ")
+    ]
+
+
 def check_pr(run: CandidateRun) -> CheckResult:
-    """The branch is pushed, clean and has an open pull request."""
+    """The branch is pushed, clean, and its open pull request follows the template."""
     dirty = in_worktree(run, ["git", "status", "--short"]).stdout.strip()
     if dirty:
         return CheckResult(ok=False, message=f"uncommitted changes:\n{tail(dirty, 10)}")
@@ -381,13 +393,21 @@ def check_pr(run: CandidateRun) -> CheckResult:
         run,
         [
             "gh", "pr", "list", "--head", run.candidate.branch, "--state", "open",
-            "--json", "number", "--jq", ".[0].number",
+            "--json", "number,body",
         ],
     )  # fmt: skip
-    number = proc.stdout.strip()
-    return CheckResult(
-        ok=bool(number), message=f"PR #{number}" if number else "no open pull request"
-    )
+    found: list[dict[str, object]] = json.loads(proc.stdout or "[]")
+    if not found:
+        return CheckResult(ok=False, message="no open pull request")
+    body = str(found[0]["body"])
+    missing = [h for h in pr_headings() if h not in body.splitlines()]
+    if missing:
+        return CheckResult(
+            ok=False,
+            message=f"PR #{found[0]['number']} body lacks the template sections: "
+            + "; ".join(missing),
+        )
+    return CheckResult(ok=True, message=f"PR #{found[0]['number']}")
 
 
 STAGES: tuple[Stage, ...] = (

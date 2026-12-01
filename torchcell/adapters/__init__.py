@@ -164,6 +164,15 @@ from .goodall2018_adapter import (
 from .goodall2018_graded_adapter import (
     GradedGeneEssentialityGoodall2018Adapter as GradedGeneEssentialityGoodall2018Adapter,
 )
+from .guo2018_adapter import (
+    CrisprOrfSmorfDeletionGuo2018Adapter as CrisprOrfSmorfDeletionGuo2018Adapter,
+)
+from .guo2018_adapter import (
+    CrisprSgs1SubstitutionGuo2018Adapter as CrisprSgs1SubstitutionGuo2018Adapter,
+)
+from .guo2018_adapter import (
+    CrisprSgs1TilingGuo2018Adapter as CrisprSgs1TilingGuo2018Adapter,
+)
 from .gupta2024_adapter import (
     ProteinTurnoverGupta2024Adapter as ProteinTurnoverGupta2024Adapter,
 )
@@ -546,6 +555,9 @@ environment_adapters = [
     "HomHillenmeyer2008Adapter",
     "EnvChemgenParsons2006Adapter",
     "EnvChemgenYoshikawa2009Adapter",
+    "CrisprSgs1TilingGuo2018Adapter",
+    "CrisprSgs1SubstitutionGuo2018Adapter",
+    "CrisprOrfSmorfDeletionGuo2018Adapter",
 ]
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]

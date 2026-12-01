@@ -43,7 +43,10 @@ from torchcell.adapters import (
     CrispriKnockdownYunus2026Adapter,
     CrispriPanelProteomeYunus2026Adapter,
     CrispriScreenRousset2018Adapter,
+    CrisprOrfSmorfDeletionGuo2018Adapter,
     CrisprPineneToleranceNiu2019Adapter,
+    CrisprSgs1SubstitutionGuo2018Adapter,
+    CrisprSgs1TilingGuo2018Adapter,
     DmfCostanzo2016Adapter,
     DmfKuzmin2018Adapter,
     DmfKuzmin2020Adapter,
@@ -400,6 +403,11 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.guo2018 import (
+    CrisprOrfSmorfDeletionGuo2018Dataset,
+    CrisprSgs1SubstitutionGuo2018Dataset,
+    CrisprSgs1TilingGuo2018Dataset,
+)
 from torchcell.datasets.scerevisiae.hackett2020 import (
     InductionTimecourseHackett2020Dataset,
 )
@@ -562,6 +570,9 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    CrisprSgs1TilingGuo2018Dataset: CrisprSgs1TilingGuo2018Adapter,
+    CrisprSgs1SubstitutionGuo2018Dataset: CrisprSgs1SubstitutionGuo2018Adapter,
+    CrisprOrfSmorfDeletionGuo2018Dataset: CrisprOrfSmorfDeletionGuo2018Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

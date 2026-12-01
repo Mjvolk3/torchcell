@@ -1,0 +1,907 @@
+{
+  "record_version": 1,
+  "slug": "mukherjee2021-lag-time-and-optical-density-yield",
+  "date": "2026-11-30",
+  "pr": 1307,
+  "author_kind": "agent",
+  "base_commit": "1692556414003605c716b7b01dfa19ef1f816f3b",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "ABSOLUTE_MEASUREMENT_TYPES",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "673747f25de4a67c660cdb686eb5ca47eb436864d70e4895fbacb236311e9cb2",
+      "fingerprint_after": "835b75215fa2c10320c7d6a0ec8593840601dbcc9c3635f7a40362b03a212f46",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['MeasurementType.lag_time', 'MeasurementType.optical_density_yield']"
+      ]
+    },
+    {
+      "symbol": "MeasurementType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "100e648ca10dc245bd9fb8ac04af14c6d3fa5bdf829bdde5c708717a41d34ed8",
+      "fingerprint_after": "18a007881b9ebb7e06acbbbedf7e8427b60c93c039887cbad1a27e6910722608",
+      "impact": "stale",
+      "reasons": [
+        "added member/const 'lag_time'",
+        "added member/const 'optical_density_yield'"
+      ]
+    }
+  ],
+  "correctness_argument": "Mukherjee 2021 Data5.xlsx releases three per-culture quantities for each of 190 Bioscreen wells: 'Absolute Lag', 'Absolute Generation time' and 'Absolute Yield' (36 culture columns, 2,015 values each). The loader stored the generation times (MeasurementType.growth_rate) and held out the 2,015 lags and 2,015 yields because no MeasurementType member names them. Constitution principle 2 (the data is the data) allows one drop, an author withdrawal; a missing vocabulary member is not one, and the strain, medium, inducer and acetic acid dose of every held-out value are identified, so the experiment is one the ontology can state. The additive route is two new members. lag_time: the duration before a liquid culture resumes growth, a time and not a rate; the paper treats it as its own readout and reports it uncorrelated with generation time and yield, so folding it into growth_rate would change that member's meaning. optical_density_yield: the growth yield a curve extractor reports on the calibrated OD600 scale; cell_yield is defined as a calibrated cell count of a colony population and optical_density as one end-point reading after a stated incubation, so neither names it without a field_meaning change. Both are absolute quantities on the assay's own scale, so they join ABSOLUTE_MEASUREMENT_TYPES, which lets the verifier's reference_centered=False branch accept their records; that branch still refuses every type outside the set, so the relief stays narrow. No existing member, record or served value changes: the change only adds two enum values and two set members. The lag's time unit is not printed by the article or the Data5 README, so the store carries a typed ProvenanceGap on units rather than an assumed 'h'.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "PRECOG growth lag, generation time and growth yield from calibrated OD600",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "mukherjeeCRISPRInterferenceScreen2021",
+        "sha256": "a1b8fcc13a6182844dac8ea7a6d259018fd90aa438d2b6ff57a21372db8a5e48",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Materials and Methods, ATc titration (the Bioscreen validation uses the same phenotype extraction)",
+        "retrieved": null
+      },
+      "quote": "values and smoothed before the growth lag, generation time, and growth yield were estimated using PRECOG software (65).",
+      "note": null
+    },
+    {
+      "value": "the lag is a readout independent of generation time and yield",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "mukherjeeCRISPRInterferenceScreen2021",
+        "sha256": "a1b8fcc13a6182844dac8ea7a6d259018fd90aa438d2b6ff57a21372db8a5e48",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Results, liquid validation",
+        "retrieved": null
+      },
+      "quote": "neither the generation time nor the yield correlated with the lag phase, indicating that the length of the lag phase is an independent physiological feature under acetic acid stress.",
+      "note": null
+    },
+    {
+      "value": "Ctrl_Lag_R1",
+      "provenance": {
+        "source_uri": "data/Data5.xlsx",
+        "citation_key": "mukherjeeCRISPRInterferenceScreen2021",
+        "sha256": "6c5486e90932c2239df2dcb3ee66b7835351775bed99b81affdfde59d4b4bbf7",
+        "method": "openpyxl cell text",
+        "page": "Data5.xlsx, sheet 'README'",
+        "retrieved": null
+      },
+      "quote": "Absolute Lag at Basal condition Replica 1",
+      "note": null
+    },
+    {
+      "value": "Ctrl_Yield_R1",
+      "provenance": {
+        "source_uri": "data/Data5.xlsx",
+        "citation_key": "mukherjeeCRISPRInterferenceScreen2021",
+        "sha256": "6c5486e90932c2239df2dcb3ee66b7835351775bed99b81affdfde59d4b4bbf7",
+        "method": "openpyxl cell text",
+        "page": "Data5.xlsx, sheet 'README'",
+        "retrieved": null
+      },
+      "quote": "Absolute Yield at Basal condition Replica 1",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Keep the Lag and Yield columns held out in the loader ledger pending an owner decision",
+      "why_rejected": "4,030 released per-culture measurements of identified strains in identified environments would stay unstored. An added enum member is additive and is not a sign-off kind (SIGN_OFF_KINDS), so the hold was not required by the schema-change rules, and principle 2 does not list a missing vocabulary member as a reason to drop."
+    },
+    {
+      "alternative": "Store the lag under MeasurementType.growth_rate",
+      "why_rejected": "growth_rate is 'absolute or normalized growth rate / doubling time'. A lag is the time before growth resumes, a different parameter of the curve that the source reports as uncorrelated with the generation time; storing it there is a field_meaning change and would mix two quantities under one member."
+    },
+    {
+      "alternative": "Store the yield under MeasurementType.cell_yield or MeasurementType.optical_density",
+      "why_rejected": "cell_yield is documented as an absolute number of cells from calibrated colony images, and optical_density as one end-point absorbance after a stated incubation. A PRECOG growth yield is a curve parameter in OD units: widening either member is a field_meaning change that needs the owner's sign-off, and would make existing De Chiara 2022 or Baba 2006 records ambiguous."
+    },
+    {
+      "alternative": "One generic 'growth_curve_parameter' member with the quantity named in units",
+      "why_rejected": "units is free text and 'NOT a substitute' for the typed axis (EnvironmentResponsePhenotype docstring); a lag and a yield would be indistinguishable to a typed query."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/baba2006_growth.py",
+      "dataset_classes": [
+        "GrowthYieldBaba2006Dataset"
+      ],
+      "served_classes": [
+        "GrowthYieldBaba2006Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017_doubling_time.py",
+      "dataset_classes": [
+        "DoublingTimeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "DoublingTimeCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/campos2018.py",
+      "dataset_classes": [
+        "GrowthRateCampos2018Dataset",
+        "MorphologyCampos2018Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateCampos2018Dataset",
+        "MorphologyCampos2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/choe2019_growth_rate.py",
+      "dataset_classes": [
+        "GrowthRateChoe2019Dataset",
+        "AbsoluteGrowthRateChoe2019Dataset",
+        "MetaboliteChoe2019Dataset",
+        "TranscriptionFactorKnockoutChoe2019Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateChoe2019Dataset",
+        "TranscriptionFactorKnockoutChoe2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/choe2025.py",
+      "dataset_classes": [
+        "CrispriChemgenChoe2025Dataset"
+      ],
+      "served_classes": [
+        "CrispriChemgenChoe2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/cui2018.py",
+      "dataset_classes": [
+        "CrispriKnockdownCui2018Dataset"
+      ],
+      "served_classes": [
+        "CrispriKnockdownCui2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/fang2025.py",
+      "dataset_classes": [
+        "CrispriGuideFfaEnrichmentFang2025Dataset",
+        "FfaTiterFang2025Dataset"
+      ],
+      "served_classes": [
+        "CrispriGuideFfaEnrichmentFang2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/fitness_browser_ecoli.py",
+      "dataset_classes": [
+        "FitnessBrowserEcoliDataset"
+      ],
+      "served_classes": [
+        "FitnessBrowserEcoliDataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/girgis2009.py",
+      "dataset_classes": [
+        "EnvChemgenGirgis2009Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenGirgis2009Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/hawkins2020.py",
+      "dataset_classes": [
+        "MismatchCrispriFitnessHawkins2020Dataset"
+      ],
+      "served_classes": [
+        "MismatchCrispriFitnessHawkins2020Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/lamoureux2023_growth.py",
+      "dataset_classes": [
+        "GrowthRateLamoureux2023Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateLamoureux2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/mutalik2020.py",
+      "dataset_classes": [
+        "PhageRbTnseqMutalik2020Dataset"
+      ],
+      "served_classes": [
+        "PhageRbTnseqMutalik2020Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/nichols2011.py",
+      "dataset_classes": [
+        "EnvChemgenNichols2011Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenNichols2011Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/niu2019.py",
+      "dataset_classes": [
+        "CrisprPineneToleranceNiu2019Dataset",
+        "PineneFoldChangeNiu2019Dataset"
+      ],
+      "served_classes": [
+        "CrisprPineneToleranceNiu2019Dataset",
+        "PineneFoldChangeNiu2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/price2018.py",
+      "dataset_classes": [
+        "RbTnseqPrice2018EcoliDataset",
+        "GeneEssentialityPrice2018EcoliDataset"
+      ],
+      "served_classes": [
+        "GeneEssentialityPrice2018EcoliDataset",
+        "RbTnseqPrice2018EcoliDataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/rousset2018.py",
+      "dataset_classes": [
+        "CrispriScreenRousset2018Dataset"
+      ],
+      "served_classes": [
+        "CrispriScreenRousset2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schmidt2016_growth_rate.py",
+      "dataset_classes": [
+        "GrowthRateSchmidt2016Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateSchmidt2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schmidt2016_s23_growth_rate.py",
+      "dataset_classes": [
+        "GrowthRateS23Schmidt2016Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateS23Schmidt2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/shiver2016.py",
+      "dataset_classes": [
+        "EnvChemgenShiver2016Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenShiver2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/teteneva2024.py",
+      "dataset_classes": [
+        "RbTnseqTeteneva2024Dataset"
+      ],
+      "served_classes": [
+        "RbTnseqTeteneva2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/wang2015.py",
+      "dataset_classes": [
+        "EnvChemgenWang2015Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenWang2015Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/wang2018.py",
+      "dataset_classes": [
+        "CrispriGuideFitnessWang2018Dataset",
+        "CrispriGeneFitnessWang2018Dataset"
+      ],
+      "served_classes": [
+        "CrispriGeneFitnessWang2018Dataset",
+        "CrispriGuideFitnessWang2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/wang2024.py",
+      "dataset_classes": [
+        "EnvChemgenWang2024Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenWang2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/wetmore2015.py",
+      "dataset_classes": [
+        "RbTnseqWetmore2015Dataset"
+      ],
+      "served_classes": [
+        "RbTnseqWetmore2015Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023.py",
+      "dataset_classes": [
+        "RbTnseqBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "RbTnseqBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2024.py",
+      "dataset_classes": [
+        "RbTnseqBorchert2024Dataset"
+      ],
+      "served_classes": [
+        "RbTnseqBorchert2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/fitness_browser_putida.py",
+      "dataset_classes": [
+        "FitnessBrowserPutidaDataset"
+      ],
+      "served_classes": [
+        "FitnessBrowserPutidaDataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2025.py",
+      "dataset_classes": [
+        "IsoprenolToleranceLim2025Dataset",
+        "TaleGrowthRateLim2025Dataset",
+        "ProteomeLim2025Dataset",
+        "ProteomeFoldChangeLim2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolToleranceLim2025Dataset",
+        "ProteomeFoldChangeLim2025Dataset",
+        "ProteomeLim2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/menasalvas2025.py",
+      "dataset_classes": [
+        "IsoprenolSelectionMenasalvas2025Dataset",
+        "ProteomeMenasalvas2025Dataset",
+        "_MetabolitePhaseDataset",
+        "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+        "MetaboliteProductionPhaseMenasalvas2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolSelectionMenasalvas2025Dataset",
+        "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+        "MetaboliteProductionPhaseMenasalvas2025Dataset",
+        "ProteomeMenasalvas2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/royet2025.py",
+      "dataset_classes": [
+        "EnvMetalTnseqRoyet2025Dataset",
+        "GradedGeneEssentialityRoyet2025Dataset"
+      ],
+      "served_classes": [
+        "EnvMetalTnseqRoyet2025Dataset",
+        "GradedGeneEssentialityRoyet2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/thompson2019_valerolactam.py",
+      "dataset_classes": [
+        "_Thompson2019Dataset",
+        "ValerolactamTiterThompson2019Dataset",
+        "LactamGrowthRateThompson2019Dataset"
+      ],
+      "served_classes": [
+        "LactamGrowthRateThompson2019Dataset",
+        "ValerolactamTiterThompson2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/auesukaree2009.py",
+      "dataset_classes": [
+        "EnvChemgenAuesukaree2009Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenAuesukaree2009Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/bloom2019.py",
+      "dataset_classes": [
+        "Bloom2019Dataset"
+      ],
+      "served_classes": [
+        "Bloom2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/costanzo2021.py",
+      "dataset_classes": [
+        "EnvChemgenCostanzo2021Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenCostanzo2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hale2024.py",
+      "dataset_classes": [
+        "CrispriSegregantHale2024Dataset"
+      ],
+      "served_classes": [
+        "CrispriSegregantHale2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hillenmeyer2008.py",
+      "dataset_classes": [
+        "HetHillenmeyer2008Dataset",
+        "HomHillenmeyer2008Dataset"
+      ],
+      "served_classes": [
+        "HetHillenmeyer2008Dataset",
+        "HomHillenmeyer2008Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/lian2019.py",
+      "dataset_classes": [
+        "CrisprMagicLian2019Dataset"
+      ],
+      "served_classes": [
+        "CrisprMagicLian2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mormino2022.py",
+      "dataset_classes": [
+        "CrispriMormino2022Dataset"
+      ],
+      "served_classes": [
+        "CrispriMormino2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mota2024.py",
+      "dataset_classes": [
+        "EnvChemgenMota2024Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenMota2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mukherjee2021.py",
+      "dataset_classes": [
+        "_Mukherjee2021Dataset",
+        "_ScanomaticMukherjee2021Dataset",
+        "GenerationTimeMukherjee2021Dataset",
+        "CellYieldMukherjee2021Dataset",
+        "LscGenerationTimeMukherjee2021Dataset",
+        "LscCellYieldMukherjee2021Dataset",
+        "_BioscreenMukherjee2021Dataset",
+        "BioscreenGenerationTimeMukherjee2021Dataset",
+        "BioscreenLagTimeMukherjee2021Dataset",
+        "BioscreenYieldMukherjee2021Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/parsons2006.py",
+      "dataset_classes": [
+        "EnvChemgenParsons2006Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenParsons2006Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/peter2018.py",
+      "dataset_classes": [
+        "IsolateGrowthPeter2018Dataset"
+      ],
+      "served_classes": [
+        "IsolateGrowthPeter2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/smith2006.py",
+      "dataset_classes": [
+        "FattyAcidSmith2006Dataset"
+      ],
+      "served_classes": [
+        "FattyAcidSmith2006Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/smith2016.py",
+      "dataset_classes": [
+        "CrispriChemgenSmith2016Dataset"
+      ],
+      "served_classes": [
+        "CrispriChemgenSmith2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/vanacloig2022.py",
+      "dataset_classes": [
+        "EnvChemgenVanacloig2022Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenVanacloig2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/wildenhain2015.py",
+      "dataset_classes": [
+        "EnvChemgenWildenhain2015Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenWildenhain2015Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yeastphenome.py",
+      "dataset_classes": [
+        "YeastPhenomeDataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yoshikawa2009.py",
+      "dataset_classes": [
+        "EnvChemgenYoshikawa2009Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenYoshikawa2009Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "MeasurementType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "Bloom2019Dataset",
+    "CellYieldDeChiara2022Dataset",
+    "CrisprMagicLian2019Dataset",
+    "CrisprPineneToleranceNiu2019Dataset",
+    "CrispriChemgenChoe2025Dataset",
+    "CrispriChemgenSmith2016Dataset",
+    "CrispriGeneFitnessWang2018Dataset",
+    "CrispriGuideFfaEnrichmentFang2025Dataset",
+    "CrispriGuideFitnessWang2018Dataset",
+    "CrispriKnockdownCui2018Dataset",
+    "CrispriMormino2022Dataset",
+    "CrispriScreenRousset2018Dataset",
+    "CrispriSegregantHale2024Dataset",
+    "DoublingTimeCaglar2017Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenAuesukaree2009Dataset",
+    "EnvChemgenCostanzo2021Dataset",
+    "EnvChemgenGirgis2009Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenMota2024Dataset",
+    "EnvChemgenNichols2011Dataset",
+    "EnvChemgenParsons2006Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "EnvChemgenShiver2016Dataset",
+    "EnvChemgenVanacloig2022Dataset",
+    "EnvChemgenWang2015Dataset",
+    "EnvChemgenWang2024Dataset",
+    "EnvChemgenWildenhain2015Dataset",
+    "EnvChemgenYoshikawa2009Dataset",
+    "EnvMetalTnseqRoyet2025Dataset",
+    "FattyAcidSmith2006Dataset",
+    "FitnessBrowserEcoliDataset",
+    "FitnessBrowserPutidaDataset",
+    "GeneEssentialityPrice2018EcoliDataset",
+    "GradedGeneEssentialityRoyet2025Dataset",
+    "GrowthRateCampos2018Dataset",
+    "GrowthRateChoe2019Dataset",
+    "GrowthRateLamoureux2023Dataset",
+    "GrowthRateS23Schmidt2016Dataset",
+    "GrowthRateSchmidt2016Dataset",
+    "GrowthYieldBaba2006Dataset",
+    "HetHillenmeyer2008Dataset",
+    "HomHillenmeyer2008Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsolateGrowthPeter2018Dataset",
+    "IsoprenolSelectionMenasalvas2025Dataset",
+    "IsoprenolToleranceLim2025Dataset",
+    "LactamGrowthRateThompson2019Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+    "MetaboliteProductionPhaseMenasalvas2025Dataset",
+    "MismatchCrispriFitnessHawkins2020Dataset",
+    "MorphologyCampos2018Dataset",
+    "PhageRbTnseqMutalik2020Dataset",
+    "PineneFoldChangeNiu2019Dataset",
+    "ProteomeFoldChangeLim2025Dataset",
+    "ProteomeLim2025Dataset",
+    "ProteomeMenasalvas2025Dataset",
+    "RbTnseqBorchert2023Dataset",
+    "RbTnseqBorchert2024Dataset",
+    "RbTnseqPrice2018EcoliDataset",
+    "RbTnseqTeteneva2024Dataset",
+    "RbTnseqWetmore2015Dataset",
+    "TranscriptionFactorKnockoutChoe2019Dataset",
+    "ValerolactamTiterThompson2019Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

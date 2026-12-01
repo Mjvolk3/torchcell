@@ -89,6 +89,13 @@ The 52 classes in ``dataset_registry``, grouped by source module (one module per
    messner2023.ProteomeMessner2023Dataset
    mormino2022.CrispriMormino2022Dataset
    mota2024.EnvChemgenMota2024Dataset
+   mukherjee2021.GenerationTimeMukherjee2021Dataset
+   mukherjee2021.CellYieldMukherjee2021Dataset
+   mukherjee2021.LscGenerationTimeMukherjee2021Dataset
+   mukherjee2021.LscCellYieldMukherjee2021Dataset
+   mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset
+   mukherjee2021.BioscreenLagTimeMukherjee2021Dataset
+   mukherjee2021.BioscreenYieldMukherjee2021Dataset
    mulleder2016.AminoAcidMulleder2016Dataset
    nadal_ribelles2025.NadalRibellesPerturbSeq2025Dataset
    oduibhir2014.SmfODuibhir2014Dataset

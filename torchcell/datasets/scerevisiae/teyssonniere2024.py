@@ -919,6 +919,7 @@ class _TeyssonniereProteomeDataset(ExperimentDataset):
 class ProteomeTeyssonniere2024Dataset(_TeyssonniereProteomeDataset):
     """The 630-protein matrix (80% detection): 940 Peter isolates and FY4."""
 
+    organism = Organism.scerevisiae
     member = MATRIX_MEMBER
     member_sha256 = MATRIX_MEMBER_SHA256
     measurement_type = MEASUREMENT_TYPE
@@ -939,6 +940,7 @@ class ProteomeTeyssonniere2024Dataset(_TeyssonniereProteomeDataset):
 class ProteomeDetection30Teyssonniere2024Dataset(_TeyssonniereProteomeDataset):
     """The 887-protein matrix (30% detection): 940 Peter isolates and FY4."""
 
+    organism = Organism.scerevisiae
     member = DETECTION30_MEMBER
     member_sha256 = DETECTION30_MEMBER_SHA256
     measurement_type = DETECTION30_MEASUREMENT_TYPE

@@ -443,7 +443,7 @@ def test_abundance_matrix_reads_na_as_missing_and_keeps_the_decimal_text() -> No
     assert list(values.index) == ["YAL003W"]
     assert values.loc["YAL003W", "AAA"] == 21378.5800918046
     assert values.loc["YAL003W", "ZZZ"] == 6.33420755800296
-    assert bool(pd.isna(values.loc["YAL003W", "SACE.YAU"]))
+    assert bool(values.isna().loc["YAL003W", "SACE.YAU"])
     assert int(values.isna().to_numpy().sum()) == 1
 
 

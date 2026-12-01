@@ -247,6 +247,7 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             max_turns=ctx.config.max_turns[stage.name],
             transcript=transcript,
             credential=ctx.config.credential,
+            account=ctx.config.account,
             model=model,
             resume=record.session_id,
             lean=lean,

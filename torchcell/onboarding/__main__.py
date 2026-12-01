@@ -22,12 +22,19 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 from torchcell.literature.zotero import ZoteroLibrary
-from torchcell.onboarding.claude import CREDENTIAL_VAR
+from torchcell.onboarding.claude import (
+    CREDENTIAL_VAR,
+    poll_usage,
+    source_var,
+    subscription_accounts,
+    usage_lines,
+)
 from torchcell.onboarding.config import PipelineConfig, load_config
 from torchcell.onboarding.ledger import (
     cost_rows,
@@ -71,7 +78,7 @@ def status_line(run: CandidateRun) -> str:
 
 def preflight(config: PipelineConfig) -> list[tuple[str, bool, str]]:
     """What must hold before a batch starts, each with its evidence."""
-    var = CREDENTIAL_VAR[config.credential]
+    var = source_var(config.credential, config.account)
     data_root = os.environ.get("DATA_ROOT", "")
     gh = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True)
     return [
@@ -110,6 +117,7 @@ def main() -> None:
     p_ocr.add_argument(
         "--force", action="store_true", help="redo PDFs that have markdown"
     )
+    sub.add_parser("usage", help="poll each saved subscription account's usage")
     sub.add_parser("status", help="one line per candidate")
     sub.add_parser("report", help="ledger totals per stage and recurring failures")
     args = parser.parse_args()
@@ -156,6 +164,14 @@ def main() -> None:
             ]
         print(f"MinerU {mineru_version(config.ocr)}; {len(pdfs)} PDFs", flush=True)
         ocr_pdfs(pdfs, config.ocr, force=args.force)
+    elif args.command == "usage":
+        accounts: list[str | None] = [*subscription_accounts(dict(os.environ))]
+        if os.environ.get(CREDENTIAL_VAR["subscription"]):
+            accounts.append(None)
+        with tempfile.TemporaryDirectory() as empty:
+            for account in accounts:
+                for line in usage_lines(account, poll_usage(account, Path(empty))):
+                    print(line, flush=True)
     elif args.command == "status":
         for run in all_runs():
             print(status_line(run))

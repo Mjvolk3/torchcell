@@ -16,13 +16,21 @@ and the cache counters.
 Credentials: ``api_key`` passes ``ANTHROPIC_API_KEY`` through; ``subscription``
 passes ``CLAUDE_CODE_OAUTH_TOKEN`` (from ``claude setup-token``) and removes the API
 key, because in ``-p`` mode an API key always wins when both are present
-(https://code.claude.com/docs/en/authentication). ``--bare`` is never used: it
-skips CLAUDE.md and ignores the subscription token.
+(https://code.claude.com/docs/en/authentication). ``--bare`` (lean stages)
+ignores the subscription token, so it needs the API key.
+
+Several subscription accounts can sit side by side in ``.env``, each token
+saved as ``CLAUDE_CODE_OAUTH_TOKEN_<ACCOUNT>`` (``CLAUDE_CODE_OAUTH_TOKEN_MJVOLK``).
+The config's ``account`` picks one, and the child receives it under the
+standard name. A subscription session reports its plan's usage windows in a
+``rate_limit_event``; ``poll_usage`` reads them with a one-turn session.
 """
 
 import json
 import os
+import re
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +42,8 @@ CREDENTIAL_VAR: dict[Credential, str] = {
     "api_key": "ANTHROPIC_API_KEY",
     "subscription": "CLAUDE_CODE_OAUTH_TOKEN",
 }
+ACCOUNT_TOKEN = re.compile(r"^CLAUDE_CODE_OAUTH_TOKEN_([A-Z0-9_]+)$")
+USAGE_POLL_MODEL = "claude-haiku-5-5"
 ALLOWED_TOOLS = (
     "Read",
     "Edit",
@@ -69,6 +79,7 @@ class ClaudeResult(BaseModel):
     cache_write_tokens: int = 0
     web_searches: int = 0
     duration_s: float = 0.0
+    rate_limit_info: dict[str, Any] | None = None
 
     @property
     def rate_limited(self) -> bool:
@@ -81,18 +92,33 @@ class ClaudeResult(BaseModel):
         return self.is_error and any(p in text for p in RATE_LIMIT_PHRASES)
 
 
-def child_env(credential: Credential, environ: dict[str, str]) -> dict[str, str]:
+def source_var(credential: Credential, account: str | None) -> str:
+    """The variable the credential is saved under: account name last when given."""
+    wanted = CREDENTIAL_VAR[credential]
+    return f"{wanted}_{account.upper()}" if account else wanted
+
+
+def child_env(
+    credential: Credential, environ: dict[str, str], account: str | None = None
+) -> dict[str, str]:
     """The environment for the child process, carrying exactly one credential.
 
-    Variables this session set for itself (``CLAUDE*``, ``ANTHROPIC*``) are dropped
-    so a pipeline launched from inside Claude Code starts a clean session.
+    Variables this session set for itself (``CLAUDE*``, ``ANTHROPIC*``), which
+    covers every account's saved credential, are dropped so a pipeline launched
+    from inside Claude Code starts a clean session; the chosen credential goes
+    in under its standard name.
     """
     wanted = CREDENTIAL_VAR[credential]
     env = {
         k: v for k, v in environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC"))
     }
-    env[wanted] = environ[wanted]
+    env[wanted] = environ[source_var(credential, account)]
     return env
+
+
+def subscription_accounts(environ: dict[str, str]) -> list[str]:
+    """Account names with a saved ``CLAUDE_CODE_OAUTH_TOKEN_<ACCOUNT>``, sorted."""
+    return sorted(m.group(1) for k in environ if (m := ACCOUNT_TOKEN.match(k)))
 
 
 def build_command(
@@ -195,6 +221,14 @@ def parse_result(returncode: int, stdout: str) -> ClaudeResult:
             for r in results
         ),
         duration_s=sum(float(r.get("duration_ms", 0)) for r in results) / 1000.0,
+        rate_limit_info=next(
+            (
+                e["rate_limit_info"]
+                for e in reversed(events)
+                if e.get("type") == "rate_limit_event"
+            ),
+            None,
+        ),
     )
 
 
@@ -210,6 +244,7 @@ def run_claude(
     model: str | None = None,
     resume: str | None = None,
     lean: bool = False,
+    account: str | None = None,
 ) -> ClaudeResult:
     """Run one session in ``cwd``, stream its trajectory to disk, return the result.
 
@@ -233,9 +268,54 @@ def run_claude(
             ),
             input=prompt,
             cwd=cwd,
-            env=child_env(credential, dict(os.environ)),
+            env=child_env(credential, dict(os.environ), account),
             stdout=out,
             stderr=err,
             text=True,
         )
     return parse_result(proc.returncode, transcript.read_text())
+
+
+def poll_usage(account: str | None, cwd: Path) -> ClaudeResult:
+    """One one-turn session on a subscription account, to read its usage windows.
+
+    The plan's windows come back in ``rate_limit_info``. The poll itself spends
+    a few thousand tokens of the allowance; ``cwd`` should be an empty directory
+    so no project instructions are loaded.
+    """
+    proc = subprocess.run(
+        [
+            "claude",
+            "-p",
+            "--model",
+            USAGE_POLL_MODEL,
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--max-turns",
+            "1",
+        ],
+        input="Reply with the single word: ok",
+        cwd=cwd,
+        env=child_env("subscription", dict(os.environ), account),
+        capture_output=True,
+        text=True,
+    )
+    return parse_result(proc.returncode, proc.stdout)
+
+
+def usage_lines(account: str | None, result: ClaudeResult) -> list[str]:
+    """Printable usage of one account: one line per reported window."""
+    name = account or "(default)"
+    info = result.rate_limit_info
+    if info is None:
+        return [f"{name:<16} no usage reported: {result.result_text[:120]}"]
+    windows = info.get("unifiedWindows") or {
+        info["rateLimitType"]: {"status": info["status"], "resetsAt": info["resetsAt"]}
+    }
+    return [
+        f"{name:<16} {window:<12} used {w.get('utilization', float('nan')):6.1%}  "
+        f"{w['status']:<8} resets "
+        f"{datetime.fromtimestamp(w['resetsAt'], UTC).isoformat(timespec='minutes')}"
+        for window, w in windows.items()
+    ]

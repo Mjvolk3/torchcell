@@ -110,6 +110,12 @@ class PipelineConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     credential: Credential = "api_key"
+    account: str | None = Field(
+        default=None,
+        description="Whose saved credential to use: MJVOLK reads "
+        "CLAUDE_CODE_OAUTH_TOKEN_MJVOLK (or ANTHROPIC_API_KEY_MJVOLK). None "
+        "reads the standard variable.",
+    )
     limits: Limits = Field(default_factory=Limits)
     ocr: OcrConfig = Field(default_factory=OcrConfig)
     models: dict[StageName, str] = Field(default_factory=lambda: dict(DEFAULT_MODELS))

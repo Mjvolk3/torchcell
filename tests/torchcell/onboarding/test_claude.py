@@ -7,7 +7,14 @@ import json
 
 import pytest
 
-from torchcell.onboarding.claude import build_command, child_env, parse_result
+from torchcell.onboarding.claude import (
+    ClaudeResult,
+    build_command,
+    child_env,
+    parse_result,
+    subscription_accounts,
+    usage_lines,
+)
 
 ENVIRON = {
     "PATH": "/bin",
@@ -150,3 +157,66 @@ def test_lean_adds_bare_right_after_print_mode() -> None:
         schema={}, system_prompt="", max_turns=1, model=None, resume=None, lean=True
     )
     assert lean[:3] == ["claude", "-p", "--bare"]
+
+
+ACCOUNTS = {
+    "PATH": "/bin",
+    "ANTHROPIC_API_KEY": "key",
+    "CLAUDE_CODE_OAUTH_TOKEN": "default",
+    "CLAUDE_CODE_OAUTH_TOKEN_MJVOLK": "second",
+}
+
+
+def test_account_token_reaches_the_child_under_the_standard_name() -> None:
+    assert child_env("subscription", ACCOUNTS, "mjvolk") == {
+        "PATH": "/bin",
+        "CLAUDE_CODE_OAUTH_TOKEN": "second",
+    }
+
+
+def test_saved_accounts_are_listed_without_the_default() -> None:
+    assert subscription_accounts(ACCOUNTS) == ["MJVOLK"]
+
+
+def test_usage_windows_parse_from_the_rate_limit_event() -> None:
+    info = {
+        "status": "allowed",
+        "resetsAt": 1796644800,
+        "rateLimitType": "seven_day",
+        "unifiedWindows": {
+            "seven_day": {
+                "utilization": 0.25,
+                "resetsAt": 1796644800,
+                "status": "allowed",
+            }
+        },
+    }
+    stream = "\n".join(
+        json.dumps(e)
+        for e in (
+            {"type": "rate_limit_event", "rate_limit_info": info},
+            {"type": "result", "subtype": "success", "result": "ok"},
+        )
+    )
+    result = parse_result(0, stream)
+    assert result.rate_limit_info == info
+    assert usage_lines("MJVOLK", result) == [
+        "MJVOLK           seven_day    used  25.0%  allowed  "
+        "resets 2026-12-07T12:00+00:00"
+    ]
+
+
+def test_a_session_without_a_usage_event_says_so() -> None:
+    result = ClaudeResult(
+        returncode=1,
+        subtype="error",
+        is_error=True,
+        session_id=None,
+        num_turns=0,
+        cost_usd=0.0,
+        result_text="Invalid token",
+        structured=None,
+    )
+    assert usage_lines(None, result) == [
+        "(default)        no usage reported: Invalid token"
+    ]

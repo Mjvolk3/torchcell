@@ -700,6 +700,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1178 Fang 2025's per-replicate FFA titers
         + 1  # Airoldi 2016 nitrogen transcriptomes (GSE57293), the ratio-only leaf
         + 2  # Aulakh 2025 Table S15: log2 colony fitness and effect size
+        + 1  # Blank 2005 13C net-flux maps
         + 1  # Dong 2021 RNA-seq of the MAGIC SAM-biosensor rounds
         + 3  # Guo 2018's three guide+donor libraries
         + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
@@ -781,6 +782,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "CrisprSgs1TilingGuo2018Dataset",
         "EnvMetalDepletionEffectAulakh2025Dataset",
         "EnvMetalDepletionFitnessAulakh2025Dataset",
+        "FluxBlank2005Dataset",
         "MicroarrayRatioAiroldi2016Dataset",
         "ProteomeDetection30Teyssonniere2024Dataset",
         "ScRnaseqSu2023Dataset",

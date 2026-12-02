@@ -82,7 +82,7 @@ import json
 import logging
 import os
 import os.path as osp
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Final
 
@@ -125,11 +125,18 @@ from torchcell.sequence.genome.registry import (
     SCEREVISIAE_CENPK113_7D,
     SCEREVISIAE_CENPK113_7D_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+    sha256_file,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
     SourcedValue,
+    audit_sourced_value,
 )
 
 log = logging.getLogger(__name__)
@@ -827,3 +834,173 @@ class FluxBlank2005Dataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """Experiment construction is handled inline in process()."""
         raise NotImplementedError("FluxBlank2005Dataset builds records in process()")
+
+
+# --------------------------------------------------------------------------- #
+# L0-L4 verification
+# --------------------------------------------------------------------------- #
+Record = Mapping[str, Any]
+
+VERIFIER_PROVENANCE: Final = Provenance(
+    source_uri=f"$DATA_ROOT/{RAW_DIR_REL}/{WORKBOOK_RELPATH}",
+    citation_key=CITATION_KEY,
+    sha256=WORKBOOK_SHA256,
+    method="one FluxExperiment per released sheet of Additional data file 3: the Flux "
+    "and Error columns of 33 reactions and Biomass, verbatim, the bounds stored as "
+    "flux -/+ Error; the HO sheet's map is the reference",
+    page="every sheet, rows 10 to 43",
+)
+
+
+def _sheet_of(record: Record) -> str:
+    """The released sheet name a stored record carries on its one perturbation."""
+    return str(
+        record["experiment"]["genotype"]["perturbations"][0]["perturbed_gene_name"]
+    )
+
+
+def _l1_one_record_per_sheet(records: Sequence[Record]) -> LevelResult:
+    """L1: the stored sheet names are the pinned roster, each exactly once."""
+    stored = sorted(_sheet_of(r) for r in records)
+    expected = sorted(spec.sheet for spec in STRAINS)
+    return LevelResult(
+        level=Level.L1,
+        name="one_record_per_released_sheet",
+        passed=stored == expected,
+        message=f"{len(stored)} records; sheets off the roster: "
+        f"{sorted(set(stored) ^ set(expected))}",
+        details={"sheets": stored},
+    )
+
+
+def _l2_values_equal_workbook(
+    records: Sequence[Record], sheets: Sequence[SheetMap]
+) -> LevelResult:
+    """L2: every stored flux and bound equals the re-read workbook, bit for bit."""
+    by_sheet = {sheet.sheet: sheet for sheet in sheets}
+    mismatched: list[str] = []
+    n_values = 0
+    for record in records:
+        released = flux_phenotype(by_sheet[_sheet_of(record)])
+        stored = record["experiment"]["phenotype"]
+        for field in ("net_flux", "net_flux_lower", "net_flux_upper"):
+            expected = getattr(released, field)
+            n_values += len(expected)
+            if stored[field] != expected:
+                mismatched.append(f"{_sheet_of(record)}.{field}")
+    return LevelResult(
+        level=Level.L2,
+        name="value_fidelity_to_workbook",
+        passed=not mismatched,
+        message=f"{n_values} stored values equal the workbook; mismatched {mismatched}",
+        details={"n_values": n_values, "mismatched": mismatched},
+    )
+
+
+def _l3_type_level_gap_and_reference(
+    records: Sequence[Record], reference_sheet: SheetMap
+) -> LevelResult:
+    """L3: one measurement type, a gapped confidence level, and the HO reference map."""
+    types = {r["experiment"]["phenotype"]["measurement_type"] for r in records}
+    ungapped = [
+        _sheet_of(r)
+        for r in records
+        if r["experiment"]["phenotype"]["confidence_level"] is not None
+        or not any(
+            gap["field"] == "confidence_level"
+            for gap in r["experiment"]["phenotype"]["provenance_gaps"]
+        )
+    ]
+    reference_map = flux_phenotype(reference_sheet).net_flux
+    off_reference = [
+        _sheet_of(r)
+        for r in records
+        if r["reference"]["phenotype_reference"]["net_flux"] != reference_map
+    ]
+    passed = types == {MEASUREMENT_TYPE} and not ungapped and not off_reference
+    return LevelResult(
+        level=Level.L3,
+        name="flux_type_level_gap_and_ho_reference",
+        passed=passed,
+        message=f"types {sorted(types)}; {len(ungapped)} records without the "
+        f"confidence-level gap; {len(off_reference)} references off the HO map",
+        details={"ungapped": ungapped, "off_reference": off_reference},
+    )
+
+
+def _l3_sol2_orf_in_additional_file_1(data_root: str) -> LevelResult:
+    """L3: Additional data file 1 is the pinned file and prints SOL2 as YCR073W-A."""
+    path = raw_mirror_dir(data_root) / CLASSIFICATION_RELPATH
+    integrity = sha256_file(path) == CLASSIFICATION_SHA256
+    orfs: set[str] = set()
+    if integrity:
+        sheet = xlrd.open_workbook(str(path)).sheet_by_index(0)
+        orfs = {
+            str(sheet.cell_value(row, 1)).strip()
+            for row in range(sheet.nrows)
+            if str(sheet.cell_value(row, 2)).strip() == "SOL2"
+        }
+    expected = {str(SOURCED_VALUES["sol2_orf"].value)}
+    return LevelResult(
+        level=Level.L3,
+        name="sol2_orf_sourced_from_additional_file_1",
+        passed=integrity and orfs == expected,
+        message=f"sha256 ok {integrity}; ORF cells of the SOL2 row {sorted(orfs)}",
+        details={"sha256_ok": integrity, "orfs": sorted(orfs)},
+    )
+
+
+def _l4_deleted_orfs_in_sgd(
+    records: Sequence[Record], universe: set[str]
+) -> LevelResult:
+    """L4 (a finding, never a gate): the stored ORFs are S288C systematic names."""
+    orfs = {
+        p["systematic_gene_name"]
+        for r in records
+        for p in r["experiment"]["genotype"]["perturbations"]
+    }
+    missing = sorted(orfs - universe)
+    return LevelResult(
+        level=Level.L4,
+        name="deleted_gene_containment_sgd",
+        passed=not missing,
+        message=f"{len(orfs) - len(missing)} of {len(orfs)} stored ORFs are S288C R64 "
+        f"gene names; missing {missing} (reported as a finding: the genome never gates)",
+        details={"orfs": sorted(orfs), "missing": missing},
+    )
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """L0-L4 over the built store; writes ``preprocess/verification_report.json``."""
+    from pydantic import TypeAdapter
+
+    from torchcell.datamodels.schema import ExperimentType
+    from torchcell.verification.levels import l0_structural, l1_count
+    from torchcell.verification.runners import _sgd_gene_set, load_records
+
+    base = data_root or _data_root()
+    records = load_records(dataset_root)
+    validate: Callable[[Any], object] = TypeAdapter(ExperimentType).validate_python
+    report = VerificationReport(
+        dataset_name=osp.basename(osp.normpath(dataset_root)),
+        provenance=VERIFIER_PROVENANCE,
+    )
+    report.add(l0_structural((r["experiment"] for r in records), validate))
+    report.add(l1_count(len(records), EXPECTED_RECORDS))
+    report.add(_l1_one_record_per_sheet(records))
+    sheets = read_workbook(raw_mirror_dir(base) / WORKBOOK_RELPATH)
+    by_sheet = {sheet.sheet: sheet for sheet in sheets}
+    report.add(_l2_values_equal_workbook(records, sheets))
+    report.add(_l3_type_level_gap_and_reference(records, by_sheet[REFERENCE_SHEET]))
+    sourced = [*SOURCED_VALUES.values()]
+    sourced += [s.orf_source for s in STRAINS if s.orf_source is not None]
+    for value in sourced:
+        if value.provenance.source_uri == PAPER_MD:
+            report.add(audit_sourced_value(value, Path(base) / "torchcell-library"))
+    report.add(_l3_sol2_orf_in_additional_file_1(base))
+    report.add(_l4_deleted_orfs_in_sgd(records, _sgd_gene_set(base)))
+    out = osp.join(dataset_root, "preprocess", "verification_report.json")
+    os.makedirs(osp.dirname(out), exist_ok=True)
+    with open(out, "w") as handle:
+        handle.write(report.model_dump_json(indent=2))
+    return report

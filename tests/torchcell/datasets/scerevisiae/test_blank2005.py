@@ -35,6 +35,7 @@ from torchcell.literature.manifest import (
     RetrievalMethod,
     RetrievalRecord,
 )
+from torchcell.verification.report import Level, LevelResult, VerificationReport
 from torchcell.verification.sourced import ProvenanceGapReason
 
 #: Released cells (Additional data file 3): reaction 1 and Biomass of ADH3 and of HO.
@@ -505,3 +506,158 @@ def test_additional_file_1_prints_sol2_as_ycr073w_a() -> None:
         if str(sheet.cell_value(row, 2)).strip() == "SOL2"
     }
     assert orfs == {"YCR073W-A"}
+
+
+# --------------------------------------------------------------------------- #
+# L0-L4 verification
+# --------------------------------------------------------------------------- #
+def _stored(built: Any) -> list[dict[str, Any]]:
+    from torchcell.verification.runners import load_records
+
+    return load_records(str(built.root))
+
+
+def test_verifier_rules_pass_on_the_built_store(built: Any, stub_book: _Book) -> None:
+    records = _stored(built)
+    sheets = m.read_workbook("stubbed")
+    by_sheet = {sheet.sheet: sheet for sheet in sheets}
+    roster = m._l1_one_record_per_sheet(records)
+    assert (roster.passed, roster.details["sheets"]) == (
+        True,
+        sorted(spec.sheet for spec in m.STRAINS),
+    )
+    fidelity = m._l2_values_equal_workbook(records, sheets)
+    assert (fidelity.passed, fidelity.details["n_values"]) == (True, 37 * 34 * 3)
+    reference = m._l3_type_level_gap_and_reference(records, by_sheet["HO"])
+    assert reference.passed
+    assert reference.details == {"ungapped": [], "off_reference": []}
+
+
+def test_verifier_rules_name_what_differs(built: Any, stub_book: _Book) -> None:
+    records = _stored(built)
+    sheets = m.read_workbook("stubbed")
+    by_sheet = {sheet.sheet: sheet for sheet in sheets}
+    assert not m._l1_one_record_per_sheet(records[1:]).passed
+
+    changed = json.loads(json.dumps(records))
+    changed[0]["experiment"]["phenotype"]["net_flux_upper"][GLC_KEY] += 1e-9
+    fidelity = m._l2_values_equal_workbook(changed, sheets)
+    assert not fidelity.passed
+    assert fidelity.details["mismatched"] == [
+        f"{m._sheet_of(records[0])}.net_flux_upper"
+    ]
+
+    changed = json.loads(json.dumps(records))
+    changed[0]["experiment"]["phenotype"]["confidence_level"] = 0.95
+    changed[1]["reference"]["phenotype_reference"]["net_flux"][GLC_KEY] = 0.0
+    reference = m._l3_type_level_gap_and_reference(changed, by_sheet["HO"])
+    assert not reference.passed
+    assert reference.details == {
+        "ungapped": [m._sheet_of(records[0])],
+        "off_reference": [m._sheet_of(records[1])],
+    }
+    # The ADH3 sheet's map is not the reference map.
+    assert not m._l3_type_level_gap_and_reference(records, by_sheet["ADH3"]).passed
+
+
+def test_sgd_containment_is_a_finding_that_never_gates(built: Any) -> None:
+    records = _stored(built)
+    orfs = {spec.orf for spec in m.STRAINS}
+    held = m._l4_deleted_orfs_in_sgd(records, orfs)
+    assert (held.passed, held.details["missing"]) == (True, [])
+    absent = m._l4_deleted_orfs_in_sgd(records, orfs - {"YCR073W-A"})
+    assert (absent.passed, absent.details["missing"]) == (False, ["YCR073W-A"])
+    assert absent.finding_class == "report"
+    report = VerificationReport(
+        dataset_name="flux_blank2005", provenance=m.VERIFIER_PROVENANCE
+    )
+    report.add(m._l1_one_record_per_sheet(records)).add(absent)
+    assert report.passed
+    assert [r.name for r in report.results if r.is_open_finding] == [
+        "deleted_gene_containment_sgd"
+    ]
+
+
+def test_sol2_rule_refuses_another_file_before_reading_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / m.RAW_DIR_REL / m.CLASSIFICATION_RELPATH
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"not the pinned workbook")
+
+    def refuse(name: str) -> Any:
+        raise AssertionError("an unpinned file must not be opened")
+
+    monkeypatch.setattr(xlrd, "open_workbook", refuse)
+    result = m._l3_sol2_orf_in_additional_file_1(str(tmp_path))
+    assert (result.passed, result.details) == (False, {"sha256_ok": False, "orfs": []})
+
+
+def test_sol2_rule_reads_the_orf_cell_of_the_sol2_row(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / m.RAW_DIR_REL / m.CLASSIFICATION_RELPATH
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"stand-in bytes")
+    monkeypatch.setattr(m, "sha256_file", lambda p: m.CLASSIFICATION_SHA256)
+
+    class _First:
+        def __init__(self, sheet: _Sheet) -> None:
+            self._sheet = sheet
+
+        def sheet_by_index(self, index: int) -> _Sheet:
+            return self._sheet
+
+    def book_with(orf: str) -> _First:
+        rows = [["", "ORF", "GENE"], ["", "YMR083W", "ADH3"], ["", f" {orf} ", "SOL2"]]
+        return _First(_Sheet("Additional data file 1", rows))
+
+    monkeypatch.setattr(xlrd, "open_workbook", lambda name: book_with("YCR073W-A"))
+    assert m._l3_sol2_orf_in_additional_file_1(str(tmp_path)).passed
+    monkeypatch.setattr(xlrd, "open_workbook", lambda name: book_with("YCRX13W"))
+    result = m._l3_sol2_orf_in_additional_file_1(str(tmp_path))
+    assert (result.passed, result.details["orfs"]) == (False, ["YCRX13W"])
+
+
+def test_verify_build_writes_a_passing_report_beside_the_store(
+    built: Any, stub_book: _Book, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every rule runs once per paper quote (14 + 35), with the mirrors stubbed."""
+    import torchcell.verification.runners as runners
+
+    audited: list[str] = []
+
+    def audit(value: Any, library_root: Any) -> Any:
+        audited.append(str(library_root))
+        return LevelResult(
+            level=Level.L3, name="provenance_audit", passed=True, message="stub"
+        )
+
+    monkeypatch.setattr(m, "audit_sourced_value", audit)
+    monkeypatch.setattr(
+        m,
+        "_l3_sol2_orf_in_additional_file_1",
+        lambda base: LevelResult(
+            level=Level.L3, name="sol2_orf_sourced_from_additional_file_1",
+            passed=True, message=base,
+        ),
+    )  # fmt: skip
+    monkeypatch.setattr(
+        runners, "_sgd_gene_set", lambda base: {spec.orf for spec in m.STRAINS}
+    )
+    report = m.verify_build(str(built.root), data_root="/mirror")
+    assert report.passed
+    assert report.dataset_name == "flux_blank2005"
+    assert audited == ["/mirror/torchcell-library"] * (14 + 35)
+    names = [result.name for result in report.results]
+    assert [n for n in names if n != "provenance_audit"] == [
+        "structural",
+        "count",
+        "one_record_per_released_sheet",
+        "value_fidelity_to_workbook",
+        "flux_type_level_gap_and_ho_reference",
+        "sol2_orf_sourced_from_additional_file_1",
+        "deleted_gene_containment_sgd",
+    ]
+    written = Path(built.root) / "preprocess" / "verification_report.json"
+    assert json.loads(written.read_text())["dataset_name"] == "flux_blank2005"

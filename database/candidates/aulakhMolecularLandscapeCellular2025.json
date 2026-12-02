@@ -1,0 +1,271 @@
+{
+  "citation_key": "aulakhMolecularLandscapeCellular2025",
+  "table": "yeast",
+  "row_name": "Aulakh 2025 (genome-scale ionome)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Metabolite / precursor', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "2 file(s) in library+raw, 352359 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "gap",
+      "reason": "1 compound(s) unresolved: sodium molybdate",
+      "evidence": [],
+      "issue": 1346,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "aulakhMolecularLandscapeCellular2025",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "si/metallica_manuscript_supplementary_tables.xlsx",
+        "role": "si_data",
+        "bytes": 17577053,
+        "sha256_manifest": "517fd765133191b77cd5ab978a8fc63ba9c351c5d874ccfeb99e797c1fb1f518",
+        "sha256_disk": "517fd765133191b77cd5ab978a8fc63ba9c351c5d874ccfeb99e797c1fb1f518",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "ST_1",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_2",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_3",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_4",
+            "rows": 1847
+          },
+          {
+            "sheet": "ST_5",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_6",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_7",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_8",
+            "rows": 38203
+          },
+          {
+            "sheet": "ST_9",
+            "rows": 83699
+          },
+          {
+            "sheet": "ST_10",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_11",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_12",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_13",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_14",
+            "rows": 101818
+          },
+          {
+            "sheet": "ST_15",
+            "rows": 80836
+          },
+          {
+            "sheet": "ST_16",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_17",
+            "rows": 16615
+          },
+          {
+            "sheet": "ST_18",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_19",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_20",
+            "rows": 1098
+          },
+          {
+            "sheet": "ST_21",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_22",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_23",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_24",
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "si/metallica_manuscript_supplementary_tables_M.xlsx",
+        "role": "si_data",
+        "bytes": 313479,
+        "sha256_manifest": "806c6d1ed6f56c170a632368d736fa41d2264fa072f44606133c6f0754eb2a40",
+        "sha256_disk": "806c6d1ed6f56c170a632368d736fa41d2264fa072f44606133c6f0754eb2a40",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "ST_M1",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_M2",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_M3",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_M4",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_M5",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_M6",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_M7",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_M8",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_M9",
+            "rows": 1000
+          },
+          {
+            "sheet": "ST_M10",
+            "rows": 4
+          },
+          {
+            "sheet": "ST_M11",
+            "rows": 3
+          },
+          {
+            "sheet": "ST_M12",
+            "rows": 240
+          },
+          {
+            "sheet": "ST_M13",
+            "rows": 1001
+          },
+          {
+            "sheet": "ST_M14",
+            "rows": 995
+          }
+        ]
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1016/j.cels.2025.101319",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "FitnessPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [
+      "sodium molybdate"
+    ],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-02",
+  "torchcell_commit": "74cc9b674a9221235c540efeca8aceaf97faa70a"
+}

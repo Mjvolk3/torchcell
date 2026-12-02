@@ -1,0 +1,104 @@
+{
+  "citation_key": "wangSinglecellRNAseqReveals2022",
+  "table": "yeast",
+  "row_name": "Wang 2022 (single-cell transcriptomes across replicative aging)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Expression / single cell', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "1 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "SingleCellExpressionPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "wangSinglecellRNAseqReveals2022",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/GSE210032_Log2NormCounts_1W-A37B43C45_H2_NoERCC_CSV.csv.gz",
+        "role": "raw_data",
+        "bytes": 1661658,
+        "sha256_manifest": "4fca62fc90e02eff7012915c62a29aae02be787bb8fb43beef15697319e53651",
+        "sha256_disk": "4fca62fc90e02eff7012915c62a29aae02be787bb8fb43beef15697319e53651",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1111/acel.13712",
+    "pmid": null,
+    "accessions": [
+      "GSE210032"
+    ],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "SingleCellExpressionPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-02",
+  "torchcell_commit": "3c6aecf80bdfa400e5197289719697d8e4e46a96"
+}

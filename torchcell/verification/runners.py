@@ -131,6 +131,9 @@ from torchcell.verification.segregant_growth import (
     segregant_gene_set,
     verify_segregant_growth_streaming,
 )
+from torchcell.verification.single_cell_read_count import (
+    verify_single_cell_read_count_streaming,
+)
 from torchcell.verification.sourced import SourcedValue, audit_sourced_value
 from torchcell.verification.synthetic_lethality import (
     SYNTHETIC_LETHALITY,
@@ -3502,6 +3505,73 @@ def run_pseudobulk_umi_count(data_root: str) -> bool:
 
 
 # --- end jackson2020 ---
+# --- begin wang2022: single-cell read counts (full-length Smart-seq2, no UMIs) ---
+# A record is one released cell, so the verifier re-reads the release and compares
+# every stored number with it.
+# --------------------------------------------------------------------------- #
+SINGLE_CELL_READ_COUNT_DATASETS: dict[str, dict[str, Any]] = {
+    "aging_single_cell_wang2022": {
+        "root": "data/torchcell/aging_single_cell_wang2022",
+        # the 125 cells of Table S1 Sheet2; Sheet1's 11 "Filtered" cells carry no
+        # released per-gene value
+        "expected_count": 125,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/wangSinglecellRNAseqReveals2022/data/"
+                "ACEL-21-e13712-s003.xlsx (raw mirror; Aging Cell Table S1, PMC "
+                "Article Datasets bucket PMC9649600.1)"
+            ),
+            citation_key="wangSinglecellRNAseqReveals2022",
+            sha256="472bad3c81856401da848e279905f3cec32a737f642c2e70b3fe3db1bb46393e",
+            method=(
+                "Smart-seq2 read counts (FeatureCounts) of single wild-type BY4742 "
+                "mother cells lifted by microdissection from an SD agar plate 2, 16 "
+                "and 36 h after birth; Table S1 Sheet2 raw read counts and Sheet1 "
+                "per-cell summary, with the log2 normalized counts of GEO GSE210032"
+            ),
+            page=(
+                "Aging Cell 21:e13712 (doi:10.1111/acel.13712); sections 4.1, 4.3 "
+                "and 4.4; Table S1; GEO GSE210032"
+            ),
+        ),
+    }
+}
+
+
+def verify_single_cell_read_count_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One SINGLE_CELL_READ_COUNT_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built.
+    """
+    spec = SINGLE_CELL_READ_COUNT_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    return verify_single_cell_read_count_streaming(
+        stream_records(root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        raw_dir=osp.join(root, "raw"),
+        library_root=osp.join(data_root, "torchcell-library"),
+        sgd_genes=_sgd_gene_set(data_root),
+    )
+
+
+def run_single_cell_read_count(data_root: str) -> bool:
+    """Verify single-cell read-count datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in SINGLE_CELL_READ_COUNT_DATASETS.items():
+        report = verify_single_cell_read_count_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --- end wang2022 ---
 
 
 # --------------------------------------------------------------------------- #
@@ -5349,6 +5419,7 @@ def run_all(data_root: str) -> bool:
     natural_isolate_ok = run_natural_isolate_response(data_root)
     segregant_expression_ok = run_segregant_expression(data_root)
     pseudobulk_umi_ok = run_pseudobulk_umi_count(data_root)
+    single_cell_read_count_ok = run_single_cell_read_count(data_root)
     segregant_perturbation_ok = run_segregant_perturbation(data_root)
     titer_ok = run_product_titer(data_root)
     bacterial_protein_ok = run_bacterial_protein_abundance(data_root)
@@ -5378,6 +5449,7 @@ def run_all(data_root: str) -> bool:
         and natural_isolate_ok
         and segregant_expression_ok
         and pseudobulk_umi_ok
+        and single_cell_read_count_ok
         and segregant_perturbation_ok
         and titer_ok
         and bacterial_protein_ok

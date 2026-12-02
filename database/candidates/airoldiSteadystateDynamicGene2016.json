@@ -1,0 +1,141 @@
+{
+  "citation_key": "airoldiSteadystateDynamicGene2016",
+  "table": "yeast",
+  "row_name": "Airoldi 2016 (nitrogen-limited steady-state and dynamic transcriptome)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Expression / single cell', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "4 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "MicroarrayExpressionRatioPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "airoldiSteadystateDynamicGene2016",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/GSE57293-GPL7293_series_matrix.txt.gz",
+        "role": "raw_data",
+        "bytes": 419331,
+        "sha256_manifest": "62c410807d8d9c995e62b22944d573e3322d3b5ee718d321ab9919474ccb02aa",
+        "sha256_disk": "62c410807d8d9c995e62b22944d573e3322d3b5ee718d321ab9919474ccb02aa",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE57293-GPL9294_series_matrix.txt.gz",
+        "role": "raw_data",
+        "bytes": 445897,
+        "sha256_manifest": "11164dfdb5d105961648a334a6a228dce2a34f05aa637de9072e8b599987f5a4",
+        "sha256_disk": "11164dfdb5d105961648a334a6a228dce2a34f05aa637de9072e8b599987f5a4",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE57293-GPL11382_series_matrix.txt.gz",
+        "role": "raw_data",
+        "bytes": 96677,
+        "sha256_manifest": "a7a2fed72a126796b252c51670423b8e0f642322b3af55c1bbf16bac1d0135ed",
+        "sha256_disk": "a7a2fed72a126796b252c51670423b8e0f642322b3af55c1bbf16bac1d0135ed",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE57293-GPL16244_series_matrix.txt.gz",
+        "role": "raw_data",
+        "bytes": 184513,
+        "sha256_manifest": "0c67657cbbfa82803c9f37589b7192c00344e5c9a04b762bb48dc0a3657ccbf1",
+        "sha256_disk": "0c67657cbbfa82803c9f37589b7192c00344e5c9a04b762bb48dc0a3657ccbf1",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1091/mbc.E14-05-1013",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "MicroarrayExpressionRatioPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-02",
+  "torchcell_commit": "1a9a0e8ba701f95aa3072fea55663dfc46784d3e"
+}

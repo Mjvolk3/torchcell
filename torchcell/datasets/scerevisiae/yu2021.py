@@ -117,7 +117,12 @@ from torchcell.sequence.genome.registry import (
     SCEREVISIAE_CENPK113_7D,
     SCEREVISIAE_CENPK113_7D_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1182,3 +1187,227 @@ class AminoAcidYu2021Dataset(_Yu2021Dataset):
             len(release.amino_acids),
             release.amino_acid_na_cells,
         )
+
+
+# --------------------------------------------------------------------------- #
+# Verification of a built store
+# --------------------------------------------------------------------------- #
+#: Store basename -> the phenotype value map of the two stores this module builds.
+STORE_LABEL_KEYS: dict[str, str] = {
+    osp.basename(PROTEOME_ROOT_REL): "protein_abundance",
+    osp.basename(AMINO_ACID_ROOT_REL): "metabolite_level",
+}
+VERIFY_METHODS: dict[str, str] = {
+    "protein_abundance": (
+        "TMT-labeled MS intensities scaled to absolute fmol/mgDW (iBAQ, UPS2-anchored); "
+        "one record per chemostat culture of sheet 1b keyed by the released UniProt "
+        "accessions, vs the mean of the three carbon-limited NH4 0.1 /h cultures"
+    ),
+    "metabolite_level": (
+        "aTRAQ LC-MS intracellular amino acids (umol/gDW); one record per chemostat "
+        "culture of sheet 1d, an NA cell an absent key, vs the mean of the three "
+        "carbon-limited NH4 0.1 /h cultures"
+    ),
+}
+
+
+def _released_values(release: Release, label_key: str) -> dict[int, dict[str, float]]:
+    """Sample id -> the released value map of the store's sheet."""
+    if label_key == "protein_abundance":
+        return {
+            sample.sample_id: dict(
+                protein_phenotype(release.proteins, sample.sample_id).protein_abundance
+            )
+            for sample in release.samples
+        }
+    return {
+        sample_id: dict(
+            amino_acid_phenotype(release.amino_acids, sample_id).metabolite_level
+        )
+        for sample_id in release.amino_acid_samples
+    }
+
+
+def _reference_values(
+    release: Release, label_key: str, keys: Sequence[str]
+) -> dict[str, float]:
+    """The reference cultures' mean the loader states for a record with ``keys``."""
+    if label_key == "protein_abundance":
+        return dict(protein_reference_phenotype(release.proteins).protein_abundance)
+    return dict(
+        amino_acid_reference_phenotype(release.amino_acids, keys).metabolite_level
+    )
+
+
+def check_values_match_release(
+    records: Sequence[Mapping[str, Any]], release: Release, label_key: str
+) -> list[LevelResult]:
+    """L1-L3 against the workbook: cultures, cells, environments, the reference mean."""
+    released = _released_values(release, label_key)
+    by_id = {sample.sample_id: sample for sample in release.samples}
+    stored_ids = [
+        int(rec["experiment"]["phenotype"]["replicate_id"]) for rec in records
+    ]
+    cultures_hold = sorted(stored_ids) == sorted(released)
+    n_cells = 0
+    bad_cells = 0
+    bad_environments = 0
+    bad_references = 0
+    perturbed = 0
+    for rec, sample_id in zip(records, stored_ids, strict=True):
+        if sample_id not in released:
+            continue
+        stored = rec["experiment"]["phenotype"][label_key]
+        n_cells += len(stored)
+        if stored != released[sample_id]:
+            bad_cells += 1
+        environment = Environment.model_validate(rec["experiment"]["environment"])
+        if environment != build_environment(by_id[sample_id]):
+            bad_environments += 1
+        reference = rec["reference"]["phenotype_reference"][label_key]
+        if reference != _reference_values(release, label_key, list(stored)):
+            bad_references += 1
+        if rec["experiment"]["genotype"]["perturbations"]:
+            perturbed += 1
+    n_released_cells = sum(len(values) for values in released.values())
+    return [
+        LevelResult(
+            level=Level.L1,
+            name="one_record_per_released_culture",
+            passed=cultures_hold,
+            message=(
+                f"{len(stored_ids)} records, {len(released)} released cultures; the "
+                "sample ids "
+                + ("are the same set, one record each" if cultures_hold else "differ")
+            ),
+            details={"n_records": len(stored_ids), "n_released": len(released)},
+        ),
+        LevelResult(
+            level=Level.L2,
+            name="values_match_release",
+            passed=bad_cells == 0 and n_cells == n_released_cells,
+            message=(
+                f"{n_cells} stored cells against {n_released_cells} released; "
+                f"{bad_cells} records differ from their released column"
+            ),
+            details={
+                "n_stored_cells": n_cells,
+                "n_released_cells": n_released_cells,
+                "n_bad_records": bad_cells,
+            },
+        ),
+        LevelResult(
+            level=Level.L3,
+            name="environment_is_the_released_culture_condition",
+            passed=bad_environments == 0,
+            message=(
+                f"{bad_environments} records whose environment is not the sheet 1a "
+                "feed and dilution rate of their culture"
+            ),
+            details={"n_bad": bad_environments},
+        ),
+        LevelResult(
+            level=Level.L3,
+            name="reference_is_the_reference_culture_mean",
+            passed=bad_references == 0,
+            message=(
+                f"{bad_references} records whose reference is not the mean of cultures "
+                f"{list(REFERENCE_SAMPLES)}"
+            ),
+            details={"n_bad": bad_references},
+        ),
+        LevelResult(
+            level=Level.L3,
+            name="every_genotype_is_the_unedited_strain",
+            passed=perturbed == 0,
+            message=f"{perturbed} records carry a perturbation; the release has none",
+            details={"n_perturbed": perturbed},
+        ),
+    ]
+
+
+def check_paired_cultures(
+    records: Sequence[Mapping[str, Any]], sibling: Sequence[Mapping[str, Any]]
+) -> LevelResult:
+    """L4: a culture both stores hold is one culture, with one environment.
+
+    The proteome and the amino acids were measured on the same chemostat cultures, so
+    a sample id the two stores share must carry the same environment in both.
+    """
+
+    def environments(rows: Sequence[Mapping[str, Any]]) -> dict[str, str]:
+        return {
+            str(rec["experiment"]["phenotype"]["replicate_id"]): json.dumps(
+                rec["experiment"]["environment"], sort_keys=True, default=str
+            )
+            for rec in rows
+        }
+
+    ours, theirs = environments(records), environments(sibling)
+    shared = sorted(set(ours) & set(theirs), key=int)
+    differing = [sample for sample in shared if ours[sample] != theirs[sample]]
+    return LevelResult(
+        level=Level.L4,
+        name="paired_store_cultures_agree",
+        passed=bool(shared) and not differing,
+        message=(
+            f"{len(shared)} cultures are in both Yu 2021 stores; {len(differing)} "
+            "carry different environments"
+        ),
+        details={"n_shared": len(shared), "differing": differing},
+    )
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 report for a built Yu 2021 store, chosen by the root's basename.
+
+    L4 compares the store with its sibling (the other sheet of the same cultures) and
+    is added when the sibling is built beside it. No rule reads an annotation: every
+    record is the unedited strain and the proteome is keyed by released accessions, so
+    ``data_root`` (the parameter every ``verify_build`` takes) is not read.
+    """
+    from torchcell.verification.metabolite import verify_metabolite_dataset
+    from torchcell.verification.protein import verify_protein_dataset
+    from torchcell.verification.runners import load_records
+
+    name = osp.basename(osp.normpath(dataset_root))
+    if name not in STORE_LABEL_KEYS:
+        raise ValueError(
+            f"{dataset_root} is not a Yu 2021 store ({sorted(STORE_LABEL_KEYS)})"
+        )
+    label_key = STORE_LABEL_KEYS[name]
+    records = load_records(dataset_root)
+    provenance = Provenance(
+        source_uri=DATA_SOURCE_URL,
+        citation_key=CITATION_KEY,
+        sha256=DATA_SHA256,
+        method=VERIFY_METHODS[label_key],
+        page=f"eLife 10:e65722; Supplementary File 1 ({DATA_FILENAME})",
+    )
+    if label_key == "protein_abundance":
+        report = verify_protein_dataset(
+            records,
+            dataset_name=name,
+            provenance=provenance,
+            expected_count=EXPECTED_PROTEOME_RECORDS,
+        )
+    else:
+        report = verify_metabolite_dataset(
+            records,
+            dataset_name=name,
+            provenance=provenance,
+            expected_count=EXPECTED_AMINO_ACID_RECORDS,
+            reference_centered=False,
+            environment_keyed=True,
+        )
+    verify_raw_files(osp.join(dataset_root, "raw"), {DATA_FILENAME: DATA_SHA256})
+    release = read_release(osp.join(dataset_root, "raw", DATA_FILENAME))
+    for result in check_values_match_release(records, release, label_key):
+        report.add(result)
+    (sibling_name,) = set(STORE_LABEL_KEYS) - {name}
+    sibling_root = osp.join(osp.dirname(osp.normpath(dataset_root)), sibling_name)
+    if osp.exists(osp.join(sibling_root, "processed", "lmdb")):
+        report.add(check_paired_cultures(records, load_records(sibling_root)))
+    return report

@@ -23,6 +23,7 @@ from torchcell.adapters import (
     AbsoluteGrowthRateChoe2019Adapter,
     AminoAcidCooper2010Adapter,
     AminoAcidMulleder2016Adapter,
+    AminoAcidYu2021Adapter,
     BarcodeIntensityKofoed2015Adapter,
     BetaxanthinCachera2023Adapter,
     BiofuelTiterBrunk2016Adapter,
@@ -186,6 +187,7 @@ from torchcell.adapters import (
     ProteomeTeyssonniere2024Adapter,
     ProteomeTimecourseMartinPerez2017Adapter,
     ProteomeTimecourseMuenzner2024Adapter,
+    ProteomeYu2021Adapter,
     ProteomeZelezniak2018Adapter,
     PutidaPrecise321Lim2022Adapter,
     RbTnseqBorchert2023Adapter,
@@ -579,6 +581,10 @@ from torchcell.datasets.scerevisiae.wildenhain2015 import (
 from torchcell.datasets.scerevisiae.xue2025 import FattyAcidXue2025Dataset
 from torchcell.datasets.scerevisiae.yoshida2012 import OrganicAcidYoshida2012Dataset
 from torchcell.datasets.scerevisiae.yoshikawa2009 import EnvChemgenYoshikawa2009Dataset
+from torchcell.datasets.scerevisiae.yu2021 import (
+    AminoAcidYu2021Dataset,
+    ProteomeYu2021Dataset,
+)
 from torchcell.datasets.scerevisiae.zelezniak2018 import (
     MetaboliteZelezniak2018Dataset,
     ProteomeZelezniak2018Dataset,
@@ -667,6 +673,7 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenHoepfner2014Dataset: EnvChemgenHoepfner2014Adapter,
     HetHillenmeyer2008Dataset: HetHillenmeyer2008Adapter,
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
+    AminoAcidYu2021Dataset: AminoAcidYu2021Adapter,
     BarcodeIntensityKofoed2015Dataset: BarcodeIntensityKofoed2015Adapter,
     BulkDilutionRnaseqSu2023Dataset: BulkDilutionRnaseqSu2023Adapter,
     CrisprOrfSmorfDeletionGuo2018Dataset: CrisprOrfSmorfDeletionGuo2018Adapter,
@@ -692,6 +699,7 @@ dataset_adapter_map: dict[type, type] = {
     ProteomeMartinPerez2017Dataset: ProteomeMartinPerez2017Adapter,
     ProteomeSegregantJakobson2025Dataset: ProteomeSegregantJakobson2025Adapter,
     ProteomeTimecourseMartinPerez2017Dataset: ProteomeTimecourseMartinPerez2017Adapter,
+    ProteomeYu2021Dataset: ProteomeYu2021Adapter,
     RibosomeFootprintWeinberg2016Dataset: RibosomeFootprintWeinberg2016Adapter,
     RnaSeqRpkmWeinberg2016Dataset: RnaSeqRpkmWeinberg2016Adapter,
     # Dong 2021: RNA-seq of the four MAGIC SAM-biosensor strains, one per library

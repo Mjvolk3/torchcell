@@ -513,6 +513,8 @@ from .yoshida2012_adapter import (
 from .yoshikawa2009_adapter import (
     EnvChemgenYoshikawa2009Adapter as EnvChemgenYoshikawa2009Adapter,
 )
+from .yu2021_amino_acid_adapter import AminoAcidYu2021Adapter as AminoAcidYu2021Adapter
+from .yu2021_proteome_adapter import ProteomeYu2021Adapter as ProteomeYu2021Adapter
 from .yunus2026_array_adapter import (
     CrispriArrayYunus2026Adapter as CrispriArrayYunus2026Adapter,
 )
@@ -610,9 +612,11 @@ proteome_metabolome_adapters = [
     "ProteomeDetection30Teyssonniere2024Adapter",
     "AminoAcidMulleder2016Adapter",
     "AminoAcidCooper2010Adapter",
+    "AminoAcidYu2021Adapter",
     "ProteinTurnoverMartinPerez2017Adapter",
     "ProteomeMartinPerez2017Adapter",
     "ProteomeTimecourseMartinPerez2017Adapter",
+    "ProteomeYu2021Adapter",
 ]
 
 segregant_adapters = [

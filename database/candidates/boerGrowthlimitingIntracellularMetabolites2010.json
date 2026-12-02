@@ -1,0 +1,179 @@
+{
+  "citation_key": "boerGrowthlimitingIntracellularMetabolites2010",
+  "table": "yeast",
+  "row_name": "Boer 2010 (metabolome across nutrient limitations)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Metabolite / precursor', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "7 file(s) in library, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "MetabolitePhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "boerGrowthlimitingIntracellularMetabolites2010",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.html",
+        "role": "si_data",
+        "bytes": 1106,
+        "sha256_manifest": "1c8d203314aaaf1cd34f38901319ad24a2688a2f0b0867749db84d705943ea08",
+        "sha256_disk": "1c8d203314aaaf1cd34f38901319ad24a2688a2f0b0867749db84d705943ea08",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.pdf",
+        "role": "si_pdf",
+        "bytes": 366676,
+        "sha256_manifest": "f7d42c5e34b7726a30bfef5e931c07e85c8b90f316488e6ae0938f3d7187c6c4",
+        "sha256_disk": "f7d42c5e34b7726a30bfef5e931c07e85c8b90f316488e6ae0938f3d7187c6c4",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.xls",
+        "role": "si_data",
+        "bytes": 40448,
+        "sha256_manifest": "1093b047bc10db54c6046304f86a72ce6b031ac6af90875bb07331264eaa51e1",
+        "sha256_disk": "1093b047bc10db54c6046304f86a72ce6b031ac6af90875bb07331264eaa51e1",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si4.xls",
+        "role": "si_data",
+        "bytes": 172544,
+        "sha256_manifest": "c4216ae0abb3fd96823df62a10351b16843920eb9932bddde3e025860091e6a8",
+        "sha256_disk": "c4216ae0abb3fd96823df62a10351b16843920eb9932bddde3e025860091e6a8",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si5.xls",
+        "role": "si_data",
+        "bytes": 41472,
+        "sha256_manifest": "5c09bf67e60079879b5c9812fbdf963cfbe6c64659b66c9ea1c372b28439992c",
+        "sha256_disk": "5c09bf67e60079879b5c9812fbdf963cfbe6c64659b66c9ea1c372b28439992c",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si6.txt",
+        "role": "si_data",
+        "bytes": 35709,
+        "sha256_manifest": "be06bda773cbefdc75ad9c826fc3ee24779c7b2817dc587d03036c6157b136e0",
+        "sha256_disk": "be06bda773cbefdc75ad9c826fc3ee24779c7b2817dc587d03036c6157b136e0",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si7.txt",
+        "role": "si_data",
+        "bytes": 159952,
+        "sha256_manifest": "9104f7fa0a24d3bd34f58f542ec9151009ff3e1d1ab6e0723b0b25cbbd478e6c",
+        "sha256_disk": "9104f7fa0a24d3bd34f58f542ec9151009ff3e1d1ab6e0723b0b25cbbd478e6c",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1091/mbc.e09-07-0597",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "MetabolitePhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": "BoerMetabolome2010Dataset"
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-02",
+  "torchcell_commit": "b9b7585c062b0b0fba7cccd57b07d3c931f9f377"
+}

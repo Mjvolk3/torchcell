@@ -268,6 +268,9 @@ OPTO_CASSETTES = [
 STRAINS: list[Strain] = [
     Strain(
         jc_id="JC0052",
+        selected_desc=(
+            r"""Plasmid-free parent of \strain{JC0043}, so it needed uracil and was grown in CSM. Its $\sim$190 against $\sim$100 is what shows the \gene{ILV6} plasmid to be a brake."""
+        ),
         fixed_medium="CSM",
         paper_name="YZy91",
         parent=HOST,
@@ -296,6 +299,7 @@ STRAINS: list[Strain] = [
             ),
         ),
         mfi=r"$\sim$118, Supplementary Fig.~6a",
+        selected=True,
         axis="1",
         role="ilv6 deletion state",
         defer_reason=(
@@ -323,7 +327,7 @@ STRAINS: list[Strain] = [
     Strain(
         jc_id="JC0043",
         selected_desc=(
-            r"""No engineered pathway anywhere and no integration but the biosensor. Isobutanol comes from native mitochondrial valine biosynthesis and the cytosolic Ehrlich pathway, with \textit{bat1}$\Delta$ \textit{bat2}$\Delta$ stopping KIV from becoming valine and \textit{ilv6}$\Delta$ removing valine inhibition of Ilv2p. The plasmid puts \gene{ILV6} back, so it restores that inhibition and lowers production below the plasmid-free parent."""
+            r"""No engineered pathway: the native route, with \textit{bat1}$\Delta$ \textit{bat2}$\Delta$ \textit{ilv6}$\Delta$. The plasmid returns \gene{ILV6} and restores valine inhibition, so it lowers production."""
         ),
         mfi=r"$\sim$75, Supplementary Fig.~6a",
         fixed_medium="SC-ura",
@@ -360,6 +364,9 @@ STRAINS: list[Strain] = [
     ),
     Strain(
         jc_id="JC0044",
+        selected_desc=(
+            r"""\textit{bat1}$\Delta$ only, pathway $\delta$-integrated and CoxIV-targeted to the mitochondrion. Plasmid \gene{ILV6} over an intact chromosomal copy."""
+        ),
         fixed_medium="SC-ura",
         paper_name="YZy313",
         parent="YZy363",
@@ -405,6 +412,9 @@ STRAINS: list[Strain] = [
     ),
     Strain(
         jc_id="JC0045",
+        selected_desc=(
+            r"""As \strain{JC0044}, differing by one plasmid cargo, \gene{ILV6}\gsup{V110E}. Reported as 1.6 times \strain{JC0044}, no absolute for either."""
+        ),
         fixed_medium="SC-ura",
         paper_name="YZy314",
         parent="YZy363",
@@ -454,7 +464,7 @@ STRAINS: list[Strain] = [
     Strain(
         jc_id="JC0050",
         selected_desc=(
-            r"""The mitochondrial route is cut by \textit{ilv3}$\Delta$ and rebuilt in the cytosol from \gene{Bs\_alsS} and \gene{Ec\_ilvC}, with \textit{tma29}$\Delta$ closing a side drain and P\psub{TDH3}-\gene{AFT1} riding along. The chromosomal \gene{Ll\_ilvD} sits behind P\psub{GAL10} and glucose represses it, so the plasmid carries the cell's only dehydratase. Here that enzyme is wild type."""
+            r"""Cytosolic route, rebuilt after \textit{ilv3}$\Delta$ \textit{tma29}$\Delta$. The chromosomal \gene{Ll\_ilvD} is glucose-repressed, so the plasmid carries the only dehydratase, wild type here."""
         ),
         mfi=r"$\sim$230, Supplementary Fig.~13b",
         fixed_medium="SC-ura",
@@ -501,7 +511,7 @@ STRAINS: list[Strain] = [
     Strain(
         jc_id="JC0051",
         selected_desc=(
-            r"""Chromosomally identical to \strain{JC0050}, same deletions, same cassettes, same locus. The plasmid differs by one codon, \gene{Ll\_ilvD}\gsup{I433V}, and that substitution is the only difference between the two strains that anyone designed. It acts on the step the whole route waits on, which is why it is worth 3.1-fold."""
+            r"""Chromosomally identical to \strain{JC0050}. Its plasmid differs by one codon, \gsup{I433V}, on the step the route waits on. Worth 3.1-fold."""
         ),
         fixed_medium="SC-ura",
         paper_name="YZy469",
@@ -827,7 +837,7 @@ SRC_LINE = (
 HEADER = "%% GENERATED FILE -- do not hand-edit.\n" + SRC_LINE + "\n"
 
 
-def titer_legend(body: str, ncols: int) -> str:
+def titer_legend(body: str, ncols: int, width: float = 0.98) -> str:
     """A legend row for the titer symbols a table actually uses.
 
     The symbols sit in the body, so their key belongs in the same box rather than
@@ -855,7 +865,7 @@ def titer_legend(body: str, ncols: int) -> str:
     # inside the table instead of running off the page. An ``l`` cell cannot
     # break, and nothing in the build warns loudly enough to catch it.
     return (
-        f"\\multicolumn{{{ncols}}}{{@{{}}p{{0.98\\textwidth}}@{{}}}}"
+        f"\\multicolumn{{{ncols}}}{{@{{}}p{{{width}\\textwidth}}@{{}}}}"
         f"{{\\scriptsize {note}}} \\\\\n"
     )
 
@@ -917,76 +927,78 @@ id & strain & product & titer (mg/L) & carbon & fixed in & first run \\\\
 """
 
 
-def table_selected() -> str:
-    """The three to grow, every one of them ready as held.
+RUN_ORDER = ["JC0050", "JC0051", "JC0052", "JC0043"]
 
-    Ordered by titer rather than by JC id, because the ladder is what the table
-    is for and the ids do not run in that order. The plasmid cell names the
-    plasmid and its cargo together, since the backbone is the same in every row
-    and the cargo is the only thing that differs.
+
+def table_selected() -> str:
+    """Table 2: every fixed sample, with what it is.
+
+    Ordered so the isogenic pair leads and the backgrounds stay together:
+    YZy452 twice, then YZy91 twice, then YZy363 twice. The three recommended
+    for the first run are bold, and the table carries all six so the choice
+    can be made from it rather than from the recommendation.
     """
+    idx = by_id()
     rows = []
-    chosen = sorted(
-        (s for s in STRAINS if s.selected),
-        key=lambda s: (s.run_titer or s.titer).value_mg_l or 0.0,
-    )
-    for s in chosen:
+    for jc in RUN_ORDER:
+        st = idx[jc]
+        assert st.fixed_medium, f"{jc} is not a fixed sample"
         plasmid = (
-            rf"\texttt{{{s.plasmid.name}}}, {s.plasmid.render()}"
-            if s.plasmid.is_present
-            else "none"
+            rf"\texttt{{{st.plasmid.name}}}" if st.plasmid.is_present else "none"
         )
-        titer = (s.run_titer or s.titer).render()
-        route = (
-            s.compartment.value
-            if s.compartment is not Compartment.NONE
-            else "native"
-        )
-        head = " & ".join(
-            [
-                rf"\textbf{{{s.jc_id}}}",
-                s.paper_name,
-                s.parent,
-                route,
-                plasmid,
-                titer,
-            ]
-        )
+        cargo = st.plasmid.render() if st.plasmid.is_present else "--"
+        titer = (st.run_titer or st.titer).render()
         rows.append(
-            head
-            + r" \\"
-            + "\n"
-            + r"\multicolumn{6}{@{}p{0.97\textwidth}@{}}{\scriptsize "
-            + s.selected_desc
-            + r"} \\[0.35em]"
+            " & ".join(
+                [
+                    jc,
+                    st.paper_name,
+                    st.parent,
+                    rf"{plasmid}\newline {cargo}" if st.plasmid.is_present else "none",
+                    st.fixed_medium,
+                    titer,
+                    rf"{{\scriptsize {st.selected_desc}}}",
+                ]
+            )
+            + r" \\[0.3em]"
         )
     body = "\n".join(rows)
-    return f"""{HEADER}\\begin{{table}}[H]\\centering
-\\footnotesize
-\\caption[The three selected]{{The three selected, in titer order. All three
-exist as fixed cells already, and all three were grown in SC-ura, so the set
-carries no medium term and each one kept selection for its plasmid throughout
-the fermentation. Each carries a CEN \\gene{{URA3}} plasmid of the same
-backbone, differing only in cargo.
-\\emph{{background}} is the strain each one was built from and
-\\emph{{route}} the compartment its isobutanol pathway runs in, reading
-\\emph{{native}} where there is no engineered route and isobutanol comes from
-endogenous valine and Ehrlich metabolism alone. The paragraph under each row
-says what makes that strain genotypically different from the other two;
-Table~\\ref{{tab:contrasts}} is the same content split across axes. Two of the
-three share the background YZy452, so the difference between those two is the
-plasmid and nothing else; \\strain{{JC0043}} does not, and
-Section~\\ref{{sec:selection}} says what that costs. Titers are
-48\\,h high-cell-density values in 15\\% glucose.
-The key below the table says how each titer is known.}}\\label{{tab:selected}}
-\\begin{{tabular}}{{@{{}}llllll@{{}}}}
+    return f"""{HEADER}%% A longtable rather than a table[H] so it breaks rather than running past
+%% the bottom margin if a description grows. Keep the descriptions to two or
+%% three lines: this table is read across its rows, and a tall row defeats
+%% that.
+{{\\footnotesize
+\\setlength{{\\tabcolsep}}{{3.5pt}}
+\\begin{{longtable}}{{@{{}}>{{\\raggedright\\arraybackslash}}p{{0.055\\textwidth}}
+  >{{\\raggedright\\arraybackslash}}p{{0.055\\textwidth}}
+  >{{\\raggedright\\arraybackslash}}p{{0.09\\textwidth}}
+  >{{\\raggedright\\arraybackslash}}p{{0.135\\textwidth}}
+  >{{\\raggedright\\arraybackslash}}p{{0.05\\textwidth}}
+  >{{\\raggedright\\arraybackslash}}p{{0.085\\textwidth}}
+  >{{\\raggedright\\arraybackslash}}p{{0.40\\textwidth}}@{{}}}}
+\\caption[The four to sequence]{{The four to sequence, as two isogenic pairs.
+Within each pair the first row is the reference and the second is the same
+strain carrying a different plasmid, so each pair has one candidate cause.
+\\strain{{JC0050}} to \\strain{{JC0051}} is one codon of \\gene{{Ll\\_ilvD}} and
+runs 3.1-fold up; \\strain{{JC0052}} to \\strain{{JC0043}} is the arrival of
+\\gene{{ILV6}} and runs roughly 1.9-fold down. The two pairs are not equally
+clean: \\strain{{JC0052}} carries no plasmid, so it needed uracil and was grown
+in CSM, which puts a medium difference inside the second pair and none inside
+the first. The five SC-ura samples kept plasmid selection through the
+fermentation. Titers are 48\\,h values in 15\\% glucose, and the key below says
+how each is known. Table~\\ref{{tab:contrasts}} expands these four into one row
+per axis.}}\\label{{tab:selected}}\\\\
 \\toprule
-id & strain & background & route & plasmid & titer (mg/L) \\\\
+id & strain & back- ground & plasmid & med- ium & titer (mg/L) & description \\\\
 \\midrule
+\\endfirsthead
+\\toprule
+id & strain & back- ground & plasmid & med- ium & titer (mg/L) & description \\\\
+\\midrule
+\\endhead
 {body}
 \\bottomrule
-{titer_legend(body, 6)}\\end{{tabular}}
-\\end{{table}}
+{titer_legend(body, 7, 0.94)}\\end{{longtable}}}}
 """
 
 
@@ -1031,7 +1043,9 @@ def table_deferred() -> str:
     """
     rows = []
     idx = by_id()
-    for s in [idx[jc] for jc in JC_ORDER if not idx[jc].selected]:
+    for s in [
+        idx[jc] for jc in JC_ORDER if not idx[jc].selected
+    ]:
         rows.append(
             " & ".join(
                 [
@@ -1048,14 +1062,14 @@ def table_deferred() -> str:
     body = "\n\\addlinespace\n".join(rows)
     return f"""{HEADER}\\begin{{table}}[H]\\centering
 \\footnotesize
-\\caption[Held back]{{The nine held back from the first run, with the reason in
-each case. Six of them were never cultured, so they are not available to this
-run at all. The three that were fixed are \\strain{{JC0052}},
-\\strain{{JC0044}} and \\strain{{JC0045}}: the first was grown in CSM rather
-than SC-ura and so carries a medium difference the other samples do not, and
-the other two have no absolute titer anywhere in the artifacts held, only the
-ratio between them. Those three stay available, and
-Section~\\ref{{sec:before}} says what would bring each of them in.
+\\caption[Held back]{{The eight held back. Six were never cultured, so they are
+not available to this run at all: four make isopentanol rather than isobutanol
+and \\strain{{JC0053}} needs a light schedule, which leaves \\strain{{JC0049}}
+as the only one worth culturing next. The other two,
+\\strain{{JC0044}} and \\strain{{JC0045}}, exist as fixed SC-ura cells and are
+held back only because neither has an absolute titer in anything held, just
+the ratio between them; they are the cheapest addition available if the Source
+Data file is obtained. Section~\\ref{{sec:before}} says what each one waits on.
 The key below the table says how each titer is
 known.}}\\label{{tab:deferred}}
 \\begin{{tabular}}{{lllllp{{0.36\\textwidth}}}}
@@ -1097,6 +1111,7 @@ CONTRAST_AXES: list[ContrastAxis] = [
             "JC0050": "YZy452",
             "JC0043": "YZy91",
             "JC0051": "YZy452",
+            "JC0052": "CEN.PK2-1C",
         },
         locator="Supplementary Table 1",
     ),
@@ -1109,6 +1124,7 @@ CONTRAST_AXES: list[ContrastAxis] = [
                 r"\textit{ilv6}$\Delta$"
             ),
             "JC0051": r"\textit{ilv3}$\Delta$ \textit{tma29}$\Delta$",
+            "JC0052": r"\textit{bat1}$\Delta$ \textit{bat2}$\Delta$ \textit{ilv6}$\Delta$",
         },
         locator="Supplementary Table 1, YZy418/YZy443 and YZy91 rows",
     ),
@@ -1118,6 +1134,7 @@ CONTRAST_AXES: list[ContrastAxis] = [
             "JC0050": "cytosol, engineered",
             "JC0043": "mitochondrion, native",
             "JC0051": "cytosol, engineered",
+            "JC0052": "mitochondrion, native",
         },
         locator=(
             "Supplementary Table 1; the pYZ196 cassette is cytosolic and "
@@ -1139,6 +1156,7 @@ CONTRAST_AXES: list[ContrastAxis] = [
                 r"\gene{ura3} plus extra $\delta$-integrated copies, "
                 r"P\psub{GAL10}-\gene{Ll\_ilvD}"
             ),
+            "JC0052": "none",
         },
         locator="Supplementary Table 1, YZy447 and YZy452 rows",
     ),
@@ -1148,6 +1166,7 @@ CONTRAST_AXES: list[ContrastAxis] = [
             "JC0050": r"P\psub{TDH3}-\gene{AFT1}",
             "JC0043": "none",
             "JC0051": r"P\psub{TDH3}-\gene{AFT1}",
+            "JC0052": "none",
         },
         locator="Supplementary Table 1, YZy447 row",
     ),
@@ -1157,6 +1176,7 @@ CONTRAST_AXES: list[ContrastAxis] = [
             "JC0050": r"\gene{Ll\_ilvD} wild type",
             "JC0043": r"\gene{ILV6} wild type",
             "JC0051": r"\gene{Ll\_ilvD}\gsup{I433V}",
+            "JC0052": "none, plasmid free",
         },
         locator="Supplementary Table 2, pYZ126, pYZ127 and pYZ353 rows",
     ),
@@ -1166,6 +1186,7 @@ CONTRAST_AXES: list[ContrastAxis] = [
             "JC0050": "supplies the missing dehydratase",
             "JC0043": "restores valine feedback inhibition",
             "JC0051": "supplies a better dehydratase",
+            "JC0052": "--",
         },
         locator=(
             "the enzyme each gene encodes, with the effect on titer read from "
@@ -1178,6 +1199,7 @@ CONTRAST_AXES: list[ContrastAxis] = [
             "JC0050": "reference",
             "JC0043": r"down, $\sim$0.55$\times$ its parent",
             "JC0051": r"up, 3.1$\times$ \strain{JC0050}",
+            "JC0052": r"reference for \strain{JC0043}",
         },
         locator="Fig. 5c for the 3.1-fold; Supplementary Fig. 6b bars for YZy91",
     ),
@@ -1187,12 +1209,13 @@ CONTRAST_AXES: list[ContrastAxis] = [
             "JC0050": r"P\psub{GAL10}, off on glucose",
             "JC0043": "none",
             "JC0051": r"P\psub{GAL10}, off on glucose",
+            "JC0052": "none",
         },
         locator="Supplementary Table 1, YZy447 row",
     ),
     ContrastAxis(
         axis="light-responsive elements",
-        cells={"JC0050": "none", "JC0043": "none", "JC0051": "none"},
+        cells={"JC0050": "none", "JC0043": "none", "JC0051": "none", "JC0052": "none"},
         locator="Supplementary Table 1; the optogenetic parts are in YZy502",
         shared=True,
     ),
@@ -1202,26 +1225,37 @@ CONTRAST_AXES: list[ContrastAxis] = [
             "JC0050": r"isobutanol-configured, at \gene{HIS3}",
             "JC0043": r"isobutanol-configured, at \gene{HIS3}",
             "JC0051": r"isobutanol-configured, at \gene{HIS3}",
+            "JC0052": r"isobutanol-configured, at \gene{HIS3}",
         },
         locator="Supplementary Table 1, cassette from pYZ16",
         shared=True,
     ),
     ContrastAxis(
-        axis="plasmid backbone and medium",
+        axis="plasmid backbone",
         cells={
-            "JC0050": "CEN, URA3, SC-ura",
-            "JC0043": "CEN, URA3, SC-ura",
-            "JC0051": "CEN, URA3, SC-ura",
+            "JC0050": "CEN, URA3",
+            "JC0043": "CEN, URA3",
+            "JC0051": "CEN, URA3",
+            "JC0052": "none",
         },
-        locator="Supplementary Table 2; medium reported by colleagues, 2026-12-02",
-        shared=True,
+        locator="Supplementary Table 2",
+    ),
+    ContrastAxis(
+        axis="medium it was grown in",
+        cells={
+            "JC0050": "SC-ura",
+            "JC0043": "SC-ura",
+            "JC0051": "SC-ura",
+            "JC0052": "CSM",
+        },
+        locator="reported by colleagues, 2026-12-02; not from the paper",
     ),
 ]
 
 
 def table_contrasts() -> str:
     """Table 5: what separates the three, axis by axis."""
-    order = ["JC0050", "JC0043", "JC0051"]
+    order = RUN_ORDER
     by_id = {s.jc_id: s for s in STRAINS}
     head = " & ".join(
         [""] + [rf"\strain{{{j}}}, {by_id[j].paper_name}" for j in order]
@@ -1238,18 +1272,22 @@ def table_contrasts() -> str:
 \begin{{table}}[H]
 \centering\footnotesize
 \caption[What separates the three]{{What separates the three, axis by axis.
-Rows in \textit{{italic}} are the axes on which the three agree, which is what
-the run holds constant: one host, one biosensor configuration, one plasmid
-backbone, one medium, and no light-responsive element anywhere. Every other row
-is a difference. \strain{{JC0050}} and \strain{{JC0051}} differ on one row only,
-the plasmid cargo, and there by a single amino acid; \strain{{JC0043}} differs
-on every row that is not italic. KIV is
+Rows in \textit{{italic}} are the axes on which all four agree, which is what
+the run holds constant: one host, one biosensor configuration at one locus,
+and no light-responsive element anywhere. Every other row is a difference.
+Read the table as two pairs. \strain{{JC0050}} and \strain{{JC0051}} differ on
+one row only, the plasmid cargo, and there by a single amino acid;
+\strain{{JC0052}} and \strain{{JC0043}} differ on the plasmid rows and, because
+the one without a plasmid needed uracil, on the medium row as well. Across the
+two pairs almost every row differs. KIV is
 $\alpha$-ketoisovalerate, the branch point both routes converge
 on.}}\label{{tab:contrasts}}
-\begin{{tabular}}{{@{{}}>{{\raggedright\arraybackslash}}p{{0.17\textwidth}}
-  >{{\raggedright\arraybackslash}}p{{0.25\textwidth}}
-  >{{\raggedright\arraybackslash}}p{{0.22\textwidth}}
-  >{{\raggedright\arraybackslash}}p{{0.25\textwidth}}@{{}}}}
+\setlength{{\tabcolsep}}{{3.5pt}}
+\begin{{tabular}}{{@{{}}>{{\raggedright\arraybackslash}}p{{0.145\textwidth}}
+  >{{\raggedright\arraybackslash}}p{{0.205\textwidth}}
+  >{{\raggedright\arraybackslash}}p{{0.205\textwidth}}
+  >{{\raggedright\arraybackslash}}p{{0.185\textwidth}}
+  >{{\raggedright\arraybackslash}}p{{0.195\textwidth}}@{{}}}}
 \toprule
 {head} \\
 \midrule

@@ -581,3 +581,51 @@ repressed chromosomal `Ll_ilvD` for JC0050, the untouched native route with the 
 acting as a brake for JC0043, and chromosomal identity to JC0050 differing by one codon
 for JC0051. The medium column was dropped into the caption, since all three are SC-ura.
 Table 5 is the same content split across axes.
+
+## 2026.12.02 - Final: Four Strains, Two Isogenic Pairs
+
+Owner's decision: four strains, not three. **JC0050, JC0051, JC0052, JC0043.** That drops
+JC0044 and JC0045 (the YZy363 mitochondrial pair, still unquantified) and brings JC0052 in.
+
+### Why four is better than three, which I had not seen
+
+Four buys a **second controlled contrast**. Three samples could only ever give one pair
+plus an orphan; four gives two pairs, and the two run in opposite directions:
+
+| pair | background | contrast | direction |
+|---|---|---|---|
+| JC0050 -> JC0051 | YZy452 | one codon of `Ll_ilvD` (I433V) | 3.1x up, 73 -> 227 |
+| JC0052 -> JC0043 | YZy91 | arrival of the `ILV6` plasmid | ~1.9x down, ~190 -> ~100 |
+
+Both engineered-cytosolic and native-metabolism routes are now represented by a pair
+rather than a single point, so a transcriptional signature can be required to show up in
+both.
+
+### The honest cost, stated in the document
+
+The two pairs are **not equally clean**. The YZy452 pair shares SC-ura, so the only thing
+separating it is the plasmid cargo. The YZy91 pair crosses a medium boundary, because
+JC0052 has no plasmid and so needed uracil (CSM). That pair gives a **direction**,
+corroborated independently by the biosensor (~118 vs ~75 MFI) and the titer (~190 vs
+~100), rather than a clean attribution.
+
+What the medium does not spoil: an effect that the reporter, the gas chromatograph and the
+mechanism all agree on is not an artifact of uracil.
+
+### Document restructure
+
+- Title: "Six strains fixed, four to sequence as two pairs".
+- **Table 2** is now the four, ordered JC0050, JC0051, JC0052, JC0043 (grouped by
+  background, reference first in each pair), with a `description` column, two or three
+  lines per row. A `longtable`, so it breaks rather than overrunning the bottom margin.
+- **Table 5** gained a fourth column and two new axes: `plasmid backbone` and `medium it
+  was grown in` were split out of one combined row, because medium is no longer shared and
+  pretending otherwise would hide the one real weakness of the design.
+- **Table 4** takes JC0044 and JC0045 back, with the `fixed in` column, as the cheapest
+  addition if the Source Data file ever arrives.
+- JC0052's whole treatment moved from "held back" to "what JC0052 adds, and the one thing
+  it costs".
+
+Caught in review: the plasmid cell emitted a literal `\\newline`, which LaTeX rendered as
+a line break followed by the visible word "newline". Fixed and verified by extracting text
+from the built PDF.

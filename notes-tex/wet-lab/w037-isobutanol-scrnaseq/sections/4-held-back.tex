@@ -11,23 +11,9 @@
 
 \input{tables/t4-deferred}
 
-\notesec{JC0052 is fixed, in the wrong medium}
-\strain{JC0052} carries no plasmid and the CEN.PK2-1C parent is
-\gene{ura3-52}, so it was grown in CSM while the other five fixed samples were
-grown in SC-ura\external{colleagues, 2026-12-02}. Nothing else could have been
-done with the strain as it stands, and the consequence is permanent: uracil is
-present in that one sample, uracil moves pyrimidine biosynthesis and the
-\gene{URA} genes, and the difference is now fixed into the cells alongside the
-genotype. Section~\ref{sec:selection} says why that keeps it out of three
-slots rather than out of the project.
-
-Transforming \strain{JC0052} with empty \texttt{pYZ125} would let a future
-culture of it grow in SC-ura and remove the confound at the source. The same
-step applies to \strain{JC0049}, which was not cultured at all.
-
 \notesec{JC0049 was not cultured, and is the one worth culturing next}
 \strain{JC0049} is YZy452 itself, the
-background two of the three selected strains are built on, and on glucose its
+background two of the four selected strains are built on, and on glucose its
 only chromosomal dehydratase sits behind P\psub{GAL10} and is repressed, so the
 route has no dehydratase unless a plasmid supplies one. Its off state is shown
 rather than argued: Supplementary \mbox{Fig.~13a} plots both YZy452 and YZy452
@@ -46,34 +32,7 @@ YZy453 at 167 arbitrary units, against 230 for \strain{JC0050}. Its own
 headline number, 310\,$\pm$\,15\,mg/L, is a galactose value and is not what
 makes it useful here.
 
-\strain{JC0052} is YZy91, the plasmid-free parent of \strain{JC0043} and the
-only strain among the twelve that \strain{JC0043} descends from. Adding it
-would turn \strain{JC0043} from a lone point into a pair, and it is the
-source paper's own control for that plasmid. The pair it makes runs downward
-and varies feedback control rather than pathway capacity, since the plasmid
-carries \gene{ILV6}, a regulatory subunit, driven by P\psub{TDH3}. Neither
-strain holds \gene{ILV6} at its native level.
-
-Its production is never stated as a number, and it is measured twice.
-Supplementary \mbox{Fig.~6} plots YZy91 as a control in both of its panels: in
-(b) the titer bar sits near 190\,mg/L with individual replicate points
-spanning roughly 170 to 215, and its empty-vector form sits beside it at the
-same height; in (a) the biosensor reads a median fluorescence intensity near
-118 arbitrary units, again with the empty-vector form level with it. The
-corresponding bars for \strain{JC0043} are near 100\,mg/L and near 75
-arbitrary units. So the reporter and the gas chromatograph agree on both the
-direction and roughly the size of the effect, a fall of about 1.6-fold in
-fluorescence against about 1.9-fold in titer, which is the strongest evidence
-in the artifacts held that the \gene{ILV6} plasmid is a brake.
-
-Two cautions attach to that fluorescence number. It was read after 13\,h in
-medium carrying four times the usual valine, 2.4\,mM, not at the end of the
-48\,h fermentation, and median fluorescence is comparable only within one
-background, so 118 here and the 172 Supplementary \mbox{Fig.~13b} gives for
-YZy452 are not two points on one scale. Neither caution weakens the within-
-background comparison, which is the one being made.
-
-The strain that would complete that background is YZy312, YZy91 carrying
+The strain that would complete the YZy91 background is YZy312, YZy91 carrying
 \gene{ILV6}\gsup{V110E} at 378\,$\pm$\,10\,mg/L, which is not on hand. It and
 \strain{JC0043} are the two strains the paper builds on YZy91, and they carry
 the same two plasmids, \texttt{pYZ127} and \texttt{pYZ228}, that
@@ -85,7 +44,8 @@ shared background.
 \strain{JC0044} and \strain{JC0045} share the mitochondrial-pathway background
 YZy363 and differ by one \gene{ILV6} allele, wild type against V110E. Both
 carry a \gene{URA3} plasmid, were grown in SC-ura, and are fixed, so either
-could join the run tomorrow at the cost of a sequencing slot and nothing else.
+could join the run tomorrow at the cost of a sequencing slot and nothing
+else, in the same medium as three of the four selected.
 The obstacle is quantitative: the source paper
 reports the variant as 1.6 times the wild type and gives no absolute for either
 strain, and those absolutes exist in a figure bar and in the Source Data file,

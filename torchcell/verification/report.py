@@ -173,6 +173,7 @@ GENOME_REFERENCE_RULES: Final[frozenset[str]] = frozenset(
         "pangenome_orf_containment",
         "feature_containment",
         "deleted_gene_containment_sgd",
+        "released_name_containment_sgd",
         "promoter_gene_is_a_locus",
         # a stored or released identifier read against OUR annotation of the host. Each
         # of these three says in its own message that it is "a finding, never a gate"

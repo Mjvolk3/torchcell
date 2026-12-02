@@ -701,6 +701,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # Airoldi 2016 nitrogen transcriptomes (GSE57293), the ratio-only leaf
         + 2  # Aulakh 2025 Table S15: log2 colony fitness and effect size
         + 1  # Blank 2005 13C net-flux maps
+        + 1  # Brauer 2008 growth-rate chemostat arrays (GSE8825)
         + 1  # Dong 2021 RNA-seq of the MAGIC SAM-biosensor rounds
         + 1  # Dutta 2026 barcoded-isolate Bar-seq
         + 3  # Guo 2018's three guide+donor libraries
@@ -788,6 +789,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "EnvMetalDepletionFitnessAulakh2025Dataset",
         "FluxBlank2005Dataset",
         "IsolateBarseqDutta2026Dataset",
+        "MicroarrayBrauer2008Dataset",
         "MicroarrayRatioAiroldi2016Dataset",
         "ProteinTurnoverMartinPerez2017Dataset",
         "ProteomeDetection30Teyssonniere2024Dataset",

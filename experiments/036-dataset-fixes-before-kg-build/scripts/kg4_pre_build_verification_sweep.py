@@ -106,6 +106,7 @@ REGISTRY_RUNNERS: dict[str, str] = {
     # written; without them their stores read NO_VERIFIER here although a runner owns
     # them (N'Guessan 2025's segregant-expression gate among them)
     "EXPRESSION_SCORE_DATASETS": "run_expression_score",
+    "ENVIRONMENT_EXPRESSION_DATASETS": "run_environment_expression",
     "INDUCTION_TIMECOURSE_DATASETS": "run_induction_timecourse",
     "NATURAL_ISOLATE_RESPONSE_DATASETS": "run_natural_isolate_response",
     "SEGREGANT_EXPRESSION_DATASETS": "run_segregant_expression",

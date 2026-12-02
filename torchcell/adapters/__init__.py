@@ -45,6 +45,9 @@ from .borchert2023_contrast_adapter import (
 from .borchert2024_adapter import (
     RbTnseqBorchert2024Adapter as RbTnseqBorchert2024Adapter,
 )
+from .brauer2008_adapter import (
+    MicroarrayBrauer2008Adapter as MicroarrayBrauer2008Adapter,
+)
 from .brogaard2012_adapter import (
     NucleosomePositionBrogaard2012Adapter as NucleosomePositionBrogaard2012Adapter,
 )
@@ -586,6 +589,7 @@ expression_adapters = [
     "TfDeletionPseudobulkJackson2020Adapter",
     "BulkDilutionRnaseqSu2023Adapter",
     "InductionTimecourseHackett2020Adapter",
+    "MicroarrayBrauer2008Adapter",
     "PooledPromoterExpressionVaishnav2022Adapter",
     "ScRnaSeqLagPhaseJariani2020Adapter",
     "ScRnaseqSu2023Adapter",

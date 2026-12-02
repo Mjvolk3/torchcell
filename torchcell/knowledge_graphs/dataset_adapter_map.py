@@ -134,6 +134,7 @@ from torchcell.adapters import (
     MetabolomeIshii2007Adapter,
     MetabolomeRapp2026Adapter,
     MetabolomeSchastnaya2021Adapter,
+    MicroarrayBrauer2008Adapter,
     MicroarrayKemmeren2014Adapter,
     MicroarrayRatioAiroldi2016Adapter,
     MicroarrayScoreHu2007Adapter,
@@ -426,6 +427,7 @@ from torchcell.datasets.scerevisiae.baryshnikova2010 import SmfBaryshnikova2010D
 from torchcell.datasets.scerevisiae.blank2005 import FluxBlank2005Dataset
 from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
+from torchcell.datasets.scerevisiae.brauer2008 import MicroarrayBrauer2008Dataset
 from torchcell.datasets.scerevisiae.brogaard2012 import (
     NucleosomePositionBrogaard2012Dataset,
 )
@@ -689,6 +691,7 @@ dataset_adapter_map: dict[type, type] = {
     FluxBlank2005Dataset: FluxBlank2005Adapter,
     HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
     IsolateBarseqDutta2026Dataset: IsolateBarseqDutta2026Adapter,
+    MicroarrayBrauer2008Dataset: MicroarrayBrauer2008Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
     NucleosomePositionBrogaard2012Dataset: NucleosomePositionBrogaard2012Adapter,

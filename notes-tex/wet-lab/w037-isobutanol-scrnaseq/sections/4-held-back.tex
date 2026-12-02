@@ -11,14 +11,28 @@
 
 \input{tables/t4-deferred}
 
-\notesec{JC0049 produces only on galactose}
-YZy452 carries its chromosomal \gene{Ll\_ilvD} behind P\psub{GAL10}, so the
-enzyme is repressed on glucose and the strain makes essentially no isobutanol
-there. Its 310\,$\pm$\,15\,mg/L is the highest stated isobutanol titer on hand,
-and it is a galactose number, so putting it in a glucose run would make carbon
-source a second difference in every comparison involving it. Its genetics are
-already represented: it is the plasmid-free parent of \strain{JC0050} and
-\strain{JC0051}, which supply the same background on glucose.
+\notesec{Two isobutanol pairs, and what they cannot show}
+\strain{JC0044} and \strain{JC0045} share the mitochondrial-pathway background
+YZy363 and differ by one \gene{ILV6} allele, wild type against V110E. The
+source paper reports the variant as 1.6 times the wild type and gives no
+absolute titer for either strain; those absolutes exist in a figure bar and in
+the Source Data file, which is not held. A per-cell transcriptome can be paired
+with a ratio only by assuming a scale for it, so neither strain can take a rung
+on a titer ladder. Both also overexpress \gene{ILV6} from P\psub{TDH3} on top
+of an intact chromosomal copy, which is a weaker correspondence to a deletion
+screen than a deleted gene is.
+
+\strain{JC0052} and \strain{JC0043} share YZy91, which carries no engineered
+pathway and makes isobutanol through endogenous valine biosynthesis and the
+Ehrlich pathway alone. The plasmid that separates them carries \gene{ILV6}, a
+regulatory subunit rather than a pathway enzyme, so the pair varies feedback
+control and not pathway capacity. The add-back is driven by P\psub{TDH3}, so
+the comparison is a deletion against an overexpression and neither strain holds
+\gene{ILV6} at its native level; a comparison against knockout-collection data,
+where the reference carries one chromosomal copy under its own promoter, has no
+matching strain anywhere in the twelve. \strain{JC0052} would also have needed
+the empty-vector transformation that Section~\ref{sec:before} applies to
+\strain{JC0049}, without being isogenic to anything else in the first run.
 
 \notesec{JC0053 needs a light schedule}
 YZy502 is \gene{pdc1}$\Delta$ \gene{pdc5}$\Delta$ \gene{pdc6}$\Delta$ with
@@ -37,4 +51,5 @@ different design from this one.
 whole set, being one parent carrying three plasmid states across a roughly
 fourfold titer range, and \strain{JC0048} holds the highest titer on hand at
 842\,$\pm$\,23\,mg/L. They become the obvious first choice if isopentanol ever
-takes priority.
+takes priority, and the same one-background logic that picks the three in
+Section~\ref{sec:selection} picks them.

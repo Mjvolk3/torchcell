@@ -170,3 +170,81 @@ Still open, unchanged:
       transgene expression level enters the analysis.
 - [ ] Confirm which genes the isobutanol YKO dataset covers.
 - [ ] Decide whether to obtain the paper's top producers, none of which are on hand.
+
+## 2026.12.02 - Narrowed to Three: One Background, Three Plasmid States
+
+The first run goes from six strains to three. The three are **JC0049 (YZy452),
+JC0050 (YZy454), JC0051 (YZy469)**: one background carrying none, `Ll_ilvD` WT, and
+`Ll_ilvD`<sup>I433V</sup> on the same CEN `URA3` backbone.
+
+### What the re-read of the paper changed
+
+Re-reading Zhang et al. 2022 off the mirror (`paper.md`, `si/si3.md`) moved one strain
+across the line and settled which pairs to cut.
+
+- **JC0049 is not galactose-only in the sense that excluded it.** Its stated 310 +/- 15
+  mg/L is a galactose number, but the paper measures YZy452, and YZy452 carrying empty
+  pYZ125 (= YZy453), in **15% glucose** as the control of this very series: Fig. 5b, Fig.
+  5c, Supplementary Fig. 13a. On glucose its only chromosomal DHAD sits behind P_GAL10
+  and is repressed, so it is the zero point of a glucose ladder, not a strain on the
+  wrong carbon source. The 2026.10.04 defer reason was about its best titer, not about
+  whether it can be grown with the other two.
+- **Axis 2 cannot be placed on a ladder.** No absolute titer for JC0044 or JC0045 exists
+  in the held artifacts, only "1.6 times higher" (Fig. 3c text). Supplementary Table 1
+  gives both as YZy363 + plasmid with no titer. The absolutes are in the Source Data
+  file, which is not held.
+- **Axis 1 varies feedback control, not capacity**, and compares `ilv6`D with
+  P_TDH3-driven `ILV6` rather than a native level. JC0052 would also have needed the
+  same empty-vector transformation without being isogenic to anything else.
+- **The biosensor is calibrated inside the chosen series.** Supplementary Fig. 15c:
+  MFI vs titer, R^2 = 0.95, for YZy452 retransformants at 13 h in 2% glucose. The
+  linearity limit (~80 uM alpha-IPM, Supplementary Fig. 3a) is not reached anywhere in
+  the series, whose top is 227 mg/L.
+- **All plasmids in the old Table 2 are one backbone**, AmpR / CEN / `URA3`: pYZ127,
+  pYZ228, pYZ126, pYZ353 (and pYZ125 empty). So SC-ura covers every plasmid-bearing
+  strain, and the medium question is only ever about the plasmid-free one.
+
+### The glucose baseline is an inference, and the document marks it
+
+No number is reported for YZy452 on glucose. The paper states it of the parents ("Both
+YZy447 and YZy449 ... are unable to make isobutanol from glucose") and shows YZy452 only
+as a control bar. Table 2 renders the baseline as `~0` with a double dagger, and the new
+`Titer.qualitative` field plus the legend keep a worded value from being read as a
+measurement. Measuring it is now an item in Section 5 rather than an assumption.
+
+### Document changes
+
+- Table 2 is now id / strain / plasmid / medium / before the run / titer. The plasmid
+  cell names plasmid and cargo, the medium cell is what the strain needs **as held**, and
+  the "before the run" cell carries the one transformation. This is the "are these all
+  on SC-ura" question answered inside the table.
+- Tables 2, 3 and 4 are emitted in JC order, which for the selected three is also the
+  order of the titer ladder. Table 4 is now nine rows.
+- Sections 3, 4 and 5 rewritten; Section 5's empty-vector prerequisite moves from JC0052
+  to JC0049, and its copy-number item is now one ddPCR for the series rather than four.
+- `\bibliography{references}` added to the document root. The single `\mirror{}` citation
+  had been rendering as `[?]` in every build, including the committed 2026.10.07 PDF:
+  `make check` counts the key but nothing typesets a bibliography unless asked.
+- Table legends now sit in a `p{0.98\textwidth}` cell so a three-key legend wraps, and
+  the genotype column is ragged right, which removes the last TeX warning.
+
+`strain_tables.py` lints the same as before (12 ruff findings after, 14 before, all
+pre-existing D101/D102/UP042 on the pydantic models; the file is not under the
+experiments-016+ CI lint).
+
+### Open items, revised
+
+- [x] Transform JC0052 with empty pYZ125. Superseded: the transformation is JC0049 x
+      pYZ125, which is the paper's own YZy453.
+- [x] Decide whether Axis 1 needs an isogenic native-level ILV6 wild type. Moot, Axis 1
+      is held back.
+- [ ] Transform **JC0049** with empty pYZ125 before the run.
+- [ ] Measure the three titers here at 48 h, which also turns the inferred `~0` baseline
+      into a measured one. The protocol already ends in OD600 + HPLC.
+- [ ] ddPCR the YZy452 isolate once if transgene expression level enters the analysis.
+- [ ] Confirm which genes the isobutanol YKO dataset covers. Now bears on `ILV3` and
+      `TMA29` only, which are the two deletions in the selected background.
+- [ ] Decide whether to obtain the paper's top producers, none of which are on hand.
+      YZy470 (443 +/- 6 mg/L) is the nearest: YZy452 with the same I433V allele on a 2mu
+      plasmid instead of CEN, so it would extend this ladder by one rung without
+      changing the background.

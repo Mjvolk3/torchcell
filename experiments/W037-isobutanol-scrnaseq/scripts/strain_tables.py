@@ -116,6 +116,13 @@ class Titer(BaseModel):
     #: quantitative statement the paper makes about this strain in the table.
     fold: float | None = None
     fold_vs: str = ""
+    #: Set where the paper reports no number for this strain on this carbon
+    #: source but does say something quantitative about it in words. Rendered
+    #: with a double dagger and keyed in the legend, so a value that exists only
+    #: as a sentence can never be read as a measurement. ``derivation`` carries
+    #: the reasoning, which for the one row that uses this is an inference from
+    #: the parent strains rather than a statement about the strain itself.
+    qualitative: str = ""
     provenance: Provenance | None = None
 
     def render(self) -> str:
@@ -123,6 +130,8 @@ class Titer(BaseModel):
         if self.value_mg_l is None:
             if self.fold is not None:
                 return rf"{self.fold:g}$\times$ {self.fold_vs}"
+            if self.qualitative:
+                return rf"{self.qualitative}\,$^{{\ddagger}}$"
             return "not reported"
         if self.evidence is Evidence.DERIVED:
             return rf"$\sim${self.value_mg_l:.0f}\,$^{{\dagger}}$"
@@ -173,9 +182,18 @@ class Strain(BaseModel):
     markers: list[str] = Field(default_factory=list)
     product: Product = Product.ISOBUTANOL
     titer: Titer = Field(default_factory=Titer)
+    #: The titer under the carbon source the run uses, where the strain's
+    #: headline reported value is on a different one. JC0049's stated
+    #: 310 mg/L is a galactose number and the run is on glucose, so the two
+    #: cannot be the same cell: Table 1 shows the headline value with its carbon
+    #: source beside it, Table 2 the value that belongs to the run.
+    run_titer: Titer | None = None
     selected: bool = False
     axis: str = ""
     role: str = ""
+    #: What has to happen at the bench before this strain can join the run.
+    #: Empty for a strain that is ready as held.
+    prerequisite: str = ""
     defer_reason: str = ""
     genotype: str = ""
     provenance: Provenance
@@ -248,9 +266,14 @@ STRAINS: list[Strain] = [
                 ),
             ),
         ),
-        selected=True,
         axis="1",
         role="ilv6 deletion state",
+        defer_reason=(
+            r"a background of its own: no engineered pathway, and the only "
+            r"strain on hand that shares its deletions is \strain{JC0043}, "
+            r"whose \gene{ILV6} is an add-back rather than a wild type. Its "
+            r"own glucose titer is a \mbox{Fig.~3b} control bar"
+        ),
         genotype=(
             r"\textit{his3}::HIS3-P\psub{LEU1}-yEGFP-PEST-T\psub{ADH1}-"
             r"P\psub{TPI1}-LEU4\gsup{1-410}-T\psub{PGK1}, "
@@ -289,9 +312,14 @@ STRAINS: list[Strain] = [
                 ),
             ),
         ),
-        selected=True,
         axis="1",
         role="ILV6 add-back",
+        defer_reason=(
+            r"its pair with \strain{JC0052} varies feedback control, not "
+            r"pathway capacity, and compares \textit{ilv6}$\Delta$ against "
+            r"\gene{ILV6} driven by P\psub{TDH3} rather than against a "
+            r"wild-type level"
+        ),
         genotype=r"YZy91, CEN URA3 plasmid (P\psub{TDH3}-ILV6-T\psub{ADH1})",
         provenance=Provenance(
             artifact="si",
@@ -324,9 +352,13 @@ STRAINS: list[Strain] = [
                 ),
             ),
         ),
-        selected=True,
         axis="2",
         role="mitochondrial pathway, ILV6 WT",
+        defer_reason=(
+            r"no absolute titer is reported for it or for \strain{JC0045}, "
+            r"only the ratio between them, so neither can be placed on a "
+            r"titer ladder from the artifacts held"
+        ),
         genotype=(
             r"YZy363 ($\delta$-integrated P\psub{TDH3}-ILV2, P\psub{PGK1}-ILV3, "
             r"P\psub{TEF1}-CoxIVMLS-Ll\_adhA\gsup{RE1}, "
@@ -366,9 +398,13 @@ STRAINS: list[Strain] = [
                 ),
             ),
         ),
-        selected=True,
         axis="2",
         role="mitochondrial pathway, ILV6 V110E",
+        defer_reason=(
+            r"the 1.6-fold over \strain{JC0044} is the only quantity reported "
+            r"for it, and both strains overexpress \gene{ILV6} on top of an "
+            r"intact chromosomal copy"
+        ),
         genotype=(
             r"YZy363, CEN URA3 plasmid "
             r"(P\psub{TDH3}-ILV6\gsup{V110E}-T\psub{ADH1})"
@@ -411,7 +447,7 @@ STRAINS: list[Strain] = [
         ),
         selected=True,
         axis="3",
-        role="cytosolic pathway, Ll_ilvD WT",
+        role="DHAD wild type",
         genotype=(
             r"YZy452, CEN URA3 plasmid (P\psub{TDH3}-Ll\_ilvD-T\psub{ADH1})"
         ),
@@ -453,7 +489,7 @@ STRAINS: list[Strain] = [
         ),
         selected=True,
         axis="3",
-        role="cytosolic pathway, Ll_ilvD I433V",
+        role="DHAD I433V",
         genotype=(
             r"YZy452, CEN URA3 plasmid "
             r"(P\psub{TDH3}-Ll\_ilvD\gsup{I433V}-T\psub{ADH1})"
@@ -468,7 +504,7 @@ STRAINS: list[Strain] = [
         ),
     ),
     # ------------------------------------------------------------------ #
-    # On hand, not selected for the first run.
+    # The baseline of the selected series, and the strains held back.
     # ------------------------------------------------------------------ #
     Strain(
         jc_id="JC0049",
@@ -495,12 +531,36 @@ STRAINS: list[Strain] = [
                 ),
             ),
         ),
+        run_titer=Titer(
+            carbon="15\\% glucose",
+            evidence=Evidence.NOT_REPORTED,
+            qualitative=r"$\approx$0",
+            derivation=(
+                "inferred, not stated for this strain: the paper states it of "
+                "the parents YZy447 and YZy449, and YZy452 keeps the same "
+                "P_GAL10-Ll_ilvD as its only chromosomal DHAD, so glucose "
+                "represses the one enzyme the route needs. Its own glucose "
+                "value appears only as the Fig. 5b and 5c control bar"
+            ),
+            provenance=Provenance(
+                artifact="paper",
+                locator=(
+                    "Methods, strains with cytosolic isobutanol pathway; "
+                    "Fig. 5b and 5c control bars"
+                ),
+                quote=(
+                    "Both YZy447 and YZy449 make ~170 mg/L of isobutanol in "
+                    "fermentations using galactose as carbon source but are "
+                    "unable to make isobutanol from glucose"
+                ),
+            ),
+        ),
+        selected=True,
         axis="3",
-        role="plasmid-free parent of JC0050 and JC0051",
-        defer_reason=(
-            r"galactose only: its chromosomal \textit{Ll\_ilvD} sits behind "
-            r"P\psub{GAL10}, so carbon source would confound every comparison "
-            r"in a shared run"
+        role="baseline, no DHAD plasmid",
+        prerequisite=(
+            r"transform with empty \texttt{pYZ125}, which is the paper's own "
+            r"YZy453"
         ),
         genotype=(
             r"\textit{ilv3}$\Delta$, \textit{tma29}$\Delta$, isobutanol biosensor, "
@@ -725,28 +785,30 @@ def titer_legend(body: str, ncols: int) -> str:
     parts = []
     if r"\textbf{" in body:
         parts.append(r"\textbf{bold} stated in the paper as a number")
-    if r"\dagger" in body:
+    if r"\dagger}" in body:
         parts.append(
             r"$\dagger$ derived by dividing a stated fold change, so approximate "
             r"and without uncertainty"
         )
+    if r"\ddagger" in body:
+        parts.append(
+            r"$\ddagger$ not a reported value: stated of the parent strains and "
+            r"inferred here, with the reasoning in the prose beside the table"
+        )
     if not parts:
         return ""
     note = r";\quad ".join(parts)
+    # A paragraph column rather than ``l``, so a legend with three keys wraps
+    # inside the table instead of running off the page. An ``l`` cell cannot
+    # break, and nothing in the build warns loudly enough to catch it.
     return (
-        f"\\multicolumn{{{ncols}}}{{@{{}}l@{{}}}}"
+        f"\\multicolumn{{{ncols}}}{{@{{}}p{{0.98\\textwidth}}@{{}}}}"
         f"{{\\scriptsize {note}}} \\\\\n"
     )
 
 
 def by_id() -> dict[str, Strain]:
     return {s.jc_id: s for s in STRAINS}
-
-
-def _dels(s: Strain) -> str:
-    if not s.deletions:
-        return "--"
-    return ", ".join(rf"\textit{{{d}}}$\Delta$" for d in s.deletions)
 
 
 # --------------------------------------------------------------------------- #
@@ -783,7 +845,10 @@ def table_inventory() -> str:
 below the table says how each value is known.
 Carbon source differs across the set and is not comparable between rows: the
 three figures these numbers come from use 15\\% glucose, 15\\% galactose, and
-2\\% glucose respectively. The last column marks the six selected for the first
+2\\% glucose respectively. \\strain{{JC0049}} is the row where that matters
+most, because its 310\\,mg/L is a galactose value and the run is on glucose,
+where it is the baseline of Table~\\ref{{tab:selected}} rather than the highest
+producer on hand. The last column marks the three selected for the first
 run.}}\\label{{tab:inventory}}
 \\begin{{tabular}}{{llllll}}
 \\toprule
@@ -797,50 +862,61 @@ id & strain & product & titer (mg/L) & carbon & first run \\\\
 
 
 def table_selected() -> str:
-    """The six, grouped by axis, with the genetics that distinguishes them."""
+    """The three, as one background carrying three states of one plasmid.
+
+    Ordered by JC id, which is also the order of the titer ladder, so the table
+    reads from the baseline upward. The plasmid cell names the plasmid and its
+    cargo together, because the backbone is the same in every row and the cargo
+    is the only thing that differs.
+    """
     idx = by_id()
     rows = []
-    for axis in ("1", "2", "3"):
-        members = [s for s in STRAINS if s.selected and s.axis == axis]
-        for i, s in enumerate(members):
-            lead = rf"\multirow{{2}}{{*}}{{{axis}}}" if i == 0 else ""
-            rows.append(
-                " & ".join(
-                    [
-                        lead,
-                        s.jc_id,
-                        s.paper_name,
-                        _dels(s),
-                        s.compartment.value if s.compartment.value != "none" else "native",
-                        s.plasmid.render(),
-                        s.titer.render(),
-                    ]
-                )
-                + r" \\"
+    for jc in JC_ORDER:
+        s = idx[jc]
+        if not s.selected:
+            continue
+        plasmid = (
+            rf"\texttt{{{s.plasmid.name}}}, {s.plasmid.render()}"
+            if s.plasmid.is_present
+            else "none"
+        )
+        titer = (s.run_titer or s.titer).render()
+        rows.append(
+            " & ".join(
+                [
+                    s.jc_id,
+                    s.paper_name,
+                    plasmid,
+                    s.media,
+                    f"{{\\scriptsize {s.prerequisite or '--'}}}",
+                    titer,
+                ]
             )
-        if axis != "3":
-            rows.append(r"\addlinespace")
-    body = "\n".join(rows)
-    del idx
+            + r" \\"
+        )
+    body = "\n\\addlinespace\n".join(rows)
     return f"""{HEADER}\\begin{{table}}[H]\\centering
 \\footnotesize
-\\caption[The six selected]{{The six selected, as three axes of one variable
-each. Within an axis the two strains share a background and differ by the
-plasmid they carry, so a difference measured between them is attributable to
-that plasmid. \\emph{{pathway}} names the compartment the heterologous
-isobutanol route was built in. Every strain here ferments 15\\% glucose, so all
-six run under one protocol. \\emph{{pathway}} reads \\emph{{native}} where a
-strain carries no engineered route and makes isobutanol through endogenous
-valine and Ehrlich metabolism alone, which is the case for both strains of
-Axis~1. The key below the table says how each titer is
-known.}}\\label{{tab:selected}}
-\\begin{{tabular}}{{lllllll}}
+\\caption[The three selected]{{The three selected: one background carrying
+three states of one plasmid. All three are YZy452, which is
+\\textit{{ilv3}}$\\Delta$ \\textit{{tma29}}$\\Delta$ with the cytosolic
+isobutanol pathway and the isobutanol-configured biosensor at \\gene{{HIS3}},
+so the plasmid is the only thing that differs between rows and a measured
+difference is attributable to it. Every plasmid is the same CEN \\gene{{URA3}}
+backbone and differs only in cargo, which is why the three share one medium
+once \\strain{{JC0049}} carries the empty vector; \\emph{{medium}} is what each
+strain needs as held, and \\emph{{before the run}} is what closes the gap.
+Titers are 48\\,h high-cell-density values in 15\\% glucose, the carbon source
+of the run, which for \\strain{{JC0049}} is not the carbon source of its
+headline value in Table~\\ref{{tab:inventory}}.
+The key below the table says how each titer is known.}}\\label{{tab:selected}}
+\\begin{{tabular}}{{llllp{{0.26\\textwidth}}r}}
 \\toprule
-axis & id & strain & deletions & pathway & plasmid & titer (mg/L) \\\\
+id & strain & plasmid & medium & before the run & titer (mg/L) \\\\
 \\midrule
 {body}
 \\bottomrule
-{titer_legend(body, 7)}\\end{{tabular}}
+{titer_legend(body, 6)}\\end{{tabular}}
 \\end{{table}}
 """
 
@@ -848,7 +924,8 @@ axis & id & strain & deletions & pathway & plasmid & titer (mg/L) \\\\
 def table_genotypes() -> str:
     """Full genotype of each selected strain, for the bench."""
     rows = []
-    for s in [x for x in STRAINS if x.selected]:
+    idx = by_id()
+    for s in [idx[jc] for jc in JC_ORDER if idx[jc].selected]:
         rows.append(
             rf"\textbf{{{s.jc_id}}} & {s.paper_name} \\" + "\n"
             rf" & {{\scriptsize {s.genotype}}} \\" + "\n"
@@ -858,14 +935,16 @@ def table_genotypes() -> str:
     body = "\n\\addlinespace\n".join(rows)
     return f"""{HEADER}\\begin{{table}}[H]\\centering
 \\footnotesize
-\\caption[Genotypes]{{Genotypes of the six, as Supplementary Table 1 of the
+\\caption[Genotypes]{{Genotypes of the three, as Supplementary Table 1 of the
 source paper gives them, with the selection markers and the growth medium each
-one needs. \\emph{{medium}} follows from the plasmid: a strain carrying a
-URA3 plasmid is held on SC-ura, and JC0052, which carries none, needs uracil
-instead. Section~\\ref{{sec:before}} treats that mismatch, which is the one
+one needs. The first row is the background the other two are built on, so what
+follows it in those rows is the plasmid and nothing else.
+\\emph{{medium}} follows from the plasmid: a strain carrying a
+URA3 plasmid is held on SC-ura, and \\strain{{JC0049}}, which carries none,
+needs uracil instead. Section~\\ref{{sec:before}} treats that mismatch, which is the one
 thing in this list that has to be fixed before the strains are
 grown.}}\\label{{tab:genotypes}}
-\\begin{{tabular}}{{@{{}}l p{{0.86\\textwidth}}@{{}}}}
+\\begin{{tabular}}{{@{{}}l >{{\\raggedright\\arraybackslash}}p{{0.86\\textwidth}}@{{}}}}
 \\toprule
 id & strain and genotype \\\\
 \\midrule
@@ -877,9 +956,14 @@ id & strain and genotype \\\\
 
 
 def table_deferred() -> str:
-    """What is on hand but held back, and why."""
+    """What is on hand but held back, and why. In JC order, not reason order.
+
+    Nine rows is long enough that a reader looks a strain up rather than reading
+    the column, and a numeric id is what they look it up by.
+    """
     rows = []
-    for s in [x for x in STRAINS if not x.selected]:
+    idx = by_id()
+    for s in [idx[jc] for jc in JC_ORDER if not idx[jc].selected]:
         rows.append(
             " & ".join(
                 [
@@ -895,10 +979,15 @@ def table_deferred() -> str:
     body = "\n\\addlinespace\n".join(rows)
     return f"""{HEADER}\\begin{{table}}[H]\\centering
 \\footnotesize
-\\caption[Held back]{{The six held back from the first run, with the reason in
-each case. Four are held back because they make isopentanol rather than
-isobutanol. The other two make isobutanol but cannot share a run with the
-selected six: one produces only on galactose, and one needs a light schedule.
+\\caption[Held back]{{The nine held back from the first run, with the reason in
+each case. Four make isopentanol rather than isobutanol and
+\\strain{{JC0053}} needs a light schedule, which are reasons of protocol. The
+other four are isobutanol strains that ferment the same 15\\% glucose as the
+selected three: they are held back because of what can be concluded from them,
+not because they cannot be grown. Two of them have no absolute titer in the
+artifacts held, and the other two form a pair that varies feedback control in a
+background with no engineered pathway. Section~\\ref{{sec:selection}} argues
+that choice.
 The key below the table says how each titer is known.}}\\label{{tab:deferred}}
 \\begin{{tabular}}{{llllp{{0.42\\textwidth}}}}
 \\toprule
@@ -918,7 +1007,7 @@ TABLES = {
     "t4-deferred.tex": table_deferred,
 }
 
-DOC_DIR = "notes-tex/w037-isobutanol-scrnaseq"
+DOC_DIR = "notes-tex/wet-lab/w037-isobutanol-scrnaseq"
 
 
 def verify() -> int:

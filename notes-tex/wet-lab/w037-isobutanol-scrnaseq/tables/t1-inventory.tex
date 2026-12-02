@@ -8,25 +8,28 @@
 below the table says how each value is known.
 Carbon source differs across the set and is not comparable between rows: the
 three figures these numbers come from use 15\% glucose, 15\% galactose, and
-2\% glucose respectively. The last column marks the six selected for the first
+2\% glucose respectively. \strain{JC0049} is the row where that matters
+most, because its 310\,mg/L is a galactose value and the run is on glucose,
+where it is the baseline of Table~\ref{tab:selected} rather than the highest
+producer on hand. The last column marks the three selected for the first
 run.}\label{tab:inventory}
 \begin{tabular}{llllll}
 \toprule
 id & strain & product & titer (mg/L) & carbon & first run \\
 \midrule
-JC0043 & YZy311 & isobutanol & $\sim$118\,$^{\dagger}$ & 15\% glucose & \checkmark \\
-JC0044 & YZy313 & isobutanol & not reported & 15\% glucose & \checkmark \\
-JC0045 & YZy314 & isobutanol & 1.6$\times$ JC0044 & 15\% glucose & \checkmark \\
+JC0043 & YZy311 & isobutanol & $\sim$118\,$^{\dagger}$ & 15\% glucose &  \\
+JC0044 & YZy313 & isobutanol & not reported & 15\% glucose &  \\
+JC0045 & YZy314 & isobutanol & 1.6$\times$ JC0044 & 15\% glucose &  \\
 JC0046 & YZy148 & isopentanol & not reported & 15\% glucose &  \\
 JC0047 & YZy148 + LEU4 WT & isopentanol & $\sim$201\,$^{\dagger}$ & 15\% glucose &  \\
 JC0048 & YZy148 + LEU4dS547 & isopentanol & \textbf{842 $\pm$ 23} & 15\% glucose &  \\
-JC0049 & YZy452 & isobutanol & \textbf{310 $\pm$ 15} & 15\% galactose &  \\
+JC0049 & YZy452 & isobutanol & \textbf{310 $\pm$ 15} & 15\% galactose & \checkmark \\
 JC0050 & YZy454 & isobutanol & $\sim$73\,$^{\dagger}$ & 15\% glucose & \checkmark \\
 JC0051 & YZy469 & isobutanol & \textbf{227 $\pm$ 13} & 15\% glucose & \checkmark \\
-JC0052 & YZy91 & isobutanol & not reported & 15\% glucose & \checkmark \\
+JC0052 & YZy91 & isobutanol & not reported & 15\% glucose &  \\
 JC0053 & YZy502 & isobutanol & not reported & 2\% glucose, dark &  \\
 JC0054 & SHy134 & isopentanol & not reported & 15\% glucose &  \\
 \bottomrule
-\multicolumn{6}{@{}l@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty} \\
+\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty} \\
 \end{tabular}
 \end{table}

@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "single-cell-read-count-leaf",
   "date": "2026-12-02",
-  "pr": null,
+  "pr": 1344,
   "author_kind": "agent",
   "base_commit": "dae20e20876e80c321c12b6175b6280e7781c83f",
   "python_version": "3.13.0",

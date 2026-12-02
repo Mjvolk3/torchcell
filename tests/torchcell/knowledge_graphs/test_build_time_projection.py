@@ -764,6 +764,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # mohamed2020
         + 1  # banerjee2020
         + 2  # valencia2022
+        + 1  # Wang 2022 single-cell read counts across replicative age
         + 1  # ling2022
         + 1  # reyes2011
         + 1  # roy2018
@@ -872,6 +873,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ScRnaseqSu2023Dataset",
         "Sec14GrowthRoy2018Dataset",
         "SegregantGrowthBloom2013Dataset",
+        "AgingSingleCellWang2022Dataset",
         "RnaiToleranceCrook2016Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",

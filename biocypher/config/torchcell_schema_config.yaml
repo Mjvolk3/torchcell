@@ -993,6 +993,27 @@ full length single cell expression phenotype:
         spike_in_reads: int
         n_genes_detected: int
         measurement_type: str
+# Full-length single-cell RNA-seq read counts per gene, no UMIs
+# (SingleCellReadCountPhenotype: Wang 2022 Smart-seq2 cells across replicative age):
+# every released feature is a key, zeros included, beside the release's own log2
+# normalized values and the source's per-cell read totals. Each dict serializes to a
+# JSON string (a gapped field is JSON null), the multi-valued phenotype convention;
+# every property is named by its field.
+single cell read count phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        read_count: str
+        log2_normalized_count: str
+        n_cells: int
+        total_reads: int
+        spike_in_reads: int
+        n_genes_detected: int
+        replicate_id: str
+        measurement_type: str
 # A culture's life-cycle time course (LifeCyclePhenotype, De Chiara 2022): sporulation
 # efficiency, dyad fraction and stationary-phase viability as percentages keyed by
 # '<measurement type>@<time><h|d>'. The keyed dict serializes to a JSON string, the
@@ -1211,6 +1232,7 @@ phenotype member of:
             bacterial morphology phenotype,
             mrna number fraction phenotype,
             single cell expression phenotype,
+            single cell read count phenotype,
             life cycle phenotype,
             genome architecture phenotype,
             fitness contrast phenotype,

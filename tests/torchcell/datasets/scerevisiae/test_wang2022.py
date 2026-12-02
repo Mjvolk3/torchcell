@@ -661,6 +661,22 @@ def test_process_builds_one_record_per_released_cell(
     assert dataset.preprocess_raw(rows) is rows
 
 
+def test_verify_build_hands_the_store_to_the_runner(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from torchcell.verification import runners
+
+    calls: list[tuple[str, str, str | None]] = []
+
+    def fake(name: str, data_root: str, abs_root: str | None = None) -> str:
+        calls.append((name, data_root, abs_root))
+        return "report"
+
+    monkeypatch.setattr(runners, "verify_single_cell_read_count_dataset", fake)
+    assert w.verify_build("/store", data_root="/data") == "report"
+    assert calls == [("aging_single_cell_wang2022", "/data", "/store")]
+
+
 def _refused(root: Path, message: str) -> None:
     with pytest.raises(w.ReleaseShapeError, match=message):
         _build(root)

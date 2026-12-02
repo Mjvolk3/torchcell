@@ -21,6 +21,7 @@ from collections.abc import Mapping
 
 from torchcell.adapters import (
     AbsoluteGrowthRateChoe2019Adapter,
+    AgingSingleCellWang2022Adapter,
     AminoAcidCooper2010Adapter,
     AminoAcidMulleder2016Adapter,
     AminoAcidTengolics2024Adapter,
@@ -692,6 +693,7 @@ from torchcell.datasets.scerevisiae.valenti2025 import (
     ProteinFluorescenceValenti2025Dataset,
 )
 from torchcell.datasets.scerevisiae.vanacloig2022 import EnvChemgenVanacloig2022Dataset
+from torchcell.datasets.scerevisiae.wang2022 import AgingSingleCellWang2022Dataset
 from torchcell.datasets.scerevisiae.weill2018 import (
     ProteinAbundanceNativeprGfpWeill2018Dataset,
     ProteinAbundanceNop1prGfpWeill2018Dataset,
@@ -801,6 +803,7 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenHoepfner2014Dataset: EnvChemgenHoepfner2014Adapter,
     HetHillenmeyer2008Dataset: HetHillenmeyer2008Adapter,
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
+    AgingSingleCellWang2022Dataset: AgingSingleCellWang2022Adapter,
     AminoAcidTengolics2024Dataset: AminoAcidTengolics2024Adapter,
     AminoAcidYu2021Dataset: AminoAcidYu2021Adapter,
     AuxotrophyGrowthRateMulleder2012Dataset: AuxotrophyGrowthRateMulleder2012Adapter,

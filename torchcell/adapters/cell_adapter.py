@@ -429,6 +429,10 @@ class CellAdapter:
                 "single cell expression phenotype (chunked)",
                 self._single_cell_expression_phenotype_node,
             ),
+            (
+                "single cell read count phenotype (chunked)",
+                self._single_cell_read_count_phenotype_node,
+            ),
             # --- begin De Chiara 2022: the life-cycle family ---
             ("life cycle phenotype (chunked)", self._life_cycle_phenotype_node),
             # --- end De Chiara 2022 ---
@@ -598,6 +602,10 @@ class CellAdapter:
             (
                 "single cell expression phenotype reference",
                 self._get_single_cell_expression_phenotype_reference_nodes,
+            ),
+            (
+                "single cell read count phenotype reference",
+                self._get_single_cell_read_count_phenotype_reference_nodes,
             ),
             # --- begin De Chiara 2022: the life-cycle family ---
             (
@@ -4040,6 +4048,68 @@ class CellAdapter:
                     preferred_id="single cell expression phenotype",
                     node_label="single cell expression phenotype",
                     properties=self._single_cell_expression_properties(phenotype),
+                )
+            )
+        return nodes
+
+    @staticmethod
+    def _single_cell_read_count_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``SingleCellReadCountPhenotype`` (experiment or reference).
+
+        The two per-gene dicts serialize to JSON strings, the multi-valued phenotype
+        convention (a gapped dict is the JSON ``null``); ``n_cells``, the source's read
+        totals, its detected-gene count and the cell label stay typed, so a query can
+        tell a single cell from a group sum or size-normalize without parsing a dict.
+        Wang 2022 (Smart-seq2 read counts, no UMIs) writes this node class.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "read_count": json.dumps(phenotype.read_count),
+            "log2_normalized_count": json.dumps(phenotype.log2_normalized_count),
+            "n_cells": phenotype.n_cells,
+            "total_reads": phenotype.total_reads,
+            "spike_in_reads": phenotype.spike_in_reads,
+            "n_genes_detected": phenotype.n_genes_detected,
+            "replicate_id": phenotype.replicate_id,
+            "measurement_type": phenotype.measurement_type,
+        }
+
+    @data_chunker
+    def _single_cell_read_count_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="single cell read count phenotype",
+            properties=self._single_cell_read_count_properties(phenotype),
+        )
+
+    def _get_single_cell_read_count_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="single cell read count phenotype",
+                    node_label="single cell read count phenotype",
+                    properties=self._single_cell_read_count_properties(phenotype),
                 )
             )
         return nodes

@@ -678,7 +678,7 @@ def test_real_release_counts_and_named_values() -> None:
     ]
     four = y.amino_acid_phenotype(release.amino_acids, 4)
     assert len(four.metabolite_level) == 17
-    assert four.metabolite_level["Gly"] == pytest.approx(2.38, abs=0.01)
+    assert four.metabolite_level["Gly"] == 2.38277511919505
     ref = y.amino_acid_reference_phenotype(
         release.amino_acids, list(four.metabolite_level)
     )

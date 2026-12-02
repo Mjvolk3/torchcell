@@ -128,6 +128,8 @@ from .sameith2015 import (
 )
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
 from .smith2016 import CrispriChemgenSmith2016Dataset as CrispriChemgenSmith2016Dataset
+from .su2023 import BulkDilutionRnaseqSu2023Dataset as BulkDilutionRnaseqSu2023Dataset
+from .su2023 import ScRnaseqSu2023Dataset as ScRnaseqSu2023Dataset
 from .sun2013 import (
     MrnaTurnoverContrastSun2013Dataset as MrnaTurnoverContrastSun2013Dataset,
 )
@@ -314,6 +316,8 @@ mcglincy2021_datasets = ["CrispriGuideFitnessMcGlincy2021Dataset"]
 
 momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
+su2023_datasets = ["ScRnaseqSu2023Dataset", "BulkDilutionRnaseqSu2023Dataset"]
+
 __all__ = (
     costanzo_datasets
     + kuzmin_datasets
@@ -375,4 +379,5 @@ __all__ = (
     + guo2018_datasets
     + mcglincy2021_datasets
     + momen_roknabadi_datasets
+    + su2023_datasets
 )

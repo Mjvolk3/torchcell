@@ -265,6 +265,7 @@ def _pins_from_constants(
             m.TABLE_S6_NAME: m.TABLE_S6_SHA256
         },
         "ProteinFluorescenceValenti2025Dataset": lambda: dict(m.RAW_PINS),
+        "BulkDilutionRnaseqSu2023Dataset": lambda: dict(m.RAW_PINS),
         "CrisprOrfSmorfDeletionGuo2018Dataset": lambda: {m.ORF_FILENAME: m.ORF_SHA256},
         "CrisprSgs1SubstitutionGuo2018Dataset": lambda: {
             m.SUBSTITUTION_FILENAME: m.SUBSTITUTION_SHA256
@@ -283,6 +284,7 @@ def _pins_from_constants(
             m.RIBOZERO_FILENAME: m.RIBOZERO_SHA256,
             m.RAW_TAR_FILENAME: m.RAW_TAR_SHA256,
         },
+        "ScRnaseqSu2023Dataset": lambda: dict(m.RAW_PINS),
     }
     return by_class[cls.__name__]()
 
@@ -736,6 +738,7 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "TABLE_S4_SHA256",
         (("TABLE_S1_REL", "TABLE_S1_SHA256", "TABLE_S1_FILENAME"),),
     ),
+    ("su2023", "ScRnaseqSu2023Dataset", "TPM_REL", "TPM_SHA256", ()),
     (
         "wildenhain2015",
         "EnvChemgenWildenhain2015Dataset",

@@ -1147,6 +1147,65 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="Nature 630:149; Supplementary Table 13",
         ),
     },
+    # Martin-Perez 2017: wild-type DBY10144 only, one record per released sample column
+    # (a replicate culture, or a culture at one time point), keyed by the released
+    # ``Protein IDs`` cells. The gate is the loader module's ``verify_build``, which
+    # re-reads the pinned workbooks and holds every stored cell against them.
+    "protein_turnover_martinperez2017": {
+        "root": "data/torchcell/protein_turnover_martinperez2017",
+        "expected_count": 24,
+        "verify_build_module": "torchcell.datasets.scerevisiae.martinperez2017",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "martin-perezDeterminantsRegulationProtein2017/data/mmc2.xlsx"
+            ),
+            citation_key="martin-perezDeterminantsRegulationProtein2017",
+            sha256="6d16362656767878b445c1e05b998069ea329ed51f317bcdc1248c9897055f47",
+            method=(
+                "pulsed SILAC (heavy lysine), MaxQuant; one record per released "
+                "half-life column, rate = ln 2 / half-life, vs Data S1A's released "
+                "mean half-life"
+            ),
+            page="Cell Syst 5:283; Data S1A, S2, S4, S5, S6",
+        ),
+    },
+    "proteome_timecourse_martinperez2017": {
+        "root": "data/torchcell/proteome_timecourse_martinperez2017",
+        "expected_count": 12,
+        "verify_build_module": "torchcell.datasets.scerevisiae.martinperez2017",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "martin-perezDeterminantsRegulationProtein2017/data/mmc2.xlsx"
+            ),
+            citation_key="martin-perezDeterminantsRegulationProtein2017",
+            sha256="6d16362656767878b445c1e05b998069ea329ed51f317bcdc1248c9897055f47",
+            method=(
+                "MaxQuant proteomic-ruler copies per cell; one record per replicate "
+                "culture and time point, vs Data S1B's released overall mean"
+            ),
+            page="Cell Syst 5:283; Data S1B",
+        ),
+    },
+    "proteome_martinperez2017": {
+        "root": "data/torchcell/proteome_martinperez2017",
+        "expected_count": 22,
+        "verify_build_module": "torchcell.datasets.scerevisiae.martinperez2017",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "martin-perezDeterminantsRegulationProtein2017/data/mmc3.xlsx"
+            ),
+            citation_key="martin-perezDeterminantsRegulationProtein2017",
+            sha256="70a9cd3d62cd9869762511c1beca4dc333537225b4d2c0c99dd9a9e1ac8560e4",
+            method=(
+                "MaxQuant relative intensity (ppm); one record per single-point "
+                "culture, vs Data S2's released mean over the two Op cultures"
+            ),
+            page="Cell Syst 5:283; Data S2, S4, S5, S6",
+        ),
+    },
     # A wild-type drug screen: one record per drug-treated run and per DMSO run (one
     # well each, #1178) against the mean of the DMSO runs, no gene perturbation at all. The gate is the loader module's
     # ``verify_build`` (it re-reads the deposited report), named by

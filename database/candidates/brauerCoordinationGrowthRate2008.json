@@ -1,0 +1,102 @@
+{
+  "citation_key": "brauerCoordinationGrowthRate2008",
+  "table": "yeast",
+  "row_name": "Brauer 2008 (growth-rate-controlled chemostat transcriptome)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Expression / single cell', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: CEN.PK -> scerevisiae_CENPK113-7D_ASM257140v2 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "1 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "TwoChannelMicroarrayExpressionPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "CEN.PK",
+        "assembly_set": "scerevisiae_CENPK113-7D_ASM257140v2",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "brauerCoordinationGrowthRate2008",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/GSE8825_series_matrix.txt.gz",
+        "role": "raw_data",
+        "bytes": 770337,
+        "sha256_manifest": "5a278cf7f16e0d52327478e980d5e15a76d76bf36d901b451323a60536fe915c",
+        "sha256_disk": "5a278cf7f16e0d52327478e980d5e15a76d76bf36d901b451323a60536fe915c",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1091/mbc.e07-08-0779",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "TwoChannelMicroarrayExpressionPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-02",
+  "torchcell_commit": "98b2751ef2703c79869707044ca5bf8fe587505c"
+}

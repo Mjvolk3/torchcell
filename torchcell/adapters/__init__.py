@@ -1,5 +1,8 @@
 """BioCypher adapters mapping torchcell datasets into knowledge-graph nodes and edges."""
 
+from .airoldi2016_adapter import (
+    MicroarrayRatioAiroldi2016Adapter as MicroarrayRatioAiroldi2016Adapter,
+)
 from .auesukaree2009_adapter import (
     EnvChemgenAuesukaree2009Adapter as EnvChemgenAuesukaree2009Adapter,
 )
@@ -560,6 +563,7 @@ oduibhir2014_adapters = ["SmfODuibhir2014Adapter"]
 expression_adapters = [
     "MicroarrayKemmeren2014Adapter",
     "MicroarrayScoreHu2007Adapter",
+    "MicroarrayRatioAiroldi2016Adapter",
     "SmMicroarraySameith2015Adapter",
     "DmMicroarraySameith2015Adapter",
     "CaudalPanTranscriptome2024Adapter",

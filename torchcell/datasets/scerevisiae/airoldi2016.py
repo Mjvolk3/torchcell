@@ -124,12 +124,17 @@ from torchcell.datamodels.schema import (
     Temperature,
 )
 from torchcell.datasets.dataset_registry import register_dataset
-from torchcell.literature.manifest import ROLE_RAW_DATA, Manifest
+from torchcell.literature.manifest import ROLE_RAW_DATA, Manifest, sha256_file
 from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -149,6 +154,7 @@ TITLE = (
     "response to variation in environmental nitrogen"
 )
 RAW_DIR_REL = f"torchcell-raw/{CITATION_KEY}"
+LIBRARY_REL = f"torchcell-library/{CITATION_KEY}"
 DATASET_ROOT = "data/torchcell/microarray_ratio_airoldi2016"
 
 GEO_SERIES = "GSE57293"
@@ -1058,6 +1064,93 @@ class MicroarrayRatioAiroldi2016Dataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """Experiment construction is handled inline in process() for this dataset."""
         raise NotImplementedError
+
+
+# --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+VERIFICATION_PROVENANCE = Provenance(
+    source_uri=f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={GEO_SERIES}",
+    citation_key=CITATION_KEY,
+    method=(
+        f"{GEO_SERIES} series matrices ({', '.join(MATRICES)}): the released "
+        "log2(Cy5/Cy3) per platform ID, one record per array"
+    ),
+    page="Mol Biol Cell 27:1383, Materials and Methods",
+)
+
+
+def sourced_value_text(sv: SourcedValue, data_root: str | Path) -> str:
+    """The text of the pinned file a quote was taken from, after its sha256 check.
+
+    The paper quotes sit in the OCR markdown of the literature mirror; the GEO quotes
+    sit in a gzip file of the raw mirror, so they are read through ``gzip``.
+    """
+    uri = sv.provenance.source_uri
+    in_raw_mirror = uri.startswith(RAW_DIR_REL)
+    path = Path(data_root, uri) if in_raw_mirror else Path(data_root, LIBRARY_REL, uri)
+    actual = sha256_file(path)
+    if actual != sv.provenance.sha256:
+        raise ValueError(f"{path}: sha256 {actual}, pinned {sv.provenance.sha256}")
+    if in_raw_mirror:
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            return handle.read()
+    return path.read_text(encoding="utf-8")
+
+
+def _l3_provenance_audit(data_root: str | Path) -> LevelResult:
+    """L3: every sourced quote is still verbatim in its sha256-pinned mirror file."""
+    missing = [
+        str(sv.value)
+        for sv in SOURCED_VALUES
+        if sv.quote not in sourced_value_text(sv, data_root)
+    ]
+    return LevelResult(
+        level=Level.L3,
+        name="sourced_value_audit",
+        passed=not missing,
+        message=(
+            f"{len(SOURCED_VALUES)} sourced values backed by verbatim quotes"
+            if not missing
+            else f"{len(missing)}/{len(SOURCED_VALUES)} quotes not in their file"
+        ),
+        details={"n_sourced": len(SOURCED_VALUES), "failed": missing},
+    )
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """L0-L3 for a built store, re-reading the released bytes from the raw mirror.
+
+    The family gate (:mod:`torchcell.verification.expression_ratio`), then the exact
+    comparison of the stored value columns with the four pinned series matrices and
+    the sourced-quote audit. No genome is read, and no second source measured these
+    cultures, so the report carries no L4 row.
+    """
+    from torchcell.verification.expression_ratio import (
+        l2_released_ratio_fidelity,
+        verify_expression_ratio_dataset,
+    )
+    from torchcell.verification.runners import load_records
+
+    data_root = data_root or _data_root()
+    records = load_records(dataset_root)
+    report = verify_expression_ratio_dataset(
+        records,
+        dataset_name="microarray_ratio_airoldi2016",
+        provenance=VERIFICATION_PROVENANCE,
+        expected_count=N_ARRAYS,
+    )
+    mirror = raw_mirror_dir(data_root)
+    released: list[dict[str, float]] = []
+    for raw in MATRICES.values():
+        path = mirror / raw.relpath
+        actual = sha256_file(path)
+        if actual != raw.sha256:
+            raise ValueError(f"{path}: sha256 {actual}, pinned {raw.sha256}")
+        released.extend(sample.values for sample in read_series_matrix(path))
+    report.add(l2_released_ratio_fidelity(records, released))
+    report.add(_l3_provenance_audit(data_root))
+    return report
 
 
 def main() -> None:

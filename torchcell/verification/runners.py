@@ -248,6 +248,48 @@ def run_expression_score(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Ratio-only two-channel microarray datasets: a release that carries only the per-ID
+# log2 ratio against a reference it names (MicroarrayExpressionRatioPhenotype). Not in
+# EXPRESSION_DATASETS, whose verifier orients each record against a deleted gene and
+# holds every store to one platform gene universe; these records are wild-type cultures
+# keyed by their platform's own IDs. Each loader owns its released-value re-read.
+# --------------------------------------------------------------------------- #
+def _verify_airoldi_ratio(dataset_root: str, data_root: str) -> VerificationReport:
+    """Airoldi 2016 GSE57293: the four series matrices re-read against the store."""
+    from torchcell.datasets.scerevisiae import airoldi2016
+
+    return airoldi2016.verify_build(dataset_root, data_root)
+
+
+EXPRESSION_RATIO_DATASETS: dict[str, dict[str, Any]] = {
+    "microarray_ratio_airoldi2016": {
+        "root": "data/torchcell/microarray_ratio_airoldi2016",
+        "verify": _verify_airoldi_ratio,
+        "provenance": Provenance(
+            source_uri="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE57293",
+            citation_key="airoldiSteadystateDynamicGene2016",
+            method="GSE57293 series matrices (GPL7293, GPL9294, GPL11382, GPL16244): "
+            "the released log2(Cy5/Cy3) per platform ID, one record per array",
+            page="Mol Biol Cell 27:1383, Materials and Methods",
+        ),
+    }
+}
+
+
+def run_expression_ratio(data_root: str) -> bool:
+    """Verify every ratio-only microarray dataset (L0-L3); write reports. True if all pass."""
+    all_passed = True
+    for spec in EXPRESSION_RATIO_DATASETS.values():
+        abs_root = osp.join(data_root, spec["root"])
+        report = cast("VerificationReport", spec["verify"](abs_root, data_root))
+        out = _write_report(report, osp.join(abs_root, "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Morphology dataset (WS6). The Ohya LMDB lives under the KG-build tree
 # (`database/data/...`), which may be owned by the KG-build user and read-only; we READ
 # it there and WRITE the report to the writable `data/torchcell/...` tree.
@@ -6789,6 +6831,7 @@ def run_all(data_root: str) -> bool:
     """Run every dataset-family verification. True only if all pass."""
     expression_ok = run_expression(data_root)
     expression_score_ok = run_expression_score(data_root)
+    expression_ratio_ok = run_expression_ratio(data_root)
     induction_ok = run_induction_timecourse(data_root)
     morphology_ok = run_morphology(data_root)
     morphology_ohnuki_ok = run_morphology_ohnuki(data_root)
@@ -6828,6 +6871,7 @@ def run_all(data_root: str) -> bool:
     return (
         expression_ok
         and expression_score_ok
+        and expression_ratio_ok
         and induction_ok
         and morphology_ok
         and morphology_ohnuki_ok

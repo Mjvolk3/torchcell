@@ -76,7 +76,25 @@ from torchcell.data import (
     verify_raw_files,
 )
 from torchcell.datamodels.compound_identity import resolved_compound
-from torchcell.datamodels.media import dropout
+from torchcell.datamodels.media import (
+    AULAKH2025_AGAROSE_CELL,
+    AULAKH2025_BASE_CELL,
+    AULAKH2025_BASE_HEADER,
+    AULAKH2025_BASE_VITAMINS,
+    AULAKH2025_GLUCOSE_CELL,
+    AULAKH2025_MEDIA_SET,
+    AULAKH2025_METHODS_RAW_RELPATH,
+    AULAKH2025_METHODS_SHA256,
+    AULAKH2025_PAPER_MD,
+    AULAKH2025_PAPER_MD_SHA256,
+    AULAKH2025_RECIPE_SHEET,
+    AULAKH2025_SM_RECIPE,
+    SM_ALLELE_AULAKH2025,
+    aulakh2025_mg_per_l,
+    aulakh2025_paper_sv,
+    aulakh2025_recipe_sv,
+    dropout,
+)
 from torchcell.datamodels.schema import (
     AssayType,
     Concentration,
@@ -107,27 +125,38 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
-from torchcell.verification.sourced import SourcedValue
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
 
 DOI = "10.1016/j.cels.2025.101319"
+# The base recipe and its provenance anchors live in the media library (``media.py``,
+# block aulakh2025), where ``SM_ALLELE_AULAKH2025`` is a ``MEDIA_LIBRARY`` member; the
+# names below are the ones this loader and its tests have always used.
 CITATION_KEY = "aulakhMolecularLandscapeCellular2025"
+_PAPER_MD = AULAKH2025_PAPER_MD
+_PAPER_MD_SHA256 = AULAKH2025_PAPER_MD_SHA256
+_METHODS_RAW_RELPATH = AULAKH2025_METHODS_RAW_RELPATH
+_METHODS_SHA256 = AULAKH2025_METHODS_SHA256
+_RECIPE_SHEET = AULAKH2025_RECIPE_SHEET
+_paper_sv = aulakh2025_paper_sv
+_recipe_sv = aulakh2025_recipe_sv
+_mg_per_l = aulakh2025_mg_per_l
+_MEDIA_SET = AULAKH2025_MEDIA_SET
+_SM_RECIPE = AULAKH2025_SM_RECIPE
+_BASE_HEADER = AULAKH2025_BASE_HEADER
+_BASE_CELL = AULAKH2025_BASE_CELL
+_BASE_VITAMINS = AULAKH2025_BASE_VITAMINS
+_GLUCOSE_CELL = AULAKH2025_GLUCOSE_CELL
+_AGAROSE_CELL = AULAKH2025_AGAROSE_CELL
 
 # Provenance anchors. ``paper.md`` is the MinerU OCR in the LIBRARY mirror; the two
 # workbooks are the Zenodo 18428635 files in the RAW mirror.
-_PAPER_MD = "paper.md"
-_PAPER_MD_SHA256 = "a1887a24dcb38e28797b05f8d1bea23e5d421e7f246e27f054a9197d2913b5f6"
 _TABLES_FILENAME = "metallica_manuscript_supplementary_tables.xlsx"
 _TABLES_SHA256 = "517fd765133191b77cd5ab978a8fc63ba9c351c5d874ccfeb99e797c1fb1f518"
 _TABLES_RAW_RELPATH = f"si/{_TABLES_FILENAME}"
 _METHODS_FILENAME = "metallica_manuscript_supplementary_tables_M.xlsx"
-_METHODS_SHA256 = "806c6d1ed6f56c170a632368d736fa41d2264fa072f44606133c6f0754eb2a40"
-_METHODS_RAW_RELPATH = f"si/{_METHODS_FILENAME}"
 _GROWTH_SHEET = "ST_15"
-_RECIPE_SHEET = "ST_M9"
 ZENODO_RECORD_URL = "https://zenodo.org/records/18428635"
 RAW_MIRROR_REL = f"torchcell-raw/{CITATION_KEY}"
 
@@ -148,40 +177,6 @@ GROWTH_COLUMNS = (
 _ACCOUNTING_FILENAME = "release_accounting.json"
 _SYSTEMATIC_RE = re.compile(r"^Y[A-P][LR]\d{3}[WC](-[A-Z])?$")
 _CONTROL_CONDITION = "AE"
-
-
-def _paper_sv(value: Any, quote: str, note: str | None = None) -> SourcedValue:
-    """A value sourced from the mirrored OCR of the paper (STAR Methods)."""
-    return SourcedValue(
-        value=value,
-        quote=quote,
-        note=note,
-        provenance=Provenance(
-            source_uri=_PAPER_MD,
-            citation_key=CITATION_KEY,
-            sha256=_PAPER_MD_SHA256,
-            method="MinerU OCR of the publisher PDF (library mirror)",
-            page="Cell Systems 16, 101319, STAR Methods",
-        ),
-    )
-
-
-def _recipe_sv(
-    value: Any, quote: str, cell: str, note: str | None = None
-) -> SourcedValue:
-    """A value sourced from a verbatim cell of Methods Table S9 (sheet ST_M9)."""
-    return SourcedValue(
-        value=value,
-        quote=quote,
-        note=note,
-        provenance=Provenance(
-            source_uri=_METHODS_RAW_RELPATH,
-            citation_key=CITATION_KEY,
-            sha256=_METHODS_SHA256,
-            method="openpyxl cell read (raw mirror)",
-            page=f"sheet {_RECIPE_SHEET!r}, {cell}",
-        ),
-    )
 
 
 _TEMPERATURE = _paper_sv(
@@ -284,15 +279,6 @@ _K50_PLATE = _paper_sv(
     "label K50 to the 1/50 medium K_x/50 and so K20 and K100 to K_x/20 and K_x/100",
 )
 
-_MEDIA_SET = _paper_sv(
-    20,
-    "These media included two types of depletion for Ca and Fe [Ca omission, Ca "
-    "omission with chelator EGTA (Ethylene glycol tetraacetic acid), Fe omission and "
-    "Fe omission combined with the chelator dipyridyl (DiP)], three concentrations of "
-    "K, Mg and Zn and three controls (SM media, SM with DiP and SM with EGTA).",
-    note="17 of the 20 reach ST_15; the label 'Ca' is read as the omission without "
-    "EGTA because the chelator arm of Fe is labeled 'Fe_DiP' and no label names EGTA",
-)
 
 FITNESS_UNITS = (
     "mean over the strain's colonies on one medium of log2(grid-corrected colony size); "
@@ -308,116 +294,9 @@ EFFECT_UNITS = (
 _UG_ML = ConcentrationUnit.ug_per_ml
 _ROLE = MediaComponentRole
 
-#: Row 3 of ST_M9 ("Conc. (in mg/L) in SM"): (column header, compound, role, mg/L, cell).
-_SM_RECIPE: tuple[tuple[str, str, MediaComponentRole, float, str], ...] = (
-    ("H3BO3", "boric acid", _ROLE.trace_element, 0.5, "0.5"),
-    ("CaCl2", "calcium chloride", _ROLE.bulk_salt, 100.0, "100"),
-    ("CuSO4", "copper sulfate", _ROLE.trace_element, 0.04, "0.04"),
-    ("FeCl3", "iron(III) chloride", _ROLE.trace_element, 0.2, "0.2"),
-    ("KH2PO4", "potassium dihydrogen phosphate", _ROLE.bulk_salt, 1000.0, "1000"),
-    ("MgSO4", "magnesium sulfate", _ROLE.bulk_salt, 500.0, "500"),
-    (
-        "MnCl2.4H2O (original media has MnSO4.4H2O - 0.4 mg/L )",
-        "manganese(II) chloride tetrahydrate",
-        _ROLE.trace_element,
-        0.4,
-        "0.4 ( change to account for difference in Cl and SO4)",
-    ),
-    (
-        "(NH4)6Mo7O24 \xb7 4H2O",
-        "ammonium heptamolybdate tetrahydrate",
-        _ROLE.trace_element,
-        0.2,
-        "0.2 ( Change to account for different in Na and and NH4 molybdate)",
-    ),
-    ("NaCl", "sodium chloride", _ROLE.bulk_salt, 100.0, "100"),
-    ("ZnSO4", "zinc sulfate", _ROLE.trace_element, 0.4, "0.4"),
-    ("KI", "potassium iodide", _ROLE.trace_element, 0.1, "0.1"),
-    ("(NH4)2SO4", "ammonium sulfate", _ROLE.nitrogen_source, 5000.0, "5000"),
-    ("Biotin", "biotin", _ROLE.vitamin, 0.002, "0.002"),
-    ("Ca Pantothenate", "calcium pantothenate", _ROLE.vitamin, 0.4, "0.4"),
-    ("Folic Acid", "folic acid", _ROLE.vitamin, 0.002, "0.002"),
-    ("p-Amino Benzoic Acid", "4-aminobenzoic acid", _ROLE.vitamin, 0.2, "0.2"),
-)
-
-#: The one ST_M9 column that holds five vitamins, and its row-3 cell.
-_BASE_HEADER = (
-    "Base minimal media (myinositol + nicotinic acid + pyridoxine HCl + riboflavin + "
-    "thiamine HCl)"
-)
-_BASE_CELL = "(2 + 0.4 + 0.4 +0.2 + 0.4)"
-_BASE_VITAMINS: tuple[tuple[str, float], ...] = (
-    ("myo-inositol", 2.0),
-    ("nicotinic acid", 0.4),
-    ("pyridoxine hydrochloride", 0.4),
-    ("riboflavin", 0.2),
-    ("thiamine hydrochloride", 0.4),
-)
-_GLUCOSE_CELL = "2% ( 20g/L)"
-_AGAROSE_CELL = "1% (1g/100mL)"
 _DIP_CELL = "0.05mM ( 7.809 ug/mL)"
 _NAH2PO4_CELL = "to sub PO4 lost when removing KH2PO4"
 _NA2SO4_CELL = "to sub SO4 lost when removing MgSO4"
-
-
-def _mg_per_l(value: float) -> Concentration:
-    """A released mg/L amount in the numerically equal ug/mL unit."""
-    return Concentration(value=value, unit=_UG_ML)
-
-
-def _sm_components() -> list[MediaComponent]:
-    """The complete SM agarose of ST_M9 row ``SM_AllEle``, one component per reagent."""
-    vitamins = [
-        MediaComponent(
-            compound=resolved_compound(name),
-            role=_ROLE.vitamin,
-            concentration=_mg_per_l(amount),
-            provenance=[
-                _recipe_sv(
-                    amount,
-                    _BASE_CELL,
-                    f"column {_BASE_HEADER!r}, row 'Conc. (in mg/L) in SM'",
-                    note="the cell lists five amounts in the order the column header "
-                    "names the five vitamins",
-                )
-            ],
-        )
-        for name, amount in _BASE_VITAMINS
-    ]
-    salts = [
-        MediaComponent(
-            compound=resolved_compound(name),
-            role=role,
-            concentration=_mg_per_l(amount),
-            provenance=[
-                _recipe_sv(
-                    amount, cell, f"column {header!r}, row 'Conc. (in mg/L) in SM'"
-                )
-            ],
-        )
-        for header, name, role, amount, cell in _SM_RECIPE
-    ]
-    glucose = MediaComponent(
-        compound=resolved_compound("D-glucose"),
-        role=_ROLE.carbon_source,
-        concentration=Concentration(value=2.0, unit=ConcentrationUnit.percent_w_v),
-        provenance=[
-            _recipe_sv(
-                2.0, _GLUCOSE_CELL, "column 'Glucose', row 'Conc. (in mg/L) in SM'"
-            )
-        ],
-    )
-    agarose = MediaComponent(
-        compound=resolved_compound("agarose"),
-        role=_ROLE.gelling_agent,
-        concentration=Concentration(value=1.0, unit=ConcentrationUnit.percent_w_v),
-        provenance=[
-            _recipe_sv(
-                1.0, _AGAROSE_CELL, "column 'Agarose', row 'Conc. (in mg/L) in SM'"
-            )
-        ],
-    )
-    return [*vitamins, *salts, glucose, agarose]
 
 
 class ConditionSpec(BaseModel):
@@ -526,26 +405,6 @@ _CONDITIONS: tuple[ConditionSpec, ...] = (
     _reduce("Zn5000", "Zn_x/5000", _ZNSO4, 0.00008, "=O3/5000"),
     ConditionSpec(label=_CONTROL_CONDITION, recipe_row="SM_AllEle"),
 )
-
-SM_ALLELE_AULAKH2025 = Media(
-    name="SM agarose, SM_AllEle (Aulakh 2025 Methods Table S9)",
-    state="solid",
-    is_synthetic=True,
-    base_medium="SM_ALLELE_AULAKH2025",
-    components=_sm_components(),
-    provenance=[
-        _recipe_sv(
-            "SM_AllEle",
-            "SM_AllEle",
-            "column 'Media Name'",
-            note="the complete synthetic minimal agarose, made from single-reagent "
-            "stocks so that one metal salt at a time can be left out; ST_15 calls it "
-            "AE",
-        ),
-        _MEDIA_SET,
-    ],
-)
-"""The control medium ``AE``: every reagent of ST_M9 at its 'Conc. (in mg/L) in SM'."""
 
 
 def condition_medium(spec: ConditionSpec) -> Media:

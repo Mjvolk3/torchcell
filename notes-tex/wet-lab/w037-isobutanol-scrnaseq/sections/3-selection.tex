@@ -9,19 +9,27 @@
 %% from the primary article and its Supplementary Information, locators given in
 %% place.
 
-\section{The three to grow\secstatus{todo}}\label{sec:selection}
+\section{The three to sequence\secstatus{todo}}\label{sec:selection}
 
-No transformation is available before this run, which decides the selection
-more than anything about the strains does. A strain that carries a \gene{URA3}
-plasmid is held on SC-ura; a strain that carries none needs uracil, and adding
-uracil to a shared run removes plasmid selection from every strain that has
-one. So the run can only use strains that already carry a plasmid, and five of
-the twelve qualify: \strain{JC0043}, \strain{JC0044}, \strain{JC0045},
-\strain{JC0050} and \strain{JC0051}.
+Six strains are already streaked, cultured and
+fixed\external{colleagues, 2026-12-02}: \strain{JC0052}, \strain{JC0043},
+\strain{JC0044}, \strain{JC0045}, \strain{JC0050} and \strain{JC0051}. Nothing
+about this selection is a question of what can be grown, because the growing is
+done. What the selection turns on is the medium each sample was grown in, which
+is now a property of the fixed cells and cannot be changed.
 
-Three of those five are grown: \strain{JC0050}, \strain{JC0043} and
-\strain{JC0051}, a titer ladder of roughly 73, 118 and 227\,mg/L on one medium,
-one carbon source and one protocol.
+\strain{JC0052} was grown in CSM and the other five in SC-ura. It had to be:
+\strain{JC0052} carries no plasmid, the CEN.PK2-1C parent is \gene{ura3-52},
+and a strain that cannot make uracil does not grow in medium lacking it. The
+consequence is that uracil is present in one sample and absent from five, and
+uracil is not inert for a transcriptome, so in \strain{JC0052} the medium is
+confounded with the genotype. The five SC-ura samples also each kept selection
+for their plasmid through the fermentation, which is what keeps a plasmid-free
+subpopulation out of them.
+
+Three of the five SC-ura samples are sequenced first: \strain{JC0050},
+\strain{JC0043} and \strain{JC0051}, a titer ladder of roughly 73, 118 and
+227\,mg/L with no medium term anywhere in it.
 
 \input{tables/t2-selected}
 
@@ -29,11 +37,12 @@ one carbon source and one protocol.
 \strain{JC0050} is the source paper's own control for this series: YZy452
 carrying wild-type \gene{Ll\_ilvD}, the green bar that every
 \gene{Ll\_ilvD} variant in \mbox{Fig.~5b} is scored against. It is a working
-reference, but it is not an off state, and no off state is available here. The
-strain that would be one is \strain{JC0049}, YZy452 with no plasmid, which on
-glucose has no dehydratase and makes essentially nothing. Reaching it costs one
-transformation with empty \texttt{pYZ125}, and Section~\ref{sec:before} keeps
-it as the first thing to add when that becomes possible.
+reference, but it is not an off state, and no off state was fixed. The strain
+that would be one is \strain{JC0049}, YZy452 with no plasmid, which on glucose
+has no dehydratase and makes essentially nothing. It was not cultured, and
+culturing it for a later run means transforming it with empty \texttt{pYZ125}
+first so that it too grows in SC-ura rather than in CSM, which is the mistake
+to avoid repeating with \strain{JC0052}.
 
 \notesec{The clean comparison is JC0050 against JC0051}
 Both are YZy452, which is \gene{ilv3}$\Delta$ \gene{tma29}$\Delta$ with the
@@ -105,16 +114,36 @@ $\alpha$-isopropylmalate below about 80\,$\mu$M and loses linearity above it
 (Supplementary \mbox{Fig.~3a}); both fits hold to 378\,mg/L, above anything in
 this run, so the reporter still separates strains across the range used here.
 
-\notesec{What this selection buys, and what it costs}
-Every strain is ready as held, all three share SC-ura, 15\% glucose and one
-48\,h protocol, and the set spans roughly threefold in titer with one
-attributable contrast inside it. Flow cytometry checks each strain before any
-of them is committed to sequencing.
+\notesec{JC0052 is fixed and is still not the third sample}
+\strain{JC0052} is the strongest candidate among the three fixed samples not
+selected, and on titer it would be the obvious one: Supplementary
+\mbox{Fig.~6b} puts YZy91 near 190\,mg/L, above everything here but
+\strain{JC0051}, and because it carries no plasmid its sample holds no
+plasmid-free subpopulation. At roughly 190 against 227 it would also pair with
+\strain{JC0051} as two strains near the same titer reached by entirely
+different machinery, which is the comparison that would test whether a
+production signature is particular to one background.
 
-The cost is the zero point and part of the attribution. Without
-\strain{JC0049} the ladder starts at a producing strain, so nothing in the run
-measures the transcriptome of this chassis with the pathway off, and the
-difference between a producing cell and a non-producing one has to be inferred
-from the slope across three producing states. Only one of the three
-comparisons is controlled. And one carbon source and one assay format mean
-nothing here speaks to how the signature behaves under a different one.
+CSM is what rules it out. The sample differs from the other five in its medium
+as well as its genotype, and uracil acts on pyrimidine biosynthesis and the
+\gene{URA} genes directly, so every gene that separates \strain{JC0052} from
+another sample has two candidate causes and no way to tell them apart. The
+confound is in the fixed cells, so no analysis removes it and no later
+decision undoes it. Sequencing \strain{JC0052} is worth doing when the
+question is about its own background, read against another CSM sample; it is
+not worth spending one of three slots on a sample that cannot be compared with
+the other two.
+
+\notesec{What this selection buys, and what it costs}
+All three samples exist, all three were grown in SC-ura under one 48\,h
+protocol on one carbon source, and the set spans roughly threefold in titer
+with one attributable contrast inside it. Cytometry on the retained material
+checks each sample before any of it is committed to sequencing.
+
+The cost is the zero point and part of the attribution. No off state was
+fixed, so the ladder starts at a producing strain, nothing in the run measures
+this chassis with the pathway off, and the difference between a producing cell
+and a non-producing one has to be inferred from the slope across three
+producing states. Only one of the three comparisons is controlled. And one
+carbon source and one assay format mean nothing here speaks to how the
+signature behaves under a different one.

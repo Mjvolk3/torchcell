@@ -3,37 +3,37 @@
 \begin{table}[H]\centering
 \footnotesize
 \caption[Held back]{The nine held back from the first run, with the reason in
-each case. Four make isopentanol rather than isobutanol and
-\strain{JC0053} needs a light schedule. Two, \strain{JC0049} and
-\strain{JC0052}, carry no plasmid and would need a transformation to share
-SC-ura with the rest, which is what keeps them out; \strain{JC0049} is the
-one that would otherwise be an off-state control, and
-Section~\ref{sec:before} keeps it as the first thing to add. The remaining
-two have no absolute titer anywhere in the artifacts held, only the ratio
-between them. Section~\ref{sec:selection} argues the choice.
-The key below the table says how each titer is known.}\label{tab:deferred}
-\begin{tabular}{llllp{0.42\textwidth}}
+each case. Six of them were never cultured, so they are not available to this
+run at all. The three that were fixed are \strain{JC0052},
+\strain{JC0044} and \strain{JC0045}: the first was grown in CSM rather
+than SC-ura and so carries a medium difference the other samples do not, and
+the other two have no absolute titer anywhere in the artifacts held, only the
+ratio between them. Those three stay available, and
+Section~\ref{sec:before} says what would bring each of them in.
+The key below the table says how each titer is
+known.}\label{tab:deferred}
+\begin{tabular}{lllllp{0.36\textwidth}}
 \toprule
-id & strain & product & titer (mg/L) & reason \\
+id & strain & product & titer (mg/L) & fixed in & reason \\
 \midrule
-JC0044 & YZy313 & isobutanol & not reported & {\scriptsize no absolute titer is reported for it or for \strain{JC0045}, only the ratio between them, so neither can be placed on a titer ladder from the artifacts held} \\
+JC0044 & YZy313 & isobutanol & not reported & SC-ura & {\scriptsize no absolute titer is reported for it or for \strain{JC0045}, only the ratio between them, so neither can be placed on a titer ladder from the artifacts held} \\
 \addlinespace
-JC0045 & YZy314 & isobutanol & 1.6$\times$ JC0044 & {\scriptsize the 1.6-fold over \strain{JC0044} is the only quantity reported for it, and both strains overexpress \gene{ILV6} on top of an intact chromosomal copy} \\
+JC0045 & YZy314 & isobutanol & 1.6$\times$ JC0044 & SC-ura & {\scriptsize the 1.6-fold over \strain{JC0044} is the only quantity reported for it, and both strains overexpress \gene{ILV6} on top of an intact chromosomal copy} \\
 \addlinespace
-JC0046 & YZy148 & isopentanol & not reported & {\scriptsize makes isopentanol, not isobutanol} \\
+JC0046 & YZy148 & isopentanol & not reported & -- & {\scriptsize not cultured for this run, and makes isopentanol} \\
 \addlinespace
-JC0047 & YZy148 + LEU4 WT & isopentanol & $\sim$201\,$^{\dagger}$ & {\scriptsize makes isopentanol, not isobutanol} \\
+JC0047 & YZy148 + LEU4 WT & isopentanol & $\sim$201\,$^{\dagger}$ & -- & {\scriptsize not cultured for this run, and makes isopentanol} \\
 \addlinespace
-JC0048 & YZy148 + LEU4dS547 & isopentanol & \textbf{842 $\pm$ 23} & {\scriptsize makes isopentanol, not isobutanol} \\
+JC0048 & YZy148 + LEU4dS547 & isopentanol & \textbf{842 $\pm$ 23} & -- & {\scriptsize not cultured for this run, and makes isopentanol} \\
 \addlinespace
-JC0049 & YZy452 & isobutanol & \textbf{310 $\pm$ 15} & {\scriptsize the off state on glucose, where Supplementary \mbox{Fig.~13a} plots it and its empty-vector form at zero, and the only strain that needs a transformation to get there: without empty \texttt{pYZ125} it needs uracil, which would strip plasmid selection from every other strain in the run} \\
+JC0049 & YZy452 & isobutanol & \textbf{310 $\pm$ 15} & -- & {\scriptsize not cultured for this run. It is the off state on glucose, where Supplementary \mbox{Fig.~13a} plots it and its empty-vector form at zero, and transforming it with empty \texttt{pYZ125} would put that off state on SC-ura inside the background two of the selected three already share} \\
 \addlinespace
-JC0052 & YZy91 & isobutanol & not reported & {\scriptsize carries no plasmid, so like \strain{JC0049} it cannot share SC-ura without a transformation. It is the plasmid-free parent of \strain{JC0043}, and its own glucose titer is a \mbox{Fig.~3b} control bar rather than a number} \\
+JC0052 & YZy91 & isobutanol & not reported & CSM & {\scriptsize fixed, but grown in CSM rather than SC-ura, because it carries no plasmid and the parent is \gene{ura3-52}. Uracil in the medium is not inert for a transcriptome, so medium is confounded with genotype in this sample and the confound is already fixed into the cells} \\
 \addlinespace
-JC0053 & YZy502 & isobutanol & not reported & {\scriptsize triple \textit{pdc}$\Delta$ with \gene{PDC1} restored only under a blue-light promoter, so growth and production are separate light phases and a light-shift response would sit on top of the production response} \\
+JC0053 & YZy502 & isobutanol & not reported & -- & {\scriptsize not cultured for this run. Triple \textit{pdc}$\Delta$ with \gene{PDC1} restored only under a blue-light promoter, so growth and production are separate light phases and a light-shift response would sit on top of the production response} \\
 \addlinespace
-JC0054 & SHy134 & isopentanol & not reported & {\scriptsize makes isopentanol, not isobutanol} \\
+JC0054 & SHy134 & isopentanol & not reported & -- & {\scriptsize not cultured for this run, and makes isopentanol} \\
 \bottomrule
-\multicolumn{5}{@{}p{0.98\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty} \\
+\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty} \\
 \end{tabular}
 \end{table}

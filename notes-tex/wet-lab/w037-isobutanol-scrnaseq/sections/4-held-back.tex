@@ -11,14 +11,22 @@
 
 \input{tables/t4-deferred}
 
-\notesec{Two are held back by the transformation, not by the biology}
-\strain{JC0049} and \strain{JC0052} carry no plasmid. The CEN.PK2-1C parent is
-\gene{ura3-52}, so each needs uracil, and uracil in a shared run costs every
-plasmid-bearing strain its selection. One transformation with empty
-\texttt{pYZ125} fixes either of them, and neither can be run until that is
-possible.
+\notesec{JC0052 is fixed, in the wrong medium}
+\strain{JC0052} carries no plasmid and the CEN.PK2-1C parent is
+\gene{ura3-52}, so it was grown in CSM while the other five fixed samples were
+grown in SC-ura\external{colleagues, 2026-12-02}. Nothing else could have been
+done with the strain as it stands, and the consequence is permanent: uracil is
+present in that one sample, uracil moves pyrimidine biosynthesis and the
+\gene{URA} genes, and the difference is now fixed into the cells alongside the
+genotype. Section~\ref{sec:selection} says why that keeps it out of three
+slots rather than out of the project.
 
-\strain{JC0049} is the one worth adding first. It is YZy452 itself, the
+Transforming \strain{JC0052} with empty \texttt{pYZ125} would let a future
+culture of it grow in SC-ura and remove the confound at the source. The same
+step applies to \strain{JC0049}, which was not cultured at all.
+
+\notesec{JC0049 was not cultured, and is the one worth culturing next}
+\strain{JC0049} is YZy452 itself, the
 background two of the three selected strains are built on, and on glucose its
 only chromosomal dehydratase sits behind P\psub{GAL10} and is repressed, so the
 route has no dehydratase unless a plasmid supplies one. Its off state is shown
@@ -59,8 +67,9 @@ shared background.
 \notesec{Two have no absolute titer anywhere in the artifacts held}
 \strain{JC0044} and \strain{JC0045} share the mitochondrial-pathway background
 YZy363 and differ by one \gene{ILV6} allele, wild type against V110E. Both
-carry a \gene{URA3} plasmid, so either could be grown alongside the selected
-three without any bench work. The obstacle is quantitative: the source paper
+carry a \gene{URA3} plasmid, were grown in SC-ura, and are fixed, so either
+could join the run tomorrow at the cost of a sequencing slot and nothing else.
+The obstacle is quantitative: the source paper
 reports the variant as 1.6 times the wild type and gives no absolute for either
 strain, and those absolutes exist in a figure bar and in the Source Data file,
 which is not held. A per-cell transcriptome can be paired with a ratio only by
@@ -68,9 +77,12 @@ assuming a scale for it. Both also overexpress \gene{ILV6} on top of an intact
 chromosomal copy, which is a weaker correspondence to a deletion screen than a
 deleted gene is.
 
-They are the first strains to add if the Source Data file is obtained, because
-adding them costs nothing at the bench and brings a third compartment, the
-mitochondrion, into a run that is otherwise cytosolic and native.
+They are the cheapest addition in the whole set and the first to add if the
+Source Data file is obtained, since the material exists in the right medium
+and they bring a third compartment, the mitochondrion, into a run that is
+otherwise cytosolic and native. Their pair is also internally attributable
+whatever the absolutes turn out to be, because the two differ by one
+\gene{ILV6} allele and nothing else.
 
 \notesec{JC0053 needs a light schedule}
 YZy502 is \gene{pdc1}$\Delta$ \gene{pdc5}$\Delta$ \gene{pdc6}$\Delta$ with

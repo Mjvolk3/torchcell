@@ -194,6 +194,13 @@ class Strain(BaseModel):
     #: What has to happen at the bench before this strain can join the run.
     #: Empty for a strain that is ready as held.
     prerequisite: str = ""
+    #: The medium this strain was actually grown in before being fixed, empty
+    #: for a strain that was never cultured for this run. This is the one class
+    #: of fact in this file that does NOT come from the source paper: it is
+    #: reported by the colleagues who did the work (2026-12-02), so every place
+    #: it reaches the page carries an \external flag. It is also the only fact
+    #: here that cannot be re-derived, because the cells are already fixed.
+    fixed_medium: str = ""
     defer_reason: str = ""
     genotype: str = ""
     provenance: Provenance
@@ -248,6 +255,7 @@ OPTO_CASSETTES = [
 STRAINS: list[Strain] = [
     Strain(
         jc_id="JC0052",
+        fixed_medium="CSM",
         paper_name="YZy91",
         parent=HOST,
         deletions=["bat1", "bat2", "ilv6"],
@@ -269,10 +277,11 @@ STRAINS: list[Strain] = [
         axis="1",
         role="ilv6 deletion state",
         defer_reason=(
-            r"carries no plasmid, so like \strain{JC0049} it cannot share "
-            r"SC-ura without a transformation. It is the plasmid-free parent "
-            r"of \strain{JC0043}, and its own glucose titer is a "
-            r"\mbox{Fig.~3b} control bar rather than a number"
+            r"fixed, but grown in CSM rather than SC-ura, because it carries "
+            r"no plasmid and the parent is \gene{ura3-52}. Uracil in the "
+            r"medium is not inert for a transcriptome, so medium is "
+            r"confounded with genotype in this sample and the confound is "
+            r"already fixed into the cells"
         ),
         genotype=(
             r"\textit{his3}::HIS3-P\psub{LEU1}-yEGFP-PEST-T\psub{ADH1}-"
@@ -291,6 +300,7 @@ STRAINS: list[Strain] = [
     ),
     Strain(
         jc_id="JC0043",
+        fixed_medium="SC-ura",
         paper_name="YZy311",
         parent="YZy91",
         deletions=["bat1", "bat2", "ilv6"],
@@ -324,6 +334,7 @@ STRAINS: list[Strain] = [
     ),
     Strain(
         jc_id="JC0044",
+        fixed_medium="SC-ura",
         paper_name="YZy313",
         parent="YZy363",
         deletions=["bat1"],
@@ -368,6 +379,7 @@ STRAINS: list[Strain] = [
     ),
     Strain(
         jc_id="JC0045",
+        fixed_medium="SC-ura",
         paper_name="YZy314",
         parent="YZy363",
         deletions=["bat1"],
@@ -415,6 +427,7 @@ STRAINS: list[Strain] = [
     ),
     Strain(
         jc_id="JC0050",
+        fixed_medium="SC-ura",
         paper_name="YZy454",
         parent="YZy452",
         deletions=["ilv3", "tma29"],
@@ -457,6 +470,7 @@ STRAINS: list[Strain] = [
     ),
     Strain(
         jc_id="JC0051",
+        fixed_medium="SC-ura",
         paper_name="YZy469",
         parent="YZy452",
         deletions=["ilv3", "tma29"],
@@ -560,11 +574,11 @@ STRAINS: list[Strain] = [
             r"YZy453"
         ),
         defer_reason=(
-            r"the off state on glucose, where Supplementary \mbox{Fig.~13a} "
-            r"plots it and its empty-vector form at zero, and the only strain "
-            r"that needs a transformation to get there: without empty "
-            r"\texttt{pYZ125} it needs uracil, which would strip plasmid "
-            r"selection from every other strain in the run"
+            r"not cultured for this run. It is the off state on glucose, "
+            r"where Supplementary \mbox{Fig.~13a} plots it and its "
+            r"empty-vector form at zero, and transforming it with empty "
+            r"\texttt{pYZ125} would put that off state on SC-ura inside the "
+            r"background two of the selected three already share"
         ),
         genotype=(
             r"\textit{ilv3}$\Delta$, \textit{tma29}$\Delta$, isobutanol biosensor, "
@@ -612,7 +626,8 @@ STRAINS: list[Strain] = [
         axis="",
         role="plasmid-free parent of the paper's best isobutanol strain",
         defer_reason=(
-            "triple \\textit{pdc}$\\Delta$ with \\gene{PDC1} restored only under a "
+            "not cultured for this run. Triple \\textit{pdc}$\\Delta$ with "
+            "\\gene{PDC1} restored only under a "
             "blue-light promoter, so growth and production are separate light "
             "phases and a light-shift response would sit on top of the production "
             "response"
@@ -651,7 +666,7 @@ STRAINS: list[Strain] = [
             ),
         ),
         role="isopentanol host for the LEU4 library",
-        defer_reason="makes isopentanol, not isobutanol",
+        defer_reason="not cultured for this run, and makes isopentanol",
         genotype=(
             r"\textit{his3}::HIS3-P\psub{LEU1}-yEGFP-T\psub{ADH1}, "
             r"\textit{bat1}$\Delta$, \textit{leu4}$\Delta$, \textit{leu9}$\Delta$, "
@@ -691,7 +706,7 @@ STRAINS: list[Strain] = [
             ),
         ),
         role="isopentanol reference arm",
-        defer_reason="makes isopentanol, not isobutanol",
+        defer_reason="not cultured for this run, and makes isopentanol",
         genotype=r"YZy148, CEN URA3 plasmid (P\psub{TDH3}-LEU4-T\psub{ADH1})",
         provenance=Provenance(
             artifact="si",
@@ -724,7 +739,7 @@ STRAINS: list[Strain] = [
             ),
         ),
         role="highest reported titer among the twelve",
-        defer_reason="makes isopentanol, not isobutanol",
+        defer_reason="not cultured for this run, and makes isopentanol",
         genotype=(
             r"YZy148, CEN URA3 plasmid "
             r"(P\psub{TDH3}-LEU4$\Delta$S547-T\psub{ADH1})"
@@ -753,7 +768,7 @@ STRAINS: list[Strain] = [
             ),
         ),
         role="isopentanol biosensor with LEU4dS547 integrated",
-        defer_reason="makes isopentanol, not isobutanol",
+        defer_reason="not cultured for this run, and makes isopentanol",
         genotype=(
             r"\textit{his3}::HIS3-P\psub{LEU1}-yEGFP-T\psub{ADH1}-"
             r"P\psub{TPI1}-LEU4$\Delta$S547-T\psub{PGK1}, "
@@ -835,6 +850,7 @@ def table_inventory() -> str:
                     s.product.value,
                     s.titer.render(),
                     s.titer.carbon or "--",
+                    s.fixed_medium or "--",
                     mark,
                 ]
             )
@@ -851,17 +867,18 @@ Carbon source differs across the set and is not comparable between rows: the
 three figures these numbers come from use 15\\% glucose, 15\\% galactose, and
 2\\% glucose respectively. \\strain{{JC0049}} is the row where that matters
 most: its 310\\,mg/L is a galactose value, and on glucose, which is what the
-run uses, the same strain makes essentially nothing. The last column marks the
-three selected for the first run, which are the three isobutanol strains that
-can be grown side by side on one medium without a transformation
-first.}}\\label{{tab:inventory}}
-\\begin{{tabular}}{{llllll}}
+run uses, the same strain makes essentially nothing.
+\\emph{{fixed in}} is the medium a strain was grown in before being fixed for
+this run, and a dash means it was not cultured; six of the twelve exist as
+fixed cells, which is the set the first run can draw on. The last column marks
+the three selected.}}\\label{{tab:inventory}}
+\\begin{{tabular}}{{lllllll}}
 \\toprule
-id & strain & product & titer (mg/L) & carbon & first run \\\\
+id & strain & product & titer (mg/L) & carbon & fixed in & first run \\\\
 \\midrule
 {body}
 \\bottomrule
-{titer_legend(body, 6)}\\end{{tabular}}
+{titer_legend(body, 7)}\\end{{tabular}}
 \\end{{table}}
 """
 
@@ -895,7 +912,7 @@ def table_selected() -> str:
                     s.compartment.value if s.compartment is not Compartment.NONE
                     else "native",
                     plasmid,
-                    s.media,
+                    s.fixed_medium or s.media,
                     titer,
                 ]
             )
@@ -904,11 +921,12 @@ def table_selected() -> str:
     body = "\n".join(rows)
     return f"""{HEADER}\\begin{{table}}[H]\\centering
 \\footnotesize
-\\caption[The three selected]{{The three selected, in titer order, every one of
-them ready to grow as held. Each already carries a CEN \\gene{{URA3}} plasmid,
-so all three are held on SC-ura and no transformation stands between the
-freezer and the run; the plasmids are the same backbone and differ only in
-cargo. \\emph{{background}} is the strain each one was built from and
+\\caption[The three selected]{{The three selected, in titer order. All three
+exist as fixed cells already, and all three were grown in SC-ura, so the set
+carries no medium term and each one kept selection for its plasmid throughout
+the fermentation. Each carries a CEN \\gene{{URA3}} plasmid of the same
+backbone, differing only in cargo.
+\\emph{{background}} is the strain each one was built from and
 \\emph{{pathway}} the compartment its engineered isobutanol route was built in,
 reading \\emph{{native}} where there is no engineered route and isobutanol
 comes from endogenous valine and Ehrlich metabolism alone. Two of the three
@@ -977,6 +995,7 @@ def table_deferred() -> str:
                     s.paper_name,
                     s.product.value,
                     s.titer.render(),
+                    s.fixed_medium or "--",
                     f"{{\\scriptsize {s.defer_reason}}}",
                 ]
             )
@@ -986,22 +1005,22 @@ def table_deferred() -> str:
     return f"""{HEADER}\\begin{{table}}[H]\\centering
 \\footnotesize
 \\caption[Held back]{{The nine held back from the first run, with the reason in
-each case. Four make isopentanol rather than isobutanol and
-\\strain{{JC0053}} needs a light schedule. Two, \\strain{{JC0049}} and
-\\strain{{JC0052}}, carry no plasmid and would need a transformation to share
-SC-ura with the rest, which is what keeps them out; \\strain{{JC0049}} is the
-one that would otherwise be an off-state control, and
-Section~\\ref{{sec:before}} keeps it as the first thing to add. The remaining
-two have no absolute titer anywhere in the artifacts held, only the ratio
-between them. Section~\\ref{{sec:selection}} argues the choice.
-The key below the table says how each titer is known.}}\\label{{tab:deferred}}
-\\begin{{tabular}}{{llllp{{0.42\\textwidth}}}}
+each case. Six of them were never cultured, so they are not available to this
+run at all. The three that were fixed are \\strain{{JC0052}},
+\\strain{{JC0044}} and \\strain{{JC0045}}: the first was grown in CSM rather
+than SC-ura and so carries a medium difference the other samples do not, and
+the other two have no absolute titer anywhere in the artifacts held, only the
+ratio between them. Those three stay available, and
+Section~\\ref{{sec:before}} says what would bring each of them in.
+The key below the table says how each titer is
+known.}}\\label{{tab:deferred}}
+\\begin{{tabular}}{{lllllp{{0.36\\textwidth}}}}
 \\toprule
-id & strain & product & titer (mg/L) & reason \\\\
+id & strain & product & titer (mg/L) & fixed in & reason \\\\
 \\midrule
 {body}
 \\bottomrule
-{titer_legend(body, 5)}\\end{{tabular}}
+{titer_legend(body, 6)}\\end{{tabular}}
 \\end{{table}}
 """
 

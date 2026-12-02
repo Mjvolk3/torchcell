@@ -114,6 +114,77 @@ $\alpha$-isopropylmalate below about 80\,$\mu$M and loses linearity above it
 (Supplementary \mbox{Fig.~3a}); both fits hold to 378\,mg/L, above anything in
 this run, so the reporter still separates strains across the range used here.
 
+\notesec{What separates the three, in full}
+Table~\ref{tab:contrasts} sets the three against each other row by row. The
+short version is that \strain{JC0050} and \strain{JC0051} differ on exactly one
+row, and \strain{JC0043} differs on every row that is not held constant.
+
+\input{tables/t5-contrasts}
+
+\emph{The two routes to isobutanol are not the same chemistry in a different
+place.} Both end at $\alpha$-ketoisovalerate, KIV, which the Ehrlich pathway
+decarboxylates and reduces to isobutanol, and both reach KIV through the same
+three enzyme activities, acetolactate synthase, ketol-acid reductoisomerase and
+dihydroxyacid dehydratase. What differs is whose enzymes they are and which
+compartment holds them. In \strain{JC0043} they are the yeast's own, Ilv2p,
+Ilv5p and Ilv3p inside the mitochondrion, and KIV has to leave the
+mitochondrion before the Ehrlich enzymes in the cytosol can act on it. In
+YZy452 the mitochondrial route is cut, \gene{ILV3} is deleted, and the three
+activities are rebuilt in the cytosol from bacterial parts: \gene{Bs\_alsS}
+from \org{Bacillus subtilis}, \gene{Ec\_ilvC}\gsup{P2D1-A1} from \org{E. coli},
+and \gene{Ll\_ilvD} from \org{Lactococcus lactis}. KIV is then made where it is
+consumed. Transcriptionally these are different cells, not the same cell tuned
+two ways.
+
+\emph{The plasmid in JC0050 and JC0051 is not an accessory, it is the pathway's
+missing step.} YZy452 carries \gene{Ll\_ilvD} on the chromosome behind
+P\psub{GAL10}, which 15\% glucose represses, and \gene{ILV3} is deleted, so on
+the carbon source this run uses the strain has no dehydratase from either
+source. The plasmid supplies the only one. That is why the empty-vector form of
+this background sits at zero in Supplementary \mbox{Fig.~13a} while the
+wild-type cargo reaches roughly 73\,mg/L, and it is why a single amino acid in
+that enzyme is worth 3.1-fold: the step the substitution improves is the step
+the whole route waits on.
+
+\emph{The plasmid in JC0043 is a brake.} Ilv6p is the regulatory subunit of
+acetohydroxyacid synthase, and what it regulates is inhibition by valine. YZy91
+has it deleted, so the first step of the native route runs without that
+feedback; supplying \gene{ILV6} from P\psub{TDH3} puts the feedback back, more
+strongly than the native promoter would. So the three plasmids are two kinds of
+object: two cargoes that add catalytic capacity to a route that lacks it, and
+one that restores regulation to a route that had it removed.
+
+\emph{The deletions are doing different jobs too.} \gene{ilv3}$\Delta$ in
+YZy452 closes the mitochondrial route so the cytosolic one is the only one, and
+\gene{tma29}$\Delta$ removes an enzyme that drains 2-acetolactate to a dead-end
+side product. \gene{bat1}$\Delta$ \gene{bat2}$\Delta$ in YZy91 removes the
+transaminases that would turn KIV into valine, so KIV accumulates and leaves
+through the Ehrlich pathway instead, and \gene{ilv6}$\Delta$ is the one the
+plasmid reverses. One background is engineered by rerouting, the other by
+removing competition and regulation.
+
+\emph{One change in the YZy452 background is not a pathway gene at all.} The
+cassette that installed the cytosolic pathway also installed
+P\psub{TDH3}-\gene{AFT1}, overexpressing the iron-regulon transcription factor,
+which supports the iron-sulfur cluster that dihydroxyacid dehydratase needs. It
+is in both \strain{JC0050} and \strain{JC0051} and in neither of the others.
+For a transcriptome it is worth knowing in advance that the iron regulon is
+driven in two of the three samples by construction, so iron-responsive genes
+are not evidence about production in this comparison.
+
+\emph{Nothing in the three is light-responsive, and only one inducible element
+appears at all.} The optogenetic parts in this paper, OptoEXP and OptoINVRT7
+under P\psub{C120}, are confined to \strain{JC0053} and are not in either
+background here. The only inducible promoter among the three is the
+P\psub{GAL10} on the chromosomal \gene{Ll\_ilvD} of YZy452, which stays off for
+the whole fermentation and is the reason the plasmid is load-bearing.
+
+\emph{What is held constant is as deliberate as what is varied.} One host, one
+biosensor configuration at one locus, one plasmid backbone, one medium, one
+carbon source, one 48\,h protocol. The two plasmids in the YZy452 pair even
+share their promoter and terminator, so the pair differs by three nucleotides
+in a coding sequence and by nothing else that was designed.
+
 \notesec{JC0052 is fixed and is still not the third sample}
 \strain{JC0052} is the strongest candidate among the three fixed samples not
 selected, and on titer it would be the obvious one: Supplementary

@@ -71,13 +71,36 @@ $R^{2}$ was fitted on.
 \strain{JC0050} and \strain{JC0051} are the same $\delta$-integration isolate,
 YZy452, plus a plasmid, so transgene copy number is a property they share and
 one digital droplet PCR measures it for both. \strain{JC0043} carries no
-integrated pathway cassettes at all, so copy number does not arise for it. The
-source paper measured one to two copies in the strains it checked, which were
-the sorted mitochondrial-pathway isolates rather than YZy452, so the number for
-this background is still unmeasured. It matters if expression level of a
-pathway gene enters the analysis, since a twofold difference in copy number is
-indistinguishable from a twofold difference in regulation once the reads are
-counted.
+integrated pathway cassettes at all, so copy number does not arise for it. It matters if
+expression level of a pathway gene enters the analysis, since a twofold
+difference in copy number is indistinguishable from a twofold difference in
+regulation once the reads are counted.
+
+The source paper's only copy-number measurements are in Supplementary
+\mbox{Table~3}, and they are not measurements of this background. They cover
+the pre-sorted library and the six colonies producing 700\,mg/L or above,
+labeled Y436 to Y443, from the \emph{mitochondrial}-pathway library of
+\mbox{Fig.~2}. Four of those six carry two copies of the \gene{ILV2}-side
+cassette and none of the \gene{ARO10}-side, and the other two carry one of
+each; none carries a complete-pathway cassette. The table reports these as A,
+B and C, defined in its own legend by solving
+$\mathrm{A}+\mathrm{B}+\mathrm{C}=\mathrm{X}$,
+$\mathrm{A}+\mathrm{C}=\mathrm{Y}$ and
+$\mathrm{B}+\mathrm{C}+1=\mathrm{Z}$ for the measured copy numbers of the
+zeocin cassette, \gene{ILV2} and \gene{ARO10}, the $+1$ being the native
+\gene{ARO10}.
+
+Those numbers must not be carried onto \strain{JC0050} and \strain{JC0051},
+and the trap is a close one. YZy443, the direct ancestor of their background,
+shares a number with the colony Y443 and is a different thing entirely:
+Supplementary \mbox{Table~1} gives YZy443 as YZy418 plus
+\gene{tma29}$\Delta$, carrying the biosensor and no pathway cassette at all,
+and Supplementary \mbox{Fig.~16} states that YZy418 and YZy443 produced no
+detectable isobutanol from either carbon source. A strain with no pathway
+cannot hold one copy of each pathway cassette. Y436 to Y443 are colony labels
+from the sort, and the \gene{YZy} series is the strain collection. The
+cytosolic pathway in this lineage arrives one generation later, in YZy447, and
+its copy number was never measured.
 
 \notesec{Capture the culture metadata now, while it is still recoverable}
 Medium per sample is recorded here; the rest is not, and none of it can be

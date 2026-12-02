@@ -447,3 +447,87 @@ only YZy311 is on hand (YZy312 is the V110E one, 378 +/- 10 mg/L). JC0044 and JC
 the *same two plasmids*, pYZ127 and pYZ228, which is where the confusion comes from, but
 they sit on YZy363, which descends from YZy81 (`bat1`D) rather than YZy91 (`bat1`D
 `bat2`D `ilv6`D). Shared plasmids, different backgrounds.
+
+## 2026.12.02 - Supplementary Table 3 Checked, and a Numbering Trap in It
+
+A ChatGPT reading of Supplementary Table 3 was brought in. Checked it against the mirror:
+**the table reading is correct, the strain identification in it is not, and the error would
+have landed on our own strains.**
+
+### What Supplementary Table 3 actually says (verified)
+
+| gDNA | A | B | C |
+|---|---|---|---|
+| PSL (pre-sorted library) | 0.21 | 0.22 | 0.67 |
+| Y436, Y437, Y438, Y439 | 2 | 0 | 0 |
+| Y442, Y443 | 1 | 1 | 0 |
+
+A, B, C are defined in the table's own legend, not by name: "Cassette integrations were
+obtained by solving the following system of equations, where X is the copy number of the
+zeocin resistance cassette, Y is the copy number of ILV2, and Z is the copy number of
+ARO10 measured by ddPCR: A+B+C = X; A+C = Y; B+C+1 = Z". So A is the ILV2-side cassette,
+B the ARO10-side, C a complete-pathway cassette, and the +1 is native ARO10. The
+"upstream/downstream cassette" wording is not the paper's; the gene contents are inferable
+from pJA182/pJA248 but our OCR carries no sentence stating them.
+
+Main text confirms the framing: "using digital droplet PCR (see methods), we found only
+two different genotypes in the top 6 isobutanol-producing strains (those producing 700
+mg/L isobutanol or more), suggesting a substantial enrichment from the ~2 x 10^5
+individual transformants in the original library".
+
+### The trap: Y443 is NOT YZy443, and YZy443 is OUR ancestor
+
+`Y436`-`Y443` are FACS **colony labels**, not `YZy` strain names. Proof from inside the SI:
+
+- Supplementary Table 1: `YZy443 = YZy418, tma29D` -> `ilv3D tma29D` plus the biosensor,
+  **no pathway cassette of any kind**.
+- Supplementary Fig. 16 caption: "YZy418 and YZy443 produced no detectable isobutanol from
+  either carbon source."
+
+A strain with no pathway cassette cannot carry one copy each of A and B, and cannot make
+700 mg/L. So the numeric coincidence is just that.
+
+This is not academic, because YZy443 is the **direct ancestor of JC0050 and JC0051**:
+
+```
+CEN.PK2-1C -> YZy418 (ilv3D + biosensor) -> YZy443 (+ tma29D)
+  -> YZy447 (+ cytosolic pathway at ura3, cassette pYZ196)
+  -> YZy449 (URA3 marker looped out)
+  -> YZy452 (+ delta-integrated extra Ec_ilvC copies, cassette pYZ206)
+  -> YZy454 (JC0050, + pYZ126) and YZy469 (JC0051, + pYZ353)
+```
+
+Mapping Y443's copy numbers onto YZy443 would have put mitochondrial-pathway cassettes in
+our cytosolic-pathway strains. The copy number of the YZy452 lineage was never measured.
+
+Also: the Y436-Y443 screen is the **mitochondrial** pathway library (Fig. 2). We hold none
+of those isolates. Our mitochondrial-pathway strains are JC0044/JC0045 on YZy363, which is
+a defined construction from pYZ34, not a sorted isolate.
+
+### Genotypes pulled verbatim for the contrast table
+
+- `YZy418`: `ilv3D::lox71-hphMX-lox66`, `his3::HIS3-PLEU1-yEGFP-PEST-TADH1-PTP11-LEU4(1-410)-TPGK1`
+- `YZy443`: `+ tma29D::lox71-kanMX-lox66`
+- `YZy447`: `+ ura3D::loxP-URA3-loxP-PTDH3-AFT1-TADH1-[PTEF1-Bs_alsS-TACT1-PTDH3-Ec_ilvC(P2D1-A1)-TADH1]-PGAL10-Ll_ilvD-TACT1`
+- `YZy449`: `YZy447, ura3D` (marker looped out, restores uracil auxotrophy for plasmid selection)
+- `YZy452`: `+ delta-integration-PTDH3-Ec_ilvC(P2D1-A1)-TADH1-[PTEF1-Ec_ilvC(P2D1-A1)-TACT1]`
+- `YZy91`: `CEN.PK2-1C, his3::HIS3-PLEU1-yEGFP-PEST-TADH1-PTP11-LEU4(1-410)-TPGK1, bat1D::hphMX bat2D::lox71-kanMX-lox66 ilv6D::lox71-natMX-lox66`
+- `pYZ126` = CEN URA3 `PTDH3-Ll_ilvD-TADH1`; `pYZ353` = CEN URA3 `PTDH3-Ll_ilvD(I433V)-TADH1`;
+  `pYZ127` = CEN URA3 `PTDH3-ILV6-TADH1`
+
+### Three consequences for the document
+
+1. **P_GAL10-Ll_ilvD is chromosomal in YZy452 and repressed on 15% glucose, and ILV3 is
+   deleted.** So the plasmid is the strain's *only* dehydratase. That is why the empty
+   vector sits at zero (Suppl Fig 13a) and why one amino acid, I433V, is worth 3.1-fold:
+   the substitution improves the step the whole route waits on.
+2. **P_TDH3-AFT1 rides along in the YZy452 background**, installed by the same pYZ196
+   cassette. The iron regulon is therefore driven by construction in JC0050 and JC0051 and
+   not in JC0043, so iron-responsive genes carry no information about production in that
+   comparison.
+3. **No optogenetics anywhere in the three.** OptoEXP/OptoINVRT7 under P_C120 are confined
+   to JC0053 (YZy502), which is already held back. The only inducible element in the three
+   is that P_GAL10, which stays off all fermentation.
+
+Added Table 5 to the document, generated from a new `CONTRAST_AXES` pydantic list in
+`strain_tables.py`, with twelve axes and the shared rows italicized.

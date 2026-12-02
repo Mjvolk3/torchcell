@@ -243,6 +243,9 @@ MEDIUM_QUOTE = (
 TEMPERATURE_QUOTE = (
     "were cultured overnight at 30\x04C in 5 ml of synthetic complete medium"
 )
+CONSTANT_TEMPERATURE_QUOTE = (
+    "keeping the culture at constant temperature throughout the experiment"
+)
 TIMECOURSE_QUOTE = (
     "-lysine and grown for 6h, collecting samples at 1, 1.5, 2, 3, 4 and 6 h into the "
     "labeling phase (Figure 1A)."
@@ -343,8 +346,18 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
     "temperature": _paper_sv(
         30,
         TEMPERATURE_QUOTE,
-        note="the Methods state a temperature once, for the overnight culture that "
-        "seeds every experiment, and name no other temperature for any culture",
+        note="the Methods state a temperature once, for the overnight culture of the "
+        "time course, and name no temperature for any other culture (the overnight "
+        "cultures of the single-point experiments included); every culture carries "
+        "30 C because the Discussion states the culture was kept at constant "
+        "temperature throughout the experiment (constant_temperature) and 30 C is the "
+        "only temperature the paper gives for any culture",
+    ),
+    "constant_temperature": _paper_sv(
+        "one temperature throughout each experiment",
+        CONSTANT_TEMPERATURE_QUOTE,
+        note="Discussion, on how the half-lives compare with other studies; the "
+        "sentence speaks of the study as a whole, not of one culture",
     ),
     "timecourse": _paper_sv(
         "heavy lysine medium for 6 h, sampled at 1, 1.5, 2, 3, 4 and 6 h",

@@ -10885,6 +10885,206 @@ class PseudobulkUmiCountExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# --- begin wang2022: full-length single-cell RNA-seq read counts ---
+#
+# Wang 2022 (Aging Cell 21:e13712, doi 10.1111/acel.13712) sequences manually isolated
+# single mother cells with Smart-seq2 and releases, per cell, the raw read counts per
+# gene (Table S1) and the DESeq2 size-factor normalized log2 values of the same counts
+# (GEO GSE210032). No existing expression leaf holds that.
+# ``SingleCellExpressionPhenotype`` is UMI-deduplicated molecules of a 10x Chromium 3'
+# library and says a non-10x platform is a sibling leaf; a Smart-seq2 library has no
+# UMIs, so its number is a count of full-length reads, which scales with transcript
+# length and amplification where a UMI count does not. ``RNASeqExpressionPhenotype``
+# requires TPM, which this release does not carry, and it is a population measurement.
+# The leaf below stores what the release holds and is the sibling of the UMI leaf.
+# --------------------------------------------------------------------------- #
+class SingleCellReadCountPhenotype(Phenotype, ModelStrict):
+    """Full-length single-cell RNA-seq read counts per gene (no UMIs), per cell.
+
+    The physical measurement is the number of sequenced read pairs of a full-length
+    cDNA library made from ONE cell (Smart-seq2) that are assigned to each gene. It is
+    the sibling of ``SingleCellExpressionPhenotype`` (10x Chromium 3' UMI counts) under
+    ``Phenotype``: reads are not deduplicated molecules, so the two are converted
+    explicitly at modeling time and never share a leaf.
+
+    ``read_count`` keys EVERY feature of the released count matrix, zeros included, so
+    a zero is a released zero and a feature that is not a key was not in the release.
+    ``n_cells`` is how many cells the counts are summed over: 1 for a cell's own
+    record (``replicate_id`` is then the release's cell label), more for an aggregate
+    such as a reference summed over a group of cells (``replicate_id`` None).
+
+    ``log2_normalized_count`` is the release's own normalized value of the same counts
+    where the source publishes one (Wang 2022: log2 of the DESeq2 size-factor
+    normalized count plus one), keyed by the features that file carries, a subset of
+    ``read_count``. None only with a ``ProvenanceGap`` (an aggregate, or a release with
+    counts alone).
+
+    ``total_reads`` and ``spike_in_reads`` are the source's per-cell totals of mapped
+    reads over every feature it counted, spike-ins included, and over the spike-in
+    (ERCC) features alone; ``n_genes_detected`` is the source's own count of detected
+    genes. Each is the released number, a value or a typed gap, and none is recomputed
+    from ``read_count``: a source may total over features its matrix does not carry.
+
+    ``measurement_type`` is the leaf's one assay tag, ``scrnaseq_read_count``.
+
+    Provenance: Wang et al. 2022, Aging Cell. See
+    ``[[torchcell.datasets.scerevisiae.wang2022]]``.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "read_count"
+    label_statistic_name: str | None = None
+
+    read_count: dict[str, int] = Field(
+        description=(
+            "SortedDict of per-gene read counts summed over the n_cells cells; every "
+            "feature of the released matrix is a key, zeros included"
+        ),
+        repr=False,
+    )
+    log2_normalized_count: dict[str, float] | None = Field(
+        description=(
+            "SortedDict of the release's own log2 normalized value per feature, for "
+            "the features that file carries (a subset of read_count's keys). None only "
+            "with a ProvenanceGap"
+        ),
+        repr=False,
+    )
+    n_cells: int = Field(description="number of cells the counts are summed over")
+    total_reads: int | None = Field(
+        description="the source's total of mapped reads over every feature it counted "
+        "in the cells, spike-ins included. None only with a ProvenanceGap"
+    )
+    spike_in_reads: int | None = Field(
+        description="the source's total of reads mapped to the spike-in (ERCC) "
+        "features in the cells. None only with a ProvenanceGap"
+    )
+    n_genes_detected: int | None = Field(
+        description="the source's own count of genes detected in the cell. None only "
+        "with a ProvenanceGap (an aggregate has no released count)"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE cell this record is, when the record stores that cell's "
+        "own counts rather than an aggregate: the source's own cell label. It joins "
+        "the L1 uniqueness key and the phenotype node id, so two cells of one "
+        "condition stay distinct records. None on a record that states an aggregate "
+        "over cells, which is what ``phenotype_reference`` summaries carry.",
+    )
+    measurement_type: Literal["scrnaseq_read_count"] = Field(
+        default="scrnaseq_read_count",
+        description="the leaf's one assay tag: full-length (non-UMI) single-cell "
+        "RNA-seq read counts per feature; a UMI platform is a sibling leaf",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the per-gene dicts."""
+        return (
+            f"SingleCellReadCountPhenotype(features={len(self.read_count)}, "
+            f"n_cells={self.n_cells}, replicate_id={self.replicate_id!r})"
+        )
+
+    @field_validator("read_count", mode="before")
+    @classmethod
+    def convert_and_validate_read_count(cls, v: Any) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict; refuse empty input and any negative count."""
+        if not isinstance(v, dict):
+            raise ValueError(
+                f"read_count must be a per-gene dict, got {type(v).__name__}"
+            )
+        if not v:
+            raise ValueError("read_count cannot be empty")
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        for key, value in v.items():
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(
+                    f"read_count for {key} must be a non-negative integer, got "
+                    f"{value!r}"
+                )
+        return v
+
+    @field_validator("log2_normalized_count", mode="before")
+    @classmethod
+    def convert_and_validate_normalized(cls, v: Any) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict of finite values; None passes through."""
+        if v is None:
+            return v
+        if not isinstance(v, dict):
+            raise ValueError(
+                f"log2_normalized_count must be a per-gene dict, got {type(v).__name__}"
+            )
+        if not v:
+            raise ValueError("log2_normalized_count cannot be empty")
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        for key, value in v.items():
+            if isinstance(value, bool) or not math.isfinite(value):
+                raise ValueError(
+                    f"log2_normalized_count for {key} must be finite, got {value!r}"
+                )
+        return v
+
+    @model_validator(mode="after")
+    def _check_cells_and_keys(self) -> "SingleCellReadCountPhenotype":
+        """Cell count, value-or-gap fields, key containment and totals agree."""
+        if self.n_cells < 1:
+            raise ValueError(f"n_cells must be a positive integer, got {self.n_cells}")
+        _require_value_or_gap(
+            self,
+            (
+                "log2_normalized_count",
+                "total_reads",
+                "spike_in_reads",
+                "n_genes_detected",
+            ),
+        )
+        if self.n_cells > 1 and self.replicate_id is not None:
+            raise ValueError(
+                "replicate_id names one cell; an aggregate over "
+                f"{self.n_cells} cells carries None"
+            )
+        if self.log2_normalized_count is not None:
+            unknown = sorted(set(self.log2_normalized_count) - set(self.read_count))
+            if unknown:
+                raise ValueError(
+                    f"log2_normalized_count keys {unknown[:5]} are not read_count "
+                    "features"
+                )
+        for name in ("total_reads", "spike_in_reads", "n_genes_detected"):
+            value: int | None = getattr(self, name)
+            if value is not None and (isinstance(value, bool) or value < 0):
+                raise ValueError(f"{name} must be a non-negative integer, got {value}")
+        if (
+            self.total_reads is not None
+            and self.spike_in_reads is not None
+            and self.spike_in_reads > self.total_reads
+        ):
+            raise ValueError(
+                f"spike_in_reads {self.spike_in_reads} exceeds total_reads "
+                f"{self.total_reads}"
+            )
+        return self
+
+
+class SingleCellReadCountExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a full-length single-cell read-count experiment."""
+
+    experiment_reference_type: str = "single_cell_read_count"
+    phenotype_reference: SingleCellReadCountPhenotype
+
+
+class SingleCellReadCountExperiment(Experiment, ModelStrict):
+    """Full-length single-cell RNA-seq read counts of one cell in one environment."""
+
+    experiment_type: str = "single_cell_read_count"
+    phenotype: SingleCellReadCountPhenotype
+
+
+# --- end wang2022 ---
+
+
+# --------------------------------------------------------------------------- #
 # begin ADDITIVE (Hale 2024): an ENGINEERED perturbation on a SEGREGANT background.
 #
 # Hale 2024 integrates a CRISPRi guide into each of 169 barcoded segregants of a
@@ -13411,6 +13611,7 @@ PhenotypeType = (
     | MrnaNumberFractionPhenotype  # issue #854
     | FitnessContrastPhenotype  # issue #913
     | SingleCellExpressionPhenotype  # boocock2025
+    | SingleCellReadCountPhenotype  # wang2022
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
@@ -13455,6 +13656,7 @@ ExperimentType = (
     | SegregantExpressionExperiment  # boocock2025
     | LifeCycleExperiment  # De Chiara 2022
     | PseudobulkUmiCountExperiment  # jackson2020
+    | SingleCellReadCountExperiment  # wang2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
 )
@@ -13498,6 +13700,7 @@ ExperimentReferenceType = (
     | SegregantExpressionExperimentReference  # boocock2025
     | LifeCycleExperimentReference  # De Chiara 2022
     | PseudobulkUmiCountExperimentReference  # jackson2020
+    | SingleCellReadCountExperimentReference  # wang2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
 )
@@ -13545,6 +13748,7 @@ EXPERIMENT_TYPE_MAP = {
     "segregant_expression": SegregantExpressionExperiment,  # boocock2025
     "life_cycle": LifeCycleExperiment,  # De Chiara 2022
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
+    "single_cell_read_count": SingleCellReadCountExperiment,  # wang2022
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
 }
@@ -13601,6 +13805,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "segregant_expression": SegregantExpressionExperimentReference,  # boocock2025
     "life_cycle": LifeCycleExperimentReference,  # De Chiara 2022
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
+    "single_cell_read_count": SingleCellReadCountExperimentReference,  # wang2022
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
 }

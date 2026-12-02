@@ -1,0 +1,128 @@
+{
+  "citation_key": "blankLargescale13CfluxAnalysis2005",
+  "table": "yeast",
+  "row_name": "Blank 2005 (13C metabolic flux)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Metabolite / precursor', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "3 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "FluxPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "blankLargescale13CfluxAnalysis2005",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/13059_2005_1084_MOESM1_ESM.xls",
+        "role": "si_data",
+        "bytes": 475136,
+        "sha256_manifest": "8102ae25d4395aeef283179ece08c4ac8fc3ce58693cd1715a47ef72af4e6416",
+        "sha256_disk": "8102ae25d4395aeef283179ece08c4ac8fc3ce58693cd1715a47ef72af4e6416",
+        "retrieval_method": "springer_esm",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/13059_2005_1084_MOESM2_ESM.doc",
+        "role": "si_data",
+        "bytes": 46592,
+        "sha256_manifest": "c3d78568e9375c5312ddbb7ebdf6b17c91ecc2a7b8e89c49b8baed1de072fbfa",
+        "sha256_disk": "c3d78568e9375c5312ddbb7ebdf6b17c91ecc2a7b8e89c49b8baed1de072fbfa",
+        "retrieval_method": "springer_esm",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/13059_2005_1084_MOESM3_ESM.xls",
+        "role": "si_data",
+        "bytes": 330752,
+        "sha256_manifest": "1586f37cc726c33c6c5ed954c4002f3c226f4ce49a12f5d3a5f63167ed79a780",
+        "sha256_disk": "1586f37cc726c33c6c5ed954c4002f3c226f4ce49a12f5d3a5f63167ed79a780",
+        "retrieval_method": "springer_esm",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1186/gb-2005-6-6-r49",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "FluxPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-02",
+  "torchcell_commit": "0d0e7ac9a1a0ade2f515d1e0edd2da547dcffbea"
+}

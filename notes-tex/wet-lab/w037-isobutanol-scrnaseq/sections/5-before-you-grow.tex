@@ -2,10 +2,12 @@
 %% [[experiments.W037-isobutanol-scrnaseq.strain-selection]]
 %% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/wet-lab/w037-isobutanol-scrnaseq/sections/5-before-you-grow.tex
 %%
-%% SOURCE: hand-authored, with three exceptions, each traced in place:
-%%   - the empty-vector precedent is Fig. 3b and the YZy453 row of
+%% SOURCE: hand-authored, with four exceptions, each traced in place:
+%%   - the empty-vector precedent is Fig. 5b and the YZy453 row of
 %%     Supplementary Table 1 of the source paper;
 %%   - pYZ125 is the pYZ125 row of Supplementary Table 2;
+%%   - the end-of-fermentation OD600 and HPLC step is the Methods section on
+%%     yeast fermentations for isobutanol or isopentanol production;
 %%   - the one-to-two-copy ddPCR result is Supplementary Table 3.
 %% No table in this section. The medium column it refers to is computed in
 %% strain_tables.py from whether a strain carries a plasmid.
@@ -14,44 +16,43 @@
 
 Three items, in the order they would block work.
 
-\notesec{JC0052 needs an empty vector, and the source paper shows why}
-Five of the six selected strains carry a \gene{URA3} CEN plasmid and are held on
-SC-ura. \strain{JC0052} carries none, and the CEN.PK2-1C parent is
-\gene{ura3-52}, so \strain{JC0052} needs uracil in its medium. Growing all six in
-medium containing uracil would remove selection from the other five, and a CEN
-plasmid is lost without selection, so by the end of a 48\,h fermentation the
-population would carry plasmid-free cells. A single-cell measurement resolves
-that as a distinct subpopulation, which is a confound in a run designed to
-compare plasmid states.
+\notesec{JC0049 needs an empty vector, and the source paper built that strain}
+\strain{JC0050} and \strain{JC0051} carry a \gene{URA3} CEN plasmid and are held
+on SC-ura. \strain{JC0049} carries none, and the CEN.PK2-1C parent is
+\gene{ura3-52}, so it needs uracil in its medium. Growing all three in medium
+containing uracil would remove selection from the other two, and a CEN plasmid
+is lost without selection, so by the end of a 48\,h fermentation the population
+would carry plasmid-free cells. A single-cell measurement resolves those as a
+distinct subpopulation, and in this series a plasmid-free cell in the
+\strain{JC0051} sample is a \strain{JC0049} cell by genotype, which is the one
+confound the design cannot absorb.
 
-The source paper met the same problem and solved it by transforming the
-plasmid-free strain with an empty vector: Fig.~3b reports YZy91 both with and
-without one, and YZy453 is YZy452 carrying empty \texttt{pYZ125}. Doing the same
-here means one transformation of \strain{JC0052} with \texttt{pYZ125}, a CEN
-\gene{URA3} plasmid carrying P\psub{TDH3} and a multiple cloning site and no
-cargo, after which all six run on SC-ura. That strain is not among the twelve, so
-the transformation has to happen before the run. Skipping it leaves Axis 1
-carrying a medium difference on top of its genetic one, and the two cannot be
-separated afterwards.
+The source paper met the same problem and solved it on this exact strain:
+YZy453 is YZy452 carrying empty \texttt{pYZ125}, and \mbox{Fig.~5b} reports
+YZy452 both with and without it. Doing the same here means one transformation of
+\strain{JC0049} with \texttt{pYZ125}, a CEN \gene{URA3} plasmid carrying
+P\psub{TDH3} and a multiple cloning site and no cargo, after which all three run
+on SC-ura with one plasmid backbone between them. That strain is not among the
+twelve, so the transformation has to happen before the run.
 
-\notesec{Axis 1 compares a deletion to an overexpression, not to a wild type}
-\strain{JC0043} supplies \gene{ILV6} from P\psub{TDH3}, so the pair
-\strain{JC0052} against \strain{JC0043} is \gene{ilv6}$\Delta$ against
-\gene{ILV6} overexpressed. Neither strain has \gene{ILV6} at its native level. A
-comparison against knockout-collection data, where the reference is a wild type
-carrying one chromosomal copy under its own promoter, has no matching strain in
-this set: the strains with \gene{ILV6} intact, \strain{JC0044} and \strain{JC0045},
-sit in a different background and also carry a plasmid copy. Whether that gap
-matters is worth settling before the run, because closing it means building an
-isogenic \gene{ILV6} wild type and that is a construction rather than a
-selection.
+\notesec{The baseline's titer on glucose is not a reported number, so measure it}
+Table~\ref{tab:selected} gives \strain{JC0049} as $\approx$0 and marks the value
+as an inference: the paper states that the parents YZy447 and YZy449 make no
+isobutanol from glucose, and shows YZy452 on glucose only as a control bar.
+The run closes that gap at no extra cost, because the protocol behind every
+titer quoted here already ends by reading OD\psub{600} and sending the
+supernatant to HPLC. Running all three in parallel with the sequencing
+fermentation turns the zero point into a measured value in the same experiment
+that needs it, and gives the other two rungs a titer measured here rather than
+one read from the paper.
 
-\notesec{Transgene copy number is per-isolate on four of the six}
-\strain{JC0044}, \strain{JC0045}, \strain{JC0050} and \strain{JC0051} carry
-$\delta$-integrated cassettes, so their copy number was fixed when the isolate
-was picked and is not specified by the construct. The source paper measured one
-to two copies by digital droplet PCR in the strains it checked, which were the
-sorted mitochondrial-pathway isolates rather than these four. If expression level
-of a pathway gene enters the analysis, these four want their own ddPCR first,
-since a twofold difference in copy number is indistinguishable from a twofold
-difference in regulation once the reads are counted.
+\notesec{Copy number is one measurement now, not three}
+The $\delta$-integrated cassettes in this background were fixed when the YZy452
+isolate was picked, and all three selected strains are that one isolate plus a
+plasmid, so they share the copy number and one digital droplet PCR covers the
+series. The source paper measured one to two copies in the strains it checked,
+which were the sorted mitochondrial-pathway isolates rather than this one, so
+the number for YZy452 is still unmeasured. It matters if expression level of a
+pathway gene enters the analysis, since a twofold difference in copy number is
+indistinguishable from a twofold difference in regulation once the reads are
+counted.

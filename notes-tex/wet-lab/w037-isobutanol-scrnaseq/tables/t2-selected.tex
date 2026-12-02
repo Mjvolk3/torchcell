@@ -2,29 +2,29 @@
 %% SOURCE: experiments/W037-isobutanol-scrnaseq/scripts/strain_tables.py
 \begin{table}[H]\centering
 \footnotesize
-\caption[The six selected]{The six selected, as three axes of one variable
-each. Within an axis the two strains share a background and differ by the
-plasmid they carry, so a difference measured between them is attributable to
-that plasmid. \emph{pathway} names the compartment the heterologous
-isobutanol route was built in. Every strain here ferments 15\% glucose, so all
-six run under one protocol. \emph{pathway} reads \emph{native} where a
-strain carries no engineered route and makes isobutanol through endogenous
-valine and Ehrlich metabolism alone, which is the case for both strains of
-Axis~1. The key below the table says how each titer is
-known.}\label{tab:selected}
-\begin{tabular}{lllllll}
+\caption[The three selected]{The three selected: one background carrying
+three states of one plasmid. All three are YZy452, which is
+\textit{ilv3}$\Delta$ \textit{tma29}$\Delta$ with the cytosolic
+isobutanol pathway and the isobutanol-configured biosensor at \gene{HIS3},
+so the plasmid is the only thing that differs between rows and a measured
+difference is attributable to it. Every plasmid is the same CEN \gene{URA3}
+backbone and differs only in cargo, which is why the three share one medium
+once \strain{JC0049} carries the empty vector; \emph{medium} is what each
+strain needs as held, and \emph{before the run} is what closes the gap.
+Titers are 48\,h high-cell-density values in 15\% glucose, the carbon source
+of the run, which for \strain{JC0049} is not the carbon source of its
+headline value in Table~\ref{tab:inventory}.
+The key below the table says how each titer is known.}\label{tab:selected}
+\begin{tabular}{llllp{0.26\textwidth}r}
 \toprule
-axis & id & strain & deletions & pathway & plasmid & titer (mg/L) \\
+id & strain & plasmid & medium & before the run & titer (mg/L) \\
 \midrule
-\multirow{2}{*}{1} & JC0052 & YZy91 & \textit{bat1}$\Delta$, \textit{bat2}$\Delta$, \textit{ilv6}$\Delta$ & native & none & not reported \\
- & JC0043 & YZy311 & \textit{bat1}$\Delta$, \textit{bat2}$\Delta$, \textit{ilv6}$\Delta$ & native & ILV6 WT & $\sim$118\,$^{\dagger}$ \\
+JC0049 & YZy452 & none & SC + uracil & {\scriptsize transform with empty \texttt{pYZ125}, which is the paper's own YZy453} & $\approx$0\,$^{\ddagger}$ \\
 \addlinespace
-\multirow{2}{*}{2} & JC0044 & YZy313 & \textit{bat1}$\Delta$ & mitochondrial & ILV6 WT & not reported \\
- & JC0045 & YZy314 & \textit{bat1}$\Delta$ & mitochondrial & ILV6 V110E & 1.6$\times$ JC0044 \\
+JC0050 & YZy454 & \texttt{pYZ126}, Ll\_ilvD WT & SC-ura & {\scriptsize --} & $\sim$73\,$^{\dagger}$ \\
 \addlinespace
-\multirow{2}{*}{3} & JC0050 & YZy454 & \textit{ilv3}$\Delta$, \textit{tma29}$\Delta$ & cytosolic & Ll\_ilvD WT & $\sim$73\,$^{\dagger}$ \\
- & JC0051 & YZy469 & \textit{ilv3}$\Delta$, \textit{tma29}$\Delta$ & cytosolic & Ll\_ilvD I433V & \textbf{227 $\pm$ 13} \\
+JC0051 & YZy469 & \texttt{pYZ353}, Ll\_ilvD I433V & SC-ura & {\scriptsize --} & \textbf{227 $\pm$ 13} \\
 \bottomrule
-\multicolumn{7}{@{}l@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty} \\
+\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty;\quad $\ddagger$ not a reported value: stated of the parent strains and inferred here, with the reasoning in the prose beside the table} \\
 \end{tabular}
 \end{table}

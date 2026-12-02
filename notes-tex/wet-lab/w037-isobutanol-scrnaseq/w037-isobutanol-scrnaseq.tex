@@ -32,7 +32,7 @@
 
 \title{\vspace{-1.5em}Strain Selection for the First Isobutanol
   Single-cell RNA-seq Run\\
-  {\large Twelve strains on hand, six to grow}}
+  {\large Twelve strains on hand, three to grow}}
 \author{Michael Volk}
 \date{\today}
 
@@ -44,17 +44,20 @@
 Twelve strains from one source paper are on hand, and all twelve are
 \org{Saccharomyces cerevisiae} CEN.PK2-1C derivatives rather than S288C or
 BY4741, which decides the reference genome the sequencing is mapped against.
-Eight of the twelve make isobutanol. Six of those eight ferment 15\% glucose and
-can therefore be grown under one protocol, and they divide into three pairs that
-differ by a single plasmid, which is what makes a measured difference between
-two of them attributable. Those six are the first run.
+Eight of the twelve make isobutanol, and six of those eight ferment 15\%
+glucose. Three are grown first, and they are one strain, YZy452, carrying three
+states of one CEN \gene{URA3} plasmid: no plasmid, \gene{Ll\_ilvD} wild type,
+and \gene{Ll\_ilvD}\gsup{I433V}. One background and one plasmid locus make a
+measured difference between two of them attributable, and the three span a
+titer ladder from essentially no production to the highest glucose-grown titer
+in the set.
 Table~\ref{tab:inventory} is everything on hand,
-Table~\ref{tab:selected} is the six and
+Table~\ref{tab:selected} is the three and
 Table~\ref{tab:genotypes} their genotypes, and
 Table~\ref{tab:deferred} is what is held back and why.
 Section~\ref{sec:before} carries the one thing that has to be fixed first: the
-only plasmid-free strain among the six needs a different growth medium than the
-other five, which would otherwise confound the pair it belongs to.
+plasmid-free strain of the three needs a different growth medium than the other
+two, which would otherwise cost the other two their plasmid selection.
 
 \vspace{0.5em}
 {\small\color{tcgray}
@@ -69,5 +72,10 @@ Working notes: \file{notes/experiments.W037-isobutanol-scrnaseq.strain-selection
 \input{sections/3-selection}
 \input{sections/4-held-back}
 \input{sections/5-before-you-grow}
+
+%% Without this the single \mirror{} citation in Section 2 renders as [?]: the
+%% key is in references.bib and `make check` counts it, but nothing typesets a
+%% bibliography unless the document asks for one.
+\bibliography{references}
 
 \end{document}

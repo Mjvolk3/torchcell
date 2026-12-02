@@ -76,7 +76,7 @@ import math
 import os
 import os.path as osp
 import pickle
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -119,12 +119,18 @@ from torchcell.datamodels.schema import (
     SmallMoleculePerturbation,
     Temperature,
 )
+from torchcell.datasets.dataset_registry import register_dataset
 from torchcell.literature.manifest import Manifest
 from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1436,15 +1442,12 @@ class _MartinPerezDataset(ExperimentDataset):
         raise NotImplementedError("records are built inside process()")
 
 
-#: The three classes below are NOT yet decorated with ``register_dataset``: the registry
-#: and the adapter map are pinned to hold the same classes
-#: (``tests/torchcell/datasets/test_dataset_organism.py``), so the decorator lands with
-#: the adapter-map and verifier registration, in one change.
 def _check_record_count(n: int, expected: int, what: str) -> None:
     if n != expected:
         raise RuntimeError(f"{what}: wrote {n} records, the release holds {expected}")
 
 
+@register_dataset
 class ProteinTurnoverMartinPerez2017Dataset(_MartinPerezDataset):
     """Protein half-lives of wild-type DBY10144, one record per released culture."""
 
@@ -1599,6 +1602,7 @@ S1B_REPLICATE_AVERAGES = [
 ]
 
 
+@register_dataset
 class ProteomeTimecourseMartinPerez2017Dataset(_AbundanceDataset):
     """Copies per cell at six time points in two replicate cultures (Data S1B)."""
 
@@ -1642,6 +1646,7 @@ class ProteomeTimecourseMartinPerez2017Dataset(_AbundanceDataset):
         self._build_records()
 
 
+@register_dataset
 class ProteomeMartinPerez2017Dataset(_AbundanceDataset):
     """Relative protein intensity (ppm) per culture of Data S2, S4, S5 and S6."""
 
@@ -1677,6 +1682,339 @@ class ProteomeMartinPerez2017Dataset(_AbundanceDataset):
     def process(self) -> None:
         """Build one relative-intensity record per single-point culture."""
         self._build_records()
+
+
+# --------------------------------------------------------------------------- #
+# Verification (``build_dataset_lmdb --verify`` and the protein family runner)
+# --------------------------------------------------------------------------- #
+TURNOVER_STORE = "protein_turnover_martinperez2017"
+TIMECOURSE_STORE = "proteome_timecourse_martinperez2017"
+INTENSITY_STORE = "proteome_martinperez2017"
+
+#: ``ln 2 / (ln 2 / t)`` returns ``t`` to a few ulp; anything near this bound is a
+#: transcription error, not rounding.
+HALF_LIFE_IDENTITY_RTOL = 1e-12
+
+
+class StoreSpec(BaseModel):
+    """What one built store must hold, for :func:`verify_build`."""
+
+    model_config = ConfigDict(frozen=True)
+
+    name: str
+    files: tuple[str, ...]
+    samples: tuple[Sample, ...]
+    released_key: str = Field(
+        description="the phenotype map that holds the released cells"
+    )
+    label_key: str = Field(description="the phenotype's value map")
+    se_key: str
+    reference_table: str
+    reference_column: str
+    expected_records: int
+    method: str
+    page: str
+
+
+STORES: dict[str, StoreSpec] = {
+    s.name: s
+    for s in [
+        StoreSpec(
+            name=TURNOVER_STORE,
+            files=tuple(TURNOVER_FILES),
+            samples=tuple(TURNOVER_SAMPLES),
+            released_key="half_life",
+            label_key="degradation_rate",
+            se_key="degradation_rate_se",
+            reference_table="S1A",
+            reference_column=S1A_AVERAGE,
+            expected_records=EXPECTED_TURNOVER_RECORDS,
+            method=(
+                "pulsed SILAC (heavy lysine), MaxQuant; one record per released "
+                "half-life column (a replicate culture), rate = ln 2 / half-life, vs "
+                "Data S1A's released mean half-life"
+            ),
+            page="Cell Syst 5:283; Data S1A, S2, S4, S5, S6",
+        ),
+        StoreSpec(
+            name=TIMECOURSE_STORE,
+            files=tuple(TIMECOURSE_FILES),
+            samples=tuple(TIMECOURSE_SAMPLES),
+            released_key="protein_abundance",
+            label_key="protein_abundance",
+            se_key="protein_abundance_se",
+            reference_table="S1B",
+            reference_column=S1B_AVERAGE,
+            expected_records=EXPECTED_TIMECOURSE_RECORDS,
+            method=(
+                "MaxQuant proteomic-ruler copies per cell; one record per replicate "
+                "culture and time point, vs Data S1B's released overall mean"
+            ),
+            page="Cell Syst 5:283; Data S1B",
+        ),
+        StoreSpec(
+            name=INTENSITY_STORE,
+            files=tuple(INTENSITY_FILES),
+            samples=tuple(INTENSITY_SAMPLES),
+            released_key="protein_abundance",
+            label_key="protein_abundance",
+            se_key="protein_abundance_se",
+            reference_table="S2",
+            reference_column=S2_OP_INTENSITY_AVERAGE,
+            expected_records=EXPECTED_INTENSITY_RECORDS,
+            method=(
+                "MaxQuant relative intensity (ppm); one record per single-point "
+                "culture, vs Data S2's released mean over the two Op cultures"
+            ),
+            page="Cell Syst 5:283; Data S2, S4, S5, S6",
+        ),
+    ]
+}
+
+
+def read_store(dataset_root: str) -> list[dict[str, Any]]:
+    """Every record of a built store in index order (keys ``"0"``..``"n-1"``)."""
+    env = lmdb.open(
+        osp.join(dataset_root, "processed", "lmdb"), readonly=True, lock=False
+    )
+    with env.begin() as txn:
+        n = txn.stat()["entries"]
+        records = []
+        for i in range(n):
+            stored = txn.get(f"{i}".encode())
+            if stored is None:
+                raise KeyError(f"record {i} of {n} missing from {dataset_root}")
+            records.append(pickle.loads(stored))
+    env.close()
+    return records
+
+
+def _result(
+    level: Level, name: str, passed: bool, message: str, **details: Any
+) -> LevelResult:
+    return LevelResult(
+        level=level, name=name, passed=passed, message=message, details=details
+    )
+
+
+def check_samples(
+    records: Sequence[Mapping[str, Any]], spec: StoreSpec, ledger: ReleaseLedger
+) -> LevelResult:
+    """L1: record ``i`` is released sample column ``i``, and the ledger counts them all.
+
+    A record is its culture's replicate label, its hours in the medium and whether the
+    salt stress is present; the ledger written at build time holds one row per column.
+    """
+    wrong = []
+    for i, (record, sample) in enumerate(zip(records, spec.samples, strict=False)):
+        experiment = record["experiment"]
+        environment = experiment["environment"]
+        stated = (
+            experiment["phenotype"]["replicate_id"],
+            environment["duration_hours"],
+            bool(environment["perturbations"]),
+            experiment["genotype"]["perturbations"],
+        )
+        expected: tuple[str, float, bool, list[Any]] = (
+            sample.replicate_id,
+            sample.hours,
+            CONDITIONS[sample.condition].salt,
+            [],
+        )
+        if stated != expected:
+            wrong.append(i)
+    ledger_columns = [s.column for s in ledger.samples]
+    columns = [s.column for s in spec.samples]
+    passed = (
+        not wrong
+        and len(records) == len(spec.samples) == ledger.n_records
+        and ledger_columns == columns
+    )
+    return _result(
+        Level.L1,
+        "one_record_per_released_sample_column",
+        passed,
+        f"{len(records)} records over {len(spec.samples)} released sample columns "
+        f"(ledger {ledger.n_records}); {len(wrong)} records off their column",
+        wrong=wrong,
+    )
+
+
+def check_values_match_release(
+    records: Sequence[Mapping[str, Any]],
+    spec: StoreSpec,
+    ledger: ReleaseLedger,
+    tables: Mapping[str, Table],
+) -> list[LevelResult]:
+    """L2: every stored cell is the released cell, and the reference is the aggregate.
+
+    ``tables`` is the release re-read from the store's own ``raw/``. A record's map must
+    equal its column's quantified rows exactly (same keys, same floats), the stored
+    cells must number what the ledger counted, and every record's reference must be the
+    released aggregate column.
+    """
+    off = []
+    n_cells = 0
+    for i, (record, sample) in enumerate(zip(records, spec.samples, strict=False)):
+        stored = record["experiment"]["phenotype"][spec.released_key]
+        n_cells += len(stored)
+        if stored != tables[sample.table].measured(sample.column):
+            off.append(i)
+    aggregate = tables[spec.reference_table].measured(spec.reference_column)
+    off_reference = [
+        i
+        for i, record in enumerate(records)
+        if record["reference"]["phenotype_reference"][spec.released_key] != aggregate
+    ]
+    return [
+        _result(
+            Level.L2,
+            "stored_cells_are_the_released_cells",
+            not off and n_cells == ledger.n_measured_cells,
+            f"{n_cells} stored cells (ledger {ledger.n_measured_cells}); "
+            f"{len(off)} records differ from their released column",
+            off=off,
+            n_cells=n_cells,
+        ),
+        _result(
+            Level.L2,
+            "reference_is_the_released_aggregate",
+            not off_reference
+            and len(aggregate) == ledger.n_reference_proteins
+            and bool(aggregate),
+            f"reference of {len(aggregate)} proteins is Data "
+            f"{spec.reference_table} {spec.reference_column!r} "
+            f"(ledger {ledger.n_reference_proteins}); "
+            f"{len(off_reference)} records carry another",
+            off=off_reference,
+        ),
+    ]
+
+
+def check_half_life_identity(records: Sequence[Mapping[str, Any]]) -> LevelResult:
+    """L3: every stored rate is ``ln 2`` over the released half-life of the same key."""
+    worst = 0.0
+    n_pairs = 0
+    unmatched = 0
+    for record in records:
+        phenotype = record["experiment"]["phenotype"]
+        if set(phenotype["degradation_rate"]) != set(phenotype["half_life"]):
+            unmatched += 1
+            continue
+        for key, rate in phenotype["degradation_rate"].items():
+            half_life = float(phenotype["half_life"][key])
+            worst = max(worst, abs(LN2 / float(rate) - half_life) / half_life)
+            n_pairs += 1
+    return _result(
+        Level.L3,
+        "half_life_is_ln2_over_rate",
+        unmatched == 0 and worst <= HALF_LIFE_IDENTITY_RTOL,
+        f"max relative error {worst:.3g} over {n_pairs} (rate, half-life) pairs; "
+        f"{unmatched} records with unmatched keys",
+        worst=worst,
+        n_pairs=n_pairs,
+    )
+
+
+def check_sourced(library_root: str) -> LevelResult:
+    """L3: every quote is still a verbatim substring of its sha256-pinned mirror file."""
+    from torchcell.verification.sourced import audit_sourced_value
+
+    results = [audit_sourced_value(sv, library_root) for sv in SOURCED_VALUES.values()]
+    failed = [r.details for r in results if not r.passed]
+    return _result(
+        Level.L3,
+        "sourced_quotes_verbatim",
+        not failed,
+        f"{len(results) - len(failed)}/{len(results)} quotes verbatim in the mirror",
+        failed=failed,
+    )
+
+
+def verify_records(
+    records: Sequence[dict[str, Any]],
+    spec: StoreSpec,
+    ledger: ReleaseLedger,
+    tables: Mapping[str, Table],
+) -> VerificationReport:
+    """L0-L3 of one store against the release re-read from its own ``raw/``.
+
+    No L4 row: the records are the unperturbed strain keyed by the released ``Protein
+    IDs`` cells, so there is no perturbed gene set to hold against another store, and a
+    comparison with the genome annotation would be a ``report``-class finding, which no
+    rule here is.
+    """
+    from torchcell.verification.levels import (
+        l0_structural,
+        l1_count,
+        l2_value_fidelity,
+        validate_by_type_tag,
+    )
+    from torchcell.verification.protein import (
+        _l3_measurement_type_consistent,
+        _l3_replicate_id_names_one_replicate,
+    )
+
+    report = VerificationReport(
+        dataset_name=spec.name,
+        provenance=Provenance(
+            source_uri=f"$DATA_ROOT/{RAW_DIR_REL}/{mirror_relpath(spec.files[0])}",
+            citation_key=CITATION_KEY,
+            sha256=RAW_PINS[spec.files[0]],
+            method=spec.method,
+            page=spec.page,
+        ),
+    )
+    report.add(
+        l0_structural((rec["experiment"] for rec in records), validate_by_type_tag)
+    )
+    report.add(l1_count(len(records), spec.expected_records))
+    report.add(check_samples(records, spec, ledger))
+    values = [
+        float(v)
+        for rec in records
+        for v in rec["experiment"]["phenotype"][spec.label_key].values()
+    ]
+    report.add(l2_value_fidelity(values, allow_nan=False, minimum=0.0))
+    for result in check_values_match_release(records, spec, ledger, tables):
+        report.add(result)
+    if spec.released_key == "half_life":
+        report.add(check_half_life_identity(records))
+    report.add(_l3_measurement_type_consistent(list(records)))
+    report.add(
+        _l3_replicate_id_names_one_replicate(list(records), spec.label_key, spec.se_key)
+    )
+    return report
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L3 report for one built Martin-Perez 2017 store, chosen by the root's name.
+
+    The three stores share this entry point, so the gate is picked from the basename
+    of ``dataset_root`` and a root that is none of them is refused before any read.
+    """
+    name = osp.basename(osp.normpath(dataset_root))
+    if name not in STORES:
+        raise ValueError(
+            f"{name!r} is not a Martin-Perez 2017 store; expected one of "
+            f"{sorted(STORES)}"
+        )
+    spec = STORES[name]
+    root = data_root or _data_root()
+    raw_dir = osp.join(dataset_root, "raw")
+    verify_raw_files(raw_dir, {f: RAW_PINS[f] for f in spec.files})
+    records = read_store(dataset_root)
+    ledger = ReleaseLedger.model_validate_json(
+        Path(dataset_root, "preprocess", "release_ledger.json").read_text()
+    )
+    tables = read_samples(
+        raw_dir, spec.samples, {spec.reference_table: [spec.reference_column]}
+    )
+    report = verify_records(records, spec, ledger, tables)
+    report.add(check_sourced(osp.join(root, "torchcell-library")))
+    return report
 
 
 def main() -> None:

@@ -3301,6 +3301,119 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "env_metal_depletion_effect_aulakh2025": {
+        "root": "data/torchcell/env_metal_depletion_effect_aulakh2025",
+        # The same 80,833 ST_15 rows, read on the effect-size column.
+        "expected_count": 80833,
+        "background_genes": frozenset(),
+        # the 4,759 AE rows, which carry the release's own effect 0 and p-values 1 / 1
+        "expected_unperturbed": 4759,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/aulakhMolecularLandscapeCellular2025/si/"
+                "metallica_manuscript_supplementary_tables.xlsx (Table S15, sheet 'ST_15'; "
+                "Zenodo record 18428635, https://zenodo.org/records/18428635) + "
+                "metallica_manuscript_supplementary_tables_M.xlsx (Methods Table S9, sheet "
+                "'ST_M9', the media recipes); Methods sourced from the library mirror's "
+                "paper.md"
+            ),
+            citation_key="aulakhMolecularLandscapeCellular2025",
+            sha256="517fd765133191b77cd5ab978a8fc63ba9c351c5d874ccfeb99e797c1fb1f518",
+            method=(
+                "One EnvironmentResponseExperiment per ST_15 row. measurement_type="
+                "differential_fitness, environment_response = column "
+                "mean_effect_size_log2, with p_Welch as the p-value and p_Welch_BH as the "
+                "Benjamini-Hochberg adjusted p-value ('The P values derived from Welch’s "
+                "t-test for samples with unequal variance were corrected for multiple "
+                "testing using the Benjamini-Hochberg method.'). The released column "
+                "equals mean_fitness_log2(condition) - mean_fitness_log2(AE) of the same "
+                "ORF on all 80,833 rows (max absolute difference 1.1e-14), so the effect "
+                "is the same strain on the depleted medium minus on the control medium, "
+                "and the Reference = that strain's control medium AE (response 0). "
+                "Genotype = the ORF cell as released: KanMxDeletionPerturbation for an "
+                "ORF-shaped name, ReleasedIdentifierPerturbation verbatim for the three "
+                "spellings that are not (YAL043C-a, YLR287-A, YML009c); no genome is "
+                "consulted, and YOR202W is the his3 deletion control strain itself. "
+                "Environment = one of 17 solid media of Methods Table S9, 30 C, 48 h "
+                "('After 2 days of incubation at $30^{\\circ}\\mathrm{C}$ all plates were "
+                "scanned'): the complete SM agarose is the SHARED "
+                "media.SM_ALLELE_AULAKH2025 (ST_15 label AE) and the 16 depletion media "
+                "derive from it (a salt omitted into dropouts, or restated at its reduced "
+                "concentration); Fe_DiP adds 0.05 mM 2,2'-dipyridyl as a "
+                "SmallMoleculePerturbation. expected_unperturbed = 4,759: the AE rows are "
+                "the released control-medium arm, a measured condition with no edit. "
+                "assay_type=colony_size_array ('processed using the Gitter R library to "
+                "extract the colony size'); n_samples = the released observation_count, "
+                "sample_unit=colony; no dispersion is released, so no uncertainty is "
+                "stored. Not stored, each derivable from what is: columns metal, "
+                "significant, sig_in_metal, sig_in_any_metal. Not released: the "
+                "per-colony sizes"
+            ),
+            page=(
+                "Cell Systems 2025 16:101319 (doi:10.1016/j.cels.2025.101319); Table S15 "
+                "sheet 'ST_15' "
+                "sha256=517fd765133191b77cd5ab978a8fc63ba9c351c5d874ccfeb99e797c1fb1f518; "
+                "Methods Table S9 sheet 'ST_M9' "
+                "sha256=806c6d1ed6f56c170a632368d736fa41d2264fa072f44606133c6f0754eb2a40; "
+                "paper.md sha256=a1887a24dcb38e28797b05f8d1bea23e5d421e7f246e27f054a9197d2913b5f6"
+            ),
+        ),
+    },
+    "env_metal_depletion_fitness_aulakh2025": {
+        "root": "data/torchcell/env_metal_depletion_fitness_aulakh2025",
+        # Table S15 (sheet ST_15): 80,833 released rows, 4,759 ORFs x 17 conditions with
+        # 70 (ORF, condition) cells the release does not carry; every row is stored.
+        "expected_count": 80833,
+        "background_genes": frozenset(),
+        # the 4,759 rows on the control medium AE (SM_AllEle)
+        "expected_unperturbed": 4759,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/aulakhMolecularLandscapeCellular2025/si/"
+                "metallica_manuscript_supplementary_tables.xlsx (Table S15, sheet 'ST_15'; "
+                "Zenodo record 18428635, https://zenodo.org/records/18428635) + "
+                "metallica_manuscript_supplementary_tables_M.xlsx (Methods Table S9, sheet "
+                "'ST_M9', the media recipes); Methods sourced from the library mirror's "
+                "paper.md"
+            ),
+            citation_key="aulakhMolecularLandscapeCellular2025",
+            sha256="517fd765133191b77cd5ab978a8fc63ba9c351c5d874ccfeb99e797c1fb1f518",
+            method=(
+                "One EnvironmentResponseExperiment per ST_15 row. measurement_type="
+                "log2_ratio, environment_response = column mean_fitness_log2: the mean "
+                "over the strain's colonies on that medium of log2(grid-corrected colony "
+                "size), where the grid is the his3 deletion control strain pinned on "
+                "every plate, so 0 = grows like the control strain on the same medium. "
+                "Reference = the control-strain grid on the SAME medium (response 0). "
+                "Genotype = the ORF cell as released: KanMxDeletionPerturbation for an "
+                "ORF-shaped name, ReleasedIdentifierPerturbation verbatim for the three "
+                "spellings that are not (YAL043C-a, YLR287-A, YML009c); no genome is "
+                "consulted, and YOR202W is the his3 deletion control strain itself. "
+                "Environment = one of 17 solid media of Methods Table S9, 30 C, 48 h "
+                "('After 2 days of incubation at $30^{\\circ}\\mathrm{C}$ all plates were "
+                "scanned'): the complete SM agarose is the SHARED "
+                "media.SM_ALLELE_AULAKH2025 (ST_15 label AE) and the 16 depletion media "
+                "derive from it (a salt omitted into dropouts, or restated at its reduced "
+                "concentration); Fe_DiP adds 0.05 mM 2,2'-dipyridyl as a "
+                "SmallMoleculePerturbation. expected_unperturbed = 4,759: the AE rows are "
+                "the released control-medium arm, a measured condition with no edit. "
+                "assay_type=colony_size_array ('processed using the Gitter R library to "
+                "extract the colony size'); n_samples = the released observation_count, "
+                "sample_unit=colony; no dispersion is released, so no uncertainty is "
+                "stored. Not stored, each derivable from what is: columns metal, "
+                "significant, sig_in_metal, sig_in_any_metal. Not released: the "
+                "per-colony sizes"
+            ),
+            page=(
+                "Cell Systems 2025 16:101319 (doi:10.1016/j.cels.2025.101319); Table S15 "
+                "sheet 'ST_15' "
+                "sha256=517fd765133191b77cd5ab978a8fc63ba9c351c5d874ccfeb99e797c1fb1f518; "
+                "Methods Table S9 sheet 'ST_M9' "
+                "sha256=806c6d1ed6f56c170a632368d736fa41d2264fa072f44606133c6f0754eb2a40; "
+                "paper.md sha256=a1887a24dcb38e28797b05f8d1bea23e5d421e7f246e27f054a9197d2913b5f6"
+            ),
+        ),
+    },
     "heat_shock_survival_gibney2013": {
         "root": "data/torchcell/heat_shock_survival_gibney2013",
         # Datasets S1 + S2 release 3,875 + 3,910 = 7,785 rows; 3,548 + 3,669 = 7,217

@@ -698,6 +698,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1176 Muenzner 2024 SI Table 13 time course
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
+        + 2  # Aulakh 2025 Table S15: log2 colony fitness and effect size
         + 1  # Dong 2021 RNA-seq of the MAGIC SAM-biosensor rounds
         + 3  # Guo 2018's three guide+donor libraries
         + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
@@ -777,6 +778,8 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "CrisprOrfSmorfDeletionGuo2018Dataset",
         "CrisprSgs1SubstitutionGuo2018Dataset",
         "CrisprSgs1TilingGuo2018Dataset",
+        "EnvMetalDepletionEffectAulakh2025Dataset",
+        "EnvMetalDepletionFitnessAulakh2025Dataset",
         "ProteomeDetection30Teyssonniere2024Dataset",
         "ScRnaseqSu2023Dataset",
         "SmfBaryshnikova2010Dataset",

@@ -372,6 +372,43 @@ def test_schema_classes_raw_file_and_the_inline_stubs(
         fitness.create_experiment()
 
 
+@pytest.mark.parametrize("name", a.REGISTRY_NAMES)
+def test_verify_build_runs_the_registry_entry_named_by_the_store_root(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.verification import runners
+
+    calls: list[tuple[str, str]] = []
+
+    def entry(entry_name: str, data_root: str) -> str:
+        calls.append((entry_name, data_root))
+        return f"report of {entry_name}"
+
+    monkeypatch.setattr(runners, "verify_environment_response_entry", entry)
+    store = tmp_path / "data" / "torchcell" / name
+    assert a.verify_build(f"{store}/", data_root=str(tmp_path)) == f"report of {name}"
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path / "from_env"))
+    assert a.verify_build(str(store)) == f"report of {name}"
+    assert calls == [(name, str(tmp_path)), (name, str(tmp_path / "from_env"))]
+
+
+def test_verify_build_refuses_a_root_that_is_neither_store(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="is not an Aulakh 2025 store"):
+        a.verify_build(str(tmp_path / "env_chemgen_costanzo2021"), data_root="unused")
+
+
+def test_the_registry_holds_both_stores_with_the_released_count() -> None:
+    from torchcell.verification import runners
+
+    for name in a.REGISTRY_NAMES:
+        spec = runners.ENVIRONMENT_RESPONSE_DATASETS[name]
+        assert spec["root"] == f"data/torchcell/{name}"
+        assert spec["expected_count"] == 80833
+        assert spec["expected_unperturbed"] == 4759
+        assert spec["provenance"].citation_key == a.CITATION_KEY
+        assert spec["provenance"].sha256 == a._TABLES_SHA256
+
+
 def test_the_shared_base_names_no_column_of_its_own() -> None:
     base = a._Aulakh2025GrowthDataset.__new__(a._Aulakh2025GrowthDataset)
     with pytest.raises(NotImplementedError):

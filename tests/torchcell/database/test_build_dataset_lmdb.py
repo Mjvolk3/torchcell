@@ -1241,6 +1241,10 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "crispri_gene_fitness_wang2018",
             "crispri_guide_fitness_wang2018",
         ],
+        "torchcell.datasets.scerevisiae.aulakh2025.verify_build": [
+            "env_metal_depletion_effect_aulakh2025",
+            "env_metal_depletion_fitness_aulakh2025",
+        ],
         "torchcell.datasets.scerevisiae.dechiara2022.verify_build": [
             "cell_yield_dechiara2022",
             "doubling_time_dechiara2022",

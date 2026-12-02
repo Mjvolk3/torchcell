@@ -100,6 +100,8 @@ from .yoshida2012 import OrganicAcidYoshida2012Dataset as OrganicAcidYoshida2012
 from .yoshikawa2009 import (
     EnvChemgenYoshikawa2009Dataset as EnvChemgenYoshikawa2009Dataset,
 )
+from .yu2021 import AminoAcidYu2021Dataset as AminoAcidYu2021Dataset
+from .yu2021 import ProteomeYu2021Dataset as ProteomeYu2021Dataset
 from .zelezniak2018 import (
     MetaboliteZelezniak2018Dataset as MetaboliteZelezniak2018Dataset,
 )
@@ -168,6 +170,8 @@ lopez_datasets = [
 
 xue_datasets = ["FattyAcidXue2025Dataset"]
 
+yu2021_datasets = ["ProteomeYu2021Dataset", "AminoAcidYu2021Dataset"]
+
 nadal_ribelles_datasets = ["NadalRibellesPerturbSeq2025Dataset"]
 
 kemmeren_datasets = ["MicroarrayKemmeren2014Dataset"]
@@ -235,6 +239,7 @@ __all__ = (
     + mormino_datasets
     + lopez_datasets
     + xue_datasets
+    + yu2021_datasets
     + nadal_ribelles_datasets
     + kemmeren_datasets
     + hu2007_datasets

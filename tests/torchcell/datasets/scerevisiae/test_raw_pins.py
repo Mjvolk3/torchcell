@@ -190,6 +190,8 @@ def _pins_from_constants(
             m.AID_FILENAME: m.AID_SHA256,
         },
         "FattyAcidXue2025Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "ProteomeYu2021Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "AminoAcidYu2021Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         # Kuzmin 2018 (#894, #1054): Data S1 in every class; Smf and Dmf also read
         # Additional Data S4 from the raw mirror.
         "SmfKuzmin2018Dataset": lambda: {

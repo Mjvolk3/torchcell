@@ -372,3 +372,78 @@ MOESM2 (`si/si2.md`, 2.8 KB) is the Nature Research Reporting Summary, no data. 
 values, so it holds none of the missing absolutes. The missing absolutes for JC0044 and
 JC0045 are therefore confirmed absent from everything held, not merely unfound: Fig. 3c is
 their only appearance and its values live in the Source Data file.
+
+## 2026.12.02 - Six Already Fixed: The Decision Becomes Which to Sequence
+
+Colleagues report that six strains have been streaked, cultured and fixed: JC0052, JC0043,
+JC0044, JC0045, JC0050, JC0051. That is the original six-strain selection. **JC0052 was
+grown in CSM, the other five in SC-ura.**
+
+This changes the question and most of the reasoning, though not the answer.
+
+### What is no longer true
+
+The transformation constraint is gone. It was the organizing constraint of this morning's
+revision, and it is moot: nothing needs transforming, because the cells already exist. The
+run is no longer choosing what to grow, it is choosing which fixed samples to sequence.
+
+### The new constraint is the medium, and it is permanent
+
+JC0052 carries no plasmid and CEN.PK2-1C is `ura3-52`, so it could not have been grown in
+SC-ura; CSM was the only option for the strain as it stands. The consequence is that
+uracil is present in one sample and absent from five. Uracil is not inert for a
+transcriptome (pyrimidine biosynthesis, the `URA` genes), so in JC0052 medium is
+confounded with genotype, and because the cells are fixed, no analysis and no later
+decision removes it.
+
+The upside, not previously guaranteed: the five SC-ura samples each kept plasmid selection
+through the 48 h fermentation, so none of them should carry a large plasmid-free
+subpopulation.
+
+### The trio is unchanged: JC0050, JC0043, JC0051
+
+All three are SC-ura, so the set carries no medium term. Same ladder, 73 / 118 / 227 mg/L,
+same single attributable contrast (JC0050 vs JC0051).
+
+JC0052 was reconsidered seriously and rejected on the medium alone. On titer it would have
+been the better third: ~190 mg/L (Suppl Fig 6b), higher than everything but JC0051, no
+plasmid and therefore no plasmid-free subpopulation, and at ~190 vs 227 it would have
+paired with JC0051 as two strains at nearly the same titer by completely different
+machinery, which is the comparison that tests whether a production signature is
+background-specific. CSM is what rules it out: every gene separating JC0052 from another
+sample would have two candidate causes.
+
+### Consequences for the run, which are new work
+
+1. **The titers cannot be measured by planning a fermentation; the fermentation is done.**
+   Ask whether supernatant was retained at harvest. If yes, HPLC those three aliquots and
+   the numbers belong to these exact cultures. If no, two of three stay derived divisions
+   and the ladder ordering stays defensible only to the nearest tens.
+2. **Cytometry as a pre-sequencing gate is behind us.** The paper's R^2 = 0.95 fits are on
+   live cells at 13 h in 2% glucose, and these were fixed at 48 h. If a live aliquot was
+   held back, read it; otherwise the check is gone.
+3. **The biosensor moves into the sequencing**, which suits the question better. yEGFP
+   transcript counts are per-cell, as is the plasmid cargo transcript. This requires the
+   mapping reference to carry the `yEGFP-PEST` cassette, `LEU4`<sup>1-410</sup> and each
+   strain's plasmid cargo. A cell with zero cargo transcript is a plasmid-free escapee, so
+   the subpopulation check becomes a post-hoc filter.
+4. **Capture the culture metadata now.** OD600 at harvest, time from sampling to fixation,
+   fixation chemistry and dwell, and whether samples are separate or already pooled. None
+   of it is reconstructable from fixed cells, and the interval to fixation matters because
+   cell-wall handling induces CWI and HOG within minutes.
+
+### The three fixed samples not selected
+
+- **JC0044 / JC0045**: fixed, SC-ura, pair internally attributable, waiting only on the
+  Source Data file for absolute titers. Cheapest addition available.
+- **JC0052**: waiting on a comparison that does not cross a medium boundary.
+- **JC0049**: never cultured. Transform with empty pYZ125 first so it grows in SC-ura,
+  otherwise culturing it lands it in CSM and repeats JC0052.
+
+### Colleague's question about JC0052 parentage, answered
+
+Supplementary Table 1: YZy311 (JC0043) and YZy312 are the two strains built on YZy91, and
+only YZy311 is on hand (YZy312 is the V110E one, 378 +/- 10 mg/L). JC0044 and JC0045 carry
+the *same two plasmids*, pYZ127 and pYZ228, which is where the confusion comes from, but
+they sit on YZy363, which descends from YZy81 (`bat1`D) rather than YZy91 (`bat1`D
+`bat2`D `ilv6`D). Shared plasmids, different backgrounds.

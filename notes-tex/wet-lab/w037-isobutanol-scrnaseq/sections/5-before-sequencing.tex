@@ -1,0 +1,108 @@
+%% notes-tex/wet-lab/w037-isobutanol-scrnaseq/sections/5-before-sequencing.tex
+%% [[experiments.W037-isobutanol-scrnaseq.strain-selection]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/wet-lab/w037-isobutanol-scrnaseq/sections/5-before-sequencing.tex
+%%
+%% SOURCE: hand-authored, with four exceptions, each traced in place:
+%%   - the empty-vector precedent is Fig. 5b and the YZy453 row of
+%%     Supplementary Table 1 of the source paper;
+%%   - pYZ125 is the pYZ125 row of Supplementary Table 2;
+%%   - the end-of-fermentation OD600 and HPLC step is the Methods section on
+%%     yeast fermentations for isobutanol or isopentanol production;
+%%   - the one-to-two-copy ddPCR result is Supplementary Table 3.
+%% No table in this section. The medium each sample was grown in is the
+%% fixed_medium field of each Strain record in strain_tables.py, reported by
+%% the colleagues who did the culturing (2026-12-02) rather than taken from the
+%% paper, which is why it carries an \external flag everywhere it reaches the
+%% page.
+
+\section{Before the samples are sequenced\secstatus{todo}}\label{sec:before}
+
+Nothing here blocks the run. The three selected samples are fixed already and
+share one medium, which is what the selection was built around. What follows is
+what the run should carry with it, and what would bring in the three fixed
+samples it leaves out.
+
+\notesec{Ask whether the supernatant was kept, because two titers are divisions}
+Only \strain{JC0051} has a titer the source paper states as a number. The
+118\,mg/L for \strain{JC0043} and the 73\,mg/L for \strain{JC0050} are each a
+stated number divided by a stated fold change, they carry no uncertainty, and
+they come from different figures, so the gap between them is not a quantity
+this document can defend. The protocol behind every titer quoted here ends by
+reading OD\psub{600} and sending the supernatant to HPLC.
+
+The fermentation that produced these samples has already run, so this is no
+longer a measurement to plan but a question to ask: was supernatant retained at
+harvest? If it was, HPLC on those three aliquots gives the titers for these
+exact cultures, against one standard curve, which is better than anything the
+source paper can supply. If it was not, the numbers stay the paper's, two of
+the three stay derived, and the ladder's ordering stays defensible only to the
+nearest tens. Either way the three titers are a property of the cultures that
+were fixed, not of the paper's cultures, and a repeat fermentation measures a
+different sitting.
+
+\notesec{The biosensor is now read in the sequencing, not at the cytometer}
+All three carry the isobutanol-configured biosensor, and fluorescence tracks
+titer with $R^{2}=0.95$ inside each of the two backgrounds used here. Those
+fits were made on live cells after 13\,h in 2\% glucose, so they do not
+transfer to cells fixed at 48\,h, and a cytometry check before fixation was the
+moment to use them. If an aliquot of any of the three was held back live, read
+it; if not, that check is behind the run.
+
+What replaces it is better suited to the question anyway. The biosensor is a
+transcriptional reporter, so \gene{yEGFP} transcript counts per cell come out
+of the sequencing itself, alongside the plasmid cargo transcript, and both are
+per-cell measurements the cytometer only ever gave as a population
+distribution. Two things have to be true for that to work: the reference the
+reads are mapped against must carry the \gene{yEGFP-PEST} cassette, the
+\gene{LEU4}\gsup{1-410} allele and each strain's plasmid cargo as sequences,
+and the counts must be read within a background rather than across the two, for
+the same reason the fluorescence fits are separate. A cell carrying no plasmid
+cargo transcript at all is a plasmid-free escapee, which makes the subpopulation
+check a filter applied after sequencing rather than a gate applied before it.
+
+One caveat carries over from the cytometry. The Methods specify four times the
+usual valine, 2.4\,mM, in the growth medium for flow cytometry and sorting of
+\gene{ILV6} samples, which is how a strain whose plasmid restores valine
+inhibition is made to show that inhibition. The fermentation carries no added
+valine, so \strain{JC0043}'s reporter signal here is not the signal its
+$R^{2}$ was fitted on.
+
+\notesec{One ddPCR covers the pair, and JC0043 needs none}
+\strain{JC0050} and \strain{JC0051} are the same $\delta$-integration isolate,
+YZy452, plus a plasmid, so transgene copy number is a property they share and
+one digital droplet PCR measures it for both. \strain{JC0043} carries no
+integrated pathway cassettes at all, so copy number does not arise for it. The
+source paper measured one to two copies in the strains it checked, which were
+the sorted mitochondrial-pathway isolates rather than YZy452, so the number for
+this background is still unmeasured. It matters if expression level of a
+pathway gene enters the analysis, since a twofold difference in copy number is
+indistinguishable from a twofold difference in regulation once the reads are
+counted.
+
+\notesec{Capture the culture metadata now, while it is still recoverable}
+Medium per sample is recorded here; the rest is not, and none of it can be
+reconstructed from fixed cells. Worth writing down per sample before memory of
+the sitting fades: OD\psub{600} at harvest, the elapsed time between sampling
+and fixation, the fixation chemistry and how long cells sat in it, and whether
+the samples are separate or already pooled. The interval to fixation matters
+beyond bookkeeping, because cell-wall handling induces the cell-wall-integrity
+and HOG responses within minutes, and a sample that waited longer carries more
+of that signature than a sample that did not.
+
+\notesec{What each of the three unused fixed samples is waiting on}
+\strain{JC0044} and \strain{JC0045} wait on the Source Data file, which would
+supply the absolute titers their pair is missing. They are fixed, they were
+grown in SC-ura, and the pair is internally attributable, so they are the
+cheapest addition available.
+
+\strain{JC0052} waits on a comparison that does not cross a medium boundary.
+Grown in CSM, it reads against another CSM sample and not against the three
+selected here.
+
+\strain{JC0049} is not fixed at all. Transforming it with empty
+\texttt{pYZ125} and culturing it in SC-ura adds the off state the ladder is
+missing, inside the background \strain{JC0050} and \strain{JC0051} already
+share, so the series becomes no plasmid, wild-type enzyme, improved enzyme with
+everything else held fixed. It is the paper's YZy453 and needs no design work.
+Culturing it without that transformation would land it in CSM and repeat what
+happened to \strain{JC0052}.

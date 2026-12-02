@@ -692,6 +692,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1176 Muenzner 2024 SI Table 13 time course
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
+        + 2  # Aulakh 2025 Table S15: log2 colony fitness and effect size
     )
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
@@ -713,6 +714,8 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "EnvChemgenVanacloig2022Dataset",
         "EnvChemgenWildenhain2015Dataset",
         "EnvChemgenYoshikawa2009Dataset",
+        "EnvMetalDepletionEffectAulakh2025Dataset",
+        "EnvMetalDepletionFitnessAulakh2025Dataset",
         "FattyAcidSmith2006Dataset",
         "GenomeArchitecturePuddu2019Dataset",
         "HetHillenmeyer2008Dataset",

@@ -328,6 +328,16 @@ _DISSOCIATION: dict[str, tuple[str, ...]] = {
     "magnesium chloride hexahydrate": ("magnesium(2+)", "chloride"),
     "potassium dihydrogen phosphate": ("potassium", "phosphate"),
     # --- end jackson2020 ---
+    # --- begin aulakh2025: Methods Table S9 names its salts without the hydrate ---
+    # (manganese chloride and the molybdate excepted). Same rule as the Jackson block:
+    # an ion yeast-GEM 9.0.2 lacks (molybdate, iron(3+)) is tried and not matched.
+    "calcium chloride": ("calcium(2+)", "chloride"),
+    "copper sulfate": ("copper(2+)", "sulfate"),
+    "iron(iii) chloride": ("iron(3+)", "chloride"),
+    "manganese(ii) chloride tetrahydrate": ("manganese(2+)", "chloride"),
+    "ammonium heptamolybdate tetrahydrate": ("ammonium", "molybdate"),
+    "zinc sulfate": ("zinc(2+)", "sulfate"),
+    # --- end aulakh2025 ---
 }
 
 

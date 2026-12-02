@@ -124,7 +124,9 @@ def test_identified_means_identified_not_merely_gapped() -> None:
     # agar has a ChEBI and a CID but no single-molecule InChIKey, so it IS identified;
     # cellobiose is the library substance the pinned table has not resolved yet
     # (potassium acetate, De Chiara 2022's sporulation medium, resolves since #726).
-    assert sorted(gapped) == ["cellobiose"], gapped
+    # agarose (Aulakh 2025's SM agarose) has no row in the pinned table yet either, so
+    # it carries the same deferred gap until the table is rebuilt with one.
+    assert sorted(gapped) == ["agarose", "cellobiose"], gapped
 
 
 def test_undefined_preparations_carry_no_identity_gap() -> None:

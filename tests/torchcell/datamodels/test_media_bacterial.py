@@ -99,6 +99,7 @@ PRE_EXISTING_MEDIA_DIGESTS: dict[str, str] = {
     "SGA_TM_SELECTION": "12a731c33fa9c6a7d4b476fbb7b29865dedc6b6cc4a577d23d363318697aae40",
     "SM": "dbabb035f9b19f89372341d24b22849c41587e24ef60fd5465012dbdcbe3e2d6",
     "SM_AGAR": "28eee7363aae21f4b077cf85163132709db49ab24d9208d7d397fc187fadd212",
+    "SM_ALLELE_AULAKH2025": "d9fb4dc480db14f559822d7539496ef5ba17ede839f0c9c230495bdf9ac086a8",
     "SM_DEFERRED": "70273303dd7a8f5d112a45f7852c75801617b2f4ad56b6afeca51c9a83657568",
     # De Chiara 2022: the KAc sporulation medium, a new key pinned when it was added
     # (d81369e4... then); re-pinned when the #726 curator pass gave its potassium

@@ -269,10 +269,10 @@ STRAINS: list[Strain] = [
         axis="1",
         role="ilv6 deletion state",
         defer_reason=(
-            r"a background of its own: no engineered pathway, and the only "
-            r"strain on hand that shares its deletions is \strain{JC0043}, "
-            r"whose \gene{ILV6} is an add-back rather than a wild type. Its "
-            r"own glucose titer is a \mbox{Fig.~3b} control bar"
+            r"carries no plasmid, so like \strain{JC0049} it cannot share "
+            r"SC-ura without a transformation. It is the plasmid-free parent "
+            r"of \strain{JC0043}, and its own glucose titer is a "
+            r"\mbox{Fig.~3b} control bar rather than a number"
         ),
         genotype=(
             r"\textit{his3}::HIS3-P\psub{LEU1}-yEGFP-PEST-T\psub{ADH1}-"
@@ -312,14 +312,9 @@ STRAINS: list[Strain] = [
                 ),
             ),
         ),
+        selected=True,
         axis="1",
-        role="ILV6 add-back",
-        defer_reason=(
-            r"its pair with \strain{JC0052} varies feedback control, not "
-            r"pathway capacity, and compares \textit{ilv6}$\Delta$ against "
-            r"\gene{ILV6} driven by P\psub{TDH3} rather than against a "
-            r"wild-type level"
-        ),
+        role="native metabolism, ILV6 overexpressed",
         genotype=r"YZy91, CEN URA3 plasmid (P\psub{TDH3}-ILV6-T\psub{ADH1})",
         provenance=Provenance(
             artifact="si",
@@ -555,12 +550,17 @@ STRAINS: list[Strain] = [
                 ),
             ),
         ),
-        selected=True,
         axis="3",
         role="baseline, no DHAD plasmid",
         prerequisite=(
             r"transform with empty \texttt{pYZ125}, which is the paper's own "
             r"YZy453"
+        ),
+        defer_reason=(
+            r"the one strain that would be an off state on glucose, and the "
+            r"only one that needs a transformation to get there: without "
+            r"empty \texttt{pYZ125} it needs uracil, which would strip "
+            r"plasmid selection from every other strain in the run"
         ),
         genotype=(
             r"\textit{ilv3}$\Delta$, \textit{tma29}$\Delta$, isobutanol biosensor, "
@@ -846,10 +846,11 @@ below the table says how each value is known.
 Carbon source differs across the set and is not comparable between rows: the
 three figures these numbers come from use 15\\% glucose, 15\\% galactose, and
 2\\% glucose respectively. \\strain{{JC0049}} is the row where that matters
-most, because its 310\\,mg/L is a galactose value and the run is on glucose,
-where it is the baseline of Table~\\ref{{tab:selected}} rather than the highest
-producer on hand. The last column marks the three selected for the first
-run.}}\\label{{tab:inventory}}
+most: its 310\\,mg/L is a galactose value, and on glucose, which is what the
+run uses, the same strain makes essentially nothing. The last column marks the
+three selected for the first run, which are the three isobutanol strains that
+can be grown side by side on one medium without a transformation
+first.}}\\label{{tab:inventory}}
 \\begin{{tabular}}{{llllll}}
 \\toprule
 id & strain & product & titer (mg/L) & carbon & first run \\\\
@@ -862,19 +863,19 @@ id & strain & product & titer (mg/L) & carbon & first run \\\\
 
 
 def table_selected() -> str:
-    """The three, as one background carrying three states of one plasmid.
+    """The three to grow, every one of them ready as held.
 
-    Ordered by JC id, which is also the order of the titer ladder, so the table
-    reads from the baseline upward. The plasmid cell names the plasmid and its
-    cargo together, because the backbone is the same in every row and the cargo
-    is the only thing that differs.
+    Ordered by titer rather than by JC id, because the ladder is what the table
+    is for and the ids do not run in that order. The plasmid cell names the
+    plasmid and its cargo together, since the backbone is the same in every row
+    and the cargo is the only thing that differs.
     """
-    idx = by_id()
     rows = []
-    for jc in JC_ORDER:
-        s = idx[jc]
-        if not s.selected:
-            continue
+    chosen = sorted(
+        (s for s in STRAINS if s.selected),
+        key=lambda s: (s.run_titer or s.titer).value_mg_l or 0.0,
+    )
+    for s in chosen:
         plasmid = (
             rf"\texttt{{{s.plasmid.name}}}, {s.plasmid.render()}"
             if s.plasmid.is_present
@@ -886,37 +887,39 @@ def table_selected() -> str:
                 [
                     s.jc_id,
                     s.paper_name,
+                    s.parent,
+                    s.compartment.value if s.compartment is not Compartment.NONE
+                    else "native",
                     plasmid,
                     s.media,
-                    f"{{\\scriptsize {s.prerequisite or '--'}}}",
                     titer,
                 ]
             )
             + r" \\"
         )
-    body = "\n\\addlinespace\n".join(rows)
+    body = "\n".join(rows)
     return f"""{HEADER}\\begin{{table}}[H]\\centering
 \\footnotesize
-\\caption[The three selected]{{The three selected: one background carrying
-three states of one plasmid. All three are YZy452, which is
-\\textit{{ilv3}}$\\Delta$ \\textit{{tma29}}$\\Delta$ with the cytosolic
-isobutanol pathway and the isobutanol-configured biosensor at \\gene{{HIS3}},
-so the plasmid is the only thing that differs between rows and a measured
-difference is attributable to it. Every plasmid is the same CEN \\gene{{URA3}}
-backbone and differs only in cargo, which is why the three share one medium
-once \\strain{{JC0049}} carries the empty vector; \\emph{{medium}} is what each
-strain needs as held, and \\emph{{before the run}} is what closes the gap.
-Titers are 48\\,h high-cell-density values in 15\\% glucose, the carbon source
-of the run, which for \\strain{{JC0049}} is not the carbon source of its
-headline value in Table~\\ref{{tab:inventory}}.
+\\caption[The three selected]{{The three selected, in titer order, every one of
+them ready to grow as held. Each already carries a CEN \\gene{{URA3}} plasmid,
+so all three are held on SC-ura and no transformation stands between the
+freezer and the run; the plasmids are the same backbone and differ only in
+cargo. \\emph{{background}} is the strain each one was built from and
+\\emph{{pathway}} the compartment its engineered isobutanol route was built in,
+reading \\emph{{native}} where there is no engineered route and isobutanol
+comes from endogenous valine and Ehrlich metabolism alone. Two of the three
+share the background YZy452, so the difference between those two is the
+plasmid and nothing else; \\strain{{JC0043}} does not, and
+Section~\\ref{{sec:selection}} says what that costs. Titers are
+48\\,h high-cell-density values in 15\\% glucose.
 The key below the table says how each titer is known.}}\\label{{tab:selected}}
-\\begin{{tabular}}{{llllp{{0.26\\textwidth}}r}}
+\\begin{{tabular}}{{lllllll}}
 \\toprule
-id & strain & plasmid & medium & before the run & titer (mg/L) \\\\
+id & strain & background & pathway & plasmid & medium & titer (mg/L) \\\\
 \\midrule
 {body}
 \\bottomrule
-{titer_legend(body, 6)}\\end{{tabular}}
+{titer_legend(body, 7)}\\end{{tabular}}
 \\end{{table}}
 """
 
@@ -937,13 +940,12 @@ def table_genotypes() -> str:
 \\footnotesize
 \\caption[Genotypes]{{Genotypes of the three, as Supplementary Table 1 of the
 source paper gives them, with the selection markers and the growth medium each
-one needs. The first row is the background the other two are built on, so what
-follows it in those rows is the plasmid and nothing else.
-\\emph{{medium}} follows from the plasmid: a strain carrying a
-URA3 plasmid is held on SC-ura, and \\strain{{JC0049}}, which carries none,
-needs uracil instead. Section~\\ref{{sec:before}} treats that mismatch, which is the one
-thing in this list that has to be fixed before the strains are
-grown.}}\\label{{tab:genotypes}}
+one needs. Each row names its background first and then the plasmid, which is
+all that separates \\strain{{JC0050}} from \\strain{{JC0051}}.
+\\emph{{medium}} follows from the plasmid, and every one of the three carries a
+URA3 plasmid, so every row reads SC-ura and the run needs one medium.
+Section~\\ref{{sec:before}} carries what is still open, none of which stands
+between these strains and a fermentation.}}\\label{{tab:genotypes}}
 \\begin{{tabular}}{{@{{}}l >{{\\raggedright\\arraybackslash}}p{{0.86\\textwidth}}@{{}}}}
 \\toprule
 id & strain and genotype \\\\
@@ -981,13 +983,13 @@ def table_deferred() -> str:
 \\footnotesize
 \\caption[Held back]{{The nine held back from the first run, with the reason in
 each case. Four make isopentanol rather than isobutanol and
-\\strain{{JC0053}} needs a light schedule, which are reasons of protocol. The
-other four are isobutanol strains that ferment the same 15\\% glucose as the
-selected three: they are held back because of what can be concluded from them,
-not because they cannot be grown. Two of them have no absolute titer in the
-artifacts held, and the other two form a pair that varies feedback control in a
-background with no engineered pathway. Section~\\ref{{sec:selection}} argues
-that choice.
+\\strain{{JC0053}} needs a light schedule. Two, \\strain{{JC0049}} and
+\\strain{{JC0052}}, carry no plasmid and would need a transformation to share
+SC-ura with the rest, which is what keeps them out; \\strain{{JC0049}} is the
+one that would otherwise be an off-state control, and
+Section~\\ref{{sec:before}} keeps it as the first thing to add. The remaining
+two have no absolute titer anywhere in the artifacts held, only the ratio
+between them. Section~\\ref{{sec:selection}} argues the choice.
 The key below the table says how each titer is known.}}\\label{{tab:deferred}}
 \\begin{{tabular}}{{llllp{{0.42\\textwidth}}}}
 \\toprule

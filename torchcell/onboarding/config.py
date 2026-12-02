@@ -128,6 +128,12 @@ class PipelineConfig(BaseModel):
     max_turns: dict[StageName, int] = Field(
         default_factory=lambda: dict(DEFAULT_MAX_TURNS)
     )
+    min_free_gb: float = Field(
+        default=15.0,
+        ge=0,
+        description="No session starts while $DATA_ROOT has less free space than "
+        "this; raw downloads and stores land there beside running training jobs.",
+    )
     lean_stages: list[StageName] = Field(
         default_factory=lambda: list(DEFAULT_LEAN_STAGES),
         description="Stages run with --bare (small fixed prompt, no web search).",

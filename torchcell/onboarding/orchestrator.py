@@ -15,6 +15,8 @@ pipeline's commit and the prompt's sha256.
 """
 
 import fcntl
+import os
+import shutil
 import subprocess
 import threading
 import time
@@ -77,6 +79,7 @@ class Context:
         pipeline: tuple[str, bool] | None = None,
         ensure_mirrored: Callable[..., str] | None = None,
         accounts: AccountPool | None = None,
+        free_gb: Callable[[], float] | None = None,
     ):
         """Stamp the invocation with a run id and the pipeline's git state."""
         self.config = config
@@ -89,6 +92,9 @@ class Context:
         )
         self.accounts = accounts or (
             AccountPool(config.accounts, poll_account) if config.accounts else None
+        )
+        self.free_gb = free_gb or (
+            lambda: shutil.disk_usage(os.environ["DATA_ROOT"]).free / 1e9
         )
         self.gate = LaunchGate(config.limits.launch_interval_s, sleep)
         self.commit, self.dirty = pipeline or git_head(PIPELINE_CHECKOUT)
@@ -237,6 +243,14 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
     wait_s = limits.rate_limit_backoff_s
     waits_this_call = 0
     while record.attempts < limits.max_attempts:
+        free_gb = ctx.free_gb()
+        if free_gb < ctx.config.min_free_gb:
+            record.check_message = (
+                f"only {free_gb:.0f} GB free under $DATA_ROOT, below the "
+                f"{ctx.config.min_free_gb:.0f} GB floor"
+            )
+            log("no_account", message=record.check_message)
+            return finish(StageStatus.pending)
         account = ctx.accounts.pick() if ctx.accounts else ctx.config.account
         if ctx.accounts and account is None:
             # Not a failure of the stage: it stays pending and is picked up

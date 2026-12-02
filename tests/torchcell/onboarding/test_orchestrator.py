@@ -89,6 +89,7 @@ def context(
         sleep=(sleeps if sleeps is not None else []).append,
         pipeline=("abc123def", True),
         ensure_mirrored=lambda candidate, ocr: "already mirrored",
+        free_gb=lambda: 100.0,
     )
 
 
@@ -390,6 +391,7 @@ def rotation(runner: FakeRunner, used: dict[str, float]) -> orchestrator.Context
         sleep=sleeps.append,
         pipeline=("abc123def", True),
         ensure_mirrored=lambda candidate, ocr: "already mirrored",
+        free_gb=lambda: 100.0,
         accounts=AccountPool(
             budgets,
             lambda name: {
@@ -433,3 +435,20 @@ def test_no_session_starts_when_every_account_is_at_its_cap(
     assert runner.calls == []
     assert gate.status is StageStatus.pending and gate.attempts == 0
     assert gate.check_message == "every subscription account is at its usage cap"
+
+
+def test_no_session_starts_when_the_data_disk_is_nearly_full(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages, "STAGES", fake_stages({StageName.mirror: [True], StageName.gate: []})
+    )
+    runner = FakeRunner([])
+    ctx = context(runner)
+    ctx.free_gb = lambda: 9.4
+    run = orchestrator.advance(make_run(), ctx)
+    gate = run.stages[StageName.gate]
+    assert runner.calls == [] and gate.status is StageStatus.pending
+    assert gate.check_message == (
+        "only 9 GB free under $DATA_ROOT, below the 15 GB floor"
+    )

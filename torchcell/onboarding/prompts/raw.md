@@ -5,6 +5,10 @@ Fetch the raw files the loader will consume and record where each came from.
 1. From the paper, the SI and the gate verdict, list exactly the files the loader
    needs. Fetch only those, from the source the paper names (journal SI, GEO,
    PRIDE, Dryad, figshare, GitHub). Do not use Mendeley Data.
+   Before downloading, find the size of each file (the repository listing or an
+   HTTP HEAD request). If the files the loader needs total more than 5 GB, do not
+   download: return `blocked` with tag `needs-owner-decision`, listing each file
+   with its size, because the data disk is shared with running training jobs.
 2. Put them in `{raw_dir}` and write `{raw_dir}/manifest.json` with one record per
    file: source URL, retrieval method, the exact retrieval command, sha256 and
    retrieval time. Follow an existing loader's `deposit_raw_mirror` for the record

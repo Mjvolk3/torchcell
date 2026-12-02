@@ -94,11 +94,15 @@ def report_run(run: CandidateRun) -> None:
 
 def preflight(config: PipelineConfig) -> list[tuple[str, bool, str]]:
     """What must hold before a batch starts, each with its evidence."""
-    var = source_var(config.credential, config.account)
+    names: list[str | None] = [a.name for a in config.accounts] or [config.account]
+    variables = [source_var(config.credential, name) for name in names]
     data_root = os.environ.get("DATA_ROOT", "")
     gh = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True)
     return [
-        (f"credential {var} is set", bool(os.environ.get(var)), ""),
+        *(
+            (f"credential {var} is set", bool(os.environ.get(var)), "")
+            for var in variables
+        ),
         ("claude is on PATH", shutil.which("claude") is not None, ""),
         ("sbatch is on PATH", shutil.which("sbatch") is not None, ""),
         ("DATA_ROOT exists", bool(data_root) and Path(data_root).is_dir(), data_root),

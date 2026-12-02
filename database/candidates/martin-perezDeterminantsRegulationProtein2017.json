@@ -1,0 +1,214 @@
+{
+  "citation_key": "martin-perezDeterminantsRegulationProtein2017",
+  "table": "yeast",
+  "row_name": "Martin-Perez 2017 (protein half-lives)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Modality / backbone', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "7 file(s) in library+raw, 17137 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "ProteinTurnoverPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "martin-perezDeterminantsRegulationProtein2017",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/mmc1.pdf",
+        "role": "raw_data",
+        "bytes": 2271474,
+        "sha256_manifest": "5ec4a863395a9cd5aac5e9a29080b36ac3f152c75f3b277107988388fc5f9e26",
+        "sha256_disk": "5ec4a863395a9cd5aac5e9a29080b36ac3f152c75f3b277107988388fc5f9e26",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/mmc2.xlsx",
+        "role": "raw_data",
+        "bytes": 1636720,
+        "sha256_manifest": "6d16362656767878b445c1e05b998069ea329ed51f317bcdc1248c9897055f47",
+        "sha256_disk": "6d16362656767878b445c1e05b998069ea329ed51f317bcdc1248c9897055f47",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "DataS1A_protein half-life",
+            "rows": 3322
+          },
+          {
+            "sheet": "DataS1B_protein abundance",
+            "rows": 3322
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/mmc3.xlsx",
+        "role": "raw_data",
+        "bytes": 777057,
+        "sha256_manifest": "70a9cd3d62cd9869762511c1beca4dc333537225b4d2c0c99dd9a9e1ac8560e4",
+        "sha256_disk": "70a9cd3d62cd9869762511c1beca4dc333537225b4d2c0c99dd9a9e1ac8560e4",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "DataS2",
+            "rows": 1981
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/mmc4.xlsx",
+        "role": "raw_data",
+        "bytes": 174175,
+        "sha256_manifest": "eb6513dcb9b5ecf8905d20a1c566f569bec1a7838381a57a7164f35064070b46",
+        "sha256_disk": "eb6513dcb9b5ecf8905d20a1c566f569bec1a7838381a57a7164f35064070b46",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "DataS3",
+            "rows": 1924
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/mmc5.xlsx",
+        "role": "raw_data",
+        "bytes": 1326567,
+        "sha256_manifest": "5a44ec55b098bceba69cff728bbb54b0006fef45a702259aeba9bab3abf55fa1",
+        "sha256_disk": "5a44ec55b098bceba69cff728bbb54b0006fef45a702259aeba9bab3abf55fa1",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "DataS4",
+            "rows": 2626
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/mmc6.xlsx",
+        "role": "raw_data",
+        "bytes": 1141677,
+        "sha256_manifest": "1aca3ca3fea0996269f79cb6e9962c05684e429467627b492c0f42467b0f6210",
+        "sha256_disk": "1aca3ca3fea0996269f79cb6e9962c05684e429467627b492c0f42467b0f6210",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "DataS5",
+            "rows": 2195
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/mmc7.xlsx",
+        "role": "raw_data",
+        "bytes": 1209910,
+        "sha256_manifest": "ceec1ffd9274a7e05c5538adce19cd11039ae07f6ffec57ff0db33b3f32df6e8",
+        "sha256_disk": "ceec1ffd9274a7e05c5538adce19cd11039ae07f6ffec57ff0db33b3f32df6e8",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "DataS6",
+            "rows": 1767
+          }
+        ]
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1016/j.cels.2017.08.008",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "ProteinTurnoverPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-02",
+  "torchcell_commit": "de580a784a85f3c398038744de0069274714f70c"
+}

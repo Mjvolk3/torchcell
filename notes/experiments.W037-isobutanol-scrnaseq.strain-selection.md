@@ -312,3 +312,63 @@ Document changes: Table 2 is now id / strain / background / pathway / plasmid / 
 titer, in titer order, with SC-ura on every row and no before-the-run column; Table 4 is
 nine rows again with JC0049's reason rewritten as the transformation block; Sections 3, 4
 and 5 rewritten to lead with the constraint.
+
+## 2026.12.02 - SI Figures Read as Images: Two Corrections
+
+Owner asked whether the SI PDF tables had actually been looked over. They had not, beyond
+Supplementary Tables 1 and 2 and the figure captions in `si/si3.md`. Reading the SI figure
+images in the mirror (`si/images/`, mapped to captions through `si3_content_list.json`)
+corrected two things written earlier today. Nothing changes the selection.
+
+### JC0049's off state is shown, not inferred
+
+Earlier today this note called the `~0` for YZy452 on glucose an inference from its
+parents. It is stronger than that.
+
+- **Supplementary Fig. 13a** plots YZy452 (blue) and YZy453, YZy452 + empty pYZ125 (red),
+  as **zero-height bars on 15% glucose**, with their replicate points on the axis. So the
+  strain itself and its empty-vector form are both shown at zero, not merely its parents.
+- **Supplementary Fig. 16** plots YZy447 and YZy449 at zero on glucose against ~170 mg/L on
+  galactose, with replicate points, and names YZy418 and YZy443 as producing no detectable
+  isobutanol from either carbon source.
+- **Supplementary Fig. 13b**: YZy452 MFI 172, YZy453 167, YZy454 230. The empty vector
+  costs essentially nothing in biosensor signal, which is worth knowing before the
+  transformation is done.
+- Consistency check: the Fig. 13a green bar for YZy454 reads ~80, against the ~73 derived
+  by dividing 227 by 3.1.
+
+No number is printed for any of these, so they stay figure-backed rather than stated, but
+"shown at zero in a dedicated figure" is a different claim from "inferred from the parents"
+and the document now says the former.
+
+### JC0043's plasmid LOWERS production, which the document had backwards in spirit
+
+**Supplementary Fig. 6b**, 48 h titers: YZy91 ~188, YZy91 + empty vector ~190, **YZy91 +
+`ILV6`<sup>WT</sup> (JC0043) ~105**, YZy91 + `ILV6`<sup>V90D_L91F</sup> ~320.
+
+Ilv6p is the regulatory subunit that confers valine inhibition on Ilv2p, so supplying
+`ILV6` from `P_TDH3` into an `ilv6`D strain restores the feedback the deletion removed.
+JC0043 is therefore the **low control of the ILV6 screen**, a feedback-inhibited state, and
+it produces about half what its own plasmid-free parent does. It is still a legitimate
+third rung at ~118 between 73 and 227, and it is still the only quantified third option,
+but describing it as a "more performant" strain would have been wrong. The ~105 bar here
+against the ~118 derived from Fig. 3b is agreement to the width of a bar and no better,
+which is one more reason to measure the three titers in the run.
+
+### A medium difference that is real but sits at the cytometry step
+
+Methods, flow cytometry sample prep: "The growth media used for flow cytometry assays and
+FACS of ILV6-samples contain four times more valine (2.4 mM) than the synthetic defined
+medium described above." The **fermentation** methods specify SC or SC-ura with 2% then 15%
+glucose and no added valine. So the three selected strains share one fermentation medium,
+and JC0043 alone has a cytometry condition of its own; reading it in plain medium is not
+the measurement its R^2 = 0.95 fit was made on, because its plasmid acts by restoring
+valine inhibition.
+
+### What is in the other two SI attachments
+
+MOESM2 (`si/si2.md`, 2.8 KB) is the Nature Research Reporting Summary, no data. MOESM3
+(`si/si1.md`, 74 KB) is the Peer Review File and contains no strain names and no mg/L
+values, so it holds none of the missing absolutes. The missing absolutes for JC0044 and
+JC0045 are therefore confirmed absent from everything held, not merely unfound: Fig. 3c is
+their only appearance and its values live in the Source Data file.

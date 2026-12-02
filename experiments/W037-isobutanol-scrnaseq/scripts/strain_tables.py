@@ -531,22 +531,25 @@ STRAINS: list[Strain] = [
             evidence=Evidence.NOT_REPORTED,
             qualitative=r"$\approx$0",
             derivation=(
-                "inferred, not stated for this strain: the paper states it of "
-                "the parents YZy447 and YZy449, and YZy452 keeps the same "
-                "P_GAL10-Ll_ilvD as its only chromosomal DHAD, so glucose "
-                "represses the one enzyme the route needs. Its own glucose "
-                "value appears only as the Fig. 5b and 5c control bar"
+                "shown rather than stated: Supplementary Fig. 13a plots this "
+                "strain, and this strain carrying empty pYZ125 (YZy453), as "
+                "zero-height bars on 15% glucose, and Supplementary Fig. 16 "
+                "plots its parents YZy447 and YZy449 at zero on glucose "
+                "against ~170 mg/L on galactose, with replicate points. No "
+                "number is printed for any of them; the absolutes are in the "
+                "Source Data file, which is not held"
             ),
             provenance=Provenance(
-                artifact="paper",
+                artifact="si",
                 locator=(
-                    "Methods, strains with cytosolic isobutanol pathway; "
-                    "Fig. 5b and 5c control bars"
+                    "Supplementary Fig. 13a, YZy452 and YZy453 control bars; "
+                    "Supplementary Fig. 16, YZy447 and YZy449 on glucose"
                 ),
                 quote=(
-                    "Both YZy447 and YZy449 make ~170 mg/L of isobutanol in "
-                    "fermentations using galactose as carbon source but are "
-                    "unable to make isobutanol from glucose"
+                    "Titers obtained with the basal strain YZy452 (containing "
+                    "the cytosolic isobutanol pathway with extra copies of "
+                    "Ec_ilvCP2D1-A1 and galactose-inducible Ll_ilvD) with "
+                    "(red) or without (blue) an empty vector"
                 ),
             ),
         ),
@@ -557,10 +560,11 @@ STRAINS: list[Strain] = [
             r"YZy453"
         ),
         defer_reason=(
-            r"the one strain that would be an off state on glucose, and the "
-            r"only one that needs a transformation to get there: without "
-            r"empty \texttt{pYZ125} it needs uracil, which would strip "
-            r"plasmid selection from every other strain in the run"
+            r"the off state on glucose, where Supplementary \mbox{Fig.~13a} "
+            r"plots it and its empty-vector form at zero, and the only strain "
+            r"that needs a transformation to get there: without empty "
+            r"\texttt{pYZ125} it needs uracil, which would strip plasmid "
+            r"selection from every other strain in the run"
         ),
         genotype=(
             r"\textit{ilv3}$\Delta$, \textit{tma29}$\Delta$, isobutanol biosensor, "

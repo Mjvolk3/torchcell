@@ -426,6 +426,10 @@ from .shiver2016_adapter import (
 )
 from .smith2006_adapter import Smith2006Adapter as Smith2006Adapter
 from .smith2016_adapter import Smith2016Adapter as Smith2016Adapter
+from .su2023_bulk_dilution_rnaseq_adapter import (
+    BulkDilutionRnaseqSu2023Adapter as BulkDilutionRnaseqSu2023Adapter,
+)
+from .su2023_scrnaseq_adapter import ScRnaseqSu2023Adapter as ScRnaseqSu2023Adapter
 from .sun2013_adapter import MrnaTurnoverSun2013Adapter as MrnaTurnoverSun2013Adapter
 from .sun2013_contrast_adapter import (
     MrnaTurnoverContrastSun2013Adapter as MrnaTurnoverContrastSun2013Adapter,
@@ -555,9 +559,11 @@ expression_adapters = [
     "CaudalPanTranscriptome2024Adapter",
     "NadalRibellesPerturbSeq2025Adapter",
     "TfDeletionPseudobulkJackson2020Adapter",
+    "BulkDilutionRnaseqSu2023Adapter",
     "InductionTimecourseHackett2020Adapter",
     "PooledPromoterExpressionVaishnav2022Adapter",
     "ScRnaSeqLagPhaseJariani2020Adapter",
+    "ScRnaseqSu2023Adapter",
 ]
 
 morphology_adapters = ["ScmdOhnuki2018Adapter", "ScmdOhnuki2022Adapter"]

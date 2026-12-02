@@ -702,6 +702,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 3  # Guo 2018's three guide+donor libraries
         + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
         + 1  # McGlincy 2021 genome-scale CRISPRi guide fitness (Table S4)
+        + 2  # Su 2023's single-cell and bulk dilution RNA-seq libraries
         + 1  # brogaard2012
         + 3  # duveau2021
         + 1  # faure2022
@@ -772,10 +773,12 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ScRnaSeqLagPhaseJariani2020Dataset",
         "SingleCellNaClGasch2017Dataset",
         "ProteomeTeyssonniere2024Dataset",
+        "BulkDilutionRnaseqSu2023Dataset",
         "CrisprOrfSmorfDeletionGuo2018Dataset",
         "CrisprSgs1SubstitutionGuo2018Dataset",
         "CrisprSgs1TilingGuo2018Dataset",
         "ProteomeDetection30Teyssonniere2024Dataset",
+        "ScRnaseqSu2023Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",

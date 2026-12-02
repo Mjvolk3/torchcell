@@ -28,6 +28,7 @@ from torchcell.adapters import (
     BiofuelTiterBrunk2016Adapter,
     Bloom2019Adapter,
     Boocock2025Adapter,
+    BulkDilutionRnaseqSu2023Adapter,
     CampaignProteomeCarruthers2025Adapter,
     CarbonSourceTong2020Adapter,
     CarotenoidOzaydin2013Adapter,
@@ -197,6 +198,7 @@ from torchcell.adapters import (
     ScmdOhnuki2018Adapter,
     ScmdOhnuki2022Adapter,
     ScRnaSeqLagPhaseJariani2020Adapter,
+    ScRnaseqSu2023Adapter,
     SingleCellNaClGasch2017Adapter,
     SmfBaryshnikova2010Adapter,
     SmfCostanzo2016Adapter,
@@ -525,6 +527,10 @@ from torchcell.datasets.scerevisiae.sameith2015 import (
 from torchcell.datasets.scerevisiae.sgd import GeneEssentialitySgdDataset
 from torchcell.datasets.scerevisiae.smith2006 import FattyAcidSmith2006Dataset
 from torchcell.datasets.scerevisiae.smith2016 import CrispriChemgenSmith2016Dataset
+from torchcell.datasets.scerevisiae.su2023 import (
+    BulkDilutionRnaseqSu2023Dataset,
+    ScRnaseqSu2023Dataset,
+)
 from torchcell.datasets.scerevisiae.sun2013 import (
     MrnaTurnoverContrastSun2013Dataset,
     MrnaTurnoverSun2013Dataset,
@@ -643,6 +649,7 @@ dataset_adapter_map: dict[type, type] = {
     HetHillenmeyer2008Dataset: HetHillenmeyer2008Adapter,
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     BarcodeIntensityKofoed2015Dataset: BarcodeIntensityKofoed2015Adapter,
+    BulkDilutionRnaseqSu2023Dataset: BulkDilutionRnaseqSu2023Adapter,
     CrisprOrfSmorfDeletionGuo2018Dataset: CrisprOrfSmorfDeletionGuo2018Adapter,
     CrisprSgs1SubstitutionGuo2018Dataset: CrisprSgs1SubstitutionGuo2018Adapter,
     CrisprSgs1TilingGuo2018Dataset: CrisprSgs1TilingGuo2018Adapter,
@@ -666,6 +673,7 @@ dataset_adapter_map: dict[type, type] = {
     RnaseqDong2021Dataset: RnaseqDong2021Adapter,
     # Jariani 2020: one record per released wild-type cell through a carbon shift
     ScRnaSeqLagPhaseJariani2020Dataset: ScRnaSeqLagPhaseJariani2020Adapter,
+    ScRnaseqSu2023Dataset: ScRnaseqSu2023Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,

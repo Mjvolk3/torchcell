@@ -49,3 +49,5 @@ What the release carries that these stores do not hold, and why:
 | ST_6, ST_7, ST_10 to ST_14, ST_16, ST_18 to ST_24 | analysis tables | correlations, enrichments, clusters and counts, no per-record measurement |
 
 The genome-scale metallomics of deletion and overexpression mutants the paper integrates are Iacovacci et al. Z-scores of Danku 2009 and Yu 2012 measurements (paper.md line 977), not data this paper released.
+
+Rebuilt after the review commit under slurm (jobs 8294 fitness, 8295 effect) with `--retire-existing --verify`: both PASS, 80,833 records from 80,833 released rows each, 2 genome-reference findings reported and not gated. The re-joined stores again match ST_15 row for row (0 missing, 0 extra).

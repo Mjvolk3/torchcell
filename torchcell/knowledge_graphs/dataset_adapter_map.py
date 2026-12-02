@@ -122,6 +122,7 @@ from torchcell.adapters import (
     MetabolomeRapp2026Adapter,
     MetabolomeSchastnaya2021Adapter,
     MicroarrayKemmeren2014Adapter,
+    MicroarrayRatioAiroldi2016Adapter,
     MicroarrayScoreHu2007Adapter,
     MismatchCrispriFitnessHawkins2020Adapter,
     Mormino2022Adapter,
@@ -377,6 +378,7 @@ from torchcell.datasets.pputida.yunus2026 import (
 from torchcell.datasets.private_torchcell.volk2021_inhibitor_bioscreen import (
     InhibitorBioscreenVolk2021Dataset,
 )
+from torchcell.datasets.scerevisiae.airoldi2016 import MicroarrayRatioAiroldi2016Dataset
 from torchcell.datasets.scerevisiae.auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset,
 )
@@ -508,6 +510,7 @@ dataset_adapter_map: dict[type, type] = {
     ScmdOhya2005Dataset: ScmdOhya2005Adapter,
     MicroarrayKemmeren2014Dataset: MicroarrayKemmeren2014Adapter,
     MicroarrayScoreHu2007Dataset: MicroarrayScoreHu2007Adapter,
+    MicroarrayRatioAiroldi2016Dataset: MicroarrayRatioAiroldi2016Adapter,
     InductionTimecourseHackett2020Dataset: InductionTimecourseHackett2020Adapter,
     PooledPromoterExpressionVaishnav2022Dataset: (
         PooledPromoterExpressionVaishnav2022Adapter

@@ -304,6 +304,9 @@ def _pins_from_constants(
             m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256,
             m.TABLE_S4_FILENAME: m.TABLE_S4_SHA256,
         },
+        "MicroarrayBrauer2008Dataset": lambda: {
+            raw.name: raw.sha256 for raw in m.RAW_FILES
+        },
         "NucleosomePositionBrogaard2012Dataset": lambda: {
             released.filename: released.sha256 for released in m.RELEASED_MAPS
         },

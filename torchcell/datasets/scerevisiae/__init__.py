@@ -20,6 +20,7 @@ from .baryshnikova2010 import SmfBaryshnikova2010Dataset as SmfBaryshnikova2010D
 from .blank2005 import FluxBlank2005Dataset as FluxBlank2005Dataset
 from .bloom2019 import Bloom2019Dataset as Bloom2019Dataset
 from .boocock2025 import Boocock2025Dataset as Boocock2025Dataset
+from .brauer2008 import MicroarrayBrauer2008Dataset as MicroarrayBrauer2008Dataset
 from .brogaard2012 import (
     NucleosomePositionBrogaard2012Dataset as NucleosomePositionBrogaard2012Dataset,
 )
@@ -337,6 +338,8 @@ aulakh_datasets = [
 
 blank_datasets = ["FluxBlank2005Dataset"]
 
+brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
+
 dong_datasets = ["RnaseqDong2021Dataset"]
 
 dutta2026_datasets = ["IsolateBarseqDutta2026Dataset"]
@@ -414,6 +417,7 @@ __all__ = (
     + yoshikawa_datasets
     + aulakh_datasets
     + blank_datasets
+    + brauer2008_datasets
     + dong_datasets
     + dutta2026_datasets
     + guo2018_datasets

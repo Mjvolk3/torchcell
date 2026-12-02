@@ -31,3 +31,18 @@ Reports:
 
 - `/scratch/projects/torchcell-scratch/data/torchcell/scrnaseq_su2023/preprocess/verification_report.json`
 - `/scratch/projects/torchcell-scratch/data/torchcell/bulk_dilution_rnaseq_su2023/preprocess/verification_report.json`
+
+## 2026.12.02 - Independent review
+
+Recount from the mirror files: the TPM matrix has 176 library columns and 6,512 feature rows (92 `ERCC-*`), no repeated feature; `GSE201387_RAW.tar` holds 176 count files of 6,517 rows each (6,512 features plus the five HTSeq summary rows), no repeated row; the two series matrices title 176 unique libraries (single-cell AAS 20, GS 47, isotonic 38, hypotonic 12; bulk AAS 59). Stored LMDB entries: 117 and 59. Released 176, stored 176, difference 0.
+
+Checked: no record is dropped, filtered or deduplicated; no annotation is read to key a record; `A23`/`YAL001C` = 18.77, `A23`/`YGR192C` = 48701.18 and `H6P11`/`ERCC-00002` = 315.44 TPM and 1192 counts match the raw files; four `SOURCED_VALUES` quotes were found verbatim in `paper.md` (sha256 `526b0056...`).
+
+Fixed:
+
+- `Environment.duration_hours` was an untyped None. It now carries a `not_reported_by_primary` gap that quotes the one range the Methods state ("Cells were exposed to the treatment for 0.5 \~ 2.0 h before manual harvest"); no per-library exposure time is released, and none is stated for the bulk population spheroplasts.
+- `read_counts` kept the last value when a count file repeated a row; it now refuses, as `read_tpm` already did.
+
+Rebuilt under slurm jobs 8288 (117 records) and 8289 (59 records) with `--retire-existing --verify`; `run_rnaseq` (job 8290) passed every rule of the table above on both stores.
+
+Not stored, unchanged: the 880 HTSeq summary values (5 per library, written to `preprocess/libraries.json`), and the bulk RNA input amount, which is not a released column. The candidate table row lists accession `GSE201386`; the paper and the deposit are `GSE201387`. That row is left as the owner wrote it.

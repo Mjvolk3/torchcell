@@ -1025,11 +1025,203 @@ id & strain & product & titer (mg/L) & fixed in & reason \\\\
 """
 
 
+class ContrastAxis(BaseModel):
+    """One axis on which the three selected strains differ, or deliberately do not.
+
+    Table 5 is this list transposed: one row per axis, one column per selected
+    strain. Every cell is read from Supplementary Table 1 (strain genotypes) or
+    Supplementary Table 2 (plasmid contents) of the source paper unless the
+    ``locator`` says otherwise, so the table is a reading of the paper's own
+    genotype records rather than a summary of them.
+    """
+
+    #: The row label.
+    axis: str
+    #: The cell for each selected strain, keyed by JC id.
+    cells: dict[str, str]
+    #: Where in the source paper the row was read from.
+    locator: str
+    #: True when the three agree on this axis, which is as informative as a
+    #: difference: it is what the run holds constant.
+    shared: bool = False
+
+
+CONTRAST_AXES: list[ContrastAxis] = [
+    ContrastAxis(
+        axis="background",
+        cells={
+            "JC0050": "YZy452",
+            "JC0043": "YZy91",
+            "JC0051": "YZy452",
+        },
+        locator="Supplementary Table 1",
+    ),
+    ContrastAxis(
+        axis="deletions",
+        cells={
+            "JC0050": r"\textit{ilv3}$\Delta$ \textit{tma29}$\Delta$",
+            "JC0043": (
+                r"\textit{bat1}$\Delta$ \textit{bat2}$\Delta$ "
+                r"\textit{ilv6}$\Delta$"
+            ),
+            "JC0051": r"\textit{ilv3}$\Delta$ \textit{tma29}$\Delta$",
+        },
+        locator="Supplementary Table 1, YZy418/YZy443 and YZy91 rows",
+    ),
+    ContrastAxis(
+        axis="where KIV is made",
+        cells={
+            "JC0050": "cytosol, engineered",
+            "JC0043": "mitochondrion, native",
+            "JC0051": "cytosol, engineered",
+        },
+        locator=(
+            "Supplementary Table 1; the pYZ196 cassette is cytosolic and "
+            "carries no mitochondrial targeting sequence, while YZy91 has no "
+            "engineered pathway at all"
+        ),
+    ),
+    ContrastAxis(
+        axis="heterologous genes in the genome",
+        cells={
+            "JC0050": (
+                r"\gene{Bs\_alsS}, \gene{Ec\_ilvC}\gsup{P2D1-A1} at "
+                r"\gene{ura3} plus extra $\delta$-integrated copies, "
+                r"P\psub{GAL10}-\gene{Ll\_ilvD}"
+            ),
+            "JC0043": "none",
+            "JC0051": (
+                r"\gene{Bs\_alsS}, \gene{Ec\_ilvC}\gsup{P2D1-A1} at "
+                r"\gene{ura3} plus extra $\delta$-integrated copies, "
+                r"P\psub{GAL10}-\gene{Ll\_ilvD}"
+            ),
+        },
+        locator="Supplementary Table 1, YZy447 and YZy452 rows",
+    ),
+    ContrastAxis(
+        axis="other integrated change",
+        cells={
+            "JC0050": r"P\psub{TDH3}-\gene{AFT1}",
+            "JC0043": "none",
+            "JC0051": r"P\psub{TDH3}-\gene{AFT1}",
+        },
+        locator="Supplementary Table 1, YZy447 row",
+    ),
+    ContrastAxis(
+        axis="plasmid cargo",
+        cells={
+            "JC0050": r"\gene{Ll\_ilvD} wild type",
+            "JC0043": r"\gene{ILV6} wild type",
+            "JC0051": r"\gene{Ll\_ilvD}\gsup{I433V}",
+        },
+        locator="Supplementary Table 2, pYZ126, pYZ127 and pYZ353 rows",
+    ),
+    ContrastAxis(
+        axis="what the cargo does",
+        cells={
+            "JC0050": "supplies the missing dehydratase",
+            "JC0043": "restores valine feedback inhibition",
+            "JC0051": "supplies a better dehydratase",
+        },
+        locator=(
+            "the enzyme each gene encodes, with the effect on titer read from "
+            "Fig. 5c and Supplementary Fig. 6b"
+        ),
+    ),
+    ContrastAxis(
+        axis="direction of that effect",
+        cells={
+            "JC0050": "reference",
+            "JC0043": r"down, $\sim$0.55$\times$ its parent",
+            "JC0051": r"up, 3.1$\times$ \strain{JC0050}",
+        },
+        locator="Fig. 5c for the 3.1-fold; Supplementary Fig. 6b bars for YZy91",
+    ),
+    ContrastAxis(
+        axis="inducible elements",
+        cells={
+            "JC0050": r"P\psub{GAL10}, off on glucose",
+            "JC0043": "none",
+            "JC0051": r"P\psub{GAL10}, off on glucose",
+        },
+        locator="Supplementary Table 1, YZy447 row",
+    ),
+    ContrastAxis(
+        axis="light-responsive elements",
+        cells={"JC0050": "none", "JC0043": "none", "JC0051": "none"},
+        locator="Supplementary Table 1; the optogenetic parts are in YZy502",
+        shared=True,
+    ),
+    ContrastAxis(
+        axis="biosensor",
+        cells={
+            "JC0050": r"isobutanol-configured, at \gene{HIS3}",
+            "JC0043": r"isobutanol-configured, at \gene{HIS3}",
+            "JC0051": r"isobutanol-configured, at \gene{HIS3}",
+        },
+        locator="Supplementary Table 1, cassette from pYZ16",
+        shared=True,
+    ),
+    ContrastAxis(
+        axis="plasmid backbone and medium",
+        cells={
+            "JC0050": "CEN, URA3, SC-ura",
+            "JC0043": "CEN, URA3, SC-ura",
+            "JC0051": "CEN, URA3, SC-ura",
+        },
+        locator="Supplementary Table 2; medium reported by colleagues, 2026-12-02",
+        shared=True,
+    ),
+]
+
+
+def table_contrasts() -> str:
+    """Table 5: what separates the three, axis by axis."""
+    order = ["JC0050", "JC0043", "JC0051"]
+    by_id = {s.jc_id: s for s in STRAINS}
+    head = " & ".join(
+        [""] + [rf"\strain{{{j}}}, {by_id[j].paper_name}" for j in order]
+    )
+    rows = []
+    for ax in CONTRAST_AXES:
+        label = rf"\textit{{{ax.axis}}}" if ax.shared else ax.axis
+        cells = [f"{{\\scriptsize {ax.cells[j]}}}" for j in order]
+        rows.append("  " + " & ".join([label] + cells) + r" \\")
+    body = "\n".join(rows)
+    return rf"""%% GENERATED by experiments/W037-isobutanol-scrnaseq/scripts/strain_tables.py
+%% SOURCE: the CONTRAST_AXES records in that script; each axis carries the
+%% locator it was read from. Do not hand-edit.
+\begin{{table}}[H]
+\centering\footnotesize
+\caption[What separates the three]{{What separates the three, axis by axis.
+Rows in \textit{{italic}} are the axes on which the three agree, which is what
+the run holds constant: one host, one biosensor configuration, one plasmid
+backbone, one medium, and no light-responsive element anywhere. Every other row
+is a difference. \strain{{JC0050}} and \strain{{JC0051}} differ on one row only,
+the plasmid cargo, and there by a single amino acid; \strain{{JC0043}} differs
+on every row that is not italic. KIV is
+$\alpha$-ketoisovalerate, the branch point both routes converge
+on.}}\label{{tab:contrasts}}
+\begin{{tabular}}{{@{{}}>{{\raggedright\arraybackslash}}p{{0.17\textwidth}}
+  >{{\raggedright\arraybackslash}}p{{0.25\textwidth}}
+  >{{\raggedright\arraybackslash}}p{{0.22\textwidth}}
+  >{{\raggedright\arraybackslash}}p{{0.25\textwidth}}@{{}}}}
+\toprule
+{head} \\
+\midrule
+{body}
+\bottomrule
+\end{{tabular}}
+\end{{table}}
+"""
+
+
 TABLES = {
     "t1-inventory.tex": table_inventory,
     "t2-selected.tex": table_selected,
     "t3-genotypes.tex": table_genotypes,
     "t4-deferred.tex": table_deferred,
+    "t5-contrasts.tex": table_contrasts,
 }
 
 DOC_DIR = "notes-tex/wet-lab/w037-isobutanol-scrnaseq"

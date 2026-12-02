@@ -95,6 +95,15 @@ from .lopez2024 import (
 from .lopez2024 import (
     IsobutanolValidatedLopez2024Dataset as IsobutanolValidatedLopez2024Dataset,
 )
+from .martinperez2017 import (
+    ProteinTurnoverMartinPerez2017Dataset as ProteinTurnoverMartinPerez2017Dataset,
+)
+from .martinperez2017 import (
+    ProteomeMartinPerez2017Dataset as ProteomeMartinPerez2017Dataset,
+)
+from .martinperez2017 import (
+    ProteomeTimecourseMartinPerez2017Dataset as ProteomeTimecourseMartinPerez2017Dataset,
+)
 from .mcglincy2021 import (
     CrispriGuideFitnessMcGlincy2021Dataset as CrispriGuideFitnessMcGlincy2021Dataset,
 )

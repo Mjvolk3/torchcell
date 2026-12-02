@@ -263,6 +263,10 @@
       "sha256": "0c67657cbbfa82803c9f37589b7192c00344e5c9a04b762bb48dc0a3657ccbf1"
     }
   },
+  "family_soft": {
+    "sha256": "b5ba13f52874327b23ddec2659c5d414aaf7f9eb3ae2d9d5a684baf2ad4834b0",
+    "bytes": 5868907
+  },
   "total_samples": 102,
   "total_non_null_cells": 638112
 }

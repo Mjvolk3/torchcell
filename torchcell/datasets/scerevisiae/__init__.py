@@ -4,6 +4,9 @@
 # Test file: tests/torchcell/datasets/scerevisiae/test___init__.py
 """S. cerevisiae fitness and morphology datasets (Costanzo, Kuzmin, Ohya, Sameith)."""
 
+from .airoldi2016 import (
+    MicroarrayRatioAiroldi2016Dataset as MicroarrayRatioAiroldi2016Dataset,
+)
 from .auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset as EnvChemgenAuesukaree2009Dataset,
 )
@@ -245,6 +248,8 @@ kemmeren_datasets = ["MicroarrayKemmeren2014Dataset"]
 
 hu2007_datasets = ["MicroarrayScoreHu2007Dataset"]
 
+airoldi2016_datasets = ["MicroarrayRatioAiroldi2016Dataset"]
+
 hackett2020_datasets = ["InductionTimecourseHackett2020Dataset"]
 
 vaishnav2022_datasets = ["PooledPromoterExpressionVaishnav2022Dataset"]
@@ -360,6 +365,7 @@ __all__ = (
     + nadal_ribelles_datasets
     + kemmeren_datasets
     + hu2007_datasets
+    + airoldi2016_datasets
     + hackett2020_datasets
     + vaishnav2022_datasets
     + yeastphenome_datasets

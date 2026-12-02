@@ -94,6 +94,9 @@ def _pins_from_constants(
             raw.relpath.rsplit("/", 1)[-1]: raw.sha256
             for raw in (m.SOFT, m.SI_TABLE1_TEXT)
         },
+        "MicroarrayRatioAiroldi2016Dataset": lambda: {
+            raw.name: raw.sha256 for raw in m.RAW_FILES
+        },
         "AminoAcidCooper2010Dataset": lambda: {m.TABLE4_NAME: m.TABLE4_SHA256},
         **{
             name: lambda: {

@@ -752,6 +752,8 @@ class _Su2023Dataset(ExperimentDataset):
 class ScRnaseqSu2023Dataset(_Su2023Dataset):
     """Su 2023's 117 single-cell libraries: full-length RNA-seq TPM and read counts."""
 
+    organism = Organism.scerevisiae
+
     SAMPLE_TYPE: ClassVar[str] = SINGLE_CELL
     MEASUREMENT_TYPE: ClassVar[str] = SINGLE_CELL_MEASUREMENT_TYPE
     REFERENCE_TREATMENT: ClassVar[str] = "isotonic"
@@ -771,6 +773,8 @@ class ScRnaseqSu2023Dataset(_Su2023Dataset):
 @register_dataset
 class BulkDilutionRnaseqSu2023Dataset(_Su2023Dataset):
     """Su 2023's 59 bulk-RNA dilution libraries, made with the single-cell protocol."""
+
+    organism = Organism.scerevisiae
 
     SAMPLE_TYPE: ClassVar[str] = BULK
     MEASUREMENT_TYPE: ClassVar[str] = BULK_MEASUREMENT_TYPE

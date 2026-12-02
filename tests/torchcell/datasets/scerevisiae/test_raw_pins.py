@@ -145,6 +145,8 @@ def _pins_from_constants(
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
         },
+        "ScRnaseqSu2023Dataset": lambda: dict(m.RAW_PINS),
+        "BulkDilutionRnaseqSu2023Dataset": lambda: dict(m.RAW_PINS),
         "EnvChemgenMota2024Dataset": lambda: {
             spec["filename"]: spec["sha256"] for spec in m._ACID_SPECS
         },
@@ -567,6 +569,7 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "PAPER_MD_SHA256",
         (("PDF_REL", "PDF_SHA256", "PDF_FILENAME"),),
     ),
+    ("su2023", "ScRnaseqSu2023Dataset", "TPM_REL", "TPM_SHA256", ()),
     ("smith2006", "FattyAcidSmith2006Dataset", "XLS_REL", "XLS_SHA256", ()),
     ("smith2016", "CrispriChemgenSmith2016Dataset", "EFFECT_REL", "EFFECT_SHA256", ()),
     (

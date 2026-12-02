@@ -1262,6 +1262,55 @@ RNASEQ_DATASETS: dict[str, dict[str, Any]] = {
             page="Nat. Commun. 16 (2025), doi:10.1038/s41467-025-57600-4; FC_genotype.Rdata",
         ),
     },
+    # Su 2023 (GEO GSE201387): one record per released library of wild-type S288C, so
+    # the libraries of a treatment share a genotype and an environment and L1 is the
+    # replicate-group rule; each record names its library by the TPM column label.
+    "scrnaseq_su2023": {
+        "root": "data/torchcell/scrnaseq_su2023",
+        # the 117 `single-cell` libraries: AAS 20, GS 47, isotonic 38, hypotonic 12
+        "expected_count": 117,
+        "replicate_aware": True,
+        "replicate_id_per_library": True,
+        "provenance": Provenance(
+            source_uri=(
+                "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE201nnn/GSE201387/suppl/"
+                "GSE201387_yeast.tpm.tsv.gz"
+            ),
+            citation_key="suTranscriptomicChangesSingle2023",
+            sha256="0cb80a29dadfee378b59b0470fdc19d1f5ef0141506ee8fa42ef111546060cab",
+            method=(
+                "Su 2023 full-length RNA-seq of single S288C spheroplasts: one "
+                "RNASeqExpressionExperiment per released single-cell library, the "
+                "library's RSEM TPM column of GSE201387_yeast.tpm.tsv.gz and its HTSeq "
+                "read counts from GSE201387_RAW.tar over the same 6,512 features; the "
+                "reference is the mean TPM over the 38 isotonic cells"
+            ),
+            page="BMC Genomics 24:88; GEO GSE201387",
+        ),
+    },
+    "bulk_dilution_rnaseq_su2023": {
+        "root": "data/torchcell/bulk_dilution_rnaseq_su2023",
+        # the 59 `bulk` libraries, all of AAS spheroplast RNA
+        "expected_count": 59,
+        "replicate_aware": True,
+        "replicate_id_per_library": True,
+        "provenance": Provenance(
+            source_uri=(
+                "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE201nnn/GSE201387/suppl/"
+                "GSE201387_yeast.tpm.tsv.gz"
+            ),
+            citation_key="suTranscriptomicChangesSingle2023",
+            sha256="0cb80a29dadfee378b59b0470fdc19d1f5ef0141506ee8fa42ef111546060cab",
+            method=(
+                "Su 2023 bulk dilution libraries, made with the single-cell protocol "
+                "from diluted bulk RNA of AAS spheroplasts: one "
+                "RNASeqExpressionExperiment per released bulk library, its RSEM TPM "
+                "column and HTSeq read counts over the same 6,512 features; the "
+                "reference is the mean TPM over the 59 bulk libraries"
+            ),
+            page="BMC Genomics 24:88; GEO GSE201387",
+        ),
+    },
     # The two bacterial compendia. Both release one row per sequenced LIBRARY, so L1 is
     # `replicate_groups` (`replicate_aware`), and L4 is the pinned strain's locus-tag
     # universe. `min_containment` is 1.0 where every measured id must be a locus of the

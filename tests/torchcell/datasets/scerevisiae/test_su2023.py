@@ -191,6 +191,25 @@ def test_read_counts_refuses_an_unexpected_or_repeated_member(tmp_path: Path) ->
         m.read_counts(path)
 
 
+def test_read_counts_refuses_a_repeated_row(tmp_path: Path) -> None:
+    repeated_feature = count_member([1, 2], features=["YAL001C", "YAL001C"])
+    with pytest.raises(ValueError, match="GSM1_C1.* repeats row YAL001C"):
+        m.read_counts(
+            write_counts(
+                tmp_path / "a.tar",
+                {f"GSM1_C1{m.COUNT_MEMBER_SUFFIX}": repeated_feature},
+            )
+        )
+    repeated_summary = gzip.compress(b"YAL001C\t1\nno_feature\t2\nno_feature\t3\n")
+    with pytest.raises(ValueError, match="repeats row no_feature"):
+        m.read_counts(
+            write_counts(
+                tmp_path / "b.tar",
+                {f"GSM1_C1{m.COUNT_MEMBER_SUFFIX}": repeated_summary},
+            )
+        )
+
+
 def _members(**replace: bytes) -> dict[str, bytes]:
     members = {
         f"{lib[1]}_{lib[0]}{m.COUNT_MEMBER_SUFFIX}": count_member(lib[6])
@@ -313,15 +332,23 @@ def test_medium_is_the_s_medium_less_the_treatment_ingredient() -> None:
         m.medium("heat")
 
 
-def test_environment_gaps_temperature_and_aerobicity() -> None:
+def test_environment_gaps_temperature_aerobicity_and_duration() -> None:
     env = m.environment("GS")
     assert env.temperature is None
     assert env.aerobicity is None
     assert env.duration_hours is None
-    assert {(g.field, g.reason) for g in env.provenance_gaps} == {
+    assert [(g.field, g.reason) for g in env.provenance_gaps] == [
         ("temperature", ProvenanceGapReason.not_reported_by_primary),
         ("aerobicity", ProvenanceGapReason.not_reported_by_primary),
-    }
+        ("duration_hours", ProvenanceGapReason.not_reported_by_primary),
+    ]
+    # the gap note quotes the one exposure range the Methods state, verbatim
+    assert m.DURATION_GAP.note is not None
+    quoted = m.DURATION_GAP.note.split("'")[1]
+    assert quoted == (
+        "Cells were exposed to the treatment for 0.5 \\~ 2.0\xa0h before manual harvest"
+    )
+    assert quoted in m.SOURCED_VALUES["treatments"].quote
 
 
 def test_phenotypes_carry_tpm_counts_and_the_library_name() -> None:
@@ -593,11 +620,19 @@ def test_store_holds_one_record_per_released_library(
     ids = [r["experiment"]["phenotype"]["replicate_id"] for r in records]
     assert sorted(ids) == sorted(lib.name for lib in libraries)
     assert len(set(ids)) == n
+    treatment = {lib.name: lib.treatment for lib in libraries}
     for record in records:
         phenotype = record["experiment"]["phenotype"]
         name = phenotype["replicate_id"]
         assert dict(phenotype["expression_tpm"]) == release.tpm[name]
         assert dict(phenotype["expression_count"]) == release.counts[name]
+        environment = record["experiment"]["environment"]
+        assert environment["media"]["name"] == m.medium(treatment[name]).name
+        assert [g["field"] for g in environment["provenance_gaps"]] == [
+            "temperature",
+            "aerobicity",
+            "duration_hours",
+        ]
     group = [
         release.tpm[lib.name]
         for lib in libraries

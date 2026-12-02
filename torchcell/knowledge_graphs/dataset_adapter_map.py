@@ -23,6 +23,7 @@ from torchcell.adapters import (
     AbsoluteGrowthRateChoe2019Adapter,
     AminoAcidCooper2010Adapter,
     AminoAcidMulleder2016Adapter,
+    AminoAcidYu2021Adapter,
     BetaxanthinCachera2023Adapter,
     BiofuelTiterBrunk2016Adapter,
     Bloom2019Adapter,
@@ -158,6 +159,7 @@ from torchcell.adapters import (
     ProteomeSrmSet1Schmidt2016Adapter,
     ProteomeSrmSet2Schmidt2016Adapter,
     ProteomeTimecourseMuenzner2024Adapter,
+    ProteomeYu2021Adapter,
     ProteomeZelezniak2018Adapter,
     PutidaPrecise321Lim2022Adapter,
     RbTnseqBorchert2023Adapter,
@@ -479,6 +481,10 @@ from torchcell.datasets.scerevisiae.wildenhain2015 import (
 from torchcell.datasets.scerevisiae.xue2025 import FattyAcidXue2025Dataset
 from torchcell.datasets.scerevisiae.yoshida2012 import OrganicAcidYoshida2012Dataset
 from torchcell.datasets.scerevisiae.yoshikawa2009 import EnvChemgenYoshikawa2009Dataset
+from torchcell.datasets.scerevisiae.yu2021 import (
+    AminoAcidYu2021Dataset,
+    ProteomeYu2021Dataset,
+)
 from torchcell.datasets.scerevisiae.zelezniak2018 import (
     MetaboliteZelezniak2018Dataset,
     ProteomeZelezniak2018Dataset,
@@ -533,6 +539,8 @@ dataset_adapter_map: dict[type, type] = {
     ProteomeZelezniak2018Dataset: ProteomeZelezniak2018Adapter,
     AminoAcidMulleder2016Dataset: AminoAcidMulleder2016Adapter,
     AminoAcidCooper2010Dataset: AminoAcidCooper2010Adapter,
+    ProteomeYu2021Dataset: ProteomeYu2021Adapter,
+    AminoAcidYu2021Dataset: AminoAcidYu2021Adapter,
     OrganicAcidYoshida2012Dataset: OrganicAcidYoshida2012Adapter,
     IsobutanolScreenLopez2024Dataset: IsobutanolScreenLopez2024Adapter,
     IsobutanolValidatedLopez2024Dataset: IsobutanolValidatedLopez2024Adapter,

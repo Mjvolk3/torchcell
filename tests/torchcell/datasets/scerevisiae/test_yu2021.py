@@ -11,10 +11,12 @@ mirrors and assert the released counts and named values.
 
 from __future__ import annotations
 
+import copy
 import datetime
 import hashlib
 import json
 import os
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -685,3 +687,167 @@ def test_real_release_counts_and_named_values() -> None:
     assert (
         len({y.build_environment(s).model_dump_json() for s in release.samples}) == 14
     )
+
+
+# --------------------------------------------------------------------------- #
+# verify_build on the synthetic stores
+# --------------------------------------------------------------------------- #
+PROTEIN_GATE_NAMES = [
+    "structural",
+    "count",
+    "orf_uniqueness",
+    "value_fidelity",
+    "se_nonnegative",
+    "reference_finite",
+    "measurement_type_consistent",
+    "replicate_id_names_one_replicate",
+]
+METABOLITE_GATE_NAMES = [
+    "structural",
+    "count",
+    "genotype_uniqueness",
+    "value_fidelity",
+    "se_nonnegative",
+    "reference_finite",
+    "measurement_type_consistent",
+]
+RELEASE_RULE_NAMES = [
+    "one_record_per_released_culture",
+    "values_match_release",
+    "environment_is_the_released_culture_condition",
+    "reference_is_the_reference_culture_mean",
+    "every_genotype_is_the_unedited_strain",
+]
+
+
+def _build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cls: type[Any], name: str
+) -> Path:
+    """Build one synthetic store at ``<tmp>/data/torchcell/<name>``, pinned to itself.
+
+    The workbook is written once and copied, so two stores hold the same bytes (a
+    rewritten workbook carries its own timestamp).
+    """
+    root = tmp_path / "data" / "torchcell" / name
+    (root / "raw").mkdir(parents=True)
+    shared = tmp_path / y.DATA_FILENAME
+    if not shared.exists():
+        write_workbook(shared)
+    source = root / "raw" / y.DATA_FILENAME
+    shutil.copyfile(shared, source)
+    monkeypatch.setattr(y, "DATA_SHA256", file_sha256(str(source)))
+    cls(root=str(root)).close_lmdb()
+    return root
+
+
+def _results(report: Any) -> dict[str, Any]:
+    return {result.name: result for result in report.results}
+
+
+def test_verify_build_passes_the_proteome_store_and_names_every_rule(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _build(tmp_path, monkeypatch, y.ProteomeYu2021Dataset, "proteome_yu2021")
+    report = y.verify_build(str(root))
+    # No sibling store beside it, so no L4 is added.
+    assert [r.name for r in report.results] == PROTEIN_GATE_NAMES + RELEASE_RULE_NAMES
+    assert report.passed
+    assert report.dataset_name == "proteome_yu2021"
+    assert report.provenance.sha256 == y.DATA_SHA256
+    results = _results(report)
+    assert results["count"].details == {"observed": 42, "expected": 42}
+    assert results["one_record_per_released_culture"].details == {
+        "n_records": 42,
+        "n_released": 42,
+    }
+    # 42 cultures x the 4 synthetic protein rows.
+    assert results["values_match_release"].details == {
+        "n_stored_cells": 168,
+        "n_released_cells": 168,
+        "n_bad_records": 0,
+    }
+
+
+def test_verify_build_pairs_the_two_stores_at_l4(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _build(tmp_path, monkeypatch, y.ProteomeYu2021Dataset, "proteome_yu2021")
+    root = _build(tmp_path, monkeypatch, y.AminoAcidYu2021Dataset, "amino_acid_yu2021")
+    report = y.verify_build(str(root), data_root=str(tmp_path))
+    assert [r.name for r in report.results] == (
+        METABOLITE_GATE_NAMES + RELEASE_RULE_NAMES + ["paired_store_cultures_agree"]
+    )
+    assert report.passed
+    results = _results(report)
+    assert results["genotype_uniqueness"].details["n_strains"] == 27
+    # 76 measured cells: the synthetic sheet 1d writes NA in the rest.
+    assert results["values_match_release"].details["n_stored_cells"] == 76
+    paired = results["paired_store_cultures_agree"]
+    assert paired.level.name == "L4"
+    assert paired.details == {"n_shared": 27, "differing": []}
+    # The proteome store sees the same 27 shared cultures from its side.
+    other = y.verify_build(str(root.parent / "proteome_yu2021"))
+    assert _results(other)["paired_store_cultures_agree"].details["n_shared"] == 27
+
+
+def test_verify_build_refuses_a_root_that_is_neither_store(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="is not a Yu 2021 store"):
+        y.verify_build(str(tmp_path / "proteome_messner2021"))
+
+
+def _record(sample: int, value: float, rate: float) -> dict[str, Any]:
+    return {
+        "experiment": {
+            "phenotype": {
+                "replicate_id": str(sample),
+                "metabolite_level": {"A": value},
+            },
+            "environment": {"dilution_rate_per_hour": rate},
+            "genotype": {"perturbations": []},
+        }
+    }
+
+
+def test_paired_cultures_names_a_culture_whose_environments_differ() -> None:
+    ours = [_record(4, 1.0, 0.1), _record(5, 1.0, 0.1), _record(7, 1.0, 0.2)]
+    theirs = [_record(4, 9.0, 0.1), _record(5, 9.0, 0.3), _record(8, 9.0, 0.2)]
+    result = y.check_paired_cultures(ours, theirs)
+    assert result.passed is False
+    assert result.details == {"n_shared": 2, "differing": ["5"]}
+    # No shared culture is a failure, not a vacuous pass.
+    assert y.check_paired_cultures(ours[2:], theirs[2:]).passed is False
+
+
+def test_release_rules_fail_on_a_store_that_departs_from_the_workbook(
+    workbook: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _build(tmp_path, monkeypatch, y.AminoAcidYu2021Dataset, "amino_acid_yu2021")
+    from torchcell.verification.runners import load_records
+
+    records = load_records(str(root))
+    release = y.read_release(workbook)
+    records = records[1:]  # a culture is missing
+    # Records share interned sub-objects, so the edited record is its own copy.
+    first = records[0] = copy.deepcopy(records[0])
+    key = next(iter(first["experiment"]["phenotype"]["metabolite_level"]))
+    first["experiment"]["phenotype"]["metabolite_level"][key] += 1.0
+    first["reference"]["phenotype_reference"]["metabolite_level"][key] += 1.0
+    first["experiment"]["environment"]["dilution_rate_per_hour"] = 9.0
+    first["experiment"]["genotype"]["perturbations"] = [{"systematic_gene_name": "X"}]
+    results = {
+        r.name: r
+        for r in y.check_values_match_release(records, release, "metabolite_level")
+    }
+    assert [r.passed for r in results.values()] == [False] * 5
+    assert results["one_record_per_released_culture"].details == {
+        "n_records": 26,
+        "n_released": 27,
+    }
+    assert results["values_match_release"].details["n_bad_records"] == 1
+    assert results["environment_is_the_released_culture_condition"].details == {
+        "n_bad": 1
+    }
+    assert results["reference_is_the_reference_culture_mean"].details == {"n_bad": 1}
+    assert results["every_genotype_is_the_unedited_strain"].details == {
+        "n_perturbed": 1
+    }

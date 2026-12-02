@@ -1,0 +1,57 @@
+# torchcell/adapters/conf/amino_acid_yu2021_adapter.yaml
+# [[torchcell.adapters.conf.amino_acid_yu2021_adapter.yaml]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/conf/amino_acid_yu2021_adapter.yaml
+# Test file: tests/torchcell/adapters/test_yu2021_amino_acid_adapter.py
+#
+# Yu 2021 CEN.PK113-7D chemostats: MetaboliteExperiment records, one per chemostat culture of sheet 1d
+# (intracellular amino acids, umol/gDW).
+# Every genotype is empty (the unedited strain), so no perturbation node or
+# perturbation->genotype edge is enabled. The records differ in the ENVIRONMENT: the
+# feed (glucose and nitrogen source) is the media node, and the dilution rate and
+# aerobicity are properties of the environment node. No environment perturbation is
+# stored, so those methods stay off.
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "metabolite phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "metabolite phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

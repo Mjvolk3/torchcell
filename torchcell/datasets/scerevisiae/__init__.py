@@ -85,6 +85,8 @@ from .sameith2015 import (
 )
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
 from .smith2016 import CrispriChemgenSmith2016Dataset as CrispriChemgenSmith2016Dataset
+from .su2023 import BulkDilutionRnaseqSu2023Dataset as BulkDilutionRnaseqSu2023Dataset
+from .su2023 import ScRnaseqSu2023Dataset as ScRnaseqSu2023Dataset
 from .vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset as PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -194,6 +196,7 @@ puddu2019_datasets = ["GenomeArchitecturePuddu2019Dataset"]
 piotrowski2017_datasets = ["EnvChemgenPiotrowski2017Dataset"]
 
 smith2016_datasets = ["CrispriChemgenSmith2016Dataset"]
+su2023_datasets = ["ScRnaseqSu2023Dataset", "BulkDilutionRnaseqSu2023Dataset"]
 
 baryshnikova_datasets = ["SmfBaryshnikova2010Dataset"]
 
@@ -249,6 +252,7 @@ __all__ = (
     + puddu2019_datasets
     + piotrowski2017_datasets
     + smith2016_datasets
+    + su2023_datasets
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets

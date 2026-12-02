@@ -24,6 +24,7 @@ from typing import Any
 import pytest
 
 from torchcell.data import ManifestPinMismatchError
+from torchcell.data.experiment_dataset import RawSha256MismatchError
 from torchcell.datamodels.schema import (
     ConcentrationUnit,
     Genotype,
@@ -565,6 +566,173 @@ def test_process_writes_one_record_per_sample_and_the_two_ledgers(
         "columns_not_stored": ["R_MEAN_SIGNAL", "G_MEAN_SIGNAL"],
         "cells_not_stored": 48,
     }
+
+
+# --------------------------------------------------------------------------- #
+# verify_build
+# --------------------------------------------------------------------------- #
+def _verified_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mirror_soft: str | None = None
+) -> tuple[Path, Path]:
+    """A synthetic store plus a data root whose raw mirror holds ``mirror_soft``."""
+    root = _raw_root(tmp_path, _soft_text(), _matrix_text())
+    b.MicroarrayBrauer2008Dataset(root=str(root)).close_lmdb()
+    data_root = tmp_path / "dr"
+    soft = _write_gz(
+        data_root / b.RAW_DIR_REL / b.SOFT.relpath, mirror_soft or _soft_text()
+    )
+    monkeypatch.setattr(b, "SOFT", b.SOFT.model_copy(update={"sha256": _sha(soft)}))
+    monkeypatch.setattr(b, "SOURCED_VALUES", ())
+    monkeypatch.setattr(
+        "torchcell.verification.runners._sgd_gene_set",
+        lambda data_root: {"YAL001C", "YBR001C"},
+    )
+    return root, data_root
+
+
+def _rows(report: Any) -> dict[str, Any]:
+    return {result.name: result for result in report.results}
+
+
+def test_verify_build_passes_a_store_that_is_the_release(
+    synthetic: None,
+    tmp_path: Path,
+    raw_pin_calls: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, data_root = _verified_store(tmp_path, monkeypatch)
+    report = b.verify_build(str(root), str(data_root))
+    assert report.dataset_name == "microarray_brauer2008"
+    assert report.provenance.citation_key == b.CITATION_KEY
+    assert report.passed is True
+    rows = _rows(report)
+    assert list(rows) == [
+        "structural",
+        "count",
+        "name_completeness",
+        "released_value_fidelity",
+        "reference_log2_zero",
+        "sourced_value_audit",
+        "released_name_containment_sgd",
+    ]
+    assert rows["count"].details == {"observed": 4, "expected": 4}
+    assert rows["name_completeness"].details == {
+        "n_layers": 16,
+        "n_name_sets": 1,
+        "n_names": [4],
+    }
+    assert rows["released_value_fidelity"].details == {
+        "n_stored": 4,
+        "n_released": 4,
+        "n_stored_not_released": 0,
+        "n_released_not_stored": 0,
+    }
+    assert rows["reference_log2_zero"].message == (
+        "0 of 16 reference log2 ratios are not 0"
+    )
+    assert rows["sourced_value_audit"].details == {"n_sourced": 0, "failed": []}
+    containment = rows["released_name_containment_sgd"]
+    assert containment.passed is True
+    assert containment.message == (
+        "finding: 1 of 4 released feature names are S288C gene ids"
+    )
+    assert containment.details == {
+        "n_names": 4,
+        "n_absent": 3,
+        "absent_head": ["BrightCorner", "NegativeControl", "YEL021W"],
+    }
+
+
+def test_verify_build_fails_a_store_that_differs_from_the_mirror_release(
+    synthetic: None,
+    tmp_path: Path,
+    raw_pin_calls: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One released VALUE changed in the mirror: the stored record of that sample is
+    not in the release, and the released sample is not stored.
+    """
+    changed = _soft_text().replace("1.25", "1.5", 1)
+    assert changed != _soft_text()
+    root, data_root = _verified_store(tmp_path, monkeypatch, mirror_soft=changed)
+    monkeypatch.setenv("DATA_ROOT", str(data_root))
+    report = b.verify_build(str(root))
+    assert report.passed is False
+    fidelity = _rows(report)["released_value_fidelity"]
+    assert fidelity.passed is False
+    assert fidelity.details == {
+        "n_stored": 4,
+        "n_released": 4,
+        "n_stored_not_released": 1,
+        "n_released_not_stored": 1,
+    }
+    assert fidelity.message == (
+        "1 stored records are not in the GSE8825 release and 1 released samples "
+        "are not stored"
+    )
+
+
+def test_verify_build_refuses_a_mirror_file_off_its_pin(
+    synthetic: None,
+    tmp_path: Path,
+    raw_pin_calls: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, data_root = _verified_store(tmp_path, monkeypatch)
+    monkeypatch.setattr(b, "SOFT", b.SOFT.model_copy(update={"sha256": "0" * 64}))
+    with pytest.raises(RawSha256MismatchError):
+        b.verify_build(str(root), str(data_root))
+
+
+def test_the_verification_rows_fail_on_what_they_guard() -> None:
+    """Closed forms: a record short one name, a nonzero reference ratio, and a quote
+    that is not in its file.
+    """
+    full = {"YAL001C": 0.0, "YEL021W": 0.0}
+    short = {"YAL001C": 0.5}
+
+    def record(log2: dict[str, float], reference: dict[str, float]) -> dict[str, Any]:
+        return {
+            "experiment": {
+                "phenotype": {"expression_log2_ratio": log2, "expression": full}
+            },
+            "reference": {
+                "phenotype_reference": {
+                    "expression_log2_ratio": reference,
+                    "expression": full,
+                }
+            },
+        }
+
+    completeness = b._l1_name_completeness([record(full, full), record(short, full)])
+    assert completeness.passed is False
+    assert completeness.details == {"n_layers": 8, "n_name_sets": 2, "n_names": [1, 2]}
+    zero = b._l3_reference_zero([record(full, {"YAL001C": 0.0, "YEL021W": 0.25})])
+    assert zero.passed is False
+    assert zero.message == "1 of 2 reference log2 ratios are not 0"
+
+
+def test_the_provenance_audit_names_a_quote_that_left_its_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paper = tmp_path / b.CITATION_KEY / b.PAPER_MD
+    paper.parent.mkdir(parents=True)
+    paper.write_text("grown in chemostats at six rates")
+    monkeypatch.setattr(b, "PAPER_MD_SHA256", _sha(paper))
+    held = b._paper(6, "at six rates", page="Methods")
+    gone = b._paper(7, "at seven rates", page="Methods")
+    monkeypatch.setattr(b, "SOURCED_VALUES", (held,))
+    passed = b._l3_provenance_audit(str(tmp_path))
+    assert (passed.passed, passed.message) == (
+        True,
+        "1 sourced values backed by verbatim quotes",
+    )
+    monkeypatch.setattr(b, "SOURCED_VALUES", (held, gone))
+    failed = b._l3_provenance_audit(str(tmp_path))
+    assert failed.passed is False
+    assert failed.message == "1/2 sourced values failed the audit"
+    assert failed.details["n_sourced"] == 2
+    assert len(failed.details["failed"]) == 1
 
 
 def test_process_refuses_a_series_matrix_that_disagrees(

@@ -90,7 +90,7 @@ import logging
 import os
 import os.path as osp
 from collections import Counter
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -105,6 +105,7 @@ from torchcell.data import (
     post_process,
     verify_raw_files,
 )
+from torchcell.data.experiment_dataset import verify_sha256
 from torchcell.datamodels.compound_identity import resolved_compound
 from torchcell.datamodels.schema import (
     ComponentDefinition,
@@ -132,11 +133,18 @@ from torchcell.sequence.genome.registry import (
     SCEREVISIAE_CENPK113_7D,
     SCEREVISIAE_CENPK113_7D_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.levels import l0_structural, l1_count, l3_convention
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
     SourcedValue,
+    audit_sourced_value,
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -1235,6 +1243,181 @@ class MicroarrayBrauer2008Dataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """Experiment construction is handled inline in process() for this dataset."""
         raise NotImplementedError
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4)
+# --------------------------------------------------------------------------- #
+DATASET_NAME = "microarray_brauer2008"
+
+VERIFICATION_PROVENANCE = Provenance(
+    source_uri=f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={GEO_SERIES}",
+    citation_key=CITATION_KEY,
+    sha256=SOFT.sha256,
+    method=(
+        f"{GEO_SERIES} family SOFT ({GEO_PLATFORM}): one record per array, VALUE = "
+        "log2(R_PROCESSED_SIGNAL/G_PROCESSED_SIGNAL) of the chemostat (Cy5) over the "
+        "glucose-limited D = 0.25 per hour reference (Cy3), the features of one "
+        "released name combined by their mean"
+    ),
+    page="Mol Biol Cell 19:352, Materials and Methods",
+)
+
+
+def _l1_name_completeness(records: Sequence[dict[str, Any]]) -> LevelResult:
+    """L1: every record carries the same released names in each stored layer."""
+    layers = [
+        frozenset(layer)
+        for record in records
+        for layer in (
+            record["experiment"]["phenotype"]["expression_log2_ratio"],
+            record["experiment"]["phenotype"]["expression"],
+            record["reference"]["phenotype_reference"]["expression_log2_ratio"],
+            record["reference"]["phenotype_reference"]["expression"],
+        )
+    ]
+    distinct = set(layers)
+    return LevelResult(
+        level=Level.L1,
+        name="name_completeness",
+        passed=len(distinct) == 1,
+        message=f"{len(layers)} stored layers carry {len(distinct)} distinct name set(s)",
+        details={
+            "n_layers": len(layers),
+            "n_name_sets": len(distinct),
+            "n_names": sorted(len(names) for names in distinct),
+        },
+    )
+
+
+def _l2_released_fidelity(
+    records: Sequence[dict[str, Any]], release: SoftRelease
+) -> LevelResult:
+    """L2: the stored records are the records the release builds, each exactly once.
+
+    A stored record names no GSM, so the comparison is a multiset one: every stored
+    (experiment, reference) pair is validated back into its schema class and matched
+    against one not-yet-matched pair rebuilt from the pinned SOFT file.
+    """
+    expected = list(build_records(release, MicroarrayBrauer2008Dataset.__name__))
+    unmatched_stored = 0
+    for record in records:
+        pair = (
+            MicroarrayExpressionExperiment.model_validate(record["experiment"]),
+            MicroarrayExpressionExperimentReference.model_validate(record["reference"]),
+        )
+        if pair in expected:
+            expected.remove(pair)
+        else:
+            unmatched_stored += 1
+    passed = unmatched_stored == 0 and not expected
+    return LevelResult(
+        level=Level.L2,
+        name="released_value_fidelity",
+        passed=passed,
+        message=(
+            f"{len(records)} stored records equal the {GEO_SERIES} release exactly"
+            if passed
+            else f"{unmatched_stored} stored records are not in the {GEO_SERIES} "
+            f"release and {len(expected)} released samples are not stored"
+        ),
+        details={
+            "n_stored": len(records),
+            "n_released": len(release.samples),
+            "n_stored_not_released": unmatched_stored,
+            "n_released_not_stored": len(expected),
+        },
+    )
+
+
+def _l3_reference_zero(records: Sequence[dict[str, Any]]) -> LevelResult:
+    """L3: the reference channel states the neutral log2 ratio 0 for every name."""
+    values = [
+        float(value)
+        for record in records
+        for value in record["reference"]["phenotype_reference"][
+            "expression_log2_ratio"
+        ].values()
+    ]
+    nonzero = sum(1 for value in values if value != 0.0)
+    return l3_convention(
+        "reference_log2_zero",
+        nonzero == 0,
+        detail=f"{nonzero} of {len(values)} reference log2 ratios are not 0",
+    )
+
+
+def _l3_provenance_audit(library_root: str) -> LevelResult:
+    """L3: every sourced quote is still verbatim in its sha256-pinned mirror file."""
+    results = [audit_sourced_value(sv, library_root) for sv in SOURCED_VALUES]
+    failed = [r.details for r in results if not r.passed]
+    return LevelResult(
+        level=Level.L3,
+        name="sourced_value_audit",
+        passed=not failed,
+        message=(
+            f"{len(results)} sourced values backed by verbatim quotes"
+            if not failed
+            else f"{len(failed)}/{len(results)} sourced values failed the audit"
+        ),
+        details={"n_sourced": len(results), "failed": failed},
+    )
+
+
+def _l4_sgd_containment(
+    records: Sequence[dict[str, Any]], sgd_genes: set[str]
+) -> LevelResult:
+    """L4 finding: how many released feature names are S288C gene ids.
+
+    A FINDING, never a gate (the genome is a separate layer and does not fail a
+    store): the array carries controls and names R64 does not hold, all stored as
+    released, so the row always passes and the message carries the count.
+    """
+    names: set[str] = set()
+    for record in records:
+        names.update(record["experiment"]["phenotype"]["expression_log2_ratio"])
+    absent = sorted(names - sgd_genes)
+    return LevelResult(
+        level=Level.L4,
+        name="released_name_containment_sgd",
+        passed=True,
+        message=f"finding: {len(names) - len(absent)} of {len(names)} released "
+        "feature names are S288C gene ids",
+        details={
+            "n_names": len(names),
+            "n_absent": len(absent),
+            "absent_head": absent[:20],
+        },
+    )
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """L0-L4 for a built store, re-reading the released bytes from the raw mirror."""
+    from pydantic import TypeAdapter
+
+    from torchcell.datamodels.schema import ExperimentType
+    from torchcell.verification import runners
+
+    data_root = data_root or _data_root()
+    records = runners.load_records(dataset_root)
+    report = VerificationReport(
+        dataset_name=DATASET_NAME, provenance=VERIFICATION_PROVENANCE
+    )
+    report.add(
+        l0_structural(
+            (record["experiment"] for record in records),
+            TypeAdapter(ExperimentType).validate_python,
+        )
+    )
+    report.add(l1_count(len(records), N_GEO_SAMPLES))
+    report.add(_l1_name_completeness(records))
+    soft_path = raw_mirror_dir(data_root) / SOFT.relpath
+    verify_sha256(soft_path, SOFT.sha256)
+    report.add(_l2_released_fidelity(records, read_soft(soft_path)))
+    report.add(_l3_reference_zero(records))
+    report.add(_l3_provenance_audit(osp.join(data_root, "torchcell-library")))
+    report.add(_l4_sgd_containment(records, runners._sgd_gene_set(data_root)))
+    return report
 
 
 def main() -> None:

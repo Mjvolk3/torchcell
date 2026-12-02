@@ -35,6 +35,9 @@ from .borchert2023_contrast_adapter import (
 from .borchert2024_adapter import (
     RbTnseqBorchert2024Adapter as RbTnseqBorchert2024Adapter,
 )
+from .brauer2008_adapter import (
+    MicroarrayBrauer2008Adapter as MicroarrayBrauer2008Adapter,
+)
 from .brunk2016_exometabolite_adapter import (
     ExometaboliteBrunk2016Adapter as ExometaboliteBrunk2016Adapter,
 )
@@ -481,6 +484,7 @@ oduibhir2014_adapters = ["SmfODuibhir2014Adapter"]
 expression_adapters = [
     "MicroarrayKemmeren2014Adapter",
     "MicroarrayScoreHu2007Adapter",
+    "MicroarrayBrauer2008Adapter",
     "SmMicroarraySameith2015Adapter",
     "DmMicroarraySameith2015Adapter",
     "CaudalPanTranscriptome2024Adapter",

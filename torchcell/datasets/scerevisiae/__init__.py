@@ -17,6 +17,7 @@ from .aulakh2025 import (
     EnvMetalDepletionFitnessAulakh2025Dataset as EnvMetalDepletionFitnessAulakh2025Dataset,
 )
 from .baryshnikova2010 import SmfBaryshnikova2010Dataset as SmfBaryshnikova2010Dataset
+from .blank2005 import FluxBlank2005Dataset as FluxBlank2005Dataset
 from .bloom2019 import Bloom2019Dataset as Bloom2019Dataset
 from .boocock2025 import Boocock2025Dataset as Boocock2025Dataset
 from .brogaard2012 import (
@@ -320,6 +321,8 @@ aulakh_datasets = [
     "EnvMetalDepletionEffectAulakh2025Dataset",
 ]
 
+blank_datasets = ["FluxBlank2005Dataset"]
+
 dong_datasets = ["RnaseqDong2021Dataset"]
 
 guo2018_datasets = [
@@ -393,6 +396,7 @@ __all__ = (
     + weinberg2016_datasets
     + yoshikawa_datasets
     + aulakh_datasets
+    + blank_datasets
     + dong_datasets
     + guo2018_datasets
     + mcglincy2021_datasets

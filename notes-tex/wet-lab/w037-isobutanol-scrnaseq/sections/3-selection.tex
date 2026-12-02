@@ -9,7 +9,7 @@
 %% from the primary article and its Supplementary Information, locators given in
 %% place.
 
-\section{The three to sequence\secstatus{todo}}\label{sec:selection}
+\section{The four to sequence\secstatus{todo}}\label{sec:selection}
 
 Six strains are already streaked, cultured and
 fixed\external{colleagues, 2026-12-02}: \strain{JC0052}, \strain{JC0043},
@@ -27,9 +27,22 @@ confounded with the genotype. The five SC-ura samples also each kept selection
 for their plasmid through the fermentation, which is what keeps a plasmid-free
 subpopulation out of them.
 
-Three of the five SC-ura samples are sequenced first: \strain{JC0050},
-\strain{JC0043} and \strain{JC0051}, a titer ladder of roughly 73, 118 and
-227\,mg/L with no medium term anywhere in it.
+Four of the six are sequenced, and they divide into two isogenic pairs.
+\strain{JC0050} and \strain{JC0051} are YZy452 with two versions of one
+plasmid cargo, roughly 73 against 227\,mg/L. \strain{JC0052} and
+\strain{JC0043} are YZy91 with and without an \gene{ILV6} plasmid, roughly 190
+against 100\,mg/L. Each pair has one candidate cause, which no three-sample
+arrangement of this material achieves twice, and the two run in opposite
+directions: the first pair adds catalytic capacity, the second restores
+regulation.
+
+The pairs are not equally clean, and the difference is worth stating plainly.
+The YZy452 pair shares its medium, so the only thing separating its two
+samples is the plasmid cargo. The YZy91 pair does not: \strain{JC0052} carries
+no plasmid and so was grown in CSM, which puts uracil alongside the plasmid as
+a candidate cause for every gene that separates it from \strain{JC0043}. That
+pair therefore gives a direction, supported by the biosensor as well as the
+titer, rather than an attribution.
 
 \input{tables/t2-selected}
 
@@ -51,7 +64,7 @@ cytosolic isobutanol pathway and the isobutanol-configured biosensor at
 against \gene{Ll\_ilvD}\gsup{I433V}, and \strain{JC0051} produces
 227\,$\pm$\,13\,mg/L from 15\% glucose, 3.1 times \strain{JC0050} at
 $P<0.0001$ (\mbox{Fig.~5c}). That is the largest measured difference in the set
-and the only stated titer among the three, and because the two strains are
+and the only stated titer among the four, and because the two strains are
 otherwise identical a transcriptional difference between them has one candidate
 cause. Both deletions in the background, \gene{ILV3} and \gene{TMA29}, are
 genes a deletion screen reports on.
@@ -90,11 +103,11 @@ derived the same way from a different figure. The Supplementary
 \mbox{Fig.~6b} bar for the same strain reads nearer 100, which is agreement to
 the width of a bar and no better. Their ordering is therefore not something
 this document can defend to better than the nearest tens, which is one more
-reason to measure all three titers in the run itself.
+reason to measure all four titers in the run itself.
 
 \input{tables/t3-genotypes}
 
-\notesec{The biosensor reads production per cell in two of the three}
+\notesec{The biosensor reads production per cell within each pair}
 Median fluorescence intensity tracks titer across the YZy452 retransformants
 with $R^{2}=0.95$, measured after 13\,h of growth in 2\% glucose
 (Supplementary \mbox{Fig.~15c}), and across the YZy91 retransformants with
@@ -107,17 +120,17 @@ cytometry rather than the fermentation: the Methods specify that growth media
 for flow cytometry and sorting of \gene{ILV6} samples carry four times the
 usual valine, 2.4\,mM, which is how a strain whose plasmid restores valine
 inhibition is made to show that inhibition. The 48\,h fermentation behind every
-titer here carries no added valine, so the three share one fermentation medium
+titer here carries no added valine, so the four share one fermentation medium
 and \strain{JC0043} alone has a cytometry condition of its own.
 The biosensor responds linearly to
 $\alpha$-isopropylmalate below about 80\,$\mu$M and loses linearity above it
 (Supplementary \mbox{Fig.~3a}); both fits hold to 378\,mg/L, above anything in
 this run, so the reporter still separates strains across the range used here.
 
-\notesec{What separates the three, in full}
-Table~\ref{tab:contrasts} sets the three against each other row by row. The
-short version is that \strain{JC0050} and \strain{JC0051} differ on exactly one
-row, and \strain{JC0043} differs on every row that is not held constant.
+\notesec{What separates the four, in full}
+Table~\ref{tab:contrasts} sets the four against each other row by row. Within
+the YZy452 pair exactly one row differs; within the YZy91 pair the plasmid
+rows and the medium row differ; across the two pairs almost everything does.
 
 \input{tables/t5-contrasts}
 
@@ -150,7 +163,7 @@ the whole route waits on.
 acetohydroxyacid synthase, and what it regulates is inhibition by valine. YZy91
 has it deleted, so the first step of the native route runs without that
 feedback; supplying \gene{ILV6} from P\psub{TDH3} puts the feedback back, more
-strongly than the native promoter would. So the three plasmids are two kinds of
+strongly than the native promoter would. So the plasmids here are two kinds of
 object: two cargoes that add catalytic capacity to a route that lacks it, and
 one that restores regulation to a route that had it removed.
 
@@ -169,13 +182,13 @@ P\psub{TDH3}-\gene{AFT1}, overexpressing the iron-regulon transcription factor,
 which supports the iron-sulfur cluster that dihydroxyacid dehydratase needs. It
 is in both \strain{JC0050} and \strain{JC0051} and in neither of the others.
 For a transcriptome it is worth knowing in advance that the iron regulon is
-driven in two of the three samples by construction, so iron-responsive genes
+driven in two of the four samples by construction, so iron-responsive genes
 are not evidence about production in this comparison.
 
-\emph{Nothing in the three is light-responsive, and only one inducible element
+\emph{Nothing in the four is light-responsive, and only one inducible element
 appears at all.} The optogenetic parts in this paper, OptoEXP and OptoINVRT7
 under P\psub{C120}, are confined to \strain{JC0053} and are not in either
-background here. The only inducible promoter among the three is the
+background here. The only inducible promoter among the four is the
 P\psub{GAL10} on the chromosomal \gene{Ll\_ilvD} of YZy452, which stays off for
 the whole fermentation and is the reason the plasmid is load-bearing.
 
@@ -185,36 +198,41 @@ carbon source, one 48\,h protocol. The two plasmids in the YZy452 pair even
 share their promoter and terminator, so the pair differs by three nucleotides
 in a coding sequence and by nothing else that was designed.
 
-\notesec{JC0052 is fixed and is still not the third sample}
-\strain{JC0052} is the strongest candidate among the three fixed samples not
-selected, and on titer it would be the obvious one: Supplementary
-\mbox{Fig.~6b} puts YZy91 near 190\,mg/L, above everything here but
-\strain{JC0051}, and because it carries no plasmid its sample holds no
-plasmid-free subpopulation. At roughly 190 against 227 it would also pair with
-\strain{JC0051} as two strains near the same titer reached by entirely
-different machinery, which is the comparison that would test whether a
-production signature is particular to one background.
+\notesec{What JC0052 adds, and the one thing it costs}
+\strain{JC0052} is the highest producer of the four by every read but
+\strain{JC0051}'s. Supplementary \mbox{Fig.~6} measures it twice as a control:
+the titer bar near 190\,mg/L with replicate points from roughly 170 to 215,
+and the biosensor near 118 arbitrary units, with its empty-vector form level
+with it in both panels. The corresponding bars for \strain{JC0043} are near
+100\,mg/L and near 75 units, so the reporter and the gas chromatograph agree
+on direction and roughly on size, a fall of about 1.6-fold in fluorescence
+against about 1.9-fold in titer.
 
-CSM is what rules it out. The sample differs from the other five in its medium
-as well as its genotype, and uracil acts on pyrimidine biosynthesis and the
-\gene{URA} genes directly, so every gene that separates \strain{JC0052} from
-another sample has two candidate causes and no way to tell them apart. The
-confound is in the fixed cells, so no analysis removes it and no later
-decision undoes it. Sequencing \strain{JC0052} is worth doing when the
-question is about its own background, read against another CSM sample; it is
-not worth spending one of three slots on a sample that cannot be compared with
-the other two.
+It also carries no plasmid, which is worth something in single-cell data: its
+sample holds no plasmid-free subpopulation to gate out, because there is no
+plasmid to lose. And it is the only sample here whose isobutanol comes from
+entirely unmodified metabolism, no integration but the biosensor and nothing
+heterologous anywhere.
+
+The cost is the medium. CSM was unavoidable for a \gene{ura3-52} strain with
+no \gene{URA3} plasmid, and uracil acts on pyrimidine biosynthesis and the
+\gene{URA} genes directly, so a gene that separates \strain{JC0052} from any
+other sample has two candidate causes. The confound is in the fixed cells, so
+no analysis removes it. What it does not spoil is the direction: a difference
+that the biosensor and the titer both report, and that the mechanism predicts,
+is not an artifact of uracil.
 
 \notesec{What this selection buys, and what it costs}
-All three samples exist, all three were grown in SC-ura under one 48\,h
-protocol on one carbon source, and the set spans roughly threefold in titer
-with one attributable contrast inside it. Cytometry on the retained material
-checks each sample before any of it is committed to sequencing.
+All four samples exist, all four were fermented 48\,h on one carbon source,
+and the set spans roughly threefold in titer with two controlled contrasts
+inside it rather than one. Both routes to isobutanol, the engineered cytosolic
+one and the native one, are represented by a pair rather than by a single
+point, so a transcriptional signature can be asked to appear in both.
 
 The cost is the zero point and part of the attribution. No off state was
 fixed, so the ladder starts at a producing strain, nothing in the run measures
 this chassis with the pathway off, and the difference between a producing cell
-and a non-producing one has to be inferred from the slope across three
-producing states. Only one of the three comparisons is controlled. And one
-carbon source and one assay format mean nothing here speaks to how the
+and a non-producing one has to be inferred from the slope across four
+producing states. One of the two pairs carries a medium term it cannot shed.
+And one carbon source and one assay format mean nothing here speaks to how the
 signature behaves under a different one.

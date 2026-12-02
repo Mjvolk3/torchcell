@@ -2,14 +2,14 @@
 %% SOURCE: experiments/W037-isobutanol-scrnaseq/scripts/strain_tables.py
 \begin{table}[H]\centering
 \footnotesize
-\caption[Held back]{The nine held back from the first run, with the reason in
-each case. Six of them were never cultured, so they are not available to this
-run at all. The three that were fixed are \strain{JC0052},
-\strain{JC0044} and \strain{JC0045}: the first was grown in CSM rather
-than SC-ura and so carries a medium difference the other samples do not, and
-the other two have no absolute titer anywhere in the artifacts held, only the
-ratio between them. Those three stay available, and
-Section~\ref{sec:before} says what would bring each of them in.
+\caption[Held back]{The eight held back. Six were never cultured, so they are
+not available to this run at all: four make isopentanol rather than isobutanol
+and \strain{JC0053} needs a light schedule, which leaves \strain{JC0049}
+as the only one worth culturing next. The other two,
+\strain{JC0044} and \strain{JC0045}, exist as fixed SC-ura cells and are
+held back only because neither has an absolute titer in anything held, just
+the ratio between them; they are the cheapest addition available if the Source
+Data file is obtained. Section~\ref{sec:before} says what each one waits on.
 The key below the table says how each titer is
 known.}\label{tab:deferred}
 \begin{tabular}{lllllp{0.36\textwidth}}
@@ -28,12 +28,10 @@ JC0048 & YZy148 + LEU4dS547 & isopentanol & \textbf{842 $\pm$ 23} & -- & {\scrip
 \addlinespace
 JC0049 & YZy452 & isobutanol & \textbf{310 $\pm$ 15} & -- & {\scriptsize not cultured for this run. It is the off state on glucose, where Supplementary \mbox{Fig.~13a} plots it and its empty-vector form at zero, and transforming it with empty \texttt{pYZ125} would put that off state on SC-ura inside the background two of the selected three already share} \\
 \addlinespace
-JC0052 & YZy91 & isobutanol & $\sim$190\,$^{\ddagger}$ & CSM & {\scriptsize fixed, but grown in CSM rather than SC-ura, because it carries no plasmid and the parent is \gene{ura3-52}. Uracil in the medium is not inert for a transcriptome, so medium is confounded with genotype in this sample and the confound is already fixed into the cells} \\
-\addlinespace
 JC0053 & YZy502 & isobutanol & not reported & -- & {\scriptsize not cultured for this run. Triple \textit{pdc}$\Delta$ with \gene{PDC1} restored only under a blue-light promoter, so growth and production are separate light phases and a light-shift response would sit on top of the production response} \\
 \addlinespace
 JC0054 & SHy134 & isopentanol & not reported & -- & {\scriptsize not cultured for this run, and makes isopentanol} \\
 \bottomrule
-\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty;\quad $\ddagger$ not a reported value: stated of the parent strains and inferred here, with the reasoning in the prose beside the table} \\
+\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty} \\
 \end{tabular}
 \end{table}

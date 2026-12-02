@@ -1,34 +1,42 @@
 %% GENERATED FILE -- do not hand-edit.
 %% SOURCE: experiments/W037-isobutanol-scrnaseq/scripts/strain_tables.py
-\begin{table}[H]\centering
-\footnotesize
-\caption[The three selected]{The three selected, in titer order. All three
-exist as fixed cells already, and all three were grown in SC-ura, so the set
-carries no medium term and each one kept selection for its plasmid throughout
-the fermentation. Each carries a CEN \gene{URA3} plasmid of the same
-backbone, differing only in cargo.
-\emph{background} is the strain each one was built from and
-\emph{route} the compartment its isobutanol pathway runs in, reading
-\emph{native} where there is no engineered route and isobutanol comes from
-endogenous valine and Ehrlich metabolism alone. The paragraph under each row
-says what makes that strain genotypically different from the other two;
-Table~\ref{tab:contrasts} is the same content split across axes. Two of the
-three share the background YZy452, so the difference between those two is the
-plasmid and nothing else; \strain{JC0043} does not, and
-Section~\ref{sec:selection} says what that costs. Titers are
-48\,h high-cell-density values in 15\% glucose.
-The key below the table says how each titer is known.}\label{tab:selected}
-\begin{tabular}{@{}llllll@{}}
+%% A longtable rather than a table[H] so it breaks rather than running past
+%% the bottom margin if a description grows. Keep the descriptions to two or
+%% three lines: this table is read across its rows, and a tall row defeats
+%% that.
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.055\textwidth}
+  >{\raggedright\arraybackslash}p{0.055\textwidth}
+  >{\raggedright\arraybackslash}p{0.09\textwidth}
+  >{\raggedright\arraybackslash}p{0.135\textwidth}
+  >{\raggedright\arraybackslash}p{0.05\textwidth}
+  >{\raggedright\arraybackslash}p{0.085\textwidth}
+  >{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
+\caption[The four to sequence]{The four to sequence, as two isogenic pairs.
+Within each pair the first row is the reference and the second is the same
+strain carrying a different plasmid, so each pair has one candidate cause.
+\strain{JC0050} to \strain{JC0051} is one codon of \gene{Ll\_ilvD} and
+runs 3.1-fold up; \strain{JC0052} to \strain{JC0043} is the arrival of
+\gene{ILV6} and runs roughly 1.9-fold down. The two pairs are not equally
+clean: \strain{JC0052} carries no plasmid, so it needed uracil and was grown
+in CSM, which puts a medium difference inside the second pair and none inside
+the first. The five SC-ura samples kept plasmid selection through the
+fermentation. Titers are 48\,h values in 15\% glucose, and the key below says
+how each is known. Table~\ref{tab:contrasts} expands these four into one row
+per axis.}\label{tab:selected}\\
 \toprule
-id & strain & background & route & plasmid & titer (mg/L) \\
+id & strain & back- ground & plasmid & med- ium & titer (mg/L) & description \\
 \midrule
-\textbf{JC0050} & YZy454 & YZy452 & cytosolic & \texttt{pYZ126}, Ll\_ilvD WT & $\sim$73\,$^{\dagger}$ \\
-\multicolumn{6}{@{}p{0.97\textwidth}@{}}{\scriptsize The mitochondrial route is cut by \textit{ilv3}$\Delta$ and rebuilt in the cytosol from \gene{Bs\_alsS} and \gene{Ec\_ilvC}, with \textit{tma29}$\Delta$ closing a side drain and P\psub{TDH3}-\gene{AFT1} riding along. The chromosomal \gene{Ll\_ilvD} sits behind P\psub{GAL10} and glucose represses it, so the plasmid carries the cell's only dehydratase. Here that enzyme is wild type.} \\[0.35em]
-\textbf{JC0043} & YZy311 & YZy91 & native & \texttt{pYZ127}, ILV6 WT & $\sim$118\,$^{\dagger}$ \\
-\multicolumn{6}{@{}p{0.97\textwidth}@{}}{\scriptsize No engineered pathway anywhere and no integration but the biosensor. Isobutanol comes from native mitochondrial valine biosynthesis and the cytosolic Ehrlich pathway, with \textit{bat1}$\Delta$ \textit{bat2}$\Delta$ stopping KIV from becoming valine and \textit{ilv6}$\Delta$ removing valine inhibition of Ilv2p. The plasmid puts \gene{ILV6} back, so it restores that inhibition and lowers production below the plasmid-free parent.} \\[0.35em]
-\textbf{JC0051} & YZy469 & YZy452 & cytosolic & \texttt{pYZ353}, Ll\_ilvD I433V & \textbf{227 $\pm$ 13} \\
-\multicolumn{6}{@{}p{0.97\textwidth}@{}}{\scriptsize Chromosomally identical to \strain{JC0050}, same deletions, same cassettes, same locus. The plasmid differs by one codon, \gene{Ll\_ilvD}\gsup{I433V}, and that substitution is the only difference between the two strains that anyone designed. It acts on the step the whole route waits on, which is why it is worth 3.1-fold.} \\[0.35em]
+\endfirsthead
+\toprule
+id & strain & back- ground & plasmid & med- ium & titer (mg/L) & description \\
+\midrule
+\endhead
+JC0050 & YZy454 & YZy452 & \texttt{pYZ126}\newline Ll\_ilvD WT & SC-ura & $\sim$73\,$^{\dagger}$ & {\scriptsize Cytosolic route, rebuilt after \textit{ilv3}$\Delta$ \textit{tma29}$\Delta$. The chromosomal \gene{Ll\_ilvD} is glucose-repressed, so the plasmid carries the only dehydratase, wild type here.} \\[0.3em]
+JC0051 & YZy469 & YZy452 & \texttt{pYZ353}\newline Ll\_ilvD I433V & SC-ura & \textbf{227 $\pm$ 13} & {\scriptsize Chromosomally identical to \strain{JC0050}. Its plasmid differs by one codon, \gsup{I433V}, on the step the route waits on. Worth 3.1-fold.} \\[0.3em]
+JC0052 & YZy91 & CEN.PK2-1C & none & CSM & $\sim$190\,$^{\ddagger}$ & {\scriptsize Plasmid-free parent of \strain{JC0043}, so it needed uracil and was grown in CSM. Its $\sim$190 against $\sim$100 is what shows the \gene{ILV6} plasmid to be a brake.} \\[0.3em]
+JC0043 & YZy311 & YZy91 & \texttt{pYZ127}\newline ILV6 WT & SC-ura & $\sim$118\,$^{\dagger}$ & {\scriptsize No engineered pathway: the native route, with \textit{bat1}$\Delta$ \textit{bat2}$\Delta$ \textit{ilv6}$\Delta$. The plasmid returns \gene{ILV6} and restores valine inhibition, so it lowers production.} \\[0.3em]
 \bottomrule
-\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty} \\
-\end{tabular}
-\end{table}
+\multicolumn{7}{@{}p{0.94\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty;\quad $\ddagger$ not a reported value: stated of the parent strains and inferred here, with the reasoning in the prose beside the table} \\
+\end{longtable}}

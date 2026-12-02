@@ -17,9 +17,9 @@
 
 \section{Before the samples are sequenced\secstatus{todo}}\label{sec:before}
 
-Nothing here blocks the run. The three selected samples are fixed already and
-share one medium, which is what the selection was built around. What follows is
-what the run should carry with it, and what would bring in the three fixed
+Nothing here blocks the run. The four selected samples are fixed already and
+form two pairs, which is what the selection was built around. What follows is
+what the run should carry with it, and what would bring in the two fixed
 samples it leaves out.
 
 \notesec{Ask whether the supernatant was kept, because two titers are divisions}
@@ -32,20 +32,20 @@ reading OD\psub{600} and sending the supernatant to HPLC.
 
 The fermentation that produced these samples has already run, so this is no
 longer a measurement to plan but a question to ask: was supernatant retained at
-harvest? If it was, HPLC on those three aliquots gives the titers for these
+harvest? If it was, HPLC on those four aliquots gives the titers for these
 exact cultures, against one standard curve, which is better than anything the
-source paper can supply. If it was not, the numbers stay the paper's, two of
-the three stay derived, and the ladder's ordering stays defensible only to the
-nearest tens. Either way the three titers are a property of the cultures that
+source paper can supply. If it was not, the numbers stay the paper's, three of the four
+are bar reads or divisions, and the ladder's ordering stays defensible only to
+the nearest tens. Either way the four titers are a property of the cultures that
 were fixed, not of the paper's cultures, and a repeat fermentation measures a
 different sitting.
 
 \notesec{The biosensor is now read in the sequencing, not at the cytometer}
-All three carry the isobutanol-configured biosensor, and fluorescence tracks
+All four carry the isobutanol-configured biosensor, and fluorescence tracks
 titer with $R^{2}=0.95$ inside each of the two backgrounds used here. Those
 fits were made on live cells after 13\,h in 2\% glucose, so they do not
 transfer to cells fixed at 48\,h, and a cytometry check before fixation was the
-moment to use them. If an aliquot of any of the three was held back live, read
+moment to use them. If an aliquot of any of the four was held back live, read
 it; if not, that check is behind the run.
 
 What replaces it is better suited to the question anyway. The biosensor is a
@@ -70,8 +70,9 @@ $R^{2}$ was fitted on.
 \notesec{One ddPCR covers the pair, and JC0043 needs none}
 \strain{JC0050} and \strain{JC0051} are the same $\delta$-integration isolate,
 YZy452, plus a plasmid, so transgene copy number is a property they share and
-one digital droplet PCR measures it for both. \strain{JC0043} carries no
-integrated pathway cassettes at all, so copy number does not arise for it. It matters if
+one digital droplet PCR measures it for both. Neither \strain{JC0043} nor
+\strain{JC0052} carries an integrated pathway cassette at all, so copy number
+does not arise for that pair. It matters if
 expression level of a pathway gene enters the analysis, since a twofold
 difference in copy number is indistinguishable from a twofold difference in
 regulation once the reads are counted.
@@ -112,15 +113,11 @@ beyond bookkeeping, because cell-wall handling induces the cell-wall-integrity
 and HOG responses within minutes, and a sample that waited longer carries more
 of that signature than a sample that did not.
 
-\notesec{What each of the three unused fixed samples is waiting on}
+\notesec{What each of the two unused fixed samples is waiting on}
 \strain{JC0044} and \strain{JC0045} wait on the Source Data file, which would
 supply the absolute titers their pair is missing. They are fixed, they were
 grown in SC-ura, and the pair is internally attributable, so they are the
 cheapest addition available.
-
-\strain{JC0052} waits on a comparison that does not cross a medium boundary.
-Grown in CSM, it reads against another CSM sample and not against the three
-selected here.
 
 \strain{JC0049} is not fixed at all. Transforming it with empty
 \texttt{pYZ125} and culturing it in SC-ura adds the off state the ladder is

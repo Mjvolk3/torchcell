@@ -993,6 +993,15 @@ class AgingSingleCellWang2022Dataset(ExperimentDataset):
         )
 
 
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """L0-L4 report for a built store (``build_dataset_lmdb --verify`` calls this)."""
+    from torchcell.verification import runners
+
+    return runners.verify_single_cell_read_count_dataset(
+        "aging_single_cell_wang2022", data_root or _data_root(), abs_root=dataset_root
+    )
+
+
 if __name__ == "__main__":
     dataset = AgingSingleCellWang2022Dataset()
     print(len(dataset))

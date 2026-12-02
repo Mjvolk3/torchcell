@@ -72,3 +72,14 @@ Dev store `aging_single_cell_wang2022`, slurm job 8291: 125 records stored, 1 re
 | L3 | compound_identity, media_compound_identity, media_membership | pass |
 | L1 | canonical_gene_names | finding (report), no gene perturbations |
 | L4 | gene_containment_sgd | finding (report), 0.99985 of 6592 feature ids are SGD systematic names, 1 is not; never gated |
+
+## 2026.12.02 - Independent review
+
+An independent reviewer recounted the release from the raw mirror (openpyxl and csv, no loader code) and found no change was needed.
+
+- Table S1 `Sheet1`: 136 sequenced cells; groups 2hr 37, 16hr/F 26, 16hr/S 17, 36hr/F 27, 36hr/S 18, `Filtered` 11 (A24, B26, B36, B41, B44, B46, B49, C2, C4, C10, C31).
+- Table S1 `Sheet2`: 6,592 genes by 125 cells, no ERCC rows, no repeated gene, 35,916,147 reads in total; 237 genes are zero in every cell and are stored as released zeros.
+- GEO matrix: 5,997 genes by 125 cells, in the same cell order as `Sheet2`; every GEO gene is a `Sheet2` gene; 595 `Sheet2` genes have no GEO value (237 all-zero, 358 not).
+- Dev store: 125 records, 125 distinct cell labels. Every stored read count, log2 value, Sheet1 total, detected-gene count and generation was compared with the raw files: 0 mismatches, and the stored counts sum to 35,916,147.
+- Released versus stored: 136 Sheet1 rows, 125 stored. The 11 not stored are the cells the authors filtered; they have no per-gene value in either file.
+- All 15 paper quotes appear verbatim in `paper.md` (sha256 `4f48abac...`). The DESeq2 attribution in the schema docstring is in section 4.6. The temperature gap holds: section 4.3 names no plate temperature.

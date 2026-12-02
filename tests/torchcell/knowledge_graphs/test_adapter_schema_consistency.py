@@ -236,6 +236,15 @@ def test_every_mapped_dataset_fingerprints_the_conf_its_adapter_loads(
 #: here only for Hillenmeyer and Lopez, so this table is also the record of which classes
 #: were mis-attributed.
 MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
+    # Aulakh 2025: Table S15's two stored columns, two stores, one module.
+    "aulakh2025_adapter.py": {
+        "EnvMetalDepletionEffectAulakh2025Dataset": (
+            "env_metal_depletion_effect_aulakh2025_adapter.yaml"
+        ),
+        "EnvMetalDepletionFitnessAulakh2025Dataset": (
+            "env_metal_depletion_fitness_aulakh2025_adapter.yaml"
+        ),
+    },
     "costanzo2016_adapter.py": {
         "DmfCostanzo2016Dataset": "dmf_costanzo2016_adapter.yaml",
         "DmiCostanzo2016Dataset": "dmi_costanzo2016_adapter.yaml",

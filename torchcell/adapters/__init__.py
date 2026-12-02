@@ -3,6 +3,12 @@
 from .auesukaree2009_adapter import (
     EnvChemgenAuesukaree2009Adapter as EnvChemgenAuesukaree2009Adapter,
 )
+from .aulakh2025_adapter import (
+    EnvMetalDepletionEffectAulakh2025Adapter as EnvMetalDepletionEffectAulakh2025Adapter,
+)
+from .aulakh2025_adapter import (
+    EnvMetalDepletionFitnessAulakh2025Adapter as EnvMetalDepletionFitnessAulakh2025Adapter,
+)
 from .baba2006_adapter import (
     GeneEssentialityBaba2006Adapter as GeneEssentialityBaba2006Adapter,
 )
@@ -546,6 +552,8 @@ environment_adapters = [
     "HomHillenmeyer2008Adapter",
     "EnvChemgenParsons2006Adapter",
     "EnvChemgenYoshikawa2009Adapter",
+    "EnvMetalDepletionFitnessAulakh2025Adapter",
+    "EnvMetalDepletionEffectAulakh2025Adapter",
 ]
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]

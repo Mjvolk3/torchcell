@@ -19,6 +19,7 @@ import json
 import os
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 from dotenv import load_dotenv
@@ -47,7 +48,8 @@ def main() -> None:
     root = Path(os.environ["DATA_ROOT"]) / "torchcell-raw" / KEY
     (root / "si").mkdir(parents=True, exist_ok=True)
     today = datetime.now(UTC).date().isoformat()
-    records, inventory = [], {}
+    records = []
+    inventory: dict[str, dict[str, Any]] = {}
     for name in FILES:
         dest = root / "si" / name
         url = RECORD.format(name)
@@ -74,7 +76,9 @@ def main() -> None:
         sheets = pd.read_excel(dest, sheet_name=None, header=None)
         inventory[name] = {
             "sha256": digest,
-            "sheets": {k: [int(v.shape[0] - 1), int(v.shape[1])] for k, v in sheets.items()},
+            "sheets": {
+                k: [int(v.shape[0] - 1), int(v.shape[1])] for k, v in sheets.items()
+            },
         }
     (root / "manifest.json").write_text(
         Manifest(

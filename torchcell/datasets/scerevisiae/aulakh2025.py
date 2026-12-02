@@ -89,12 +89,12 @@ from torchcell.datamodels.media import (
     AULAKH2025_PAPER_MD_SHA256,
     AULAKH2025_RECIPE_SHEET,
     AULAKH2025_SM_RECIPE,
-    SM_ALLELE_AULAKH2025,
     aulakh2025_mg_per_l,
     aulakh2025_paper_sv,
     aulakh2025_recipe_sv,
     dropout,
 )
+from torchcell.datamodels.media import SM_ALLELE_AULAKH2025 as SM_ALLELE_AULAKH2025
 from torchcell.datamodels.schema import (
     AssayType,
     Concentration,
@@ -811,6 +811,34 @@ class EnvMetalDepletionEffectAulakh2025Dataset(_Aulakh2025GrowthDataset):
     def _reference_environment(self, spec: ConditionSpec) -> Environment:
         """Every effect is taken against the control medium ``AE``."""
         return condition_environment(_CONDITIONS[-1])
+
+
+#: The two stores this module builds, by root basename, which is also the name each
+#: holds in ``runners.ENVIRONMENT_RESPONSE_DATASETS``.
+REGISTRY_NAMES = (
+    "env_metal_depletion_fitness_aulakh2025",
+    "env_metal_depletion_effect_aulakh2025",
+)
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """The environment-response family's L0-L4 gate for one of this module's stores.
+
+    The store is named by its root's basename, and a root that is neither store is
+    refused: both stores reach this one function, and running one's registry entry on
+    the other's records would check the wrong column. What ``build_dataset_lmdb
+    --verify`` calls.
+    """
+    from torchcell.verification.runners import verify_environment_response_entry
+
+    name = osp.basename(osp.normpath(dataset_root))
+    if name not in REGISTRY_NAMES:
+        raise ValueError(
+            f"{dataset_root} is not an Aulakh 2025 store; expected a root named one of "
+            f"{REGISTRY_NAMES}"
+        )
+    root = os.environ["DATA_ROOT"] if data_root is None else data_root
+    return verify_environment_response_entry(name, root)
 
 
 def main() -> None:

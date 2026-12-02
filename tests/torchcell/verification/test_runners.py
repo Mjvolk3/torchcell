@@ -2304,6 +2304,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # 10,654 culture records, one per replicate culture Additional files 6 and 7
         # release (7,216 + 3,438)
         "crispri_chemgen_smith2016": 17707,
+        # Aulakh 2025 Table S15: every released row, once per stored column
+        "env_metal_depletion_fitness_aulakh2025": 80833,
+        "env_metal_depletion_effect_aulakh2025": 80833,
     }
     assert {
         name
@@ -2419,7 +2422,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 14  # METABOLITE_DATASETS
         + 5  # PROTEIN_DATASETS
         + 6  # RNASEQ_DATASETS
-        + 16  # ENVIRONMENT_RESPONSE_DATASETS
+        + 18  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

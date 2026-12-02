@@ -24,6 +24,7 @@ from .banerjee2025_proteome_adapter import (
 from .baryshnikova2010_adapter import (
     SmfBaryshnikova2010Adapter as SmfBaryshnikova2010Adapter,
 )
+from .blank2005_flux_adapter import FluxBlank2005Adapter as FluxBlank2005Adapter
 from .bloom2019_adapter import Bloom2019Adapter as Bloom2019Adapter
 from .boocock2025_adapter import Boocock2025Adapter as Boocock2025Adapter
 from .borchert2023_adapter import (
@@ -546,6 +547,7 @@ environment_adapters = [
     "HomHillenmeyer2008Adapter",
     "EnvChemgenParsons2006Adapter",
     "EnvChemgenYoshikawa2009Adapter",
+    "FluxBlank2005Adapter",
 ]
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]

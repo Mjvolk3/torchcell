@@ -72,6 +72,7 @@ from torchcell.adapters import (
     FattyAcidXue2025Adapter,
     FfaTiterFang2025Adapter,
     FitnessContrastBorchert2023Adapter,
+    FluxBlank2005Adapter,
     FluxIshii2007Adapter,
     FluxLi2021Adapter,
     GeneEssentialityBaba2006Adapter,
@@ -381,6 +382,7 @@ from torchcell.datasets.scerevisiae.auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset,
 )
 from torchcell.datasets.scerevisiae.baryshnikova2010 import SmfBaryshnikova2010Dataset
+from torchcell.datasets.scerevisiae.blank2005 import FluxBlank2005Dataset
 from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
 from torchcell.datasets.scerevisiae.cachera2023 import BetaxanthinCachera2023Dataset
@@ -562,6 +564,7 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    FluxBlank2005Dataset: FluxBlank2005Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

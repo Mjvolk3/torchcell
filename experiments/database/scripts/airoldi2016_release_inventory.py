@@ -3,9 +3,12 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/experiments/database/scripts/airoldi2016_release_inventory.py
 """G3 inventory for Airoldi 2016 (GEO GSE57293): retrieve, pin and count the release.
 
-Retrieves the four per-platform series matrices into the raw mirror
+Retrieves the four per-platform series matrices and the series family SOFT file (the
+four platform tables that name each released probe, and the ``VALUE`` column
+definition) into the raw mirror
 (``torchcell-raw/airoldiSteadystateDynamicGene2016/data/``), writes the raw manifest with
-a ``direct_url`` retrieval record per file, and writes the counted inventory to
+a ``direct_url`` retrieval record per file (a file already in the mirror keeps the record
+of its own retrieval), and writes the counted inventory to
 ``experiments/database/results/airoldi2016_release_inventory.json``. Counts come from the
 bytes: samples per matrix, probe rows, non-null cells, and the sample titles.
 
@@ -39,7 +42,13 @@ KEY = "airoldiSteadystateDynamicGene2016"
 GSE = "GSE57293"
 BASE = f"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE57nnn/{GSE}/matrix/"
 PLATFORMS = ("GPL7293", "GPL9294", "GPL11382", "GPL16244")
-OUT = Path(__file__).resolve().parents[1] / "results" / "airoldi2016_release_inventory.json"
+SOFT_NAME = f"{GSE}_family.soft.gz"
+SOFT_URL = f"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE57nnn/{GSE}/soft/{SOFT_NAME}"
+OUT = (
+    Path(__file__).resolve().parents[1]
+    / "results"
+    / "airoldi2016_release_inventory.json"
+)
 
 
 def _parse(path: Path) -> dict:
@@ -64,9 +73,7 @@ def _parse(path: Path) -> dict:
                 cells += len(vals)
                 nonnull += sum(v not in ("", "null", "NA") for v in vals)
             elif line.startswith("!Sample_"):
-                meta[line.split("\t")[0]] = [
-                    v.strip('"') for v in line.split("\t")[1:]
-                ]
+                meta[line.split("\t")[0]] = [v.strip('"') for v in line.split("\t")[1:]]
     return {
         "samples": n,
         "probe_rows": probes,
@@ -85,29 +92,45 @@ def main() -> None:
     files = []
     out: dict = {"citation_key": KEY, "series": GSE, "matrices": {}}
     now = datetime.now(UTC).isoformat()
-    for gpl in PLATFORMS:
-        name = f"{GSE}-{gpl}_series_matrix.txt.gz"
+    manifest_path = root / "manifest.json"
+    earlier = (
+        {
+            record.path: record
+            for record in Manifest.model_validate_json(manifest_path.read_text()).files
+        }
+        if manifest_path.is_file()
+        else {}
+    )
+    sources = [(f"{GSE}-{gpl}_series_matrix.txt.gz", BASE, gpl) for gpl in PLATFORMS]
+    sources.append((SOFT_NAME, SOFT_URL.rsplit("/", 1)[0] + "/", None))
+    for name, base, gpl in sources:
         dest = root / "data" / name
         if not dest.is_file():
-            dest.write_bytes(direct_url(BASE + name))
+            dest.write_bytes(direct_url(base + name))
         sha = sha256_file(dest)
+        kept = earlier.get(f"data/{name}")
         files.append(
-            ArtifactRecord(
+            kept
+            if kept is not None and kept.sha256 == sha
+            else ArtifactRecord(
                 path=f"data/{name}",
                 role="raw_data",
                 bytes=dest.stat().st_size,
                 sha256=sha,
-                source=BASE + name,
+                source=base + name,
                 retrieval=RetrievalRecord(
                     method=RetrievalMethod.direct_url,
-                    source_url=BASE + name,
+                    source_url=base + name,
                     retriever="torchcell.literature.retrieve.direct_url",
-                    params={"url": BASE + name},
+                    params={"url": base + name},
                     sha256=sha,
                     retrieved_at=now,
                 ),
             )
         )
+        if gpl is None:
+            out["family_soft"] = {"sha256": sha, "bytes": dest.stat().st_size}
+            continue
         info = _parse(dest)
         info["sha256"] = sha
         out["matrices"][gpl] = info
@@ -123,8 +146,11 @@ def main() -> None:
             title="Steady-state and dynamic gene expression programs in Saccharomyces "
             "cerevisiae in response to variation in environmental nitrogen",
             files=files,
-            si_data_sources=[BASE],
-            si_expected=[f"{GSE}-{g}_series_matrix.txt.gz" for g in PLATFORMS],
+            si_data_sources=[BASE, SOFT_URL],
+            si_expected=[
+                *[f"{GSE}-{g}_series_matrix.txt.gz" for g in PLATFORMS],
+                SOFT_NAME,
+            ],
             provenance_complete=True,
             created_at=now,
         ),

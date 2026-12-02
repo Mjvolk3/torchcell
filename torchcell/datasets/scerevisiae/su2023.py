@@ -35,7 +35,7 @@ list). The environment is the treatment solution the release names per library:
 the spheroplast (S) medium complete (``isotonic``), without amino acids (``AAS``),
 without glucose (``GS``) or without sorbitol (``hypotonic``). The treatment
 temperature and oxygen regime are not stated (typed gaps), and the exposure time is
-stated only as a range for all cells, so ``duration_hours`` stays None.
+stated only as a range for all cells, so ``duration_hours`` is a typed gap too.
 
 REFERENCE. Single cells: the isotonic medium and the mean TPM over the 38 isotonic
 cells. Bulk: the AAS medium and the mean TPM over the 59 bulk libraries. A mean has
@@ -270,6 +270,15 @@ AEROBICITY_GAP: Final = ProvenanceGap(
     looked_in=PAPER,
     note="no oxygen regime is stated for the spheroplast treatment",
 )
+DURATION_GAP: Final = ProvenanceGap(
+    field="duration_hours",
+    reason=ProvenanceGapReason.not_reported_by_primary,
+    looked_in=PAPER,
+    note="the Methods state one range for every picked cell, 'Cells were exposed to "
+    "the treatment for 0.5 \\~ 2.0\xa0h before manual harvest', and release no "
+    "per-library exposure time; no exposure time is stated for the population "
+    "spheroplasts the bulk RNA was extracted from",
+)
 REFERENCE_COUNT_GAP: Final = ProvenanceGap(
     field="expression_count",
     reason=ProvenanceGapReason.not_reported_by_primary,
@@ -398,6 +407,8 @@ def read_counts(
             summary: dict[str, str] = {}
             for line in gzip.decompress(handle.read()).decode().splitlines():
                 feature, cell = line.split("\t")
+                if feature in counts or feature in summary:
+                    raise ValueError(f"{member.name} repeats row {feature}")
                 if feature in HTSEQ_SUMMARY_ROWS:
                     summary[feature] = cell
                 else:
@@ -553,12 +564,13 @@ def medium(treatment: str) -> Media:
 
 
 def environment(treatment: str) -> Environment:
-    """The treatment solution; temperature and oxygen regime are typed gaps."""
+    """The treatment solution; temperature, oxygen regime and duration are typed gaps."""
     return Environment(
         media=medium(treatment),
         temperature=None,
         aerobicity=None,
-        provenance_gaps=[TEMPERATURE_GAP, AEROBICITY_GAP],
+        duration_hours=None,
+        provenance_gaps=[TEMPERATURE_GAP, AEROBICITY_GAP, DURATION_GAP],
     )
 
 

@@ -36,6 +36,7 @@ from torchcell.datamodels.schema import (
 )
 from torchcell.datasets.scerevisiae import martinperez2017 as m
 from torchcell.literature.manifest import ArtifactRecord, Manifest
+from torchcell.verification.report import Level
 from torchcell.verification.sourced import ProvenanceGapReason, audit_sourced_value
 
 LN2 = math.log(2.0)
@@ -1088,3 +1089,246 @@ def test_data_s3_is_a_relisting_of_data_s1_with_no_measurement_of_its_own() -> N
     abundances = [r for r in rows if isinstance(r[6], float)]
     assert len(abundances) == 1438
     assert all(math.isclose(log_copies[r[0]], r[6], abs_tol=1e-9) for r in abundances)
+
+
+# --------------------------------------------------------------------------- #
+# verify_build
+# --------------------------------------------------------------------------- #
+_STORE_CLASSES: dict[str, Any] = {
+    m.TURNOVER_STORE: m.ProteinTurnoverMartinPerez2017Dataset,
+    m.TIMECOURSE_STORE: m.ProteomeTimecourseMartinPerez2017Dataset,
+    m.INTENSITY_STORE: m.ProteomeMartinPerez2017Dataset,
+}
+
+
+def _built(tmp_path: Path, store: str) -> str:
+    """A synthetic store built under its registered name; returns its root."""
+    root = tmp_path / store
+    _write_raw(root / "raw", list(m.STORES[store].files))
+    _STORE_CLASSES[store](root=str(root))
+    return str(root)
+
+
+def _verify_parts(
+    root: str,
+) -> tuple[list[dict[str, Any]], m.StoreSpec, m.ReleaseLedger, dict[str, m.Table]]:
+    spec = m.STORES[osp.basename(root)]
+    ledger = m.ReleaseLedger.model_validate_json(
+        (Path(root) / "preprocess" / "release_ledger.json").read_text()
+    )
+    tables = m.read_samples(
+        osp.join(root, "raw"),
+        spec.samples,
+        {spec.reference_table: [spec.reference_column]},
+    )
+    return m.read_store(root), spec, ledger, tables
+
+
+def _outcomes(report: Any) -> dict[str, bool]:
+    return {r.name: r.passed for r in report.results}
+
+
+def test_the_store_specs_name_each_class_root_and_count() -> None:
+    """Each spec is keyed by the basename of its class's default root."""
+    assert {
+        name: (spec.expected_records, spec.released_key, spec.label_key, spec.se_key)
+        for name, spec in m.STORES.items()
+    } == {
+        "protein_turnover_martinperez2017": (
+            24,
+            "half_life",
+            "degradation_rate",
+            "degradation_rate_se",
+        ),
+        "proteome_timecourse_martinperez2017": (
+            12,
+            "protein_abundance",
+            "protein_abundance",
+            "protein_abundance_se",
+        ),
+        "proteome_martinperez2017": (
+            22,
+            "protein_abundance",
+            "protein_abundance",
+            "protein_abundance_se",
+        ),
+    }
+    assert {
+        name: (list(spec.files), list(spec.samples)) for name, spec in m.STORES.items()
+    } == {
+        m.TURNOVER_STORE: (m.TURNOVER_FILES, m.TURNOVER_SAMPLES),
+        m.TIMECOURSE_STORE: (m.TIMECOURSE_FILES, m.TIMECOURSE_SAMPLES),
+        m.INTENSITY_STORE: (m.INTENSITY_FILES, m.INTENSITY_SAMPLES),
+    }
+
+
+@pytest.mark.parametrize("store", sorted(_STORE_CLASSES))
+def test_verify_build_passes_a_store_built_from_its_release(
+    store: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every rule holds on a fresh build; the turnover store adds the ln 2 identity."""
+    root = _built(tmp_path, store)
+    libraries: list[str] = []
+
+    def sourced(library_root: str) -> Any:
+        libraries.append(library_root)
+        return m._result(Level.L3, "sourced_quotes_verbatim", True, "stub")
+
+    monkeypatch.setattr(m, "check_sourced", sourced)
+    report = m.verify_build(root, data_root=str(tmp_path / "dr"))
+    assert libraries == [str(tmp_path / "dr" / "torchcell-library")]
+    assert report.passed, report.summary()
+    assert report.dataset_name == store
+    first = m.STORES[store].files[0]
+    assert report.provenance.sha256 == m.RAW_PINS[first]
+    assert report.provenance.source_uri == (
+        f"$DATA_ROOT/torchcell-raw/{m.CITATION_KEY}/data/{first}"
+    )
+    expected = [
+        "structural",
+        "count",
+        "one_record_per_released_sample_column",
+        "value_fidelity",
+        "stored_cells_are_the_released_cells",
+        "reference_is_the_released_aggregate",
+        *(["half_life_is_ln2_over_rate"] if store == m.TURNOVER_STORE else []),
+        "measurement_type_consistent",
+        "replicate_id_names_one_replicate",
+        "sourced_quotes_verbatim",
+    ]
+    assert [r.name for r in report.results] == expected
+    assert all(r.finding_class.value == "gate" for r in report.results)
+
+
+def test_verify_build_refuses_a_root_that_is_none_of_its_stores(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="'not_a_store' is not a Martin-Perez 2017"):
+        m.verify_build(str(tmp_path / "not_a_store"), data_root=str(tmp_path))
+
+
+def test_a_changed_cell_fails_value_fidelity_to_the_release(tmp_path: Path) -> None:
+    """One stored half-life off its released cell fails the cell rule and no other L2."""
+    records, spec, ledger, tables = _verify_parts(_built(tmp_path, m.TURNOVER_STORE))
+    assert _outcomes(m.verify_records(records, spec, ledger, tables))[
+        "stored_cells_are_the_released_cells"
+    ]
+    phenotype = records[3]["experiment"]["phenotype"]
+    key = next(iter(phenotype["half_life"]))
+    phenotype["half_life"][key] *= 2.0
+    cells, reference = m.check_values_match_release(records, spec, ledger, tables)
+    assert (cells.passed, cells.details["off"]) == (False, [3])
+    assert cells.details["n_cells"] == ledger.n_measured_cells == 37
+    assert reference.passed
+    identity = m.check_half_life_identity(records)
+    assert not identity.passed
+    assert identity.details["worst"] == pytest.approx(0.5)
+
+
+def test_a_dropped_key_and_a_foreign_reference_fail(tmp_path: Path) -> None:
+    """A missing stored cell breaks the ledger count; another reference is named."""
+    records, spec, ledger, tables = _verify_parts(_built(tmp_path, m.INTENSITY_STORE))
+    phenotype = records[0]["experiment"]["phenotype"]
+    phenotype["protein_abundance"].pop(next(iter(phenotype["protein_abundance"])))
+    reference = records[5]["reference"]["phenotype_reference"]["protein_abundance"]
+    records[5]["reference"]["phenotype_reference"]["protein_abundance"] = {
+        key: value + 1.0 for key, value in reference.items()
+    }
+    cells, aggregate = m.check_values_match_release(records, spec, ledger, tables)
+    assert (cells.passed, cells.details["off"]) == (False, [0])
+    assert cells.details["n_cells"] == ledger.n_measured_cells - 1 == 35
+    assert (aggregate.passed, aggregate.details["off"]) == (False, [5])
+
+
+def test_check_samples_names_a_record_off_its_column(tmp_path: Path) -> None:
+    """Replicate label, hours, salt and the empty genotype are each held per record."""
+    records, spec, ledger, _ = _verify_parts(_built(tmp_path, m.TURNOVER_STORE))
+    assert m.check_samples(records, spec, ledger).passed
+    records[1]["experiment"]["phenotype"]["replicate_id"] = "9"
+    records[4]["experiment"]["environment"]["duration_hours"] = 99.0
+    # record 18 is the salt control, record 23 a salt culture
+    records[18]["experiment"]["environment"]["perturbations"] = ["x"]
+    records[23]["experiment"]["environment"]["perturbations"] = []
+    records[7]["experiment"]["genotype"]["perturbations"] = ["deletion"]
+    result = m.check_samples(records, spec, ledger)
+    assert (result.passed, result.details["wrong"]) == (False, [1, 4, 7, 18, 23])
+    intact, _, _, _ = _verify_parts(str(tmp_path / m.TURNOVER_STORE))
+    short = m.check_samples(intact[:-1], spec, ledger)
+    assert (short.passed, short.details["wrong"]) == (False, [])
+    renamed = ledger.model_copy(
+        update={
+            "samples": [
+                ledger.samples[0].model_copy(update={"column": "other"}),
+                *ledger.samples[1:],
+            ]
+        }
+    )
+    assert not m.check_samples(intact, spec, renamed).passed
+
+
+def test_half_life_identity_refuses_unmatched_keys() -> None:
+    record = {
+        "experiment": {
+            "phenotype": {
+                "degradation_rate": {"A": LN2 / 2.0, "B": LN2},
+                "half_life": {"A": 2.0},
+            }
+        }
+    }
+    result = m.check_half_life_identity([record])
+    assert not result.passed
+    assert result.details["n_pairs"] == 0
+    record["experiment"]["phenotype"]["half_life"]["B"] = 1.0
+    held = m.check_half_life_identity([record])
+    assert held.passed
+    assert held.details["n_pairs"] == 2
+
+
+def test_read_store_names_a_missing_index(tmp_path: Path) -> None:
+    """Keys must be ``"0"``..``"n-1"``; a gap is refused, not skipped."""
+    import lmdb
+
+    root = tmp_path / "s"
+    (root / "processed").mkdir(parents=True)
+    env = lmdb.open(str(root / "processed" / "lmdb"))
+    with env.begin(write=True) as txn:
+        txn.put(b"0", b"\x80\x04N.")
+        txn.put(b"2", b"\x80\x04N.")
+    env.close()
+    with pytest.raises(KeyError, match="record 1 of 2 missing"):
+        m.read_store(str(root))
+
+
+def test_check_sourced_counts_the_quotes_that_fail(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One failing audit fails the rule and is listed with its details."""
+    from torchcell.verification import sourced
+
+    keys = sorted(m.SOURCED_VALUES)
+    seen: list[tuple[Any, str]] = []
+
+    def audit(sv: Any, library_root: str) -> Any:
+        seen.append((sv, library_root))
+        bad = sv is m.SOURCED_VALUES[keys[0]]
+        return m._result(Level.L3, "provenance_audit", not bad, "", bad=bad)
+
+    monkeypatch.setattr(sourced, "audit_sourced_value", audit)
+    result = m.check_sourced("/lib")
+    assert [s for s, _ in seen] == list(m.SOURCED_VALUES.values())
+    assert {root for _, root in seen} == {"/lib"}
+    assert not result.passed
+    assert result.details["failed"] == [{"bad": True}]
+    assert (
+        result.message == f"{len(keys) - 1}/{len(keys)} quotes verbatim in the mirror"
+    )
+
+
+@pytest.mark.data
+@_needs_raw
+@_needs_library
+@pytest.mark.parametrize("store", sorted(_STORE_CLASSES))
+def test_verify_build_passes_the_released_stores(store: str, tmp_path: Path) -> None:
+    """The gate holds on a store built from the pinned workbooks of the mirror."""
+    root = tmp_path / store
+    _STORE_CLASSES[store](root=str(root))
+    report = m.verify_build(str(root), data_root=_DATA_ROOT)
+    assert report.passed, report.summary()

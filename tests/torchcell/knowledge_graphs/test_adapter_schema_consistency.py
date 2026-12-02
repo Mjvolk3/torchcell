@@ -299,6 +299,15 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
             "proteome_timecourse_muenzner2024_adapter.yaml"
         ),
     },
+    "martinperez2017_adapter.py": {
+        "ProteinTurnoverMartinPerez2017Dataset": (
+            "protein_turnover_martinperez2017_adapter.yaml"
+        ),
+        "ProteomeMartinPerez2017Dataset": "proteome_martinperez2017_adapter.yaml",
+        "ProteomeTimecourseMartinPerez2017Dataset": (
+            "proteome_timecourse_martinperez2017_adapter.yaml"
+        ),
+    },
     "lopez2024_adapter.py": {
         "IsobutanolScreenLopez2024Dataset": (
             "isobutanol_screen_lopez2024_adapter.yaml"

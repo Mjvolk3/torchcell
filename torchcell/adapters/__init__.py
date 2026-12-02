@@ -295,6 +295,15 @@ from .lopez2024_adapter import (
 from .lopez2024_adapter import (
     IsobutanolValidatedLopez2024Adapter as IsobutanolValidatedLopez2024Adapter,
 )
+from .martinperez2017_adapter import (
+    ProteinTurnoverMartinPerez2017Adapter as ProteinTurnoverMartinPerez2017Adapter,
+)
+from .martinperez2017_adapter import (
+    ProteomeMartinPerez2017Adapter as ProteomeMartinPerez2017Adapter,
+)
+from .martinperez2017_adapter import (
+    ProteomeTimecourseMartinPerez2017Adapter as ProteomeTimecourseMartinPerez2017Adapter,
+)
 from .mcglincy2021_adapter import (
     CrispriGuideFitnessMcGlincy2021Adapter as CrispriGuideFitnessMcGlincy2021Adapter,
 )
@@ -601,6 +610,9 @@ proteome_metabolome_adapters = [
     "ProteomeDetection30Teyssonniere2024Adapter",
     "AminoAcidMulleder2016Adapter",
     "AminoAcidCooper2010Adapter",
+    "ProteinTurnoverMartinPerez2017Adapter",
+    "ProteomeMartinPerez2017Adapter",
+    "ProteomeTimecourseMartinPerez2017Adapter",
 ]
 
 segregant_adapters = [

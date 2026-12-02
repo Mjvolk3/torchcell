@@ -160,6 +160,7 @@ from torchcell.adapters import (
     ProteinFragmentComplementationFaure2022Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
+    ProteinTurnoverMartinPerez2017Adapter,
     ProteinTurnoverMuenzner2024Adapter,
     ProteomeBanerjee2025Adapter,
     ProteomeBrunk2016Adapter,
@@ -170,6 +171,7 @@ from torchcell.adapters import (
     ProteomeIshii2007Adapter,
     ProteomeLim2025Adapter,
     ProteomeLog10PercentDeSiqueira2025Adapter,
+    ProteomeMartinPerez2017Adapter,
     ProteomeMenasalvas2025Adapter,
     ProteomeMessner2021Adapter,
     ProteomeMessner2023Adapter,
@@ -182,6 +184,7 @@ from torchcell.adapters import (
     ProteomeSrmSet1Schmidt2016Adapter,
     ProteomeSrmSet2Schmidt2016Adapter,
     ProteomeTeyssonniere2024Adapter,
+    ProteomeTimecourseMartinPerez2017Adapter,
     ProteomeTimecourseMuenzner2024Adapter,
     ProteomeZelezniak2018Adapter,
     PutidaPrecise321Lim2022Adapter,
@@ -499,6 +502,11 @@ from torchcell.datasets.scerevisiae.lopez2024 import (
     IsobutanolScreenLopez2024Dataset,
     IsobutanolValidatedLopez2024Dataset,
 )
+from torchcell.datasets.scerevisiae.martinperez2017 import (
+    ProteinTurnoverMartinPerez2017Dataset,
+    ProteomeMartinPerez2017Dataset,
+    ProteomeTimecourseMartinPerez2017Dataset,
+)
 from torchcell.datasets.scerevisiae.mcglincy2021 import (
     CrispriGuideFitnessMcGlincy2021Dataset,
 )
@@ -680,7 +688,10 @@ dataset_adapter_map: dict[type, type] = {
     PromoterActivitySingleSiteDuveau2021Dataset: PromoterActivitySingleSiteDuveau2021Adapter,
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
+    ProteinTurnoverMartinPerez2017Dataset: ProteinTurnoverMartinPerez2017Adapter,
+    ProteomeMartinPerez2017Dataset: ProteomeMartinPerez2017Adapter,
     ProteomeSegregantJakobson2025Dataset: ProteomeSegregantJakobson2025Adapter,
+    ProteomeTimecourseMartinPerez2017Dataset: ProteomeTimecourseMartinPerez2017Adapter,
     RibosomeFootprintWeinberg2016Dataset: RibosomeFootprintWeinberg2016Adapter,
     RnaSeqRpkmWeinberg2016Dataset: RnaSeqRpkmWeinberg2016Adapter,
     # Dong 2021: RNA-seq of the four MAGIC SAM-biosensor strains, one per library

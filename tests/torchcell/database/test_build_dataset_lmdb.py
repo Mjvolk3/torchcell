@@ -1250,6 +1250,11 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "doubling_time_dechiara2022",
             "life_cycle_dechiara2022",
         ],
+        "torchcell.datasets.scerevisiae.martinperez2017.verify_build": [
+            "protein_turnover_martinperez2017",
+            "proteome_martinperez2017",
+            "proteome_timecourse_martinperez2017",
+        ],
         "torchcell.datasets.scerevisiae.muenzner2024.verify_build": [
             "protein_turnover_muenzner2024",
             "proteome_muenzner2024",

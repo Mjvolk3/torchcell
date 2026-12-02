@@ -704,6 +704,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # Dong 2021 RNA-seq of the MAGIC SAM-biosensor rounds
         + 3  # Guo 2018's three guide+donor libraries
         + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
+        + 3  # Martin-Perez 2017 turnover, time course and relative intensities
         + 1  # McGlincy 2021 genome-scale CRISPRi guide fitness (Table S4)
         + 2  # Su 2023's single-cell and bulk dilution RNA-seq libraries
         + 1  # brogaard2012
@@ -784,7 +785,10 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "EnvMetalDepletionFitnessAulakh2025Dataset",
         "FluxBlank2005Dataset",
         "MicroarrayRatioAiroldi2016Dataset",
+        "ProteinTurnoverMartinPerez2017Dataset",
         "ProteomeDetection30Teyssonniere2024Dataset",
+        "ProteomeMartinPerez2017Dataset",
+        "ProteomeTimecourseMartinPerez2017Dataset",
         "ScRnaseqSu2023Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",

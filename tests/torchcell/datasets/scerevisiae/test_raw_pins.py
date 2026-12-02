@@ -103,6 +103,12 @@ def _pins_from_constants(
             for name in DECHIARA_CLASSES
         },
         "EnvChemgenCostanzo2021Dataset": lambda: {m._S1_FILENAME: m._S1_SHA256},
+        "EnvMetalDepletionFitnessAulakh2025Dataset": lambda: {
+            m._TABLES_FILENAME: m._TABLES_SHA256
+        },
+        "EnvMetalDepletionEffectAulakh2025Dataset": lambda: {
+            m._TABLES_FILENAME: m._TABLES_SHA256
+        },
         "CrispriSegregantHale2024Dataset": lambda: {
             name: spec.sha256 for name, spec in m.RELEASED_FILES.items()
         },

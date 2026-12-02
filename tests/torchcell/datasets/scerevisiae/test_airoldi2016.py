@@ -703,6 +703,95 @@ def test_main_builds_under_data_root_and_prints_the_accounting(
 
 
 # --------------------------------------------------------------------------- #
+# verification
+# --------------------------------------------------------------------------- #
+def _staged_quotes(data_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A synthetic paper.md, and one paper quote plus one GEO quote pinned onto the
+    staged files.
+    """
+    paper = data_root / a.LIBRARY_REL / a.PAPER_MD
+    paper.parent.mkdir(parents=True)
+    paper.write_text("We used the strain FY4 for all experiments.\n", encoding="utf-8")
+    soft = next(raw for raw in a.RAW_FILES if raw.name == a.SOFT.name)
+    monkeypatch.setattr(
+        a,
+        "SOURCED_VALUES",
+        (
+            a._sv("FY4", "We used the strain FY4", sha=_sha(paper)),
+            a._geo_sv("log2 ratio", _VALUE, soft),
+        ),
+    )
+
+
+def test_verify_build_rereads_the_release_and_the_quotes(
+    synthetic: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data_root = tmp_path / "dr"
+    _staged_mirror(data_root, monkeypatch)
+    monkeypatch.setattr(
+        a,
+        "MATRICES",
+        {raw.relpath.split("-")[1].split("_")[0]: raw for raw in a.RAW_FILES[:4]},
+    )
+    _staged_quotes(data_root, monkeypatch)
+    root = data_root / a.DATASET_ROOT
+    _write_raw(root / "raw")
+    assert len(_build(root)) == 5
+
+    monkeypatch.setenv("DATA_ROOT", str(data_root))
+    report = a.verify_build(str(root))
+    assert report.dataset_name == "microarray_ratio_airoldi2016"
+    assert report.provenance == a.VERIFICATION_PROVENANCE
+    assert [(r.name, r.passed) for r in report.results] == [
+        ("structural", True),
+        ("count", True),
+        ("ratio_finite", True),
+        ("reference_keys_match_experiment", True),
+        ("reference_ratio_zero", True),
+        ("released_ratio_fidelity", True),
+        ("sourced_value_audit", True),
+    ]
+    by_name = {r.name: r for r in report.results}
+    assert by_name["released_ratio_fidelity"].details == {
+        "n_released_arrays": 5,
+        "n_released_values": 15,
+        "n_stored_records": 5,
+        "released_not_stored": 0,
+        "stored_not_released": 0,
+    }
+    assert by_name["sourced_value_audit"].details == {"n_sourced": 2, "failed": []}
+
+    # a quote that is not in its pinned file fails the audit, by value
+    paper = data_root / a.LIBRARY_REL / a.PAPER_MD
+    monkeypatch.setattr(
+        a,
+        "SOURCED_VALUES",
+        (*a.SOURCED_VALUES, a._sv("S288c", "isogenic to S288c", sha=_sha(paper))),
+    )
+    audit = a.verify_build(str(root), str(data_root)).results[-1]
+    assert (audit.passed, audit.details) == (
+        False,
+        {"n_sourced": 3, "failed": ["S288c"]},
+    )
+    assert audit.message == "1/3 quotes not in their file"
+
+    # a quoted file off its pin is refused
+    paper.write_text("edited\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="paper.md: sha256 .* pinned"):
+        a.verify_build(str(root), str(data_root))
+
+    # so is a series matrix off its pin
+    first = a.MATRICES["GPL7293"]
+    monkeypatch.setattr(
+        a,
+        "MATRICES",
+        {**a.MATRICES, "GPL7293": first.model_copy(update={"sha256": "0" * 64})},
+    )
+    with pytest.raises(ValueError, match="GPL7293_series_matrix.txt.gz: sha256"):
+        a.verify_build(str(root), str(data_root))
+
+
+# --------------------------------------------------------------------------- #
 # the real mirrors
 # --------------------------------------------------------------------------- #
 def _data_root() -> str:

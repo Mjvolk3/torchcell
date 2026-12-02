@@ -387,6 +387,7 @@ def _pins_from_constants(
         "ProteomeLahtvee2017Dataset": lambda: {m.TABLE_S3.filename: m.TABLE_S3.sha256},
         "MetabolomeBoer2010Dataset": lambda: {m.DATASET2_NAME: m.DATASET2_SHA256},
         "TagFitnessDeutschbauer2005Dataset": lambda: {m.TAG_FILENAME: m.TAG_SHA256},
+        "AgingSingleCellWang2022Dataset": lambda: dict(m.RAW_FILES),
         "RnaiToleranceCrook2016Dataset": lambda: {
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,

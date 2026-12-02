@@ -246,6 +246,7 @@ from .valenti2025 import (
 from .vanacloig2022 import (
     EnvChemgenVanacloig2022Dataset as EnvChemgenVanacloig2022Dataset,
 )
+from .wang2022 import AgingSingleCellWang2022Dataset as AgingSingleCellWang2022Dataset
 from .weill2018 import (
     ProteinAbundanceNativeprGfpWeill2018Dataset as ProteinAbundanceNativeprGfpWeill2018Dataset,
 )
@@ -506,6 +507,8 @@ tkach2012_datasets = [
     "ProteinFoldChangeTkach2012Dataset",
 ]
 
+wang2022_datasets = ["AgingSingleCellWang2022Dataset"]
+
 weill2018_datasets = [
     "ProteinAbundanceNop1prGfpWeill2018Dataset",
     "ProteinAbundanceNativeprGfpWeill2018Dataset",
@@ -607,6 +610,7 @@ __all__ = (
     + su2023_datasets
     + tengolics2024_datasets
     + tkach2012_datasets
+    + wang2022_datasets
     + weill2018_datasets
     + xia2022_datasets
     + yofe2016_datasets

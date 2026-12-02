@@ -1,0 +1,11 @@
+{
+  "series": "GSE8825",
+  "platform": "GPL884",
+  "source_url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE8nnn/GSE8825/matrix/GSE8825_series_matrix.txt.gz",
+  "sha256": "5a278cf7f16e0d52327478e980d5e15a76d76bf36d901b451323a60536fe915c",
+  "samples": 36,
+  "matrix_columns": 36,
+  "probe_rows": 10807,
+  "value_cells": 389052,
+  "missing_cells": 0
+}

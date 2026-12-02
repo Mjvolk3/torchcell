@@ -194,6 +194,19 @@ class Strain(BaseModel):
     #: What has to happen at the bench before this strain can join the run.
     #: Empty for a strain that is ready as held.
     prerequisite: str = ""
+    #: For a selected strain, what makes it genotypically different from the
+    #: other two, in one cell of Table 2. Written from the Supplementary
+    #: Table 1 and Table 2 rows of that strain; Table 5 is the same content
+    #: split across axes.
+    selected_desc: str = ""
+    #: The biosensor's median fluorescence intensity in arbitrary units, as the
+    #: paper plots it, for the strains that appear as control bars in an MFI
+    #: panel. This is the per-cell proxy for production, and for a strain whose
+    #: titer the paper never states it is the second independent read on how
+    #: much that strain makes. Like a derived titer it is a bar read, so it is
+    #: written with a tilde and carries its figure. MFI is comparable only
+    #: within one background and one medium.
+    mfi: str = ""
     #: The medium this strain was actually grown in before being fixed, empty
     #: for a strain that was never cultured for this run. This is the one class
     #: of fact in this file that does NOT come from the source paper: it is
@@ -265,15 +278,24 @@ STRAINS: list[Strain] = [
         titer=Titer(
             carbon="15\\% glucose",
             evidence=Evidence.NOT_REPORTED,
+            qualitative="$\\sim$190",
+            derivation=(
+                "shown rather than stated: the blue control bar of "
+                "Supplementary Fig. 6b, with its empty-vector form beside it "
+                "at the same height and individual replicate points spanning "
+                "roughly 170 to 215. The absolute is in the Source Data file."
+            ),
             provenance=Provenance(
-                artifact="paper",
-                locator="Fig. 3b, control bars",
+                artifact="si",
+                locator="Supplementary Fig. 6b, YZy91 control bars",
                 quote=(
-                    "Titers obtained from YZy91 with (red) or without (blue) an "
-                    "empty vector"
+                    "Isobutanol titers after 48 h fermentations with the same "
+                    "48 sorted strains (orange) and controls (red, blue, "
+                    "purple, and green)"
                 ),
             ),
         ),
+        mfi=r"$\sim$118, Supplementary Fig.~6a",
         axis="1",
         role="ilv6 deletion state",
         defer_reason=(
@@ -300,6 +322,10 @@ STRAINS: list[Strain] = [
     ),
     Strain(
         jc_id="JC0043",
+        selected_desc=(
+            r"""No engineered pathway anywhere and no integration but the biosensor. Isobutanol comes from native mitochondrial valine biosynthesis and the cytosolic Ehrlich pathway, with \textit{bat1}$\Delta$ \textit{bat2}$\Delta$ stopping KIV from becoming valine and \textit{ilv6}$\Delta$ removing valine inhibition of Ilv2p. The plasmid puts \gene{ILV6} back, so it restores that inhibition and lowers production below the plasmid-free parent."""
+        ),
+        mfi=r"$\sim$75, Supplementary Fig.~6a",
         fixed_medium="SC-ura",
         paper_name="YZy311",
         parent="YZy91",
@@ -427,6 +453,10 @@ STRAINS: list[Strain] = [
     ),
     Strain(
         jc_id="JC0050",
+        selected_desc=(
+            r"""The mitochondrial route is cut by \textit{ilv3}$\Delta$ and rebuilt in the cytosol from \gene{Bs\_alsS} and \gene{Ec\_ilvC}, with \textit{tma29}$\Delta$ closing a side drain and P\psub{TDH3}-\gene{AFT1} riding along. The chromosomal \gene{Ll\_ilvD} sits behind P\psub{GAL10} and glucose represses it, so the plasmid carries the cell's only dehydratase. Here that enzyme is wild type."""
+        ),
+        mfi=r"$\sim$230, Supplementary Fig.~13b",
         fixed_medium="SC-ura",
         paper_name="YZy454",
         parent="YZy452",
@@ -470,6 +500,9 @@ STRAINS: list[Strain] = [
     ),
     Strain(
         jc_id="JC0051",
+        selected_desc=(
+            r"""Chromosomally identical to \strain{JC0050}, same deletions, same cassettes, same locus. The plasmid differs by one codon, \gene{Ll\_ilvD}\gsup{I433V}, and that substitution is the only difference between the two strains that anyone designed. It acts on the step the whole route waits on, which is why it is worth 3.1-fold."""
+        ),
         fixed_medium="SC-ura",
         paper_name="YZy469",
         parent="YZy452",
@@ -517,6 +550,7 @@ STRAINS: list[Strain] = [
     # ------------------------------------------------------------------ #
     Strain(
         jc_id="JC0049",
+        mfi=r"$\sim$172, Supplementary Fig.~13b",
         paper_name="YZy452",
         parent="YZy449",
         deletions=["ilv3", "tma29"],
@@ -903,20 +937,28 @@ def table_selected() -> str:
             else "none"
         )
         titer = (s.run_titer or s.titer).render()
+        route = (
+            s.compartment.value
+            if s.compartment is not Compartment.NONE
+            else "native"
+        )
+        head = " & ".join(
+            [
+                rf"\textbf{{{s.jc_id}}}",
+                s.paper_name,
+                s.parent,
+                route,
+                plasmid,
+                titer,
+            ]
+        )
         rows.append(
-            " & ".join(
-                [
-                    s.jc_id,
-                    s.paper_name,
-                    s.parent,
-                    s.compartment.value if s.compartment is not Compartment.NONE
-                    else "native",
-                    plasmid,
-                    s.fixed_medium or s.media,
-                    titer,
-                ]
-            )
+            head
             + r" \\"
+            + "\n"
+            + r"\multicolumn{6}{@{}p{0.97\textwidth}@{}}{\scriptsize "
+            + s.selected_desc
+            + r"} \\[0.35em]"
         )
     body = "\n".join(rows)
     return f"""{HEADER}\\begin{{table}}[H]\\centering
@@ -927,21 +969,23 @@ carries no medium term and each one kept selection for its plasmid throughout
 the fermentation. Each carries a CEN \\gene{{URA3}} plasmid of the same
 backbone, differing only in cargo.
 \\emph{{background}} is the strain each one was built from and
-\\emph{{pathway}} the compartment its engineered isobutanol route was built in,
-reading \\emph{{native}} where there is no engineered route and isobutanol
-comes from endogenous valine and Ehrlich metabolism alone. Two of the three
-share the background YZy452, so the difference between those two is the
+\\emph{{route}} the compartment its isobutanol pathway runs in, reading
+\\emph{{native}} where there is no engineered route and isobutanol comes from
+endogenous valine and Ehrlich metabolism alone. The paragraph under each row
+says what makes that strain genotypically different from the other two;
+Table~\\ref{{tab:contrasts}} is the same content split across axes. Two of the
+three share the background YZy452, so the difference between those two is the
 plasmid and nothing else; \\strain{{JC0043}} does not, and
 Section~\\ref{{sec:selection}} says what that costs. Titers are
 48\\,h high-cell-density values in 15\\% glucose.
 The key below the table says how each titer is known.}}\\label{{tab:selected}}
-\\begin{{tabular}}{{lllllll}}
+\\begin{{tabular}}{{@{{}}llllll@{{}}}}
 \\toprule
-id & strain & background & pathway & plasmid & medium & titer (mg/L) \\\\
+id & strain & background & route & plasmid & titer (mg/L) \\\\
 \\midrule
 {body}
 \\bottomrule
-{titer_legend(body, 7)}\\end{{tabular}}
+{titer_legend(body, 6)}\\end{{tabular}}
 \\end{{table}}
 """
 

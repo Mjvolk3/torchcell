@@ -531,3 +531,53 @@ a defined construction from pYZ34, not a sorted isolate.
 
 Added Table 5 to the document, generated from a new `CONTRAST_AXES` pydantic list in
 `strain_tables.py`, with twelve axes and the shared rows italicized.
+
+## 2026.12.02 - JC0052 Production: No Stated Titer, but Two Measurements
+
+Owner asked what JC0052 (YZy91) actually produces, and whether there is a reporter titer
+or a GFP proxy. Read Supplementary Fig. 6 as an image. **Both exist, neither is stated as
+a number, and they agree.**
+
+Supplementary Fig. 6 plots YZy91 as a control in both panels. Bar reads, +/- about 10:
+
+| strain | MFI, arb. units (Fig 6a) | titer mg/L (Fig 6b) |
+|---|---|---|
+| YZy91 (JC0052) | ~118 | ~190 |
+| YZy91 + empty vector | ~120 | ~190 |
+| YZy91 + ILV6 WT (JC0043) | ~75 | ~100 |
+| YZy91 + ILV6 V90D_L91F | ~225 | ~320 |
+
+Caption, verbatim on the method: MFI "measured after 13 h of growth in media containing
+four times more valine (2.4 mM) than the usual synthetic defined medium"; titers "after 48
+h fermentations with the same 48 sorted strains (orange) and controls". And on the
+statistics: "All data except the data of sorted mutant are shown as mean values. Open
+circles represent individual data points. Error bars of the control strains represent the
+standard deviation of at least three biological replicates. Source data are provided as a
+Source Data file."
+
+### Why this matters
+
+1. **The reporter and the GC agree in direction and roughly in size.** JC0043 falls to
+   ~1.6x below JC0052 in fluorescence and ~1.9x in titer. That is the strongest evidence
+   in anything we hold that the ILV6 plasmid is a brake, and it is independent of the
+   Fig. 3b division.
+2. **A second, independent read on JC0043.** The Fig 6b bar is ~100 mg/L against the 118
+   obtained by dividing the stated 378 for YZy312 by the stated 3.2-fold. Different
+   experiments, different variant as the comparator, agreement only to the width of a bar.
+   Corrected the document's earlier "near 105" to "near 100".
+3. **Two cautions on the MFI.** It is a 13 h read in 4x valine, not an endpoint of the 48 h
+   fermentation, and MFI is comparable only within a background: YZy91's ~118 and YZy452's
+   172 (Suppl Fig 13b) are not two points on one scale.
+
+Recorded as a new `Strain.mfi` field, and JC0052's Titer now carries `qualitative="~190"`
+with the Suppl Fig 6b locator instead of `NOT_REPORTED` against Fig 3b.
+
+### Table 2 now explains the genotypic differences
+
+Owner asked for a description in Table 2. Each row is now followed by a full-width
+paragraph (new `Strain.selected_desc` field) saying what makes that strain genotypically
+different from the other two: the cut-and-rebuilt cytosolic route plus the glucose-
+repressed chromosomal `Ll_ilvD` for JC0050, the untouched native route with the plasmid
+acting as a brake for JC0043, and chromosomal identity to JC0050 differing by one codon
+for JC0051. The medium column was dropped into the caption, since all three are SC-ura.
+Table 5 is the same content split across axes.

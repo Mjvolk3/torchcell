@@ -2247,29 +2247,40 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     assert _oracles(runners.RNASEQ_DATASETS) == {
         "caudal_pantranscriptome2024": 971,
         "nadal_ribelles_perturbseq2025": 6188,
+        "scrnaseq_su2023": 117,
+        "bulk_dilution_rnaseq_su2023": 59,
         "rnaseq_lamoureux2023": 1035,
         "rnaseq_public_k12_lamoureux2023": 1675,
         "mrna_fraction_balakrishnan2022": 28,
         "putida_precise321_lim2022": 321,
     }
     # The three bacterial compendia release one row per LIBRARY, so their L1 is the
-    # replicate-group rule; the yeast rows keep one record per (strain, condition).
+    # replicate-group rule; the yeast rows keep one record per (strain, condition),
+    # except Su 2023's two stores, which are one record per library of wild-type S288C.
     assert {
         name
         for name, spec in runners.RNASEQ_DATASETS.items()
         if spec.get("replicate_aware")
     } == {
+        "scrnaseq_su2023",
+        "bulk_dilution_rnaseq_su2023",
         "rnaseq_lamoureux2023",
         "rnaseq_public_k12_lamoureux2023",
         "mrna_fraction_balakrishnan2022",
         "putida_precise321_lim2022",
     }
-    # #1171: the PRECISE-1K arms name each library by the release's sample_id
+    # #1171: the PRECISE-1K arms name each library by the release's sample_id, and
+    # Su 2023's two stores by the release's TPM column label
     assert {
         name
         for name, spec in runners.RNASEQ_DATASETS.items()
         if spec.get("replicate_id_per_library")
-    } == {"rnaseq_lamoureux2023", "rnaseq_public_k12_lamoureux2023"}
+    } == {
+        "scrnaseq_su2023",
+        "bulk_dilution_rnaseq_su2023",
+        "rnaseq_lamoureux2023",
+        "rnaseq_public_k12_lamoureux2023",
+    }
     assert {
         name: spec["min_containment"]
         for name, spec in runners.RNASEQ_DATASETS.items()
@@ -2418,7 +2429,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # VISUAL_SCORE_DATASETS
         + 14  # METABOLITE_DATASETS
         + 5  # PROTEIN_DATASETS
-        + 6  # RNASEQ_DATASETS
+        + 8  # RNASEQ_DATASETS
         + 16  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS

@@ -51,3 +51,24 @@ The candidate gate named `SingleCellExpressionPhenotype`. That leaf is 10x Chrom
 - **Typed gaps.** Plate temperature and oxygen regime are not stated. The BY4742 alleles defer to Brachmann 1998, not yet mirrored.
 - **`Sheet1` totals are stored as released.** `Raw Read Counts_Cell only` is smaller than the cell's `Sheet2` column sum (A1: 257,781 against 266,703), so the summary counts over a different feature set than the matrix and is not recomputed.
 - **Not stored as fields.** The slow and fast subgroup label and the GEO accession are in `preprocess/data.csv`; `Raw Read Counts_Cell only` and `ERCC_Ratio` follow exactly from the two stored totals.
+
+## 2026.12.02 - Dev build verification (L0-L4)
+
+Dev store `aging_single_cell_wang2022`, slurm job 8291: 125 records stored, 1 reference. Released: 136 sequenced cells in the summary sheet = 125 stored + 11 the authors filtered (no per-gene value released).
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | pass, 125 records, 1 reference |
+| L1 | count | pass, observed 125, expected 125 |
+| L1 | cell_uniqueness | pass, one record per released cell |
+| L1 | provenance_gaps | pass, 250 documented gaps over 125/125 records |
+| L2 | release_fidelity | pass, 6592 read counts and 5997 log2 values equal the release |
+| L2 | reference_fidelity | pass, summed counts of the 37 cells of the 2hr group |
+| L2 | release_totals | pass, records sum to 35916147 reads |
+| L2 | uncertainty_sanity | pass |
+| L3 | measurement_type_consistent | pass |
+| L3 | normalization_reproduced | pass, 749625 values within 1e-06 |
+| L3 | sourced_values | pass, 15 audited |
+| L3 | compound_identity, media_compound_identity, media_membership | pass |
+| L1 | canonical_gene_names | finding (report), no gene perturbations |
+| L4 | gene_containment_sgd | finding (report), 0.99985 of 6592 feature ids are SGD systematic names, 1 is not; never gated |

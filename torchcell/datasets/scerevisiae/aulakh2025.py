@@ -295,6 +295,13 @@ _UG_ML = ConcentrationUnit.ug_per_ml
 _ROLE = MediaComponentRole
 
 _DIP_CELL = "0.05mM ( 7.809 ug/mL)"
+_DIP_MILLIMOLAR = _recipe_sv(
+    0.05,
+    _DIP_CELL,
+    "column 'DiP (Fe2+ chelator)', row 'Conc. (in mg/L) in SM'",
+    note="the cell states millimolar despite the row's mg/L label; added only to the "
+    "Fe_0x+DiP medium (ST_15 label Fe_DiP)",
+)
 _NAH2PO4_CELL = "to sub PO4 lost when removing KH2PO4"
 _NA2SO4_CELL = "to sub SO4 lost when removing MgSO4"
 
@@ -488,7 +495,7 @@ def condition_environment(spec: ConditionSpec) -> Environment:
             SmallMoleculePerturbation(
                 compound=resolved_compound("2,2'-dipyridyl"),
                 concentration=Concentration(
-                    value=0.05, unit=ConcentrationUnit.millimolar
+                    value=_DIP_MILLIMOLAR.value, unit=ConcentrationUnit.millimolar
                 ),
             )
         )
@@ -543,8 +550,9 @@ class GrowthSheetError(ValueError):
 def read_growth_sheet(path: str) -> tuple[pd.DataFrame, int]:
     """Sheet ST_15 as released, plus the number of wholly blank rows it carries.
 
-    A wholly blank row holds no measurement (the released sheet ends in two) and is
-    counted, not stored. Anything else that is not one complete measurement per
+    A wholly blank row holds no measurement and is counted, not stored. The released
+    sheet has none that pandas reads: openpyxl reports two formatted but empty rows
+    after the last record, and ``read_excel`` stops before them. Anything else that is not one complete measurement per
     (ORF, condition) is refused by name: a missing column, a partly blank row, an
     unknown condition label or a repeated (ORF, condition).
     """

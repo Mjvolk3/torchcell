@@ -794,7 +794,8 @@ def test_every_quoted_recipe_cell_is_the_cell_of_methods_table_s9() -> None:
     assert [v for _, v in a._BASE_VITAMINS] == [2.0, 0.4, 0.4, 0.2, 0.4]
     assert cell("Glucose") == a._GLUCOSE_CELL
     assert cell("Agarose") == a._AGAROSE_CELL
-    assert cell("DiP (Fe2+ chelator)") == a._DIP_CELL
+    assert cell("DiP (Fe2+ chelator)") == a._DIP_CELL == a._DIP_MILLIMOLAR.quote
+    assert float(a._DIP_CELL.split("mM")[0]) == a._DIP_MILLIMOLAR.value == 0.05
     assert cell("NaH2PO4") == a._NAH2PO4_CELL
     assert cell("Na2SO4") == a._NA2SO4_CELL
 
@@ -823,11 +824,16 @@ def test_every_quoted_recipe_cell_is_the_cell_of_methods_table_s9() -> None:
 def test_every_paper_quote_is_verbatim_in_the_pinned_ocr() -> None:
     assert _sha256(_PAPER) == a._PAPER_MD_SHA256
     text = _PAPER.read_text()
-    quotes = [
-        value
-        for value in vars(a).values()
-        if isinstance(value, SourcedValue) and value.provenance.source_uri == "paper.md"
-    ]
+    # one object per quote: the media block's AULAKH2025_MEDIA_SET is also bound as
+    # _MEDIA_SET in the loader namespace
+    quotes = list(
+        {
+            id(value): value
+            for value in vars(a).values()
+            if isinstance(value, SourcedValue)
+            and value.provenance.source_uri == "paper.md"
+        }.values()
+    )
     assert len(quotes) == 13
     for sourced in quotes:
         assert sourced.quote is not None

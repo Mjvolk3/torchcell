@@ -14,45 +14,46 @@
 
 \section{Before the strains are grown\secstatus{todo}}\label{sec:before}
 
-Three items, in the order they would block work.
+Nothing here blocks the run. The three selected strains are ready as held and
+share one medium, which is what the selection was built around. What follows is
+what the run should carry with it.
 
-\notesec{JC0049 needs an empty vector, and the source paper built that strain}
-\strain{JC0050} and \strain{JC0051} carry a \gene{URA3} CEN plasmid and are held
-on SC-ura. \strain{JC0049} carries none, and the CEN.PK2-1C parent is
-\gene{ura3-52}, so it needs uracil in its medium. Growing all three in medium
-containing uracil would remove selection from the other two, and a CEN plasmid
-is lost without selection, so by the end of a 48\,h fermentation the population
-would carry plasmid-free cells. A single-cell measurement resolves those as a
-distinct subpopulation, and in this series a plasmid-free cell in the
-\strain{JC0051} sample is a \strain{JC0049} cell by genotype, which is the one
-confound the design cannot absorb.
+\notesec{Measure the three titers here, because two of them are divisions}
+Only \strain{JC0051} has a titer the source paper states as a number. The
+118\,mg/L for \strain{JC0043} and the 73\,mg/L for \strain{JC0050} are each a
+stated number divided by a stated fold change, they carry no uncertainty, and
+they come from different figures, so the gap between them is not a quantity
+this document can defend. The protocol behind every titer quoted here already
+ends by reading OD\psub{600} and sending the supernatant to HPLC, so running
+the three in parallel with the sequencing fermentation measures all three in
+the experiment that needs them, on one plate, against one standard curve.
 
-The source paper met the same problem and solved it on this exact strain:
-YZy453 is YZy452 carrying empty \texttt{pYZ125}, and \mbox{Fig.~5b} reports
-YZy452 both with and without it. Doing the same here means one transformation of
-\strain{JC0049} with \texttt{pYZ125}, a CEN \gene{URA3} plasmid carrying
-P\psub{TDH3} and a multiple cloning site and no cargo, after which all three run
-on SC-ura with one plasmid backbone between them. That strain is not among the
-twelve, so the transformation has to happen before the run.
+\notesec{Flow cytometry before sequencing, read within a background}
+All three carry the isobutanol-configured biosensor, and fluorescence tracks
+titer with $R^{2}=0.95$ inside each of the two backgrounds used here. A
+cytometry run before sorting or fixing therefore confirms that each culture is
+producing at the level expected of it, and catches a plasmid-free or
+non-producing subpopulation before cells are committed. The number is
+comparable between \strain{JC0050} and \strain{JC0051}; against
+\strain{JC0043} it is not, because the two fits are separate.
 
-\notesec{The baseline's titer on glucose is not a reported number, so measure it}
-Table~\ref{tab:selected} gives \strain{JC0049} as $\approx$0 and marks the value
-as an inference: the paper states that the parents YZy447 and YZy449 make no
-isobutanol from glucose, and shows YZy452 on glucose only as a control bar.
-The run closes that gap at no extra cost, because the protocol behind every
-titer quoted here already ends by reading OD\psub{600} and sending the
-supernatant to HPLC. Running all three in parallel with the sequencing
-fermentation turns the zero point into a measured value in the same experiment
-that needs it, and gives the other two rungs a titer measured here rather than
-one read from the paper.
-
-\notesec{Copy number is one measurement now, not three}
-The $\delta$-integrated cassettes in this background were fixed when the YZy452
-isolate was picked, and all three selected strains are that one isolate plus a
-plasmid, so they share the copy number and one digital droplet PCR covers the
-series. The source paper measured one to two copies in the strains it checked,
-which were the sorted mitochondrial-pathway isolates rather than this one, so
-the number for YZy452 is still unmeasured. It matters if expression level of a
+\notesec{One ddPCR covers the pair, and JC0043 needs none}
+\strain{JC0050} and \strain{JC0051} are the same $\delta$-integration isolate,
+YZy452, plus a plasmid, so transgene copy number is a property they share and
+one digital droplet PCR measures it for both. \strain{JC0043} carries no
+integrated pathway cassettes at all, so copy number does not arise for it. The
+source paper measured one to two copies in the strains it checked, which were
+the sorted mitochondrial-pathway isolates rather than YZy452, so the number for
+this background is still unmeasured. It matters if expression level of a
 pathway gene enters the analysis, since a twofold difference in copy number is
 indistinguishable from a twofold difference in regulation once the reads are
 counted.
+
+\notesec{The first thing to add when a transformation is possible}
+Transform \strain{JC0049} with empty \texttt{pYZ125}. That single step adds the
+off state the ladder is missing, and adds it inside the background
+\strain{JC0050} and \strain{JC0051} already share, so the series becomes no
+plasmid, wild-type enzyme, improved enzyme with everything else held fixed. It
+is the paper's YZy453 and needs no design work. Until then the lowest rung of
+the ladder is a producing strain, and the transcriptome of this chassis with
+its pathway off is not measured by this run.

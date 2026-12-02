@@ -2,29 +2,27 @@
 %% SOURCE: experiments/W037-isobutanol-scrnaseq/scripts/strain_tables.py
 \begin{table}[H]\centering
 \footnotesize
-\caption[The three selected]{The three selected: one background carrying
-three states of one plasmid. All three are YZy452, which is
-\textit{ilv3}$\Delta$ \textit{tma29}$\Delta$ with the cytosolic
-isobutanol pathway and the isobutanol-configured biosensor at \gene{HIS3},
-so the plasmid is the only thing that differs between rows and a measured
-difference is attributable to it. Every plasmid is the same CEN \gene{URA3}
-backbone and differs only in cargo, which is why the three share one medium
-once \strain{JC0049} carries the empty vector; \emph{medium} is what each
-strain needs as held, and \emph{before the run} is what closes the gap.
-Titers are 48\,h high-cell-density values in 15\% glucose, the carbon source
-of the run, which for \strain{JC0049} is not the carbon source of its
-headline value in Table~\ref{tab:inventory}.
+\caption[The three selected]{The three selected, in titer order, every one of
+them ready to grow as held. Each already carries a CEN \gene{URA3} plasmid,
+so all three are held on SC-ura and no transformation stands between the
+freezer and the run; the plasmids are the same backbone and differ only in
+cargo. \emph{background} is the strain each one was built from and
+\emph{pathway} the compartment its engineered isobutanol route was built in,
+reading \emph{native} where there is no engineered route and isobutanol
+comes from endogenous valine and Ehrlich metabolism alone. Two of the three
+share the background YZy452, so the difference between those two is the
+plasmid and nothing else; \strain{JC0043} does not, and
+Section~\ref{sec:selection} says what that costs. Titers are
+48\,h high-cell-density values in 15\% glucose.
 The key below the table says how each titer is known.}\label{tab:selected}
-\begin{tabular}{llllp{0.26\textwidth}r}
+\begin{tabular}{lllllll}
 \toprule
-id & strain & plasmid & medium & before the run & titer (mg/L) \\
+id & strain & background & pathway & plasmid & medium & titer (mg/L) \\
 \midrule
-JC0049 & YZy452 & none & SC + uracil & {\scriptsize transform with empty \texttt{pYZ125}, which is the paper's own YZy453} & $\approx$0\,$^{\ddagger}$ \\
-\addlinespace
-JC0050 & YZy454 & \texttt{pYZ126}, Ll\_ilvD WT & SC-ura & {\scriptsize --} & $\sim$73\,$^{\dagger}$ \\
-\addlinespace
-JC0051 & YZy469 & \texttt{pYZ353}, Ll\_ilvD I433V & SC-ura & {\scriptsize --} & \textbf{227 $\pm$ 13} \\
+JC0050 & YZy454 & YZy452 & cytosolic & \texttt{pYZ126}, Ll\_ilvD WT & SC-ura & $\sim$73\,$^{\dagger}$ \\
+JC0043 & YZy311 & YZy91 & native & \texttt{pYZ127}, ILV6 WT & SC-ura & $\sim$118\,$^{\dagger}$ \\
+JC0051 & YZy469 & YZy452 & cytosolic & \texttt{pYZ353}, Ll\_ilvD I433V & SC-ura & \textbf{227 $\pm$ 13} \\
 \bottomrule
-\multicolumn{6}{@{}p{0.98\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty;\quad $\ddagger$ not a reported value: stated of the parent strains and inferred here, with the reasoning in the prose beside the table} \\
+\multicolumn{7}{@{}p{0.98\textwidth}@{}}{\scriptsize \textbf{bold} stated in the paper as a number;\quad $\dagger$ derived by dividing a stated fold change, so approximate and without uncertainty} \\
 \end{tabular}
 \end{table}

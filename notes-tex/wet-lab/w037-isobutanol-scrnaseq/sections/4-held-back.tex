@@ -11,28 +11,45 @@
 
 \input{tables/t4-deferred}
 
-\notesec{Two isobutanol pairs, and what they cannot show}
-\strain{JC0044} and \strain{JC0045} share the mitochondrial-pathway background
-YZy363 and differ by one \gene{ILV6} allele, wild type against V110E. The
-source paper reports the variant as 1.6 times the wild type and gives no
-absolute titer for either strain; those absolutes exist in a figure bar and in
-the Source Data file, which is not held. A per-cell transcriptome can be paired
-with a ratio only by assuming a scale for it, so neither strain can take a rung
-on a titer ladder. Both also overexpress \gene{ILV6} from P\psub{TDH3} on top
-of an intact chromosomal copy, which is a weaker correspondence to a deletion
-screen than a deleted gene is.
+\notesec{Two are held back by the transformation, not by the biology}
+\strain{JC0049} and \strain{JC0052} carry no plasmid. The CEN.PK2-1C parent is
+\gene{ura3-52}, so each needs uracil, and uracil in a shared run costs every
+plasmid-bearing strain its selection. One transformation with empty
+\texttt{pYZ125} fixes either of them, and neither can be run until that is
+possible.
 
-\strain{JC0052} and \strain{JC0043} share YZy91, which carries no engineered
-pathway and makes isobutanol through endogenous valine biosynthesis and the
-Ehrlich pathway alone. The plasmid that separates them carries \gene{ILV6}, a
-regulatory subunit rather than a pathway enzyme, so the pair varies feedback
-control and not pathway capacity. The add-back is driven by P\psub{TDH3}, so
-the comparison is a deletion against an overexpression and neither strain holds
-\gene{ILV6} at its native level; a comparison against knockout-collection data,
-where the reference carries one chromosomal copy under its own promoter, has no
-matching strain anywhere in the twelve. \strain{JC0052} would also have needed
-the empty-vector transformation that Section~\ref{sec:before} applies to
-\strain{JC0049}, without being isogenic to anything else in the first run.
+\strain{JC0049} is the one worth adding first. It is YZy452 itself, the
+background two of the three selected strains are built on, and on glucose its
+only chromosomal dehydratase sits behind P\psub{GAL10} and is repressed, so it
+makes essentially no isobutanol there. That makes it the off state this run
+otherwise lacks, and it is isogenic to \strain{JC0050} and \strain{JC0051}
+rather than merely comparable to them. The source paper built exactly this
+strain, YZy453, and used it as the empty-vector control of this series in
+\mbox{Fig.~5b}. Its own headline number, 310\,$\pm$\,15\,mg/L, is a galactose
+value and is not what makes it useful here.
+
+\strain{JC0052} is YZy91, the plasmid-free parent of \strain{JC0043}. Adding it
+would turn \strain{JC0043} from a lone point into a pair, at the cost of a
+second transformation, and the pair it makes varies feedback control rather
+than pathway capacity: the plasmid carries \gene{ILV6}, a regulatory subunit,
+driven by P\psub{TDH3}, so the comparison is a deletion against an
+overexpression and neither strain holds \gene{ILV6} at its native level.
+
+\notesec{Two have no absolute titer anywhere in the artifacts held}
+\strain{JC0044} and \strain{JC0045} share the mitochondrial-pathway background
+YZy363 and differ by one \gene{ILV6} allele, wild type against V110E. Both
+carry a \gene{URA3} plasmid, so either could be grown alongside the selected
+three without any bench work. The obstacle is quantitative: the source paper
+reports the variant as 1.6 times the wild type and gives no absolute for either
+strain, and those absolutes exist in a figure bar and in the Source Data file,
+which is not held. A per-cell transcriptome can be paired with a ratio only by
+assuming a scale for it. Both also overexpress \gene{ILV6} on top of an intact
+chromosomal copy, which is a weaker correspondence to a deletion screen than a
+deleted gene is.
+
+They are the first strains to add if the Source Data file is obtained, because
+adding them costs nothing at the bench and brings a third compartment, the
+mitochondrion, into a run that is otherwise cytosolic and native.
 
 \notesec{JC0053 needs a light schedule}
 YZy502 is \gene{pdc1}$\Delta$ \gene{pdc5}$\Delta$ \gene{pdc6}$\Delta$ with
@@ -47,9 +64,9 @@ different design from this one.
 
 \notesec{Four strains make the wrong product}
 \strain{JC0046}, \strain{JC0047}, \strain{JC0048} and \strain{JC0054} make isopentanol.
-\strain{JC0046} through \strain{JC0048} are otherwise the cleanest series in the
-whole set, being one parent carrying three plasmid states across a roughly
-fourfold titer range, and \strain{JC0048} holds the highest titer on hand at
-842\,$\pm$\,23\,mg/L. They become the obvious first choice if isopentanol ever
-takes priority, and the same one-background logic that picks the three in
-Section~\ref{sec:selection} picks them.
+\strain{JC0047} and \strain{JC0048} carry \gene{URA3} plasmids and would need no
+transformation either, and together with their plasmid-free parent
+\strain{JC0046} they are the cleanest series in the whole set, one parent across
+three plasmid states and a roughly fourfold titer range. \strain{JC0048} holds
+the highest titer on hand at 842\,$\pm$\,23\,mg/L. They become the obvious first
+choice if isopentanol ever takes priority.

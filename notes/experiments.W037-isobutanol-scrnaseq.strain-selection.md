@@ -248,3 +248,67 @@ experiments-016+ CI lint).
       YZy470 (443 +/- 6 mg/L) is the nearest: YZy452 with the same I433V allele on a 2mu
       plasmid instead of CEN, so it would extend this ladder by one rung without
       changing the background.
+
+## 2026.12.02 - Revised: No Transformation Before the Run, So the Trio Changes
+
+Owner, same day: "we cannot do transformation right now that is the limiting factor".
+That is decisive and it overrides the selection above, because the JC0049 trio needed one
+transformation (JC0049 x empty pYZ125 = the paper's YZy453) to put all three on SC-ura.
+
+### The constraint narrows the field to five, then to three
+
+A strain with a `URA3` plasmid is held on SC-ura. A strain without one needs uracil, and
+uracil in a shared run strips plasmid selection from every strain that has one, so by 48 h
+the plasmid-bearing cultures carry plasmid-free cells that single-cell sequencing resolves
+as their own population. Only plasmid-bearing strains can share the run. Five isobutanol
+strains qualify: JC0043, JC0044, JC0045, JC0050, JC0051.
+
+**Selected: JC0050 (~73), JC0043 (~118), JC0051 (227 +/- 13).** All SC-ura, all 15% glucose,
+all ready as held.
+
+| | why |
+|---|---|
+| JC0050 | the paper's own control for this series (Fig. 5b green bar), and the low rung |
+| JC0051 | 3.1x JC0050, P < 0.0001, the only stated titer of the three, isogenic to JC0050 |
+| JC0043 | a second production route (native valine + Ehrlich, no engineered pathway), and a quantified middle rung |
+
+Dropped relative to the morning's selection: JC0049, because it is the one strain that
+needed the transformation.
+
+### What this costs, stated plainly
+
+- **No off state.** The ladder now starts at a producing strain. Nothing in the run
+  measures this chassis with the pathway off, so a producing-vs-non-producing contrast has
+  to be inferred from the slope across three producing states.
+- **One of three comparisons is controlled.** JC0050 vs JC0051 is one plasmid cargo.
+  JC0043 against either carries the whole genotype difference.
+- **The ordering 73 < 118 is soft.** Both are quotients of a stated number by a stated fold
+  change, from different figures, with no uncertainty attached. Only 227 +/- 13 is stated.
+  This is the argument for measuring all three titers in the run itself; the protocol
+  already ends in OD600 + HPLC.
+- **Fluorescence does not carry across backgrounds.** R^2 = 0.95 for MFI vs titer within
+  YZy452 (Suppl. Fig. 15c) and within YZy91 (Suppl. Fig. 15a), but they are two separate
+  fits, so a raw MFI compares JC0050 to JC0051 and not either to JC0043.
+
+### Why JC0043 and not JC0045 as the third
+
+JC0045 also needs no transformation and would add the mitochondrial compartment, which is
+the more interesting axis. It loses on quantification: neither JC0044 nor JC0045 has an
+absolute titer in the held artifacts, only the 1.6-fold ratio between them, and the
+absolutes are in the Source Data file, which is not held. JC0044 and JC0045 are therefore
+the first strains to add if that file is obtained, since adding them costs nothing at the
+bench.
+
+### Queue, in order
+
+1. Transform JC0049 with empty pYZ125 the moment transformation is possible. One step, adds
+   the off state inside the background JC0050 and JC0051 already share.
+2. Obtain the Source Data file, which unlocks JC0044 and JC0045 and with them the
+   mitochondrial compartment.
+3. JC0052 x pYZ125 would pair JC0043, but that pair varies feedback control rather than
+   pathway capacity, so it ranks below both of the above.
+
+Document changes: Table 2 is now id / strain / background / pathway / plasmid / medium /
+titer, in titer order, with SC-ura on every row and no before-the-run column; Table 4 is
+nine rows again with JC0049's reason rewritten as the transformation block; Sections 3, 4
+and 5 rewritten to lead with the constraint.

@@ -4,20 +4,18 @@
 \footnotesize
 \caption[Held back]{The nine held back from the first run, with the reason in
 each case. Four make isopentanol rather than isobutanol and
-\strain{JC0053} needs a light schedule, which are reasons of protocol. The
-other four are isobutanol strains that ferment the same 15\% glucose as the
-selected three: they are held back because of what can be concluded from them,
-not because they cannot be grown. Two of them have no absolute titer in the
-artifacts held, and the other two form a pair that varies feedback control in a
-background with no engineered pathway. Section~\ref{sec:selection} argues
-that choice.
+\strain{JC0053} needs a light schedule. Two, \strain{JC0049} and
+\strain{JC0052}, carry no plasmid and would need a transformation to share
+SC-ura with the rest, which is what keeps them out; \strain{JC0049} is the
+one that would otherwise be an off-state control, and
+Section~\ref{sec:before} keeps it as the first thing to add. The remaining
+two have no absolute titer anywhere in the artifacts held, only the ratio
+between them. Section~\ref{sec:selection} argues the choice.
 The key below the table says how each titer is known.}\label{tab:deferred}
 \begin{tabular}{llllp{0.42\textwidth}}
 \toprule
 id & strain & product & titer (mg/L) & reason \\
 \midrule
-JC0043 & YZy311 & isobutanol & $\sim$118\,$^{\dagger}$ & {\scriptsize its pair with \strain{JC0052} varies feedback control, not pathway capacity, and compares \textit{ilv6}$\Delta$ against \gene{ILV6} driven by P\psub{TDH3} rather than against a wild-type level} \\
-\addlinespace
 JC0044 & YZy313 & isobutanol & not reported & {\scriptsize no absolute titer is reported for it or for \strain{JC0045}, only the ratio between them, so neither can be placed on a titer ladder from the artifacts held} \\
 \addlinespace
 JC0045 & YZy314 & isobutanol & 1.6$\times$ JC0044 & {\scriptsize the 1.6-fold over \strain{JC0044} is the only quantity reported for it, and both strains overexpress \gene{ILV6} on top of an intact chromosomal copy} \\
@@ -28,7 +26,9 @@ JC0047 & YZy148 + LEU4 WT & isopentanol & $\sim$201\,$^{\dagger}$ & {\scriptsize
 \addlinespace
 JC0048 & YZy148 + LEU4dS547 & isopentanol & \textbf{842 $\pm$ 23} & {\scriptsize makes isopentanol, not isobutanol} \\
 \addlinespace
-JC0052 & YZy91 & isobutanol & not reported & {\scriptsize a background of its own: no engineered pathway, and the only strain on hand that shares its deletions is \strain{JC0043}, whose \gene{ILV6} is an add-back rather than a wild type. Its own glucose titer is a \mbox{Fig.~3b} control bar} \\
+JC0049 & YZy452 & isobutanol & \textbf{310 $\pm$ 15} & {\scriptsize the one strain that would be an off state on glucose, and the only one that needs a transformation to get there: without empty \texttt{pYZ125} it needs uracil, which would strip plasmid selection from every other strain in the run} \\
+\addlinespace
+JC0052 & YZy91 & isobutanol & not reported & {\scriptsize carries no plasmid, so like \strain{JC0049} it cannot share SC-ura without a transformation. It is the plasmid-free parent of \strain{JC0043}, and its own glucose titer is a \mbox{Fig.~3b} control bar rather than a number} \\
 \addlinespace
 JC0053 & YZy502 & isobutanol & not reported & {\scriptsize triple \textit{pdc}$\Delta$ with \gene{PDC1} restored only under a blue-light promoter, so growth and production are separate light phases and a light-shift response would sit on top of the production response} \\
 \addlinespace

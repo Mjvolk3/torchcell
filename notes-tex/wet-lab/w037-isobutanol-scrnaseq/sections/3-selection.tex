@@ -55,6 +55,18 @@ alone. It produces about 118\,mg/L, which places it between the other two, and
 it is the only strain available here that reaches a different production state
 by different machinery rather than by a better enzyme in the same machinery.
 
+Its plasmid lowers production rather than raising it, and that is the point of
+the strain in the source paper. Ilv6p is the regulatory subunit that confers
+valine inhibition on Ilv2p, so supplying \gene{ILV6} from P\psub{TDH3} into an
+\gene{ilv6}$\Delta$ strain restores the feedback the deletion removed.
+Supplementary \mbox{Fig.~6b} shows it: the plasmid-free parent YZy91 and YZy91
+carrying an empty vector both sit near 190\,mg/L, \strain{JC0043} near
+105\,mg/L, and YZy91 carrying \gene{ILV6}\gsup{V90D\_L91F} near 320\,mg/L. The
+screen those bars come from was looking for \gene{ILV6} variants that escape
+valine inhibition, and \strain{JC0043} is its low control. So it is a third
+production level and a feedback-inhibited state, not a more productive strain
+than the one below it on the ladder.
+
 What it does not give is attribution. It shares no background with the other
 two, so a difference between \strain{JC0043} and either of them carries the
 whole genotype: three deletions, the absent pathway cassettes, and the plasmid
@@ -65,9 +77,11 @@ Its 118 is also the softest number in the table. The paper states
 378\,$\pm$\,10\,mg/L for the same strain carrying \gene{ILV6}\gsup{V110E} and
 calls that a 3.2-fold increase over wild-type \gene{ILV6}, so the 118 is that
 quotient and carries no uncertainty of its own. The 73 for \strain{JC0050} is
-derived the same way from a different figure. Their ordering is therefore not
-something this document can defend to better than the nearest tens, which is
-one more reason to measure all three titers in the run itself.
+derived the same way from a different figure. The Supplementary
+\mbox{Fig.~6b} bar for the same strain reads nearer 105, which is agreement to
+the width of a bar and no better. Their ordering is therefore not something
+this document can defend to better than the nearest tens, which is one more
+reason to measure all three titers in the run itself.
 
 \input{tables/t3-genotypes}
 
@@ -79,7 +93,14 @@ $R^{2}=0.95$ as well (Supplementary \mbox{Fig.~15a}). Both fits are within a
 background rather than across backgrounds, so fluorescence is comparable
 between \strain{JC0050} and \strain{JC0051}, and separately interpretable for
 \strain{JC0043}, but a raw fluorescence value does not carry from one
-background to the other. The biosensor responds linearly to
+background to the other. One medium difference hides here and belongs to the
+cytometry rather than the fermentation: the Methods specify that growth media
+for flow cytometry and sorting of \gene{ILV6} samples carry four times the
+usual valine, 2.4\,mM, which is how a strain whose plasmid restores valine
+inhibition is made to show that inhibition. The 48\,h fermentation behind every
+titer here carries no added valine, so the three share one fermentation medium
+and \strain{JC0043} alone has a cytometry condition of its own.
+The biosensor responds linearly to
 $\alpha$-isopropylmalate below about 80\,$\mu$M and loses linearity above it
 (Supplementary \mbox{Fig.~3a}); both fits hold to 378\,mg/L, above anything in
 this run, so the reporter still separates strains across the range used here.

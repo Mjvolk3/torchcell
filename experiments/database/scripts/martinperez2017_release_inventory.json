@@ -1,0 +1,128 @@
+{
+ "data/mmc2.xlsx:DataS1A_protein half-life": {
+  "data_rows": 3318,
+  "unique_ids": 3318,
+  "half_life_numeric_by_column": {
+   "protein half-life (h) avg": 3160,
+   "REPLICATE-1_protein half-life (h) half-life (h)": 2944,
+   "REPLICATE-2_protein half-life (h) half-life (h)": 3120
+  }
+ },
+ "data/mmc2.xlsx:DataS1B_protein abundance": {
+  "data_rows": 3318,
+  "unique_ids": 3318,
+  "half_life_numeric_by_column": {}
+ },
+ "data/mmc3.xlsx:DataS2": {
+  "data_rows": 1978,
+  "unique_ids": 1978,
+  "half_life_numeric_by_column": {
+   "half-life Op_R1": 920,
+   "half-life Op_R2": 884,
+   "average_half-life Op": 1022,
+   "CV_half-life Op": 1022,
+   "rel.half-life Op_R1": 920,
+   "rel.half-life Op_R2": 884,
+   "average_rel.half-life Op": 1022,
+   "CV_rel.half-life Op": 1022,
+   "half-life Cp_R1": 1004,
+   "half-life Cp_R2": 960,
+   "average_half-life Cp": 1057,
+   "CV_half-life Cp": 1057,
+   "rel.half-life Cp_R1": 1004,
+   "rel.half-life Cp_R2": 960,
+   "average_rel.half-life Cprtc": 1057,
+   "CV_rel.half-life Cprtc": 1057
+  }
+ },
+ "data/mmc4.xlsx:DataS3": {
+  "data_rows": 1920,
+  "unique_ids": 1627,
+  "half_life_numeric_by_column": {
+   "protein half-life (h)": 1391
+  }
+ },
+ "data/mmc5.xlsx:DataS4": {
+  "data_rows": 2623,
+  "unique_ids": 2623,
+  "half_life_numeric_by_column": {
+   "half-life +Arg_R1": 1730,
+   "half-life +Arg_R2": 1733,
+   "half-life +Arg_R3": 1719,
+   "median_half-life +Arg": 1931,
+   "CV_half-life +Arg": 1931,
+   "rel.half-life +Arg_R1": 1730,
+   "rel.half-life +Arg_R2": 1733,
+   "rel.half-life +Arg_R3": 1719,
+   "median_rel.half-life +Arg": 1931,
+   "CV_rel.half-life +Arg": 1931,
+   "half-life -Arg_R1": 1773,
+   "half-life -Arg_R2": 1742,
+   "half-life -Arg_R3": 1692,
+   "median_half-life -Arg": 1936,
+   "CV_half-life -Arg": 1936,
+   "rel.half-life -Arg_R1": 1773,
+   "rel.half-life -Arg_R2": 1742,
+   "rel.half-life -Arg_R3": 1692,
+   "median_rel.half-life -Arg": 1936,
+   "CV_rel.half-life -Arg": 1936
+  }
+ },
+ "data/mmc6.xlsx:DataS5": {
+  "data_rows": 2192,
+  "unique_ids": 2192,
+  "half_life_numeric_by_column": {
+   "half-life RF_R1": 1564,
+   "half-life RF_R2": 1550,
+   "half-life RF_R3": 1527,
+   "median_half-life RF": 1718,
+   "CV_half-life RF": 1718,
+   "rel.half-life RF_R1": 1564,
+   "rel.half-life RF_R2": 1550,
+   "rel.half-life RF_R3": 1527,
+   "median_rel.half-life RF": 1718,
+   "CV_rel.half-life RF": 1718,
+   "half-life GAL_R1": 1559,
+   "half-life GAL_R2": 1548,
+   "half-life GAL_R3": 1538,
+   "median_half-life GAL": 1705,
+   "CV_half-life GAL": 1705,
+   "rel.half-life GAL_R1": 1559,
+   "rel.half-life GAL_R2": 1548,
+   "rel.half-life GAL_R3": 1538,
+   "median_rel.half-life GA": 1705,
+   "CV_rel.half-life GA": 1705
+  }
+ },
+ "data/mmc7.xlsx:DataS6": {
+  "data_rows": 1764,
+  "unique_ids": 1764,
+  "half_life_numeric_by_column": {
+   "half-life_CT1": 1384,
+   "half-life_CT2": 1448,
+   "half-life_CT3": 1438,
+   "median_half-life_CT": 1612,
+   "CV_half-life_CT": 1612,
+   "rel.half-life_CT1": 1384,
+   "rel.half-life_CT2": 1448,
+   "rel.half-life_CT3": 1438,
+   "median_rel.half-life_CT": 1612,
+   "CV_rel.half-life_CT": 1419,
+   "half-life_NA1": 1361,
+   "half-life_NA2": 1449,
+   "half-life_NA3": 1401,
+   "median_half-life_NA": 1634,
+   "CV_half-life_NA": 1634,
+   "rel.half-life_NA1": 1361,
+   "rel.half-life_NA2": 1449,
+   "rel.half-life_NA3": 1401,
+   "median_rel.half-life_NA": 1634,
+   "CV_rel.half-life_NA": 1405,
+   "log2_rel.half-life_NAvsCT_1": 1199,
+   "log2_rel.half-life_NAvsCT_2": 1279,
+   "log2_rel.half-life_NAvsCT_3": 1248,
+   "median_log2_rel.half-life_NAvsCT": 1416,
+   "sd_log2_rel.half-life_NAvsCT": 1244
+  }
+ }
+}

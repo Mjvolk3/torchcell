@@ -40,6 +40,7 @@ from .dechiara2022 import (
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
 from .dong2021 import RnaseqDong2021Dataset as RnaseqDong2021Dataset
+from .dutta2026 import IsolateBarseqDutta2026Dataset as IsolateBarseqDutta2026Dataset
 from .duveau2021 import (
     PromoterActivityEmsDuveau2021Dataset as PromoterActivityEmsDuveau2021Dataset,
 )
@@ -338,6 +339,8 @@ blank_datasets = ["FluxBlank2005Dataset"]
 
 dong_datasets = ["RnaseqDong2021Dataset"]
 
+dutta2026_datasets = ["IsolateBarseqDutta2026Dataset"]
+
 guo2018_datasets = [
     "CrisprSgs1TilingGuo2018Dataset",
     "CrisprSgs1SubstitutionGuo2018Dataset",
@@ -412,6 +415,7 @@ __all__ = (
     + aulakh_datasets
     + blank_datasets
     + dong_datasets
+    + dutta2026_datasets
     + guo2018_datasets
     + mcglincy2021_datasets
     + momen_roknabadi_datasets

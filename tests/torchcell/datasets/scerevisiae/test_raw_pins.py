@@ -88,6 +88,11 @@ def _pins_from_constants(
             m.PHENO_NAME: m.PHENO_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
         },
+        "IsolateBarseqDutta2026Dataset": lambda: {
+            m.XLSX_NAME: m.XLSX_SHA256,
+            m.PIOTROWSKI_CONDITIONS_NAME: m.PIOTROWSKI_CONDITIONS_SHA256,
+            **{name: genome(name) for name in m.GENOTYPE_FILES},
+        },
         "GenomeArchitecturePuddu2019Dataset": lambda: {
             m.SI_TABLES_FILENAME: m.SI_TABLES_XLSX_SHA256
         },
@@ -334,6 +339,7 @@ MANIFEST_PINNED = {
 GENOME_TIER_PINNED = {
     "CaudalPanTranscriptome2024Dataset",
     "IsolateGrowthPeter2018Dataset",
+    "IsolateBarseqDutta2026Dataset",
     "ProteomeMuenzner2024Dataset",
     "ProteinTurnoverMuenzner2024Dataset",
     "ProteomeTimecourseMuenzner2024Dataset",
@@ -389,7 +395,10 @@ def _stub_pin_sources(
         )
     if cls.__name__ in DATA_ROOT_METHOD:
         monkeypatch.setattr(cls, "_data_root", lambda self: data_root)
-    if cls.__name__ == "IsolateGrowthPeter2018Dataset":
+    if cls.__name__ in (
+        "IsolateGrowthPeter2018Dataset",
+        "IsolateBarseqDutta2026Dataset",
+    ):
         monkeypatch.setattr(module, "_data_root", lambda: data_root)
     if cls.__name__ in GENOME_TIER_PINNED:
 

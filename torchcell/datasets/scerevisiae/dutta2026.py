@@ -411,8 +411,12 @@ BENCHMARK_REPLICATES = _paper(
     "replicates exist; their number is not stated",
     "Fitness estimates were highly reproducible among replicates",
     45,
-    note="the only replicate statement; Supplementary data 2 releases one value per "
-    "(strain, condition)",
+    note="the only statement that replicates exist; Supplementary data 2 releases one "
+    "value per (strain, condition). The Fig. 2 legend (paper.md line 77) reads 'across "
+    "the 16 conditions (n = 3 for each condition)' for panel C, which compares the "
+    "variance of Bar-seq and colony-size phenotypes; Supplementary data 2 gives 2 or 3 "
+    "levels for each of its 16 compound labels (45 conditions), so that n can be read "
+    "as levels per compound as well as replicates, and n_samples stays a typed gap",
 )
 STRAINS_FROM_PANEL = _paper(
     "Peter 2018 1,011 collection",

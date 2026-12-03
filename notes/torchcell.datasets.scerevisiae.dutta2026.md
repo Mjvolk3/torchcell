@@ -33,3 +33,25 @@ Rule results (ok = pass, rp = genome-reference finding, reported and never gated
 - [ok] L4 loss_of_function_calls_match_release: stored loss-of-function calls are the release's 1s, row for row by the matrix's own key, over 443 isolates: {'nonsense_or_sift': 101970, 'homozygous_frameshift': 62450}
 - [rp] L1 canonical_gene_names: 1 genes carry conflicting common-name spellings (954 records; 0 case-only); 0 systematic names are not the genome's current name; 0 common names resolve to another gene
 - [ok] L4 s288c_gene_containment: 1.000 of 5973 sequence-variant genes are SGD R64-4-1 genes (>= 0.9); a finding, never a gate
+
+## 2026.12.02 - Independent review
+
+Recount from `si3.xlsx` (sha256 `850e398d...`), read without the loader:
+
+| sheet | released rows | stored | held out (rule: rows) |
+|---|---|---|---|
+| Supplementary data 2 | 19432 | 424 | dose_unit_not_stated: 18986; strain_has_no_panel_genome: 19; strain_not_in_supplementary_data_1: 3 |
+| Supplementary data 6A | 182142 | 61638 | compound_identity_not_released: 120504 (302 of 455 compound labels) |
+| total | 201574 | 62062 | 139512 |
+
+- The processed LMDB holds 62062 entries; every admitted compound's stored rows equal its released rows; Supplementary data 6A has no repeated (strain, compound) pair, so nothing is collapsed.
+- The 446 `ypd` benchmark rows are 424 stored plus 22 held out, one row for each of the 22 held-out strains; none of those strains appears in Supplementary data 6A.
+- Quotes re-read verbatim in `paper.md` (sha256 `4c0241db...`): line 89 (100 uM dose), line 181 (30 C, 24 h), line 195 (fitness definition), line 45 (replicates).
+- The compound-code hold-out follows the owner's ruling of 2026-10-15 ("Representability precedes storage", [[database.constitution]]).
+
+Follow-ups for the owner, not violations:
+
+- `strain_has_no_panel_genome` (19 rows) includes FY4, CEN.PK, RM-11 and SIGMA, which have assemblies outside the Peter 2018 panel. Caudal 2024 holds FY4-6 out the same way.
+- `dose_unit_not_stated` includes seven carbon-source conditions (`GLU10`, `glu_0.01`, `gal_0.01`, `gal_2`, `gal_10`, `gly_2`, `gly_10`). The `cond` column writes the stored `ypd` condition as `Glu_2`, which matches the Methods' "dextrose 2%", so these levels read as percent, but no source states the unit.
+- Supplementary data 6A column `bc_id` (one value per strain, e.g. `BKH` -> `BC100`) is not kept in `strains.json`. It does not match the Supplementary data 1 `###` column (`AEA` is `###` 2 and `BC75`), so it does not resolve which of the two transformants of `BSL` or `CML` was pooled.
+- The Fig. 2 legend's "n = 3 for each condition" (paper.md line 77) is ambiguous between replicates and levels per compound; `n_samples` stays a typed gap, and the `BENCHMARK_REPLICATES` note now says so.

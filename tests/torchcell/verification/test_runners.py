@@ -2251,6 +2251,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "rnaseq_public_k12_lamoureux2023": 1675,
         "mrna_fraction_balakrishnan2022": 28,
         "putida_precise321_lim2022": 321,
+        "segregant_rnaseq_albert2018": 1012,
     }
     # The three bacterial compendia release one row per LIBRARY, so their L1 is the
     # replicate-group rule; the yeast rows keep one record per (strain, condition).
@@ -2270,6 +2271,10 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         for name, spec in runners.RNASEQ_DATASETS.items()
         if spec.get("replicate_id_per_library")
     } == {"rnaseq_lamoureux2023", "rnaseq_public_k12_lamoureux2023"}
+    # Albert 2018: the genotype is a haplotype mosaic, so L1 keys on ``segregant_id``
+    assert {
+        name for name, spec in runners.RNASEQ_DATASETS.items() if spec.get("segregants")
+    } == {"segregant_rnaseq_albert2018"}
     assert {
         name: spec["min_containment"]
         for name, spec in runners.RNASEQ_DATASETS.items()
@@ -2418,7 +2423,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # VISUAL_SCORE_DATASETS
         + 14  # METABOLITE_DATASETS
         + 5  # PROTEIN_DATASETS
-        + 6  # RNASEQ_DATASETS
+        + 7  # RNASEQ_DATASETS
         + 16  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS

@@ -68,6 +68,11 @@ def _pins_from_constants(
         return GENOME_PIN.format(key=m.PETER2018_1011, root=data_root, name=name)
 
     by_class: dict[str, Callable[[], dict[str, str]]] = {
+        "SegregantRNASeqAlbert2018Dataset": lambda: {
+            m.EXPRESSION_FILENAME: m.EXPRESSION_SHA256,
+            m.COVARIATES_FILENAME: m.COVARIATES_SHA256,
+            m.GENOTYPES_FILENAME: m.GENOTYPES_SHA256,
+        },
         "EnvChemgenAuesukaree2009Dataset": lambda: {m._PDF_FILENAME: m._PDF_SHA256},
         "SmfBaryshnikova2010Dataset": lambda: {m.XLS_NAME: m.XLS_SHA256},
         "BetaxanthinCachera2023Dataset": lambda: {
@@ -530,12 +535,37 @@ def test_the_recorder_checks_presence_and_records_without_hashing(
 
 
 #: The seven loaders whose ``download()`` used to take its pin from the manifest, plus
-#: Messner 2021, written that way from the start, one row per mirror file (16):
+#: Messner 2021 and Albert 2018, written that way from the start, one row per mirror
+#: file (19):
 #: ``(module, class, relpath constant, pin constant, files checked before it)``, each
 #: earlier file as ``(relpath, pin, raw file name)`` constants.
 MANIFEST_CHECKED_DOWNLOADS: list[
     tuple[str, str, str, str, tuple[tuple[str, str, str], ...]]
 ] = [
+    (
+        "albert2018",
+        "SegregantRNASeqAlbert2018Dataset",
+        "EXPRESSION_REL",
+        "EXPRESSION_SHA256",
+        (),
+    ),
+    (
+        "albert2018",
+        "SegregantRNASeqAlbert2018Dataset",
+        "COVARIATES_REL",
+        "COVARIATES_SHA256",
+        (("EXPRESSION_REL", "EXPRESSION_SHA256", "EXPRESSION_FILENAME"),),
+    ),
+    (
+        "albert2018",
+        "SegregantRNASeqAlbert2018Dataset",
+        "GENOTYPES_REL",
+        "GENOTYPES_SHA256",
+        (
+            ("EXPRESSION_REL", "EXPRESSION_SHA256", "EXPRESSION_FILENAME"),
+            ("COVARIATES_REL", "COVARIATES_SHA256", "COVARIATES_FILENAME"),
+        ),
+    ),
     ("baryshnikova2010", "SmfBaryshnikova2010Dataset", "XLS_REL", "XLS_SHA256", ()),
     (
         "lian2019",

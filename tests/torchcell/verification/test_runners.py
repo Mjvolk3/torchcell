@@ -2892,7 +2892,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # GENE_ESSENTIALITY_DATASETS
         + 2  # SYNTHETIC_PAIR_DATASETS
         + 1  # NATURAL_ISOLATE_RESPONSE_DATASETS
-        + 3  # NATURAL_ISOLATE_DATASETS
+        + 4  # NATURAL_ISOLATE_DATASETS
         + 1  # PSEUDOBULK_UMI_COUNT_DATASETS
         + 1  # GENOME_ARCHITECTURE_DATASETS
         + 1  # INDUCTION_TIMECOURSE_DATASETS
@@ -4347,6 +4347,26 @@ def test_the_dechiara_entries_route_to_the_loader_verifier(
     assert spec["provenance"].sha256 == (
         "b2eb2e28cdd2c3037ce14bb1eb8f58ee84609157dd592b3904595b24daf8c99e"
     )
+
+
+def test_the_dutta_entry_routes_to_the_loader_verifier_under_the_loader_pins(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from torchcell.datasets.scerevisiae import dutta2026
+
+    calls: list[tuple[str, str]] = []
+
+    def fake(dataset_root: str, *, data_root: str) -> VerificationReport:
+        calls.append((dataset_root, data_root))
+        return _count_report(1)
+
+    monkeypatch.setattr(dutta2026, "verify_build", fake)
+    spec = runners.NATURAL_ISOLATE_DATASETS["isolate_barseq_dutta2026"]
+    spec["verify"]("/root/x", "/root")
+    assert calls == [("/root/x", "/root")]
+    assert spec["expected_count"] == dutta2026.EXPECTED_RECORDS == 62062
+    assert spec["provenance"].sha256 == dutta2026.XLSX_SHA256
+    assert spec["provenance"].citation_key == dutta2026.CITATION_KEY
 
 
 # --------------------------------------------------------------------------- #

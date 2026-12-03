@@ -702,6 +702,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # Aulakh 2025 Table S15: log2 colony fitness and effect size
         + 1  # Blank 2005 13C net-flux maps
         + 1  # Dong 2021 RNA-seq of the MAGIC SAM-biosensor rounds
+        + 1  # Dutta 2026 barcoded-isolate Bar-seq
         + 3  # Guo 2018's three guide+donor libraries
         + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
         + 3  # Martin-Perez 2017 turnover, time course and relative intensities
@@ -786,6 +787,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "EnvMetalDepletionEffectAulakh2025Dataset",
         "EnvMetalDepletionFitnessAulakh2025Dataset",
         "FluxBlank2005Dataset",
+        "IsolateBarseqDutta2026Dataset",
         "MicroarrayRatioAiroldi2016Dataset",
         "ProteinTurnoverMartinPerez2017Dataset",
         "ProteomeDetection30Teyssonniere2024Dataset",

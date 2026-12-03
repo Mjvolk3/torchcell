@@ -150,6 +150,9 @@ from .desiqueira2025_titer_adapter import (
     IsoprenolTiterDeSiqueira2025Adapter as IsoprenolTiterDeSiqueira2025Adapter,
 )
 from .dong2021_adapter import RnaseqDong2021Adapter as RnaseqDong2021Adapter
+from .dutta2026_adapter import (
+    IsolateBarseqDutta2026Adapter as IsolateBarseqDutta2026Adapter,
+)
 from .duveau2021_adapter import (
     PromoterActivitySingleSiteDuveau2021Adapter as PromoterActivitySingleSiteDuveau2021Adapter,
 )
@@ -631,6 +634,7 @@ natural_isolate_adapters = [
     "LifeCycleDeChiara2022Adapter",
     "DoublingTimeDeChiara2022Adapter",
     "CellYieldDeChiara2022Adapter",
+    "IsolateBarseqDutta2026Adapter",
 ]
 
 genome_architecture_adapters = ["GenomeArchitecturePuddu2019Adapter"]

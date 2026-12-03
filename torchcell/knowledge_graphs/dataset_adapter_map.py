@@ -110,6 +110,7 @@ from torchcell.adapters import (
     InductionTimecourseHackett2020Adapter,
     IsobutanolScreenLopez2024Adapter,
     IsobutanolValidatedLopez2024Adapter,
+    IsolateBarseqDutta2026Adapter,
     IsolateGrowthPeter2018Adapter,
     IsopentenolTiterFoo2014Adapter,
     IsoprenolSelectionMenasalvas2025Adapter,
@@ -446,6 +447,7 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     LifeCycleDeChiara2022Dataset,
 )
 from torchcell.datasets.scerevisiae.dong2021 import RnaseqDong2021Dataset
+from torchcell.datasets.scerevisiae.dutta2026 import IsolateBarseqDutta2026Dataset
 from torchcell.datasets.scerevisiae.duveau2021 import (
     PromoterActivityEmsDuveau2021Dataset,
     PromoterActivityEmsRetestDuveau2021Dataset,
@@ -686,6 +688,7 @@ dataset_adapter_map: dict[type, type] = {
     EnvMetalDepletionFitnessAulakh2025Dataset: EnvMetalDepletionFitnessAulakh2025Adapter,
     FluxBlank2005Dataset: FluxBlank2005Adapter,
     HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
+    IsolateBarseqDutta2026Dataset: IsolateBarseqDutta2026Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
     NucleosomePositionBrogaard2012Dataset: NucleosomePositionBrogaard2012Adapter,

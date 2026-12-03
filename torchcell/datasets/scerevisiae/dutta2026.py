@@ -103,6 +103,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import os.path as osp
 import pickle
@@ -177,10 +178,16 @@ from torchcell.sequence.natural_isolate import (
     GENOTYPE_FILES,
     HO_SYSTEMATIC_NAME,
     NaturalIsolateGenotypes,
+    genotype_isolate,
     link_genotype_files,
     panel_isolates,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1403,6 +1410,352 @@ class IsolateBarseqDutta2026Dataset(ExperimentDataset):
         raise NotImplementedError(
             "IsolateBarseqDutta2026Dataset builds its records in process()"
         )
+
+
+# --------------------------------------------------------------------------- #
+# Verification (the gate ``build_dataset_lmdb --verify`` and ``run_natural_isolate`` run)
+# --------------------------------------------------------------------------- #
+#: The share of distinct sequence-variant genes that are current S288C genes, reported
+#: with its statistic and never a gate (Peter 2018's gene files predate R64-4-1).
+MIN_VARIANT_GENE_CONTAINMENT = 0.9
+
+#: One stored or released row as the verifier compares it: panel code, ``screen_id``,
+#: the environment's JSON and the value.
+RowKey = tuple[str, str, str, float]
+
+
+def _result(
+    level: Level, name: str, passed: bool, message: str, **details: Any
+) -> LevelResult:
+    return LevelResult(
+        level=level, name=name, passed=passed, message=message, details=details
+    )
+
+
+def released_rows(
+    release: Release, ledger: ReleaseLedger, panel: frozenset[str] | set[str]
+) -> tuple[Counter[RowKey], dict[str, str]]:
+    """The rows the hold-out rules admit, as a multiset, and panel code -> released id.
+
+    Read from the release with the same rules and the same environment builders the
+    build uses, and not from the store, so a record the build dropped, repeated or
+    altered shows as a difference.
+    """
+    routes = {c.compound: c.route for c in ledger.compounds}
+    unsupplemented = assay_environment(None).model_dump_json()
+    environments = {
+        compound: assay_environment(
+            screen_compound(compound, release.structures)
+        ).model_dump_json()
+        for compound, route in routes.items()
+        if route != "held_out"
+    }
+    rows: Counter[RowKey] = Counter()
+    released_id: dict[str, str] = {}
+    for bench in release.benchmark:
+        if benchmark_rule(bench, release, panel) is None:
+            code = panel_code(bench.strain, panel) or ""
+            released_id[code] = bench.strain
+            rows[(code, BENCHMARK_SCREEN_ID, unsupplemented, bench.log2fc)] += 1
+    for row in release.screen:
+        if screen_rule(row, routes, release, panel) is None:
+            code = panel_code(row.strain, panel) or ""
+            released_id[code] = row.strain
+            rows[(code, SCREEN_SCREEN_ID, environments[row.compound], row.fitness)] += 1
+    return rows, released_id
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 for the Dutta 2026 store under ``dataset_root``.
+
+    - L0 ``structural``: every record validates as its experiment, reference and
+      publication class; a genotype shared by a strain's records is validated once.
+    - L1 ``count`` (stored records equal the rows the hold-out rules admit),
+      ``release_accounting`` (the four per-sheet counts re-measured on the workbook
+      equal the module's), ``isolates_in_peter_panel``.
+    - L2 ``released_value_fidelity`` (the stored (strain, sheet, environment, value)
+      rows are the admitted released rows as a multiset, so each stored number is its
+      released cell and nothing is repeated or missing), ``finite_values``,
+      ``ho_cassette_matches_supplementary_data_1`` (each genotype holds exactly the
+      cassette its strain-table rows state).
+    - L3 ``measurement_type_consistent``, ``reference_zero`` (the 0 h pool, log2 ratio
+      0), ``sourced_quotes_are_verbatim``, and the shared gap, compound and media rules.
+    - The four isolate-genotype rules every natural-isolate store shares
+      (``natural_isolate_genotype.IsolateGenotypeAudit``), on each genotype with its
+      cassette set aside: the rest must equal the isolate's re-derivation.
+    - L4 ``s288c_gene_containment``: the share of sequence-variant genes that are
+      current S288C genes, a finding and never a gate.
+    """
+    from torchcell.verification.common import SharedRecordRules
+    from torchcell.verification.natural_isolate_genotype import IsolateGenotypeAudit
+    from torchcell.verification.runners import _sgd_gene_set, stream_records
+    from torchcell.verification.sourced import audit_sourced_value
+
+    data_root = data_root or _data_root()
+    raw_dir = osp.join(dataset_root, "raw")
+    release = read_release(
+        osp.join(raw_dir, XLSX_NAME), osp.join(raw_dir, PIOTROWSKI_CONDITIONS_NAME)
+    )
+    panel = panel_isolates(raw_dir)
+    ledger = account(release, panel)
+    expected, released_id = released_rows(release, ledger, panel)
+    report = VerificationReport(
+        dataset_name=osp.basename(osp.normpath(dataset_root)),
+        provenance=Provenance(
+            source_uri=f"$DATA_ROOT/{RAW_DIR_REL}/{XLSX_REL}",
+            citation_key=CITATION_KEY,
+            sha256=XLSX_SHA256,
+            method="Supplementary data 2 and 6A of the Supplementary data workbook (raw "
+            "mirror); genotype per isolate from Peter 2018's gene-keyed stores in the "
+            "genomes tier plus the Supplementary data 1 cassette at HO",
+            page="Nat Commun (doi:10.1038/s41467-026-73532-z), Supplementary data 1-12",
+        ),
+    )
+    library_root = osp.join(data_root, "torchcell-library")
+    audit = IsolateGenotypeAudit(
+        NaturalIsolateGenotypes(
+            raw_dir,
+            osp.join(dataset_root, "preprocess"),
+            sorted(released_id),
+            data_root,
+        ),
+        library_root,
+    )
+    shared = SharedRecordRules()
+    validated: dict[int, Any] = {}
+    isolate_of: dict[int, str | None] = {}
+    environment_json: dict[int, str] = {}
+    stored: Counter[RowKey] = Counter()
+    variant_genes: set[str] = set()
+    l0_failures: list[dict[str, Any]] = []
+    off_panel: list[str] = []
+    bad_cassette: list[str] = []
+    bad_values: list[dict[str, Any]] = []
+    bad_reference: list[int] = []
+    measurement_types: set[str] = set()
+    zero_reference = reference_environment().model_dump()
+    n = 0
+    for record in stream_records(dataset_root):
+        n += 1
+        experiment = record["experiment"]
+        genotype = experiment["genotype"]
+        gid = id(genotype)
+        first_of_strain = gid not in validated
+        if first_of_strain:
+            validated[gid] = Genotype.model_validate(genotype)
+            isolate = genotype_isolate(genotype)
+            isolate_of[gid] = isolate
+            perturbations = genotype["perturbations"]
+            rows = release.strains.get(released_id.get(str(isolate), ""), [])
+            cassette = (
+                ho_perturbation(rows, str(isolate)).model_dump() if rows else None
+            )
+            rest = [p for p in perturbations if p != cassette]
+            if cassette is None or len(rest) != len(perturbations) - 1:
+                bad_cassette.append(str(isolate))
+            audit.add({**genotype, "perturbations": rest})
+            variant_genes.update(
+                p["systematic_gene_name"]
+                for p in rest
+                if p["perturbation_type"] == "sequence_variant"
+            )
+        try:
+            EnvironmentResponseExperiment.model_validate(
+                {**experiment, "genotype": validated[gid]}
+            )
+            reference = record["reference"]
+            if id(reference) not in validated:
+                validated[id(reference)] = (
+                    EnvironmentResponseExperimentReference.model_validate(reference)
+                )
+            Publication.model_validate(record["publication"])
+        except (ValueError, TypeError) as err:
+            l0_failures.append({"index": n - 1, "error": str(err)[:300]})
+        shared.add(
+            record
+            if first_of_strain
+            else {
+                **record,
+                "experiment": {**experiment, "genotype": {"perturbations": []}},
+            }
+        )
+        strain = isolate_of[gid]
+        if strain is None or strain not in panel:
+            off_panel.append(str(strain))
+        environment = experiment["environment"]
+        eid = id(environment)
+        if eid not in environment_json:
+            environment_json[eid] = Environment.model_validate(
+                environment
+            ).model_dump_json()
+        phenotype = experiment["phenotype"]
+        value = float(phenotype["environment_response"])
+        if not math.isfinite(value):
+            bad_values.append({"index": n - 1, "value": repr(value)})
+        stored[
+            (str(strain), str(phenotype["screen_id"]), environment_json[eid], value)
+        ] += 1
+        measurement_types.add(str(phenotype["measurement_type"]))
+        reference = record["reference"]
+        if (
+            reference["phenotype_reference"]["environment_response"] != 0.0
+            or reference["environment_reference"] != zero_reference
+        ):
+            bad_reference.append(n - 1)
+
+    report.add(
+        _result(
+            Level.L0,
+            "structural",
+            not l0_failures,
+            f"{n} records validated ({len(isolate_of)} genotypes validated once each)"
+            if not l0_failures
+            else f"{len(l0_failures)}/{n} records failed schema validation",
+            failures=l0_failures[:20],
+        )
+    )
+    n_expected = sum(expected.values())
+    held_out = ledger.records_released - ledger.records_stored
+    report.add(
+        _result(
+            Level.L1,
+            "count",
+            n == n_expected,
+            f"observed {n}, expected {n_expected} released rows the hold-out rules "
+            f"admit ({ledger.records_released} released, {held_out} held out)",
+            observed=n,
+            expected=n_expected,
+            released=ledger.records_released,
+            held_out=held_out,
+        )
+    )
+    measured = {
+        "benchmark_rows_released": ledger.benchmark.rows_released,
+        "screen_rows_released": ledger.screen.rows_released,
+        "benchmark_rows_stored": ledger.benchmark.rows_stored,
+        "screen_rows_stored": ledger.screen.rows_stored,
+    }
+    declared = {
+        "benchmark_rows_released": BENCHMARK_ROWS_RELEASED,
+        "screen_rows_released": SCREEN_ROWS_RELEASED,
+        "benchmark_rows_stored": BENCHMARK_ROWS_STORED,
+        "screen_rows_stored": SCREEN_ROWS_STORED,
+    }
+    report.add(
+        _result(
+            Level.L1,
+            "release_accounting",
+            measured == declared,
+            f"per-sheet rows re-measured on the workbook: {measured}"
+            if measured == declared
+            else f"re-measured {measured}, declared {declared}",
+            measured=measured,
+            declared=declared,
+        )
+    )
+    report.add(
+        _result(
+            Level.L1,
+            "isolates_in_peter_panel",
+            not off_panel,
+            f"every record's genotype names one isolate of Peter's {len(panel)}-isolate "
+            f"panel ({len({k[0] for k in stored})} isolates)"
+            if not off_panel
+            else f"{len(off_panel)} records name no single panel isolate",
+            examples=off_panel[:20],
+        )
+    )
+    extra = stored - expected
+    missing = expected - stored
+    report.add(
+        _result(
+            Level.L2,
+            "released_value_fidelity",
+            not extra and not missing,
+            f"the {n} stored rows are the admitted released rows, value for value"
+            if not extra and not missing
+            else f"{sum(extra.values())} stored rows are not released rows; "
+            f"{sum(missing.values())} admitted released rows are not stored",
+            not_released=[list(k[:2]) + [k[3]] for k in sorted(extra)[:20]],
+            not_stored=[list(k[:2]) + [k[3]] for k in sorted(missing)[:20]],
+        )
+    )
+    report.add(
+        _result(
+            Level.L2,
+            "finite_values",
+            not bad_values,
+            f"{n - len(bad_values)} of {n} values finite",
+            failures=bad_values[:20],
+        )
+    )
+    report.add(
+        _result(
+            Level.L2,
+            "ho_cassette_matches_supplementary_data_1",
+            not bad_cassette,
+            f"{len(isolate_of)} genotypes each hold exactly the HO cassette their "
+            "Supplementary data 1 rows state"
+            if not bad_cassette
+            else f"{len(bad_cassette)} genotypes do not hold their released cassette",
+            examples=bad_cassette[:20],
+        )
+    )
+    types = sorted(measurement_types)
+    report.add(
+        _result(
+            Level.L3,
+            "measurement_type_consistent",
+            types == [MeasurementType.log2_ratio.value],
+            f"measurement types {types}",
+            measurement_types=types,
+        )
+    )
+    report.add(
+        _result(
+            Level.L3,
+            "reference_zero",
+            not bad_reference,
+            "every reference is the matched 0 h pool at log2 ratio 0"
+            if not bad_reference
+            else f"{len(bad_reference)} records carry another reference",
+            examples=bad_reference[:20],
+        )
+    )
+    audits = [audit_sourced_value(sv, library_root) for sv in SOURCED_VALUES]
+    failed = [a.message for a in audits if not a.passed]
+    report.add(
+        _result(
+            Level.L3,
+            "sourced_quotes_are_verbatim",
+            not failed,
+            f"{len(audits)} quotes re-read against their sha256-pinned mirror files; "
+            f"{len(failed)} failed",
+            failed=failed[:20],
+        )
+    )
+    for result in shared.results():
+        report.add(result)
+    for result in audit.results():
+        report.add(result)
+    genes = _sgd_gene_set(data_root)
+    inside = len(variant_genes & genes)
+    share = inside / len(variant_genes) if variant_genes else 0.0
+    report.add(
+        _result(
+            Level.L4,
+            "s288c_gene_containment",
+            share >= MIN_VARIANT_GENE_CONTAINMENT,
+            f"{share:.3f} of {len(variant_genes)} sequence-variant genes are SGD "
+            f"R64-4-1 genes (>= {MIN_VARIANT_GENE_CONTAINMENT}); a finding, never a gate",
+            n_genes=len(variant_genes),
+            n_inside=inside,
+            outside_examples=sorted(variant_genes - genes)[:20],
+        )
+    )
+    return report
 
 
 def main() -> None:

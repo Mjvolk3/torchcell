@@ -65,6 +65,7 @@ adapters:
   EnvChemgenPiotrowski2017Adapter: large
   CaudalPanTranscriptome2024Adapter: large
   IsolateGrowthPeter2018Adapter: large
+  IsolateBarseqDutta2026Adapter: large
   ProteomeMuenzner2024Adapter: large
   ProteinTurnoverMuenzner2024Adapter: large
   ProteomeTeyssonniere2024Adapter: large

@@ -157,6 +157,7 @@ def _pins_from_constants(
             name: m.SHA256_EXPECTED[name] for name in m.RAW_FILES
         },
         "TfDeletionPseudobulkJackson2020Dataset": lambda: dict(m.RAW_FILES),
+        "DrugTreatmentDropSeqUrbonaite2021Dataset": lambda: dict(m.RAW_FILES),
         "SmfODuibhir2014Dataset": lambda: {m._RAW_FILENAME: m._DATASET_S2_SHA256},
         "ScmdOhnuki2018Dataset": lambda: {
             name: spec["sha256"] for name, spec in m._RAW_FILES.items()
@@ -612,6 +613,13 @@ MANIFEST_CHECKED_DOWNLOADS: list[
                 "DMSO_REPLICATES_FILENAME",
             ),
         ),
+    ),
+    (
+        "urbonaite2021",
+        "DrugTreatmentDropSeqUrbonaite2021Dataset",
+        "MATRIX_REL",
+        "MATRIX_SHA256",
+        (),
     ),
     ("vanacloig2022", "EnvChemgenVanacloig2022Dataset", "DATA_REL", "DATA_SHA256", ()),
     (

@@ -85,6 +85,9 @@ from .sameith2015 import (
 )
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
 from .smith2016 import CrispriChemgenSmith2016Dataset as CrispriChemgenSmith2016Dataset
+from .urbonaite2021 import (
+    DrugTreatmentDropSeqUrbonaite2021Dataset as DrugTreatmentDropSeqUrbonaite2021Dataset,
+)
 from .vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset as PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -189,6 +192,8 @@ nguessan_datasets = ["Nguessan2025Dataset"]
 
 jackson2020_datasets = ["TfDeletionPseudobulkJackson2020Dataset"]
 
+urbonaite2021_datasets = ["DrugTreatmentDropSeqUrbonaite2021Dataset"]
+
 puddu2019_datasets = ["GenomeArchitecturePuddu2019Dataset"]
 
 piotrowski2017_datasets = ["EnvChemgenPiotrowski2017Dataset"]
@@ -246,6 +251,7 @@ __all__ = (
     + boocock_datasets
     + nguessan_datasets
     + jackson2020_datasets
+    + urbonaite2021_datasets
     + puddu2019_datasets
     + piotrowski2017_datasets
     + smith2016_datasets

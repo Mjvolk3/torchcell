@@ -136,6 +136,9 @@ from .desiqueira2025_proteome_percent_adapter import (
 from .desiqueira2025_titer_adapter import (
     IsoprenolTiterDeSiqueira2025Adapter as IsoprenolTiterDeSiqueira2025Adapter,
 )
+from .dutta2026_adapter import (
+    IsolateBarseqDutta2026Adapter as IsolateBarseqDutta2026Adapter,
+)
 from .fang2025_adapter import (
     CrispriGuideFfaEnrichmentFang2025Adapter as CrispriGuideFfaEnrichmentFang2025Adapter,
 )
@@ -523,6 +526,7 @@ segregant_adapters = [
 
 natural_isolate_adapters = [
     "IsolateGrowthPeter2018Adapter",
+    "IsolateBarseqDutta2026Adapter",
     "LifeCycleDeChiara2022Adapter",
     "DoublingTimeDeChiara2022Adapter",
     "CellYieldDeChiara2022Adapter",

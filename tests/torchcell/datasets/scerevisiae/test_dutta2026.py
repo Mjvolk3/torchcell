@@ -545,6 +545,120 @@ def test_ledger_accounts_for_every_released_row(
     ]
 
 
+def _audited_library(data_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A synthetic sourced quote, Peter's Table S1 in the library, an S288C gene set."""
+    from torchcell.verification import runners
+    from torchcell.verification.report import Provenance
+    from torchcell.verification.sourced import SourcedValue
+
+    text = b"The pool was grown for 24 h in YPD.\n"
+    folder = data_root / "torchcell-library" / d.CITATION_KEY
+    folder.mkdir(parents=True)
+    (folder / "paper.md").write_bytes(text)
+    sourced = SourcedValue(
+        value=24,
+        quote="grown for 24 h",
+        provenance=Provenance(
+            source_uri="paper.md",
+            citation_key=d.CITATION_KEY,
+            sha256=hashlib.sha256(text).hexdigest(),
+        ),
+    )
+    monkeypatch.setattr(d, "SOURCED_VALUES", [sourced])
+    workbook = tables_workbook(_TABLE_S1)
+    tables = data_root / "torchcell-library" / ni.CITATION_KEY / ni.LIBRARY_TABLES_REL
+    tables.parent.mkdir(parents=True)
+    tables.write_bytes(workbook)
+    monkeypatch.setattr(ni, "TABLES_SHA256", hashlib.sha256(workbook).hexdigest())
+    monkeypatch.setattr(runners, "_sgd_gene_set", lambda data_root: {"YAL001C"})
+
+
+def test_verify_build_passes_the_synthetic_store(
+    dataset: d.IsolateBarseqDutta2026Dataset,
+    data_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _audited_library(data_root, monkeypatch)
+    # release the fixture's LMDB handle before verify_build opens the same store
+    dataset.close_lmdb()
+    report = d.verify_build(dataset.root, data_root=str(data_root))
+    results = {r.name: r for r in report.results}
+    assert report.passed, report.summary()
+    assert report.dataset_name == "store"
+    assert results["count"].details == {
+        "observed": 12,
+        "expected": 12,
+        "released": 23,
+        "held_out": 11,
+    }
+    assert results["release_accounting"].details["measured"] == {
+        "benchmark_rows_released": 11,
+        "screen_rows_released": 12,
+        "benchmark_rows_stored": 3,
+        "screen_rows_stored": 9,
+    }
+    assert results["released_value_fidelity"].details == {
+        "not_released": [],
+        "not_stored": [],
+    }
+    assert results["ho_cassette_matches_supplementary_data_1"].message == (
+        "3 genotypes each hold exactly the HO cassette their Supplementary data 1 "
+        "rows state"
+    )
+    # the cassette is set aside, so each isolate's genotype equals its re-derivation
+    assert results["isolate_genotype_round_trip"].message == (
+        "3 stored genotypes equal their re-derivation from the pinned Peter 2018 "
+        "releases"
+    )
+    assert results["measurement_type_consistent"].details == {
+        "measurement_types": ["log2_ratio"]
+    }
+    assert results["reference_zero"].passed
+    assert results["sourced_quotes_are_verbatim"].details == {"failed": []}
+    # a genome-reference finding: reported with its statistic, never a gate
+    containment = results["s288c_gene_containment"]
+    assert containment.finding_class.value == "report"
+    assert containment.details["n_genes"] >= containment.details["n_inside"] >= 1
+
+
+def test_verify_build_fails_a_store_that_departs_from_the_release(
+    dataset: d.IsolateBarseqDutta2026Dataset,
+    data_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import pickle
+
+    import lmdb
+
+    _audited_library(data_root, monkeypatch)
+    dataset.close_lmdb()
+    env = lmdb.open(osp.join(dataset.processed_dir, "lmdb"), map_size=int(1e9))
+    with env.begin(write=True) as txn:
+        record = pickle.loads(txn.get(b"0"))
+        assert record["experiment"]["phenotype"]["environment_response"] == -1.5
+        record["experiment"]["phenotype"]["environment_response"] = float("inf")
+        txn.put(b"0", pickle.dumps(record))
+    env.close()
+    # the declared per-sheet count moves too: the accounting row names both sides
+    monkeypatch.setattr(d, "SCREEN_ROWS_STORED", 10)
+    report = d.verify_build(dataset.root, data_root=str(data_root))
+    results = {r.name: r for r in report.results}
+    assert not report.passed
+    assert [
+        r.name
+        for r in report.results
+        if not r.passed and r.finding_class.value == "gate"
+    ] == ["release_accounting", "released_value_fidelity", "finite_values"]
+    assert results["released_value_fidelity"].details == {
+        "not_released": [["AAA", "Supplementary data 2", float("inf")]],
+        "not_stored": [["AAA", "Supplementary data 2", -1.5]],
+    }
+    assert results["finite_values"].details == {
+        "failures": [{"index": 0, "value": "inf"}]
+    }
+    assert results["count"].passed
+
+
 def test_gene_set_reads_back_from_the_store(
     dataset: d.IsolateBarseqDutta2026Dataset, data_root: Path
 ) -> None:

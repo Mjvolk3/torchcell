@@ -98,6 +98,7 @@ from torchcell.adapters import (
     InductionTimecourseHackett2020Adapter,
     IsobutanolScreenLopez2024Adapter,
     IsobutanolValidatedLopez2024Adapter,
+    IsolateBarseqDutta2026Adapter,
     IsolateGrowthPeter2018Adapter,
     IsopentenolTiterFoo2014Adapter,
     IsoprenolSelectionMenasalvas2025Adapter,
@@ -400,6 +401,7 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.dutta2026 import IsolateBarseqDutta2026Dataset
 from torchcell.datasets.scerevisiae.hackett2020 import (
     InductionTimecourseHackett2020Dataset,
 )
@@ -540,6 +542,7 @@ dataset_adapter_map: dict[type, type] = {
     NadalRibellesPerturbSeq2025Dataset: NadalRibellesPerturbSeq2025Adapter,
     Bloom2019Dataset: Bloom2019Adapter,
     IsolateGrowthPeter2018Dataset: IsolateGrowthPeter2018Adapter,
+    IsolateBarseqDutta2026Dataset: IsolateBarseqDutta2026Adapter,
     Boocock2025Dataset: Boocock2025Adapter,
     # N'Guessan 2025: the Nguyen Ba 2022 batch-1 panel, each strain's cells summed
     Nguessan2025Dataset: Nguessan2025Adapter,

@@ -40,6 +40,7 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .domingo2018 import TrnaFitnessDomingo2018Dataset as TrnaFitnessDomingo2018Dataset
 from .dong2021 import RnaseqDong2021Dataset as RnaseqDong2021Dataset
 from .dutta2026 import IsolateBarseqDutta2026Dataset as IsolateBarseqDutta2026Dataset
 from .duveau2021 import (
@@ -349,6 +350,8 @@ blank_datasets = ["FluxBlank2005Dataset"]
 
 brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
+domingo_datasets = ["TrnaFitnessDomingo2018Dataset"]
+
 dong_datasets = ["RnaseqDong2021Dataset"]
 
 dutta2026_datasets = ["IsolateBarseqDutta2026Dataset"]
@@ -433,6 +436,7 @@ __all__ = (
     + aulakh_datasets
     + blank_datasets
     + brauer2008_datasets
+    + domingo_datasets
     + dong_datasets
     + dutta2026_datasets
     + guo2018_datasets

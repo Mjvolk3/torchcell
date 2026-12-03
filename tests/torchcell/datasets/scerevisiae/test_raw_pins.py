@@ -325,6 +325,7 @@ def _pins_from_constants(
             m.RAW_TAR_FILENAME: m.RAW_TAR_SHA256,
         },
         "ScRnaseqSu2023Dataset": lambda: dict(m.RAW_PINS),
+        "TrnaFitnessDomingo2018Dataset": lambda: {m.TABLE_FILENAME: m.TABLE_SHA256},
     }
     return by_class[cls.__name__]()
 
@@ -769,6 +770,7 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DATA_SHA256",
         (),
     ),
+    ("domingo2018", "TrnaFitnessDomingo2018Dataset", "TABLE_REL", "TABLE_SHA256", ()),
     ("guo2018", "CrisprOrfSmorfDeletionGuo2018Dataset", "ORF_REL", "ORF_SHA256", ()),
     (
         "guo2018",

@@ -187,6 +187,7 @@ from torchcell.verification.report import (
     LevelResult,
     Provenance,
     VerificationReport,
+    sha256_file,
 )
 from torchcell.verification.sourced import (
     ProvenanceGap,
@@ -1724,7 +1725,12 @@ def verify_build(
             examples=bad_reference[:20],
         )
     )
-    audits = [audit_sourced_value(sv, library_root) for sv in SOURCED_VALUES]
+    audits = [
+        _audit_workbook_cell(sv, raw_mirror_dir(data_root))
+        if sv.provenance.source_uri == XLSX_REL
+        else audit_sourced_value(sv, library_root)
+        for sv in SOURCED_VALUES
+    ]
     failed = [a.message for a in audits if not a.passed]
     report.add(
         _result(
@@ -1756,6 +1762,33 @@ def verify_build(
         )
     )
     return report
+
+
+def _audit_workbook_cell(sv: SourcedValue, mirror: Path) -> LevelResult:
+    """Re-read a workbook-cell quote from the sha256-pinned workbook in the raw mirror.
+
+    An xlsx is a zip, so its quote cannot be text-searched; the cell the provenance
+    names is read and compared with the quote.
+    """
+    path = mirror / XLSX_REL
+    found = re.fullmatch(r"sheet '(.+)' cell ([A-Z]+[0-9]+)", sv.provenance.page or "")
+    if found is None:
+        raise ReleaseShapeError(
+            f"cell provenance page not parseable: {sv.provenance.page!r}"
+        )
+    sha_ok = sha256_file(path) == sv.provenance.sha256
+    present = False
+    if sha_ok:
+        workbook = openpyxl.load_workbook(path, read_only=True, data_only=True)
+        present = sv.quote in str(workbook[found.group(1)][found.group(2)].value)
+    return LevelResult(
+        level=Level.L3,
+        name="provenance_audit",
+        passed=sha_ok and present,
+        message=f"workbook cell {found.group(2)} of {found.group(1)!r}: "
+        f"sha256_ok={sha_ok}, quote_present={present}",
+        details={"sha256_ok": sha_ok, "quote_present": present},
+    )
 
 
 def main() -> None:

@@ -26,7 +26,6 @@ from pydantic import BaseModel, ConfigDict
 from torchcell.literature.capture import capture_by_doi
 from torchcell.literature.zotero import ZoteroLibrary
 from torchcell.onboarding.state import Candidate, CandidateRun, StageName
-from torchcell.verification.report import VerificationReport
 
 PROMPTS = Path(__file__).parent / "prompts"
 REPO = Path(__file__).parents[2]
@@ -356,8 +355,21 @@ def check_register(run: CandidateRun) -> CheckResult:
     return CheckResult(ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr))
 
 
+REPORT_VERDICT = (
+    "import sys; from pathlib import Path; "
+    "from torchcell.verification.report import VerificationReport as R; "
+    "r = R.model_validate_json(Path(sys.argv[1]).read_text()); "
+    "print(r.dataset_name, 'PASS' if r.passed else 'FAIL')"
+)
+
+
 def check_build(run: CandidateRun) -> CheckResult:
-    """Every verification report the stage names exists and passes."""
+    """Every verification report the stage names exists and passes.
+
+    The report is read with the candidate branch's own code: a branch can add
+    or reclassify a verification rule, and the pipeline checkout's registry
+    would then refuse a report that branch wrote correctly.
+    """
     outcome = run.stages[StageName.build].outcome
     reports = [
         Path(a)
@@ -370,9 +382,13 @@ def check_build(run: CandidateRun) -> CheckResult:
     for path in reports:
         if not path.exists():
             return CheckResult(ok=False, message=f"{path} is missing")
-        report = VerificationReport.model_validate_json(path.read_text())
-        lines.append(f"{report.dataset_name}: {'PASS' if report.passed else 'FAIL'}")
-        if not report.passed:
+        proc = in_worktree(run, [sys.executable, "-c", REPORT_VERDICT, str(path)])
+        if proc.returncode != 0:
+            return CheckResult(
+                ok=False, message=f"{path} does not validate:\n{tail(proc.stderr, 8)}"
+            )
+        lines.append(proc.stdout.strip().replace(" ", ": ", 1))
+        if lines[-1].endswith("FAIL"):
             return CheckResult(ok=False, message="\n".join(lines))
     return CheckResult(ok=True, message="\n".join(lines))
 

@@ -217,7 +217,7 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         if stage.name is StageName.mirror:
             prepared = ctx.ensure_mirrored(run.candidate, ctx.config.ocr)
             log("check", status="prepare", message=prepared)
-        result = stage.check(run)
+        result = checked(stage, run)
         record.check_message = (
             f"{result.message} ({prepared})" if prepared else result.message
         )
@@ -226,7 +226,7 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
 
     if stage.check_first and not record.session_id:
         # The stage may already hold (CI is green): then no session is spent.
-        first = stage.check(run)
+        first = checked(stage, run)
         record.check_message = first.message
         log("check", status="passed" if first.ok else "failed", message=first.message)
         if first.ok:
@@ -334,7 +334,7 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         if record.outcome.status == "blocked":
             record.check_message = "; ".join(record.outcome.blockers)
             return finish(StageStatus.blocked)
-        result = stage.check(run)
+        result = checked(stage, run)
         record.check_message = result.message
         log(
             "check",
@@ -348,6 +348,21 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         save_run(run)
         prompt = retry_prompt(result.message)
     return finish(StageStatus.failed)
+
+
+def checked(stage: Stage, run: CandidateRun) -> stage_defs.CheckResult:
+    """Run the stage's check; a check that raises is a failed check.
+
+    A check reads files a model session wrote, so it can meet anything. Without
+    this, one malformed report raised out of the worker thread and ended the
+    whole batch's reporting (batch 03, 2026-12-02).
+    """
+    try:
+        return stage.check(run)
+    except Exception as error:  # noqa: BLE001
+        return stage_defs.CheckResult(
+            ok=False, message=f"the check raised {type(error).__name__}: {error}"[:1500]
+        )
 
 
 def advance(

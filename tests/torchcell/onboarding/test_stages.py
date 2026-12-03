@@ -235,3 +235,39 @@ def test_pr_prompt_carries_the_template_and_the_card_command(
     assert "{" not in prompt.split("The body template:")[0]
     assert prompt.rstrip().endswith("tracking issue number.")
     assert all(h in prompt for h in stages_module.pr_headings())
+
+
+def test_build_check_reads_the_report_with_the_branch_code(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    report = tmp_path / "verification_report.json"
+    report.write_text("{}")
+    run = make_run()
+    run.stages[StageName.build].outcome = StageOutcome(
+        status="done", summary="s", artifacts=[str(report)]
+    )
+    calls: list[list[str]] = []
+
+    class Proc:
+        def __init__(self, stdout: str, stderr: str = "", code: int = 0) -> None:
+            self.stdout, self.stderr, self.returncode = stdout, stderr, code
+
+    answers = iter(
+        [
+            Proc("store_a PASS\n"),
+            Proc("store_a FAIL\n"),
+            Proc("", "ValidationError: x", 1),
+        ]
+    )
+
+    def fake(run: object, cmd: list[str]) -> Proc:
+        calls.append(cmd)
+        return next(answers)
+
+    monkeypatch.setattr(stages_module, "in_worktree", fake)
+    assert check_build(run).message == "store_a: PASS"
+    assert calls[0][1:] == ["-c", stages_module.REPORT_VERDICT, str(report)]
+    failed = check_build(run)
+    assert failed.ok is False and failed.message == "store_a: FAIL"
+    broken = check_build(run)
+    assert broken.message == f"{report} does not validate:\nValidationError: x"

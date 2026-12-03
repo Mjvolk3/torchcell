@@ -314,6 +314,7 @@ def test_run_batch_starts_a_candidate_once_it_becomes_resumable_and_then_returns
         sleep=sleep,
         pipeline=("abc", False),
         ensure_mirrored=lambda candidate, ocr: "waiting",
+        free_gb=lambda: 100.0,
     )
     reported: list[str] = []
     orchestrator.run_batch(
@@ -451,4 +452,27 @@ def test_no_session_starts_when_the_data_disk_is_nearly_full(
     assert runner.calls == [] and gate.status is StageStatus.pending
     assert gate.check_message == (
         "only 9 GB free under $DATA_ROOT, below the 15 GB floor"
+    )
+
+
+def test_a_check_that_raises_fails_the_stage_and_not_the_batch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def explode(run: CandidateRun) -> CheckResult:
+        raise ValueError("rule written as report, registry says gate")
+
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        (
+            fake_stages({StageName.mirror: [True]})[0],
+            Stage(name=StageName.gate, kind="model", max_turns=5, check=explode),
+        ),
+    )
+    runner = FakeRunner([result(DONE), result(DONE), result(DONE)])
+    run = orchestrator.advance(make_run(), context(runner))
+    gate = run.stages[StageName.gate]
+    assert gate.status is StageStatus.failed and gate.attempts == 3
+    assert gate.check_message == (
+        "the check raised ValueError: rule written as report, registry says gate"
     )

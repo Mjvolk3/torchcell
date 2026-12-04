@@ -634,7 +634,9 @@ def test_verify_build_fails_a_store_that_departs_from_the_release(
     dataset.close_lmdb()
     env = lmdb.open(osp.join(dataset.processed_dir, "lmdb"), map_size=int(1e9))
     with env.begin(write=True) as txn:
-        record = pickle.loads(txn.get(b"0"))
+        raw = txn.get(b"0")
+        assert raw is not None
+        record = pickle.loads(raw)
         assert record["experiment"]["phenotype"]["environment_response"] == -1.5
         record["experiment"]["phenotype"]["environment_response"] = float("inf")
         txn.put(b"0", pickle.dumps(record))

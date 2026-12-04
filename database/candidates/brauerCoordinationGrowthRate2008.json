@@ -22,7 +22,7 @@
     {
       "gate": "G3",
       "outcome": "pass",
-      "reason": "1 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "reason": "2 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -78,6 +78,19 @@
         "zip_ok": null,
         "leading_archive_sha256": null,
         "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE8825_family.soft.gz",
+        "role": "raw_data",
+        "bytes": 8513622,
+        "sha256_manifest": "4cace10d6815dc42910577bd3d61e7f44de071de15acb0aff716f89b81bbeccf",
+        "sha256_disk": "4cace10d6815dc42910577bd3d61e7f44de071de15acb0aff716f89b81bbeccf",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
       }
     ],
     "walls": []
@@ -86,7 +99,14 @@
     "doi": "10.1091/mbc.e07-08-0779",
     "pmid": null,
     "accessions": [],
-    "hits": [],
+    "hits": [
+      {
+        "key_kind": "doi",
+        "key": "10.1091/mbc.e07-08-0779",
+        "where": "torchcell/datasets/scerevisiae/brauer2008.py",
+        "relation": "own"
+      }
+    ],
     "pmid_checked": false
   },
   "g4_value": null,
@@ -97,6 +117,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-02",
-  "torchcell_commit": "98b2751ef2703c79869707044ca5bf8fe587505c"
+  "decided_at": "2026-12-04",
+  "torchcell_commit": "d3fac3559dfbe44b83a4ff8950e68e62ce85e514"
 }

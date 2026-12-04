@@ -73,16 +73,20 @@ def test_canonical_index_places_a_key_in_the_sorted_tail() -> None:
     assert r.canonical_index([], ("a", "a")) == 0
 
 
+def _inserted(base: list[str], order: tuple[str, ...]) -> tuple[str, ...]:
+    """``base`` with each key of ``order`` inserted at its canonical index in turn."""
+    keys = [(k, k) for k in base]
+    for key in order:
+        keys.insert(r.canonical_index(keys, (key, key)), (key, key))
+    return tuple(k for k, _ in keys)
+
+
 def test_canonical_insertion_commutes_for_every_order() -> None:
     base = ["m", "c", "x", "b", "d", "e"]
-    new = ["a", "c0", "dd", "z", "b"]
-    results = set()
-    for order in itertools.permutations(new):
-        keys = [(k, k) for k in base]
-        for key in order:
-            keys.insert(r.canonical_index(keys, (key, key)), (key, key))
-        results.add(tuple(k for k, _ in keys))
-    assert results == {("m", "c", "x", "a", "b", "b", "c0", "d", "dd", "e", "z")}
+    orders = itertools.permutations(["a", "c0", "dd", "z", "b"])
+    assert {_inserted(base, order) for order in orders} == {
+        ("m", "c", "x", "a", "b", "b", "c0", "d", "dd", "e", "z")
+    }
 
 
 def test_the_served_registry_files_are_fixed_points(main: dict[str, str]) -> None:

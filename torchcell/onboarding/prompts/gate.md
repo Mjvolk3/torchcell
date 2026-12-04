@@ -16,7 +16,17 @@ Decide whether this dataset is admissible, and commit the verdict.
    under `experiments/database/scripts/` and run it.
 5. Commit `database/candidates/{citation_key}.json` and anything else you wrote.
 
+A refusal at one gate does not end the inventory. Whatever the host check (G1)
+or any other gate says, finish step 1 before you return: list the files of every
+public deposit the paper names (GEO, SRA, PRIDE, Zenodo, Dryad, figshare, the
+publisher's supplement), say which of them hold the per-record values, and count
+the records. A file that only a browser can fetch is named with its URL and the
+mirror folder it belongs in. The owner clears blockers one at a time, so a second
+blocker found only after the first is cleared costs a whole extra round.
+
 Return `done` when the verdict is committed and its outcome is admissible or
-admissible with gaps. Return `blocked`, with the gate and its reason as the
-blocker, when the verdict is refused or blocked. In `summary`, state the record
-count you expect and the phenotype class.
+admissible with gaps. Return `blocked` when the verdict is refused or blocked,
+with one `blockers` entry and one tag for EVERY gate that fails and every file
+that is missing, not only the first. In `summary`, state the record count you
+expect and the phenotype class; fill `records_released` whenever the files let
+you count, including when you return `blocked`.

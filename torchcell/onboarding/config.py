@@ -90,14 +90,6 @@ class OcrConfig(BaseModel):
     enabled: bool = Field(
         default=True, description="Let the mirror stage capture papers."
     )
-    gpu_max_used_mib: int = Field(
-        default=1000,
-        ge=0,
-        description="A GPU with at most this much memory used is free.",
-    )
-    gpus: list[int] | None = Field(
-        default=None, description="GPU indices OCR may use; None allows any free one."
-    )
     mineru_python: str | None = Field(
         default=None,
         description="Interpreter of the MinerU environment; None uses the "

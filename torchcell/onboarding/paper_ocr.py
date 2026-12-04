@@ -2,13 +2,15 @@
 # [[torchcell.onboarding.paper_ocr]]
 # https://github.com/Mjvolk3/torchcell/tree/main/torchcell/onboarding/paper_ocr.py
 # Test file: tests/torchcell/onboarding/test_paper_ocr.py
-"""Get a candidate's paper into the mirror with OCR text, when a GPU is free.
+"""Get a candidate's paper into the mirror with OCR text, on a slurm GPU.
 
 The mirror stage calls :func:`ensure_mirrored` before its check: a paper already
-captured is left alone; otherwise the first GPU whose memory is nearly unused
-runs the capture and MinerU OCR, one paper at a time across every pipeline
-process (a file lock), and a candidate with no free GPU simply waits for the
-next cycle. :func:`ocr_pdfs` runs MinerU over any list of PDFs the same way.
+captured is left alone; otherwise the capture and its MinerU OCR run as one
+``srun --gres=gpu:1`` step, one paper at a time across every pipeline process (a
+file lock). Slurm chooses the card, because the free card changes whenever a
+training job hands over; when no card is granted within :data:`IMMEDIATE_S`
+seconds the candidate waits for the next cycle. :func:`ocr_pdfs` runs MinerU over
+any list of PDFs and refuses to start outside a slurm allocation.
 
 Every OCR run writes ``<stem>_ocr_provenance.json`` beside its markdown with the
 MinerU version, DPI, arguments and the PDF's sha256
@@ -19,6 +21,7 @@ version of the environment a run would use.
 import fcntl
 import os
 import subprocess
+import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -29,38 +32,14 @@ from torchcell.literature.zotero import ZoteroLibrary
 from torchcell.onboarding.config import OcrConfig
 from torchcell.onboarding.state import Candidate, state_root
 
+REPO = Path(__file__).parents[2]
 LOCK_FILENAME = "ocr.lock"
-GPU_QUERY = [
-    "nvidia-smi",
-    "--query-gpu=index,memory.used",
-    "--format=csv,noheader,nounits",
-]
+#: Seconds ``srun`` may wait for a GPU before the candidate is left for next cycle.
+IMMEDIATE_S = 120
+#: One GPU and the CPU, memory and time the capture jobs ran with (jobs 8375, 8377).
+SRUN_RESOURCES = ("--gres=gpu:1", "--cpus-per-task=8", "--mem=48G", "--time=02:00:00")
 
-
-def free_gpus(table: str, max_used_mib: int) -> list[int]:
-    """GPU indices whose used memory is at most ``max_used_mib``.
-
-    ``table`` is ``nvidia-smi --query-gpu=index,memory.used`` output in
-    ``csv,noheader,nounits`` form, one ``index, mib`` line per card.
-    """
-    free = []
-    for line in table.strip().splitlines():
-        index, used = (int(x) for x in line.split(","))
-        if used <= max_used_mib:
-            free.append(index)
-    return free
-
-
-def query_gpus() -> str:
-    """The current ``index, memory.used`` table from ``nvidia-smi``."""
-    return subprocess.run(GPU_QUERY, capture_output=True, text=True, check=True).stdout
-
-
-def pick_gpu(config: OcrConfig, query: Callable[[], str] = query_gpus) -> int | None:
-    """The first free GPU among the allowed ones, or None."""
-    free = free_gpus(query(), config.gpu_max_used_mib)
-    allowed = [g for g in free if config.gpus is None or g in config.gpus]
-    return allowed[0] if allowed else None
+SlurmCapture = Callable[[str, OcrConfig], "subprocess.CompletedProcess[str]"]
 
 
 @contextmanager
@@ -73,22 +52,31 @@ def ocr_lock() -> Iterator[None]:
         yield
 
 
-@contextmanager
-def on_gpu(gpu: int, config: OcrConfig) -> Iterator[None]:
-    """Point MinerU subprocesses at one GPU and at the configured environment."""
-    saved = {
-        k: os.environ.get(k)
-        for k in ("CUDA_VISIBLE_DEVICES", "TORCHCELL_MINERU_PYTHON")
-    }
-    os.environ["CUDA_VISIBLE_DEVICES"] = str(gpu)
+def mineru_env(config: OcrConfig) -> dict[str, str]:
+    """The environment of an OCR step: slurm's GPU, the configured MinerU."""
+    env = {k: v for k, v in os.environ.items() if k != "CUDA_VISIBLE_DEVICES"}
+    env["PYTHONPATH"] = str(REPO)
     if config.mineru_python:
-        os.environ["TORCHCELL_MINERU_PYTHON"] = config.mineru_python
-    yield
-    for key, value in saved.items():
-        if value is None:
-            os.environ.pop(key, None)
-        else:
-            os.environ[key] = value
+        env["TORCHCELL_MINERU_PYTHON"] = config.mineru_python
+    return env
+
+
+def slurm_capture(doi: str, config: OcrConfig) -> "subprocess.CompletedProcess[str]":
+    """Capture and OCR one paper as a slurm step holding one GPU.
+
+    ``srun --immediate`` exits non-zero when no GPU is granted in time, so a busy
+    machine leaves the paper unmirrored and never queues behind a training job.
+    """
+    return subprocess.run(
+        [
+            "srun", f"--immediate={IMMEDIATE_S}", "--job-name=paper-ocr",
+            *SRUN_RESOURCES, f"--chdir={REPO}",
+            sys.executable, "-m", "torchcell.onboarding.paper_ocr", doi,
+        ],
+        env=mineru_env(config),
+        capture_output=True,
+        text=True,
+    )  # fmt: skip
 
 
 def mineru_version(config: OcrConfig) -> str:
@@ -107,15 +95,14 @@ def ensure_mirrored(
     config: OcrConfig,
     *,
     mirrored: Callable[[], set[str]],
-    library: Callable[[], ZoteroLibrary] = ZoteroLibrary.from_env,
-    capture: Callable[..., Path] = capture_by_doi,
-    query: Callable[[], str] = query_gpus,
+    capture: SlurmCapture = slurm_capture,
 ) -> str:
     """Capture and OCR the candidate's paper unless it is already mirrored.
 
-    Returns what happened, for the stage record. A capture error is returned as
-    text, not raised: one unreadable PDF must not stop the other candidates, and
-    the mirror check that follows reports the candidate as still unmirrored.
+    Returns what happened, for the stage record. A failed step is returned as
+    text, not raised: one unreadable PDF or a busy machine must not stop the other
+    candidates, and the mirror check that follows reports the candidate as still
+    unmirrored.
     """
     doi = candidate.doi.lower()
     if doi in mirrored():
@@ -125,17 +112,11 @@ def ensure_mirrored(
     with ocr_lock():
         if doi in mirrored():
             return "mirrored by another process"
-        gpu = pick_gpu(config, query)
-        if gpu is None:
-            return f"not mirrored; no GPU under {config.gpu_max_used_mib} MiB used"
-        with on_gpu(gpu, config):
-            try:
-                path = capture(library(), candidate.doi, do_ocr=True)
-            except Exception as error:  # noqa: BLE001
-                return f"capture failed on GPU {gpu}: {type(error).__name__}: {error}"[
-                    :600
-                ]
-    return f"captured {path.name} on GPU {gpu}"
+        proc = capture(candidate.doi, config)
+    if proc.returncode != 0:
+        tail = proc.stderr.strip()[-500:]
+        return f"not mirrored; slurm capture exited {proc.returncode}: {tail}"
+    return f"captured under slurm: {proc.stdout.strip().splitlines()[-1]}"
 
 
 def ocr_pdfs(
@@ -144,29 +125,40 @@ def ocr_pdfs(
     *,
     force: bool = False,
     run: Callable[..., Path] = ocr_pdf,
-    query: Callable[[], str] = query_gpus,
 ) -> list[tuple[Path, str]]:
-    """OCR each PDF to markdown beside it, one at a time on a free GPU.
+    """OCR each PDF to markdown beside it, one at a time on the slurm-given GPU.
 
     A PDF whose ``<stem>.md`` exists is skipped unless ``force``. Each PDF is its
     own MinerU process, so a failure is reported for that PDF and the rest go on.
+    Outside a slurm allocation nothing runs: the caller is told to use
+    ``srun --gres=gpu:1``.
     """
+    if "SLURM_JOB_ID" not in os.environ:
+        raise SystemExit(
+            "OCR runs only inside a slurm allocation: "
+            "srun --gres=gpu:1 python -m torchcell.onboarding ocr ..."
+        )
+    if config.mineru_python:
+        os.environ["TORCHCELL_MINERU_PYTHON"] = config.mineru_python
     outcomes: list[tuple[Path, str]] = []
     for pdf in pdfs:
         if pdf.with_suffix(".md").exists() and not force:
             outcomes.append((pdf, "skipped: markdown exists"))
             continue
         with ocr_lock():
-            gpu = pick_gpu(config, query)
-            if gpu is None:
-                outcomes.append((pdf, "skipped: no free GPU"))
-                continue
-            with on_gpu(gpu, config):
-                try:
-                    outcomes.append((pdf, f"ok on GPU {gpu}: {run(pdf).name}"))
-                except Exception as error:  # noqa: BLE001
-                    outcomes.append(
-                        (pdf, f"failed: {type(error).__name__}: {error}"[:400])
-                    )
+            try:
+                outcomes.append((pdf, f"ok: {run(pdf).name}"))
+            except Exception as error:  # noqa: BLE001
+                outcomes.append((pdf, f"failed: {type(error).__name__}: {error}"[:400]))
         print(f"{pdf}: {outcomes[-1][1]}", flush=True)
     return outcomes
+
+
+def main(argv: list[str]) -> None:
+    """Capture and OCR the paper with DOI ``argv[0]``; print its mirror folder."""
+    (doi,) = argv
+    print(capture_by_doi(ZoteroLibrary.from_env(), doi, do_ocr=True))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

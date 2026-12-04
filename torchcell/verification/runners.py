@@ -5268,6 +5268,12 @@ def _dechiara_provenance(block: str) -> Provenance:
     )
 
 
+def _verify_dutta(dataset_root: str, data_root: str) -> VerificationReport:
+    from torchcell.datasets.scerevisiae import dutta2026
+
+    return dutta2026.verify_build(dataset_root, data_root=data_root)
+
+
 NATURAL_ISOLATE_DATASETS: dict[str, dict[str, Any]] = {
     "life_cycle_dechiara2022": {
         "root": "data/torchcell/life_cycle_dechiara2022",
@@ -5292,6 +5298,30 @@ NATURAL_ISOLATE_DATASETS: dict[str, dict[str, Any]] = {
         "expected_count": 36286,
         "provenance": _dechiara_provenance("'Yield - absolute values' (cells)"),
         "verify": _verify_dechiara,
+    },
+    "isolate_barseq_dutta2026": {
+        "root": "data/torchcell/isolate_barseq_dutta2026",
+        # 424 Supplementary data 2 rows (unsupplemented YPD) + 61,638 Supplementary
+        # data 6A rows over 153 compounds, of 201,574 released; the loader's ledger
+        # counts the 139,512 held-out rows by rule.
+        "expected_count": 62062,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/duttaPopulationscaleChemicalResponse2026/"
+                "data/si3.xlsx (raw mirror, pmc_cloud retrieval)"
+            ),
+            citation_key="duttaPopulationscaleChemicalResponse2026",
+            sha256="850e398d9cdef77c2215f097a9e7d9cea487e621ca5e253f26acecdaef459fc4",
+            method=(
+                "pooled Bar-seq of barcoded Peter 2018 isolates grown 24 h in YPD with "
+                "a compound: log2 of relative barcode abundance at 24 h over the "
+                "matched 0 h pool (Supplementary data 2 and 6A); genotype per isolate "
+                "from Peter 2018's gene-keyed stores in the genomes tier plus the "
+                "Supplementary data 1 barcode cassette at HO"
+            ),
+            page="Nat Commun (doi:10.1038/s41467-026-73532-z), Supplementary data 1-12",
+        ),
+        "verify": _verify_dutta,
     },
 }
 

@@ -26,6 +26,7 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .dutta2026 import IsolateBarseqDutta2026Dataset as IsolateBarseqDutta2026Dataset
 from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
 )
@@ -183,6 +184,7 @@ yeastphenome_datasets = ["YeastPhenomeDataset"]
 bloom_datasets = ["Bloom2019Dataset"]
 
 peter2018_datasets = ["IsolateGrowthPeter2018Dataset"]
+dutta2026_datasets = ["IsolateBarseqDutta2026Dataset"]
 boocock_datasets = ["Boocock2025Dataset"]
 
 nguessan_datasets = ["Nguessan2025Dataset"]
@@ -243,6 +245,7 @@ __all__ = (
     + yeastphenome_datasets
     + bloom_datasets
     + peter2018_datasets
+    + dutta2026_datasets
     + boocock_datasets
     + nguessan_datasets
     + jackson2020_datasets

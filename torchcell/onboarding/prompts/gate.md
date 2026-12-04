@@ -5,6 +5,13 @@ Decide whether this dataset is admissible, and commit the verdict.
 1. Read the paper and every SI text in `{mirror_dir}` in full. Establish what the
    release contains: which files, which tables, how many records, which phenotype,
    which strains and conditions, and where the per-record values live.
+   Host strains: when a file `$DATA_ROOT/torchcell-onboarding/host_evidence_*.md`
+   has a section for this dataset, read it. It holds the strain names with
+   verbatim quotes and says whether a fix to the candidate row's host names is
+   enough. Make a row fix it lists as needing no ruling, with its quote; never add
+   or change an entry of `HOSTS` in `torchcell/candidates/gates.py`, which the
+   owner rules on. A host with no public genome is a refusal, and a host with a
+   FASTA but no GFF is `needs-annotation`; neither is worked around.
 2. Run `python -m torchcell.candidates schema` to see the verdict shape, and
    `python -m torchcell.candidates gate --help` for the gate inputs.
 3. Run the gate for this row and write the verdict:

@@ -157,3 +157,28 @@ def test_a_changed_status_swaps_labels_on_the_existing_issue() -> None:
     removed = edit[6].split(",")
     assert label(StatusTag.needs_manual_download) not in removed
     assert label(StatusTag.ci_failing) in removed and len(removed) == 11
+
+
+def test_a_gate_blocked_on_several_gates_lists_each_once_in_one_comment() -> None:
+    run = blocked_at_gate()
+    outcome = run.stages[StageName.gate].outcome
+    assert outcome is not None
+    run.stages[StageName.gate].outcome = outcome.with_blockers(
+        [
+            "G2 fail: assembly_set: the row names 0 host(s) (none)",
+            "G3 unmeasured: the manifests in ('library',) list nothing under si/",
+        ],
+        [StatusTag.needs_owner_decision, StatusTag.needs_manual_download],
+    )
+    status = status_of(run)
+    assert status.tags == [
+        StatusTag.needs_owner_decision,
+        StatusTag.needs_manual_download,
+    ]
+    lines = status.body.splitlines()
+    start = lines.index("**What it needs:**")
+    assert lines[start + 1 : start + 4] == [
+        "- G2 fail: assembly_set: the row names 0 host(s) (none)",
+        "- G3 unmeasured: the manifests in ('library',) list nothing under si/",
+        "- Supplementary Tables 1-6 are behind nature.com (403).",
+    ]

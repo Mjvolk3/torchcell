@@ -105,6 +105,30 @@ class StageOutcome(BaseModel):
         default=None,
         description="Records the loader stores, once a loader or a store exists.",
     )
+    store_size_gb: dict[str, float] = Field(
+        default_factory=dict,
+        description="Estimated dev store size in GB per dataset class, stated before "
+        "any build: bytes per record measured on a small store times the class's "
+        "record count. Empty until estimated.",
+    )
+
+    def with_blockers(
+        self, blockers: list[str], tags: list[StatusTag]
+    ) -> "StageOutcome":
+        """This outcome, blocked, with the pipeline's own blockers listed first.
+
+        A code check can find blockers the session did not report (every outstanding
+        gate of a verdict, a store too large to build). They are put ahead of the
+        session's own lines, a session line that repeats one verbatim is dropped,
+        and the tags are the union in first-seen order.
+        """
+        return self.model_copy(
+            update={
+                "status": "blocked",
+                "blockers": blockers + [b for b in self.blockers if b not in blockers],
+                "blocker_tags": list(dict.fromkeys([*tags, *self.blocker_tags])),
+            }
+        )
 
 
 class StageRecord(BaseModel):
@@ -267,6 +291,15 @@ class CandidateRun(BaseModel):
             if outcome and outcome.records_stored is not None:
                 stored = outcome.records_stored
         return released, stored
+
+    def store_size_gb(self) -> dict[str, float]:
+        """Estimated store size per dataset class; a later stage's estimate wins."""
+        sizes: dict[str, float] = {}
+        for name in StageName:
+            outcome = self.stages[name].outcome
+            if outcome:
+                sizes.update(outcome.store_size_gb)
+        return sizes
 
     def total_cost_usd(self) -> float:
         """Estimated spend across all stages, as the sessions reported it."""

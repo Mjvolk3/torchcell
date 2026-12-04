@@ -18,7 +18,14 @@ adapter is the next stage; do not do it here.
    shared raw-pin test.
 5. Run `ruff check`, `ruff format`, `mypy` on the files you wrote and `pytest` on
    the tests you wrote. Commit when they pass.
+6. Estimate each class's dev store size before anything builds it: build a small
+   store from a slice of the release (a test fixture store will do), take the
+   bytes on disk of its whole processed directory (`du -sb`: the LMDB and every
+   index written beside it) divided by the records it holds, and multiply by the
+   class's released record count. A store estimated above {max_store_gb} GB is not
+   built without an owner decision, so say in `summary` how the estimate was made.
 
-Return `done` with `dataset_classes` set to every dataset class name you added and
-`artifacts` listing the loader and test paths. In `summary`, give released rows,
+Return `done` with `dataset_classes` set to every dataset class name you added,
+`store_size_gb` giving the estimate in GB for each of them, and `artifacts`
+listing the loader and test paths. In `summary`, give released rows,
 stored records and each difference with its count.

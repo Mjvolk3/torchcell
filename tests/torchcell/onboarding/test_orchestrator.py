@@ -20,7 +20,9 @@ from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
     StageName,
+    StageOutcome,
     StageStatus,
+    StatusTag,
     load_run,
 )
 
@@ -569,3 +571,101 @@ def test_recapture_supplements_forces_a_capture_and_saves_the_run() -> None:
     assert calls[0]["force"] is True
     assert calls[0]["root"] == Path(os.environ["DATA_ROOT"]) / "torchcell-library"
     assert load_run("albert2018").citation_key == "recaptured"
+
+
+def test_a_store_estimated_above_the_threshold_blocks_the_build_unstarted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    build = Stage(
+        name=StageName.build,
+        kind="model",
+        max_turns=5,
+        check=lambda run: CheckResult(ok=True, message="built"),
+        precondition=stages.store_size_decision,
+    )
+    monkeypatch.setattr(
+        stages, "STAGES", (fake_stages({StageName.mirror: [True]})[0], build)
+    )
+    run = make_run()
+    for name in (StageName.gate, StageName.raw, StageName.loader, StageName.register):
+        run.stages[name].status = StageStatus.passed
+    run.stages[StageName.loader].outcome = StageOutcome(
+        status="done",
+        summary="s",
+        dataset_classes=["PtpaGlu", "Native"],
+        store_size_gb={"PtpaGlu": 692.0, "Native": 1.6},
+    )
+    runner = FakeRunner([])
+    run = orchestrator.advance(run, context(runner))
+    record = run.stages[StageName.build]
+    assert runner.calls == [] and record.status is StageStatus.blocked
+    assert record.outcome is not None
+    assert record.outcome.blocker_tags == [StatusTag.needs_owner_decision]
+    assert record.check_message == (
+        "PtpaGlu: estimated dev store 692 GB, above the 100 GB threshold "
+        "(max_store_gb); whether, where and how to build it is an owner decision"
+    )
+    assert record.outcome.summary == (
+        "store size estimates: PtpaGlu 692 GB, Native 1.6 GB"
+    )
+    assert orchestrator.resumable(run) is False
+
+
+def test_an_audit_turns_a_done_session_into_a_blocked_stage_listing_every_blocker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def audit(run: CandidateRun, config: PipelineConfig) -> CheckResult:
+        return CheckResult(
+            ok=False,
+            message="verdict refused",
+            blockers=["G2 fail: no host", "G3 unmeasured: nothing inventoried"],
+            tags=[StatusTag.needs_owner_decision, StatusTag.needs_upstream_data],
+        )
+
+    gate = Stage(
+        name=StageName.gate,
+        kind="model",
+        max_turns=5,
+        check=lambda run: CheckResult(ok=True, message="validated"),
+        audit=audit,
+    )
+    monkeypatch.setattr(
+        stages, "STAGES", (fake_stages({StageName.mirror: [True]})[0], gate)
+    )
+    said = {**DONE, "blockers": ["the SI is behind a login"]}
+    run = orchestrator.advance(make_run(), context(FakeRunner([result(said)])))
+    record = run.stages[StageName.gate]
+    assert record.status is StageStatus.blocked and record.outcome is not None
+    assert record.outcome.blockers == [
+        "G2 fail: no host",
+        "G3 unmeasured: nothing inventoried",
+        "the SI is behind a login",
+    ]
+    assert record.check_message == "; ".join(record.outcome.blockers)
+    assert [(e.kind, e.status) for e in read_events() if e.stage == "gate"] == [
+        ("session", "success"),
+        ("check", "audit"),
+        ("stage_end", "blocked"),
+    ]
+
+
+def test_an_audit_that_raises_adds_nothing_and_the_check_decides(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def audit(run: CandidateRun, config: PipelineConfig) -> CheckResult:
+        raise ValueError("verdict is not JSON")
+
+    gate = Stage(
+        name=StageName.gate,
+        kind="model",
+        max_turns=5,
+        check=lambda run: CheckResult(ok=True, message="validated"),
+        audit=audit,
+    )
+    monkeypatch.setattr(
+        stages, "STAGES", (fake_stages({StageName.mirror: [True]})[0], gate)
+    )
+    run = orchestrator.advance(make_run(), context(FakeRunner([result(DONE)])))
+    assert run.stages[StageName.gate].status is StageStatus.passed
+    audit_event = next(e for e in read_events() if e.status == "audit")
+    assert audit_event.message == "the audit raised ValueError: verdict is not JSON"

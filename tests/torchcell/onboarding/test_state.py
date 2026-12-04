@@ -14,6 +14,7 @@ from torchcell.onboarding.state import (
     StageName,
     StageOutcome,
     StageStatus,
+    StatusTag,
     SupplementRecord,
     all_runs,
     load_run,
@@ -163,3 +164,39 @@ def test_a_record_written_before_supplements_existed_loads_without_them(
     run.supplements = supplement(SiOutcome.MANUAL, ocr_jobs=[8401], ocr_logs=["l"])
     save_run(run)
     assert load_run("albert2018").supplements == run.supplements
+
+
+def test_store_size_estimates_merge_with_a_later_stage_winning() -> None:
+    run = make_run()
+    assert run.store_size_gb() == {}
+    run.stages[StageName.loader].outcome = StageOutcome(
+        status="done", summary="s", store_size_gb={"A": 3.0, "B": 250.0}
+    )
+    run.stages[StageName.build].outcome = StageOutcome(
+        status="blocked", summary="s", store_size_gb={"B": 214.0}
+    )
+    assert run.store_size_gb() == {"A": 3.0, "B": 214.0}
+
+
+def test_with_blockers_puts_code_lines_first_and_blocks_a_done_outcome() -> None:
+    done = StageOutcome(
+        status="done",
+        summary="s",
+        blockers=["G2 fail: no host", "the SI is behind a login"],
+        blocker_tags=[StatusTag.needs_manual_download],
+    )
+    merged = done.with_blockers(
+        ["G2 fail: no host", "G3 unmeasured: nothing inventoried"],
+        [StatusTag.needs_owner_decision, StatusTag.needs_manual_download],
+    )
+    assert merged.status == "blocked"
+    assert merged.blockers == [
+        "G2 fail: no host",
+        "G3 unmeasured: nothing inventoried",
+        "the SI is behind a login",
+    ]
+    assert merged.blocker_tags == [
+        StatusTag.needs_owner_decision,
+        StatusTag.needs_manual_download,
+    ]
+    assert done.status == "done"

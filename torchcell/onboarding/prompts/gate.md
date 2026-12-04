@@ -16,8 +16,10 @@ Decide whether this dataset is admissible, and commit the verdict.
    under `experiments/database/scripts/` and run it.
 5. Commit `database/candidates/{citation_key}.json` and anything else you wrote.
 
-A refusal at one gate does not end the inventory. Whatever the host check (G1)
-or any other gate says, finish step 1 before you return: list the files of every
+A refusal at one gate does not end the inventory. The gate command evaluates
+every gate and the pipeline copies each one that is not `pass` or `gap` from your
+verdict to the tracking issue, so your blockers add what the gates cannot see.
+Whatever the host check (G2) or any other gate says, finish step 1 before you return: list the files of every
 public deposit the paper names (GEO, SRA, PRIDE, Zenodo, Dryad, figshare, the
 publisher's supplement), say which of them hold the per-record values, and count
 the records. A file that only a browser can fetch is named with its URL and the

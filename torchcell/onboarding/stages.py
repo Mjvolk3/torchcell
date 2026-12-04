@@ -21,11 +21,13 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
+from torchcell.candidates.verdict import BlockedKind, CandidateVerdict, GateResult
 from torchcell.literature.capture import capture_by_doi
 from torchcell.literature.zotero import ZoteroLibrary
-from torchcell.onboarding.state import Candidate, CandidateRun, StageName
+from torchcell.onboarding.config import PipelineConfig
+from torchcell.onboarding.state import Candidate, CandidateRun, StageName, StatusTag
 from torchcell.onboarding.supplements import check_supplements, key_dir_for_doi
 
 PROMPTS = Path(__file__).parent / "prompts"
@@ -40,14 +42,21 @@ class CheckResult(BaseModel):
 
     ``waiting`` marks a code stage that has not failed but waits on work already
     under way (a slurm OCR job): the stage stays pending, not blocked.
+
+    ``blockers`` and ``tags`` are set only by a stage's ``precondition`` or ``audit``:
+    each blocker is one thing the owner must clear, and a result that carries any
+    blocks the stage instead of sending the message back into a session.
     """
 
     ok: bool
     message: str
     waiting: bool = False
+    blockers: list[str] = Field(default_factory=list)
+    tags: list[StatusTag] = Field(default_factory=list)
 
 
 Check = Callable[[CandidateRun], CheckResult]
+Audit = Callable[[CandidateRun, PipelineConfig], CheckResult]
 
 
 class Stage(BaseModel):
@@ -60,10 +69,20 @@ class Stage(BaseModel):
     max_turns: int
     check: Check
     check_first: bool = False
+    precondition: Audit | None = Field(
+        default=None,
+        description="Runs before any session; its blockers block the stage unstarted.",
+    )
+    audit: Audit | None = Field(
+        default=None,
+        description="Runs on the session's outcome, done or blocked; its blockers are "
+        "merged into that outcome and block the stage.",
+    )
 
-    def prompt(self, run: CandidateRun) -> str:
+    def prompt(self, run: CandidateRun, config: PipelineConfig) -> str:
         """The candidate header, then this stage's instructions, both filled in."""
         c = run.candidate
+        sizes = run.store_size_gb()
         fields = {
             "row_name": c.row_name,
             "doi": c.doi,
@@ -77,6 +96,12 @@ class Stage(BaseModel):
             "dataset_classes": ", ".join(run.dataset_classes()),
             "supplements": run.supplements_note(),
             "pipeline_checkout": str(REPO),
+            "max_store_gb": f"{config.max_store_gb:g}",
+            "store_size_gb": ", ".join(
+                f"{cls} {sizes[cls]:g} GB" if cls in sizes else f"{cls} not estimated"
+                for cls in run.dataset_classes()
+            )
+            or "no class named yet",
         }
         text = (PROMPTS / "candidate.md").read_text() + "\n"
         text += (PROMPTS / f"{self.name}.md").read_text()
@@ -199,9 +224,7 @@ def capture_missing(
 
 def check_gate(run: CandidateRun) -> CheckResult:
     """A verdict for the citation key is committed and validates."""
-    verdict = (
-        Path(run.worktree) / "database" / "candidates" / f"{run.citation_key}.json"
-    )
+    verdict = verdict_path(run)
     if not verdict.exists():
         return CheckResult(ok=False, message=f"no verdict at {verdict}")
     proc = in_worktree(
@@ -210,6 +233,95 @@ def check_gate(run: CandidateRun) -> CheckResult:
     return CheckResult(
         ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr) or "validated"
     )
+
+
+#: The tag a blocked gate carries, by why it is blocked.
+BLOCKED_KIND_TAG: dict[BlockedKind, StatusTag] = {
+    "wall": StatusTag.needs_manual_download,
+    "provision": StatusTag.needs_genome,
+    "ingest": StatusTag.needs_genome,
+    "unfiled_gap": StatusTag.needs_schema_change,
+    "deposit": StatusTag.needs_owner_decision,
+}
+
+
+def gate_tag(gate: GateResult) -> StatusTag:
+    """The issue tag for one outstanding gate (fail, blocked or unmeasured).
+
+    A duplicate-content G4 is ``duplicate-content``; a blocked gate is tagged by its
+    kind; a G3 with nothing inventoried waits on a deposit not yet mirrored. Every
+    other refusal (no host named, a transcription, drift) and every other unmeasured
+    gate is the owner's call.
+    """
+    if gate.blocked_kind is not None:
+        return BLOCKED_KIND_TAG[gate.blocked_kind]
+    if gate.gate == "G4" and gate.outcome == "fail":
+        return StatusTag.duplicate_content
+    if gate.gate == "G3" and gate.outcome == "unmeasured":
+        return StatusTag.needs_upstream_data
+    return StatusTag.needs_owner_decision
+
+
+def verdict_path(run: CandidateRun) -> Path:
+    """Where the gate stage commits the candidate's verdict."""
+    return Path(run.worktree) / "database" / "candidates" / f"{run.citation_key}.json"
+
+
+def audit_gate(run: CandidateRun, config: PipelineConfig) -> CheckResult:
+    """One blocker line per outstanding gate of the committed verdict.
+
+    The session's own blockers are prose and may stop at the first gate; these lines
+    come from the verdict itself, so the tracking issue lists every gate the owner
+    must clear, whatever the session reported. A verdict that is not admissible
+    blocks the stage even when the session returned ``done``. Without a verdict there
+    is nothing to add: ``check_gate`` refuses a ``done`` that wrote none.
+    """
+    path = verdict_path(run)
+    if not path.exists():
+        return CheckResult(ok=True, message=f"no verdict at {path}")
+    verdict = CandidateVerdict.model_validate_json(path.read_text())
+    outstanding = verdict.outstanding
+    lines = []
+    for g in outstanding:
+        kind = f":{g.blocked_kind}" if g.blocked_kind else ""
+        lines.append(f"{g.gate} {g.outcome}{kind}: {g.reason}")
+    return CheckResult(
+        ok=not outstanding,
+        message=f"verdict {verdict.outcome}" + "".join(f"\n{line}" for line in lines),
+        blockers=lines,
+        tags=list(dict.fromkeys(gate_tag(g) for g in outstanding)),
+    )
+
+
+def store_size_decision(run: CandidateRun, config: PipelineConfig) -> CheckResult:
+    """Block every class whose estimated store exceeds ``config.max_store_gb``.
+
+    Run before the build session starts (on the estimates earlier stages gave) and
+    again on the build session's outcome (on any estimate it added), so a store too
+    large for the disk is an owner decision with its size, not a crash mid-build.
+    A class without an estimate is not blocked here; ``check_build`` requires one.
+    """
+    sizes = run.store_size_gb()
+    over = {cls: gb for cls, gb in sizes.items() if gb > config.max_store_gb}
+    blockers = [
+        f"{cls}: estimated dev store {gb:g} GB, above the {config.max_store_gb:g} GB "
+        "threshold (max_store_gb); whether, where and how to build it is an owner "
+        "decision"
+        for cls, gb in over.items()
+    ]
+    stated = ", ".join(f"{cls} {gb:g} GB" for cls, gb in sizes.items())
+    return CheckResult(
+        ok=not over,
+        message=f"store size estimates: {stated or 'none yet'}",
+        blockers=blockers,
+        tags=[StatusTag.needs_owner_decision] if over else [],
+    )
+
+
+def unestimated(run: CandidateRun) -> list[str]:
+    """Named dataset classes that have no store size estimate."""
+    sizes = run.store_size_gb()
+    return [cls for cls in run.dataset_classes() if cls not in sizes]
 
 
 def check_raw(run: CandidateRun) -> CheckResult:
@@ -244,6 +356,17 @@ def check_loader(run: CandidateRun) -> CheckResult:
         return CheckResult(ok=False, message="the stage named no dataset class")
     proc = in_worktree(run, [sys.executable, "-m", "pytest", "-x", "-q", *tests])
     return CheckResult(ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr))
+
+
+def check_loader_estimated(run: CandidateRun) -> CheckResult:
+    """``check_loader``, and every named class carries a store size estimate."""
+    missing = unestimated(run)
+    if missing:
+        return CheckResult(
+            ok=False,
+            message="no store size estimate (store_size_gb) for: " + ", ".join(missing),
+        )
+    return check_loader(run)
 
 
 # Registry-wide tests a new dataset most often breaks. CI runs the whole suite
@@ -380,12 +503,18 @@ REPORT_VERDICT = (
 
 
 def check_build(run: CandidateRun) -> CheckResult:
-    """Every verification report the stage names exists and passes.
+    """Every class has a size estimate; every report the stage names exists and passes.
 
     The report is read with the candidate branch's own code: a branch can add
     or reclassify a verification rule, and the pipeline checkout's registry
     would then refuse a report that branch wrote correctly.
     """
+    missing = unestimated(run)
+    if missing:
+        return CheckResult(
+            ok=False,
+            message="no store size estimate (store_size_gb) for: " + ", ".join(missing),
+        )
     outcome = run.stages[StageName.build].outcome
     reports = [
         Path(a)
@@ -444,11 +573,26 @@ def check_pr(run: CandidateRun) -> CheckResult:
 
 STAGES: tuple[Stage, ...] = (
     Stage(name=StageName.mirror, kind="code", max_turns=0, check=check_mirror),
-    Stage(name=StageName.gate, kind="model", max_turns=80, check=check_gate),
+    Stage(
+        name=StageName.gate,
+        kind="model",
+        max_turns=80,
+        check=check_gate,
+        audit=audit_gate,
+    ),
     Stage(name=StageName.raw, kind="model", max_turns=80, check=check_raw),
-    Stage(name=StageName.loader, kind="model", max_turns=300, check=check_loader),
+    Stage(
+        name=StageName.loader, kind="model", max_turns=300, check=check_loader_estimated
+    ),
     Stage(name=StageName.register, kind="model", max_turns=200, check=check_register),
-    Stage(name=StageName.build, kind="model", max_turns=120, check=check_build),
+    Stage(
+        name=StageName.build,
+        kind="model",
+        max_turns=120,
+        check=check_build,
+        precondition=store_size_decision,
+        audit=store_size_decision,
+    ),
     Stage(name=StageName.review, kind="model", max_turns=120, check=check_loader),
     Stage(name=StageName.pr, kind="model", max_turns=60, check=check_pr),
     Stage(

@@ -126,6 +126,13 @@ class PipelineConfig(BaseModel):
         description="No session starts while $DATA_ROOT has less free space than "
         "this; raw downloads and stores land there beside running training jobs.",
     )
+    max_store_gb: float = Field(
+        default=100.0,
+        gt=0,
+        description="A dataset class whose estimated dev store exceeds this many GB "
+        "is not built: the build stage blocks with needs-owner-decision and the "
+        "estimate, before any session or slurm job starts.",
+    )
     lean_stages: list[StageName] = Field(
         default_factory=lambda: list(DEFAULT_LEAN_STAGES),
         description="Stages run with --bare (small fixed prompt, no web search).",

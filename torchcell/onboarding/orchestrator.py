@@ -241,6 +241,19 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             return finish(StageStatus.passed)
         return finish(StageStatus.pending if result.waiting else StageStatus.blocked)
 
+    if stage.precondition is not None:
+        # A decision code can make before any session (a store too large to build).
+        pre = audited(stage.precondition, run, ctx.config)
+        log("check", status="precondition", message=pre.message)
+        if pre.blockers:
+            record.outcome = StageOutcome(
+                status="blocked",
+                summary=pre.message,
+                blockers=pre.blockers,
+                blocker_tags=pre.tags,
+            )
+            record.check_message = "; ".join(pre.blockers)
+            return finish(StageStatus.blocked)
     if stage.check_first and not record.session_id:
         # The stage may already hold (CI is green): then no session is spent.
         first = checked(stage, run)
@@ -253,7 +266,9 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
     lean = ctx.config.lean(stage.name)
     system = stage_defs.system_prompt(lean=lean)
     prompt = (
-        retry_prompt(record.check_message) if record.session_id else stage.prompt(run)
+        retry_prompt(record.check_message)
+        if record.session_id
+        else stage.prompt(run, ctx.config)
     )
     if stage.check_first and not record.session_id:
         prompt += "\n\nThe check's output:\n\n" + record.check_message
@@ -348,6 +363,13 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             prompt = "The session ended before returning the stage result. Continue."
             continue
         record.outcome = StageOutcome.model_validate(claude.structured)
+        if stage.audit is not None:
+            found = audited(stage.audit, run, ctx.config)
+            log("check", status="audit", attempt=record.attempts, message=found.message)
+            if found.blockers:
+                record.outcome = record.outcome.with_blockers(
+                    found.blockers, found.tags
+                )
         if record.outcome.status == "blocked":
             record.check_message = "; ".join(record.outcome.blockers)
             return finish(StageStatus.blocked)
@@ -392,6 +414,23 @@ def checked(stage: Stage, run: CandidateRun) -> stage_defs.CheckResult:
     except Exception as error:  # noqa: BLE001
         return stage_defs.CheckResult(
             ok=False, message=f"the check raised {type(error).__name__}: {error}"[:1500]
+        )
+
+
+def audited(
+    audit: stage_defs.Audit, run: CandidateRun, config: PipelineConfig
+) -> stage_defs.CheckResult:
+    """Run a precondition or an audit; one that raises adds no blocker.
+
+    Like :func:`checked`, it reads files a session wrote. A raised error is logged
+    as the message and leaves the outcome to the stage's own check, which then
+    reports the same file.
+    """
+    try:
+        return audit(run, config)
+    except Exception as error:  # noqa: BLE001
+        return stage_defs.CheckResult(
+            ok=False, message=f"the audit raised {type(error).__name__}: {error}"[:1500]
         )
 
 

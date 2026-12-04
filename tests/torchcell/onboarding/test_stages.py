@@ -8,15 +8,22 @@ from pathlib import Path
 
 import pytest
 
+from tests.torchcell.candidates._builders import admissible_verdict, gate
+from torchcell.candidates.verdict import G2Record, GateResult
 from torchcell.literature.capture_si import SiOutcome
 from torchcell.literature.manifest import Manifest, write_manifest
 from torchcell.onboarding import stages as stages_module
+from torchcell.onboarding.config import PipelineConfig
 from torchcell.onboarding.stages import (
     STAGES,
+    audit_gate,
     check_build,
     check_ci,
+    check_loader_estimated,
     check_mirror,
     check_raw,
+    gate_tag,
+    store_size_decision,
     system_prompt,
 )
 from torchcell.onboarding.state import (
@@ -24,8 +31,11 @@ from torchcell.onboarding.state import (
     CandidateRun,
     StageName,
     StageOutcome,
+    StatusTag,
     SupplementRecord,
 )
+
+CONFIG = PipelineConfig()
 
 
 def make_run(worktree: str = "/wt") -> CandidateRun:
@@ -49,7 +59,7 @@ def test_every_model_stage_prompt_fills_without_leftover_fields(
     for stage in STAGES:
         if stage.kind == "code":
             continue
-        text = stage.prompt(run)
+        text = stage.prompt(run, CONFIG)
         assert "Albert 2018 (eQTL)" in text
         assert "feat/scerevisiae-albert2018" in text
         assert f"# Stage: {stage.name}" in text
@@ -57,7 +67,7 @@ def test_every_model_stage_prompt_fills_without_leftover_fields(
         assert "The data is the data" not in text
         assert "Supplementary files: not captured yet." in text
     assert str(tmp_path / "torchcell-raw" / "albertGenetics2018") in STAGES[2].prompt(
-        run
+        run, CONFIG
     )
 
 
@@ -259,7 +269,7 @@ def test_pr_prompt_carries_the_template_and_the_card_command(
 ) -> None:
     monkeypatch.setenv("DATA_ROOT", str(tmp_path))
     stage = next(s for s in stages_module.STAGES if s.name is StageName.pr)
-    prompt = stage.prompt(make_run())
+    prompt = stage.prompt(make_run(), CONFIG)
     assert "scripts/onboarding_data_card.py <Class>" in prompt
     assert "{" not in prompt.split("The body template:")[0]
     assert prompt.rstrip().endswith("tracking issue number.")
@@ -300,3 +310,145 @@ def test_build_check_reads_the_report_with_the_branch_code(
     assert failed.ok is False and failed.message == "store_a: FAIL"
     broken = check_build(run)
     assert broken.message == f"{report} does not validate:\nValidationError: x"
+
+
+def refused_at_g2() -> str:
+    """Jackson 2023's shape: G2 names no host, the deposit is not inventoried, no class."""
+    return admissible_verdict(
+        citation_key="k",
+        gates=(
+            gate("G1"),
+            GateResult(
+                gate="G2",
+                outcome="fail",
+                reason="assembly_set: the row names 0 host(s) (none)",
+            ),
+            GateResult(
+                gate="G3",
+                outcome="unmeasured",
+                reason="the manifests in ('library',) list nothing under si/ or data/",
+            ),
+            gate("G4"),
+            GateResult(
+                gate="G5",
+                outcome="unmeasured",
+                reason="not evaluated: no --phenotype-class",
+            ),
+        ),
+        g2=G2Record(branch="assembly_set", outcome="absent_unnamed", hosts=()),
+        g3=None,
+        g5=None,
+    ).model_dump_json()
+
+
+def write_verdict(worktree: Path, text: str) -> CandidateRun:
+    run = make_run(str(worktree))
+    run.citation_key = "k"
+    (worktree / "database" / "candidates").mkdir(parents=True)
+    (worktree / "database" / "candidates" / "k.json").write_text(text)
+    return run
+
+
+def test_gate_audit_lists_every_outstanding_gate_one_line_each(tmp_path: Path) -> None:
+    run = write_verdict(tmp_path, refused_at_g2())
+    result = audit_gate(run, CONFIG)
+    assert result.ok is False
+    assert result.blockers == [
+        "G2 fail: assembly_set: the row names 0 host(s) (none)",
+        "G3 unmeasured: the manifests in ('library',) list nothing under si/ or data/",
+        "G5 unmeasured: not evaluated: no --phenotype-class",
+    ]
+    assert result.tags == [
+        StatusTag.needs_owner_decision,
+        StatusTag.needs_upstream_data,
+    ]
+    assert result.message.splitlines()[0] == "verdict refused"
+
+
+def test_gate_audit_adds_nothing_for_an_admissible_verdict_or_no_verdict(
+    tmp_path: Path,
+) -> None:
+    admissible = admissible_verdict(citation_key="k", gap_issue=12).model_dump_json()
+    run = write_verdict(tmp_path / "a", admissible)
+    assert audit_gate(run, CONFIG).blockers == []
+    missing = make_run(str(tmp_path / "b"))
+    missing.citation_key = "k"
+    result = audit_gate(missing, CONFIG)
+    assert (result.ok, result.blockers) == (True, [])
+    assert result.message == f"no verdict at {tmp_path}/b/database/candidates/k.json"
+
+
+@pytest.mark.parametrize(
+    ("result", "tag"),
+    [
+        (GateResult(gate="G1", outcome="fail", reason="r"), "needs-owner-decision"),
+        (GateResult(gate="G4", outcome="fail", reason="r"), "duplicate-content"),
+        (
+            GateResult(gate="G3", outcome="unmeasured", reason="r"),
+            "needs-upstream-data",
+        ),
+        (
+            GateResult(gate="G4", outcome="unmeasured", reason="r"),
+            "needs-owner-decision",
+        ),
+        (
+            GateResult(gate="G3", outcome="blocked", reason="r", blocked_kind="wall"),
+            "needs-manual-download",
+        ),
+        (
+            GateResult(gate="G2", outcome="blocked", reason="r", blocked_kind="ingest"),
+            "needs-genome",
+        ),
+        (
+            GateResult(
+                gate="G5", outcome="blocked", reason="r", blocked_kind="unfiled_gap"
+            ),
+            "needs-schema-change",
+        ),
+    ],
+)
+def test_gate_tag_names_who_acts(result: GateResult, tag: str) -> None:
+    assert gate_tag(result).value == tag
+
+
+def estimated(sizes: dict[str, float], classes: list[str]) -> CandidateRun:
+    run = make_run()
+    run.stages[StageName.loader].outcome = StageOutcome(
+        status="done", summary="s", dataset_classes=classes, store_size_gb=sizes
+    )
+    return run
+
+
+def test_store_size_decision_blocks_each_class_above_the_threshold() -> None:
+    run = estimated({"Small": 4.5, "Big": 692.0, "Edge": 100.0}, ["Small", "Big"])
+    result = store_size_decision(run, CONFIG)
+    assert result.ok is False
+    assert result.blockers == [
+        "Big: estimated dev store 692 GB, above the 100 GB threshold (max_store_gb); "
+        "whether, where and how to build it is an owner decision"
+    ]
+    assert result.tags == [StatusTag.needs_owner_decision]
+    assert (
+        result.message == "store size estimates: Small 4.5 GB, Big 692 GB, Edge 100 GB"
+    )
+    raised = PipelineConfig(max_store_gb=1000.0)
+    assert store_size_decision(run, raised).blockers == []
+    none = store_size_decision(make_run(), CONFIG)
+    assert (none.ok, none.message) == (True, "store size estimates: none yet")
+
+
+def test_loader_and_build_checks_require_an_estimate_for_every_class() -> None:
+    run = estimated({"A": 1.0}, ["A", "B"])
+    expected = "no store size estimate (store_size_gb) for: B"
+    assert check_loader_estimated(run).message == expected
+    assert check_build(run).message == expected
+
+
+def test_build_prompt_carries_the_threshold_and_the_estimates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    build = next(s for s in STAGES if s.name is StageName.build)
+    text = build.prompt(estimated({"A": 2.0}, ["A", "B"]), CONFIG)
+    assert "Estimates so far:\n   A 2 GB, B not estimated." in text
+    assert "estimated above 100 GB, build\n   nothing" in text

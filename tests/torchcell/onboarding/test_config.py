@@ -19,6 +19,7 @@ def test_defaults_give_every_model_stage_a_model_and_a_turn_limit() -> None:
     assert config.limits.concurrency == 2
     assert config.limits.launch_interval_s == 30.0
     assert config.credential == "api_key"
+    assert (config.min_free_gb, config.max_store_gb) == (15.0, 100.0)
     assert config.lean_stages == [
         StageName.loader,
         StageName.register,
@@ -46,3 +47,8 @@ def test_a_file_overrides_only_the_keys_it_names(tmp_path: Path) -> None:
 def test_an_unknown_key_is_rejected() -> None:
     with pytest.raises(ValueError):
         PipelineConfig.model_validate({"limits": {"concurency": 3}})
+
+
+def test_the_store_size_threshold_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="greater than 0"):
+        PipelineConfig.model_validate({"max_store_gb": 0})

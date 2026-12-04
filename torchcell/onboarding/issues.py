@@ -60,6 +60,9 @@ def label(tag: StatusTag) -> str:
 def status_of(run: CandidateRun, ci_states: list[str] | None = None) -> Status:
     """Derive the status from the state record.
 
+    A blocked stage lists every blocker of its outcome, one line each: for the gate
+    stage that is every outstanding gate of the verdict ahead of the session's own
+    lines (``stages.audit_gate``), so one comment names all the owner must clear.
     ``ci_states`` are the pull request's check states, needed only once every
     stage before ``ci`` has passed.
     """
@@ -69,7 +72,7 @@ def status_of(run: CandidateRun, ci_states: list[str] | None = None) -> Status:
     tags: list[StatusTag]
     if record is not None and record.status is StageStatus.blocked:
         outcome = record.outcome
-        tags = list(outcome.blocker_tags if outcome else []) or [
+        tags = list(dict.fromkeys(outcome.blocker_tags if outcome else [])) or [
             StatusTag.needs_owner_decision
         ]
     elif record is not None and record.status is StageStatus.failed:

@@ -17,10 +17,10 @@ params, source URL, ``retrieved_at``) that re-runs the retrieval.
 
 Routes, tried in order; the first one that yields files is used:
 
-1. ``pmc_cloud``: the DOI's PMCID (NCBI ID converter), then the PMC Article Datasets
-   bucket (``pmc-oa-opendata`` on AWS, the successor of the retired OA package
-   service). The newest article version's JATS XML lists the supplementary files
-   (``<supplementary-material>`` media); those present in the bucket are taken. Author
+1. ``pmc_cloud``: the DOI's PMCID (NCBI ID converter, paced by :data:`IDCONV`), then
+   the PMC Article Datasets bucket (``pmc-oa-opendata`` on AWS, the successor of the
+   retired OA package service). The newest article version's JATS XML lists the
+   supplementary files (``<supplementary-material>`` media); those present in the bucket are taken. Author
    manuscripts list their supplements but the bucket holds none of them, so they fall
    through to the publisher, and so does an article whose JATS lists no supplementary
    material at all: PMC4690272 lists none while its Springer page lists four files.
@@ -81,10 +81,13 @@ import io
 import logging
 import os
 import re
+import threading
+import time
 import xml.etree.ElementTree as ET
 import zipfile
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -121,6 +124,13 @@ from torchcell.literature.zotero import ZoteroLibrary, _resolve_citation_key
 log = logging.getLogger(__name__)
 
 PMC_IDCONV = "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/"
+#: The ID converter answered HTTP 429 to four of fifteen lookups in one run, after ten
+#: answered 200 (2026-12-04, ``_sync_reports/si_20261204T222938Z.json``). Lookups are
+#: spaced by this interval, and a 429 is retried as :class:`PacedHost` describes.
+PMC_IDCONV_INTERVAL_S = 1.0
+PMC_IDCONV_RETRIES = 4
+PMC_IDCONV_BACKOFF_S = 15.0
+PMC_IDCONV_MAX_WAIT_S = 300.0
 #: Discovery identifies itself as a script. Measured 2026-10-07: link.springer.com
 #: answers a browser-like User-Agent from this client with a JavaScript challenge
 #: page (HTTP 200) and serves the article to this one.
@@ -341,9 +351,10 @@ class KeyRequest(BaseModel):
 class BlockedError(RuntimeError):
     """A host refused a scripted request (401/403/429, or a challenge page)."""
 
-    def __init__(self, url: str, status: int) -> None:
-        """Record the refused URL and the status it answered with."""
-        super().__init__(f"HTTP {status} from {url}")
+    def __init__(self, url: str, status: int, detail: str | None = None) -> None:
+        """Record the refused URL, the status it answered with and why it stands."""
+        suffix = f" ({detail})" if detail else ""
+        super().__init__(f"HTTP {status} from {url}{suffix}")
         self.url = url
         self.status = status
 
@@ -364,6 +375,94 @@ def _fetch(client: httpx.Client, url: str) -> httpx.Response:
     return resp
 
 
+class PacedHost:
+    """Spaces GET requests to one rate-limited host and waits out its HTTP 429.
+
+    Requests go out one at a time (a lock, so threads sharing the host queue up) and
+    at least ``interval_s`` apart. A 429 is retried after the wait the server asks for
+    in ``Retry-After`` (seconds or an HTTP date); without that header, after
+    ``backoff_s`` doubling per retry. After ``retries`` retries, or when the wait asked
+    for exceeds ``max_wait_s``, the 429 is raised as :class:`BlockedError`. This is the
+    same request again, later; it never turns to another source.
+    """
+
+    def __init__(
+        self,
+        *,
+        interval_s: float,
+        retries: int,
+        backoff_s: float,
+        max_wait_s: float,
+        sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:
+        """Hold the pacing settings; ``sleep``, ``clock`` and ``now`` for tests."""
+        self.interval_s = interval_s
+        self.retries = retries
+        self.backoff_s = backoff_s
+        self.max_wait_s = max_wait_s
+        self.sleep = sleep
+        self.clock = clock
+        self.now = now
+        self._lock = threading.Lock()
+        self._last: float | None = None
+
+    def wait_s(self, resp: httpx.Response, retry: int) -> float:
+        """Seconds to wait before retry number ``retry`` (0-based) of a 429."""
+        header = resp.headers.get("retry-after")
+        if header is None:
+            return self.backoff_s * 2.0**retry
+        if header.strip().isdigit():
+            return float(header.strip())
+        return max(0.0, (parsedate_to_datetime(header) - self.now()).total_seconds())
+
+    def _space(self) -> None:
+        """Sleep until ``interval_s`` has passed since the previous request."""
+        if self._last is not None:
+            delay = self._last + self.interval_s - self.clock()
+            if delay > 0:
+                self.sleep(delay)
+        self._last = self.clock()
+
+    def get(self, client: httpx.Client, url: str) -> httpx.Response:
+        """GET ``url`` as :func:`_fetch` does, with the spacing and the 429 retries."""
+        with self._lock:
+            retry = 0
+            while True:
+                self._space()
+                resp = client.get(url)
+                if resp.status_code != 429:
+                    break
+                wait = self.wait_s(resp, retry)
+                if retry == self.retries:
+                    raise BlockedError(url, 429, f"after {retry} retries")
+                if wait > self.max_wait_s:
+                    raise BlockedError(
+                        url,
+                        429,
+                        f"asked to wait {wait:.0f} s, over {self.max_wait_s:.0f}",
+                    )
+                log.warning(
+                    "capture_si: HTTP 429 from %s; retrying in %.0f s", url, wait
+                )
+                self.sleep(wait)
+                retry += 1
+        if _is_blocked(resp):
+            raise BlockedError(url, resp.status_code)
+        resp.raise_for_status()
+        return resp
+
+
+#: The NCBI ID converter, shared by every lookup in the process.
+IDCONV = PacedHost(
+    interval_s=PMC_IDCONV_INTERVAL_S,
+    retries=PMC_IDCONV_RETRIES,
+    backoff_s=PMC_IDCONV_BACKOFF_S,
+    max_wait_s=PMC_IDCONV_MAX_WAIT_S,
+)
+
+
 def make_client() -> httpx.Client:
     """The discovery client: redirects followed, cookies kept for the run."""
     return httpx.Client(
@@ -377,7 +476,7 @@ def make_client() -> httpx.Client:
 def pmcid_for_doi(client: httpx.Client, doi: str) -> str | None:
     """The DOI's PMCID from the NCBI ID converter, or None when PMC has no copy."""
     url = f"{PMC_IDCONV}?ids={quote(doi, safe='')}&format=json&tool=torchcell"
-    records = _fetch(client, url).json()["records"]
+    records = IDCONV.get(client, url).json()["records"]
     pmcid = records[0].get("pmcid") if records else None
     return str(pmcid) if pmcid else None
 

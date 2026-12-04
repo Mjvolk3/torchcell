@@ -95,3 +95,13 @@ Also fixed: `_record_ocr_outputs` matched a stem as a bare prefix, so OCR'ing `s
 
 - `pytest tests/torchcell/literature -q`: 411 passed, 3 skipped. New tests stub `ocr_pdf`: a key with `si1` (markdown recorded), `si2` and `si10` (none) OCRs `si2` then `si10`, records each markdown with source `mineru-ocr` and its processing record, skips `si1`, and a second run leaves `manifest.json` byte-identical with no OCR call; a swapped `si10.pdf` is refused after `si2` is recorded; the CLI dry run writes nothing.
 - Real MinerU on CPU, on a one-line generated PDF in a scratch mirror (no real mirror key): `pending=1 ocr=1`, the manifest gained `si/si1.md` (`si_ocr`, `mineru-ocr`, with processing), `si1_content_list.json`, `si1_middle.json` and `si1_ocr_provenance.json`; the rerun reported `skipped=['si/si1.pdf']` in 0.44 s and the manifest sha256 was unchanged.
+
+## 2026.12.04 - Pacing the PMC ID converter (HTTP 429)
+
+A 15-paper run (`_sync_reports/si_20261204T222938Z.json`, slurm job 8375) ended with 4 keys `failed` on `BlockedError: HTTP 429` from the NCBI ID converter, after ten lookups answered 200; the same 4 keys captured on a rerun (job 8377). `pmcid_for_doi` now goes through `IDCONV`, a `PacedHost`:
+
+- lookups go out one at a time (a lock, so the onboarding pipeline's worker threads queue) and at least `PMC_IDCONV_INTERVAL_S = 1.0` s apart;
+- a 429 is retried after the server's `Retry-After` (seconds or an HTTP date), or without it after 15, 30, 60, 120 s, at most `PMC_IDCONV_RETRIES = 4` times;
+- a wait over `PMC_IDCONV_MAX_WAIT_S = 300` s, or a fifth 429, raises `BlockedError` with the reason, as before.
+
+It retries the same request; it never turns to another source. Whether NCBI sends `Retry-After` on these 429s was not observed (the run's log does not record headers). The onboarding mirror stage (`torchcell.onboarding.supplements`) now runs `capture_key` without OCR and sends `--ocr-recorded` to a slurm job with one GPU.

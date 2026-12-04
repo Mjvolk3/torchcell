@@ -7,6 +7,7 @@
     python -m torchcell.onboarding init   --batch batch.json
     python -m torchcell.onboarding run    --slug albert2018 [--until gate]
     python -m torchcell.onboarding batch  --batch batch.json [--hours 12]
+    python -m torchcell.onboarding capture-si --batch batch.json
     python -m torchcell.onboarding status
     python -m torchcell.onboarding report
 
@@ -14,7 +15,10 @@ A batch file is a JSON list of ``{"row_name", "doi"}`` objects (``slug`` and
 ``organism`` optional). ``init`` creates one worktree and one state record per row;
 ``run`` and ``batch`` advance records that exist, resuming where each stopped.
 ``batch`` keeps its workers busy for ``--hours``, starting a candidate as soon as
-its paper reaches the mirror. ``--config`` points at a JSON ``PipelineConfig``.
+its paper reaches the mirror. The mirror stage captures each paper's supplements
+and submits a slurm job to OCR its SI PDFs; ``capture-si`` captures them again for
+initialized candidates, after a person deposits a file by hand. ``--config`` points
+at a JSON ``PipelineConfig``.
 """
 
 import argparse
@@ -22,7 +26,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
@@ -46,6 +49,7 @@ from torchcell.onboarding.orchestrator import (
     advance_locked,
     init_run,
     main_repo,
+    recapture_supplements,
     run_batch,
 )
 from torchcell.onboarding.paper_ocr import mineru_version, ocr_pdfs
@@ -149,7 +153,8 @@ def main() -> None:
     p_cap = sub.add_parser("capture", help="mirror and OCR the batch's missing papers")
     p_cap.add_argument("--batch", type=Path, required=True)
     p_si = sub.add_parser(
-        "capture-si", help="fetch and OCR the batch papers' supplementary files"
+        "capture-si",
+        help="capture the batch papers' supplements again; OCR goes to slurm",
     )
     p_si.add_argument("--batch", type=Path, required=True)
     p_retry = sub.add_parser(
@@ -203,13 +208,13 @@ def main() -> None:
     elif args.command == "capture":
         capture_missing(read_batch(args.batch), ZoteroLibrary.from_env())
     elif args.command == "capture-si":
-        # Publisher supplements go into the literature mirror before the gate
-        # reads it; run under slurm with one GPU, since SI PDFs are OCR'd.
-        dois = [flag for c in read_batch(args.batch) for flag in ("--doi", c.doi)]
-        script = str(main_repo(Path.cwd()) / "scripts" / "lit_capture_si.py")
-        raise SystemExit(
-            subprocess.run([sys.executable, script, *dois, "--ocr"]).returncode
-        )
+        ctx = Context(config)
+        for candidate in read_batch(args.batch):
+            if not (run_dir(candidate.slug) / "state.json").exists():
+                print(f"{candidate.slug}: not initialized", flush=True)
+                continue
+            said = recapture_supplements(candidate.slug, ctx)
+            print(f"{candidate.slug}: {said or 'held by another process'}", flush=True)
     elif args.command == "retry":
         for run in all_runs():
             stage = run.next_stage()

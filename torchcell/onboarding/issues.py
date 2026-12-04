@@ -9,7 +9,9 @@ what the dataset needs next (``onboarding:needs-manual-download``,
 ``onboarding:needs-genome``, ``onboarding:ci-failing``, ...), so the issue list
 can be sorted into work queues, and a comment is added each time the status
 changes. The status is derived from the run's state record; a comment is posted
-only when it differs from the last one posted.
+only when it differs from the last one posted. A supplement the mirror stage left
+for a manual download adds ``needs-manual-download`` whatever stage the run is at,
+since the gate goes on without it.
 """
 
 import json
@@ -84,6 +86,9 @@ def status_of(run: CandidateRun, ci_states: list[str] | None = None) -> Status:
         tags = [StatusTag.in_progress]
     if released is not None and stored is not None and stored < released:
         tags.append(StatusTag.records_held_out)
+    manual_si = run.supplements is not None and run.supplements.needs_manual()
+    if manual_si and StatusTag.needs_manual_download not in tags:
+        tags.append(StatusTag.needs_manual_download)
     lines = [
         f"**Status:** {', '.join(t.value for t in tags)}",
         f"**Stage:** {stage or 'all stages passed'}"
@@ -97,6 +102,8 @@ def status_of(run: CandidateRun, ci_states: list[str] | None = None) -> Status:
     if run.dataset_classes():
         lines.append(f"**Dataset classes:** {', '.join(run.dataset_classes())}")
     lines.append(f"**Pipeline cost so far:** ${run.total_cost_usd():.2f}")
+    if manual_si:
+        lines.append(f"**Supplementary files:** {run.supplements_note()}")
     if record is not None and record.outcome is not None:
         if record.outcome.blockers:
             lines.append("")

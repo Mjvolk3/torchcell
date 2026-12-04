@@ -7,12 +7,14 @@ from pathlib import Path
 
 import pytest
 
+from torchcell.literature.capture_si import SiOutcome
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
     StageName,
     StageOutcome,
     StageStatus,
+    SupplementRecord,
     all_runs,
     load_run,
     save_run,
@@ -106,3 +108,58 @@ def test_a_missing_stage_counts_as_passed_when_a_later_stage_already_passed() ->
     run = CandidateRun.model_validate(old)
     assert run.stages[StageName.register].status is StageStatus.passed
     assert run.next_stage() is None
+
+
+def supplement(outcome: SiOutcome, **fields: object) -> SupplementRecord:
+    return SupplementRecord.model_validate(
+        {
+            "outcome": outcome,
+            "mirror_dir": "/lib/k",
+            "captured_at": "2026-12-04T00:00:00+00:00",
+            **fields,
+        }
+    )
+
+
+def test_the_supplement_note_says_what_the_gate_has_and_what_a_person_fetches() -> None:
+    run = make_run()
+    assert run.supplements_note() == "not captured yet."
+    run.supplements = supplement(
+        SiOutcome.CAPTURED, files=["si/si1.pdf", "si/si2.xlsx"]
+    )
+    assert run.supplements_note() == (
+        "captured into `/lib/k/si/`: si/si1.pdf, si/si2.xlsx."
+    )
+    partial = supplement(
+        SiOutcome.PARTIAL,
+        files=["si/si1.pdf"],
+        unretrieved=["mmc3 (no file under a probed extension)"],
+        manual_url="https://www.sciencedirect.com/science/article/pii/S1",
+    )
+    assert partial.needs_manual()
+    assert partial.note() == (
+        "captured into `/lib/k/si/`: si/si1.pdf. NOT fetched by script (mmc3 (no "
+        "file under a probed extension)): a person downloads it from "
+        "https://www.sciencedirect.com/science/article/pii/S1 into `/lib/k/si/` "
+        "(needs-manual-download)."
+    )
+    assert supplement(SiOutcome.PRESENT).note() == "already in `/lib/k/si/`."
+    assert supplement(SiOutcome.FAILED, error="BlockedError: HTTP 429").note() == (
+        "capture ended failed: BlockedError: HTTP 429."
+    )
+    assert not supplement(SiOutcome.NONE_LISTED, detail="d").needs_manual()
+
+
+def test_a_record_written_before_supplements_existed_loads_without_them(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    path = save_run(make_run())
+    data = path.read_text().replace('  "supplements": null,\n', "")
+    assert '"supplements"' not in data
+    path.write_text(data)
+    assert load_run("albert2018").supplements is None
+    run = make_run()
+    run.supplements = supplement(SiOutcome.MANUAL, ocr_jobs=[8401], ocr_logs=["l"])
+    save_run(run)
+    assert load_run("albert2018").supplements == run.supplements

@@ -89,6 +89,7 @@ def context(
         sleep=(sleeps if sleeps is not None else []).append,
         pipeline=("abc123def", True),
         ensure_mirrored=lambda candidate, ocr: "already mirrored",
+        supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
     )
 
@@ -314,6 +315,7 @@ def test_run_batch_starts_a_candidate_once_it_becomes_resumable_and_then_returns
         sleep=sleep,
         pipeline=("abc", False),
         ensure_mirrored=lambda candidate, ocr: "waiting",
+        supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
     )
     reported: list[str] = []
@@ -392,6 +394,7 @@ def rotation(runner: FakeRunner, used: dict[str, float]) -> orchestrator.Context
         sleep=sleeps.append,
         pipeline=("abc123def", True),
         ensure_mirrored=lambda candidate, ocr: "already mirrored",
+        supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
         accounts=AccountPool(
             budgets,
@@ -476,3 +479,93 @@ def test_a_check_that_raises_fails_the_stage_and_not_the_batch(
     assert gate.check_message == (
         "the check raised ValueError: rule written as report, registry says gate"
     )
+
+
+def waiting_check(waiting: bool) -> Stage:
+    return Stage(
+        name=StageName.mirror,
+        kind="code",
+        max_turns=0,
+        check=lambda run: CheckResult(
+            ok=False, waiting=waiting, message="OCR running in slurm job 7"
+        ),
+    )
+
+
+def test_a_code_check_that_waits_leaves_the_stage_pending_not_blocked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(stages, "STAGES", (waiting_check(True),))
+    ctx = context(FakeRunner([]))
+    ctx.supplements = lambda run, ocr: "OCR submitted as slurm job 7"
+    run = orchestrator.advance(make_run(), ctx)
+    mirror = run.stages[StageName.mirror]
+    assert mirror.status is StageStatus.pending
+    assert mirror.check_message == (
+        "OCR running in slurm job 7 (already mirrored; OCR submitted as slurm job 7)"
+    )
+    assert orchestrator.resumable(run) is True
+    monkeypatch.setattr(stages, "STAGES", (waiting_check(False),))
+    assert orchestrator.advance(run, ctx).stages[StageName.mirror].status is (
+        StageStatus.blocked
+    )
+
+
+def test_the_mirror_prepare_runs_the_paper_then_the_supplements(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(stages, "STAGES", fake_stages({StageName.mirror: [True]})[:1])
+    order: list[str] = []
+
+    def paper(candidate: Candidate, ocr: Any) -> str:
+        order.append("paper")
+        return "paper"
+
+    def supplements(run: CandidateRun, ocr: Any) -> str:
+        order.append(run.candidate.slug)
+        return ""
+
+    ctx = context(FakeRunner([]))
+    ctx.ensure_mirrored = paper
+    ctx.supplements = supplements
+    run = orchestrator.advance(make_run(), ctx)
+    assert order == ["paper", "albert2018"]
+    assert run.stages[StageName.mirror].check_message == "mirror check (paper)"
+
+
+def test_a_prepare_step_that_raises_is_reported_and_the_check_still_runs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(stages, "STAGES", fake_stages({StageName.mirror: [False]})[:1])
+
+    def squeue_down(run: CandidateRun, ocr: Any) -> str:
+        raise RuntimeError("squeue failed for job 7: slurmctld unreachable")
+
+    ctx = context(FakeRunner([]))
+    ctx.supplements = squeue_down
+    run = orchestrator.advance(make_run(), ctx)
+    mirror = run.stages[StageName.mirror]
+    assert mirror.status is StageStatus.blocked
+    assert mirror.check_message == (
+        "mirror check (already mirrored; prepare step raised RuntimeError: "
+        "squeue failed for job 7: slurmctld unreachable)"
+    )
+
+
+def test_recapture_supplements_forces_a_capture_and_saves_the_run() -> None:
+    from torchcell.onboarding.state import save_run
+
+    save_run(make_run())
+    calls: list[dict[str, Any]] = []
+
+    def capture(run: CandidateRun, ocr: Any, **kwargs: Any) -> str:
+        calls.append(kwargs)
+        run.citation_key = "recaptured"
+        return "supplements present"
+
+    ctx = context(FakeRunner([]))
+    said = orchestrator.recapture_supplements("albert2018", ctx, capture=capture)
+    assert said == "supplements present"
+    assert calls[0]["force"] is True
+    assert calls[0]["root"] == Path(os.environ["DATA_ROOT"]) / "torchcell-library"
+    assert load_run("albert2018").citation_key == "recaptured"

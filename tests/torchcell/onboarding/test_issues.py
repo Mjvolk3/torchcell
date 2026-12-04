@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from torchcell.literature.capture_si import SiOutcome
 from torchcell.onboarding.issues import label, status_of, sync_issue
 from torchcell.onboarding.state import (
     Candidate,
@@ -16,6 +17,7 @@ from torchcell.onboarding.state import (
     StageOutcome,
     StageStatus,
     StatusTag,
+    SupplementRecord,
     load_run,
 )
 
@@ -105,6 +107,29 @@ def test_fewer_stored_than_released_adds_the_held_out_tag() -> None:
     status = status_of(run, ["SUCCESS"])
     assert status.tags == [StatusTag.ready_for_review, StatusTag.records_held_out]
     assert "**Records:** released 3549, stored 3181" in status.body
+
+
+def test_a_manual_supplement_tags_the_issue_while_the_gate_goes_on() -> None:
+    run = run_at(StageName.gate)
+    url = "https://onlinelibrary.wiley.com/doi/full/10.1002/yea.3927"
+    run.supplements = SupplementRecord(
+        outcome=SiOutcome.MANUAL,
+        mirror_dir="/lib/brettner2024",
+        captured_at="2026-12-04T00:00:00+00:00",
+        manual_url=url,
+    )
+    status = status_of(run)
+    assert status.tags == [StatusTag.in_progress, StatusTag.needs_manual_download]
+    assert (
+        f"**Supplementary files:** NOT fetched by script: a person downloads it "
+        f"from {url} into `/lib/brettner2024/si/` (needs-manual-download)."
+    ) in status.body.splitlines()
+    # a gate that blocks on the same file does not list the tag twice
+    blocked = blocked_at_gate()
+    blocked.supplements = run.supplements
+    assert status_of(blocked).tags == [StatusTag.needs_manual_download]
+    run.supplements = run.supplements.model_copy(update={"outcome": SiOutcome.PRESENT})
+    assert status_of(run).tags == [StatusTag.in_progress]
 
 
 def test_first_sync_creates_the_issue_and_a_repeat_sends_nothing() -> None:

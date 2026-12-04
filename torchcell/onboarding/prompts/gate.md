@@ -24,6 +24,12 @@ the records. A file that only a browser can fetch is named with its URL and the
 mirror folder it belongs in. The owner clears blockers one at a time, so a second
 blocker found only after the first is cleared costs a whole extra round.
 
+The header's "Supplementary files" line says what the mirror stage fetched. When
+it says a supplement needs a manual download, that alone does not block the gate:
+inventory the release from the paper and the public deposits. Return `blocked`
+with `needs-manual-download` only when the per-record values, or a value the gate
+needs, live in that supplement; name its URL and the mirror folder in the blocker.
+
 Return `done` when the verdict is committed and its outcome is admissible or
 admissible with gaps. Return `blocked` when the verdict is refused or blocked,
 with one `blockers` entry and one tag for EVERY gate that fails and every file

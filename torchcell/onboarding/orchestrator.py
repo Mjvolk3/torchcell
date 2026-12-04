@@ -5,7 +5,8 @@
 """Drive one candidate through the stages, saving state and logging every step.
 
 The loop is deterministic. For each stage that has not passed: a ``code`` stage
-runs its check; a ``model`` stage runs a headless Claude session and then its
+runs its prepare steps and its check, and ends passed, blocked, or pending when
+the check waits on work under way (a slurm OCR job); a ``model`` stage runs a headless Claude session and then its
 check. A check that fails sends its message back into the same session, up to
 ``limits.max_attempts`` sessions per stage. A session that ends on a rate limit
 is relaunched after a growing wait and does not count as an attempt. A stage the
@@ -28,7 +29,7 @@ from typing import Any
 from torchcell.onboarding import stages as stage_defs
 from torchcell.onboarding.accounts import AccountPool
 from torchcell.onboarding.claude import ClaudeResult, poll_account, run_claude
-from torchcell.onboarding.config import PipelineConfig
+from torchcell.onboarding.config import OcrConfig, PipelineConfig
 from torchcell.onboarding.paper_ocr import ensure_mirrored as ensure_mirrored_default
 from torchcell.onboarding.run_ledger import (
     append_event,
@@ -48,6 +49,7 @@ from torchcell.onboarding.state import (
     run_dir,
     save_run,
 )
+from torchcell.onboarding.supplements import ensure_supplements
 
 Runner = Callable[..., ClaudeResult]
 PIPELINE_CHECKOUT = Path(__file__).resolve().parents[2]
@@ -83,6 +85,7 @@ class Context:
         sleep: Callable[[float], None] = time.sleep,
         pipeline: tuple[str, bool] | None = None,
         ensure_mirrored: Callable[..., str] | None = None,
+        supplements: Callable[[CandidateRun, OcrConfig], str] | None = None,
         accounts: AccountPool | None = None,
         free_gb: Callable[[], float] | None = None,
     ):
@@ -94,6 +97,9 @@ class Context:
             lambda candidate, ocr: ensure_mirrored_default(
                 candidate, ocr, mirrored=stage_defs.mirrored_dois
             )
+        )
+        self.supplements = supplements or (
+            lambda run, ocr: ensure_supplements(run, ocr, root=stage_defs.mirror_root())
         )
         self.accounts = accounts or (
             AccountPool(config.accounts, poll_account) if config.accounts else None
@@ -220,14 +226,20 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
     if stage.kind == "code":
         prepared = ""
         if stage.name is StageName.mirror:
-            prepared = ctx.ensure_mirrored(run.candidate, ctx.config.ocr)
+            steps = [
+                prepare(ctx.ensure_mirrored, run.candidate, ctx.config.ocr),
+                prepare(ctx.supplements, run, ctx.config.ocr),
+            ]
+            prepared = "; ".join(step for step in steps if step)
             log("check", status="prepare", message=prepared)
         result = checked(stage, run)
         record.check_message = (
             f"{result.message} ({prepared})" if prepared else result.message
         )
         log("check", status="passed" if result.ok else "failed", message=result.message)
-        return finish(StageStatus.passed if result.ok else StageStatus.blocked)
+        if result.ok:
+            return finish(StageStatus.passed)
+        return finish(StageStatus.pending if result.waiting else StageStatus.blocked)
 
     if stage.check_first and not record.session_id:
         # The stage may already hold (CI is green): then no session is spent.
@@ -355,6 +367,19 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
     return finish(StageStatus.failed)
 
 
+def prepare(step: Callable[..., str], *args: Any) -> str:
+    """Run a code stage's prepare step; one that raises is reported, not raised.
+
+    A prepare step talks to publishers, Zotero and slurm. Like :func:`checked`,
+    this keeps one candidate's error from ending the batch; the check that follows
+    reports the stage as not done.
+    """
+    try:
+        return step(*args)
+    except Exception as error:  # noqa: BLE001
+        return f"prepare step raised {type(error).__name__}: {error}"[:600]
+
+
 def checked(stage: Stage, run: CandidateRun) -> stage_defs.CheckResult:
     """Run the stage's check; a check that raises is a failed check.
 
@@ -399,6 +424,28 @@ def advance_locked(
         except BlockingIOError:
             return None
         return advance(load_run(slug), ctx, until=until)
+
+
+def recapture_supplements(
+    slug: str, ctx: Context, *, capture: Callable[..., str] = ensure_supplements
+) -> str | None:
+    """Capture one candidate's supplements again, outside a batch.
+
+    For after a person deposits a supplement by hand: the new record (``present``)
+    clears the issue's ``needs-manual-download`` tag at the next sync. Holds the
+    same lock as :func:`advance_locked`; returns None when another process holds
+    the candidate.
+    """
+    lock = run_dir(slug) / "run.lock"
+    with lock.open("w") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return None
+        run = load_run(slug)
+        said = capture(run, ctx.config.ocr, root=stage_defs.mirror_root(), force=True)
+        save_run(run)
+        return said or "paper not mirrored with its OCR text yet"
 
 
 def run_batch(

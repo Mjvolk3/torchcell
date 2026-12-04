@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +51,22 @@ class _Server:
         key = (request.method, str(request.url))
         self.seen.append(key)
         return self.routes[key]
+
+
+@pytest.fixture(autouse=True)
+def unpaced_idconv(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The ID converter without spacing or real sleeps, so tests take no wall time."""
+    monkeypatch.setattr(
+        cs,
+        "IDCONV",
+        cs.PacedHost(
+            interval_s=0.0, retries=0, backoff_s=0.0, max_wait_s=0.0, sleep=_no_sleep
+        ),
+    )
+
+
+def _no_sleep(seconds: float) -> None:
+    raise AssertionError(f"unexpected sleep of {seconds} s")
 
 
 @pytest.fixture
@@ -1058,3 +1075,152 @@ def test_main_ocr_recorded_refuses_ocr_and_zip_member() -> None:
         cs.main(["a", "--ocr-recorded", "--ocr"])
     with pytest.raises(SystemExit):
         cs.main(["a", "--ocr-recorded", "--zip-member", "si/si1.zip:x.pdf"])
+
+
+IDCONV_URL = (
+    "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/"
+    "?ids=10.1000%2Fabc&format=json&tool=torchcell"
+)
+
+
+class _Clock:
+    """A monotonic clock that only ``sleep`` advances; every sleep is kept."""
+
+    def __init__(self) -> None:
+        self.t = 100.0
+        self.sleeps: list[float] = []
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.t += seconds
+
+    def clock(self) -> float:
+        return self.t
+
+
+def _queued(responses: list[httpx.Response], seen: list[str]) -> httpx.Client:
+    """A client whose transport answers with ``responses`` in order."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return responses.pop(0)
+
+    return _REAL_CLIENT(transport=httpx.MockTransport(handler))
+
+
+def _host(clock: _Clock, **overrides: float) -> cs.PacedHost:
+    settings: dict[str, float] = {
+        "interval_s": 1.0,
+        "retries": 4,
+        "backoff_s": 15.0,
+        "max_wait_s": 300.0,
+        **overrides,
+    }
+    return cs.PacedHost(
+        interval_s=settings["interval_s"],
+        retries=int(settings["retries"]),
+        backoff_s=settings["backoff_s"],
+        max_wait_s=settings["max_wait_s"],
+        sleep=clock.sleep,
+        clock=clock.clock,
+        now=lambda: datetime(2026, 12, 4, 22, 30, 0, tzinfo=UTC),
+    )
+
+
+def test_a_429_is_retried_after_the_retry_after_the_server_sends(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock, seen = _Clock(), list[str]()
+    monkeypatch.setattr(cs, "IDCONV", _host(clock))
+    client = _queued(
+        [
+            httpx.Response(429, headers={"Retry-After": "7"}),
+            httpx.Response(
+                429, headers={"Retry-After": "Fri, 04 Dec 2026 22:30:20 GMT"}
+            ),
+            httpx.Response(200, json={"records": [{"pmcid": "PMC9"}]}),
+        ],
+        seen,
+    )
+    assert cs.pmcid_for_doi(client, "10.1000/abc") == "PMC9"
+    # 7 s as asked; then 20 s to the HTTP date; then the 1 s spacing has passed
+    assert clock.sleeps == [7.0, 20.0]
+    assert seen == [IDCONV_URL] * 3
+
+
+def test_a_429_without_retry_after_backs_off_doubling_then_raises() -> None:
+    clock, seen = _Clock(), list[str]()
+    host = _host(clock, retries=3)
+    client = _queued([httpx.Response(429) for _ in range(4)], seen)
+    with pytest.raises(cs.BlockedError) as info:
+        host.get(client, IDCONV_URL)
+    assert str(info.value) == f"HTTP 429 from {IDCONV_URL} (after 3 retries)"
+    assert info.value.status == 429
+    assert clock.sleeps == [15.0, 30.0, 60.0]
+    assert len(seen) == 4
+
+
+def test_a_wait_longer_than_the_cap_is_not_taken() -> None:
+    clock, seen = _Clock(), list[str]()
+    host = _host(clock)
+    client = _queued([httpx.Response(429, headers={"Retry-After": "3600"})], seen)
+    with pytest.raises(cs.BlockedError) as info:
+        host.get(client, IDCONV_URL)
+    assert str(info.value) == (
+        f"HTTP 429 from {IDCONV_URL} (asked to wait 3600 s, over 300)"
+    )
+    assert clock.sleeps == [] and len(seen) == 1
+
+
+def test_requests_are_spaced_and_other_statuses_pass_through() -> None:
+    clock, seen = _Clock(), list[str]()
+    host = _host(clock, interval_s=1.0)
+    client = _queued(
+        [
+            httpx.Response(200, json={"records": []}),
+            httpx.Response(200, json={"records": []}),
+            httpx.Response(403),
+            httpx.Response(500),
+        ],
+        seen,
+    )
+    host.get(client, IDCONV_URL)
+    clock.t += 0.25  # a quarter second of work between two lookups
+    host.get(client, IDCONV_URL)
+    assert clock.sleeps == [0.75]
+    with pytest.raises(cs.BlockedError, match="HTTP 403"):
+        host.get(client, IDCONV_URL)
+    with pytest.raises(httpx.HTTPStatusError):
+        host.get(client, IDCONV_URL)
+    assert clock.sleeps == [0.75, 1.0, 1.0]
+
+
+def test_a_429_from_the_id_converter_no_longer_fails_the_key(
+    server: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = _Clock()
+    monkeypatch.setattr(cs, "IDCONV", _host(clock))
+    _key(tmp_path, "smith2020", "10.1000/abc")
+    idconv_key, no_pmcid = _idconv("10.1000%2Fabc", None)
+    answers = [httpx.Response(429, headers={"Retry-After": "2"}), no_pmcid]
+
+    class Flaky(dict[tuple[str, str], httpx.Response]):
+        """Routes whose ID converter answers 429 once, then the record."""
+
+        def __getitem__(self, key: tuple[str, str]) -> httpx.Response:
+            if key == idconv_key:
+                return answers.pop(0)
+            return super().__getitem__(key)
+
+    srv = server(
+        Flaky([_crossref("10.1000/abc", {"member": "286", "publisher": "OUP"})])
+    )
+    report = cs.capture_keys(
+        [cs.KeyRequest(citation_key="smith2020", doi="10.1000/abc")], tmp_path
+    )
+    (result,) = report.results
+    assert (result.outcome, result.error) == (cs.SiOutcome.MANUAL, None)
+    assert result.routes_tried == ["pmc_cloud:not_found", "publisher:manual"]
+    assert result.manual_url == "https://doi.org/10.1000/abc"
+    assert srv.seen.count(("GET", IDCONV_URL)) == 2
+    assert clock.sleeps == [2.0]

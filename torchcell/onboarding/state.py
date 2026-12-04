@@ -20,6 +20,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from torchcell.literature.capture_si import SiOutcome
+
 STATE_DIRNAME = "torchcell-onboarding"
 STATE_FILENAME = "state.json"
 
@@ -121,6 +123,68 @@ class StageRecord(BaseModel):
     rate_limit_waits: int = 0
 
 
+#: Capture outcomes that leave a file only a person can download.
+MANUAL_SI_OUTCOMES = frozenset({SiOutcome.MANUAL, SiOutcome.PARTIAL})
+
+
+class SupplementRecord(BaseModel):
+    """What the mirror stage found for the paper's supplementary files.
+
+    Written by :func:`torchcell.onboarding.supplements.ensure_supplements` from one
+    :func:`torchcell.literature.capture_si.capture_key` pass, plus the slurm jobs
+    submitted to OCR the key's SI PDFs.
+    """
+
+    outcome: SiOutcome
+    mirror_dir: str = Field(description="The key's mirror folder.")
+    captured_at: str
+    route: str | None = None
+    files: list[str] = Field(
+        default_factory=list, description="Key-relative paths captured in this pass."
+    )
+    unretrieved: list[str] = Field(
+        default_factory=list, description="Files the route lists and could not fetch."
+    )
+    manual_url: str | None = Field(
+        default=None, description="The page a person opens to download the files."
+    )
+    detail: str | None = None
+    error: str | None = None
+    ocr_jobs: list[int] = Field(
+        default_factory=list, description="Slurm jobs submitted to OCR the SI PDFs."
+    )
+    ocr_logs: list[str] = Field(
+        default_factory=list, description="Log file of each job in ``ocr_jobs``."
+    )
+    ocr_error: str | None = Field(
+        default=None, description="Why the last OCR submission failed, if it did."
+    )
+
+    def needs_manual(self) -> bool:
+        """Whether a supplement is left for a person to download."""
+        return self.outcome in MANUAL_SI_OUTCOMES
+
+    def note(self) -> str:
+        """One paragraph for the stage prompts and the tracking issue."""
+        where = f"`{self.mirror_dir}/si/`"
+        if self.outcome is SiOutcome.NONE_LISTED:
+            return f"the publisher lists no supplementary file ({self.detail})."
+        if self.outcome is SiOutcome.PRESENT:
+            return f"already in {where}."
+        captured = (
+            f"captured into {where}: {', '.join(self.files)}. " if self.files else ""
+        )
+        if self.needs_manual():
+            missing = f" ({'; '.join(self.unretrieved)})" if self.unretrieved else ""
+            return (
+                f"{captured}NOT fetched by script{missing}: a person downloads it "
+                f"from {self.manual_url} into {where} (needs-manual-download)."
+            )
+        if self.outcome is SiOutcome.CAPTURED:
+            return captured.strip()
+        return f"capture ended {self.outcome}: {self.error or self.detail}."
+
+
 class Candidate(BaseModel):
     """One row of a batch file: the dataset and its primary paper."""
 
@@ -143,6 +207,7 @@ class CandidateRun(BaseModel):
     citation_key: str | None = None
     issue: int | None = None
     issue_status: str = ""
+    supplements: SupplementRecord | None = None
     stages: dict[StageName, StageRecord] = Field(
         default_factory=lambda: {s: StageRecord() for s in StageName}
     )
@@ -177,6 +242,12 @@ class CandidateRun(BaseModel):
             if self.stages[name].status is not StageStatus.passed:
                 return name
         return None
+
+    def supplements_note(self) -> str:
+        """What the stage prompts say about the supplementary files."""
+        if self.supplements is None:
+            return "not captured yet."
+        return self.supplements.note()
 
     def dataset_classes(self) -> list[str]:
         """Class names reported by the latest stage that named any."""

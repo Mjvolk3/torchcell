@@ -26,6 +26,7 @@ from pydantic import BaseModel, ConfigDict
 from torchcell.literature.capture import capture_by_doi
 from torchcell.literature.zotero import ZoteroLibrary
 from torchcell.onboarding.state import Candidate, CandidateRun, StageName
+from torchcell.onboarding.supplements import check_supplements, key_dir_for_doi
 
 PROMPTS = Path(__file__).parent / "prompts"
 REPO = Path(__file__).parents[2]
@@ -35,10 +36,15 @@ RAW_DIRNAME = "torchcell-raw"
 
 
 class CheckResult(BaseModel):
-    """Whether a stage's postcondition holds, with the evidence or the reason."""
+    """Whether a stage's postcondition holds, with the evidence or the reason.
+
+    ``waiting`` marks a code stage that has not failed but waits on work already
+    under way (a slurm OCR job): the stage stays pending, not blocked.
+    """
 
     ok: bool
     message: str
+    waiting: bool = False
 
 
 Check = Callable[[CandidateRun], CheckResult]
@@ -69,6 +75,7 @@ class Stage(BaseModel):
             "mirror_dir": str(mirror_root() / (run.citation_key or "")),
             "raw_dir": str(raw_root() / (run.citation_key or "")),
             "dataset_classes": ", ".join(run.dataset_classes()),
+            "supplements": run.supplements_note(),
             "pipeline_checkout": str(REPO),
         }
         text = (PROMPTS / "candidate.md").read_text() + "\n"
@@ -128,21 +135,30 @@ def tail(text: str, lines: int = 25) -> str:
 
 
 def check_mirror(run: CandidateRun) -> CheckResult:
-    """The paper is in the mirror with its OCR text; records its citation key."""
+    """The paper and its supplements are in the mirror with their OCR text.
+
+    Records the citation key. The supplement half is
+    :func:`~torchcell.onboarding.supplements.check_supplements`: a supplement left
+    for a manual download passes, with the note the prompts and the issue carry.
+    """
     doi = run.candidate.doi.lower()
-    for manifest in sorted(mirror_root().glob("*/manifest.json")):
-        if str(json.loads(manifest.read_text()).get("doi") or "").lower() != doi:
-            continue
-        run.citation_key = manifest.parent.name
-        if (manifest.parent / "paper.md").exists():
-            return CheckResult(ok=True, message=f"mirrored as {run.citation_key}")
+    key_dir = key_dir_for_doi(mirror_root(), doi)
+    if key_dir is None:
+        return CheckResult(
+            ok=False,
+            message=f"doi {doi} is not in the mirror; capture it with "
+            "scripts/lit_sync.py --no-personal --collection database",
+        )
+    run.citation_key = key_dir.name
+    if not (key_dir / "paper.md").exists():
         return CheckResult(
             ok=False, message=f"{run.citation_key} is mirrored without paper.md (OCR)"
         )
+    si = check_supplements(run, key_dir)
     return CheckResult(
-        ok=False,
-        message=f"doi {doi} is not in the mirror; capture it with "
-        "scripts/lit_sync.py --no-personal --collection database",
+        ok=si.ok,
+        waiting=si.waiting,
+        message=f"mirrored as {run.citation_key}; {si.message}",
     )
 
 

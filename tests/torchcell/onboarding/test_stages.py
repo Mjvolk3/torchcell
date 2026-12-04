@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from torchcell.literature.capture_si import SiOutcome
+from torchcell.literature.manifest import Manifest, write_manifest
 from torchcell.onboarding import stages as stages_module
 from torchcell.onboarding.stages import (
     STAGES,
@@ -17,7 +19,13 @@ from torchcell.onboarding.stages import (
     check_raw,
     system_prompt,
 )
-from torchcell.onboarding.state import Candidate, CandidateRun, StageName, StageOutcome
+from torchcell.onboarding.state import (
+    Candidate,
+    CandidateRun,
+    StageName,
+    StageOutcome,
+    SupplementRecord,
+)
 
 
 def make_run(worktree: str = "/wt") -> CandidateRun:
@@ -47,6 +55,7 @@ def test_every_model_stage_prompt_fills_without_leftover_fields(
         assert f"# Stage: {stage.name}" in text
         assert "{" not in text and "}" not in text
         assert "The data is the data" not in text
+        assert "Supplementary files: not captured yet." in text
     assert str(tmp_path / "torchcell-raw" / "albertGenetics2018") in STAGES[2].prompt(
         run
     )
@@ -69,7 +78,27 @@ def test_mirror_check_finds_the_key_by_doi_case_insensitively(
     assert no_ocr.ok is False and "without paper.md" in no_ocr.message
     assert run.citation_key == "albertGenetics2018"
     (key_dir / "paper.md").write_text("text")
-    assert check_mirror(run).ok is True
+    # the paper is in; the supplements have not been captured yet, so it waits
+    waiting = check_mirror(run)
+    assert (waiting.ok, waiting.waiting) == (False, True)
+    assert waiting.message == (
+        "mirrored as albertGenetics2018; supplements not captured yet"
+    )
+    write_manifest(
+        key_dir, Manifest(citation_key="albertGenetics2018", doi="10.7554/elife.35471")
+    )
+    run.supplements = SupplementRecord(
+        outcome=SiOutcome.NONE_LISTED,
+        mirror_dir=str(key_dir),
+        captured_at="2026-12-04T00:00:00+00:00",
+        detail="article API lists no additional file or source data",
+    )
+    done = check_mirror(run)
+    assert (done.ok, done.waiting) == (True, False)
+    assert done.message == (
+        "mirrored as albertGenetics2018; supplements: the publisher lists no "
+        "supplementary file (article API lists no additional file or source data)."
+    )
 
 
 def test_raw_check_requires_the_manifest(

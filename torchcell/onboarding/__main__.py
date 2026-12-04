@@ -22,6 +22,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -60,8 +61,10 @@ from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
     StageName,
+    StageStatus,
     all_runs,
     run_dir,
+    save_run,
     slugify,
 )
 
@@ -90,6 +93,19 @@ def report_run(run: CandidateRun) -> None:
     """Print a finished candidate's line and bring its tracking issue up to date."""
     print(status_line(run), flush=True)
     print(f"  issue: {sync_issue(run, run_status(run))}", flush=True)
+
+
+def reopen(run: CandidateRun, stage: StageName) -> None:
+    """Set a blocked or failed stage back to pending, with a fresh session.
+
+    The old transcripts stay listed, so the earlier attempt remains in the run
+    database; the outcome is kept until the new session replaces it.
+    """
+    record = run.stages[stage]
+    record.status = StageStatus.pending
+    record.attempts = 0
+    record.session_id = None
+    save_run(run)
 
 
 def preflight(config: PipelineConfig) -> list[tuple[str, bool, str]]:
@@ -132,6 +148,15 @@ def main() -> None:
     p_batch.add_argument("--hours", type=float, default=12.0)
     p_cap = sub.add_parser("capture", help="mirror and OCR the batch's missing papers")
     p_cap.add_argument("--batch", type=Path, required=True)
+    p_si = sub.add_parser(
+        "capture-si", help="fetch and OCR the batch papers' supplementary files"
+    )
+    p_si.add_argument("--batch", type=Path, required=True)
+    p_retry = sub.add_parser(
+        "retry", help="reopen blocked or failed stages so a batch runs them again"
+    )
+    p_retry.add_argument("--slug", action="append", default=None)
+    p_retry.add_argument("--tag", action="append", default=None)
     p_ocr = sub.add_parser("ocr", help="batch MinerU OCR over PDFs")
     p_ocr.add_argument("pdfs", type=Path, nargs="*", help="PDF files or directories")
     p_ocr.add_argument(
@@ -177,6 +202,26 @@ def main() -> None:
         )
     elif args.command == "capture":
         capture_missing(read_batch(args.batch), ZoteroLibrary.from_env())
+    elif args.command == "capture-si":
+        # Publisher supplements go into the literature mirror before the gate
+        # reads it; run under slurm with one GPU, since SI PDFs are OCR'd.
+        dois = [flag for c in read_batch(args.batch) for flag in ("--doi", c.doi)]
+        script = str(main_repo(Path.cwd()) / "scripts" / "lit_capture_si.py")
+        raise SystemExit(
+            subprocess.run([sys.executable, script, *dois, "--ocr"]).returncode
+        )
+    elif args.command == "retry":
+        for run in all_runs():
+            stage = run.next_stage()
+            if stage is None or (args.slug and run.candidate.slug not in args.slug):
+                continue
+            record = run.stages[stage]
+            blocking = record.outcome.blocker_tags if record.outcome else []
+            if args.tag and not set(args.tag) & {t.value for t in blocking}:
+                continue
+            if record.status in (StageStatus.blocked, StageStatus.failed):
+                reopen(run, stage)
+                print(f"{run.candidate.slug}: {stage} reopened")
     elif args.command == "ocr":
         pdfs = [
             p

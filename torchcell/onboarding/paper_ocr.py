@@ -1,7 +1,7 @@
-# torchcell/onboarding/ocr.py
-# [[torchcell.onboarding.ocr]]
-# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/onboarding/ocr.py
-# Test file: tests/torchcell/onboarding/test_ocr.py
+# torchcell/onboarding/paper_ocr.py
+# [[torchcell.onboarding.paper_ocr]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/onboarding/paper_ocr.py
+# Test file: tests/torchcell/onboarding/test_paper_ocr.py
 """Get a candidate's paper into the mirror with OCR text, when a GPU is free.
 
 The mirror stage calls :func:`ensure_mirrored` before its check: a paper already

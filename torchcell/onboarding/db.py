@@ -24,7 +24,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any, get_args
 
-from torchcell.onboarding.ledger import Event, read_events
+from torchcell.onboarding.run_ledger import Event, read_events
 from torchcell.onboarding.stages import mirror_root
 from torchcell.onboarding.state import CandidateRun, all_runs, now, state_root
 

@@ -1,13 +1,13 @@
-# tests/torchcell/onboarding/test_ledger.py
-# [[tests.torchcell.onboarding.test_ledger]]
-# https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/onboarding/test_ledger.py
+# tests/torchcell/onboarding/test_run_ledger.py
+# [[tests.torchcell.onboarding.test_run_ledger]]
+# https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/onboarding/test_run_ledger.py
 """The event ledger: append and read back, prompt hashing, the report's numbers."""
 
 from pathlib import Path
 
 import pytest
 
-from torchcell.onboarding.ledger import (
+from torchcell.onboarding.run_ledger import (
     append_event,
     cost_rows,
     cost_summary,

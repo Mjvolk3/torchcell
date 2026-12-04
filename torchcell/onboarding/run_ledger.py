@@ -1,7 +1,7 @@
-# torchcell/onboarding/ledger.py
-# [[torchcell.onboarding.ledger]]
-# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/onboarding/ledger.py
-# Test file: tests/torchcell/onboarding/test_ledger.py
+# torchcell/onboarding/run_ledger.py
+# [[torchcell.onboarding.run_ledger]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/onboarding/run_ledger.py
+# Test file: tests/torchcell/onboarding/test_run_ledger.py
 """Append-only event ledger of the onboarding pipeline.
 
 Every session, check and stage transition writes one JSON line to

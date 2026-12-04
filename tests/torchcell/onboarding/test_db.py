@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from torchcell.onboarding.db import message_parts, stream_events, sync
-from torchcell.onboarding.ledger import append_event, new_event
+from torchcell.onboarding.run_ledger import append_event, new_event
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,

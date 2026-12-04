@@ -18,7 +18,7 @@ from collections.abc import Callable
 
 from pydantic import BaseModel
 
-from torchcell.onboarding.ledger import sha256_text
+from torchcell.onboarding.run_ledger import sha256_text
 from torchcell.onboarding.state import (
     CandidateRun,
     StageName,

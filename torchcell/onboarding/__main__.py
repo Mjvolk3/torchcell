@@ -40,20 +40,20 @@ from torchcell.onboarding.claude import (
 from torchcell.onboarding.config import PipelineConfig, load_config
 from torchcell.onboarding.db import db_path, sync
 from torchcell.onboarding.issues import Status, ensure_labels, status_of, sync_issue
-from torchcell.onboarding.ledger import (
-    cost_rows,
-    cost_summary,
-    read_events,
-    report,
-    write_costs,
-)
-from torchcell.onboarding.ocr import mineru_version, ocr_pdfs
 from torchcell.onboarding.orchestrator import (
     Context,
     advance_locked,
     init_run,
     main_repo,
     run_batch,
+)
+from torchcell.onboarding.paper_ocr import mineru_version, ocr_pdfs
+from torchcell.onboarding.run_ledger import (
+    cost_rows,
+    cost_summary,
+    read_events,
+    report,
+    write_costs,
 )
 from torchcell.onboarding.stages import capture_missing, ci_checks, mirror_root
 from torchcell.onboarding.state import (

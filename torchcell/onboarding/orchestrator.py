@@ -29,8 +29,13 @@ from torchcell.onboarding import stages as stage_defs
 from torchcell.onboarding.accounts import AccountPool
 from torchcell.onboarding.claude import ClaudeResult, poll_account, run_claude
 from torchcell.onboarding.config import PipelineConfig
-from torchcell.onboarding.ledger import append_event, git_head, new_event, sha256_text
-from torchcell.onboarding.ocr import ensure_mirrored as ensure_mirrored_default
+from torchcell.onboarding.paper_ocr import ensure_mirrored as ensure_mirrored_default
+from torchcell.onboarding.run_ledger import (
+    append_event,
+    git_head,
+    new_event,
+    sha256_text,
+)
 from torchcell.onboarding.stages import Stage
 from torchcell.onboarding.state import (
     Candidate,

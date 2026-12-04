@@ -14,7 +14,7 @@ from torchcell.onboarding import orchestrator, stages
 from torchcell.onboarding.accounts import AccountBudget, AccountPool
 from torchcell.onboarding.claude import ClaudeResult
 from torchcell.onboarding.config import PipelineConfig
-from torchcell.onboarding.ledger import read_events
+from torchcell.onboarding.run_ledger import read_events
 from torchcell.onboarding.stages import CheckResult, Stage
 from torchcell.onboarding.state import (
     Candidate,

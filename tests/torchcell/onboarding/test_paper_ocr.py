@@ -1,6 +1,6 @@
-# tests/torchcell/onboarding/test_ocr.py
-# [[tests.torchcell.onboarding.test_ocr]]
-# https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/onboarding/test_ocr.py
+# tests/torchcell/onboarding/test_paper_ocr.py
+# [[tests.torchcell.onboarding.test_paper_ocr]]
+# https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/onboarding/test_paper_ocr.py
 """GPU selection, the mirror-or-capture decision, and batch OCR outcomes."""
 
 import os
@@ -10,7 +10,12 @@ from typing import Any
 import pytest
 
 from torchcell.onboarding.config import OcrConfig
-from torchcell.onboarding.ocr import ensure_mirrored, free_gpus, ocr_pdfs, pick_gpu
+from torchcell.onboarding.paper_ocr import (
+    ensure_mirrored,
+    free_gpus,
+    ocr_pdfs,
+    pick_gpu,
+)
 from torchcell.onboarding.state import Candidate
 
 TABLE = "0, 38241\n1, 40951\n2, 18\n3, 900\n"

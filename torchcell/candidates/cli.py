@@ -35,7 +35,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 from types import ModuleType
@@ -210,7 +210,11 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 
 def cmd_gate(args: argparse.Namespace) -> int:
-    """Run G1, G2, G3 and G4-key on a row (and G5 when a class is named)."""
+    """Run G1, G2, G3 and G4-key on a row (and G5 when a class is named).
+
+    Every gate runs whatever an earlier gate said, so one verdict names every blocker;
+    the first ``fail`` or ``blocked`` still decides the outcome and the exit code.
+    """
     from torchcell.candidates.findings import finding_for
 
     if args.row is None and args.citation_key is None:
@@ -258,34 +262,32 @@ def cmd_gate(args: argparse.Namespace) -> int:
             g1 = gates.with_decomposition(g1, records[key], index)
         except ValueError as error:
             raise UsageError(str(error)) from error
-    steps: dict[GateName, Callable[[], gates.GateRun]] = {
-        "G2": lambda: gates.evaluate_g2(
+    g5 = (
+        gates.GateRun(
+            result=gates.unmeasured("G5", "not evaluated: no --phenotype-class")
+        )
+        if args.phenotype_class is None
+        else gates.evaluate_g5(
+            args.phenotype_class,
+            args.compound,
+            issue=args.issue,
+            proposed_class=args.proposed_class,
+        )
+    )
+    runs: dict[GateName, gates.GateRun] = {
+        "G2": gates.evaluate_g2(
             row, root, source_kind=g1.source_kind, verify=not args.no_verify
         ),
-        "G3": lambda: gates.evaluate_g3(gates.inventory(key, root)),
-        "G4": lambda: gates.evaluate_g4_key(
+        "G3": gates.evaluate_g3(gates.inventory(key, root)),
+        "G4": gates.evaluate_g4_key(
             row,
             key,
             index,
             doi_to_pmid=load_doi_to_pmid(),
             aggregator_pmids=gates.aggregator_pmid_sets(root),
         ),
+        "G5": g5,
     }
-    if args.phenotype_class is not None:
-        steps["G5"] = lambda: gates.evaluate_g5(
-            args.phenotype_class,
-            args.compound,
-            issue=args.issue,
-            proposed_class=args.proposed_class,
-        )
-    runs: dict[GateName, gates.GateRun] = {}
-    stopped = g1.result.outcome in ("fail", "blocked")
-    for name, step in steps.items():
-        if stopped:
-            break
-        run = step()
-        runs[name] = run
-        stopped = run.result.outcome in ("fail", "blocked")
     verdict = gates.compose_verdict(
         row=row,
         citation_key=key,
@@ -328,28 +330,15 @@ def read_released(path: Path) -> dict[str, dict[str, float]]:
 
 
 def with_g4_value(verdict: CandidateVerdict, value: G4ValueRecord) -> CandidateVerdict:
-    """The verdict with G4 recomputed from its key record and ``value``; stop rule kept."""
+    """The verdict with G4 recomputed from its key record and ``value``; G5 is kept."""
     if verdict.g4_key is None:
         raise UsageError(
             f"{verdict.citation_key}: G4-key was not run; gate the row first"
         )
     g4 = gates.g4_result(verdict.g4_key, value)
-    gate_list: list[GateResult] = []
-    for g in verdict.gates:
-        if g.gate == "G4":
-            gate_list.append(g4)
-        elif g.gate == "G5" and g4.outcome == "fail":
-            gate_list.append(
-                gates.unmeasured("G5", "not evaluated: G4 stopped the run")
-            )
-        else:
-            gate_list.append(g)
+    gate_list: list[GateResult] = [g4 if g.gate == "G4" else g for g in verdict.gates]
     data = verdict.model_dump()
-    data.update(
-        gates=[g.model_dump() for g in gate_list],
-        g4_value=value.model_dump(),
-        g5=None if g4.outcome == "fail" else data["g5"],
-    )
+    data.update(gates=[g.model_dump() for g in gate_list], g4_value=value.model_dump())
     return CandidateVerdict.model_validate(data)
 
 

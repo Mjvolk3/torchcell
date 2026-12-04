@@ -62,6 +62,13 @@ ROWS = [
     },
     {**ROW, "name": "No DOI 2021", "url": "https://zenodo.org/records/1"},
     {**ROW, "name": "Orphan 2022", "url": "https://doi.org/10.1000/orphan"},
+    {
+        **ROW,
+        "name": "Hostless 2023",
+        "url": "https://doi.org/10.1000/hostless",
+        "genotypes": "wild type",
+        "seq_basis": "none",
+    },
 ]
 
 
@@ -90,6 +97,9 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
     (datasets / "fixture.py").write_text(
         'CITATION_KEY = "fixtureKey2020"\nDOI = "10.1000/fixture"\n'
     )
+    (datasets / "hostless.py").write_text(
+        'CITATION_KEY = "hostlessKey2023"\nDOI = "10.1000/hostless"\n'
+    )
     index = gates.module_index(datasets)
     monkeypatch.setattr(gates, "module_index", lambda: index)
     monkeypatch.setattr(cli, "git_commit", lambda: COMMIT)
@@ -98,6 +108,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
     root = tmp_path / "data"
     write_assembly_set(root, ECOLI_K12_MG1655)
     write_mirror(root, "torchcell-raw", "fixtureKey2020", {"data/t.csv": b"a,b\n1,2\n"})
+    write_mirror(root, "torchcell-raw", "hostlessKey2023", {"data/h.csv": b"a\n1\n"})
     return {"root": root, "store": tmp_path / "verdicts", "tmp": tmp_path}
 
 
@@ -201,7 +212,7 @@ def test_gate_by_citation_key_and_json(
 def test_gate_d2cell_is_refused_at_g1(
     env: dict[str, Path], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The real D2Cell finding fails G1 as a transcription; exit 1, nothing else runs."""
+    """The real D2Cell finding fails G1 as a transcription; exit 1, every gate still runs."""
     code = run(
         env,
         "gate",
@@ -218,13 +229,45 @@ def test_gate_d2cell_is_refused_at_g1(
         "  G1 fail: transcription: every database value is the output"
     )
     assert lines[2:] == [
-        "  G2 unmeasured: not evaluated: G1 stopped the run",
-        "  G3 unmeasured: not evaluated: G1 stopped the run",
-        "  G4 unmeasured: not evaluated: G1 stopped the run",
-        "  G5 unmeasured: not evaluated: G1 stopped the run",
+        "  G2 pass: assembly_set: MG1655 -> ecoli_K12_MG1655_ASM584v2 resolves and reads",
+        "  G3 unmeasured: no manifest in the literature or the raw mirror",
+        "  G4 pass: no key held by another module (0 mention(s)); no PMID check; "
+        "values not compared (no dev store named)",
+        "  G5 unmeasured: not evaluated: no --phenotype-class",
         "  zotero item: absent",
         "  outcome: refused",
     ]
+
+
+def test_gate_inventories_the_deposit_after_the_host_check_refuses(
+    env: dict[str, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A row naming no host fails G2 and is refused; G3, G4 and G5 still report."""
+    code = run(
+        env,
+        "gate",
+        "--row",
+        "Hostless 2023",
+        "--data-root",
+        str(env["root"]),
+        "--phenotype-class",
+        "FitnessPhenotype",
+        "--write",
+    )
+    assert code == 1
+    written = store.read_verdict("hostlessKey2023", env["store"])
+    assert [(g.gate, g.outcome) for g in written.gates] == [
+        ("G1", "pass"),
+        ("G2", "fail"),
+        ("G3", "pass"),
+        ("G4", "pass"),
+        ("G5", "pass"),
+    ]
+    assert written.outcome == "refused"
+    assert written.g3 is not None and [f.path for f in written.g3.files] == [
+        "data/h.csv"
+    ]
+    assert [g.gate for g in written.outstanding] == ["G2"]
 
 
 @pytest.mark.parametrize(
@@ -313,7 +356,7 @@ def _overlap_args(env: dict[str, Path], store_dir: Path, released: Path) -> list
 def test_overlap_folds_a_subsumption_into_the_verdict(
     env: dict[str, Path], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A released column inside a served sample fails G4 and drops G5."""
+    """A released column inside a served sample fails G4; G5 keeps its result."""
     assert (
         run(
             env,
@@ -351,9 +394,9 @@ def test_overlap_folds_a_subsumption_into_the_verdict(
         "pass",
         "pass",
         "fail",
-        "unmeasured",
+        "pass",
     ]
-    assert (updated.g5, updated.outcome) == (None, "refused")
+    assert updated.g5 is not None and updated.outcome == "refused"
     assert updated.g4_value is not None and updated.g4_value.records_read == 4
 
 

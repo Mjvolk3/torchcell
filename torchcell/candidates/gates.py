@@ -1271,11 +1271,13 @@ def compose_verdict(
     g4_value: G4ValueRecord | None = None,
     derived_from_compendium: CompendiumDerivation | None = None,
 ) -> CandidateVerdict:
-    """Apply the stop rule and assemble the verdict.
+    """Assemble the verdict from every gate that was evaluated.
 
-    ``runs`` holds G2..G5 where they were evaluated; a gate missing from it is
-    ``unmeasured``. After the first ``fail`` or ``blocked`` every later gate becomes
-    ``unmeasured`` and drops its record, whatever was computed for it.
+    ``runs`` holds G2..G5 where they were evaluated, and each is kept with its record
+    whatever an earlier gate said, so the verdict lists every blocker at once (the
+    outcome is still decided by the first ``fail`` or ``blocked``). A gate missing from
+    ``runs`` is ``unmeasured``: "not evaluated: <gate> stopped the run" when a caller
+    stopped after an earlier ``fail`` or ``blocked``, else "not evaluated on this call".
     """
     results: list[GateResult] = [g1.result]
     records: dict[GateName, Any] = {}
@@ -1284,17 +1286,18 @@ def compose_verdict(
     )
     for gate in LATER_GATES:
         run = runs.get(gate)
-        if stopper is not None:
-            results.append(
-                unmeasured(gate, f"not evaluated: {stopper} stopped the run")
+        if run is None:
+            reason = (
+                "not evaluated on this call"
+                if stopper is None
+                else f"not evaluated: {stopper} stopped the run"
             )
-        elif run is None:
-            results.append(unmeasured(gate, "not evaluated on this call"))
-        else:
-            results.append(run.result)
-            records[gate] = run.record
-            if run.result.outcome in ("fail", "blocked"):
-                stopper = gate
+            results.append(unmeasured(gate, reason))
+            continue
+        results.append(run.result)
+        records[gate] = run.record
+        if stopper is None and run.result.outcome in ("fail", "blocked"):
+            stopper = gate
     return CandidateVerdict(
         citation_key=citation_key,
         table=row.table,

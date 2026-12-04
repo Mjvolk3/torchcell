@@ -1,7 +1,7 @@
 # tests/torchcell/candidates/test_verdict.py
 # [[tests.torchcell.candidates.test_verdict]]
 # https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/candidates/test_verdict.py
-"""The verdict models: field rules, gate order, the stop rule, and outcome derivation."""
+"""The verdict models: field rules, gate order, every gate kept, outcome derivation."""
 
 from typing import Any
 
@@ -140,11 +140,30 @@ def test_gates_must_be_g1_to_g5_in_order() -> None:
         verdict(gates=gates)
 
 
-def test_stop_rule_after_fail_and_blocked() -> None:
-    """Any gate after a fail or a blocked must be unmeasured."""
-    after_fail = (gate("G1", "fail"), gate("G2"), *unmeasured_tail(("G3", "G4", "G5")))
-    with pytest.raises(ValidationError, match="G2 is 'pass' after G1 stopped the run"):
-        verdict(gates=after_fail)
+def test_gates_after_a_fail_are_kept_and_the_first_stop_decides() -> None:
+    """A gate measured after a fail validates; the outcome is still the first stop's."""
+    record = G2Record(
+        branch="assembly_set", outcome="absent_provisionable", hosts=(ABSENT,)
+    )
+    after_fail = (
+        gate("G1", "fail"),
+        gate("G2", "blocked", blocked_kind="provision"),
+        *unmeasured_tail(("G3", "G4", "G5")),
+    )
+    v = verdict(gates=after_fail, g2=record)
+    assert (v.outcome, v.g2) == ("refused", record)
+    assert [(g.gate, g.outcome) for g in v.outstanding] == [
+        ("G1", "fail"),
+        ("G2", "blocked"),
+        ("G3", "unmeasured"),
+        ("G4", "unmeasured"),
+        ("G5", "unmeasured"),
+    ]
+
+
+def test_outstanding_leaves_out_passes_and_filed_gaps() -> None:
+    """An admissible-with-gaps verdict has nothing outstanding."""
+    assert admissible_verdict(gap_issue=854).outstanding == ()
 
 
 @pytest.mark.parametrize(
@@ -231,6 +250,8 @@ def test_g4_value_needs_g4_key_and_commit_and_date_are_checked() -> None:
         (("pass", "pass", "pass", "unmeasured", "gap"), "pending"),
         (("pass", "fail") + ("unmeasured",) * 3, "refused"),
         (("pass", "blocked") + ("unmeasured",) * 3, "blocked:provision"),
+        (("pass", "blocked", "pass", "fail", "pass"), "blocked:provision"),
+        (("fail", "blocked", "pass", "pass", "pass"), "refused"),
     ],
 )
 def test_derive_outcome(outcomes: tuple[str, ...], expected: str) -> None:

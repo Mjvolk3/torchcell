@@ -905,8 +905,8 @@ def test_aggregator_pmid_sets(tmp_path: Path) -> None:
     }
 
 
-def test_compose_verdict_applies_the_stop_rule() -> None:
-    """After G2 fails, G3..G5 are unmeasured and drop whatever was computed."""
+def test_compose_verdict_keeps_every_gate_after_a_failure() -> None:
+    """A gate evaluated after G2 fails keeps its result and record; G2 decides."""
     row = bacteria_row()
     g1 = G1Run(
         result=gates.evaluate_g1(row, None).result,
@@ -918,24 +918,23 @@ def test_compose_verdict_applies_the_stop_rule() -> None:
         record=G2Record(branch="assembly_set", outcome="absent_unnamed", hosts=()),
     )
     g3 = gates.evaluate_g3(None)
+    g5 = gates.evaluate_g5("FitnessPhenotype", (), issue=None)
     verdict = gates.compose_verdict(
         row=row,
         citation_key="fixtureKey2020",
         g1=g1,
-        runs={"G2": g2, "G3": g3},
+        runs={"G2": g2, "G3": g3, "G5": g5},
         zotero="absent",
         decided_at="2026-10-10",
         torchcell_commit="0" * 40,
     )
-    assert [g.outcome for g in verdict.gates] == [
-        "pass",
-        "fail",
-        "unmeasured",
-        "unmeasured",
-        "unmeasured",
+    assert [(g.outcome, g.reason) for g in verdict.gates[1:]] == [
+        ("fail", "unnamed"),
+        ("unmeasured", "no manifest in the literature or the raw mirror"),
+        ("unmeasured", "not evaluated: G2 stopped the run"),
+        ("pass", "FitnessPhenotype exists; compounds resolve"),
     ]
-    assert verdict.gate("G3").reason == "not evaluated: G2 stopped the run"
-    assert (verdict.outcome, verdict.g3) == ("refused", None)
+    assert (verdict.outcome, verdict.g3, verdict.g5) == ("refused", None, g5.record)
 
 
 def test_compose_verdict_marks_skipped_gates() -> None:

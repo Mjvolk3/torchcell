@@ -29,10 +29,14 @@ The five gates, in order:
   dev store (:class:`G4ValueRecord`).
 - **G5 schema fit.** A phenotype class exists and every compound resolves (:class:`G5Record`).
 
-Ordering and the stop rule: after a ``fail`` or a ``blocked`` every later gate is
-``unmeasured``; a ``gap`` (which names its issue) does not stop the run. The verdict's
-:attr:`CandidateVerdict.outcome` is derived from the gates, never stored, so a stored
-verdict cannot disagree with its own gates.
+Ordering and the outcome: every gate is evaluated whatever an earlier gate said, so
+one verdict names every blocker and the owner clears them in one round (2026-12-04).
+The verdict's :attr:`CandidateVerdict.outcome` is still decided by the FIRST ``fail`` or
+``blocked`` gate in order (a refused G1 stays refused, a blocked G2 stays blocked even
+when G4 fails too); a ``gap`` (which names its issue) never decides it. The outcome is
+derived from the gates, never stored, so a stored verdict cannot disagree with its own
+gates. Verdicts written under the earlier stop rule, where every gate after the first
+``fail`` or ``blocked`` is ``unmeasured``, still validate and derive the same outcome.
 
 Pinned to pydantic 2.12.3 semantics: nothing here depends on ``PydanticUserError`` being a
 ``RuntimeError`` or on discriminated-union serialization falling back (both change in
@@ -578,7 +582,7 @@ class CandidateVerdict(_Frozen):
 
     @model_validator(mode="after")
     def _consistent(self) -> CandidateVerdict:
-        _check_order_and_stop(self.gates)
+        _check_order(self.gates)
         by_gate = {g.gate: g for g in self.gates}
         _check_g1(by_gate["G1"], self.source_kind, self.aggregation)
         _check_record("G2", by_gate["G2"], self.g2)
@@ -614,20 +618,22 @@ class CandidateVerdict(_Frozen):
         """Admissible, with or without gaps: what the enforcement test requires."""
         return self.outcome in ("admissible", "admissible_with_gaps")
 
+    @property
+    def outstanding(self) -> tuple[GateResult, ...]:
+        """Every gate not cleared (fail, blocked or unmeasured), in gate order.
 
-def _check_order_and_stop(gates: tuple[GateResult, ...]) -> None:
+        What stands between the row and admission; a ``gap`` names its issue and is
+        not outstanding.
+        """
+        return tuple(
+            g for g in self.gates if g.outcome in ("fail", "blocked", "unmeasured")
+        )
+
+
+def _check_order(gates: tuple[GateResult, ...]) -> None:
     names = tuple(g.gate for g in gates)
     if names != GATE_ORDER:
         raise ValueError(f"gates must be exactly {GATE_ORDER} in order, got {names}")
-    stopped_at: str | None = None
-    for g in gates:
-        if stopped_at is not None and g.outcome != "unmeasured":
-            raise ValueError(
-                f"{g.gate} is {g.outcome!r} after {stopped_at} stopped the run; "
-                "every later gate must be 'unmeasured'"
-            )
-        if stopped_at is None and g.outcome in ("fail", "blocked"):
-            stopped_at = g.gate
 
 
 def _check_g1(
@@ -675,7 +681,7 @@ def _check_g4(
 
 
 def derive_outcome(gates: tuple[GateResult, ...]) -> str:
-    """The verdict outcome from its gates (the stop rule is assumed to hold)."""
+    """The verdict outcome from its gates: the first ``fail`` or ``blocked`` decides."""
     for g in gates:
         if g.outcome == "fail":
             return "refused"

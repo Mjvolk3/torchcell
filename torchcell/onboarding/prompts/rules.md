@@ -67,7 +67,9 @@ Operating constraints:
 - When blocked, set `blocker_tags` to every tag that applies; they become labels
   on the dataset's tracking issue, so pick them for the person who will act:
   `needs-manual-download` when a browser download is the fix (give the URL and the
-  directory to deposit into), `needs-genome`, `needs-schema-change`,
+  directory to deposit into), `needs-genome` (no public genome for the host: a
+  hard refusal, never worked around), `needs-annotation` (the host has a FASTA but
+  no GFF: backlog), `needs-schema-change`,
   `needs-upstream-data` (values or genotypes live in another paper or deposit),
   `duplicate-content`, `no-per-record-data`, `needs-owner-decision`.
 - Return `blocked` with a specific blocker when the stage cannot be finished from

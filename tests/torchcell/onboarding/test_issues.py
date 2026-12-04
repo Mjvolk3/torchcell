@@ -156,7 +156,7 @@ def test_a_changed_status_swaps_labels_on_the_existing_issue() -> None:
     assert edit[4] == "onboarding,onboarding:needs-manual-download"
     removed = edit[6].split(",")
     assert label(StatusTag.needs_manual_download) not in removed
-    assert label(StatusTag.ci_failing) in removed and len(removed) == 11
+    assert label(StatusTag.ci_failing) in removed and len(removed) == len(StatusTag) - 1
 
 
 def test_a_gate_blocked_on_several_gates_lists_each_once_in_one_comment() -> None:

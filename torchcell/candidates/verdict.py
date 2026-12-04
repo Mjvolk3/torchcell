@@ -64,7 +64,9 @@ GateOutcome = Literal["pass", "fail", "blocked", "gap", "unmeasured"]
 #:   ingest       the host's assembly set is in the tier but no genome class reads it
 #:   unfiled_gap  a schema gap was found and no issue names it yet
 #:   deposit      a scripted file the manifest lists is not on disk: re-run its retrieval
-BlockedKind = Literal["wall", "provision", "ingest", "unfiled_gap", "deposit"]
+BlockedKind = Literal[
+    "wall", "provision", "ingest", "unfiled_gap", "deposit", "annotation"
+]
 
 SourceKind = Literal["primary", "aggregation", "transcription", "prediction"]
 ValueOrigin = Literal["re_measured", "derived_by_aggregator"]
@@ -75,6 +77,8 @@ G2Outcome = Literal[
     "resolvable_not_ingestible",
     "absent_provisionable",
     "absent_unnamed",
+    "resolvable_unannotated",
+    "absent_no_public_genome",
 ]
 
 #: The gate outcome each G2 outcome implies (decision 5 of the plan).
@@ -83,6 +87,12 @@ G2_GATE: Final[dict[str, tuple[GateOutcome, BlockedKind | None]]] = {
     "resolvable_not_ingestible": ("blocked", "ingest"),
     "absent_provisionable": ("blocked", "provision"),
     "absent_unnamed": ("fail", None),
+    # Owner rule, 2026-12-04: "if we don't know the material we don't know what we
+    # are modeling. we need fasta and gff". A host with no public genome refuses the
+    # candidate; a host with sequence but no gene annotation is denied to the backlog
+    # until the annotation is developed.
+    "resolvable_unannotated": ("blocked", "annotation"),
+    "absent_no_public_genome": ("fail", None),
 }
 
 CandidateTable = Literal["bacteria", "yeast"]
@@ -363,9 +373,23 @@ class G2Host(_Frozen):
     readable: bool = Field(
         description="a genome class of the schema vocabulary reads it"
     )
+    public: bool = Field(
+        default=True,
+        description="a public genome exists for the strain, in the tier or not; "
+        "False refuses the candidate",
+    )
+    annotated: bool | None = Field(
+        default=None,
+        description="the set holds a gene annotation (GFF) on its sequence (FASTA); "
+        "None in a verdict written before the gate asked",
+    )
 
     @model_validator(mode="after")
     def _readable_implies_resolvable(self) -> G2Host:
+        if not self.public and self.assembly_set is not None:
+            raise ValueError(f"{self.name}: no public genome, yet an assembly set")
+        if self.annotated and not self.resolvable:
+            raise ValueError(f"{self.name}: annotated but not resolvable")
         if self.readable and not self.resolvable:
             raise ValueError(f"{self.name}: readable but not resolvable")
         if self.resolvable and self.assembly_set is None:
@@ -388,16 +412,20 @@ class G2Record(_Frozen):
             raise ValueError("a haplotype mosaic names exactly two parents")
         if not self.hosts:
             raise ValueError(f"outcome {self.outcome!r} needs at least one host")
-        expected = _g2_outcome(self.hosts)
+        expected = worst_g2_outcome(self.hosts)
         if expected != self.outcome:
             raise ValueError(f"hosts imply {expected!r}, record says {self.outcome!r}")
         return self
 
 
-def _g2_outcome(hosts: tuple[G2Host, ...]) -> G2Outcome:
-    """The worst host decides: absent before not-ingestible before readable."""
+def worst_g2_outcome(hosts: tuple[G2Host, ...]) -> G2Outcome:
+    """The worst host decides: no genome, absent, unannotated, not ingestible."""
+    if any(not h.public for h in hosts):
+        return "absent_no_public_genome"
     if any(h.assembly_set is None or not h.resolvable for h in hosts):
         return "absent_provisionable"
+    if any(h.annotated is False for h in hosts):
+        return "resolvable_unannotated"
     if any(not h.readable for h in hosts):
         return "resolvable_not_ingestible"
     return "resolvable_readable"

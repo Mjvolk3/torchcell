@@ -55,6 +55,7 @@ class StatusTag(StrEnum):
 
     needs_manual_download = "needs-manual-download"
     needs_genome = "needs-genome"
+    needs_annotation = "needs-annotation"
     needs_schema_change = "needs-schema-change"
     needs_upstream_data = "needs-upstream-data"
     needs_owner_decision = "needs-owner-decision"
@@ -92,6 +93,7 @@ class StageOutcome(BaseModel):
         default_factory=list,
         description="When blocked, every tag that applies: needs-manual-download (a "
         "file only a browser can fetch), needs-genome (no assembly for the host), "
+        "needs-annotation (the host has sequence but no GFF: backlog), "
         "needs-schema-change, needs-upstream-data (values live in another paper or "
         "deposit not yet mirrored), needs-owner-decision, duplicate-content, "
         "no-per-record-data. Empty when done.",

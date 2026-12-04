@@ -83,6 +83,7 @@ from torchcell.candidates.verdict import (
     SourceDecomposition,
     SourceKind,
     ZoteroItem,
+    worst_g2_outcome,
 )
 from torchcell.datamodels import schema
 from torchcell.datamodels.compound_identity import resolve_compound_identity
@@ -392,10 +393,17 @@ class HostToken(_Frozen):
     organism: str
     pattern: str = Field(description="regex matched against the row text")
     assembly_set: str | None
+    public_assembly: bool = Field(
+        default=True,
+        description="False when no public genome exists for the strain anywhere: "
+        "naming it refuses the row (owner rule, 2026-12-04)",
+    )
 
 
 #: Hosts a row can name. ``assembly_set`` None: a public strain with no set in the tier
-#: yet, so naming it makes the row ``blocked:provision``, never refused.
+#: yet, so naming it makes the row ``blocked:provision``, never refused. A strain with
+#: no public genome at all carries ``public_assembly=False`` and refuses the row: "if
+#: we don't know the material we don't know what we are modeling" (owner, 2026-12-04).
 HOSTS: Final[tuple[HostToken, ...]] = (
     HostToken(
         name="MG1655",
@@ -502,6 +510,24 @@ HOSTS: Final[tuple[HostToken, ...]] = (
     HostToken(
         name="SK1", organism="S. cerevisiae", pattern=r"\bSK1\b", assembly_set=None
     ),
+    # No public assembly was found on NCBI for either strain (host evidence dossier,
+    # 2026-12-04: 4CAR1 is a parent of the Eder 2020 cross, YS2 a Skelly 2013 isolate).
+    # Reads exist for the Eder parents, but an assembly of our own is not a public
+    # genome; the entry flips when one is deposited.
+    HostToken(
+        name="4CAR1",
+        organism="S. cerevisiae",
+        pattern=r"\b4CAR1\b",
+        assembly_set=None,
+        public_assembly=False,
+    ),
+    HostToken(
+        name="YS2",
+        organism="S. cerevisiae",
+        pattern=r"\bYS2\b",
+        assembly_set=None,
+        public_assembly=False,
+    ),
 )
 
 #: "K-12" names the lineage, not the strain (the bacteria table's SeqBasis note: the
@@ -532,6 +558,29 @@ READABLE_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
 _ORGANISM_OF_TABLE_ROW: Final = {"E. coli", "P. putida", "S. cerevisiae"}
 
 
+#: Sets that hold the minimum a host must have: a sequence (FASTA) and a gene
+#: annotation on it (GFF). A set in the tier but not here is sequence only, and a row
+#: naming its host is ``blocked:annotation`` (backlog) until the annotation exists.
+#: Each entry was checked on disk under ``$DATA_ROOT/torchcell-genomes`` on 2026-12-04.
+ANNOTATED_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
+    (
+        # NCBI deposits: *_genomic.fna.gz with *_genomic.gff.gz.
+        *get_args(schema.BacterialAssemblySet),
+        SCEREVISIAE_CENPK113_7D,
+        # saccharomyces_cerevisiae_R64-4-1_20230830.gff inside the SGD release.
+        SGD_S288C_R64,
+        # 1,011 per-isolate GFF3 files we derived (derived/<ID>/<ID>.gff3), one per
+        # assembly of the tarball.
+        PETER2018_1011,
+        # A variant table against S288C R64: the parent's sequence and annotation
+        # are the reference's, edited by the listed variants.
+        HALE2024_3S_VARIANTS,
+        # FASTA with its GFF in the deposit.
+        PKUDRIAVZEVII_SD108,
+    )
+)
+
+
 def hosts_named(row: CandidateRow) -> tuple[str, ...]:
     """Host names the row's text names, in :data:`HOSTS` order, for the row's organism."""
     if row.organism not in _ORGANISM_OF_TABLE_ROW:
@@ -555,7 +604,13 @@ def probe_host(name: str, data_root: str, *, verify: bool = True) -> G2Host:
     """What the genomes tier says about one host: resolvable, then readable."""
     token = next(h for h in HOSTS if h.name == name)
     if token.assembly_set is None:
-        return G2Host(name=name, assembly_set=None, resolvable=False, readable=False)
+        return G2Host(
+            name=name,
+            assembly_set=None,
+            resolvable=False,
+            readable=False,
+            public=token.public_assembly,
+        )
     manifest_path = (
         Path(assembly_set_dir(token.assembly_set, data_root)) / MANIFEST_FILENAME
     )
@@ -571,6 +626,7 @@ def probe_host(name: str, data_root: str, *, verify: bool = True) -> G2Host:
         assembly_set=token.assembly_set,
         resolvable=True,
         readable=token.assembly_set in READABLE_ASSEMBLY_SETS,
+        annotated=token.assembly_set in ANNOTATED_ASSEMBLY_SETS,
     )
 
 
@@ -613,7 +669,7 @@ def evaluate_g2(
         )
     else:
         hosts = tuple(probe_host(n, data_root, verify=verify) for n in names)
-        record = G2Record(branch=branch, outcome=_worst(hosts), hosts=hosts)
+        record = G2Record(branch=branch, outcome=worst_g2_outcome(hosts), hosts=hosts)
         reason = f"{branch}: " + "; ".join(_host_phrase(h) for h in hosts)
     outcome, kind = G2_GATE[record.outcome]
     return GateRun(
@@ -622,23 +678,18 @@ def evaluate_g2(
     )
 
 
-def _worst(
-    hosts: tuple[G2Host, ...],
-) -> Literal[
-    "resolvable_readable", "resolvable_not_ingestible", "absent_provisionable"
-]:
-    if any(h.assembly_set is None or not h.resolvable for h in hosts):
-        return "absent_provisionable"
-    if any(not h.readable for h in hosts):
-        return "resolvable_not_ingestible"
-    return "resolvable_readable"
-
-
 def _host_phrase(host: G2Host) -> str:
+    if not host.public:
+        return f"{host.name} has no public genome (refused: FASTA and GFF required)"
     if host.assembly_set is None:
         return f"{host.name} has no assembly set (genomes-tier deposit PR first)"
     if not host.resolvable:
         return f"{host.name} -> {host.assembly_set} is not in the tier"
+    if host.annotated is False:
+        return (
+            f"{host.name} -> {host.assembly_set} has sequence but no gene annotation "
+            "(backlog: develop the GFF)"
+        )
     if not host.readable:
         return (
             f"{host.name} -> {host.assembly_set} resolves but no genome class reads it"

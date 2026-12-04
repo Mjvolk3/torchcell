@@ -524,3 +524,32 @@ def test_derived_from_compendium_is_optional_typed_and_decides_nothing() -> None
         CompendiumDerivation(citation_key="", note="re-keyed")
     with pytest.raises(ValidationError, match="note"):
         CompendiumDerivation(citation_key="compendiumKey2021", note="")
+
+
+def test_g2_host_without_a_public_genome_or_annotation_decides_the_record() -> None:
+    no_genome = G2Host(
+        name="4CAR1", assembly_set=None, resolvable=False, readable=False, public=False
+    )
+    bare = G2Host(
+        name="x", assembly_set="s", resolvable=True, readable=True, annotated=False
+    )
+    assert (
+        G2Record(
+            branch="assembly_set", outcome="resolvable_unannotated", hosts=(bare,)
+        ).outcome
+        == "resolvable_unannotated"
+    )
+    assert (
+        G2Record(
+            branch="assembly_set",
+            outcome="absent_no_public_genome",
+            hosts=(bare, no_genome, ABSENT),
+        ).outcome
+        == "absent_no_public_genome"
+    )
+    with pytest.raises(ValidationError, match="no public genome"):
+        G2Host(name="x", assembly_set="s", resolvable=True, readable=True, public=False)
+    with pytest.raises(ValidationError, match="annotated but not resolvable"):
+        G2Host(
+            name="x", assembly_set="s", resolvable=False, readable=False, annotated=True
+        )

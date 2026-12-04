@@ -312,6 +312,52 @@ def test_g2_a_set_no_genome_class_reads_is_not_ingestible(
     )
 
 
+def test_g2_a_set_with_sequence_but_no_annotation_goes_to_the_backlog(
+    tier: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """FASTA without GFF is not enough: the row is blocked on annotation, and the
+    host that lacks it is named.
+    """
+    monkeypatch.setattr(
+        gates,
+        "ANNOTATED_ASSEMBLY_SETS",
+        gates.ANNOTATED_ASSEMBLY_SETS - {ECOLI_K12_W3110},
+    )
+    row = bacteria_row(why="MG1655 and W3110", seq_basis="reference-only", citation="c")
+    run = gates.evaluate_g2(row, str(tier), source_kind="primary")
+    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "annotation")
+    assert run.record.outcome == "resolvable_unannotated"
+    assert [(h.name, h.annotated) for h in run.record.hosts] == [
+        ("MG1655", True),
+        ("W3110", False),
+    ]
+    assert run.result.reason.endswith(
+        "W3110 -> ecoli_K12_W3110_ASM1024v1 has sequence but no gene annotation "
+        "(backlog: develop the GFF)"
+    )
+
+
+def test_g2_a_host_with_no_public_genome_refuses_the_row(tier: Path) -> None:
+    """One parent without a public genome refuses the cross, whatever the other
+    parent resolves to: unknown material is not admitted.
+    """
+    row = yeast_row(why="4CAR1 x RM11-1a segregants", genotypes="g")
+    run = gates.evaluate_g2(row, str(tier), source_kind="primary")
+    assert (run.result.outcome, run.result.blocked_kind) == ("fail", None)
+    assert run.record.outcome == "absent_no_public_genome"
+    assert [(h.name, h.public) for h in run.record.hosts] == [
+        ("RM11-1a", True),
+        ("4CAR1", False),
+    ]
+    assert "4CAR1 has no public genome" in run.result.reason
+
+
+def test_every_set_a_host_resolves_to_is_declared_annotated() -> None:
+    """The tier holds no sequence-only set today; a new set must be declared."""
+    sets = {h.assembly_set for h in gates.HOSTS if h.assembly_set is not None}
+    assert sets <= gates.ANNOTATED_ASSEMBLY_SETS
+
+
 def test_g2_unnamed_aggregation_is_unmeasured(tier: Path) -> None:
     """An aggregation with no host is resolved per source study, not refused."""
     row = bacteria_row(why="many studies", seq_basis="reference-only", citation="c")

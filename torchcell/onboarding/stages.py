@@ -240,6 +240,7 @@ BLOCKED_KIND_TAG: dict[BlockedKind, StatusTag] = {
     "wall": StatusTag.needs_manual_download,
     "provision": StatusTag.needs_genome,
     "ingest": StatusTag.needs_genome,
+    "annotation": StatusTag.needs_annotation,
     "unfiled_gap": StatusTag.needs_schema_change,
     "deposit": StatusTag.needs_owner_decision,
 }

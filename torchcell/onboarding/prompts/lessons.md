@@ -50,5 +50,6 @@ teaches a new one; keep them general, one or two sentences each.
   states to that row's genotype text. Quote the paper's sentence in the result
   and say that you made the edit; change nothing else in that file.
 - Every one of thirteen pull requests edited the same registry and pin files, so
-  they conflict with each other on landing. Keep registry edits to the minimum
-  lines the dataset needs and never reformat or reorder those files.
+  they conflict with each other on landing. For yeast those files are now written
+  by `python -m torchcell.onboarding register`; never edit them by hand, and never
+  reformat or reorder them.

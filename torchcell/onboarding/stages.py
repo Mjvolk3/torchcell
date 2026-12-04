@@ -27,6 +27,7 @@ from torchcell.candidates.verdict import BlockedKind, CandidateVerdict, GateResu
 from torchcell.literature.capture import capture_by_doi
 from torchcell.literature.zotero import ZoteroLibrary
 from torchcell.onboarding.config import PipelineConfig
+from torchcell.onboarding.registrar import discover, register
 from torchcell.onboarding.state import Candidate, CandidateRun, StageName, StatusTag
 from torchcell.onboarding.supplements import check_supplements, key_dir_for_doi
 
@@ -102,6 +103,7 @@ class Stage(BaseModel):
                 for cls in run.dataset_classes()
             )
             or "no class named yet",
+            "register_step": register_step(run),
         }
         text = (PROMPTS / "candidate.md").read_text() + "\n"
         text += (PROMPTS / f"{self.name}.md").read_text()
@@ -109,6 +111,45 @@ class Stage(BaseModel):
         if self.name is StageName.pr:
             text += PR_TEMPLATE.read_text()
         return text
+
+
+#: Organisms whose shared registry files the registrar writes.
+REGISTRAR_ORGANISMS = ("scerevisiae",)
+
+
+def register_command(run: CandidateRun) -> str:
+    """The shell command that writes a candidate's shared registry files.
+
+    It runs from the pipeline checkout, which holds the registrar; the registrar
+    reads the candidate's files as text and never imports them.
+    """
+    flags = "".join(f" --dataset-class {c}" for c in run.dataset_classes())
+    return (
+        f"PYTHONPATH={REPO} {sys.executable} -m torchcell.onboarding register "
+        f"--slug {run.candidate.slug} --worktree {run.worktree}{flags}"
+    )
+
+
+def register_step(run: CandidateRun) -> str:
+    """The register prompt's step for the shared registry files."""
+    if run.candidate.organism not in REGISTRAR_ORGANISMS:
+        return (
+            "Export each class from "
+            f"`torchcell/datasets/{run.candidate.organism}/__init__.py` and add it "
+            "to `torchcell/adapters/__init__.py`, "
+            "`torchcell/knowledge_graphs/dataset_adapter_map.py` and the shared pin "
+            "tests by hand, following one existing entry of the same family. Keep "
+            "the edit to the lines the dataset needs."
+        )
+    return (
+        "Run the registrar, which writes the shared registry files "
+        "(the package exports, `torchcell/adapters/__init__.py`, the adapter map, "
+        "the build-time projection pins and the runner test's counts and oracles) "
+        "and moves the entries you wrote in step 2 to their canonical place:\n\n"
+        f"   ```\n   {register_command(run)}\n   ```\n\n"
+        "   Never edit those files by hand; rerun the command whenever you change a "
+        "verification entry or a raw pin."
+    )
 
 
 def system_prompt(*, lean: bool = False) -> str:
@@ -481,13 +522,33 @@ def check_ci(
     return CheckResult(ok=False, message="\n\n".join(parts))
 
 
+def registry_drift(run: CandidateRun) -> list[str]:
+    """Registry files that differ from the registrar's output for this candidate."""
+    root = Path(run.worktree)
+    registration = discover(
+        root, run.candidate.slug, run.candidate.organism, run.dataset_classes()
+    )
+    return register(root, registration, write=False)
+
+
 def check_register(run: CandidateRun) -> CheckResult:
-    """An adapter and its test are committed and every test the branch adds passes."""
+    """An adapter and its test are committed, the registry files are the registrar's
+    output, and every test the branch adds passes.
+    """
     added = added_files(run)
     adapters = [f for f in added if f.startswith("torchcell/adapters/")]
     tests = [f for f in added if f.startswith("tests/") and "/test_" in f]
     if not adapters:
         return CheckResult(ok=False, message="no adapter is committed")
+    if run.candidate.organism in REGISTRAR_ORGANISMS:
+        drift = registry_drift(run)
+        if drift:
+            return CheckResult(
+                ok=False,
+                message="these registry files are not the registrar's output: "
+                + ", ".join(drift)
+                + f"; run `{register_command(run)}`, then test and commit",
+            )
     gates = repo_gates(run)
     if not gates.ok:
         return gates

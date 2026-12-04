@@ -10,6 +10,8 @@
     python -m torchcell.onboarding capture-si --batch batch.json
     python -m torchcell.onboarding status
     python -m torchcell.onboarding report
+    python -m torchcell.onboarding register --slug albert2018 [--check]
+    python -m torchcell.onboarding register --resolve [--worktree .]
 
 A batch file is a JSON list of ``{"row_name", "doi"}`` objects (``slug`` and
 ``organism`` optional). ``init`` creates one worktree and one state record per row;
@@ -19,6 +21,10 @@ its paper reaches the mirror. The mirror stage captures each paper's supplements
 and submits a slurm job to OCR its SI PDFs; ``capture-si`` captures them again for
 initialized candidates, after a person deposits a file by hand. ``--config`` points
 at a JSON ``PipelineConfig``.
+``register`` writes a candidate's shared registry files from its dataset classes
+(the state record's, or ``--worktree`` with ``--dataset-class``); ``--resolve`` runs
+inside a rebase that stopped on a conflict and rewrites each conflicted registry
+file whose change is only registry insertions, so the lander does not hand-resolve.
 """
 
 import argparse
@@ -53,6 +59,7 @@ from torchcell.onboarding.orchestrator import (
     run_batch,
 )
 from torchcell.onboarding.paper_ocr import mineru_version, ocr_pdfs
+from torchcell.onboarding.registrar import discover, register, resolve
 from torchcell.onboarding.run_ledger import (
     cost_rows,
     cost_summary,
@@ -67,6 +74,7 @@ from torchcell.onboarding.state import (
     StageName,
     StageStatus,
     all_runs,
+    load_run,
     run_dir,
     save_run,
     slugify,
@@ -110,6 +118,34 @@ def reopen(run: CandidateRun, stage: StageName) -> None:
     record.attempts = 0
     record.session_id = None
     save_run(run)
+
+
+def register_command(args: argparse.Namespace) -> int:
+    """Run ``register``; the exit status says whether anything is left to do.
+
+    ``--resolve`` exits 1 when a conflicted registry file holds more than registry
+    insertions. ``--check`` exits 1 when the registrar would change a file.
+    """
+    if args.resolve:
+        done, left = resolve(args.worktree or Path.cwd())
+        for path in done:
+            print(f"resolved   {path}")
+        for path in left:
+            print(f"unresolved {path} (changes beyond registry insertions)")
+        return 1 if left else 0
+    if not args.slug:
+        raise SystemExit("register needs --slug (or --resolve)")
+    if args.worktree and args.dataset_class:
+        root, classes, organism = args.worktree, args.dataset_class, args.organism
+    else:
+        run = load_run(args.slug)
+        root = Path(run.worktree)
+        classes, organism = run.dataset_classes(), run.candidate.organism
+    registration = discover(root, args.slug, organism, classes)
+    changed = register(root, registration, write=not args.check)
+    for path in changed:
+        print(f"{'would change' if args.check else 'wrote'} {path}")
+    return 1 if args.check and changed else 0
 
 
 def preflight(config: PipelineConfig) -> list[tuple[str, bool, str]]:
@@ -173,6 +209,17 @@ def main() -> None:
     p_issues = sub.add_parser("issues", help="sync each dataset's tracking issue")
     p_issues.add_argument("--slug", action="append", default=None)
     p_issues.add_argument("--dry-run", action="store_true")
+    p_reg = sub.add_parser(
+        "register", help="write or merge the shared registry files in code"
+    )
+    p_reg.add_argument("--slug", default=None)
+    p_reg.add_argument("--worktree", type=Path, default=None)
+    p_reg.add_argument("--dataset-class", action="append", default=None)
+    p_reg.add_argument("--organism", default="scerevisiae")
+    p_reg.add_argument("--check", action="store_true", help="change nothing")
+    p_reg.add_argument(
+        "--resolve", action="store_true", help="resolve a stopped rebase's registry"
+    )
     sub.add_parser("db", help="rebuild the SQLite database of all runs")
     sub.add_parser("usage", help="poll each saved subscription account's usage")
     sub.add_parser("status", help="one line per candidate")
@@ -250,6 +297,8 @@ def main() -> None:
             done = "dry run" if args.dry_run else sync_issue(run, status)
             tags = ", ".join(t.value for t in status.tags)
             print(f"{run.candidate.slug:<22} {tags:<45} {done}", flush=True)
+    elif args.command == "register":
+        raise SystemExit(register_command(args))
     elif args.command == "db":
         for table, count in sync().items():
             print(f"{table:<12} {count}")

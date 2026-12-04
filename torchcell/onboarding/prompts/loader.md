@@ -11,7 +11,8 @@ adapter is the next stage; do not do it here.
 2. Write the loader under `torchcell/datasets/{organism}/` reading from `{raw_dir}`.
    Every schema value that is not a released column is a `SourcedValue` with a
    verbatim quote and sha256, or a typed `ProvenanceGap`.
-3. Export it from `torchcell/datasets/{organism}/__init__.py`.
+3. Do not edit `torchcell/datasets/{organism}/__init__.py`; the register stage
+   writes the export. Tests import the classes from the loader module.
 4. Tests must cover at least 80 percent of the lines you add (CI enforces it
    with diff-cover) and pass strict mypy. Write tests under `tests/torchcell/datasets/{organism}/` that assert exact
    record counts and exact values for named records, and add the raw pins to the

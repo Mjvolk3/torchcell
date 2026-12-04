@@ -419,6 +419,15 @@ def estimated(sizes: dict[str, float], classes: list[str]) -> CandidateRun:
     return run
 
 
+def _registered_run(organism: str = "scerevisiae") -> CandidateRun:
+    run = make_run()
+    run.candidate = run.candidate.model_copy(update={"organism": organism})
+    run.stages[StageName.loader].outcome = StageOutcome(
+        status="done", summary="s", dataset_classes=["SegregantRnaseqAlbert2018Dataset"]
+    )
+    return run
+
+
 def test_store_size_decision_blocks_each_class_above_the_threshold() -> None:
     run = estimated({"Small": 4.5, "Big": 692.0, "Edge": 100.0}, ["Small", "Big"])
     result = store_size_decision(run, CONFIG)
@@ -452,3 +461,45 @@ def test_build_prompt_carries_the_threshold_and_the_estimates(
     text = build.prompt(estimated({"A": 2.0}, ["A", "B"]), CONFIG)
     assert "Estimates so far:\n   A 2 GB, B not estimated." in text
     assert "estimated above 100 GB, build\n   nothing" in text
+
+
+def test_register_prompt_runs_the_registrar_for_yeast() -> None:
+    register = next(s for s in STAGES if s.name is StageName.register)
+    text = register.prompt(_registered_run(), CONFIG)
+    assert (
+        "-m torchcell.onboarding register --slug albert2018 --worktree /wt "
+        "--dataset-class SegregantRnaseqAlbert2018Dataset"
+    ) in text
+    assert f"PYTHONPATH={stages_module.REPO} " in text
+    assert "Never edit those files by hand" in text
+    bacterial = register.prompt(_registered_run("ecoli"), CONFIG)
+    assert "torchcell.onboarding register" not in bacterial
+    assert "`torchcell/datasets/ecoli/__init__.py`" in bacterial
+
+
+def test_register_check_fails_when_the_registry_is_not_the_registrar_output(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run = _registered_run()
+    monkeypatch.setattr(
+        stages_module,
+        "added_files",
+        lambda run: ["torchcell/adapters/albert2018_adapter.py"],
+    )
+    monkeypatch.setattr(
+        stages_module, "registry_drift", lambda run: ["torchcell/adapters/__init__.py"]
+    )
+    result = stages_module.check_register(run)
+    assert result.ok is False
+    assert result.message.startswith(
+        "these registry files are not the registrar's output: "
+        "torchcell/adapters/__init__.py; run `PYTHONPATH="
+    )
+
+    def no_drift(run: CandidateRun) -> list[str]:
+        raise AssertionError("the registrar does not write bacterial registries")
+
+    gate = stages_module.CheckResult(ok=False, message="registry tests fail")
+    monkeypatch.setattr(stages_module, "registry_drift", no_drift)
+    monkeypatch.setattr(stages_module, "repo_gates", lambda run: gate)
+    assert stages_module.check_register(_registered_run("ecoli")) == gate

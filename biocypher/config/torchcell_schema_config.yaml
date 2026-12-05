@@ -525,6 +525,26 @@ protein fold change phenotype:
         replicate_id: str
 # --- end #770 ---
 
+# Cell-to-cell variation of a protein's level in an isogenic population
+# (ProteinNoisePhenotype), the sibling of protein abundance on the spread axis: the
+# coefficient of variation of single-cell reporter signal, on cv_scale, and the
+# source's abundance-corrected distance to a running median where it is released. Every
+# dict keyed by protein id is a JSON string, as for protein abundance.
+protein noise phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        protein_noise_cv: str
+        cv_scale: str
+        protein_noise_cv_se: str
+        cv_distance_to_median: str
+        n_replicates: str
+        measurement_type: str
+        replicate_id: str
+
 # A strain's signed growth/fitness RESPONSE in a perturbed environment
 # (EnvironmentResponsePhenotype): chemogenomic screens and the segregant growth
 # panels. measurement_type = WHAT the number is, assay_type = HOW it was measured.
@@ -1216,6 +1236,7 @@ phenotype member of:
             metabolite phenotype,
             protein abundance phenotype,
             protein fold change phenotype,
+            protein noise phenotype,
             environment response phenotype,
             nucleosome position phenotype,
             product titer phenotype,

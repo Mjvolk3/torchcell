@@ -1,0 +1,441 @@
+{
+  "record_version": 1,
+  "slug": "protein-noise-leaf",
+  "date": "2026-12-04",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "44b5a2ecab6ca59cd81a79c89760fe153d531a0b",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "CoefficientOfVariationScale",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "ed1595792174f15a0cf857996b72c58ccbccff0a6596abd5e56c48c523099a7a",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "3d780c173cb982bd25dcdd955737c8485fd074ba19d4aac6e8dde72534e7ea08",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'protein_noise': ProteinNoiseExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "46ff306e956bebc728ef4dcc06c9373506bcbf349b7d6f8cb1d69663ed1505fd",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'protein_noise': ProteinNoiseExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "a21b54a2c6a66fa1001874e8bc5e5609b4f1f7c4662ecb8e7ed40d20e76a2b94",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinNoiseExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "f1e3510f6455a9ef3a271915203a846796ac3e5eba82d2989d974edda647fdad",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinNoiseExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "62896befc7e417e9f00f72eb887955826150f78ea42a005d4722a34d5fdbc927",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinNoisePhenotype']"
+      ]
+    },
+    {
+      "symbol": "ProteinNoiseExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "2f1943e6fd221fd77cbd97b1e0412644c8ad534067611c5eb7e18d1eac5be752",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinNoiseExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "20c810ba4557421d31fc8e89607c008283f7bd79a4b03b9b0d1b81ddf9ec38d3",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinNoisePhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "5732c915fc8a6aa42c65807cb2cb1c23dcc3140085187238dfcf4d167110d143",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Newman 2006 (Nature 441:840, doi 10.1038/nature04785) Supplementary Table S1 releases, per GFP-fusion strain and medium, two different quantities: the autofluorescence-corrected population fluorescence (2,528 YEPD and 2,450 SD values) and the coefficient of variation of single-cell fluorescence inside a forward/side-scatter gate, with DM, its distance to a running median (2,213 YEPD and 2,058 SD values; counted by the loader's build ledger from si/si3.xls, sha256 8bbda9e9...). The abundance fits the served ProteinAbundancePhenotype. The coefficient of variation fits no served class: no Phenotype subclass has a field for the spread of a protein's level across cells, and protein_abundance_se is the uncertainty of the population estimate across replicate cultures, which shrinks with more replicates, whereas cell-to-cell variation is a property of the population and does not; reusing that field would change its meaning. It is a SIBLING leaf rather than an optional field on the abundance leaf because the release carries one without the other: 23 (strain, medium) cells have a coefficient of variation and no abundance and 730 have an abundance and no coefficient of variation (the two pass different quality rules on differently gated cells), so a field on the abundance record could not hold the 23 without an abundance, and adding a field would move the closure of every served proteome store for a quantity none of them carries. The physical measurement is the same instrument run (flow cytometry of a fluorescent fusion) but a different released quantity, so by placement-by-measurement it shares a family with protein abundance and diverges in the leaf. cv_scale is a required typed scale (fraction or percent) because the number alone does not say which, the same reason FoldChangeScale exists. The mapping may be empty only beside a per-key ProvenanceGap naming the proteins, which is how a reference with no measured coefficient of variation (an untagged parent has no reporter signal) is stated as a typed absence instead of a number.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "percent coefficient of variation of gated single-cell GFP fluorescence",
+      "provenance": {
+        "source_uri": "si/si2.md",
+        "citation_key": "newmanSinglecellProteomicAnalysis2006",
+        "sha256": "c9614b6c441ada111e86e9b488a7aff8531751879badacd11de99e7f98bde624",
+        "method": "MinerU OCR of the publisher PDF (mirrored artifact)",
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "The smallest and largest 5% of the GFP values situated within a radius of 4,096 centered about the FSC and SSC medians were discarded and the remaining GFP data within the radius were used to calculate the (percent) coefficient of variation:",
+      "note": null
+    },
+    {
+      "value": 2,
+      "provenance": {
+        "source_uri": "si/si2.md",
+        "citation_key": "newmanSinglecellProteomicAnalysis2006",
+        "sha256": "c9614b6c441ada111e86e9b488a7aff8531751879badacd11de99e7f98bde624",
+        "method": "MinerU OCR of the publisher PDF (mirrored artifact)",
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "2213 pairs of CV measurements made in YEPD and 2058 pairs of CV measurements for cells grown in SD pass the above criteria.",
+      "note": "the 2,213 and 2,058 are also the counts of CV cells in Table S1"
+    },
+    {
+      "value": "DM",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "newmanSinglecellProteomicAnalysis2006",
+        "sha256": "b87c6d9b472a39f90e5564623ee3a4f6235e18a2afa3bf4b85f63cb799d2039b",
+        "method": "MinerU OCR of the publisher PDF (mirrored artifact)",
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "we calculated the distance of each CV to a running median of CV values (hereafter referred to as DM; Supplementary Table S1)",
+      "note": null
+    },
+    {
+      "value": "autofluorescence-corrected fluorescence, arbitrary units",
+      "provenance": {
+        "source_uri": "si/si2.md",
+        "citation_key": "newmanSinglecellProteomicAnalysis2006",
+        "sha256": "c9614b6c441ada111e86e9b488a7aff8531751879badacd11de99e7f98bde624",
+        "method": "MinerU OCR of the publisher PDF (mirrored artifact)",
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Corrected fluorescence (i.e., signal attributable to GFP) was calculated by subtracting the estimated autofluorescence from the total fluorescence for a given growth condition.",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Optional fields (cv, distance to median) on ProteinAbundancePhenotype",
+      "why_rejected": "23 released coefficients of variation have no abundance to attach to, so those records could not be stored without an empty abundance; and an added field moves every served proteome closure for a quantity none of those stores carries."
+    },
+    {
+      "alternative": "Store the coefficient of variation in protein_abundance_se",
+      "why_rejected": "A field reused with a different meaning: the standard error of a population estimate is not the spread of single cells, and the release prints both for the same strain."
+    },
+    {
+      "alternative": "Hold the coefficient of variation and DM columns out of the store",
+      "why_rejected": "They are 4,271 released measurements of identified strains in stated media, the paper's central result; the data is the data."
+    },
+    {
+      "alternative": "Store DM alone as the noise label and drop the raw coefficient of variation",
+      "why_rejected": "DM is the authors' analysis of the coefficient of variation against a running median that is not released; the measured quantity is the coefficient of variation, and both are printed per protein."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/newman2006.py",
+      "dataset_classes": [
+        "ProteinAbundanceNewman2006Dataset",
+        "ProteinNoiseNewman2006Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "CoefficientOfVariationScale",
+        "ProteinNoiseExperiment",
+        "ProteinNoiseExperimentReference",
+        "ProteinNoisePhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

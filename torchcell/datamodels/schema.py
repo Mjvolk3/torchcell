@@ -9650,6 +9650,157 @@ class ProteinFoldChangeExperiment(Experiment, ModelStrict):
 # --- end #770 ------------------------------------------------------------------- #
 
 
+# --- begin newman2006: the protein-noise family --------------------------------- #
+# Cell-to-cell variation of ONE protein's level inside an isogenic population, read on
+# single cells (flow cytometry of a fluorescent-protein fusion). A SIBLING of
+# ``ProteinAbundancePhenotype`` under ``Phenotype``, not a field of it: the abundance
+# leaf holds the population's level, this leaf holds the spread around that level, and
+# a source releases one without the other (Newman 2006 Table S1 carries 23 strain and
+# medium pairs with a coefficient of variation and no abundance, and 730 with an
+# abundance and no coefficient of variation, because the two pass different quality
+# rules on differently gated cells). It is not ``protein_abundance_se`` either: that
+# is the uncertainty of the population estimate across replicate cultures, and falls
+# with more replicates, while this is a property of the cells and does not.
+class CoefficientOfVariationScale(StrEnum):
+    """The scale a coefficient of variation is RELEASED on.
+
+    The statistic is the standard deviation over the mean, and sources print it either
+    as that fraction or multiplied by 100. The number alone does not say which (a
+    released ``0.9`` is a quiet protein in percent and a very noisy one as a
+    fraction), so the scale is a required, typed part of the measurement.
+    """
+
+    fraction = "fraction"
+    percent = "percent"
+
+
+class ProteinNoisePhenotype(Phenotype, ModelStrict):
+    """Cell-to-cell variation of a protein's level in an isogenic population.
+
+    ``protein_noise_cv`` maps each measured protein's released id to the coefficient
+    of variation (standard deviation over mean) of its single-cell signal, on
+    ``cv_scale``, AS RELEASED. ``measurement_type`` names the reporter, the instrument
+    and the cell gate, because a coefficient of variation of gated cells and one of
+    all cells are different quantities (Newman 2006: gating on forward and side
+    scatter removes most cell-size and cell-cycle variation).
+
+    ``cv_distance_to_median`` is the source's own abundance-corrected noise score,
+    stored only when the release carries it: the signed distance of a protein's
+    coefficient of variation from a running median of the coefficients of variation of
+    proteins of similar abundance (Newman 2006's ``DM``), in the units of ``cv_scale``.
+    It is the authors' analysis of the released coefficient of variation, kept beside
+    it because the release prints both per protein and the running median itself is
+    not released, so it cannot be recomputed from the stored values.
+
+    ``protein_noise_cv_se`` is the uncertainty of the coefficient of variation across
+    replicate cultures; a release that prints only the average carries a typed gap.
+
+    A reference whose coefficient of variation was never measured (an untagged parent
+    has no reporter signal to vary) states that as a per-key ``ProvenanceGap`` on
+    ``protein_noise_cv`` naming the proteins, beside an empty mapping: the one case in
+    which the mapping may be empty.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "protein_noise_cv"
+    label_statistic_name: str | None = "protein_noise_cv_se"
+
+    protein_noise_cv: dict[str, float] = Field(
+        description="protein id as released -> coefficient of variation of its "
+        "single-cell level (standard deviation over mean), on cv_scale"
+    )
+    cv_scale: CoefficientOfVariationScale = Field(
+        description="whether the released coefficient of variation is a fraction or "
+        "a percentage"
+    )
+    protein_noise_cv_se: dict[str, float] | None = Field(
+        default=None,
+        description="protein id -> standard error of the coefficient of variation "
+        "across replicate cultures, on cv_scale",
+    )
+    cv_distance_to_median: dict[str, float] | None = Field(
+        default=None,
+        description="protein id -> the source's signed distance of this coefficient "
+        "of variation from a running median over proteins of similar abundance "
+        "(Newman 2006 'DM'), on cv_scale; None when the release carries no such score",
+    )
+    n_replicates: dict[str, int] = Field(
+        description="protein id -> number of independent cultures whose coefficients "
+        "of variation the stored value summarizes"
+    )
+    measurement_type: str = Field(
+        description="what the number is: reporter, instrument and cell gate, e.g. "
+        "'gfp_fusion_flow_cytometry_gated_cv'"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate culture this record is, when the release is "
+        "per replicate and the record stores that replicate's own value; None on a "
+        "record that states an aggregate over replicates",
+    )
+
+    @model_validator(mode="after")
+    def validate_protein_noise(self) -> "ProteinNoisePhenotype":
+        """Stated or gapped, finite, non-negative values; companion keys are a subset."""
+        gapped_keys = {
+            key
+            for gap in self.provenance_gaps
+            if gap.field == "protein_noise_cv"
+            for key in gap.keys or ()
+        }
+        if not self.protein_noise_cv and not gapped_keys:
+            raise ValueError(
+                "protein_noise_cv cannot be empty unless a per-key ProvenanceGap "
+                "names the proteins whose coefficient of variation is absent"
+            )
+        for key, value in self.protein_noise_cv.items():
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(
+                    f"protein_noise_cv for {key} is {value}; a coefficient of "
+                    "variation is finite and non-negative"
+                )
+        if set(self.n_replicates) != set(self.protein_noise_cv):
+            raise ValueError("n_replicates keys must match protein_noise_cv keys")
+        for key, n in self.n_replicates.items():
+            if n < 1:
+                raise ValueError(f"n_replicates for {key} must be >= 1")
+        if self.protein_noise_cv_se is not None:
+            for key, se in self.protein_noise_cv_se.items():
+                if key not in self.protein_noise_cv:
+                    raise ValueError(f"SE key {key} not in protein_noise_cv")
+                if not math.isnan(se) and se < 0:
+                    raise ValueError(f"SE for {key} must be non-negative")
+        if self.cv_distance_to_median is not None:
+            for key, distance in self.cv_distance_to_median.items():
+                if key not in self.protein_noise_cv:
+                    raise ValueError(
+                        f"cv_distance_to_median key {key} not in protein_noise_cv"
+                    )
+                if not math.isfinite(distance):
+                    raise ValueError(f"cv_distance_to_median for {key} must be finite")
+        if not self.measurement_type.strip():
+            raise ValueError("measurement_type cannot be empty")
+        return self
+
+
+class ProteinNoiseExperimentReference(ExperimentReference, ModelStrict):
+    """Reference (control) context for a protein-noise experiment."""
+
+    experiment_reference_type: str = "protein_noise"
+    phenotype_reference: ProteinNoisePhenotype
+
+
+class ProteinNoiseExperiment(Experiment, ModelStrict):
+    """Experiment measuring the cell-to-cell variation of a protein's level."""
+
+    experiment_type: str = "protein_noise"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: ProteinNoisePhenotype
+
+
+# --- end newman2006 -------------------------------------------------------------- #
+
+
 # --- begin #921: the phosphosite intensity family ------------------------------ #
 # A mass-spectrometry proteome measurement AT A RESIDUE: the precursor signal of the
 # phosphopeptides that carry one modified site, per sample. A SIBLING of
@@ -15611,6 +15762,7 @@ PhenotypeType = (
     # --- begin #770: the protein fold-change family ---
     | ProteinFoldChangePhenotype
     # --- end #770 ---
+    | ProteinNoisePhenotype
     | EnvironmentResponsePhenotype
     | ProductTiterPhenotype
     | ProteinTurnoverPhenotype
@@ -15659,6 +15811,7 @@ ExperimentType = (
     # --- begin #770: the protein fold-change family ---
     | ProteinFoldChangeExperiment
     # --- end #770 ---
+    | ProteinNoiseExperiment
     | EnvironmentResponseExperiment
     | StrainEnvironmentResponseExperiment
     | SegregantGrowthExperiment
@@ -15713,6 +15866,7 @@ ExperimentReferenceType = (
     # --- begin #770: the protein fold-change family ---
     | ProteinFoldChangeExperimentReference
     # --- end #770 ---
+    | ProteinNoiseExperimentReference
     | EnvironmentResponseExperimentReference
     | StrainEnvironmentResponseExperimentReference
     | SegregantGrowthExperimentReference
@@ -15767,6 +15921,7 @@ EXPERIMENT_TYPE_MAP = {
     # --- begin #770: the protein fold-change family ---
     "protein_fold_change": ProteinFoldChangeExperiment,
     # --- end #770 ---
+    "protein_noise": ProteinNoiseExperiment,
     "environment_response": EnvironmentResponseExperiment,
     "strain_environment_response": StrainEnvironmentResponseExperiment,
     "segregant_growth": SegregantGrowthExperiment,
@@ -15832,6 +15987,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     # --- begin #770: the protein fold-change family ---
     "protein_fold_change": ProteinFoldChangeExperimentReference,
     # --- end #770 ---
+    "protein_noise": ProteinNoiseExperimentReference,
     "environment_response": EnvironmentResponseExperimentReference,
     "strain_environment_response": StrainEnvironmentResponseExperimentReference,
     "segregant_growth": SegregantGrowthExperimentReference,

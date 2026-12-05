@@ -2777,6 +2777,53 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "overexpression_toxicity_sopko2006": {
+        "root": "data/torchcell/overexpression_toxicity_sopko2006",
+        # 769 rows of Table S6 + 768 rows of Table S9 = 1537 ordinal records, every
+        # score row stored under its released names. Tables S7 (184 rows) and S8 (120
+        # rows) are counted in the release ledger and not stored.
+        "expected_count": 1537,
+        # Y4741 carrying one GAL1/10 plasmid per strain: no constant background.
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/sopkoMappingPathwaysPhenotypes2006/"
+                "si/si2.xls (Table S6) and si/si3.xls (Table S9; sha256="
+                "2aea78de282098a8b1b98d9d086a2b30624f597e8f85534117ac5624f06f285e), "
+                "the publisher's supplementary workbooks mmc2.xls and mmc3.xls from "
+                "ars.els-cdn.com/content/image/1-s2.0-S1097276505018538-mmc<N>.xls"
+            ),
+            citation_key="sopkoMappingPathwaysPhenotypes2006",
+            sha256="6ee1d5d1a11a416e7c29c933f95e1a1f690f20d47e5b465bc07be555e555d053",
+            method=(
+                "One record per row of Table S6 ('Toxic upon oe') and per row of Table "
+                "S9 ('Toxicity Score 1=dead'): a Y4741 strain carrying one yeast ORF as "
+                "a GST-6xHis fusion under GAL1/10 on a 2 micron plasmid "
+                "(GeneAdditionPerturbation, composition-only with a typed gap on the "
+                "construct sequence), spotted in serial dilution on SG plates and "
+                "scored from 1 (no growth) to 5 (wild-type growth) against the "
+                "empty-vector pEGH strain. measurement_type=ordinal, "
+                "assay_type=spot_dilution: the released score is stored verbatim on "
+                "environment_response (half steps included) and as category_label; "
+                "category is severely_reduced for a score of 1 and reduced for every "
+                "other released score. Galactose at 2% is a SmallMoleculePerturbation "
+                "on the environment, the inducer of the GAL1/10 construct; temperature "
+                "is a typed gap for the confirmation spot dilution. Reference = the "
+                "pEGH strain on the same plate, category no_change / label '5', no "
+                "numeric baseline. screen_id names the released table; the two tables "
+                "disagree on six strains and both are stored as released. A "
+                "systematic name a table lists more than once (YLR054C in Table S6; "
+                "YGR032W and YOR029W in Table S9) is one record per row with the sheet "
+                "row in replicate_id. Names are the released cells, whitespace "
+                "stripped; no genome is consulted"
+            ),
+            page=(
+                "Mol Cell 2006 21(3):319-330 (doi:10.1016/j.molcel.2005.12.011); "
+                "paper.md sha256=f06e05a00957d83d20cb143ba27acd2cc8a4173dc409228e10c4286aeb33203a; "
+                "si/si1.md sha256=8edbf6d7597ab47ffa194b99adb4742486c901aa7ff0ab66e4bda06d76e86a73"
+            ),
+        ),
+    },
 }
 
 

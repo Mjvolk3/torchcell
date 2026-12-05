@@ -130,6 +130,7 @@ from torchcell.adapters import (
     NadalRibellesPerturbSeq2025Adapter,
     Nguessan2025Adapter,
     OrganicAcidYoshida2012Adapter,
+    OverexpressionToxicitySopko2006Adapter,
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
     PineneFoldChangeNiu2019Adapter,
@@ -465,6 +466,9 @@ from torchcell.datasets.scerevisiae.sameith2015 import (
 from torchcell.datasets.scerevisiae.sgd import GeneEssentialitySgdDataset
 from torchcell.datasets.scerevisiae.smith2006 import FattyAcidSmith2006Dataset
 from torchcell.datasets.scerevisiae.smith2016 import CrispriChemgenSmith2016Dataset
+from torchcell.datasets.scerevisiae.sopko2006 import (
+    OverexpressionToxicitySopko2006Dataset,
+)
 from torchcell.datasets.scerevisiae.synth_leth_db import (
     SynthLethalityYeastSynthLethDbDataset,
     SynthRescueYeastSynthLethDbDataset,
@@ -562,6 +566,7 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    OverexpressionToxicitySopko2006Dataset: OverexpressionToxicitySopko2006Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

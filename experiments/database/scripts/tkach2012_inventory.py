@@ -37,6 +37,12 @@ def s2_localization_calls() -> dict[str, int]:
     }
 
 
+def s8_sga_rows() -> int:
+    """Table S8 CMR1 (YDL156W) negative-interaction rows with an SGA score (held out)."""
+    s = xlrd.open_workbook(osp.join(LIB, "si9.xls")).sheet_by_index(0)
+    return sum(1 for r in range(4, s.nrows) if s.cell(r, 6).ctype == xlrd.XL_CELL_NUMBER)
+
+
 if __name__ == "__main__":
     print("S1 abundance ORFs (control/MMS/HU medians, log2 ratios):", orf_rows("si2.xls", "Abundance Measurements"))
     print("S2 localization-scored ORFs (control/MMS/HU calls):", orf_rows("si3.xls", "Localization scoring"))
@@ -46,3 +52,4 @@ if __name__ == "__main__":
     print("S1 log2 ratio numbers:", sum(cells[c]["number"] for c in ("MMS ratio log2", "HU ratio log2")))
     calls = s2_localization_calls()
     print("S2 localization calls (not stored):", calls, "total", sum(calls.values()))
+    print("S8 CMR1 SGA rows (not stored):", s8_sga_rows())

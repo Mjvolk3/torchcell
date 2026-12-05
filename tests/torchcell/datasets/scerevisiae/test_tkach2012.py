@@ -221,8 +221,11 @@ def test_ledger_counts_every_kind_of_cell() -> None:
     assert ledger.n_log2_ratio == {"MMS": 5, "HU": 5}
     assert ledger.n_log2_ratio_not_available == {"MMS": 2, "HU": 2}
     assert ledger.ratio_agreement["HU"].n_without_both_medians == 1
-    assert ledger.released_and_not_stored == module.LOCALIZATION_NOT_LOADED
-    assert "616" in ledger.released_and_not_stored
+    assert ledger.released_and_not_stored == module.RELEASED_NOT_STORED
+    assert "(616)" in ledger.released_and_not_stored
+    assert "70 rows of SGA score" in ledger.released_and_not_stored
+    assert module.RELEASED_LOCALIZATION_CALLS == 616
+    assert module.RELEASED_CMR1_SGA_ROWS == 70
 
 
 # --------------------------------------------------------------------------- #
@@ -743,6 +746,45 @@ def test_every_record_of_the_release_validates(released_rows: list[TableRow]) ->
                 assert experiment.phenotype.protein_fold_change == {row.orf: ratio}
                 n_fold_change += 1
     assert (n_abundance, n_fold_change) == (12203, 8125)
+
+
+def test_held_out_tables_carry_the_counts_the_ledger_states() -> None:
+    si = _mirror_file("torchcell-library", module.CITATION_KEY, "si")
+    table_s2 = pd.read_excel(
+        si / "si3.xls",
+        sheet_name="Localization scoring",
+        header=None,
+        dtype=object,
+        na_filter=False,
+        engine="xlrd",
+    )
+    assert [str(table_s2.iat[3, c]) for c in (5, 6, 7)] == [
+        "Control Localization",
+        "MMS Localization",
+        "HU Localization",
+    ]
+    calls = [
+        sum(1 for r in range(4, table_s2.shape[0]) if str(table_s2.iat[r, c]).strip())
+        for c in (5, 6, 7)
+    ]
+    assert calls == [254, 189, 173]
+    assert sum(calls) == module.RELEASED_LOCALIZATION_CALLS
+    table_s8 = pd.read_excel(
+        si / "si9.xls", header=None, dtype=object, na_filter=False, engine="xlrd"
+    )
+    assert str(table_s8.iat[0, 0]).startswith(
+        "Supplementary Table S8. Summary of YDL156W negative genetic interactions"
+    )
+    assert [str(table_s8.iat[3, c]) for c in (6, 7, 8)] == [
+        "SGA score",
+        "Standard Deviation",
+        "P-value",
+    ]
+    scored = [
+        r for r in range(4, table_s8.shape[0]) if isinstance(table_s8.iat[r, 6], float)
+    ]
+    assert len(scored) == module.RELEASED_CMR1_SGA_ROWS == 70
+    assert all("YDL156W" in (table_s8.iat[r, 0], table_s8.iat[r, 3]) for r in scored)
 
 
 def test_every_sourced_quote_is_verbatim_in_the_mirror() -> None:

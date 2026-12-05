@@ -78,7 +78,16 @@ RELEASED AND NOT STORED (counted by
   change classes. HELD OUT and flagged for the owner: a categorical localization call
   has no served phenotype class (the score-per-class leaf proposed with Chong 2015 is
   not landed and holds numbers, not text calls). Tables S3 and S4 (comparison with
-  Huh 2003 for 323 strains; the rescreen of 252 strains) are of the same kind.
+  Huh 2003 for 323 strains; the rescreen of 252 strains, 171 MMS and 160 HU rescreen
+  calls) are of the same kind.
+* Table S8 (``si/si9.xls`` in the literature mirror, not in the raw mirror): 70 rows
+  of SGA score, standard deviation and P-value, one per CMR1 (YDL156W) negative
+  genetic interaction with CMR1 as query or as array. HELD OUT: a genetic-interaction
+  measurement, outside these two protein classes, and a list the authors cut at the
+  intermediate SGA threshold (Methods: "with the intermediate cutoff (−0.08)").
+  Whether these scores are already served through an SGA compendium is not checked.
+* Tables S5, S6, S7 and S10 are an SGD sensitivity list, overlap statistics, GO
+  enrichments and custom process annotations: analyses, not per-strain measurements.
 """
 
 import json
@@ -209,12 +218,16 @@ RATIO_TOLERANCE = 1e-6
 RELEASED_ABUNDANCE = 12203
 RELEASED_FOLD_CHANGE = 8125
 
-LOCALIZATION_NOT_LOADED = (
+RELEASED_NOT_STORED = (
     "Table S2 (si/si3.xls, 254 ORFs) releases manually scored localization "
     "descriptions: 254 Control, 189 MMS and 173 HU calls (616). Held out: a "
-    "categorical localization call has no served phenotype class."
+    "categorical localization call has no served phenotype class. Table S8 "
+    "(si/si9.xls) releases 70 rows of SGA score, standard deviation and P-value "
+    "for CMR1 (YDL156W) negative genetic interactions. Held out: a "
+    "genetic-interaction measurement, outside these two protein classes."
 )
 RELEASED_LOCALIZATION_CALLS = 616
+RELEASED_CMR1_SGA_ROWS = 70
 
 
 # --------------------------------------------------------------------------- #
@@ -463,7 +476,7 @@ class BuildLedger(BaseModel):
     n_log2_ratio: dict[Treatment, int]
     n_log2_ratio_not_available: dict[Treatment, int]
     ratio_agreement: dict[Treatment, RatioAgreement]
-    released_and_not_stored: str = LOCALIZATION_NOT_LOADED
+    released_and_not_stored: str = RELEASED_NOT_STORED
 
 
 class ReleaseFormatError(ValueError):

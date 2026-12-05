@@ -295,6 +295,31 @@ def test_tolerance_phenotypes_carry_the_call_and_the_stated_replication(
     }
 
 
+@pytest.mark.parametrize(
+    ("screen", "bound", "other"),
+    [
+        (k.SCREEN_SENSITIVE, "SECOND_SENSITIVE_N", "SECOND_TOLERANT_N"),
+        (k.SCREEN_TOLERANT, "SECOND_TOLERANT_N", "SECOND_SENSITIVE_N"),
+    ],
+)
+def test_second_screen_n_samples_comes_from_its_own_tables_sentence(
+    screen: str, bound: str, other: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Both sentences say n = 3; distinct stand-in values show which one a table reads.
+    monkeypatch.setattr(k, bound, getattr(k, bound).model_copy(update={"value": 5}))
+    monkeypatch.setattr(k, other, getattr(k, other).model_copy(update={"value": 7}))
+    measurement = k.Measurement(
+        orf="YER040W",
+        common_name="GLN3",
+        condition="isobutanol_1.5",
+        screen_id=screen,
+        replicate_id=None,
+        value=0.809,
+        group=None,
+    )
+    assert k.tolerance_phenotype(measurement).n_samples == 5
+
+
 def test_strains_are_stored_under_the_released_names(tolerance: Any) -> None:
     (placed,) = _perturbations(_exp(tolerance, 0))
     assert isinstance(placed, BarcodedKanMxDeletionPerturbation)
@@ -817,6 +842,35 @@ def test_the_deposited_release_reads_and_reproduces_the_papers_counts() -> None:
     for released in (factors, readings):
         keys = {(m.orf, m.condition, m.screen_id, m.replicate_id) for m in released}
         assert len(keys) == len(released)
+
+
+_TABLE_S6 = f"{k.LIBRARY_DIR_REL}/si/si3.xlsx"
+
+
+def _table_s6_present() -> bool:
+    root = _data_root()
+    return root is not None and (root / _TABLE_S6).exists()
+
+
+@pytest.mark.data
+@pytest.mark.skipif(not _table_s6_present(), reason="Table S6 not present")
+def test_held_out_table_s6_is_counted_from_the_deposit() -> None:
+    # HELD_OUT_NOTE states 8 replicate samples x 6,532 genes: two FPKM replicate
+    # columns per strain and condition, one row per gene.
+    root = _data_root()
+    assert root is not None
+    workbook = openpyxl.load_workbook(root / _TABLE_S6, read_only=True, data_only=True)
+    rows = list(workbook.worksheets[0].iter_rows(values_only=True))
+    workbook.close()
+    assert rows[4][4:20] == ("Rep1", "Rep2", "mean", None) * 4
+    genes = [row for row in rows[5:] if row[0] is not None]
+    replicate_columns = (4, 5, 8, 9, 12, 13, 16, 17)
+    assert len({row[0] for row in genes}) == len(genes) == 6532
+    assert all(
+        isinstance(row[i], int | float) for row in genes for i in replicate_columns
+    )
+    assert len(replicate_columns) == k.HELD_OUT_RNASEQ_SAMPLES
+    assert "8 samples" in k.HELD_OUT_NOTE and "x 6,532 genes" in k.HELD_OUT_NOTE
 
 
 # --------------------------------------------------------------------------- #

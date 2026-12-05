@@ -24,7 +24,7 @@ Kuroda 2019 (Cell Syst 9:534, doi:10.1016/j.cels.2019.10.006, citation key `kuro
 
 ### Held out, for the owner
 
-- Table S6 (`si/si3.xlsx`): RNA-seq of wild type and gln3 deletion with and without 1.3% isobutanol, 8 samples (2 strains x 2 conditions x 2 replicates) x 6,531 genes, released as FPKM + 1 with Cuffdiff contrasts. `RNASeqExpressionPhenotype` stores TPM, a different quantity, so storing these 8 sample records needs a schema decision (an FPKM carrier). Not stored by this loader.
+- Table S6 (`si/si3.xlsx`): RNA-seq of wild type and gln3 deletion with and without 1.3% isobutanol, 8 samples (2 strains x 2 conditions x 2 replicates) x 6,532 genes, released as FPKM + 1 with Cuffdiff contrasts. `RNASeqExpressionPhenotype` stores TPM, a different quantity, so storing these 8 sample records needs a schema decision (an FPKM carrier). Not stored by this loader.
 
 ### What the release looks like
 

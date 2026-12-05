@@ -13377,6 +13377,228 @@ class GenomeArchitectureExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# begin ADDITIVE (#1457 Faure 2022): a protein-fragment complementation readout.
+#
+# ddPCA reads a protein variant by GROWTH: the variant is fused to one fragment of a
+# reporter enzyme (methotrexate-resistant DHFR), the pooled library grows under
+# selection for the reconstituted enzyme, and deep sequencing of the variant before
+# and after selection gives a log enrichment against the wild-type sequence. Three
+# existing homes would each misname it:
+#
+#   - ``FitnessPhenotype`` is a strictly positive ko/wt growth-rate RATIO that clamps
+#     a non-positive value to 0; this number is a natural-log enrichment relative to
+#     the wild type and is negative for most variants.
+#   - ``EnvironmentResponsePhenotype`` scores a strain's response to an environmental
+#     edit. The methotrexate here is the selection that makes the reporter readable,
+#     identical on every record; the independent variable is the protein sequence,
+#     and what the growth reports is a molecular quantity (complex concentration or
+#     free protein concentration), not drug sensitivity.
+#   - ``PooledSortSeqExpressionPhenotype`` is the same pooled-library shape read by a
+#     different instrument (a sorter and bins, not a growth selection), so the two
+#     numbers are not convertible without the conversion being written down.
+#
+# The leaf keeps the two assays of the technology on ONE class and separates them by
+# ``assay``, because BindingPCA and AbundancePCA are the same physical measurement
+# (growth-coupled DHFR complementation, read by sequencing) that differ in which
+# partner carries the second fragment.
+# --------------------------------------------------------------------------- #
+class ProteinFragmentComplementationAssay(StrEnum):
+    """WHICH complementation design a growth-coupled PCA reading comes from.
+
+    - ``binding_pca``: the variant and an interaction partner each carry one reporter
+      fragment, so growth reports the concentration of the complex.
+    - ``abundance_pca``: only the variant is fused; the other fragment is expressed
+      free and at high level, so growth reports the variant's own concentration.
+    """
+
+    binding_pca = "binding_pca"
+    abundance_pca = "abundance_pca"
+
+
+class ProteinFragmentComplementationPhenotype(Phenotype, ModelStrict):
+    """Growth-coupled complementation fitness of ONE protein variant in a pooled library.
+
+    ``pca_fitness`` is the estimate AS RELEASED, in ``fitness_units`` (Faure 2022: the
+    DiMSum fitness, the natural log of the variant's output/input read-frequency ratio
+    normalised to the wild type, merged over replicates), and it is signed: 0 is the
+    wild type and a variant that loses binding or abundance is negative. Nothing is
+    rescaled. ``growth_rate`` is the source's own linear transform of that fitness into
+    a rate, stored beside it because the release carries both and states an error for
+    each; it is ``None`` when the release gives no rate.
+
+    ``binding_partner`` names what the variant binds in a ``binding_pca`` reading, in
+    the source's words, and is ``None`` for ``abundance_pca``, which has no partner.
+    ``variant_hamming_distance`` is the released count of amino-acid differences from
+    the wild-type sequence (0 for the wild type, 1 for a single, 2 for a double): the
+    release states it per row, and it says which mutation order the reading belongs to
+    without re-deriving it from the sequence on the genotype.
+
+    The uncertainty ontology is ``FitnessPhenotype``'s: the released number and its
+    type, the replicate design, and the derived ``pca_fitness_se``.
+    """
+
+    graph_level: str = "global"
+    label_name: str = "pca_fitness"
+    label_statistic_name: str | None = "pca_fitness_se"
+
+    assay: ProteinFragmentComplementationAssay = Field(
+        description="which complementation design the reading comes from"
+    )
+    reporter_enzyme: str = Field(
+        description="the split reporter whose reconstitution couples the trait to "
+        "growth, verbatim (e.g. 'DHFR')"
+    )
+    binding_partner: str | None = Field(
+        default=None,
+        description="the partner carrying the second reporter fragment in a binding_pca "
+        "reading, verbatim (e.g. 'GAB2'); None for abundance_pca",
+    )
+    pca_fitness: float | None = Field(
+        description="the released fitness estimate, signed, in fitness_units. None ONLY "
+        "with a ProvenanceGap"
+    )
+    pca_fitness_se: float | None = Field(
+        default=None,
+        description="standard error of pca_fitness (derived, ML-facing statistic)",
+    )
+    pca_fitness_uncertainty: float | None = Field(
+        default=None,
+        description="source-reported uncertainty of pca_fitness, verbatim (meaning "
+        "given by pca_fitness_uncertainty_type)",
+    )
+    pca_fitness_uncertainty_type: UncertaintyType | None = Field(
+        default=None,
+        description="what pca_fitness_uncertainty IS (standard_error, ...)",
+    )
+    growth_rate: float | None = Field(
+        default=None,
+        description="the source's growth rate inferred from the same reads, in "
+        "growth_rate_units; None when the release carries no rate",
+    )
+    growth_rate_uncertainty: float | None = Field(
+        default=None, description="source-reported uncertainty of growth_rate, verbatim"
+    )
+    growth_rate_uncertainty_type: UncertaintyType | None = Field(
+        default=None, description="what growth_rate_uncertainty IS"
+    )
+    n_samples: int | None = Field(
+        default=None,
+        description="number of independent replicate selections the estimate merges",
+    )
+    sample_unit: SampleUnit | None = Field(
+        default=None,
+        description="what one sample in n_samples is (biological_replicate, ...)",
+    )
+    variant_hamming_distance: int | None = Field(
+        default=None,
+        description="released number of amino-acid differences between the measured "
+        "variant and the wild-type sequence (0 = wild type); None when unreleased",
+    )
+    fitness_units: str = Field(
+        description="human-readable definition of pca_fitness, including what it is "
+        "normalised against"
+    )
+    growth_rate_units: str | None = Field(
+        default=None,
+        description="units of growth_rate; required whenever growth_rate is set",
+    )
+
+    @field_validator("pca_fitness", "growth_rate")
+    def validate_finite(cls, v: float | None) -> float | None:
+        """Reject a non-finite estimate (NaN or infinity is not a measurement)."""
+        if v is not None and not math.isfinite(v):
+            raise ValueError(f"a released estimate must be finite, got {v}")
+        return v
+
+    @field_validator("n_samples")
+    def validate_n_samples(cls, v: int | None) -> int | None:
+        """n_samples is a positive integer or None."""
+        if v is not None and (not isinstance(v, int) or v < 1):
+            raise ValueError(f"n_samples must be a positive integer or None, got: {v}")
+        return v
+
+    @field_validator("variant_hamming_distance")
+    def validate_hamming(cls, v: int | None) -> int | None:
+        """A Hamming distance is a non-negative count."""
+        if v is not None and v < 0:
+            raise ValueError(f"variant_hamming_distance must be >= 0, got {v}")
+        return v
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_pca_fitness_se(cls, data: Any) -> Any:
+        """Derive the ML-facing SE from the reported uncertainty (frozen -> fill first)."""
+        if not isinstance(data, dict):
+            return data
+        unc = data.get("pca_fitness_uncertainty")
+        typ = data.get("pca_fitness_uncertainty_type")
+        if unc is None or typ is None or data.get("pca_fitness_se") is not None:
+            return data
+        typ = UncertaintyType(typ)
+        n = data.get("n_samples")
+        if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and n is None:
+            return data
+        data["pca_fitness_se"] = derive_se(unc, typ, n)
+        return data
+
+    @model_validator(mode="after")
+    def _check(self) -> "ProteinFragmentComplementationPhenotype":
+        """Value-or-gap, labelled uncertainties, a partner exactly when one is read."""
+        _require_value_or_gap(self, ("pca_fitness",))
+        if not self.reporter_enzyme.strip():
+            raise ValueError("reporter_enzyme cannot be empty")
+        if not self.fitness_units.strip():
+            raise ValueError("fitness_units cannot be empty")
+        binding = self.assay is ProteinFragmentComplementationAssay.binding_pca
+        if binding != (self.binding_partner is not None):
+            raise ValueError(
+                "binding_partner is stated for binding_pca and None for abundance_pca, "
+                f"got assay={self.assay.value!r} partner={self.binding_partner!r}"
+            )
+        if self.binding_partner is not None and not self.binding_partner.strip():
+            raise ValueError("binding_partner is a released name or None, never blank")
+        if (self.growth_rate is None) != (self.growth_rate_units is None):
+            raise ValueError("growth_rate and growth_rate_units are set together")
+        if self.growth_rate is None and self.growth_rate_uncertainty is not None:
+            raise ValueError("growth_rate_uncertainty needs a growth_rate")
+        for name in ("pca_fitness", "growth_rate"):
+            unc = getattr(self, f"{name}_uncertainty")
+            typ = getattr(self, f"{name}_uncertainty_type")
+            if (unc is None) != (typ is None):
+                raise ValueError(
+                    f"{name}_uncertainty and its type must both be set or both be "
+                    "None (no unlabelled uncertainty)"
+                )
+            if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and (
+                self.n_samples is None or self.sample_unit is None
+            ):
+                raise ValueError(f"n_samples and sample_unit are required for {typ}")
+        return self
+
+
+class ProteinFragmentComplementationExperimentReference(
+    ExperimentReference, ModelStrict
+):
+    """Reference context for a protein-fragment complementation experiment."""
+
+    experiment_reference_type: str = "protein_fragment_complementation"
+    phenotype_reference: ProteinFragmentComplementationPhenotype
+
+
+class ProteinFragmentComplementationExperiment(Experiment, ModelStrict):
+    """Experiment measuring one protein variant's growth-coupled PCA fitness."""
+
+    experiment_type: str = "protein_fragment_complementation"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: ProteinFragmentComplementationPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# end ADDITIVE (#1457 Faure 2022)
+# --------------------------------------------------------------------------- #
+
+
 PhenotypeType = (
     Phenotype
     | FitnessPhenotype
@@ -13414,6 +13636,7 @@ PhenotypeType = (
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
+    | ProteinFragmentComplementationPhenotype  # Faure 2022 (#1457)
 )
 
 ExperimentType = (
@@ -13457,6 +13680,7 @@ ExperimentType = (
     | PseudobulkUmiCountExperiment  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
+    | ProteinFragmentComplementationExperiment  # Faure 2022 (#1457)
 )
 
 ExperimentReferenceType = (
@@ -13500,6 +13724,7 @@ ExperimentReferenceType = (
     | PseudobulkUmiCountExperimentReference  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
+    | ProteinFragmentComplementationExperimentReference  # Faure 2022 (#1457)
 )
 
 
@@ -13547,6 +13772,9 @@ EXPERIMENT_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
+    "protein_fragment_complementation": (  # Faure 2022 (#1457)
+        ProteinFragmentComplementationExperiment
+    ),
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -13603,6 +13831,9 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
+    "protein_fragment_complementation": (  # Faure 2022 (#1457)
+        ProteinFragmentComplementationExperimentReference
+    ),
 }
 
 

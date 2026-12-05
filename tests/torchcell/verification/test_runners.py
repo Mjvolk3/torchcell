@@ -193,6 +193,8 @@ RUN_ALL_ORDER = [
     "run_natural_isolate",
     # #991: the pooled sort-seq expression family, called last in run_all.
     "run_pooled_sort_seq",
+    # #1457: the protein-fragment complementation family, called after it.
+    "run_protein_fragment_complementation",
 ]
 
 
@@ -2406,6 +2408,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.INDUCTION_TIMECOURSE_DATASETS,
         runners.POOLED_SORT_SEQ_DATASETS,
         runners.PHOSPHOSITE_INTENSITY_DATASETS,
+        runners.PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -2434,6 +2437,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # INDUCTION_TIMECOURSE_DATASETS
         + 1  # POOLED_SORT_SEQ_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
+        + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

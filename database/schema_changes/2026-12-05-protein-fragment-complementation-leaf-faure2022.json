@@ -1,0 +1,427 @@
+{
+  "record_version": 1,
+  "slug": "protein-fragment-complementation-leaf-faure2022",
+  "date": "2026-12-05",
+  "pr": 1461,
+  "author_kind": "agent",
+  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "770f0e767143f6bd53fa2121b468361049cfc9f95127e9948caf209a3819d560",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'protein_fragment_complementation': ProteinFragmentComplementationExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "ad4fa939353d9ee8318c3b4d6b834683dc8d576431e7c7892915336781721639",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'protein_fragment_complementation': ProteinFragmentComplementationExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "089c8872fbee7035f76264dce8cde148d292379e5f9077b3909cd14c1d330e8b",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinFragmentComplementationExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "b71e2f4cd4c4177ffe58874de045f3fb0ff1cd2988bc43c00a4cb665ec268bbe",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinFragmentComplementationExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "fdc0a0023c0608e5f31375e410a1d04418c3cb5979d791e1159bcad0af8e5cac",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinFragmentComplementationPhenotype']"
+      ]
+    },
+    {
+      "symbol": "ProteinFragmentComplementationAssay",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "f3b6567eeec3132049514ed20b60b26680645c041c346855f93903ba108e152e",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinFragmentComplementationExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "e60ca939c32dd21adeb7ffd91e22b508af8c4938919595ca9b7af902faefa7a7",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinFragmentComplementationExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "b89a23d252a9f80e3361024ba4bafc43372f7be1bf5b62514b385157cf87524d",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinFragmentComplementationPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "681760a0c4ae2fc75876111c966d308ba9a7b1394baf539892b24a9f8695e9a6",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Faure 2022 (doubledeepPCA, #1457) reads a protein variant's binding and abundance by GROWTH coupled to reconstitution of a split methotrexate-resistant DHFR reporter, sequenced in a pooled selection (a DiMSum log enrichment normalised to the wild-type sequence). No served Phenotype leaf holds that physical measurement. Placement is by the physical measurement, not the analysis: FitnessPhenotype is a strictly positive ko/wt growth-rate RATIO that clamps non-positive values to 0, while this number is a natural-log enrichment that is negative for most variants; EnvironmentResponsePhenotype scores a strain's response to an environmental edit, but here the methotrexate selection is identical on every record and the independent variable is the protein sequence, so the growth reports a molecular quantity (complex or free-protein concentration), not drug sensitivity; PooledSortSeqExpressionPhenotype is the same pooled-library shape read by a DIFFERENT instrument (a sorter and bins, not a growth selection), so the two numbers are not convertible without the conversion being written down. The new leaf keeps BindingPCA and AbundancePCA on ONE class and separates them by ProteinFragmentComplementationAssay, because they are the same technology (growth-coupled DHFR complementation, read by sequencing) differing only in which partner carries the second fragment. The change is additive: a new Phenotype leaf, its Experiment and ExperimentReference, and the five fingerprinted union/map symbols gaining the new members. No served class, field or enum member changes meaning, so no served store's records serialize differently; the genotype reuses the served GeneAdditionPerturbation unchanged (its variant field holds the released aa_seq).",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "binding_pca",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "faureMappingEnergeticAllosteric2022",
+        "sha256": "be7fbff05a34e8c0b6ae27934d5d1b5fd4cf0ce8aa4d84787eb0ccdbf616bf4a",
+        "method": "MinerU OCR of the publisher PDF (mirror)",
+        "page": "ddPCA quantifies abundance and binding",
+        "retrieved": null
+      },
+      "quote": "the binding between two proteins is quantified by fusing them to different fragments of a reporter enzyme, dihydrofolate reductase (DHFR)",
+      "note": "BindingPCA: growth reports the complex concentration"
+    },
+    {
+      "value": "abundance_pca",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "faureMappingEnergeticAllosteric2022",
+        "sha256": "be7fbff05a34e8c0b6ae27934d5d1b5fd4cf0ce8aa4d84787eb0ccdbf616bf4a",
+        "method": "MinerU OCR of the publisher PDF (mirror)",
+        "page": "ddPCA quantifies abundance and binding",
+        "retrieved": null
+      },
+      "quote": "only one protein is expressed and fused to a DHFR fragment with the other DHFR fragment being highly expressed",
+      "note": "AbundancePCA: growth reports the variant's own concentration"
+    },
+    {
+      "value": "DiMSum fitness is a log enrichment normalised to the wild type",
+      "provenance": {
+        "source_uri": "si/si1.docx",
+        "citation_key": "faureMappingEnergeticAllosteric2022",
+        "sha256": "2146fdb27d824293f4dc5f902d4f142153699ecf5fa378ad16ea812016604f53",
+        "method": "paragraph text of word/document.xml (the w:t runs of each w:p concatenated); the Supplementary Methods",
+        "page": "Protein fitness estimation",
+        "retrieved": null
+      },
+      "quote": "DiMSum calculates fitness scores for each variant i in replicate r as the natural logarithm of the enrichment score normalised to the wild-type or reference variant (wt):",
+      "note": "why it is a signed log enrichment, not a ko/wt ratio"
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the PCA fitness on FitnessPhenotype.",
+      "why_rejected": "FitnessPhenotype clamps a non-positive value to 0 and is a positive ratio; the ddPCA number is a natural-log enrichment that is negative for most variants, so the clamp would silently destroy the measurement."
+    },
+    {
+      "alternative": "Store it on EnvironmentResponsePhenotype as a biosensor/growth response.",
+      "why_rejected": "That leaf's verifier requires an environmental edit per record and the number scores a response to such an edit. Here the methotrexate selection is constant on every record and the independent variable is the protein sequence; the growth reports a molecular concentration, not drug sensitivity."
+    },
+    {
+      "alternative": "Store it on PooledSortSeqExpressionPhenotype.",
+      "why_rejected": "That leaf is the same pooled-library shape read by a sorter into expression bins; ddPCA reads growth under selection, a different instrument. Placement is by physical measurement, so a different technology gets its own leaf, and the two numbers are not convertible without a written conversion."
+    },
+    {
+      "alternative": "Two separate leaves for BindingPCA and AbundancePCA.",
+      "why_rejected": "They are the same technology (growth-coupled DHFR complementation read by sequencing), differing only in which partner carries the second fragment; same technology diverges in a typed field (the assay enum), not in a second leaf."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/faure2022.py",
+      "dataset_classes": [
+        "ProteinFragmentComplementationFaure2022Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ProteinFragmentComplementationAssay",
+        "ProteinFragmentComplementationExperiment",
+        "ProteinFragmentComplementationExperimentReference",
+        "ProteinFragmentComplementationPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

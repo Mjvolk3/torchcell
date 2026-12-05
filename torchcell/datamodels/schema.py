@@ -13377,6 +13377,113 @@ class GenomeArchitectureExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --- begin #1318: the ribosome-profiling translation family ------------------- #
+class RibosomeProfilingTranslationPhenotype(Phenotype, ModelStrict):
+    """Per-gene ribosome footprint read counts beside the matched mRNA read counts.
+
+    One ribosome-profiling sample: ribosome-protected fragments (RPFs) sequenced from a
+    nuclease-digested lysate, and poly(A) mRNA sequenced from the SAME lysate. The
+    stored values are the released per-ORF read counts of the two libraries, as
+    integers. Translation efficiency (RPF / mRNA) is derived from the pair and never
+    stored.
+
+    A sibling of ``ProteinSynthesisRatePhenotype``, not a second use of it. That leaf
+    states an absolute rate in molecules per generation or per hour, which Li 2014
+    derives from footprint density with a total-protein calibration; a release of read
+    counts states no rate, no time basis and no calibration, so storing counts there
+    would put a number with no unit into ``rate_unit``. Not an
+    ``RNASeqExpressionPhenotype`` either: that leaf's primary label is TPM of an mRNA
+    library and it has no slot for a footprint library.
+
+    Keyed by the gene identifier the release prints, ragged like every dict-valued
+    family: a gene the release does not list is not a key, never a zero; a released
+    count of 0 is stored as 0. ``mrna_count`` covers exactly the genes of
+    ``ribosome_footprint_count`` and is ``None`` only beside a ``ProvenanceGap`` on it
+    (a profiling release with no matched mRNA library). ``measurement_type`` names the
+    assay and the count normalization, since a release may print raw or downsampled
+    counts. ``replicate_id`` follows the per-replicate convention of every other leaf.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "ribosome_footprint_count"
+    label_statistic_name: str | None = None
+
+    ribosome_footprint_count: dict[str, int] = Field(
+        description="released gene identifier -> ribosome-protected-fragment read "
+        "count over the ORF; non-negative integer",
+        repr=False,
+    )
+    mrna_count: dict[str, int] | None = Field(
+        description="released gene identifier -> read count of the matched mRNA "
+        "library from the same lysate; same keys as ribosome_footprint_count. None "
+        "ONLY with a ProvenanceGap on 'mrna_count' (a release with no matched mRNA)",
+        repr=False,
+    )
+    measurement_type: str = Field(
+        description="the assay and the count normalization the release applies, e.g. "
+        "'ribosome_profiling_allele_specific_downsampled_read_count'"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate measurement this record is, when the release "
+        "is per replicate: the source's own replicate label where it prints one. None "
+        "on a record that states an aggregate over replicates.",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the per-gene dicts."""
+        return (
+            "RibosomeProfilingTranslationPhenotype("
+            f"footprint_genes={len(self.ribosome_footprint_count)}, "
+            f"mrna_genes={len(self.mrna_count) if self.mrna_count else 0}, "
+            f"replicate_id={self.replicate_id!r})"
+        )
+
+    @model_validator(mode="after")
+    def validate_counts(self) -> "RibosomeProfilingTranslationPhenotype":
+        """Non-empty non-negative counts; mRNA counts keyed on the same genes."""
+        if not self.ribosome_footprint_count:
+            raise ValueError("ribosome_footprint_count cannot be empty")
+        for key, count in self.ribosome_footprint_count.items():
+            if count < 0:
+                raise ValueError(
+                    f"ribosome_footprint_count for {key} must be non-negative"
+                )
+        if self.mrna_count is None:
+            if "mrna_count" not in self.gapped_fields():
+                raise ValueError(
+                    "mrna_count is None without a ProvenanceGap on it (a release with "
+                    "no matched mRNA library is a typed gap, never a silent None)"
+                )
+            return self
+        for key, count in self.mrna_count.items():
+            if count < 0:
+                raise ValueError(f"mrna_count for {key} must be non-negative")
+        if set(self.mrna_count) != set(self.ribosome_footprint_count):
+            raise ValueError(
+                "mrna_count must have the same keys as ribosome_footprint_count"
+            )
+        return self
+
+
+class RibosomeProfilingTranslationExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a ribosome-profiling translation experiment."""
+
+    experiment_reference_type: str = "ribosome_profiling_translation"
+    phenotype_reference: RibosomeProfilingTranslationPhenotype
+
+
+class RibosomeProfilingTranslationExperiment(Experiment, ModelStrict):
+    """Experiment measuring per-gene ribosome footprint and matched mRNA read counts."""
+
+    experiment_type: str = "ribosome_profiling_translation"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: RibosomeProfilingTranslationPhenotype
+
+
+# --- end #1318 ---------------------------------------------------------------- #
+
+
 PhenotypeType = (
     Phenotype
     | FitnessPhenotype
@@ -13414,6 +13521,7 @@ PhenotypeType = (
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
+    | RibosomeProfilingTranslationPhenotype  # issue #1318
 )
 
 ExperimentType = (
@@ -13457,6 +13565,7 @@ ExperimentType = (
     | PseudobulkUmiCountExperiment  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
+    | RibosomeProfilingTranslationExperiment  # issue #1318
 )
 
 ExperimentReferenceType = (
@@ -13500,6 +13609,7 @@ ExperimentReferenceType = (
     | PseudobulkUmiCountExperimentReference  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
+    | RibosomeProfilingTranslationExperimentReference  # issue #1318
 )
 
 
@@ -13547,6 +13657,9 @@ EXPERIMENT_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
+    "ribosome_profiling_translation": (  # issue #1318
+        RibosomeProfilingTranslationExperiment
+    ),
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -13603,6 +13716,9 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
+    "ribosome_profiling_translation": (  # issue #1318
+        RibosomeProfilingTranslationExperimentReference
+    ),
 }
 
 

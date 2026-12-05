@@ -211,9 +211,10 @@ def test_model_entries_move_to_their_place_and_are_pinned(main: dict[str, str]) 
     out = r.registered(A, main, head, ROOT)
     keys = _family_keys(out[r.RUNNERS], "PROTEIN_DATASETS")
     served = _family_keys(main[r.RUNNERS], "PROTEIN_DATASETS")
-    # The tail after the last descent is [proteome_messner2021]; the new key sorts
+    # The tail after the last descent starts at proteome_messner2021; the new key sorts
     # before it, so it moves up from the end where it was written.
-    assert keys == served[:-1] + ["proteome_fakea2099", served[-1]]
+    at = served.index("proteome_messner2021")
+    assert keys == served[:at] + ["proteome_fakea2099"] + served[at:]
     oracles = r.locate(r.TARGETS[r.TEST_RUNNERS], out[r.TEST_RUNNERS])
     assert ('"proteome_fakea2099": 42,') in [
         e.text for e in oracles["oracles:PROTEIN_DATASETS"].elements

@@ -103,7 +103,6 @@ def _pins_from_constants(
             for name in DECHIARA_CLASSES
         },
         "EnvChemgenCostanzo2021Dataset": lambda: {m._S1_FILENAME: m._S1_SHA256},
-        "TrnaFitnessDomingo2018Dataset": lambda: {m.TABLE_FILENAME: m.TABLE_SHA256},
         "CrispriSegregantHale2024Dataset": lambda: {
             name: spec.sha256 for name, spec in m.RELEASED_FILES.items()
         },
@@ -218,6 +217,7 @@ def _pins_from_constants(
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
+        "TrnaFitnessDomingo2018Dataset": lambda: {m.TABLE_FILENAME: m.TABLE_SHA256},
     }
     return by_class[cls.__name__]()
 
@@ -537,7 +537,6 @@ def test_the_recorder_checks_presence_and_records_without_hashing(
 MANIFEST_CHECKED_DOWNLOADS: list[
     tuple[str, str, str, str, tuple[tuple[str, str, str], ...]]
 ] = [
-    ("domingo2018", "TrnaFitnessDomingo2018Dataset", "TABLE_REL", "TABLE_SHA256", ()),
     ("baryshnikova2010", "SmfBaryshnikova2010Dataset", "XLS_REL", "XLS_SHA256", ()),
     (
         "lian2019",
@@ -623,6 +622,7 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DATA_SHA256",
         (),
     ),
+    ("domingo2018", "TrnaFitnessDomingo2018Dataset", "TABLE_REL", "TABLE_SHA256", ()),
     (
         "wildenhain2015",
         "EnvChemgenWildenhain2015Dataset",

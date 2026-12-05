@@ -204,9 +204,9 @@ dechiara_datasets = [
     "CellYieldDeChiara2022Dataset",
 ]
 
-hale_datasets = ["CrispriSegregantHale2024Dataset"]
+domingo2018_datasets = ["TrnaFitnessDomingo2018Dataset"]
 
-domingo_datasets = ["TrnaFitnessDomingo2018Dataset"]
+hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
@@ -254,7 +254,7 @@ __all__ = (
     + smith2016_datasets
     + baryshnikova_datasets
     + dechiara_datasets
+    + domingo2018_datasets
     + hale_datasets
-    + domingo_datasets
     + yoshikawa_datasets
 )

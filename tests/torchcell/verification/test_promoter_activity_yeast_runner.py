@@ -31,6 +31,9 @@ from torchcell.verification.sourced import SourcedValue
 SINGLE = "promoter_activity_single_site_duveau2021"
 EMS = "promoter_activity_ems_duveau2021"
 RETEST = "promoter_activity_ems_retest_duveau2021"
+# Keren 2013 (#1462) shares the family; its own runner tests live with its loader.
+KEREN = "promoter_reporter_keren2013"
+DUVEAU = (SINGLE, EMS, RETEST)
 
 
 def _record(strain: str, value: float) -> dict[str, Any]:
@@ -70,16 +73,19 @@ def test_registry_pins_the_three_duveau_stores_and_their_released_counts() -> No
         SINGLE: 41,
         EMS: 97,
         RETEST: 40,
+        KEREN: 8413,
     }
     assert {name: spec["dataset_class"] for name, spec in registry.items()} == {
         SINGLE: duveau.PromoterActivitySingleSiteDuveau2021Dataset.__name__,
         EMS: duveau.PromoterActivityEmsDuveau2021Dataset.__name__,
         RETEST: duveau.PromoterActivityEmsRetestDuveau2021Dataset.__name__,
+        KEREN: "PromoterReporterKeren2013Dataset",
     }
+    assert {registry[name]["loader_module"] for name in DUVEAU} == {duveau.__name__}
     assert registry[SINGLE]["provenance"].sha256 == duveau.SINGLE_SITE_SHA256
     assert registry[EMS]["provenance"].sha256 == duveau.EMS_SHA256
     assert registry[RETEST]["provenance"].sha256 == duveau.SINGLE_SITE_SHA256
-    assert {spec["provenance"].citation_key for spec in registry.values()} == {
+    assert {registry[name]["provenance"].citation_key for name in DUVEAU} == {
         duveau.CITATION_KEY
     }
 
@@ -150,8 +156,14 @@ def test_every_sourced_value_of_the_loader_is_audited_when_the_library_is_mounte
 
 
 def test_run_promoter_activity_writes_one_report_per_store_and_ands_the_verdicts(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # The run loop over Duveau 2021's three stores; Keren 2013's store is not built here.
+    monkeypatch.setattr(
+        runners,
+        "PROMOTER_ACTIVITY_DATASETS",
+        {name: runners.PROMOTER_ACTIVITY_DATASETS[name] for name in DUVEAU},
+    )
     single = tmp_path / "data/torchcell" / SINGLE
     ems = tmp_path / "data/torchcell" / EMS
     retest = tmp_path / "data/torchcell" / RETEST

@@ -476,6 +476,157 @@ def test_every_sourced_value_names_a_text_artifact_by_sha256() -> None:
 
 
 # --------------------------------------------------------------------------- #
+# The verifier
+# --------------------------------------------------------------------------- #
+class _Resolution:
+    def __init__(self, systematic_name: str | None) -> None:
+        self.systematic_name = systematic_name
+
+
+class _Genome:
+    """Stands in for the S288C genome: YBR117C is the one name it does not know."""
+
+    def resolve_gene_name(self, name: str) -> _Resolution:
+        return _Resolution(None if name == "YBR117C" else name)
+
+
+@pytest.fixture
+def family(
+    data_root: Path,
+    dataset: k.PromoterReporterKeren2013Dataset,
+    monkeypatch: pytest.MonkeyPatch,
+) -> list[str]:
+    """The runner family over the synthetic store at its registry root; the genome
+    and the SGD gene universe are stubs, and the returned list logs their data roots.
+    """
+    from torchcell.verification import runners
+
+    spec = dict(runners.PROMOTER_ACTIVITY_DATASETS["promoter_reporter_keren2013"])
+    spec["expected_count"] = N_RECORDS
+    monkeypatch.setattr(
+        runners, "PROMOTER_ACTIVITY_DATASETS", {"promoter_reporter_keren2013": spec}
+    )
+    calls: list[str] = []
+
+    def genome(root: str) -> _Genome:
+        calls.append(root)
+        return _Genome()
+
+    def sgd(root: str) -> set[str]:
+        calls.append(root)
+        return {"YAL003W", "YBL027W", "YDR510W"}
+
+    monkeypatch.setattr(runners, "_genome", genome)
+    monkeypatch.setattr(runners, "_sgd_gene_set", sgd)
+    return calls
+
+
+def test_the_family_verifier_passes_and_lists_genome_rules_as_findings(
+    data_root: Path, family: list[str]
+) -> None:
+    """L0 to L4 on the built store: every gate holds, the released numbers are the
+    stored ones, and the ORF the stub genome does not know is a finding, not a failure.
+    """
+    from torchcell.verification import runners
+    from torchcell.verification.report import FindingClass
+
+    report = runners.verify_promoter_activity_dataset(
+        "promoter_reporter_keren2013", str(data_root), abs_root=str(data_root / "store")
+    )
+    assert family == [str(data_root), str(data_root)]
+    assert [r.name for r in report.results] == [
+        "structural",
+        "count",
+        "reading_uniqueness",
+        "value_fidelity",
+        "units_declared",
+        "promoter_gene_is_a_locus",
+        "reference_is_the_control_reading",
+        "released_values",
+        "gene_containment_sgd",
+    ]
+    assert report.dataset_name == "PromoterReporterKeren2013Dataset"
+    by_name = {r.name: r for r in report.results}
+    released = by_name["released_values"]
+    assert released.passed is True
+    assert (released.details["n_records"], released.details["n_released"]) == (39, 39)
+    assert released.details["largest_difference"] == 0.0
+    locus = by_name["promoter_gene_is_a_locus"]
+    assert locus.passed is False
+    assert locus.details["not_a_locus"] == ["YBR117C"]
+    containment = by_name["gene_containment_sgd"]
+    assert containment.passed is False
+    assert containment.details["overlap"] == 0.75
+    assert {r.name for r in report.results if not r.passed} == {
+        "promoter_gene_is_a_locus",
+        "gene_containment_sgd",
+    }
+    assert all(
+        r.finding_class is FindingClass.report for r in report.results if not r.passed
+    )
+    assert report.passed is True
+
+
+def test_the_family_verifier_audits_every_sourced_value_when_the_library_is_there(
+    data_root: Path, family: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With a library mirror under the data root, one audit row per sourced value."""
+    from torchcell.verification import runners
+    from torchcell.verification.report import Level, LevelResult
+
+    (data_root / "torchcell-library").mkdir()
+    audited: list[tuple[Any, str]] = []
+
+    def audit(value: Any, library_root: str) -> LevelResult:
+        audited.append((value, library_root))
+        return LevelResult(
+            level=Level.L3, name="provenance_audit", passed=True, message="m"
+        )
+
+    monkeypatch.setattr("torchcell.verification.sourced.audit_sourced_value", audit)
+    report = runners.verify_promoter_activity_dataset(
+        "promoter_reporter_keren2013", str(data_root), abs_root=str(data_root / "store")
+    )
+    library = str(data_root / "torchcell-library")
+    assert audited == [(value, library) for value in k.SOURCED_VALUES.values()]
+    names = [r.name for r in report.results]
+    assert names[-len(audited) :] == ["provenance_audit"] * len(k.SOURCED_VALUES)
+
+
+def test_the_runner_and_the_loader_entry_point_write_the_report(
+    data_root: Path,
+    family: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """``run_promoter_activity`` and ``run_verification`` read the registry root and
+    write ``preprocess/verification_report.json`` there.
+    """
+    import json
+
+    from torchcell.verification import runners
+
+    registry_root = data_root / k.DATASET_ROOT_REL
+    registry_root.parent.mkdir(parents=True)
+    (data_root / "store").rename(registry_root)
+    written = registry_root / "preprocess" / "verification_report.json"
+
+    assert runners.run_promoter_activity(str(data_root)) is True
+    out = capsys.readouterr().out
+    assert f"  -> wrote {written}\n" in out
+    first = json.loads(written.read_text())
+    assert first["dataset_name"] == "PromoterReporterKeren2013Dataset"
+    assert len(first["results"]) == 9
+
+    written.unlink()
+    report = k.run_verification()
+    assert report.passed is True
+    assert json.loads(written.read_text())["results"] == first["results"]
+    explicit = k.run_verification(str(data_root))
+    assert [r.name for r in explicit.results] == [r["name"] for r in first["results"]]
+
+
+# --------------------------------------------------------------------------- #
 # The real mirror (skipped where it is not mounted)
 # --------------------------------------------------------------------------- #
 _DATA_ROOT = os.environ.get("DATA_ROOT", "")

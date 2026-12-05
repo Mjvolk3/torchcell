@@ -6820,6 +6820,7 @@ PROMOTER_ACTIVITY_DATASETS: dict[str, dict[str, Any]] = {
     "promoter_activity_single_site_duveau2021": {
         "root": "data/torchcell/promoter_activity_single_site_duveau2021",
         "dataset_class": "PromoterActivitySingleSiteDuveau2021Dataset",
+        "loader_module": "torchcell.datasets.scerevisiae.duveau2021",
         # One record per Supplementary File 6 data row.
         "expected_count": 41,
         "provenance": Provenance(
@@ -6837,6 +6838,7 @@ PROMOTER_ACTIVITY_DATASETS: dict[str, dict[str, Any]] = {
     "promoter_activity_ems_duveau2021": {
         "root": "data/torchcell/promoter_activity_ems_duveau2021",
         "dataset_class": "PromoterActivityEmsDuveau2021Dataset",
+        "loader_module": "torchcell.datasets.scerevisiae.duveau2021",
         # 97 released EMS strains, every one stored (the ANEUPLOIDY and MULTIGENIC
         # rows of four of them on their own leaves).
         "expected_count": 97,
@@ -6856,6 +6858,7 @@ PROMOTER_ACTIVITY_DATASETS: dict[str, dict[str, Any]] = {
     "promoter_activity_ems_retest_duveau2021": {
         "root": "data/torchcell/promoter_activity_ems_retest_duveau2021",
         "dataset_class": "PromoterActivityEmsRetestDuveau2021Dataset",
+        "loader_module": "torchcell.datasets.scerevisiae.duveau2021",
         # 41 Supplementary File 6 rows name 40 EMS strains (YPW54 heads two rows with
         # one reading), every one stored.
         "expected_count": 40,
@@ -6875,6 +6878,41 @@ PROMOTER_ACTIVITY_DATASETS: dict[str, dict[str, Any]] = {
             page=_DUVEAU2021_PAGE,
         ),
     },
+    "promoter_reporter_keren2013": {
+        "root": "data/torchcell/promoter_reporter_keren2013",
+        "dataset_class": "PromoterReporterKeren2013Dataset",
+        "loader_module": "torchcell.datasets.scerevisiae.keren2013",
+        # The loader keeps its quotes in one dict rather than as module attributes.
+        "sourced_values_attr": "SOURCED_VALUES",
+        # L2 re-reads Table S3 from the store's raw/ and compares every reading.
+        "released_values": True,
+        # L4: the measured promoters' genes against the S288C gene universe.
+        "sgd_gene_containment": True,
+        "raw_mirror": "torchcell-raw/kerenPromotersMaintainTheir2013",
+        # Every numeric cell of Table S3: 859 strains x 10 conditions = 8,590 cells,
+        # less the 177 the release writes as "NaN" (no number to store).
+        "expected_count": 8413,
+        # The released activity is background-subtracted and floored at the
+        # condition's detection level; the smallest released number is 0.
+        "minimum": 0.0,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/kerenPromotersMaintainTheir2013/si/"
+                "si2.xlsx (msb201359-s2.xlsx, PMC3817408), sheet 'Table S3'"
+            ),
+            citation_key="kerenPromotersMaintainTheir2013",
+            sha256=("df8963a15f24b4f0892fb72c28f00524ca13108f40998e8d8d35df2cdf8359cc"),
+            method=(
+                "one record per numeric Table S3 cell: the promoter activity of one "
+                "library strain (a native promoter driving Venus at the HIS3 locus) "
+                "in one of the ten growth conditions"
+            ),
+            page=(
+                "Mol Syst Biol 9:701 (doi:10.1038/msb.2013.59); Supplementary "
+                "Tables S1-S3"
+            ),
+        ),
+    },
 }
 
 
@@ -6884,16 +6922,29 @@ def verify_promoter_activity_dataset(
     """One PROMOTER_ACTIVITY_DATASETS entry's report (written by the caller).
 
     The genome is opened only if a record names a promoter gene to resolve; a store
-    whose records carry the promoter by name alone never touches it. The loader's
-    sourced values are re-read against the library mirror when it is mounted.
+    whose records carry the promoter by name alone never touches it. The sourced
+    values of the entry's ``loader_module`` are re-read against the library mirror
+    when it is mounted: every ``SourcedValue`` attribute of the module, or the values
+    of the dict its ``sourced_values_attr`` names. An entry may declare two more
+    rules:
+
+    - ``released_values`` (Keren 2013): L2 re-reads the released workbook from the
+      store's own ``raw/`` directory with the loader's ``read_release`` and compares
+      every stored number with the release's number for its reading
+      (``l2_released_values``), so the store holds exactly what the release holds.
+    - ``sgd_gene_containment`` (Keren 2013): L4, the measured promoters' genes
+      against the S288C gene universe, a report-class finding.
+
+    ``minimum`` (default 0.0) is the floor of the value-fidelity rule.
     """
-    import torchcell.datasets.scerevisiae.duveau2021 as duveau
     from torchcell.verification.promoter_activity import (
+        l2_released_values,
         verify_promoter_activity_dataset_streaming,
     )
     from torchcell.verification.sourced import audit_sourced_value, library_available
 
     spec = PROMOTER_ACTIVITY_DATASETS[name]
+    loader = importlib.import_module(spec["loader_module"])
     root = abs_root or osp.join(data_root, spec["root"])
     report = verify_promoter_activity_dataset_streaming(
         lambda: stream_records(root),
@@ -6901,17 +6952,40 @@ def verify_promoter_activity_dataset(
         provenance=spec["provenance"],
         expected_count=spec["expected_count"],
         resolve_gene_name=lambda gene: _genome(data_root).resolve_gene_name(gene),
+        minimum=spec.get("minimum", 0.0),
     )
+    if spec.get("released_values", False):
+        release = loader.read_release(osp.join(root, "raw", loader.TABLES_NAME))
+        measured = release[release["activity"].notna()]
+        released: dict[str, float] = {}
+        for row in measured.itertuples(index=False):
+            well_id = loader.reading_id(str(row.condition), str(row.internal_id))
+            released[well_id] = float(cast(float, row.activity))
+        report.add(l2_released_values(stream_records(root), released))
+    if spec.get("sgd_gene_containment", False):
+        report.add(
+            _l4_rnaseq_gene_containment(
+                _sgd_gene_set(data_root),
+                {
+                    str(record["experiment"]["phenotype"]["promoter_gene"])
+                    for record in stream_records(root)
+                },
+            )
+        )
     library_root = osp.join(data_root, "torchcell-library")
     if library_available(library_root):
-        for value in vars(duveau).values():
+        attr = spec.get("sourced_values_attr")
+        values = (
+            vars(loader).values() if attr is None else getattr(loader, attr).values()
+        )
+        for value in values:
             if isinstance(value, SourcedValue):
                 report.add(audit_sourced_value(value, library_root))
     return report
 
 
 def run_promoter_activity(data_root: str) -> bool:
-    """Verify yeast promoter-activity datasets (L0-L3). True if all pass."""
+    """Verify yeast promoter-activity datasets (L0-L4). True if all pass."""
     all_passed = True
     for name, spec in PROMOTER_ACTIVITY_DATASETS.items():
         report = verify_promoter_activity_dataset(name, data_root)

@@ -84,7 +84,6 @@ def _pins_from_constants(
             name: m.RAW_SHA256[name] for name in m.RAW_FILES
         },
         "PooledPromoterExpressionVaishnav2022Dataset": lambda: dict(m.RAW_FILES),
-        "PromoterReporterKeren2013Dataset": lambda: dict(m.RAW_FILES),
         "IsolateGrowthPeter2018Dataset": lambda: {
             m.PHENO_NAME: m.PHENO_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
@@ -426,6 +425,7 @@ def _pins_from_constants(
         },
         "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
         "PooledBarcodeMpraRenganaath2020Dataset": lambda: dict(m.RAW_FILES),
+        "PromoterReporterKeren2013Dataset": lambda: dict(m.RAW_FILES),
         "ProteinAbundanceChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
         "ProteinFoldChangeChong2015Dataset": lambda: {m.S4_NAME: m.S4_SHA256},
         "ProteinMoleculesChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},

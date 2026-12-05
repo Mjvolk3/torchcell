@@ -2988,6 +2988,12 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "expected_unperturbed": 1183,
         "expected_duplicated_pairs": 8,
     }
+    # Keren 2013 joins Duveau 2021's three stores in the promoter-activity family.
+    assert _oracles(runners.PROMOTER_ACTIVITY_DATASETS)[
+        "promoter_reporter_keren2013"
+    ] == (8413)
+    keren_spec = runners.PROMOTER_ACTIVITY_DATASETS["promoter_reporter_keren2013"]
+    assert keren_spec["minimum"] == 0.0
     assert runners.MIN_JACKSON_FEATURE_CONTAINMENT == 0.999
     assert _oracles(runners.FULL_LENGTH_SINGLE_CELL_DATASETS) == {
         "single_cell_nacl_gasch2017": 163
@@ -3076,7 +3082,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
-        + 3  # PROMOTER_ACTIVITY_DATASETS
+        + 4  # PROMOTER_ACTIVITY_DATASETS
         + 1  # POOLED_BARCODE_MPRA_DATASETS
     )
     assert all(

@@ -127,6 +127,9 @@ from .jariani2020 import (
     ScRnaSeqLagPhaseJariani2020Dataset as ScRnaSeqLagPhaseJariani2020Dataset,
 )
 from .kemmeren2014 import MicroarrayKemmeren2014Dataset as MicroarrayKemmeren2014Dataset
+from .keren2013 import (
+    PromoterReporterKeren2013Dataset as PromoterReporterKeren2013Dataset,
+)
 from .kofoed2015 import (
     BarcodeIntensityKofoed2015Dataset as BarcodeIntensityKofoed2015Dataset,
 )
@@ -510,6 +513,8 @@ guo2018_datasets = [
     "CrisprOrfSmorfDeletionGuo2018Dataset",
 ]
 
+keren2013_datasets = ["PromoterReporterKeren2013Dataset"]
+
 kuroda2019_datasets = [
     "ToleranceFactorKuroda2019Dataset",
     "OpticalDensityKuroda2019Dataset",
@@ -656,6 +661,7 @@ __all__ = (
     + flynn2020_datasets
     + gameiro2025_datasets
     + guo2018_datasets
+    + keren2013_datasets
     + kuroda2019_datasets
     + lahtvee2017_datasets
     + mavor2016_datasets

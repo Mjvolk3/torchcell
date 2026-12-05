@@ -195,6 +195,7 @@ from torchcell.adapters import (
     PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Adapter,
+    PromoterReporterKeren2013Adapter,
     PromoterReporterMohiuddin2022Adapter,
     ProteinAbundanceChong2015Adapter,
     ProteinAbundanceNativeprGfpWeill2018Adapter,
@@ -597,6 +598,7 @@ from torchcell.datasets.scerevisiae.jariani2020 import (
     ScRnaSeqLagPhaseJariani2020Dataset,
 )
 from torchcell.datasets.scerevisiae.kemmeren2014 import MicroarrayKemmeren2014Dataset
+from torchcell.datasets.scerevisiae.keren2013 import PromoterReporterKeren2013Dataset
 from torchcell.datasets.scerevisiae.kofoed2015 import (
     BarcodeIntensityKofoed2015Dataset,
     PBodyKofoed2015Dataset,
@@ -894,6 +896,7 @@ dataset_adapter_map: dict[type, type] = {
     PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Dataset: PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Dataset: PromoterActivitySingleSiteDuveau2021Adapter,
+    PromoterReporterKeren2013Dataset: PromoterReporterKeren2013Adapter,
     ProteinAbundanceChong2015Dataset: ProteinAbundanceChong2015Adapter,
     ProteinAbundanceNativeprGfpWeill2018Dataset: ProteinAbundanceNativeprGfpWeill2018Adapter,
     ProteinAbundanceNop1prGfpWeill2018Dataset: ProteinAbundanceNop1prGfpWeill2018Adapter,

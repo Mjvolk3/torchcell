@@ -307,6 +307,9 @@ from .kang2026_adapter import (
 from .kemmeren2014_adapter import (
     MicroarrayKemmeren2014Adapter as MicroarrayKemmeren2014Adapter,
 )
+from .keren2013_adapter import (
+    PromoterReporterKeren2013Adapter as PromoterReporterKeren2013Adapter,
+)
 from .kofoed2015_adapter import (
     BarcodeIntensityKofoed2015Adapter as BarcodeIntensityKofoed2015Adapter,
 )
@@ -901,6 +904,8 @@ gibney2013_adapters = ["HeatShockSurvivalGibney2013Adapter"]
 
 jakobson2025_adapters = ["ProteomeSegregantJakobson2025Adapter"]
 
+keren2013_adapters = ["PromoterReporterKeren2013Adapter"]
+
 kofoed2015_adapters = ["BarcodeIntensityKofoed2015Adapter", "PBodyKofoed2015Adapter"]
 
 kuroda2019_adapters = [
@@ -1121,6 +1126,7 @@ __all__ = (
     + gasch2017_adapters
     + gibney2013_adapters
     + jakobson2025_adapters
+    + keren2013_adapters
     + kofoed2015_adapters
     + kuroda2019_adapters
     + lahtvee2017_adapters

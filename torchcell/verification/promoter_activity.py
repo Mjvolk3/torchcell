@@ -251,3 +251,60 @@ def l0_structural_streaming(
     from torchcell.verification.levels import l0_structural
 
     return l0_structural((record["experiment"] for record in records), validator)
+
+
+def l2_released_values(
+    records: Iterable[Record], released: dict[str, float], tolerance: float = 0.0
+) -> LevelResult:
+    """L2: every record's signal is the release's own number for that reading.
+
+    ``released`` maps a reading's ``well_id`` to the number the release holds for it,
+    and holds ONLY the readings the release gives a number for. The rule fails on a
+    record keyed to a reading the release does not hold, on a signal that differs from
+    the released one by more than ``tolerance``, and on a released reading no record
+    carries, so the store holds exactly what the release holds.
+    """
+    unknown: list[str] = []
+    drifted: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    n = 0
+    worst = 0.0
+    for record in records:
+        n += 1
+        phenotype = record["experiment"]["phenotype"]
+        well_id = str(phenotype["well_id"])
+        if well_id not in released:
+            unknown.append(well_id)
+            continue
+        seen.add(well_id)
+        delta = abs(float(phenotype["promoter_activity"]) - released[well_id])
+        worst = max(worst, delta)
+        if delta > tolerance:
+            drifted.append({"well_id": well_id, "delta": delta})
+    unstored = sorted(set(released) - seen)
+    passed = not unknown and not drifted and not unstored
+    return LevelResult(
+        level=Level.L2,
+        name="released_values",
+        passed=passed,
+        message=(
+            f"all {n} records carry the released number of their reading "
+            f"(largest difference {worst:g}); every one of the {len(released)} "
+            "released readings is stored"
+            if passed
+            else f"{len(unknown)} records name a reading the release does not hold, "
+            f"{len(drifted)} differ from the released number, {len(unstored)} released "
+            "readings are not stored"
+        ),
+        details={
+            "n_records": n,
+            "n_released": len(released),
+            "largest_difference": worst,
+            "n_unknown": len(unknown),
+            "n_drifted": len(drifted),
+            "n_unstored": len(unstored),
+            "unknown": unknown[:20],
+            "drifted": drifted[:20],
+            "unstored": unstored[:20],
+        },
+    )

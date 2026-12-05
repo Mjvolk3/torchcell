@@ -48,7 +48,10 @@ powder, not a sentence of this paper, and is noted on the medium. 30 C; 6 h (YEP
 
 REFERENCE. The corrected fluorescence is total fluorescence minus the autofluorescence
 estimated from all strains in a medium, so the untagged parent's corrected fluorescence
-is 0 by construction, and that is the abundance reference. No CV of an untagged
+is 0 by construction, and that is the abundance reference. Its ``n_replicates`` of 1
+is not a measurement count: the schema requires one positive count per stated key and
+forbids a per-key gap beside a stated value, and a value defined by construction is
+one value, so 1 is the minimum the schema accepts. No CV of an untagged
 population was measured or could be defined on a zero-mean signal, so the noise
 reference carries a typed per-key gap on ``protein_noise_cv`` instead of a number.
 
@@ -65,7 +68,8 @@ RELEASED AND NOT STORED (each is counted in the build ledger or by
 * Table S2 (``si/si4.xls``, 2,204 rows): a GFP log2 ratio and an mRNA (microarray) log2
   ratio of SD over YEPD per ORF. NOT LOADED HERE and flagged for the owner. The protein
   column restates the Table S1 contrast (2,145 rows agree with Table S1's ``Log2``
-  within 1.3e-3; 59 rows carry a ratio where Table S1 prints only one medium), and the
+  within 1.3e-3; 59 rows carry a ratio where Table S1 prints no ``Log2``: 54 with one
+  medium's abundance, 5 with neither, so these 59 are not derivable from the stores), and the
   mRNA column is a different assay on untagged strains whose array design the SI does
   not state. Both are representable (``ProteinFoldChangePhenotype``,
   ``MicroarrayExpressionRatioPhenotype``) and wait for a follow-up loader.
@@ -724,6 +728,7 @@ def abundance_record(
         phenotype_reference=ProteinAbundancePhenotype(
             protein_abundance={row.orf: 0.0},
             protein_abundance_se=None,
+            # 0 by construction, not measured: 1 is the schema's minimum count
             n_replicates={row.orf: 1},
             measurement_type=ABUNDANCE_MEASUREMENT_TYPE,
         ),

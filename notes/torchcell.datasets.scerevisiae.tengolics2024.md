@@ -30,3 +30,19 @@ Built under slurm (jobs 8398 amino acid, 8399 untargeted, 8400 TCA) with `--reti
 
 Held-out rows are strains for which the release gives no Peter 2018 genome (minimal-criterion rule: no host sequence); counted in released, not stored.
 Processed store sizes: 47 MB, 49 MB, 45 MB.
+
+## 2026.12.04 - Independent review and rebuild
+
+Fixed: released values were parsed with `pd.to_numeric`, which is not correctly rounded in pandas 2.3.3, so some stored doubles differed from the released ones in the last digits (Dataset S1 Proline of `Scer_HN15`: released `-0.00317719719138408`, stored `-0.003177197191384`). The L2 fidelity rule did not catch it because it read the release through the same parser. `_as_float` now parses each cell with Python `float()`; a test pins that value. Rebuilt under slurm (jobs 8403, 8404, 8405, `--retire-existing --verify`), all `VERIFY OUTCOME: passed`. Every stored strain-level profile (108, 50, 102) matches the released cells exactly, and every stored replicate value is a released value.
+
+Recount from the raw workbooks (profiles = records):
+
+| Store | Released profiles | Stored | Held out | Released values | Stored values |
+|---|---|---|---|---|---|
+| Amino acid (S1) | 780 | 652 | 128 (17 strains, no Peter 2018 id in Dataset S6) | 14820 | 12388 |
+| Untargeted (S2) | 1328 | 890 | 438 (17 no Peter id, 3 not listed in Dataset S6) | 103584 | 69420 |
+| TCA (S3) | 822 | 532 | 290 (17 no Peter id, 7 not listed in Dataset S6) | 6576 | 4256 |
+
+Total: 2930 released, 2074 stored, 856 held out for the owner to decide. Strains held out because their Peter id is missing from the genome panel: 0. All 11 paper and SI quotes are verbatim at the stated `paper.md` / `si/si1.md` lines; the six description-sheet quotes are verbatim in their workbooks.
+
+Still flagged for review: 40 Dataset S1 strain-level profiles (20 isolates with no replicate rows) carry `n_replicates` 6, the lowest count the sheet releases; the 14 stored Dataset S3 cultures with tied OD are paired in release order.

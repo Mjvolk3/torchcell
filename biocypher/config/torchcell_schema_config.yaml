@@ -647,6 +647,25 @@ protein synthesis rate phenotype:
         censoring: str
 # --- end #857 ---
 
+# --- begin #1318: the ribosome-profiling translation family ---
+# Per-gene ribosome footprint read counts beside the matched mRNA read counts of one
+# profiled sample (RibosomeProfilingTranslationPhenotype): the two dicts keyed by the
+# released gene identifier are JSON strings, as for protein synthesis rate; mrna_count
+# is null only on a profile with no matched mRNA library. Every field but
+# provenance_gaps is projected, named by its field.
+ribosome profiling translation phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        ribosome_footprint_count: str
+        mrna_count: str
+        measurement_type: str
+        replicate_id: str
+# --- end #1318 ---
+
 # --- begin #921: the phosphosite intensity family ---
 # Per-site phosphopeptide precursor intensity in one sample
 # (PhosphositeIntensityPhenotype): the three dicts keyed by site key
@@ -994,6 +1013,7 @@ phenotype member of:
             product titer phenotype,
             protein turnover phenotype,
             protein synthesis rate phenotype,
+            ribosome profiling translation phenotype,
             phosphosite intensity phenotype,
             flux phenotype,
             promoter activity phenotype,

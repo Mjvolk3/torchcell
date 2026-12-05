@@ -244,6 +244,9 @@ from .lopez2024_adapter import (
 from .lopez2024_adapter import (
     IsobutanolValidatedLopez2024Adapter as IsobutanolValidatedLopez2024Adapter,
 )
+from .mcmanus2014_adapter import (
+    RibosomeProfilingMcManus2014Adapter as RibosomeProfilingMcManus2014Adapter,
+)
 from .menasalvas2025_adapter import (
     IsoprenolSelectionMenasalvas2025Adapter as IsoprenolSelectionMenasalvas2025Adapter,
 )
@@ -550,6 +553,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+mcmanus2014_adapters = ["RibosomeProfilingMcManus2014Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +681,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + mcmanus2014_adapters
     + ecoli_adapters
     + pputida_adapters
 )

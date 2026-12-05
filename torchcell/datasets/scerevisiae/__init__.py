@@ -48,6 +48,9 @@ from .lopez2024 import (
 from .lopez2024 import (
     IsobutanolValidatedLopez2024Dataset as IsobutanolValidatedLopez2024Dataset,
 )
+from .mcmanus2014 import (
+    RibosomeProfilingMcManus2014Dataset as RibosomeProfilingMcManus2014Dataset,
+)
 from .messner2021 import ProteomeMessner2021Dataset as ProteomeMessner2021Dataset
 from .messner2023 import ProteomeMessner2023Dataset as ProteomeMessner2023Dataset
 from .mormino2022 import CrispriMormino2022Dataset as CrispriMormino2022Dataset
@@ -205,6 +208,8 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+mcmanus2014_datasets = ["RibosomeProfilingMcManus2014Dataset"]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -252,5 +257,6 @@ __all__ = (
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets
+    + mcmanus2014_datasets
     + yoshikawa_datasets
 )

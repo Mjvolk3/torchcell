@@ -3724,7 +3724,7 @@ POOLED_BARCODE_MPRA_DATASETS: dict[str, dict[str, Any]] = {
             source_uri=(
                 "$DATA_ROOT/torchcell-raw/"
                 "renganaathSystematicIdentificationCisregulatory2020/si/si9.xls "
-                "(eLife Supplementary file 5, the oligo count workbook) and "
+                "(eLife Supplementary file 2, the oligo count workbook) and "
                 "si/si8.xlsx (the oligo design table)"
             ),
             citation_key="renganaathSystematicIdentificationCisregulatory2020",

@@ -260,6 +260,14 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "type_statement": "ANEUPLOIDY; DUPLICATION",
         "released_designation": "chr01_1_230218",
     },
+    # #1452: a binding location is a BED interval, so its end is past its start; the
+    # row is Rossi 2021's first released ChExMix location (GSM4449150).
+    "torchcell.datamodels.schema.BindingPeak": {
+        "chromosome": "chrXII",
+        "start": 490245,
+        "end": 490246,
+        "score": 1000,
+    },
     # The generic builder fills every str field with one value, which the #987 leaf's
     # keying rule refuses; a frameshift row released without a code is keyed by its
     # Gene, verbatim.

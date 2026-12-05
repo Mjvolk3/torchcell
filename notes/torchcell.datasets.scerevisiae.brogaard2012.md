@@ -1,0 +1,58 @@
+---
+id: k27sbvlkpa5gpknsae3vlwf
+title: Brogaard2012
+desc: ''
+updated: 1796498298643
+created: 1796498298643
+---
+
+## 2026.12.05 - Loader, schema leaf and count accounting
+
+Loader: `torchcell/datasets/scerevisiae/brogaard2012.py`, class `NucleosomePositionBrogaard2012Dataset`. Tests: `tests/torchcell/datasets/scerevisiae/test_brogaard2012.py`. Citation key `brogaardMapNucleosomePositions2012`, doi 10.1038/nature11142, tracking issue #1442, schema gap #1469.
+
+### What is stored
+
+One record is one released map. The mapped sample is one strain in one condition with six mapping experiments combined, so the calls of a map are features of one measurement and share the genotype and the environment.
+
+| record | map | Supplementary Table | mirror file | sha256 (first 12) | released rows | stored calls |
+|---|---|---|---|---|---|---|
+| 0 | unique | 2 | `si/si5.txt` | `8e2b583c32a1` | 67,543 | 67,543 |
+| 1 | redundant | 3 | `si/si4.txt` | `c6ed9f60b55f` | 351,264 | 351,264 |
+| total | | | | | 418,807 | 418,807 |
+
+Released rows 418,807, stored calls 418,807 in 2 records, withheld 0. The counts are asserted against the mirror by the `data`-marked tests of the test file and written by every build to `preprocess/release_ledger.json`, whose model refuses a table whose stored calls differ from its released rows.
+
+Each row is stored as printed: chromosome name (`chrI` to `chrXVI`), position, NCP score, NCP score/noise ratio. The files carry no header; the column meaning is sourced to the legends of Supplementary Tables 2 and 3 (`SOURCED_VALUES["table_2_columns"]`, `["table_3_columns"]`).
+
+### Findings recorded, not reconciled
+
+- Every row of the unique map appears in the redundant map with the same two scores (67,543 of 67,543). Both tables are stored because both are released.
+- The Supplementary Methods give a second pair of counts (67,517 unique and 355,923 redundant) in the read-alignment paragraph. The main text, the nucleosome-selection paragraph and both files give 67,543 and 351,264. Stored under `SOURCED_VALUES["other_counts"]`.
+- The culture sentence prints the YPD recipe as 10% yeast extract, 20% peptone and 20% dextrose, ten times the standard recipe. The medium is stored under its released name YPD with the library recipe; the sentence is its provenance and the printed percentages are not stored as component amounts.
+- The stated redundant threshold is a ratio of at least 0.40; the smallest released ratio is 0.400 in the redundant table and 0.404 in the unique table.
+- The release does not say whether the position column is 0-based or 1-based. It is stored as printed on the build the source names (UCSC SAC2), as a released name.
+- `si/si1.docx` in the mirror is the authors' list of changes for a revision, not the Supplementary Methods. The loader does not read it. The Supplementary Methods are in the Supplementary Information PDF, read through its MinerU OCR (`si/si3.md` in the literature mirror).
+
+### Typed gaps
+
+- `Environment.temperature` and `Environment.aerobicity`: not stated in the paper or the Supplementary Information.
+- `phenotype_reference.nucleosomes`: no map of the untagged BY4741 parent exists, because the mapping chemistry cleaves from the engineered H4S47C cysteine.
+
+### Genotype
+
+BY4741 with the H4S47C substitution in `HHF1` and `HHF2` replaced by a ura3 marker. The paper names both genes by symbol, so each is a `ReleasedIdentifierPerturbation` under the released symbol (kinds `sequence_allele` and `deletion`). No annotation is consulted.
+
+### Schema change
+
+`NucleosomePositionPhenotype`, `NucleosomeCall`, `NucleosomeMapKind` and the experiment pair, additive. Record: `database/schema_changes/2026-12-05-nucleosome-position-phenotype.json` (rebuild scope `full_kg_rebuild` because the three unions and two maps gain a member; the PR needs the `schema-breaking` label and the record needs its `pr` once the PR is open). The graph node class for the new phenotype belongs to the registration step; until it exists `test_phenotype_classes_and_node_classes_are_in_bijection` fails.
+
+### Store size estimate
+
+`experiments/database/scripts/brogaard2012_store_size_estimate.py` builds a slice store from the first rows of both tables and takes `du -sb` of its processed directory.
+
+| slice calls | processed bytes | bytes per call | scaled to 418,807 calls |
+|---|---|---|---|
+| 12,000 | 580,058 | 48.34 | 0.0202 GB |
+| 48,000 | 2,132,442 | 44.43 | 0.0186 GB |
+
+Estimate: about 0.02 GB for the one dataset class.

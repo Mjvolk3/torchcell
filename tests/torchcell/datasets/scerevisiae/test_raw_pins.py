@@ -117,6 +117,10 @@ def _pins_from_constants(
             m.REPLICATES_TSV_FILENAME: m.REPLICATES_TSV_SHA256,
             m.DESIGN_D_FILENAME: m.DESIGN_D_SHA256,
         },
+        "ProteinAbundanceChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
+        "ProteinMoleculesChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
+        "ProteinFoldChangeChong2015Dataset": lambda: {m.S4_NAME: m.S4_SHA256},
+        "LocalizationChong2015Dataset": lambda: {m.S2_NAME: m.S2_SHA256},
         "IsobutanolScreenLopez2024Dataset": lambda: {m._XLSX_FILENAME: m._XLSX_SHA256},
         "IsobutanolValidatedLopez2024Dataset": lambda: {
             m._XLSX_FILENAME: m._XLSX_SHA256

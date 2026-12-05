@@ -414,6 +414,7 @@ from .wetmore2015_adapter import RbTnseqWetmore2015Adapter as RbTnseqWetmore2015
 from .wildenhain2015_adapter import (
     EnvChemgenWildenhain2015Adapter as EnvChemgenWildenhain2015Adapter,
 )
+from .xia2022_adapter import ProteomeXia2022Adapter as ProteomeXia2022Adapter
 from .xue2025_adapter import FattyAcidXue2025Adapter as FattyAcidXue2025Adapter
 from .yoshida2012_adapter import (
     OrganicAcidYoshida2012Adapter as OrganicAcidYoshida2012Adapter,
@@ -550,6 +551,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+xia2022_adapters = ["ProteomeXia2022Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +679,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + xia2022_adapters
     + ecoli_adapters
     + pputida_adapters
 )

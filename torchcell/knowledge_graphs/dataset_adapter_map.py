@@ -153,6 +153,7 @@ from torchcell.adapters import (
     Nguessan2025Adapter,
     NucleosomePositionBrogaard2012Adapter,
     OrganicAcidYoshida2012Adapter,
+    OverexpressionToxicitySopko2006Adapter,
     PBodyKofoed2015Adapter,
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
@@ -562,6 +563,9 @@ from torchcell.datasets.scerevisiae.sameith2015 import (
 from torchcell.datasets.scerevisiae.sgd import GeneEssentialitySgdDataset
 from torchcell.datasets.scerevisiae.smith2006 import FattyAcidSmith2006Dataset
 from torchcell.datasets.scerevisiae.smith2016 import CrispriChemgenSmith2016Dataset
+from torchcell.datasets.scerevisiae.sopko2006 import (
+    OverexpressionToxicitySopko2006Dataset,
+)
 from torchcell.datasets.scerevisiae.su2023 import (
     BulkDilutionRnaseqSu2023Dataset,
     ScRnaseqSu2023Dataset,
@@ -715,6 +719,7 @@ dataset_adapter_map: dict[type, type] = {
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
     NucleosomePositionBrogaard2012Dataset: NucleosomePositionBrogaard2012Adapter,
+    OverexpressionToxicitySopko2006Dataset: OverexpressionToxicitySopko2006Adapter,
     PBodyKofoed2015Dataset: PBodyKofoed2015Adapter,
     PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Dataset: PromoterActivityEmsRetestDuveau2021Adapter,

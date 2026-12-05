@@ -153,6 +153,9 @@ from .sameith2015 import (
 )
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
 from .smith2016 import CrispriChemgenSmith2016Dataset as CrispriChemgenSmith2016Dataset
+from .sopko2006 import (
+    OverexpressionToxicitySopko2006Dataset as OverexpressionToxicitySopko2006Dataset,
+)
 from .su2023 import BulkDilutionRnaseqSu2023Dataset as BulkDilutionRnaseqSu2023Dataset
 from .su2023 import ScRnaseqSu2023Dataset as ScRnaseqSu2023Dataset
 from .sun2013 import (
@@ -375,6 +378,8 @@ mira2010_datasets = ["EnvChemgenMira2010Dataset"]
 
 momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
+sopko2006_datasets = ["OverexpressionToxicitySopko2006Dataset"]
+
 su2023_datasets = ["ScRnaseqSu2023Dataset", "BulkDilutionRnaseqSu2023Dataset"]
 
 tengolics2024_datasets = [
@@ -454,6 +459,7 @@ __all__ = (
     + mcglincy2021_datasets
     + mira2010_datasets
     + momen_roknabadi_datasets
+    + sopko2006_datasets
     + su2023_datasets
     + tengolics2024_datasets
 )

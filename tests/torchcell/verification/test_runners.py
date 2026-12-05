@@ -2728,6 +2728,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # Aulakh 2025 Table S15: every released row, once per stored column
         "env_metal_depletion_fitness_aulakh2025": 80833,
         "heat_shock_survival_gibney2013": 7217,
+        "overexpression_toxicity_sopko2006": 1537,
         "trna_fitness_domingo2018": 4176,
     }
     assert {
@@ -2889,7 +2890,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 15  # METABOLITE_DATASETS
         + 12  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
-        + 30  # ENVIRONMENT_RESPONSE_DATASETS
+        + 31  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

@@ -261,7 +261,6 @@ def _pins_from_constants(
             f"{s['pmid']}_{s['stem']}_valuez.txt": s["valuez_sha256"] for s in m.SCREENS
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
-        "OverexpressionToxicitySopko2006Dataset": lambda: dict(m.RAW_PINS),
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "DegronGrowthValenti2025Dataset": lambda: dict(m.RAW_PINS),
         "HeatShockSurvivalGibney2013Dataset": lambda: {
@@ -333,6 +332,7 @@ def _pins_from_constants(
         },
         "ScRnaseqSu2023Dataset": lambda: dict(m.RAW_PINS),
         "TrnaFitnessDomingo2018Dataset": lambda: {m.TABLE_FILENAME: m.TABLE_SHA256},
+        "OverexpressionToxicitySopko2006Dataset": lambda: dict(m.RAW_PINS),
     }
     return by_class[cls.__name__]()
 

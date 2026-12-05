@@ -200,8 +200,8 @@ def test_encoder_is_deterministic_on_the_annotation_and_zero_for_absent_subtrees
     None
 ):
     vocab = _vocab()
-    torch.manual_seed(0)
-    enc = OntologyDagEncoder(vocab, state_dim=6, token_dim=4)
+    torch.manual_seed(1)
+    enc = OntologyDagEncoder(vocab, state_dim=16, token_dim=4)
     recs = _records()
     x = torch.stack(
         [vocab.vector(r["experiment"], r["experiment_reference"]) for r in recs]

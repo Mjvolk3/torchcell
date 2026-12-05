@@ -126,6 +126,13 @@ class PipelineConfig(BaseModel):
         description="No session starts while $DATA_ROOT has less free space than "
         "this; raw downloads and stores land there beside running training jobs.",
     )
+    min_root_free_gb: float = Field(
+        default=5.0,
+        ge=0,
+        description="No session starts while the root disk has less free space "
+        "than this: slurm writes job scripts there, so a full root fails every "
+        "sbatch on the machine.",
+    )
     max_store_gb: float = Field(
         default=100.0,
         gt=0,

@@ -88,6 +88,7 @@ class Context:
         supplements: Callable[[CandidateRun, OcrConfig], str] | None = None,
         accounts: AccountPool | None = None,
         free_gb: Callable[[], float] | None = None,
+        root_free_gb: Callable[[], float] | None = None,
     ):
         """Stamp the invocation with a run id and the pipeline's git state."""
         self.config = config
@@ -107,6 +108,7 @@ class Context:
         self.free_gb = free_gb or (
             lambda: shutil.disk_usage(os.environ["DATA_ROOT"]).free / 1e9
         )
+        self.root_free_gb = root_free_gb or (lambda: shutil.disk_usage("/").free / 1e9)
         self.gate = LaunchGate(config.limits.launch_interval_s, sleep)
         self.commit, self.dirty = pipeline or git_head(PIPELINE_CHECKOUT)
         self.run_id = f"{now()}-{self.commit[:8]}"
@@ -280,6 +282,15 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             record.check_message = (
                 f"only {free_gb:.0f} GB free under $DATA_ROOT, below the "
                 f"{ctx.config.min_free_gb:.0f} GB floor"
+            )
+            log("no_account", message=record.check_message)
+            return finish(StageStatus.pending)
+        root_gb = ctx.root_free_gb()
+        if root_gb < ctx.config.min_root_free_gb:
+            record.check_message = (
+                f"only {root_gb:.1f} GB free on the root disk, below the "
+                f"{ctx.config.min_root_free_gb:.0f} GB floor; slurm cannot write a "
+                "job script to a full root"
             )
             log("no_account", message=record.check_message)
             return finish(StageStatus.pending)

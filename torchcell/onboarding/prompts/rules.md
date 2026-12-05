@@ -32,8 +32,8 @@ you report done" lists apply to the stage that does each step.
 
 Operating constraints:
 
-- Work only inside the worktree, the raw-data mirror directory for this key, and
-  the dev data tree. Never touch the primary checkout or another branch.
+- Work only inside the worktree, the raw-data mirror directory for this key, the
+  dev data tree and your scratch directory. Write nothing under `/tmp`. Never touch the primary checkout or another branch.
 - Use `~/miniconda3/envs/torchcell/bin/python` with `PYTHONPATH` set to the
   worktree.
 - Delete nothing with `rm` outside `/tmp`; use `trash`.

@@ -245,6 +245,9 @@ def main() -> None:
         print(status_line(run) if run else f"{args.slug}: held by another process")
     elif args.command == "batch":
         ctx = Context(config)
+        # A status tag added since the last sync has no label yet, and editing an
+        # issue with a label GitHub does not know fails the report of every run.
+        ensure_labels()
         run_batch(
             [c.slug for c in read_batch(args.batch)],
             ctx,

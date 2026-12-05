@@ -104,6 +104,7 @@ class Stage(BaseModel):
             )
             or "no class named yet",
             "register_step": register_step(run),
+            "scratch_dir": str(scratch_dir(c.slug)),
         }
         text = (PROMPTS / "candidate.md").read_text() + "\n"
         text += (PROMPTS / f"{self.name}.md").read_text()
@@ -193,6 +194,95 @@ def in_worktree(run: CandidateRun, cmd: list[str]) -> subprocess.CompletedProces
     return subprocess.run(
         cmd, cwd=run.worktree, env=env, capture_output=True, text=True
     )
+
+
+def scratch_dir(slug: str) -> Path:
+    """One candidate's scratch directory, on the data disk.
+
+    Trial builds and downloads go here, never under ``/tmp``: that is the 70 GB
+    root disk, and filling it stops slurm for every user of the machine (the rerun
+    of 2026-12-04 lost four builds that way).
+    """
+    return Path(os.environ["DATA_ROOT"]) / "tmp" / "torchcell-onboarding" / slug
+
+
+SCHEMA_RECORDS = "database/schema_changes/*.json"
+_PR_UNSET = re.compile(r'"pr":\s*null')
+DRAFT_BODY = (
+    "Draft opened by the onboarding pipeline so that the branch's schema-change "
+    "record can name its pull request; the pr stage writes the body."
+)
+
+
+def unnamed_schema_records(run: CandidateRun) -> list[Path]:
+    """Schema-change records the branch adds that do not name a pull request yet."""
+    added = in_worktree(
+        run,
+        [
+            "git", "diff", "--name-only", "--diff-filter=A", "origin/main...HEAD",
+            "--", SCHEMA_RECORDS,
+        ],
+    ).stdout.split()  # fmt: skip
+    paths = [Path(run.worktree) / name for name in added]
+    return [p for p in paths if _PR_UNSET.search(p.read_text())]
+
+
+def pull_request_number(run: CandidateRun, *, draft_title: str) -> int:
+    """The branch's open pull request, opened as a draft when there is none."""
+    branch = run.candidate.branch
+    found = json.loads(
+        in_worktree(
+            run,
+            ["gh", "pr", "list", "--head", branch, "--state", "open", "--json", "number"],
+        ).stdout
+        or "[]"
+    )  # fmt: skip
+    if found:
+        return int(found[0]["number"])
+    pushed = in_worktree(run, ["git", "push", "--set-upstream", "origin", branch])
+    if pushed.returncode != 0:
+        raise RuntimeError(f"git push failed: {tail(pushed.stderr, 5)}")
+    created = in_worktree(
+        run,
+        [
+            "gh", "pr", "create", "--draft", "--base", "main", "--head", branch,
+            "--title", draft_title, "--body", DRAFT_BODY,
+        ],
+    )  # fmt: skip
+    if created.returncode != 0:
+        raise RuntimeError(f"gh pr create failed: {tail(created.stderr, 5)}")
+    return int(created.stdout.strip().rsplit("/", 1)[-1])
+
+
+def name_schema_record_pr(run: CandidateRun) -> str:
+    """Give every new schema-change record its pull request number; say what was done.
+
+    The record test fails a record whose ``pr`` is unset, and it runs with the
+    registry tests, long before the pr stage. So a branch that ships a record gets
+    its pull request here, as a draft, and the pr stage fills in the body.
+    """
+    records = unnamed_schema_records(run)
+    if not records:
+        return ""
+    number = pull_request_number(
+        run, draft_title=f"feat({run.candidate.slug}): {run.candidate.row_name}"
+    )
+    for path in records:
+        path.write_text(_PR_UNSET.sub(f'"pr": {number}', path.read_text()))
+    names = [str(p.relative_to(run.worktree)) for p in records]
+    committed = in_worktree(
+        run,
+        [
+            "git", "commit", "-m",
+            f"chore(schema): schema-change record names pull request #{number}",
+            "--", *names,
+        ],
+    )  # fmt: skip
+    if committed.returncode != 0:
+        raise RuntimeError(
+            f"commit failed: {tail(committed.stdout + committed.stderr)}"
+        )
+    return f"schema-change record names draft PR #{number}"
 
 
 def tail(text: str, lines: int = 25) -> str:
@@ -549,6 +639,7 @@ def check_register(run: CandidateRun) -> CheckResult:
                 + ", ".join(drift)
                 + f"; run `{register_command(run)}`, then test and commit",
             )
+    name_schema_record_pr(run)
     gates = repo_gates(run)
     if not gates.ok:
         return gates
@@ -616,12 +707,18 @@ def check_pr(run: CandidateRun) -> CheckResult:
         run,
         [
             "gh", "pr", "list", "--head", run.candidate.branch, "--state", "open",
-            "--json", "number,body",
+            "--json", "number,body,isDraft",
         ],
     )  # fmt: skip
     found: list[dict[str, object]] = json.loads(proc.stdout or "[]")
     if not found:
         return CheckResult(ok=False, message="no open pull request")
+    if found[0]["isDraft"]:
+        return CheckResult(
+            ok=False,
+            message=f"PR #{found[0]['number']} is still a draft: write its body with "
+            "`gh pr edit --body-file`, then `gh pr ready`",
+        )
     body = str(found[0]["body"])
     missing = [h for h in pr_headings() if h not in body.splitlines()]
     if missing:

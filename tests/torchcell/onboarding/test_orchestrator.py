@@ -93,6 +93,7 @@ def context(
         ensure_mirrored=lambda candidate, ocr: "already mirrored",
         supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
+        root_free_gb=lambda: 100.0,
     )
 
 
@@ -319,6 +320,7 @@ def test_run_batch_starts_a_candidate_once_it_becomes_resumable_and_then_returns
         ensure_mirrored=lambda candidate, ocr: "waiting",
         supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
+        root_free_gb=lambda: 100.0,
     )
     reported: list[str] = []
     orchestrator.run_batch(
@@ -398,6 +400,7 @@ def rotation(runner: FakeRunner, used: dict[str, float]) -> orchestrator.Context
         ensure_mirrored=lambda candidate, ocr: "already mirrored",
         supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
+        root_free_gb=lambda: 100.0,
         accounts=AccountPool(
             budgets,
             lambda name: {
@@ -458,6 +461,25 @@ def test_no_session_starts_when_the_data_disk_is_nearly_full(
     assert gate.check_message == (
         "only 9 GB free under $DATA_ROOT, below the 15 GB floor"
     )
+
+
+def test_no_session_starts_when_the_root_disk_is_nearly_full(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages, "STAGES", fake_stages({StageName.mirror: [True], StageName.gate: []})
+    )
+    runner = FakeRunner([])
+    ctx = context(runner)
+    ctx.root_free_gb = lambda: 0.02
+    run = orchestrator.advance(make_run(), ctx)
+    gate = run.stages[StageName.gate]
+    assert runner.calls == [] and gate.status is StageStatus.pending
+    assert gate.check_message == (
+        "only 0.0 GB free on the root disk, below the 5 GB floor; slurm cannot "
+        "write a job script to a full root"
+    )
+    assert orchestrator.resumable(run) is True
 
 
 def test_a_check_that_raises_fails_the_stage_and_not_the_batch(

@@ -217,7 +217,7 @@ def test_ci_check_gives_up_after_the_timeout(monkeypatch: pytest.MonkeyPatch) ->
     assert result.ok is False and result.message == "CI still pending after 120 s"
 
 
-def pr_gh(body: str | None, dirty: str = "") -> object:
+def pr_gh(body: str | None, dirty: str = "", draft: bool = False) -> object:
     """An ``in_worktree`` stand-in for the pull request check."""
 
     class Proc:
@@ -227,7 +227,9 @@ def pr_gh(body: str | None, dirty: str = "") -> object:
     def run(run: object, cmd: list[str]) -> Proc:
         if cmd[:2] == ["git", "status"]:
             return Proc(dirty)
-        found = [] if body is None else [{"number": 1400, "body": body}]
+        found = (
+            [] if body is None else [{"number": 1400, "body": body, "isDraft": draft}]
+        )
         return Proc(json.dumps(found))
 
     return run
@@ -262,6 +264,116 @@ def test_pr_check_requires_every_template_section(
     assert stages_module.check_pr(make_run()).message == "no open pull request"
     monkeypatch.setattr(stages_module, "in_worktree", pr_gh(full, dirty=" M a.py"))
     assert stages_module.check_pr(make_run()).message == "uncommitted changes:\nM a.py"
+    monkeypatch.setattr(stages_module, "in_worktree", pr_gh(full, draft=True))
+    draft = stages_module.check_pr(make_run())
+    assert not draft.ok and draft.message.startswith("PR #1400 is still a draft")
+
+
+class Done:
+    """A finished command, as ``in_worktree`` returns it."""
+
+    def __init__(self, stdout: str = "", returncode: int = 0) -> None:
+        """Hold the output and exit code a fake command reports."""
+        self.stdout, self.stderr, self.returncode = stdout, "", returncode
+
+
+def record_worktree(tmp_path: Path) -> tuple[CandidateRun, Path]:
+    record = tmp_path / "database" / "schema_changes" / "2026-12-04-leaf.json"
+    record.parent.mkdir(parents=True)
+    record.write_text('{\n  "slug": "leaf",\n  "pr": null,\n  "symbols": []\n}\n')
+    return make_run(str(tmp_path)), record
+
+
+def test_a_new_schema_record_gets_a_draft_pull_request_and_its_number(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run, record = record_worktree(tmp_path)
+    calls: list[list[str]] = []
+
+    def fake(run: object, cmd: list[str]) -> Done:
+        calls.append(cmd)
+        if cmd[:2] == ["git", "diff"]:
+            return Done("database/schema_changes/2026-12-04-leaf.json\n")
+        if cmd[:3] == ["gh", "pr", "list"]:
+            return Done("[]")
+        if cmd[:3] == ["gh", "pr", "create"]:
+            return Done("https://github.com/Mjvolk3/torchcell/pull/1401\n")
+        return Done()
+
+    monkeypatch.setattr(stages_module, "in_worktree", fake)
+    said = stages_module.name_schema_record_pr(run)
+    assert said == "schema-change record names draft PR #1401"
+    assert record.read_text() == (
+        '{\n  "slug": "leaf",\n  "pr": 1401,\n  "symbols": []\n}\n'
+    )
+    assert [c[:3] for c in calls] == [
+        ["git", "diff", "--name-only"],
+        ["gh", "pr", "list"],
+        ["git", "push", "--set-upstream"],
+        ["gh", "pr", "create"],
+        ["git", "commit", "-m"],
+    ]
+    create = calls[3]
+    assert "--draft" in create
+    assert create[create.index("--title") + 1] == "feat(albert2018): Albert 2018 (eQTL)"
+    assert calls[4][-2:] == ["--", "database/schema_changes/2026-12-04-leaf.json"]
+
+
+def test_an_open_pull_request_is_reused_and_a_named_record_is_left_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run, record = record_worktree(tmp_path)
+    calls: list[list[str]] = []
+
+    def fake(run: object, cmd: list[str]) -> Done:
+        calls.append(cmd)
+        if cmd[:2] == ["git", "diff"]:
+            return Done("database/schema_changes/2026-12-04-leaf.json\n")
+        if cmd[:3] == ["gh", "pr", "list"]:
+            return Done('[{"number": 1355}]')
+        return Done()
+
+    monkeypatch.setattr(stages_module, "in_worktree", fake)
+    assert stages_module.name_schema_record_pr(run) == (
+        "schema-change record names draft PR #1355"
+    )
+    assert '"pr": 1355' in record.read_text()
+    assert not any(c[:3] == ["gh", "pr", "create"] for c in calls)
+    calls.clear()
+    assert stages_module.name_schema_record_pr(run) == ""
+    assert [c[:2] for c in calls] == [["git", "diff"]]
+
+
+def test_a_refused_draft_pull_request_raises_with_the_reason(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run, record = record_worktree(tmp_path)
+
+    def fake(run: object, cmd: list[str]) -> Done:
+        if cmd[:2] == ["git", "diff"]:
+            return Done("database/schema_changes/2026-12-04-leaf.json\n")
+        if cmd[:3] == ["gh", "pr", "list"]:
+            return Done("[]")
+        if cmd[:3] == ["gh", "pr", "create"]:
+            failed = Done(returncode=1)
+            failed.stderr = "pull request create failed: No commits between"
+            return failed
+        return Done()
+
+    monkeypatch.setattr(stages_module, "in_worktree", fake)
+    with pytest.raises(RuntimeError, match="gh pr create failed: pull request"):
+        stages_module.name_schema_record_pr(run)
+    assert '"pr": null' in record.read_text()
+
+
+def test_every_prompt_names_a_scratch_directory_on_the_data_disk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    gate = next(s for s in STAGES if s.name is StageName.gate)
+    text = gate.prompt(make_run(), CONFIG)
+    assert f"`{tmp_path}/tmp/torchcell-onboarding/albert2018`" in text
+    assert "Write nothing under `/tmp`" in text
 
 
 def test_pr_prompt_carries_the_template_and_the_card_command(
@@ -481,6 +593,7 @@ def test_register_check_fails_when_the_registry_is_not_the_registrar_output(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     run = _registered_run()
+    monkeypatch.setattr(stages_module, "name_schema_record_pr", lambda run: "")
     monkeypatch.setattr(
         stages_module,
         "added_files",

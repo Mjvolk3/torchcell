@@ -181,6 +181,7 @@ from .fitness_browser_ecoli_adapter import (
 from .fitness_browser_putida_adapter import (
     RbTnseqFitnessBrowserPutidaAdapter as RbTnseqFitnessBrowserPutidaAdapter,
 )
+from .flynn2020_adapter import DmsHsp90Flynn2020Adapter as DmsHsp90Flynn2020Adapter
 from .foo2014_adapter import (
     IsopentenolTiterFoo2014Adapter as IsopentenolTiterFoo2014Adapter,
 )
@@ -699,6 +700,8 @@ duveau2021_adapters = [
 
 faure2022_adapters = ["ProteinFragmentComplementationFaure2022Adapter"]
 
+flynn2020_adapters = ["DmsHsp90Flynn2020Adapter"]
+
 gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
 gibney2013_adapters = ["HeatShockSurvivalGibney2013Adapter"]
@@ -860,6 +863,7 @@ __all__ = (
     + domingo2018_adapters
     + duveau2021_adapters
     + faure2022_adapters
+    + flynn2020_adapters
     + gasch2017_adapters
     + gibney2013_adapters
     + jakobson2025_adapters

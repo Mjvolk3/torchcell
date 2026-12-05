@@ -60,6 +60,7 @@ from torchcell.adapters import (
     DmiKuzmin2018Adapter,
     DmiKuzmin2020Adapter,
     DmMicroarraySameith2015Adapter,
+    DmsHsp90Flynn2020Adapter,
     DmsUbiquitinMavor2016Adapter,
     DoublingTimeCaglar2017Adapter,
     DoublingTimeDeChiara2022Adapter,
@@ -465,6 +466,7 @@ from torchcell.datasets.scerevisiae.duveau2021 import (
 from torchcell.datasets.scerevisiae.faure2022 import (
     ProteinFragmentComplementationFaure2022Dataset,
 )
+from torchcell.datasets.scerevisiae.flynn2020 import DmsHsp90Flynn2020Dataset
 from torchcell.datasets.scerevisiae.gasch2017 import SingleCellNaClGasch2017Dataset
 from torchcell.datasets.scerevisiae.gibney2013 import HeatShockSurvivalGibney2013Dataset
 from torchcell.datasets.scerevisiae.guo2018 import (
@@ -699,6 +701,7 @@ dataset_adapter_map: dict[type, type] = {
     CrisprSgs1SubstitutionGuo2018Dataset: CrisprSgs1SubstitutionGuo2018Adapter,
     CrisprSgs1TilingGuo2018Dataset: CrisprSgs1TilingGuo2018Adapter,
     DegronGrowthValenti2025Dataset: DegronGrowthValenti2025Adapter,
+    DmsHsp90Flynn2020Dataset: DmsHsp90Flynn2020Adapter,
     DmsUbiquitinMavor2016Dataset: DmsUbiquitinMavor2016Adapter,
     EnvChemgenMira2010Dataset: EnvChemgenMira2010Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,

@@ -55,6 +55,7 @@ from .duveau2021 import (
 from .faure2022 import (
     ProteinFragmentComplementationFaure2022Dataset as ProteinFragmentComplementationFaure2022Dataset,
 )
+from .flynn2020 import DmsHsp90Flynn2020Dataset as DmsHsp90Flynn2020Dataset
 from .gasch2017 import SingleCellNaClGasch2017Dataset as SingleCellNaClGasch2017Dataset
 from .gibney2013 import (
     HeatShockSurvivalGibney2013Dataset as HeatShockSurvivalGibney2013Dataset,
@@ -358,6 +359,8 @@ dong_datasets = ["RnaseqDong2021Dataset"]
 
 dutta2026_datasets = ["IsolateBarseqDutta2026Dataset"]
 
+flynn2020_datasets = ["DmsHsp90Flynn2020Dataset"]
+
 guo2018_datasets = [
     "CrisprSgs1TilingGuo2018Dataset",
     "CrisprSgs1SubstitutionGuo2018Dataset",
@@ -445,6 +448,7 @@ __all__ = (
     + brauer2008_datasets
     + dong_datasets
     + dutta2026_datasets
+    + flynn2020_datasets
     + guo2018_datasets
     + mavor2016_datasets
     + mcglincy2021_datasets

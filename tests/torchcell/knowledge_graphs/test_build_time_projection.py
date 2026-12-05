@@ -710,6 +710,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # McGlincy 2021 genome-scale CRISPRi guide fitness (Table S4)
         + 2  # Su 2023's single-cell and bulk dilution RNA-seq libraries
         + 2  # Yu 2021 chemostat proteome and amino acids
+        + 1  # bloom2013
         + 1  # brogaard2012
         + 1  # domingo2018
         + 3  # duveau2021
@@ -810,6 +811,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ProteomeTimecourseMartinPerez2017Dataset",
         "ProteomeYu2021Dataset",
         "ScRnaseqSu2023Dataset",
+        "SegregantGrowthBloom2013Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",
         "TcaMetaboliteTengolics2024Dataset",

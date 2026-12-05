@@ -18,6 +18,9 @@ from .aulakh2025 import (
 )
 from .baryshnikova2010 import SmfBaryshnikova2010Dataset as SmfBaryshnikova2010Dataset
 from .blank2005 import FluxBlank2005Dataset as FluxBlank2005Dataset
+from .bloom2013 import (
+    SegregantGrowthBloom2013Dataset as SegregantGrowthBloom2013Dataset,
+)
 from .bloom2019 import Bloom2019Dataset as Bloom2019Dataset
 from .boocock2025 import Boocock2025Dataset as Boocock2025Dataset
 from .brauer2008 import MicroarrayBrauer2008Dataset as MicroarrayBrauer2008Dataset
@@ -362,6 +365,8 @@ aulakh_datasets = [
 
 blank_datasets = ["FluxBlank2005Dataset"]
 
+bloom2013_datasets = ["SegregantGrowthBloom2013Dataset"]
+
 brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
 dong_datasets = ["RnaseqDong2021Dataset"]
@@ -461,6 +466,7 @@ __all__ = (
     + yoshikawa_datasets
     + aulakh_datasets
     + blank_datasets
+    + bloom2013_datasets
     + brauer2008_datasets
     + dong_datasets
     + dutta2026_datasets

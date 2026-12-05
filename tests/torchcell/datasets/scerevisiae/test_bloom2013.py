@@ -32,6 +32,7 @@ Q0045 (chrmt) do not.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -86,7 +87,17 @@ from torchcell.sequence.genome.registry import (
     GenomeManifest,
 )
 from torchcell.sequence.genome.scerevisiae import SCerevisiaeGenome
-from torchcell.verification.sourced import ProvenanceGap, ProvenanceGapReason
+from torchcell.verification import runners
+from torchcell.verification.report import Provenance, VerificationReport
+from torchcell.verification.segregant_growth_replicates import (
+    _audit_archive_quote,
+    verify_segregant_growth_replicates_streaming,
+)
+from torchcell.verification.sourced import (
+    ProvenanceGap,
+    ProvenanceGapReason,
+    SourcedValue,
+)
 
 _TAR_SHA = "53540d095958ae8c32509c04485f0d2d0948069c7647f828698d611899a9b4da"
 _S288C_SHA = "dbf065ffc3f5bbaa7554ef53c6861399eecc597fe058df5f81ba557944e3f86b"
@@ -1139,3 +1150,427 @@ def test_every_quote_is_a_substring_of_its_pinned_source() -> None:
     assert m.CROSS_QUOTE in text["paper.md"]
     assert m.MEDIA_QUOTE in text["paper.md"]
     assert m.INCUBATION_QUOTE in text["paper.md"]
+
+
+# --------------------------------------------------------------------------- #
+# The L0-L4 verifier (torchcell.verification.segregant_growth_replicates)
+# --------------------------------------------------------------------------- #
+class _Sequence(SimpleNamespace):
+    seq: str
+
+
+class _FastaGenome:
+    """S288C stand-in whose bases at the six synthetic marker positions are the
+    released reference alleles (chr01 A/C/G at 100/200/300, chr02 T/A at 50/60,
+    chr03 G at 10).
+    """
+
+    chr_to_nc = {1: "c1", 2: "c2", 3: "c3"}
+
+    def __init__(self, **_: Any) -> None:
+        def chromosome(length: int, bases: dict[int, str]) -> _Sequence:
+            seq = ["N"] * length
+            for position, base in bases.items():
+                seq[position - 1] = base
+            return _Sequence(seq="".join(seq))
+
+        self.fasta_dna = {
+            "c1": chromosome(300, {100: "A", 200: "C", 300: "G"}),
+            "c2": chromosome(60, {50: "T", 60: "A"}),
+            "c3": chromosome(10, {10: "G"}),
+        }
+
+
+_GENE_SET = {"YAL001C", "YBL001C", "YCL001W"}
+
+
+def _verify(
+    dataset: m.SegregantGrowthBloom2013Dataset,
+    records: list[dict[str, Any]] | None = None,
+    **overrides: Any,
+) -> VerificationReport:
+    kwargs: dict[str, Any] = {
+        "dataset_name": m.VERIFICATION_NAME,
+        "provenance": Provenance(source_uri="synthetic", citation_key=m.CITATION_KEY),
+        "expected_count": 138,
+        "raw_dir": dataset.raw_dir,
+        "library_root": "unused",
+        "raw_root": "unused",
+        "assembly_index": {"AAA": "1011Assemblies/AAA.re.fa"},
+        "genome": _FastaGenome(),
+        "sgd_genes": set(_GENE_SET),
+        "gene_set": set(_GENE_SET),
+        "skip_sourced_values": True,
+    }
+    kwargs.update(overrides)
+    stored = list(runners.stream_records(dataset.root)) if records is None else records
+    return verify_segregant_growth_replicates_streaming(stored, **kwargs)
+
+
+def _outcomes(report: VerificationReport) -> dict[str, bool]:
+    return {r.name: r.passed for r in report.results}
+
+
+def test_verifier_passes_the_synthetic_store_rule_by_rule(
+    dataset: m.SegregantGrowthBloom2013Dataset,
+) -> None:
+    """138 records: 46 traits x (2 values of A01_01 + 1 of A01_02); A01_03 is genotyped
+    and has only NA slots, so it has no record and no mean. 92 released means.
+    """
+    report = _verify(dataset)
+    assert report.passed is True
+    assert [(r.level.value, r.name, r.finding_class.value) for r in report.results] == [
+        (0, "structural", "gate"),
+        (1, "count", "gate"),
+        (1, "pair_uniqueness", "gate"),
+        (1, "trait_counts", "gate"),
+        (1, "segregant_coverage", "gate"),
+        (1, "provenance_gaps", "gate"),
+        (1, "canonical_gene_names", "report"),
+        (2, "uncertainty_sanity", "gate"),
+        (3, "compound_identity", "gate"),
+        (3, "media_compound_identity", "gate"),
+        (3, "media_membership", "gate"),
+        (2, "value_fidelity", "gate"),
+        (2, "replicate_means", "gate"),
+        (2, "mosaic_round_trip", "gate"),
+        (2, "block_invariants", "gate"),
+        (3, "measurement_partition", "gate"),
+        (3, "reference_zero", "gate"),
+        (3, "conditions_documented", "gate"),
+        (4, "parents_pinned", "report"),
+        (4, "marker_reference", "report"),
+        (4, "gene_containment_sgd", "report"),
+    ]
+    assert set(_outcomes(report).values()) == {True}
+    by_name = {r.name: r for r in report.results}
+    assert by_name["count"].details == {"observed": 138, "expected": 138}
+    assert by_name["pair_uniqueness"].details == {"n_keys": 138, "n_duplicated": 0}
+    counts = by_name["trait_counts"].details
+    assert (counts["n_released_values"], counts["n_released_slots"]) == (138, 207)
+    assert counts["records_by_trait"] == dict.fromkeys(sorted(_COLUMNS), 3)
+    coverage = by_name["segregant_coverage"].details
+    assert coverage["n_stored_segregants"] == 2
+    assert coverage["n_genotyped_segregants"] == 3
+    assert coverage["genotyped_without_a_value"] == ["A01_03"]
+    means = by_name["replicate_means"].details
+    assert (means["n_means"], means["n_stored_pairs"]) == (92, 92)
+    assert means["worst_abs_difference"] == 0.0
+    assert by_name["mosaic_round_trip"].details["n_checked"] == 2
+    assert by_name["block_invariants"].details["blocks_per_segregant"] == {
+        "min": 3,
+        "median": 3.5,
+        "max": 4,
+    }
+    partition = by_name["measurement_partition"].details
+    assert (partition["n_residual"], partition["n_absolute"]) == (44, 2)
+    assert by_name["conditions_documented"].details["no_edit_traits"] == ["YNB", "YPD"]
+    marker = by_name["marker_reference"].details
+    assert (marker["n_checked"], marker["n_match"], marker["ratio"]) == (6, 6, 1.0)
+    assert by_name["parents_pinned"].details == {"member": "1011Assemblies/AAA.re.fa"}
+
+
+def test_genome_reference_findings_never_fail_the_store(
+    dataset: m.SegregantGrowthBloom2013Dataset,
+) -> None:
+    """An RM id missing from the index, a genome whose bases differ at every marker
+    and a gene outside the SGD universe are reported under a passing verdict.
+    """
+    genome = _FastaGenome()
+    for sequence in genome.fasta_dna.values():
+        sequence.seq = "N" * len(sequence.seq)
+    report = _verify(
+        dataset, assembly_index={}, genome=genome, sgd_genes={"YAL001C", "YBL001C"}
+    )
+    assert report.passed is True
+    outcomes = _outcomes(report)
+    assert [name for name, ok in outcomes.items() if not ok] == [
+        "parents_pinned",
+        "marker_reference",
+        "gene_containment_sgd",
+    ]
+    by_name = {r.name: r for r in report.results}
+    assert by_name["marker_reference"].details["n_match"] == 0
+    assert by_name["gene_containment_sgd"].details["missing_examples"] == ["YCL001W"]
+    assert (
+        by_name["parents_pinned"].message
+        == "Peter id AAA is absent from the assembly member index"
+    )
+    empty = _verify(dataset, gene_set=set())
+    assert _outcomes(empty)["gene_containment_sgd"] is False
+
+
+def _stored(dataset: m.SegregantGrowthBloom2013Dataset) -> list[dict[str, Any]]:
+    return [copy.deepcopy(r) for r in runners.stream_records(dataset.root)]
+
+
+def _failed(report: VerificationReport) -> list[str]:
+    return [name for name, ok in _outcomes(report).items() if not ok]
+
+
+def test_a_changed_value_fails_value_fidelity_and_its_mean(
+    dataset: m.SegregantGrowthBloom2013Dataset,
+) -> None:
+    records = _stored(dataset)
+    # record 0: Cadmium_Chloride, A01_01, slot 1, released 0.5
+    records[0]["experiment"]["phenotype"]["environment_response"] = 0.75
+    report = _verify(dataset, records)
+    assert report.passed is False
+    assert _failed(report) == ["value_fidelity", "replicate_means"]
+    by_name = {r.name: r for r in report.results}
+    assert by_name["value_fidelity"].details["mismatch"] == [
+        {
+            "segregant": "A01_01",
+            "trait": "Cadmium_Chloride",
+            "replicate_id": "1",
+            "stored": 0.75,
+            "released": "0.5",
+        }
+    ]
+    assert by_name["replicate_means"].details["failures"] == [
+        "('A01_01', 'Cadmium_Chloride'): replicate mean differs by 0.125"
+    ]
+
+
+def test_a_wrong_slot_a_missing_value_and_a_duplicate_are_each_named(
+    dataset: m.SegregantGrowthBloom2013Dataset,
+) -> None:
+    # slot 2 of A01_01 is NA in the release, so no stored value can equal it
+    records = _stored(dataset)
+    records[0]["experiment"]["phenotype"]["replicate_id"] = "2"
+    assert _failed(_verify(dataset, records)) == ["value_fidelity"]
+    # a replicate id that is not a slot number
+    records = _stored(dataset)
+    records[0]["experiment"]["phenotype"]["replicate_id"] = None
+    assert _failed(_verify(dataset, records)) == ["value_fidelity"]
+    # a NaN value fails schema-independent finiteness and loses its mean's replicate
+    records = _stored(dataset)
+    records[0]["experiment"]["phenotype"]["environment_response"] = float("nan")
+    report = _verify(dataset, records)
+    assert {"value_fidelity", "replicate_means"} <= set(_failed(report))
+    # the same record twice
+    records = _stored(dataset)
+    report = _verify(dataset, [*records, copy.deepcopy(records[0])])
+    assert _failed(report) == [
+        "count",
+        "pair_uniqueness",
+        "trait_counts",
+        "replicate_means",
+    ]
+    assert _outcomes(report)["value_fidelity"] is True
+    # one record short: the count, the trait, and a released mean with no record
+    records = _stored(dataset)
+    report = _verify(dataset, records[:-1])
+    assert _failed(report) == ["count", "trait_counts", "replicate_means"]
+    # the store streams in LMDB key order ("0", "1", "10", ...), so the last record
+    # is key "99": A01_02 (records 92-137) on the eighth trait, Cycloheximide
+    assert {r.name: r for r in report.results}["replicate_means"].details[
+        "failures"
+    ] == ["('A01_02', 'Cycloheximide'): a released mean with no record"]
+    # a segregant the store never saw
+    report = _verify(
+        dataset, [r for r in _stored(dataset) if _segregant(r) != "A01_02"]
+    )
+    assert "segregant_coverage" in _failed(report)
+    assert {r.name: r for r in report.results}["segregant_coverage"].details[
+        "missing_from_store"
+    ] == ["A01_02"]
+
+
+def _segregant(record: dict[str, Any]) -> str:
+    return str(record["experiment"]["genotype"]["segregant_id"])
+
+
+def test_an_undocumented_environment_a_wrong_type_and_a_nonzero_reference_fail_l3(
+    dataset: m.SegregantGrowthBloom2013Dataset,
+) -> None:
+    records = _stored(dataset)
+    records[0]["experiment"]["environment"]["temperature"]["value"] = 31.0
+    report = _verify(dataset, records)
+    failed = _failed(report)
+    assert "conditions_documented" in failed and "trait_counts" in failed
+    assert {r.name: r for r in report.results}["conditions_documented"].details[
+        "n_unknown"
+    ] == 1
+    records = _stored(dataset)
+    records[0]["experiment"]["phenotype"]["measurement_type"] = "colony_size"
+    report = _verify(dataset, records)
+    assert _failed(report) == ["measurement_partition"]
+    assert {r.name: r for r in report.results}["measurement_partition"].details[
+        "mixed"
+    ] == {"Cadmium_Chloride": ["colony_size", "control_regression_residual"]}
+    records = _stored(dataset)
+    records[0]["reference"]["phenotype_reference"]["environment_response"] = 0.5
+    report = _verify(dataset, records)
+    assert _failed(report) == ["reference_zero"]
+    records = _stored(dataset)
+    records[0]["experiment"]["phenotype"]["measurement_type"] = "not a type"
+    report = _verify(dataset, records)
+    assert "structural" in _failed(report)
+
+
+def test_a_mosaic_that_differs_from_the_marker_row_fails_l2(
+    dataset: m.SegregantGrowthBloom2013Dataset,
+) -> None:
+    # every A01_01 record with parents swapped in its first block: still aligned with
+    # the marker list, no longer the released calls
+    records = _stored(dataset)
+    for record in records:
+        if _segregant(record) == "A01_01":
+            record["experiment"]["genotype"]["blocks"][0]["parent"] = 2
+    report = _verify(dataset, records)
+    assert "mosaic_round_trip" in _failed(report)
+    assert {r.name: r for r in report.results}["mosaic_round_trip"].details[
+        "failures"
+    ] == ["A01_01: re-expanded calls differ"]
+    # one record of A01_01 carrying another mosaic than the segregant's first record
+    records = _stored(dataset)
+    records[1]["experiment"]["genotype"]["blocks"][0]["parent"] = 2
+    report = _verify(dataset, records)
+    assert {r.name: r for r in report.results}["block_invariants"].details[
+        "failures"
+    ] == ["A01_01: two different mosaics (record 1)"]
+    # blocks that no longer cover the marker list
+    records = _stored(dataset)
+    for record in records:
+        if _segregant(record) == "A01_02":
+            record["experiment"]["genotype"]["blocks"][0]["n_markers"] = 2
+    report = _verify(dataset, records)
+    failed = _failed(report)
+    assert "mosaic_round_trip" in failed and "block_invariants" in failed
+    assert {r.name: r for r in report.results}["block_invariants"].details[
+        "failures"
+    ] == ["A01_02: n_markers does not sum to 6"]
+
+
+def _write_sources(
+    data_root: Path, monkeypatch: pytest.MonkeyPatch, raw_dir: Path
+) -> None:
+    """A paper OCR, a data page and an R archive that hold every quote, with
+    ``SOURCED`` and the Table S1 pin re-pointed at their digests.
+    """
+    by_uri: dict[str, list[str]] = {}
+    for value in m.SOURCED.values():
+        by_uri.setdefault(value.provenance.source_uri, []).append(value.quote)
+    paper = data_root / "torchcell-library" / m.CITATION_KEY / "paper.md"
+    page = data_root / m.RAW_DIR_REL / m.DATA_PAGE_REL
+    archive = data_root / m.RAW_DIR_REL / m.CODE_ZIP_REL
+    for path in (paper, page, archive):
+        path.parent.mkdir(parents=True, exist_ok=True)
+    paper.write_text("\n".join(by_uri["paper.md"]))
+    page.write_text("\n".join(by_uri[m.DATA_PAGE_REL]))
+    with zipfile.ZipFile(archive, "w") as handle:
+        handle.writestr("README.txt", "no quote here")
+        handle.writestr("plate_growth/a.R", "\n".join(by_uri[m.CODE_ZIP_REL]))
+    digests = {
+        "paper.md": _sha256(paper),
+        m.DATA_PAGE_REL: _sha256(page),
+        m.CODE_ZIP_REL: _sha256(archive),
+    }
+    monkeypatch.setattr(
+        m,
+        "SOURCED",
+        {
+            key: SourcedValue(
+                value=value.value,
+                provenance=value.provenance.model_copy(
+                    update={"sha256": digests[value.provenance.source_uri]}
+                ),
+                quote=value.quote,
+                note=value.note,
+            )
+            for key, value in m.SOURCED.items()
+        },
+    )
+    monkeypatch.setattr(m, "TABLE_S1_SHA256", _sha256(raw_dir / m.TABLE_S1_NAME))
+
+
+def test_sourced_values_audit_14_quotes_and_46_table_rows(
+    dataset: m.SegregantGrowthBloom2013Dataset,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data_root = tmp_path / "data_root"
+    _write_sources(data_root, monkeypatch, Path(dataset.raw_dir))
+    roots: dict[str, Any] = {
+        "library_root": str(data_root / "torchcell-library"),
+        "raw_root": str(data_root / "torchcell-raw"),
+        "skip_sourced_values": False,
+    }
+    report = _verify(dataset, **roots)
+    assert report.passed is True
+    audit = {r.name: r for r in report.results}["sourced_values"]
+    assert audit.details == {"n_audited": len(m.SOURCED) + 46, "failures": []}
+    assert len(m.SOURCED) == 14
+    # the paper edited after pinning, the archive without its quote, the workbook
+    # at another digest
+    paper = data_root / "torchcell-library" / m.CITATION_KEY / "paper.md"
+    paper.write_text(paper.read_text() + "\nedited")
+    drifted = dict(m.SOURCED)
+    drifted["control_medium"] = drifted["control_medium"].model_copy(
+        update={"quote": "a line the archive does not hold"}
+    )
+    monkeypatch.setattr(m, "SOURCED", drifted)
+    monkeypatch.setattr(m, "TABLE_S1_SHA256", "0" * 64)
+    report = _verify(dataset, **roots)
+    assert report.passed is False
+    audit = {r.name: r for r in report.results}["sourced_values"]
+    n_paper = sum(v.provenance.source_uri == "paper.md" for v in m.SOURCED.values())
+    assert audit.message == f"{n_paper + 1 + 46}/60 sourced values failed audit"
+    assert audit.details["failures"][0] == (
+        "cross: sha256 drift: source re-OCR'd or edited (paper.md)"
+    )
+    archive = _audit_archive_quote(
+        drifted["control_unregressed"].model_copy(
+            update={
+                "provenance": drifted["control_unregressed"].provenance.model_copy(
+                    update={"sha256": "0" * 64}
+                )
+            }
+        ),
+        data_root / "torchcell-raw",
+    )
+    assert (archive.passed, archive.message) == (False, "sha256 drift on R_code.zip")
+
+
+def test_verify_build_and_the_family_runner_gate_the_store(
+    dataset: m.SegregantGrowthBloom2013Dataset,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``verify_build`` reads the runner entry, the genomes tier and the mirrors under
+    ``DATA_ROOT``; ``run_segregant_growth`` dispatches to it and writes the report.
+    """
+    data_root = tmp_path / "data_root"
+    _write_sources(data_root, monkeypatch, Path(dataset.raw_dir))
+    monkeypatch.setattr(m, "SCerevisiaeGenome", _FastaGenome)
+    monkeypatch.setattr(runners, "_sgd_gene_set", lambda root: set(_GENE_SET))
+    monkeypatch.setattr(
+        "torchcell.sequence.genome.scerevisiae.SCerevisiaeGenome", _FastaGenome
+    )
+    entry = runners.SEGREGANT_GROWTH_DATASETS[m.VERIFICATION_NAME]
+    assert entry["expected_count"] == 87456
+    assert entry["verify_build_module"] == m.__name__
+    assert entry["provenance"].sha256 == m.REPLICATES_SHA256
+    monkeypatch.setattr(
+        runners,
+        "SEGREGANT_GROWTH_DATASETS",
+        {
+            m.VERIFICATION_NAME: {
+                **entry,
+                "root": os.path.relpath(dataset.root, data_root),
+                "expected_count": 138,
+            }
+        },
+    )
+    report = m.verify_build(dataset.root)
+    assert report.passed is True
+    assert report.dataset_name == "segregant_growth_bloom2013"
+    assert len(report.results) == 22
+    assert set(_outcomes(report).values()) == {True}
+    assert runners.run_segregant_growth(str(data_root)) is True
+    written = json.loads(
+        (Path(dataset.preprocess_dir) / "verification_report.json").read_text()
+    )
+    assert written["dataset_name"] == "segregant_growth_bloom2013"
+    assert [r["name"] for r in written["results"]][:2] == ["structural", "count"]

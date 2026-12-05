@@ -459,6 +459,9 @@ from .schmidt2016_srm_set1_adapter import (
 from .schmidt2016_srm_set2_adapter import (
     ProteomeSrmSet2Schmidt2016Adapter as ProteomeSrmSet2Schmidt2016Adapter,
 )
+from .segregant_growth_bloom2013_adapter import (
+    SegregantGrowthBloom2013Adapter as SegregantGrowthBloom2013Adapter,
+)
 from .sgd_adapter import GeneEssentialitySgdAdapter as GeneEssentialitySgdAdapter
 from .shiver2016_adapter import (
     EnvChemgenShiver2016Adapter as EnvChemgenShiver2016Adapter,
@@ -697,6 +700,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+bloom2013_adapters = ["SegregantGrowthBloom2013Adapter"]
+
 brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
 domingo2018_adapters = ["TrnaFitnessDomingo2018Adapter"]
@@ -875,6 +880,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + bloom2013_adapters
     + brogaard2012_adapters
     + domingo2018_adapters
     + duveau2021_adapters

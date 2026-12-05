@@ -750,6 +750,49 @@ def build_parents(
 
 
 # --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+VERIFICATION_NAME = "segregant_growth_bloom2013"
+
+
+def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
+    """L0-L4 report for a built store (``segregant_growth_replicates``)."""
+    import json
+
+    from torchcell.datasets.scerevisiae.bloom2019 import read_assembly_index
+    from torchcell.sequence.genome.registry import PETER2018_1011, resolve
+    from torchcell.verification import runners
+    from torchcell.verification.segregant_growth_replicates import (
+        verify_segregant_growth_replicates_streaming,
+    )
+
+    root = data_root or _data_root()
+    spec = runners.SEGREGANT_GROWTH_DATASETS[VERIFICATION_NAME]
+    genome = SCerevisiaeGenome(
+        genome_root=osp.join(root, "data/sgd/genome"),
+        go_root=osp.join(root, "data/go"),
+        overwrite=False,
+    )
+    with open(osp.join(dataset_root, "preprocess", "gene_set.json")) as handle:
+        gene_set = set(json.load(handle))
+    return verify_segregant_growth_replicates_streaming(
+        runners.stream_records(dataset_root),
+        dataset_name=VERIFICATION_NAME,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        raw_dir=osp.join(dataset_root, "raw"),
+        library_root=osp.join(root, spec["library"]),
+        raw_root=osp.join(root, "torchcell-raw"),
+        assembly_index=read_assembly_index(
+            resolve(PETER2018_1011, spec["assembly_index"], data_root=root)
+        ),
+        genome=genome,
+        sgd_genes=runners._sgd_gene_set(root),
+        gene_set=gene_set,
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Dataset
 # --------------------------------------------------------------------------- #
 @register_dataset

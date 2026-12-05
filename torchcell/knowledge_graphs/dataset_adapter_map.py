@@ -129,6 +129,7 @@ from torchcell.adapters import (
     MrnaFractionBalakrishnan2022Adapter,
     NadalRibellesPerturbSeq2025Adapter,
     Nguessan2025Adapter,
+    NucleosomePositionBrogaard2012Adapter,
     OrganicAcidYoshida2012Adapter,
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
@@ -383,6 +384,9 @@ from torchcell.datasets.scerevisiae.auesukaree2009 import (
 from torchcell.datasets.scerevisiae.baryshnikova2010 import SmfBaryshnikova2010Dataset
 from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
+from torchcell.datasets.scerevisiae.brogaard2012 import (
+    NucleosomePositionBrogaard2012Dataset,
+)
 from torchcell.datasets.scerevisiae.cachera2023 import BetaxanthinCachera2023Dataset
 from torchcell.datasets.scerevisiae.caudal2024 import CaudalPanTranscriptome2024Dataset
 from torchcell.datasets.scerevisiae.cooper2010 import AminoAcidCooper2010Dataset
@@ -562,6 +566,7 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    NucleosomePositionBrogaard2012Dataset: NucleosomePositionBrogaard2012Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

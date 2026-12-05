@@ -35,6 +35,9 @@ from .borchert2023_contrast_adapter import (
 from .borchert2024_adapter import (
     RbTnseqBorchert2024Adapter as RbTnseqBorchert2024Adapter,
 )
+from .brogaard2012_adapter import (
+    NucleosomePositionBrogaard2012Adapter as NucleosomePositionBrogaard2012Adapter,
+)
 from .brunk2016_exometabolite_adapter import (
     ExometaboliteBrunk2016Adapter as ExometaboliteBrunk2016Adapter,
 )
@@ -550,6 +553,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +681,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + brogaard2012_adapters
     + ecoli_adapters
     + pputida_adapters
 )

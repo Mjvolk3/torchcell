@@ -420,6 +420,10 @@ class CellAdapter:
                 self._genome_architecture_phenotype_node,
             ),
             (
+                "nucleosome position phenotype (chunked)",
+                self._nucleosome_position_phenotype_node,
+            ),
+            (
                 "fitness phenotype reference",
                 self._get_fitness_phenotype_reference_nodes,
             ),
@@ -553,6 +557,10 @@ class CellAdapter:
             (
                 "genome architecture phenotype reference",
                 self._get_genome_architecture_phenotype_reference_nodes,
+            ),
+            (
+                "nucleosome position phenotype reference",
+                self._get_nucleosome_position_phenotype_reference_nodes,
             ),
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
@@ -3747,6 +3755,85 @@ class CellAdapter:
                 )
             )
         return nodes
+
+    # --- begin Brogaard 2012 (#1469): the nucleosome-position phenotype ------- #
+    @staticmethod
+    def _nucleosome_position_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``NucleosomePositionPhenotype`` (experiment or reference).
+
+        The calls serialize to one JSON string, the multi-valued phenotype convention:
+        a list of ``[chromosome, position, ncp_score, ncp_score_noise_ratio]`` rows in
+        release order, whose column names are the ``NucleosomeCall`` fields. A map is
+        hundreds of thousands of calls, so the row form is used instead of a dict per
+        call. ``genome_build`` rides beside it because a position means nothing
+        without the build the release names. The properties are exactly the
+        phenotype's fields, which is what pairs the node class with the schema class.
+        A reference map, which does not exist, has no string.
+        """
+        calls = phenotype.nucleosomes
+        growth_phase = phenotype.growth_phase
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "map_kind": phenotype.map_kind.value,
+            "genome_build": phenotype.genome_build,
+            "nucleosomes": (
+                json.dumps(
+                    [
+                        [
+                            call.chromosome,
+                            call.position,
+                            call.ncp_score,
+                            call.ncp_score_noise_ratio,
+                        ]
+                        for call in calls
+                    ]
+                )
+                if calls is not None
+                else None
+            ),
+            "n_samples": phenotype.n_samples,
+            "growth_phase": growth_phase.value if growth_phase is not None else None,
+        }
+
+    @data_chunker
+    def _nucleosome_position_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="nucleosome position phenotype",
+            properties=self._nucleosome_position_properties(phenotype),
+        )
+
+    def _get_nucleosome_position_phenotype_reference_nodes(self) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="nucleosome position phenotype",
+                    node_label="nucleosome position phenotype",
+                    properties=self._nucleosome_position_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end Brogaard 2012 --------------------------------------------------- #
 
     # --- begin #913: the fitness-contrast phenotype --------------------------- #
     @staticmethod

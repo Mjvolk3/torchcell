@@ -819,6 +819,17 @@ class NucleosomePositionBrogaard2012Dataset(ExperimentDataset):
         )
 
 
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """L0-L4 report for a built store (``build_dataset_lmdb --verify`` calls this)."""
+    from torchcell.verification import runners
+
+    return runners.verify_nucleosome_position_dataset(
+        "nucleosome_position_brogaard2012",
+        data_root or _data_root(),
+        abs_root=dataset_root,
+    )
+
+
 def main() -> None:
     """Build/load the dataset and print each record's summary."""
     data_root = _data_root()

@@ -2779,6 +2779,91 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "optical_density_kuroda2019": {
+        "root": "data/torchcell/optical_density_kuroda2019",
+        # Table S2's 4,451 rows (all five blocks, N.D. included) x its two OD600
+        # cells (0% and 1.4% isobutanol)
+        "expected_count": 8902,
+        "background_genes": frozenset(),
+        # An ABSOLUTE readout: the reference is the BY4741/WT row's OD600 in the same
+        # condition, and the 0% isobutanol cell is a measured base condition, one
+        # record per row.
+        "reference_centered": False,
+        "expected_unperturbed": 4451,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/kurodaCriticalRolesPentose2019/si/si2.xlsx "
+                "(raw mirror; the publisher's mmc2.xlsx, Table S2, sheet '1st screen')"
+            ),
+            citation_key="kurodaCriticalRolesPentose2019",
+            sha256="7ae9774ac16bfd7b26c60b93974772ea1ad4c3f50f8e29d712be54e823852915",
+            method=(
+                "released OD600 of ONE well per record (n_samples 1), measurement_type "
+                "optical_density, assay liquid_od_growth, at 0% (no perturbation) and "
+                "at 1.4% (v/v) isobutanol (a SmallMoleculePerturbation), for every "
+                "row of the five blocks; the 1.4% record carries the block as "
+                "category (N.D. as not_determined). Static sealed 96-well cultures of "
+                "200 uL in-house SC with 2% glucose at 30 C for 24 h from a 24 h "
+                "pre-culture. Genotype as in tolerance_factor_kuroda2019, each strain "
+                "under its released ORF cell, no genome lookup; replicate_id (block "
+                "and spreadsheet row) keeps the 45 twice-listed ORF cells apart. "
+                "Reference per condition: the BY4741/WT row's OD600. Nothing refused"
+            ),
+            page=(
+                "Cell Syst 2019 9:534-547.e5 (doi:10.1016/j.cels.2019.10.006); "
+                "paper.md sha256="
+                "e307a7a3e2b69a99b5875d463ce5133c50d9a1bd73c005310e3c209e0192c5a0"
+            ),
+        ),
+    },
+    "tolerance_factor_kuroda2019": {
+        "root": "data/torchcell/tolerance_factor_kuroda2019",
+        # one record per released tolerance factor: Table S2's 4,227 rows that carry
+        # one (1,025 Sensitive + 2,684 Normal + 517 Tolerant + 1 BY4741/WT; the 224
+        # N.D. rows release none) + Table S1's 6 + Table S3's 164 x 3 + Table S4's
+        # 36 x 3. The 45 ORF cells Table S2 lists twice are both stored, kept apart by
+        # replicate_id, so no pair is duplicated.
+        "expected_count": 4833,
+        "background_genes": frozenset(),
+        # A RATIO readout: the same strain's OD600 without the alcohol is the
+        # denominator, so every reference is exactly 1.0.
+        "reference_unit_scaled": True,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/kurodaCriticalRolesPentose2019/si/si2.xlsx "
+                "(raw mirror; the publisher's mmc2.xlsx, Table S2) and "
+                "$DATA_ROOT/torchcell-library/kurodaCriticalRolesPentose2019/si/si1.md "
+                "(MinerU OCR of the publisher's mmc1.pdf, Tables S1, S3 and S4; "
+                "sha256=8f16d0bb7137839381c41d2b031839dd19b76768a2f6e6212bdd7bfeb7f85d1f)"
+            ),
+            citation_key="kurodaCriticalRolesPentose2019",
+            sha256="7ae9774ac16bfd7b26c60b93974772ea1ad4c3f50f8e29d712be54e823852915",
+            method=(
+                "released tolerance factor, (OD600 with the alcohol) / (OD600 without) "
+                "of the same strain, measurement_type condition_growth_ratio, assay "
+                "liquid_od_growth; screen_id names the table (S2 initial screen at "
+                "1.4% v/v isobutanol; S1 wild type; S3 and S4 second screens at other "
+                "isobutanol concentrations and in ethanol). Table S2 cells are one "
+                "well (n_samples 1) and carry the block as category; S3 and S4 carry "
+                "the Methods' n = 3; S1 states no count (typed gap). Static sealed "
+                "96-well cultures of 200 uL in-house SC with 2% glucose at 30 C for "
+                "24 h from a 24 h pre-culture; the alcohol is one "
+                "SmallMoleculePerturbation (isobutanol in percent v/v, ethanol in "
+                "basis-free percent). Genotype: Euroscarf BY4741 "
+                "BarcodedKanMxDeletionPerturbation under the released ORF cell, a "
+                "cell that is not a well-formed systematic name stored verbatim on a "
+                "ReleasedIdentifierPerturbation, no genome lookup; the wild type has "
+                "no perturbation. Reference = 1.0, the same strain without the "
+                "alcohol. Nothing refused; Table S6's 8 RNA-seq samples (FPKM + 1) "
+                "are held out pending a schema decision"
+            ),
+            page=(
+                "Cell Syst 2019 9:534-547.e5 (doi:10.1016/j.cels.2019.10.006); "
+                "paper.md sha256="
+                "e307a7a3e2b69a99b5875d463ce5133c50d9a1bd73c005310e3c209e0192c5a0"
+            ),
+        ),
+    },
 }
 
 
@@ -2797,6 +2882,10 @@ def verify_environment_response_entry(
     record's scale instead of 0, and ``expected_unperturbed`` is how many records are a
     measured base condition with no environmental edit. Both default to the relative
     readout every other entry is (0 at the control, no unperturbed record).
+
+    An entry may instead declare a RATIO readout: ``reference_unit_scaled: True`` runs
+    the ratio branch, whose reference is exactly 1.0 (the unit control of a readout that
+    divides by a control of the same run).
     """
     spec = ENVIRONMENT_RESPONSE_DATASETS[name]
     hosts = {} if hosts is None else hosts
@@ -2823,6 +2912,7 @@ def verify_environment_response_entry(
             min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
             resolve_gene_name=host.resolve_gene_name,
             reference_centered=spec.get("reference_centered", True),
+            reference_unit_scaled=spec.get("reference_unit_scaled", False),
             expected_unperturbed=spec.get("expected_unperturbed", 0),
             expected_duplicated_pairs=spec.get("expected_duplicated_pairs", 0),
         )
@@ -2846,6 +2936,7 @@ def verify_environment_response_entry(
             gene_universe_label=host.label,
             min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
             reference_centered=spec.get("reference_centered", True),
+            reference_unit_scaled=spec.get("reference_unit_scaled", False),
             expected_unperturbed=spec.get("expected_unperturbed", 0),
             expected_duplicated_pairs=spec.get("expected_duplicated_pairs", 0),
         )

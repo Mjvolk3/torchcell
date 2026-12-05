@@ -41,3 +41,19 @@ Kuroda 2019 (Cell Syst 9:534, doi:10.1016/j.cels.2019.10.006, citation key `kuro
 - Medium: the shared `media.SC` restated with this paper's sentence. Table S8 prints the in-house recipe in mg/L per component; the shared object's components carry no amounts, so those numbers are not on the record. Follow-up: a Kuroda-specific SC object with the Table S8 amounts.
 - Ethanol doses are basis-free percent (the paper gives no v/v or w/v for ethanol); isobutanol is percent v/v as stated.
 - The OCR writes the degree sign as the control character U+0001 and the micro sign as "m"; the quotes keep the bytes as they are.
+
+## 2026.12.05 - Dev store build and L0-L4 verification
+
+Built under slurm (jobs 8510, 8511, `--retire-existing --verify`); reports from the environment-response family runner (`verify_environment_response_entry`), written to each store's `preprocess/verification_report.json`.
+
+| Level | Rule | ToleranceFactorKuroda2019Dataset (4,833 records) | OpticalDensityKuroda2019Dataset (8,902 records) |
+| --- | --- | --- | --- |
+| L0 | structural | pass, 4833 validated | pass, 8902 validated |
+| L1 | count / pair uniqueness | 4833 = expected, all unique | 8902 = expected, all unique |
+| L1 | provenance gaps | documented, 2 deferred (barcode, downtag_barcode) | same |
+| L2 | value fidelity | 4833 checked | 8902 checked |
+| L3 | measurement type, reference, environment, compound, media | pass (condition_growth_ratio, reference == 1) | pass (optical_density, absolute rule) |
+| L4 | gene_containment_sgd | 0.983 of 4192 genes (finding class) | 0.984 of 4405 genes (finding class) |
+| L1/L4 | canonical_gene_names, current_genome_genes | reported, not gated: 70 names absent from current genome over 72 records | reported, not gated: 71 names over 148 records |
+
+Total stored: 13,735 records. No record is dropped for failing to resolve against the genome.

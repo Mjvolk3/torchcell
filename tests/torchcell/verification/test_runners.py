@@ -2593,6 +2593,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "proteome_segregant_jakobson2025": 887,
         "proteome_teyssonniere2024": 941,
         "proteome_timecourse_martinperez2017": 12,
+        "proteome_xia2022": 27,
         # Yu 2021 sheet 1b: one record per chemostat culture.
         "proteome_yu2021": 42,
     }
@@ -2901,7 +2902,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # EXPRESSION_RATIO_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
         + 15  # METABOLITE_DATASETS
-        + 14  # PROTEIN_DATASETS
+        + 15  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
         + 36  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS

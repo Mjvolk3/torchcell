@@ -201,6 +201,7 @@ from torchcell.adapters import (
     ProteomeTeyssonniere2024Adapter,
     ProteomeTimecourseMartinPerez2017Adapter,
     ProteomeTimecourseMuenzner2024Adapter,
+    ProteomeXia2022Adapter,
     ProteomeYu2021Adapter,
     ProteomeZelezniak2018Adapter,
     PutidaPrecise321Lim2022Adapter,
@@ -628,6 +629,7 @@ from torchcell.datasets.scerevisiae.weinberg2016 import (
 from torchcell.datasets.scerevisiae.wildenhain2015 import (
     EnvChemgenWildenhain2015Dataset,
 )
+from torchcell.datasets.scerevisiae.xia2022 import ProteomeXia2022Dataset
 from torchcell.datasets.scerevisiae.xue2025 import FattyAcidXue2025Dataset
 from torchcell.datasets.scerevisiae.yoshida2012 import OrganicAcidYoshida2012Dataset
 from torchcell.datasets.scerevisiae.yoshikawa2009 import EnvChemgenYoshikawa2009Dataset
@@ -763,6 +765,7 @@ dataset_adapter_map: dict[type, type] = {
     ProteomeMartinPerez2017Dataset: ProteomeMartinPerez2017Adapter,
     ProteomeSegregantJakobson2025Dataset: ProteomeSegregantJakobson2025Adapter,
     ProteomeTimecourseMartinPerez2017Dataset: ProteomeTimecourseMartinPerez2017Adapter,
+    ProteomeXia2022Dataset: ProteomeXia2022Adapter,
     ProteomeYu2021Dataset: ProteomeYu2021Adapter,
     RibosomeFootprintWeinberg2016Dataset: RibosomeFootprintWeinberg2016Adapter,
     RnaSeqRpkmWeinberg2016Dataset: RnaSeqRpkmWeinberg2016Adapter,

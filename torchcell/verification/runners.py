@@ -1481,6 +1481,24 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="Cell Syst 5:283; Data S1B",
         ),
     },
+    "proteome_xia2022": {
+        "root": "data/torchcell/proteome_xia2022",
+        # One record per released sample column: 9 chemostat growth rates x 3
+        # biological replicates, wild type, no gene perturbation.
+        "expected_count": 27,
+        "provenance": Provenance(
+            source_uri="si/si4.xlsx",
+            citation_key="xiaProteomeAllocationsChange2022",
+            sha256="4e6e2eb748f1274894abaf7894855c93151685bf9c3d50b79f0f1d97e898e1d3",
+            method=(
+                "SILAC spike-in with iBAQ against UPS2, molecules per cell; one record "
+                "per released sample of CEN.PK113-7D in glucose-limited chemostats vs "
+                "the mean of its growth rate's samples; protein keys are the released "
+                "Majority protein IDs"
+            ),
+            page="Nat Commun 13:2819; Supplementary Data 1",
+        ),
+    },
     # Wild-type chemostat proteomes: one record per culture, no gene perturbation, 14
     # environments. The gate is the loader module's ``verify_build`` (it re-reads the
     # pinned workbook), so the Ohya deletion-set L4 does not apply.

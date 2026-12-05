@@ -3621,10 +3621,11 @@ NUCLEOSOME_POSITION_DATASETS: dict[str, dict[str, Any]] = {
         "expected_count": 2,
         # Released rows per table, each a stored call: 67,543 + 351,264 = 418,807.
         "expected_calls": {"unique": 67543, "redundant": 351264},
-        # The unique map allows two neighbors to overlap by at most 40 bp
-        # (Supplementary Methods 9), and the Supplementary Methods treat a nucleosome
-        # as 147 bp throughout, so two unique-map centers are at least 147 - 40 bp
-        # apart. Measured on the released table: the closest pair is 107 bp apart.
+        # The unique-map caller kept a center only if it was "at least +/-107 bp
+        # away from any previously selected nucleosomes" (Supplementary Methods 9,
+        # si/si3.md), which is the stated "maximum of 40 bp overlap between two
+        # neighboring nucleosomes". Measured on the released table: the closest pair
+        # is 107 bp apart.
         "unique_min_spacing_bp": 107,
         # "all positions that have NCP score/noise ratio >=0.40" (Supplementary
         # Methods 9). Measured: the smallest released ratio is 0.4.

@@ -113,7 +113,12 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1009,6 +1014,351 @@ class LocalizationChong2015Dataset(_Chong2015Base):
     def released_cells(self) -> Iterator[ReleasedCell]:
         """Table S2 rows."""
         return localization_cells(read_table_s2(osp.join(self.raw_dir, S2_NAME)))
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4) of a built store
+# --------------------------------------------------------------------------- #
+class Store(BaseModel):
+    """One of the four stores: its class, the table it reads and how it is read."""
+
+    model_config = {"arbitrary_types_allowed": True}
+
+    dataset_class: type[_Chong2015Base]
+    raw_name: str
+    raw_sha256: str
+    table: str
+    method: str
+    value_key: str
+
+
+STORES: dict[str, Store] = {
+    "protein_abundance_chong2015": Store(
+        dataset_class=ProteinAbundanceChong2015Dataset,
+        raw_name=S1_NAME,
+        raw_sha256=S1_SHA256,
+        table="Table S1A-C",
+        method=(
+            "one record per non-blank Table S1A cell: mean GFP intensity of one ORF-GFP "
+            "strain in one screen, SE = Table S1B SD / sqrt(Table S1C cell count); the "
+            "reference is the record's own measurement"
+        ),
+        value_key="protein_abundance",
+    ),
+    "protein_molecules_chong2015": Store(
+        dataset_class=ProteinMoleculesChong2015Dataset,
+        raw_name=S1_NAME,
+        raw_sha256=S1_SHA256,
+        table="Table S1D",
+        method=(
+            "one record per non-blank Table S1D cell: estimated molecules per cell of "
+            "one ORF-GFP strain in one screen over the Table S1C cell count; no "
+            "dispersion is released (typed gap); the reference is the record's own "
+            "measurement"
+        ),
+        value_key="protein_abundance",
+    ),
+    "protein_fold_change_chong2015": Store(
+        dataset_class=ProteinFoldChangeChong2015Dataset,
+        raw_name=S4_NAME,
+        raw_sha256=S4_SHA256,
+        table="Table S4",
+        method=(
+            "one record per non-blank Table S4 cell: log2 abundance ratio of one "
+            "ORF-GFP strain in one treated or rpd3 screen over the untreated wild "
+            "type; the reference is the untreated medium at log2 ratio 0"
+        ),
+        value_key="protein_fold_change",
+    ),
+    "localization_chong2015": Store(
+        dataset_class=LocalizationChong2015Dataset,
+        raw_name=S2_NAME,
+        raw_sha256=S2_SHA256,
+        table="Table S2A-R",
+        method=(
+            "one record per Table S2 row: the LOC-score of every localization class "
+            "the sheet carries for one ORF-GFP strain in one screen; the cell count is "
+            "not released (typed gap); the reference is the record's own measurement"
+        ),
+        value_key="localization_score",
+    ),
+}
+
+
+def read_store(dataset_root: str) -> list[dict[str, Any]]:
+    """Every record of a built store in index order (keys ``"0"``..``"n-1"``)."""
+    env = lmdb.open(
+        osp.join(dataset_root, "processed", "lmdb"), readonly=True, lock=False
+    )
+    with env.begin() as txn:
+        n = txn.stat()["entries"]
+        records = []
+        for i in range(n):
+            stored = txn.get(f"{i}".encode())
+            if stored is None:
+                raise KeyError(f"record {i} of {n} missing from {dataset_root}")
+            records.append(pickle.loads(stored))
+    env.close()
+    return records
+
+
+def released_cells_of(name: str, raw_dir: str) -> Iterator[ReleasedCell]:
+    """The released measurements of one store, re-read from its pinned raw table."""
+    path = osp.join(raw_dir, STORES[name].raw_name)
+    if name == "protein_abundance_chong2015":
+        return abundance_cells(read_table_s1(path))
+    if name == "protein_molecules_chong2015":
+        return molecules_cells(read_table_s1(path))
+    if name == "protein_fold_change_chong2015":
+        return fold_change_cells(read_table_s4(path))
+    return localization_cells(read_table_s2(path))
+
+
+def _result(
+    level: Level, name: str, passed: bool, message: str, **details: Any
+) -> LevelResult:
+    return LevelResult(
+        level=level, name=name, passed=passed, message=message, details=details
+    )
+
+
+def _tagged_alleles(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """The GFP-tagged alleles of a record's genotype (a well-formed record has one).
+
+    Found by its ``tag``, not by position: a genotype sorts its perturbations, so the
+    RPD3 deletion precedes the tagged allele of any ORF that sorts after ``YNL330C``.
+    """
+    return [
+        perturbation
+        for perturbation in record["experiment"]["genotype"]["perturbations"]
+        if perturbation.get("tag") == "GFP"
+    ]
+
+
+def _tagged_orf(record: dict[str, Any]) -> str:
+    """The imaged ORF: the systematic name on the genotype's GFP-tagged allele."""
+    (allele,) = _tagged_alleles(record)
+    return str(allele["systematic_gene_name"])
+
+
+def check_released_values(
+    records: list[dict[str, Any]], cells: Iterator[ReleasedCell]
+) -> LevelResult:
+    """L2: record ``i`` is released measurement ``i``, phenotype and strain alike.
+
+    The table is re-read from the pinned raw file, so this compares the store with
+    the release, in the release's own order, and a dropped, added, reordered or altered
+    measurement all fail it.
+    """
+    n_released = 0
+    mismatched: list[int] = []
+    for i, cell in enumerate(cells):
+        n_released += 1
+        if i >= len(records):
+            continue
+        record = records[i]
+        if (
+            record["experiment"]["phenotype"] != cell.phenotype.model_dump()
+            or _tagged_orf(record) != cell.orf
+        ):
+            mismatched.append(i)
+    holds = not mismatched and n_released == len(records)
+    return _result(
+        Level.L2,
+        "stored_values_are_the_released_cells",
+        holds,
+        f"{len(records)} stored records vs {n_released} released measurements, "
+        f"{len(mismatched)} differ",
+        n_stored=len(records),
+        n_released=n_released,
+        mismatched=mismatched[:20],
+    )
+
+
+def check_screen_design(records: list[dict[str, Any]]) -> LevelResult:
+    """L3: each record's genotype and environment are its screen's.
+
+    The screen is the record's ``replicate_id``: an rpd3 screen carries the RPD3
+    deletion beside the tagged allele and no other screen does; a drug screen carries
+    exactly its drug and its minutes of treatment and an untreated screen carries none.
+    """
+    bad: list[int] = []
+    for i, record in enumerate(records):
+        experiment = record["experiment"]
+        screen = SCREEN_BY_LABEL[experiment["phenotype"]["replicate_id"]]
+        perturbations = experiment["genotype"]["perturbations"]
+        deleted = [
+            p["systematic_gene_name"] for p in perturbations if p.get("tag") != "GFP"
+        ]
+        env = experiment["environment"]
+        drugs = [p["compound"]["name"] for p in env["perturbations"]]
+        expected_drugs = [] if screen.treatment is None else [screen.treatment]
+        hours = None if screen.minutes is None else screen.minutes / 60.0
+        if (
+            len(_tagged_alleles(record)) != 1
+            or deleted != ([RPD3_ORF] if screen.rpd3_deleted else [])
+            or drugs != expected_drugs
+            or env["duration_hours"] != hours
+        ):
+            bad.append(i)
+    return _result(
+        Level.L3,
+        "genotype_and_environment_are_the_screens",
+        not bad,
+        f"{len(records) - len(bad)}/{len(records)} records carry their screen's "
+        "tagged allele, RPD3 state, drug and treatment time",
+        n_bad=len(bad),
+        bad=bad[:20],
+    )
+
+
+def check_reference(name: str, records: list[dict[str, Any]]) -> LevelResult:
+    """L3: the reference is what the store's convention says it is.
+
+    Fold change: the untreated medium at log2 ratio 0 for the same protein. The other
+    three stores: the record's own phenotype and environment (an absolute measurement
+    has no comparison arm in the release).
+    """
+    untreated = environment(SCREEN_BY_LABEL["WT1"]).model_dump()
+    bad: list[int] = []
+    for i, record in enumerate(records):
+        experiment, reference = record["experiment"], record["reference"]
+        if name == "protein_fold_change_chong2015":
+            expected_phenotype = fold_change_phenotype(
+                _tagged_orf(record), 0.0, None
+            ).model_dump()
+            expected_environment = untreated
+        else:
+            expected_phenotype = experiment["phenotype"]
+            expected_environment = experiment["environment"]
+        if (
+            reference["phenotype_reference"] != expected_phenotype
+            or reference["environment_reference"] != expected_environment
+        ):
+            bad.append(i)
+    return _result(
+        Level.L3,
+        "reference_follows_the_store_convention",
+        not bad,
+        f"{len(records) - len(bad)}/{len(records)} references follow the convention",
+        n_bad=len(bad),
+        bad=bad[:20],
+    )
+
+
+def check_sourced(library_root: str) -> LevelResult:
+    """L3: every quote is still a verbatim substring of its sha256-pinned mirror file."""
+    from torchcell.verification.sourced import audit_sourced_value
+
+    results = [audit_sourced_value(sv, library_root) for sv in SOURCED_VALUES]
+    failed = [r.details for r in results if not r.passed]
+    return _result(
+        Level.L3,
+        "sourced_quotes_verbatim",
+        not failed,
+        f"{len(results) - len(failed)}/{len(results)} quotes verbatim in the mirror",
+        failed=failed,
+    )
+
+
+def check_sgd_containment(
+    records: list[dict[str, Any]], sgd_genes: set[str]
+) -> LevelResult:
+    """L4 (report-class): how many released ORFs the S288C annotation names.
+
+    A released name outside the annotation is stored as released and listed here; the
+    genome never gates a record.
+    """
+    orfs = {_tagged_orf(record) for record in records}
+    outside = sorted(orfs - sgd_genes)
+    return _result(
+        Level.L4,
+        "gene_containment_sgd",
+        not outside,
+        f"{len(orfs) - len(outside)}/{len(orfs)} released ORFs are S288C systematic "
+        f"names; outside: {outside[:10]}",
+        n_orfs=len(orfs),
+        outside=outside,
+    )
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 report for one built Chong 2015 store, chosen by the store root's name."""
+    from torchcell.verification.levels import (
+        l0_structural,
+        l1_count,
+        l2_value_fidelity,
+        validate_by_type_tag,
+    )
+    from torchcell.verification.runners import _sgd_gene_set
+    from torchcell.verification.sourced import l1_provenance_gaps
+
+    name = osp.basename(osp.normpath(dataset_root))
+    if name not in STORES:
+        raise ValueError(f"{dataset_root} is not a Chong 2015 store: {sorted(STORES)}")
+    store = STORES[name]
+    root = data_root or os.environ["DATA_ROOT"]
+    records = read_store(dataset_root)
+
+    report = VerificationReport(
+        dataset_name=name,
+        provenance=Provenance(
+            source_uri=f"$DATA_ROOT/{RAW_DIR_REL}/si/{store.raw_name}",
+            citation_key=CITATION_KEY,
+            sha256=store.raw_sha256,
+            method=store.method,
+            page=f"Cell 161:1413 (doi:{DOI}); {store.table}",
+        ),
+    )
+    # by the record's own experiment_type: the undiscriminated union tries every
+    # experiment class per record, minutes for a store of this size
+    report.add(l0_structural((r["experiment"] for r in records), validate_by_type_tag))
+    report.add(l1_count(len(records), store.dataset_class.expected_records))
+    keys = [
+        (_tagged_orf(r), r["experiment"]["phenotype"]["replicate_id"]) for r in records
+    ]
+    n_repeated = len(keys) - len(set(keys))
+    report.add(
+        _result(
+            Level.L1,
+            "strain_screen_census",
+            True,
+            f"{len(set(keys))} distinct (ORF, screen) pairs over {len(keys)} records; "
+            f"{n_repeated} records repeat a pair the release itself repeats",
+            n_pairs=len(set(keys)),
+            n_repeated=n_repeated,
+        )
+    )
+    report.add(l1_provenance_gaps(r["experiment"]["phenotype"] for r in records))
+    report.add(
+        check_released_values(
+            records, released_cells_of(name, osp.join(dataset_root, "raw"))
+        )
+    )
+    report.add(
+        l2_value_fidelity(
+            float(v)
+            for r in records
+            for v in r["experiment"]["phenotype"][store.value_key].values()
+        )
+    )
+    if name == "protein_abundance_chong2015":
+        se = l2_value_fidelity(
+            (
+                float(v)
+                for r in records
+                for v in r["experiment"]["phenotype"]["protein_abundance_se"].values()
+            ),
+            minimum=0.0,
+        )
+        report.add(se.model_copy(update={"name": "se_nonnegative"}))
+    report.add(check_screen_design(records))
+    report.add(check_reference(name, records))
+    report.add(check_sourced(osp.join(root, "torchcell-library")))
+    report.add(check_sgd_containment(records, _sgd_gene_set(root)))
+    return report
 
 
 def main() -> None:

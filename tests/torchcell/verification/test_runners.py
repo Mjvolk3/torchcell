@@ -2681,11 +2681,15 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "proteome_muenzner2024": 795,
         "proteome_timecourse_muenzner2024": 30,
         "gfp_abundance_yofe2016": 3197,
+        "localization_chong2015": 50983,
+        "protein_abundance_chong2015": 70086,
         "protein_abundance_nativepr_gfp_weill2018": 5300,
         "protein_abundance_nop1pr_gfp_weill2018": 5455,
         "protein_abundance_tef2pr_mcherry_weill2018": 5171,
         "protein_abundance_tkach2012": 12203,
+        "protein_fold_change_chong2015": 56061,
         "protein_fold_change_tkach2012": 8125,
+        "protein_molecules_chong2015": 52608,
         "protein_turnover_christiano2014": 1,
         "protein_turnover_lahtvee2017": 1,
         "protein_turnover_martinperez2017": 24,
@@ -2716,8 +2720,12 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         if spec.get("verify_build_module")
     } == {
         "gfp_abundance_yofe2016": "torchcell.datasets.scerevisiae.yofe2016",
+        "localization_chong2015": "torchcell.datasets.scerevisiae.chong2015",
+        "protein_abundance_chong2015": "torchcell.datasets.scerevisiae.chong2015",
         "protein_abundance_tkach2012": "torchcell.datasets.scerevisiae.tkach2012",
+        "protein_fold_change_chong2015": "torchcell.datasets.scerevisiae.chong2015",
         "protein_fold_change_tkach2012": "torchcell.datasets.scerevisiae.tkach2012",
+        "protein_molecules_chong2015": "torchcell.datasets.scerevisiae.chong2015",
         "protein_turnover_christiano2014": (
             "torchcell.datasets.scerevisiae.christiano2014"
         ),
@@ -3041,7 +3049,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # EXPRESSION_RATIO_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
         + 16  # METABOLITE_DATASETS
-        + 22  # PROTEIN_DATASETS
+        + 26  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
         + 54  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS

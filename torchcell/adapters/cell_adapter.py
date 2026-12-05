@@ -464,6 +464,12 @@ class CellAdapter:
                 self._rnaseq_rpkm_expression_phenotype_node,
             ),
             # --- end #1519 ---
+            # --- begin Chong 2015 (#1459): the subcellular-localization leaf ---
+            (
+                "subcellular localization phenotype (chunked)",
+                self._subcellular_localization_phenotype_node,
+            ),
+            # --- end Chong 2015 ---
             (
                 "fitness phenotype reference",
                 self._get_fitness_phenotype_reference_nodes,
@@ -647,6 +653,12 @@ class CellAdapter:
                 self._get_rnaseq_rpkm_expression_phenotype_reference_nodes,
             ),
             # --- end #1519 ---
+            # --- begin Chong 2015 (#1459): the subcellular-localization leaf ---
+            (
+                "subcellular localization phenotype reference",
+                self._get_subcellular_localization_phenotype_reference_nodes,
+            ),
+            # --- end Chong 2015 ---
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
         ]
@@ -4249,6 +4261,66 @@ class CellAdapter:
         return nodes
 
     # --- end De Chiara 2022 -------------------------------------------------- #
+
+    # --- begin Chong 2015 (#1459): the subcellular-localization leaf ---------- #
+    @staticmethod
+    def _subcellular_localization_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``SubcellularLocalizationPhenotype``.
+
+        The class-to-score map serializes to a JSON string, the multi-valued phenotype
+        convention; the tagged protein, the score type and the cell count stay typed so
+        a query can select one protein or one kind of score without parsing the map.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "protein": phenotype.protein,
+            "localization_score": json.dumps(dict(phenotype.localization_score)),
+            "score_type": phenotype.score_type,
+            "n_cells": phenotype.n_cells,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @data_chunker
+    def _subcellular_localization_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="subcellular localization phenotype",
+            properties=self._subcellular_localization_properties(phenotype),
+        )
+
+    def _get_subcellular_localization_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="subcellular localization phenotype",
+                    node_label="subcellular localization phenotype",
+                    properties=self._subcellular_localization_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end Chong 2015 ------------------------------------------------------ #
 
     @staticmethod
     def _genome_architecture_properties(phenotype: Any) -> dict[str, Any]:

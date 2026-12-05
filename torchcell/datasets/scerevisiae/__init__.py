@@ -35,6 +35,16 @@ from .cachera2023 import BetaxanthinCachera2023Dataset as BetaxanthinCachera2023
 from .caudal2024 import (
     CaudalPanTranscriptome2024Dataset as CaudalPanTranscriptome2024Dataset,
 )
+from .chong2015 import LocalizationChong2015Dataset as LocalizationChong2015Dataset
+from .chong2015 import (
+    ProteinAbundanceChong2015Dataset as ProteinAbundanceChong2015Dataset,
+)
+from .chong2015 import (
+    ProteinFoldChangeChong2015Dataset as ProteinFoldChangeChong2015Dataset,
+)
+from .chong2015 import (
+    ProteinMoleculesChong2015Dataset as ProteinMoleculesChong2015Dataset,
+)
 from .christiano2014 import (
     ProteinTurnoverChristiano2014Dataset as ProteinTurnoverChristiano2014Dataset,
 )
@@ -461,6 +471,13 @@ boer2010_datasets = ["MetabolomeBoer2010Dataset"]
 
 brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
+chong2015cyclops_datasets = [
+    "ProteinAbundanceChong2015Dataset",
+    "ProteinMoleculesChong2015Dataset",
+    "ProteinFoldChangeChong2015Dataset",
+    "LocalizationChong2015Dataset",
+]
+
 christiano2014_datasets = ["ProteinTurnoverChristiano2014Dataset"]
 
 crook2016_datasets = ["RnaiToleranceCrook2016Dataset"]
@@ -624,6 +641,7 @@ __all__ = (
     + bloom2025_datasets
     + boer2010_datasets
     + brauer2008_datasets
+    + chong2015cyclops_datasets
     + christiano2014_datasets
     + crook2016_datasets
     + deutschbauer2005_datasets

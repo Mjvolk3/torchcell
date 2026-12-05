@@ -125,6 +125,18 @@ from .choe2019_tf_knockout_adapter import (
 from .choe2025_adapter import (
     CrispriChemgenChoe2025Adapter as CrispriChemgenChoe2025Adapter,
 )
+from .chong2015_localization_adapter import (
+    LocalizationChong2015Adapter as LocalizationChong2015Adapter,
+)
+from .chong2015_protein_abundance_adapter import (
+    ProteinAbundanceChong2015Adapter as ProteinAbundanceChong2015Adapter,
+)
+from .chong2015_protein_fold_change_adapter import (
+    ProteinFoldChangeChong2015Adapter as ProteinFoldChangeChong2015Adapter,
+)
+from .chong2015_protein_molecules_adapter import (
+    ProteinMoleculesChong2015Adapter as ProteinMoleculesChong2015Adapter,
+)
 from .christiano2014_adapter import (
     ProteinTurnoverChristiano2014Adapter as ProteinTurnoverChristiano2014Adapter,
 )
@@ -843,6 +855,13 @@ boer2010_adapters = ["MetabolomeBoer2010Adapter"]
 
 brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
+chong2015cyclops_adapters = [
+    "ProteinAbundanceChong2015Adapter",
+    "ProteinMoleculesChong2015Adapter",
+    "ProteinFoldChangeChong2015Adapter",
+    "LocalizationChong2015Adapter",
+]
+
 christiano2014_adapters = ["ProteinTurnoverChristiano2014Adapter"]
 
 deutschbauer2005_adapters = [
@@ -1081,6 +1100,7 @@ __all__ = (
     + bloom2025_adapters
     + boer2010_adapters
     + brogaard2012_adapters
+    + chong2015cyclops_adapters
     + christiano2014_adapters
     + deutschbauer2005_adapters
     + domingo2018_adapters

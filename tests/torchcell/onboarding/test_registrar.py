@@ -331,6 +331,17 @@ def test_a_conflicted_rebase_is_resolved_by_the_registrar(
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / path, tmp_path / path)
     _fake_modules(tmp_path)
+    for name, body in [
+        (
+            "torchcell/datasets/scerevisiae/fakea2098.py",
+            "class ProteomeFakea2098Dataset:\n    pass\n",
+        ),
+        (
+            "torchcell/adapters/fakea2098_adapter.py",
+            "class ProteomeFakea2098Adapter:\n    pass\n",
+        ),
+    ]:
+        (tmp_path / name).write_text(body)
     assert _git(tmp_path, "init", "-q", "-b", "main").returncode == 0
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-qm", "main")

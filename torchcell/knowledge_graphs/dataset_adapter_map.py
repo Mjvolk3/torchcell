@@ -149,6 +149,7 @@ from torchcell.adapters import (
     LactamGrowthRateThompson2019Adapter,
     Lian2019Adapter,
     LifeCycleDeChiara2022Adapter,
+    LocalizationChong2015Adapter,
     LscCellYieldMukherjee2021Adapter,
     LscGenerationTimeMukherjee2021Adapter,
     MetaboliteChoe2019Adapter,
@@ -193,14 +194,17 @@ from torchcell.adapters import (
     PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Adapter,
     PromoterReporterMohiuddin2022Adapter,
+    ProteinAbundanceChong2015Adapter,
     ProteinAbundanceNativeprGfpWeill2018Adapter,
     ProteinAbundanceNop1prGfpWeill2018Adapter,
     ProteinAbundanceTef2prMcherryWeill2018Adapter,
     ProteinAbundanceTkach2012Adapter,
     ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeCaglar2017Adapter,
+    ProteinFoldChangeChong2015Adapter,
     ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Adapter,
+    ProteinMoleculesChong2015Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverChristiano2014Adapter,
     ProteinTurnoverGupta2024Adapter,
@@ -509,6 +513,12 @@ from torchcell.datasets.scerevisiae.brogaard2012 import (
 )
 from torchcell.datasets.scerevisiae.cachera2023 import BetaxanthinCachera2023Dataset
 from torchcell.datasets.scerevisiae.caudal2024 import CaudalPanTranscriptome2024Dataset
+from torchcell.datasets.scerevisiae.chong2015 import (
+    LocalizationChong2015Dataset,
+    ProteinAbundanceChong2015Dataset,
+    ProteinFoldChangeChong2015Dataset,
+    ProteinMoleculesChong2015Dataset,
+)
 from torchcell.datasets.scerevisiae.christiano2014 import (
     ProteinTurnoverChristiano2014Dataset,
 )
@@ -861,6 +871,7 @@ dataset_adapter_map: dict[type, type] = {
     GfpAbundanceYofe2016Dataset: GfpAbundanceYofe2016Adapter,
     HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
     IsolateBarseqDutta2026Dataset: IsolateBarseqDutta2026Adapter,
+    LocalizationChong2015Dataset: LocalizationChong2015Adapter,
     LscCellYieldMukherjee2021Dataset: LscCellYieldMukherjee2021Adapter,
     LscGenerationTimeMukherjee2021Dataset: LscGenerationTimeMukherjee2021Adapter,
     MetabolomeBoer2010Dataset: MetabolomeBoer2010Adapter,
@@ -876,13 +887,16 @@ dataset_adapter_map: dict[type, type] = {
     PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Dataset: PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Dataset: PromoterActivitySingleSiteDuveau2021Adapter,
+    ProteinAbundanceChong2015Dataset: ProteinAbundanceChong2015Adapter,
     ProteinAbundanceNativeprGfpWeill2018Dataset: ProteinAbundanceNativeprGfpWeill2018Adapter,
     ProteinAbundanceNop1prGfpWeill2018Dataset: ProteinAbundanceNop1prGfpWeill2018Adapter,
     ProteinAbundanceTef2prMcherryWeill2018Dataset: ProteinAbundanceTef2prMcherryWeill2018Adapter,
     ProteinAbundanceTkach2012Dataset: ProteinAbundanceTkach2012Adapter,
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
+    ProteinFoldChangeChong2015Dataset: ProteinFoldChangeChong2015Adapter,
     ProteinFoldChangeTkach2012Dataset: ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
+    ProteinMoleculesChong2015Dataset: ProteinMoleculesChong2015Adapter,
     ProteinTurnoverChristiano2014Dataset: ProteinTurnoverChristiano2014Adapter,
     ProteinTurnoverLahtvee2017Dataset: ProteinTurnoverLahtvee2017Adapter,
     ProteinTurnoverMartinPerez2017Dataset: ProteinTurnoverMartinPerez2017Adapter,

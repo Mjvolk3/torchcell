@@ -209,19 +209,19 @@ def _pins_from_constants(
         "EnvChemgenYoshikawa2009Dataset": lambda: {
             m.TABLE_S1.filename: m.TABLE_S1.sha256
         },
-        "GfpAbundanceBreker2013Dataset": lambda: {
-            m.TABLE_S1.filename: m.TABLE_S1.sha256
-        },
-        "ProteinLocalizationBreker2013Dataset": lambda: {
-            m.TABLE_S1.filename: m.TABLE_S1.sha256
-        },
         "YeastPhenomeDataset": lambda: {
             f"{s['pmid']}_{s['stem']}_valuez.txt": s["valuez_sha256"] for s in m.SCREENS
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "GfpAbundanceBreker2013Dataset": lambda: {
+            m.TABLE_S1.filename: m.TABLE_S1.sha256
+        },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "ProteinLocalizationBreker2013Dataset": lambda: {
+            m.TABLE_S1.filename: m.TABLE_S1.sha256
         },
     }
     return by_class[cls.__name__]()

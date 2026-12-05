@@ -632,6 +632,118 @@ def test_main_builds_both_stores_under_data_root(
 
 
 # --------------------------------------------------------------------------- #
+# Verification entry point
+# --------------------------------------------------------------------------- #
+def test_released_cells_are_keyed_by_orf_and_column_group() -> None:
+    abundance_cells = b.released_abundance(ROWS)
+    # 18 cells, 5 NA medians (CDC48 Repeat 1 and Starvation; MLC2 Control, Repeat 1
+    # and Repeat 2): 13 remain.
+    assert len(abundance_cells) == 13
+    assert abundance_cells[("YDL126C", "DTT")] == {
+        "fluorescence_intensity": 314.32,
+        "fluorescence_intensity_uncertainty": 193.53,
+    }
+    assert ("YPR188C", "Control") not in abundance_cells
+    calls = b.released_localization(ROWS)
+    assert len(calls) == 17
+    assert ("YDL126C", "Repeat 1") not in calls
+    assert calls[("YPR188C", "H2O2")] == {"localization": ["nucleus", "cytosol"]}
+    assert calls[("YDL126C", "Starvation")] == {"localization": ["nucleus"]}
+
+
+def test_record_key_reads_the_column_group_back_from_the_record(abundance: Any) -> None:
+    conditions = b._condition_index()
+    assert sorted(conditions.values()) == sorted(s.label for s in b.CONDITIONS)
+    keys = [b.record_key(abundance[i], conditions) for i in range(len(abundance))]
+    assert keys[:6] == [("YOR367W", spec.label) for spec in b.CONDITIONS]
+    assert set(keys) == set(b.released_abundance(ROWS))
+    # A culture that is none of the six groups is not matched to one.
+    record = abundance[0]
+    record["experiment"]["environment"]["duration_hours"] = 99.0
+    with pytest.raises(KeyError):
+        b.record_key(record, conditions)
+
+
+@pytest.mark.parametrize(
+    ("cls", "name", "n_records"),
+    [
+        (b.GfpAbundanceBreker2013Dataset, "gfp_abundance_breker2013", 13),
+        (b.ProteinLocalizationBreker2013Dataset, "protein_localization_breker2013", 17),
+    ],
+)
+def test_verify_build_picks_the_store_from_its_root_and_passes(
+    cls: Any, name: str, n_records: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The path ``build_dataset_lmdb --verify`` takes, on a real scratch build.
+
+    Table S1 is re-read from the store's own ``raw/`` (a workbook holding the
+    synthetic release), so ``released_values`` compares stored against released in
+    both directions. The genome universe is stubbed to one ORF: the gene rows it
+    produces are findings and the store still passes.
+    """
+    from torchcell.verification import runners
+
+    monkeypatch.setattr(cls, "_read_release", lambda self: list(ROWS))
+    monkeypatch.setattr(b, "check_release", lambda rows: None)
+    monkeypatch.setattr(b, "verify_raw_files", lambda raw_dir, pins: None)
+    root = tmp_path / name
+    (root / "raw").mkdir(parents=True)
+    _workbook(root / "raw" / b.TABLE_S1.filename, _table())
+    dataset = cls(root=str(root))
+    assert len(dataset) == n_records
+    dataset.close_lmdb()
+
+    spec = dict(runners.FUSION_FLUORESCENCE_DATASETS[name])
+    assert spec["root"] == f"data/torchcell/{name}"
+    spec["expected_count"] = n_records
+    monkeypatch.setitem(runners.FUSION_FLUORESCENCE_DATASETS, name, spec)
+    monkeypatch.setattr(runners, "_sgd_gene_set", lambda data_root: {"YOR367W"})
+
+    report = b.verify_build(str(root), data_root=str(tmp_path))
+    assert report.dataset_name == name
+    assert report.passed, [r.message for r in report.gate_results if not r.passed]
+    released = next(r for r in report.results if r.name == "released_values")
+    assert released.details["n_records"] == n_records
+    assert released.details["n_released"] == n_records
+    assert any(not r.passed for r in report.findings)
+
+
+def test_verify_build_refuses_a_root_that_is_neither_store(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="some_other_store is not a Breker 2013 store"):
+        b.verify_build(str(tmp_path / "some_other_store"), data_root=str(tmp_path))
+
+
+def test_run_fusion_fluorescence_writes_one_report_per_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from torchcell.verification import runners
+    from torchcell.verification.report import VerificationReport
+
+    verdicts = {
+        "gfp_abundance_breker2013": True,
+        "protein_localization_breker2013": False,
+    }
+
+    def _verify(name: str, data_root: str) -> VerificationReport:
+        report = VerificationReport(
+            dataset_name=name,
+            provenance=runners.FUSION_FLUORESCENCE_DATASETS[name]["provenance"],
+        )
+        from torchcell.verification.levels import l1_count
+
+        return report.add(l1_count(1, 1 if verdicts[name] else 2))
+
+    monkeypatch.setattr(runners, "verify_fusion_fluorescence_dataset", _verify)
+    assert runners.run_fusion_fluorescence(str(tmp_path)) is False
+    for name in verdicts:
+        path = tmp_path / "data/torchcell" / name / "preprocess"
+        assert (path / "verification_report.json").is_file()
+    assert capsys.readouterr().out.count("-> wrote") == 2
+    verdicts["protein_localization_breker2013"] = True
+    assert runners.run_fusion_fluorescence(str(tmp_path)) is True
+
+
+# --------------------------------------------------------------------------- #
 # Audits against the mirrors (``--data``; skip when the mirrors are absent)
 # --------------------------------------------------------------------------- #
 def _data_root() -> Path | None:

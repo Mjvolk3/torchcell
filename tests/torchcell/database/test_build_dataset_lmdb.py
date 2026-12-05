@@ -1241,6 +1241,10 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "crispri_gene_fitness_wang2018",
             "crispri_guide_fitness_wang2018",
         ],
+        "torchcell.datasets.scerevisiae.breker2013.verify_build": [
+            "gfp_abundance_breker2013",
+            "protein_localization_breker2013",
+        ],
         "torchcell.datasets.scerevisiae.dechiara2022.verify_build": [
             "cell_yield_dechiara2022",
             "doubling_time_dechiara2022",

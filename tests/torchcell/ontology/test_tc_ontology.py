@@ -143,7 +143,7 @@ def _lines(out: str) -> list[str]:
 def test_real_schema_compact_table(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The committed ``torchcell_schema_config.yaml``: 49 nodes (45 under six Biolink
+    """The committed ``torchcell_schema_config.yaml``: 51 nodes (47 under six Biolink
     parents and one torchcell parent, 4 auto-mapped by name), 15 edges under six
     relations, 13 concepts in all. The ontology unification (G, 2026-10-15) retired
     ``bacterial perturbation`` and ``bacterial sequence variant perturbation``, put
@@ -162,7 +162,8 @@ def test_real_schema_compact_table(
     phenotype, #991's pooled sort seq expression phenotype, #990's biosensor
     fluorescence phenotype, #921's phosphosite intensity phenotype, #989's
     microarray expression ratio phenotype, #909's graded gene essentiality phenotype and
-    #913's fitness contrast phenotype join it too.
+    #913's fitness contrast phenotype join it too, and #1468's gfp fluorescence
+    abundance phenotype and protein localization phenotype (Breker 2013) after them.
     ``phage perturbation`` adds the SIXTH parent, ``biotic exposure``: Biolink defines
     ``environmental exposure`` as abiotic, and the two are siblings under
     ``exposure event``, so a phage node carries neither the other's label.
@@ -192,7 +193,8 @@ def test_real_schema_compact_table(
         "phenotype, environment response "
         "phenotype, fitness contrast phenotype, fitness phenotype, flux phenotype, "
         "gene essentiality phenotype, "
-        "gene interaction phenotype, genome architecture phenotype, graded gene "
+        "gene interaction phenotype, genome architecture phenotype, gfp fluorescence "
+        "abundance phenotype, graded gene "
         "essentiality phenotype, induction "
         "timecourse expression phenotype, life cycle "
         "phenotype, metabolite phenotype, microarray expression "
@@ -201,7 +203,8 @@ def test_real_schema_compact_table(
         "phenotype, phosphosite intensity phenotype, pooled sort seq expression "
         "phenotype, product titer phenotype, "
         "promoter activity phenotype, protein "
-        "abundance phenotype, protein fold change phenotype, protein synthesis rate "
+        "abundance phenotype, protein fold change phenotype, protein localization "
+        "phenotype, protein synthesis rate "
         "phenotype, protein turnover phenotype, pseudobulk expression phenotype, "
         "rnaseq expression "
         "phenotype, single cell expression phenotype, synthetic lethality phenotype, "
@@ -217,7 +220,7 @@ def test_real_schema_compact_table(
         f"{'participates in':25} → environment member of, genome member of, "
         "genotype member of, phenotype member of",
     ]
-    assert "Nodes:    45/49 explicit + 4 auto-mapped = 49/49 total" in lines
+    assert "Nodes:    47/51 explicit + 4 auto-mapped = 51/51 total" in lines
     assert "Edges:    15/15 mapped to 6 Biolink concepts" in lines
     assert "Total:    13 unique Biolink concepts used" in lines
     assert "✓ 4 nodes auto-mapped by name matching" in lines
@@ -228,7 +231,7 @@ def test_compact_headers_count_the_schema(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The compact headers print ``len(nodes)`` and ``len(edges)`` (issue #532; they were
-    the literals 16 and 11): the committed schema has 49 nodes (``interned constant``
+    the literals 16 and 11): the committed schema has 51 nodes (``interned constant``
     joined in tcdb-002, then the four bacterial-program classes, ``phage
     perturbation``, ``promoter activity phenotype``, ``bacterial sequence
     variant perturbation``, ``bacterial morphology phenotype``, for #770
@@ -251,7 +254,7 @@ def test_compact_headers_count_the_schema(
 
     small = tmp_path / "schema.yaml"
     small.write_text(yaml.safe_dump(SCHEMA))
-    for path, n_nodes, n_edges in ((REAL_SCHEMA, 49, 15), (small, 3, 2)):
+    for path, n_nodes, n_edges in ((REAL_SCHEMA, 51, 15), (small, 3, 2)):
         print_schema_mappings(str(path), compact=True)
         lines = _lines(capsys.readouterr().out)
         assert f"📦 NODES ({n_nodes} total)" in lines

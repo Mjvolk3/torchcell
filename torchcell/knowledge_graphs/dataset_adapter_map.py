@@ -82,6 +82,7 @@ from torchcell.adapters import (
     GeneInteractionBabu2014Adapter,
     GeneInteractionButland2008Adapter,
     GenomeArchitecturePuddu2019Adapter,
+    GfpAbundanceBreker2013Adapter,
     GradedGeneEssentialityGoodall2018Adapter,
     GradedGeneEssentialityRoyet2025Adapter,
     GrowthAucRapp2026Adapter,
@@ -136,6 +137,7 @@ from torchcell.adapters import (
     PooledPromoterExpressionVaishnav2022Adapter,
     PromoterReporterMohiuddin2022Adapter,
     ProteinFoldChangeCaglar2017Adapter,
+    ProteinLocalizationBreker2013Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
     ProteinTurnoverMuenzner2024Adapter,
@@ -383,6 +385,10 @@ from torchcell.datasets.scerevisiae.auesukaree2009 import (
 from torchcell.datasets.scerevisiae.baryshnikova2010 import SmfBaryshnikova2010Dataset
 from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
+from torchcell.datasets.scerevisiae.breker2013 import (
+    GfpAbundanceBreker2013Dataset,
+    ProteinLocalizationBreker2013Dataset,
+)
 from torchcell.datasets.scerevisiae.cachera2023 import BetaxanthinCachera2023Dataset
 from torchcell.datasets.scerevisiae.caudal2024 import CaudalPanTranscriptome2024Dataset
 from torchcell.datasets.scerevisiae.cooper2010 import AminoAcidCooper2010Dataset
@@ -562,6 +568,8 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    GfpAbundanceBreker2013Dataset: GfpAbundanceBreker2013Adapter,
+    ProteinLocalizationBreker2013Dataset: ProteinLocalizationBreker2013Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

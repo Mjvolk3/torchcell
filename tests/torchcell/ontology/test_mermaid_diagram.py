@@ -512,7 +512,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # variant perturbation` joined under `perturbation` (one node fewer, one source fewer
     # on `perturbation member of`, one target fewer on `crispr construct member of`), and
     # the new `perturbation of genome` edge carries two sources to one target.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (49, 15, 84)
+    # 51 and 88 since `gfp fluorescence abundance phenotype` and `protein localization
+    # phenotype` (#1468, Breker 2013) joined: the phenotype shape twice more.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (51, 15, 88)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -527,7 +529,8 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 214 = 210 + 4 for #913's fitness contrast phenotype. 213 = 214 - 1 under the
     # ontology unification: one node fewer (two retired, one joined), the data lines
     # unchanged in number.
-    assert len(lines) == 213
+    # 221 = 213 + 4 + 4 for #1468's two fusion-library fluorescence phenotypes.
+    assert len(lines) == 221
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [

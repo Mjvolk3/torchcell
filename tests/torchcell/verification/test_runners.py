@@ -191,8 +191,10 @@ RUN_ALL_ORDER = [
     "run_phosphosite_intensity",
     # De Chiara 2022: the natural-isolate panel stores.
     "run_natural_isolate",
-    # #991: the pooled sort-seq expression family, called last in run_all.
+    # #991: the pooled sort-seq expression family.
     "run_pooled_sort_seq",
+    # #1468: the imaged fusion-library family, called last in run_all.
+    "run_fusion_fluorescence",
 ]
 
 
@@ -2372,6 +2374,18 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     assert _oracles(runners.PSEUDOBULK_UMI_COUNT_DATASETS) == {
         "tf_deletion_pseudobulk_jackson2020": 784
     }
+    assert _oracles(runners.FUSION_FLUORESCENCE_DATASETS) == {
+        "gfp_abundance_breker2013": 30776,
+        "protein_localization_breker2013": 31779,
+    }
+    # Each fusion-library entry names the leaf whose rules verify it.
+    assert {
+        name: spec["experiment_type"]
+        for name, spec in runners.FUSION_FLUORESCENCE_DATASETS.items()
+    } == {
+        "gfp_abundance_breker2013": "gfp_fluorescence_abundance",
+        "protein_localization_breker2013": "protein_localization",
+    }
     assert runners.MIN_JACKSON_FEATURE_CONTAINMENT == 0.999
     assert (runners.MIN_GENE_OVERLAP, runners.MIN_RNASEQ_GENE_CONTAINMENT) == (
         0.90,
@@ -2406,6 +2420,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.INDUCTION_TIMECOURSE_DATASETS,
         runners.POOLED_SORT_SEQ_DATASETS,
         runners.PHOSPHOSITE_INTENSITY_DATASETS,
+        runners.FUSION_FLUORESCENCE_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -2433,6 +2448,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # GENOME_ARCHITECTURE_DATASETS
         + 1  # INDUCTION_TIMECOURSE_DATASETS
         + 1  # POOLED_SORT_SEQ_DATASETS
+        + 2  # FUSION_FLUORESCENCE_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
     )
     assert all(

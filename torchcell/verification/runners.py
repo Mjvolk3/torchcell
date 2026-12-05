@@ -3709,6 +3709,131 @@ def run_pooled_sort_seq(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Imaged fusion-library datasets (one fluorophore-fused protein per strain)
+# --------------------------------------------------------------------------- #
+#: Stores whose record is one strain of a fusion library in one condition (#1468): the
+#: fused protein's fluorescence intensity, or the localization call made from the same
+#: images. ``experiment_type`` names the leaf and selects its rules.
+FUSION_FLUORESCENCE_DATASETS: dict[str, dict[str, Any]] = {
+    "gfp_abundance_breker2013": {
+        "root": "data/torchcell/gfp_abundance_breker2013",
+        # 5,330 strains x 6 column groups = 31,980 median cells; the 1,204 that read
+        # "NA" release no intensity and are ledgered, not records.
+        "expected_count": 30776,
+        "experiment_type": "gfp_fluorescence_abundance",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/brekerNovelSinglecellScreening2013/si/"
+                "si7.xlsx (JCB_201301120_TableS1.xlsx, the PMC open-access copy)"
+            ),
+            citation_key="brekerNovelSinglecellScreening2013",
+            sha256=("b7719e240e7bde35c6d85a5621275c2de1d65b96764fc9911f0fdf39c951363f"),
+            method=(
+                "one record per (strain, Table S1 column group) whose median is a "
+                "number: the median over live segmented cells of the cell's mean GFP "
+                "intensity (arbitrary units) with the released STD as a sample SD over "
+                "cells; the genotype is the C-terminal GFP fusion on the released ORF"
+            ),
+            page=(
+                "J Cell Biol 200:839 (doi:10.1083/jcb.201301120); Table S1; Materials "
+                "and methods, 'Data processing'"
+            ),
+        ),
+    },
+    "protein_localization_breker2013": {
+        "root": "data/torchcell/protein_localization_breker2013",
+        # The same 31,980 cells; the 201 that read "technical problem" state no
+        # observation and are ledgered, not records.
+        "expected_count": 31779,
+        "experiment_type": "protein_localization",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/brekerNovelSinglecellScreening2013/si/"
+                "si7.xlsx (JCB_201301120_TableS1.xlsx, the PMC open-access copy)"
+            ),
+            citation_key="brekerNovelSinglecellScreening2013",
+            sha256=("b7719e240e7bde35c6d85a5621275c2de1d65b96764fc9911f0fdf39c951363f"),
+            method=(
+                "one record per (strain, Table S1 column group) whose localization "
+                "cell is a call: the manually assigned terms, verbatim and in released "
+                "order ('below threshold' and 'ambiguous' are calls); the genotype is "
+                "the C-terminal GFP fusion on the released ORF"
+            ),
+            page=(
+                "J Cell Biol 200:839 (doi:10.1083/jcb.201301120); Table S1; Materials "
+                "and methods, 'Data processing'"
+            ),
+        ),
+    },
+}
+
+
+def verify_fusion_fluorescence_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One FUSION_FLUORESCENCE_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built. Table S1 is re-read from the
+    store's own ``raw/`` directory, so L2 compares the stored values with the bytes the
+    build consumed, key for key in both directions, and the provenance audits re-read
+    the paper in the library mirror. The gene rows compare the released ORFs with the
+    S288C reference and are findings, never gates.
+    """
+    import torchcell.datasets.scerevisiae.breker2013 as breker
+    from torchcell.verification.fusion_fluorescence import (
+        INTENSITY,
+        l2_released_values,
+        verify_fusion_fluorescence_dataset_streaming,
+    )
+    from torchcell.verification.sourced import audit_sourced_value, library_available
+
+    spec = FUSION_FLUORESCENCE_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    report = verify_fusion_fluorescence_dataset_streaming(
+        lambda: stream_records(root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        experiment_type=spec["experiment_type"],
+        localization_vocabulary=breker.LOCALIZATION_TERMS,
+        sgd_genes=_sgd_gene_set(data_root),
+        gene_universe_label="S288C R64",
+    )
+    rows = breker.read_release(osp.join(root, "raw", breker.TABLE_S1.filename))
+    released = (
+        breker.released_abundance(rows)
+        if spec["experiment_type"] == INTENSITY
+        else breker.released_localization(rows)
+    )
+    conditions = breker._condition_index()
+    report.add(
+        l2_released_values(
+            stream_records(root),
+            released,
+            lambda record: breker.record_key(record, conditions),
+        )
+    )
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in breker.SOURCED_VALUES:
+            report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_fusion_fluorescence(data_root: str) -> bool:
+    """Verify imaged fusion-library datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in FUSION_FLUORESCENCE_DATASETS.items():
+        report = verify_fusion_fluorescence_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Perturbation-on-segregant datasets (a CRISPRi guide on a haplotype mosaic)
 # --------------------------------------------------------------------------- #
 SEGREGANT_PERTURBATION_DATASETS: dict[str, dict[str, Any]] = {
@@ -5358,6 +5483,7 @@ def run_all(data_root: str) -> bool:
     phosphosite_ok = run_phosphosite_intensity(data_root)
     natural_isolate_panel_ok = run_natural_isolate(data_root)
     pooled_sort_seq_ok = run_pooled_sort_seq(data_root)
+    fusion_fluorescence_ok = run_fusion_fluorescence(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5387,6 +5513,7 @@ def run_all(data_root: str) -> bool:
         and phosphosite_ok
         and natural_isolate_panel_ok
         and pooled_sort_seq_ok
+        and fusion_fluorescence_ok
     )
 
 

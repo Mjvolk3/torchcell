@@ -10,6 +10,10 @@ from .auesukaree2009 import (
 from .baryshnikova2010 import SmfBaryshnikova2010Dataset as SmfBaryshnikova2010Dataset
 from .bloom2019 import Bloom2019Dataset as Bloom2019Dataset
 from .boocock2025 import Boocock2025Dataset as Boocock2025Dataset
+from .breker2013 import GfpAbundanceBreker2013Dataset as GfpAbundanceBreker2013Dataset
+from .breker2013 import (
+    ProteinLocalizationBreker2013Dataset as ProteinLocalizationBreker2013Dataset,
+)
 from .cachera2023 import BetaxanthinCachera2023Dataset as BetaxanthinCachera2023Dataset
 from .caudal2024 import (
     CaudalPanTranscriptome2024Dataset as CaudalPanTranscriptome2024Dataset,
@@ -197,6 +201,11 @@ smith2016_datasets = ["CrispriChemgenSmith2016Dataset"]
 
 baryshnikova_datasets = ["SmfBaryshnikova2010Dataset"]
 
+breker2013_datasets = [
+    "GfpAbundanceBreker2013Dataset",
+    "ProteinLocalizationBreker2013Dataset",
+]
+
 dechiara_datasets = [
     "LifeCycleDeChiara2022Dataset",
     "DoublingTimeDeChiara2022Dataset",
@@ -250,6 +259,7 @@ __all__ = (
     + piotrowski2017_datasets
     + smith2016_datasets
     + baryshnikova_datasets
+    + breker2013_datasets
     + dechiara_datasets
     + hale_datasets
     + yoshikawa_datasets

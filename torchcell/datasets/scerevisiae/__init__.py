@@ -85,6 +85,9 @@ from .sameith2015 import (
 )
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
 from .smith2016 import CrispriChemgenSmith2016Dataset as CrispriChemgenSmith2016Dataset
+from .sopko2006 import (
+    OverexpressionToxicitySopko2006Dataset as OverexpressionToxicitySopko2006Dataset,
+)
 from .vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset as PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -205,6 +208,8 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+sopko2006_datasets = ["OverexpressionToxicitySopko2006Dataset"]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -252,5 +257,6 @@ __all__ = (
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets
+    + sopko2006_datasets
     + yoshikawa_datasets
 )

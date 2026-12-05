@@ -379,6 +379,9 @@ from .shiver2016_adapter import (
 )
 from .smith2006_adapter import Smith2006Adapter as Smith2006Adapter
 from .smith2016_adapter import Smith2016Adapter as Smith2016Adapter
+from .sopko2006_adapter import (
+    OverexpressionToxicitySopko2006Adapter as OverexpressionToxicitySopko2006Adapter,
+)
 from .synth_leth_db_adapter import (
     SynthLethalityYeastSynthLethDbAdapter as SynthLethalityYeastSynthLethDbAdapter,
 )
@@ -550,6 +553,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+sopko2006_adapters = ["OverexpressionToxicitySopko2006Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +681,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + sopko2006_adapters
     + ecoli_adapters
     + pputida_adapters
 )

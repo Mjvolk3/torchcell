@@ -1,0 +1,456 @@
+{
+  "record_version": 1,
+  "slug": "gfp-fusion-fluorescence-abundance-and-protein-localization-leaves",
+  "date": "2026-12-05",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "b6835de7d098c0fea4258a07eb1a80823ea819ed634ba8891ff018f724c438d2",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'gfp_fluorescence_abundance': GfpFluorescenceAbundanceExperimentReference\", \"'protein_localization': ProteinLocalizationExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "456fc83fade17bc46a02fa07101964bcf9762634781bded8a6c2efe71d65f44d",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'gfp_fluorescence_abundance': GfpFluorescenceAbundanceExperiment\", \"'protein_localization': ProteinLocalizationExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "afd878bd8b74f433e1eeb5c6ee02d33fda8a575bc24cde75a8a98add0a0dc8be",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['GfpFluorescenceAbundanceExperimentReference', 'ProteinLocalizationExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "20d317c8ee832b565ebf0a81ab3cf4f5a34078f60b61cf4fc110c7b162e4018f",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['GfpFluorescenceAbundanceExperiment', 'ProteinLocalizationExperiment']"
+      ]
+    },
+    {
+      "symbol": "GfpFluorescenceAbundanceExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "b397a25aed66cfdb54acc3190a913f3794e7d41c97f2b0d3ee77517c5e6bbbee",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "GfpFluorescenceAbundanceExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "5a80261a7e92532a8c1801efc63bdc10a952e70be7c470c60108c4dfe77f00b9",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "GfpFluorescenceAbundancePhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "591df0562dad469c0efd93394bd2111060619daab56245f7f743afe0208d0092",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "006e06a85b7a80cab44d9ced8d9807da801739ceadfdaf8fc2c9286d16f48b49",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['GfpFluorescenceAbundancePhenotype', 'ProteinLocalizationPhenotype']"
+      ]
+    },
+    {
+      "symbol": "ProteinLocalizationExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "c5ecee471d697afe195dab971abddf555c497ed25458989c2222eacb18803d10",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinLocalizationExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "72d95c62eb800d8bff02aba77a79977e20c3bc357348dbcd14b61a4d260ce1f5",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinLocalizationPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "607637cee768af04c604e25b60042bff9efdbdbddad0f60364018167b6493f0a",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Issue #1468 (candidate gate G5 for Breker 2013, doi 10.1083/jcb.201301120). Two additive sibling leaves, each with its experiment pair, and their membership in the three type unions and two type maps. No existing class, field or enum member changes.\n\nWHAT IS MEASURED. Breker 2013 images 5,330 strains of the yeast GFP collection (one protein per strain fused in frame to GFP at its own locus) in SD, DTT, H2O2 and nitrogen starvation, and Table S1 releases per strain and condition (a) the median over single segmented cells of the cell's mean GFP intensity, with the standard deviation across cells, in arbitrary units, and (b) a manually assigned subcellular localization.\n\nWHY NO SERVED LEAF HOLDS (a). Placement is by the physical measurement (constitution 9). ProteinAbundancePhenotype is a mass-spectrometry proteome, a dict of many proteins per strain; an arbitrary-unit image intensity of one fusion per strain is a different technology and a different record shape, and sharing the leaf would let MS signal and image intensity average together. PromoterActivityPhenotype and BiosensorFluorescencePhenotype read a FREE fluorophore that stands for a promoter's transcription or a metabolite; here the fluorophore is part of the measured protein, so the signal follows that protein's synthesis, degradation and compartment, and promoter_name / sensed_metabolite have nothing true to hold.\n\nWHY (b) IS ITS OWN LEAF. The localization is a categorical call made by a person from the same images, not a number computed by the segmentation software; it is released for strains whose intensity is withheld (bud-neck proteins) and changes independently of the intensity. One leaf carrying both would need an optional label on one side or the other.\n\nTHE UNCERTAINTY RULE. The released spread is the standard deviation ACROSS CELLS and the number of cells per strain is not released. GfpFluorescenceAbundancePhenotype therefore requires sample_unit for a sample_sd but not n_samples; with n_samples absent the derived SE stays None and the loader states both absences as typed gaps. The released spread is stored rather than refused (constitution 2), and no n is guessed (constitution 7).",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "median over cells of per-cell mean GFP intensity",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "brekerNovelSinglecellScreening2013",
+        "sha256": "6e5873190d244850f55b3da16fa9bcd3daf02324b009cb393307ea498c375b91",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Materials and methods, Data processing",
+        "retrieved": null
+      },
+      "quote": "The median GFP intensity for each strain was measured from the remaining objects for each strain under each condition after removing dead cells.",
+      "note": null
+    },
+    {
+      "value": "per-cell mean GFP intensity from segmented images",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "brekerNovelSinglecellScreening2013",
+        "sha256": "6e5873190d244850f55b3da16fa9bcd3daf02324b009cb393307ea498c375b91",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Materials and methods, Image analysis",
+        "retrieved": null
+      },
+      "quote": "The mean GFP intensity for each object (cell) of each strain was extracted to Excel files (Microsoft), allowing data processing for single-cell resolution from within a given population.",
+      "note": null
+    },
+    {
+      "value": "manual localization assignment",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "brekerNovelSinglecellScreening2013",
+        "sha256": "6e5873190d244850f55b3da16fa9bcd3daf02324b009cb393307ea498c375b91",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Materials and methods, Image analysis",
+        "retrieved": null
+      },
+      "quote": "To analyze these images we have used an in-house script to browse manually and assign localization rapidly and efficiently.",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the intensity on ProteinAbundancePhenotype with measurement_type='gfp_fusion_microscopy_median_intensity'.",
+      "why_rejected": "Different technology (image fluorescence versus MS signal) and different record shape (one protein per strain versus a proteome dict per strain); constitution 9 places a different technology on its own leaf with explicit conversion, and the free-text measurement_type would be the only thing keeping the two from being averaged."
+    },
+    {
+      "alternative": "Store the intensity on PromoterActivityPhenotype or BiosensorFluorescencePhenotype.",
+      "why_rejected": "Both describe a free reporter standing for something else (a promoter's transcription, a metabolite's level) and require promoter_name or sensed_metabolite; a translational fusion at the native locus measures the protein itself, so those required fields would be filled with something untrue."
+    },
+    {
+      "alternative": "One leaf holding both the intensity and a localization label field.",
+      "why_rejected": "Two measurements of different kinds (software-computed number, human categorical call) with different availability: 73 control intensities are withheld where a localization is released, so one of the two labels would have to be optional on a class whose label it is."
+    },
+    {
+      "alternative": "Require n_samples for a sample_sd, as the sibling fluorescence leaves do, and store Breker's SD only with a guessed cell count.",
+      "why_rejected": "The number of cells per strain is not released (only a floor of 25 objects), so the requirement would force either dropping the released SD or inventing n; the typed gap states the absence instead."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/breker2013.py",
+      "dataset_classes": [
+        "GfpAbundanceBreker2013Dataset",
+        "ProteinLocalizationBreker2013Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "GfpFluorescenceAbundanceExperiment",
+        "GfpFluorescenceAbundanceExperimentReference",
+        "GfpFluorescenceAbundancePhenotype",
+        "ProteinLocalizationExperiment",
+        "ProteinLocalizationExperimentReference",
+        "ProteinLocalizationPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

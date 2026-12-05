@@ -117,6 +117,7 @@ from torchcell.verification.released import (
     ReleasedFile,
     drifted_files,
     interaction_values_from_table,
+    interaction_values_from_zipped_matrix,
     sgd_inviable_null_annotations,
     sgd_json_digest,
 )
@@ -3920,6 +3921,60 @@ _KUZMIN2020_QUOTES: list[SourcedValue] = [
     ),
 ]
 
+# Decourty 2021 releases one (target mutant x query screen) matrix per table inside one
+# supplementary zip, with no p-value and no fitness table, so its two entries carry a
+# ``matrix`` (the zip member and worksheet the verifier re-reads) in place of a score
+# column, and ``companion`` None: the release has no single- or double-mutant fitness
+# store for the containment rule to look in.
+_DECOURTY2021_ZIP = [
+    ReleasedFile(
+        name="gkab680_supplemental_files.zip",
+        sha256="77f975276afb6d82be2e282c90eec89c0d2f2308a7bf3d785b2401110e09f613",
+    )
+]
+_DECOURTY2021_PAPER = Provenance(
+    source_uri="paper.md",
+    citation_key="decourtyInvestigationRNAMetabolism2021",
+    sha256="fd9745c28513040446a892365879fc29ce4b1950c9e0b372945832c349434b3c",
+)
+_DECOURTY2021_QUOTES: list[SourcedValue] = [
+    SourcedValue(
+        value="Supplementary Table S3 is the primary table of 730,139 ratios",
+        provenance=_DECOURTY2021_PAPER,
+        quote=(
+            "to obtain a primary table of 730 139 ratios between the levels of a "
+            "mutant in a given screen and its levels in a control population "
+            "(log<sub>2</sub> transformed values, Supplementary Table S3)"
+        ),
+    ),
+    SourcedValue(
+        value="each cell combines at least two independent screens",
+        provenance=_DECOURTY2021_PAPER,
+        quote=(
+            "Finally, results from at least two independent screens were expressed as "
+            "the log<sub>2</sub> of the ratio between the screen of interest and the "
+            "reference (Q/R) and combined to obtain GI estimates."
+        ),
+    ),
+    SourcedValue(
+        value="the no-interaction value is 0",
+        provenance=_DECOURTY2021_PAPER,
+        quote="null values indicate no interaction",
+    ),
+]
+_DECOURTY2021_CORRECTED_QUOTES: list[SourcedValue] = [
+    *_DECOURTY2021_QUOTES,
+    SourcedValue(
+        value="the corrected table is the primary table times (1 - PI)^3",
+        provenance=_DECOURTY2021_PAPER,
+        quote=(
+            "Each initial log<sub>2</sub>(Q/R) value was multiplied with "
+            "$(1 - \\mathrm{PI})^{3}$ to decrease the weight of mutants showing a "
+            "response in most screens."
+        ),
+    ),
+]
+
 
 def _interaction_spec(
     name: str,
@@ -4021,6 +4076,38 @@ GENE_INTERACTION_DATASETS: dict[str, dict[str, Any]] = {
             page="Science 360:eaao1729, Additional Data S1",
         ),
     ),
+    "dmi_decourty2021": {
+        "root": "data/torchcell/dmi_decourty2021",
+        "expected_count": 730139,
+        "order": 2,
+        "released_files": _DECOURTY2021_ZIP,
+        "matrix": {
+            "member": "S3_Table.xlsx",
+            "sheet": "raw_results",
+            "n_annotation_columns": 4,
+            "missing_marker": "NA",
+        },
+        "selection": (
+            "every numeric cell of Supplementary Table S3, sheet raw_results (5,063 "
+            "target mutants x 154 query screens, 49,563 'NA' cells left out)"
+        ),
+        "companion": None,
+        "quotes": _DECOURTY2021_QUOTES,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/data/torchcell/dmi_decourty2021/raw/"
+                "gkab680_supplemental_files.zip"
+            ),
+            citation_key="decourtyInvestigationRNAMetabolism2021",
+            sha256=_DECOURTY2021_ZIP[0].sha256,
+            method=(
+                "one record per numeric cell of Supplementary Table S3: the average "
+                "log2(Q/R) of a target mutant in a query screen; no p-value is "
+                "released; reference score 0"
+            ),
+            page="doi:10.1093/nar/gkab680, Supplementary Table S3",
+        ),
+    },
     "dmi_kuzmin2020": _interaction_spec(
         "dmi_kuzmin2020",
         expected_count=632797,
@@ -4045,6 +4132,38 @@ GENE_INTERACTION_DATASETS: dict[str, dict[str, Any]] = {
             page="Science 368:eaaz5667, Tables S1 and S3",
         ),
     ),
+    "dmi_pleiotropy_corrected_decourty2021": {
+        "root": "data/torchcell/dmi_pleiotropy_corrected_decourty2021",
+        "expected_count": 730139,
+        "order": 2,
+        "released_files": _DECOURTY2021_ZIP,
+        "matrix": {
+            "member": "S5_Table.xlsx",
+            "sheet": "table",
+            "n_annotation_columns": 4,
+            "missing_marker": "NA",
+        },
+        "selection": (
+            "every numeric cell of Supplementary Table S5, sheet table (5,063 target "
+            "mutants x 154 query screens, 49,563 'NA' cells left out)"
+        ),
+        "companion": None,
+        "quotes": _DECOURTY2021_CORRECTED_QUOTES,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/data/torchcell/dmi_pleiotropy_corrected_decourty2021/raw/"
+                "gkab680_supplemental_files.zip"
+            ),
+            citation_key="decourtyInvestigationRNAMetabolism2021",
+            sha256=_DECOURTY2021_ZIP[0].sha256,
+            method=(
+                "one record per numeric cell of Supplementary Table S5: the "
+                "pleiotropy-adjusted log2(Q/R) of a target mutant in a query screen; "
+                "no p-value is released; reference score 0"
+            ),
+            page="doi:10.1093/nar/gkab680, Supplementary Table S5",
+        ),
+    },
     "tmi_kuzmin2020": _interaction_spec(
         "tmi_kuzmin2020",
         expected_count=301798,
@@ -4087,7 +4206,10 @@ def run_gene_interaction(data_root: str) -> bool:
     """Verify the gene-interaction stores (L0-L4) and write reports. True if all pass.
 
     Each store streams once; its released table and its companion fitness store's keys
-    are read first, the companion by a second stream that validates nothing.
+    are read first, the companion by a second stream that validates nothing. An entry
+    with a ``matrix`` re-reads that worksheet of its zipped release instead of a score
+    column, and an entry whose ``companion`` is None has no fitness store, so its
+    report carries no containment row.
     """
     hosts: dict[tuple[str, ...], _Host] = {}
     all_passed = True
@@ -4099,17 +4221,19 @@ def run_gene_interaction(data_root: str) -> bool:
             name, (_reference_assembly_set(reference),), reference, data_root, hosts
         )
         drift = drifted_files(raw_dir, spec["released_files"])
-        values = (
-            None
-            if drift
-            else interaction_values_from_table(
+        values = None
+        if not drift and "matrix" in spec:
+            values = interaction_values_from_zipped_matrix(
+                raw_dir, spec["released_files"][0], **spec["matrix"]
+            )
+        elif not drift:
+            values = interaction_values_from_table(
                 raw_dir,
                 spec["released_files"],
                 score_column=spec["score_column"],
                 p_value_column=spec["p_value_column"],
                 combined_type=spec["combined_type"],
             )
-        )
         released = ReleasedComparison(
             files=[f.name for f in spec["released_files"]],
             drift=drift,
@@ -4124,9 +4248,9 @@ def run_gene_interaction(data_root: str) -> bool:
             expected_count=spec["expected_count"],
             order=spec["order"],
             released=released,
-            companion_keys=companion_pair_keys(
-                osp.join(data_root, "data/torchcell", companion)
-            ),
+            companion_keys=None
+            if companion is None
+            else companion_pair_keys(osp.join(data_root, "data/torchcell", companion)),
             companion_name=companion,
             extra_results=_audit_quotes(spec["quotes"], data_root),
             resolve_gene_name=host.resolve_gene_name,

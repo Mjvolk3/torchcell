@@ -214,6 +214,10 @@ def _pins_from_constants(
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "DmiDecourty2021Dataset": lambda: {m.ZIP_FILENAME: m.ZIP_SHA256},
+        "DmiPleiotropyCorrectedDecourty2021Dataset": lambda: {
+            m.ZIP_FILENAME: m.ZIP_SHA256
+        },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
@@ -619,6 +623,14 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "EnvChemgenWildenhain2015Dataset",
         "DATA_REL",
         "DATA_SHA256",
+        (),
+    ),
+    ("decourty2021", "DmiDecourty2021Dataset", "ZIP_REL", "ZIP_SHA256", ()),
+    (
+        "decourty2021",
+        "DmiPleiotropyCorrectedDecourty2021Dataset",
+        "ZIP_REL",
+        "ZIP_SHA256",
         (),
     ),
     (

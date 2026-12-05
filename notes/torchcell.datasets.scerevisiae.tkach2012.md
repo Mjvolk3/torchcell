@@ -33,3 +33,5 @@ Independent recount of `si/si2.xls` (sha256 `d2c8e1d5...`, sheet `Abundance Meas
 | Table S8 CMR1 (YDL156W) SGA scores (`si/si9.xls`) | 70 rows (score, SD, P-value) | genetic-interaction measurement, outside the two protein classes; cut by the authors at the intermediate threshold; overlap with a served SGA compendium not checked |
 
 Tables S3, S5, S6, S7 and S10 are comparisons, an SGD list, overlap statistics, enrichments and annotations, not per-strain measurements. Counted by `experiments/database/scripts/tkach2012_inventory.py` and pinned in `tests/torchcell/datasets/scerevisiae/test_tkach2012.py`.
+
+Rebuilt at 9ceadd7d6 under slurm with `--retire-existing --verify` (jobs 8544, 8545): 12,203 and 8,125 records, verification passed; the only failing rule is `gene_containment_sgd`, a report-class finding (0.9971 and 0.9970), not a gate. The superseded stores were retired, not deleted.

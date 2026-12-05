@@ -29,3 +29,19 @@ Build: slurm job 8408 (`TrnaFitnessDomingo2018Dataset`, `--retire-existing --ver
 | L4 (finding) | current_genome_genes | reported, not gated: HSX1 x8352 absent from current genome |
 
 Genome-reference rules are findings and gate nothing.
+
+## 2026.12.04 - Independent review
+
+Recount from the pinned file (`si/si2.xlsx`, sha256 `2a65f5a1...f75b`, read with openpyxl, not through the loader): `Sheet1` has 4,182 rows, namely 4 legend rows, 1 blank row, 1 header row and 4,176 data rows. Every data row has a `fitness` and an `SE`, all 4,176 `seq` and `id` values are distinct, and exactly one row (the wild type) has an empty `id`. Columns Q to T are empty in every row. The dev store LMDB holds 4,176 entries, the same as `dropped_records.json` (`kept_records` 4176, `dropped_records` 0). Released 4,176, stored 4,176, difference 0.
+
+All five `paper.md` quotes (strain, plasmid, condition, duration, replicates) appear verbatim exactly once in the OCR (sha256 `8b2cff56...495e`). The table-legend quote behind `FITNESS_DEFINITION` and `UNCERTAINTY_TYPE` is legend row 3 of the sheet, verbatim.
+
+What the release carries that the store does not hold (every record is stored; these are columns and legend values with no served field):
+
+| Item | Count | Why not stored |
+| --- | --- | --- |
+| `reads_IN_1`, `reads_IN_2`, `reads_OUT_11` ... `reads_OUT_23` | 8 columns x 4,176 rows = 33,408 integers | read counts are the inputs `fitness` and `SE` were computed from; no served phenotype field holds a pooled read count; they stay in the pinned file |
+| `seq`, `num_vars`, `pos_vars`, `ntd_vars`, `ntd_wt` | 5 columns x 4,176 rows | fully determined by `id` and the wild-type row's `seq`; `audit_rows` proves this for every row at build time |
+| legend row 4, the seven culture ODs (`OD_initial=0.015`, `OD_out_11=1.39` ... `OD_out_23=1.14`) | 7 values | per-culture inputs to the generation counts; no served field |
+
+Owner-review items (not rule violations): `MeasurementType.relative_fitness` was defined for Hale 2024 as fitness relative to the pooled population's mean; Domingo's `fitness` is `ln(n_g / n_wt)` relative to the wild-type genotype in the same pool, and `UNITS` states that definition. The gate's G5 named `FitnessPhenotype`; the loader uses `EnvironmentResponsePhenotype` because `FitnessPhenotype` clamps a non-positive value to 0 and 4,111 released values are negative.

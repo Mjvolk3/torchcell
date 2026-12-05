@@ -487,6 +487,7 @@ def test_a_slice_build_stores_one_record_per_table_with_every_row(
     with pytest.raises(NotImplementedError, match="builds its records in process"):
         dataset.create_experiment()
 
+    dataset.close_lmdb()
     b.main()
     printed = capsys.readouterr().out
     assert "len = 2" in printed

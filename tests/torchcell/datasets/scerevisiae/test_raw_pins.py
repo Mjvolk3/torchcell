@@ -312,6 +312,7 @@ def _pins_from_constants(
             m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256,
             m.TABLE_S4_FILENAME: m.TABLE_S4_SHA256,
         },
+        "DmsUbiquitinMavor2016Dataset": lambda: dict(m.RAW_PINS),
         "EnvChemgenMira2010Dataset": lambda: {m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256},
         "MicroarrayBrauer2008Dataset": lambda: {
             raw.name: raw.sha256 for raw in m.RAW_FILES
@@ -781,6 +782,13 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         (),
     ),
     ("guo2018", "CrisprSgs1TilingGuo2018Dataset", "TILING_REL", "TILING_SHA256", ()),
+    (
+        "mavor2016",
+        "DmsUbiquitinMavor2016Dataset",
+        "DMSO_FLOORED_REL",
+        "DMSO_FLOORED_SHA256",
+        (),
+    ),
     (
         "mcglincy2021",
         "CrispriGuideFitnessMcGlincy2021Dataset",

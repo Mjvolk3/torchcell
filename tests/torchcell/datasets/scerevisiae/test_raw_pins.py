@@ -214,6 +214,10 @@ def _pins_from_constants(
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "DmsHsp90Flynn2020Dataset": lambda: {
+            m.SI1_FILENAME: m.SI1_SHA256,
+            m.SI3_FILENAME: m.SI3_SHA256,
+        },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
@@ -620,6 +624,14 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DATA_REL",
         "DATA_SHA256",
         (),
+    ),
+    ("flynn2020", "DmsHsp90Flynn2020Dataset", "SI1_REL", "SI1_SHA256", ()),
+    (
+        "flynn2020",
+        "DmsHsp90Flynn2020Dataset",
+        "SI3_REL",
+        "SI3_SHA256",
+        (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),
     ),
     (
         "wildenhain2015",

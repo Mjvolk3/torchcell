@@ -1,0 +1,428 @@
+{
+  "record_version": 1,
+  "slug": "protein-interaction-score-phenotype",
+  "date": "2026-12-05",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "40db5d1765011af852bdc2bfc3073f356abb974963030aad6797d12ebf16b76e",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'protein_interaction_score': ProteinInteractionScoreExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "8e81c5f3f0df096cf30ada903865807ee4a6bb1ca249ee37ee7be5e5db0bcce5",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'protein_interaction_score': ProteinInteractionScoreExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "a2938cc9be05800d989783eb3479ce01679bb24cdae6f16e9f3dbc75ca55ebd1",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinInteractionScoreExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "304d36838898129704764394c3e30a41cd2d9bbe1c8bf74124d058fe887283f8",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinInteractionScoreExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "20c87d181bb66e61c1c9b1f9889ac139713e45ad9a13af81b8e440213b5ec7e6",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinInteractionScorePhenotype']"
+      ]
+    },
+    {
+      "symbol": "ProteinInteractionScoreExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "43f2ae9ed0975c79ea8b9c0b538ab5e52440705a3e16a3cdeb5e0d62af426a1c",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinInteractionScoreExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "974d78ef2e6e46f22c8b6b5121783e778d9df7134e5117e771b124fc64f656fb",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinInteractionScorePhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "b800a27bab0ca401b2bc60641525342de6c5b80d1f1f7bfd1328b1e12ef7a53f",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Diss and Lehner 2018 (#1401) release, in Supplementary files 1 and 4 (si/si1.xlsx sha256 d5f722dd..., si/si4.xlsx sha256 71bac3f2...), the deepPCA protein-protein interaction score of Fos-Jun leucine-zipper variants per replicate, with the input and output unique-UMI counts behind each score: 379,554 per-replicate scores (326,499 trans, 53,055 cis) that no served Phenotype leaf can state. The assay fuses the two proteins to the two fragments of a methotrexate-resistant DHFR and reads growth of a pooled plasmid library under methotrexate by sequencing; the released number is named and scaled as the strength of one protein pair's binding relative to the wild-type pair (which reads 1). FitnessPhenotype would assert a property of the strain's growth, where growth is here the reporter of binding; PooledSortSeqExpressionPhenotype is a cell-sorter readout in sort-bin units with a required reporter gene and expression units; GeneInteractionPhenotype is an epistasis score computed from phenotypes, not the measured phenotype. Placed by the physical measurement, a pooled protein-fragment complementation selection read by deep sequencing is a different technology from each, so it is a sibling leaf under Phenotype with its experiment and reference pair. The change is additive: three new symbols and one new member in each of the two type maps and three unions; no existing class, field or enum member changes.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "DHFR protein-fragment complementation",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "dissGeneticLandscapePhysical2018",
+        "sha256": "e3e7da929aea49c71a78b8c5acf96ca120882a7e6ab56934e1d49cfe7cd20b8d",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Briefly, the two proteins of interest are fused to complementary halves of a methotrexate-resistant variant of murine dihydrofolate reductase and expressed in yeast.",
+      "note": null
+    },
+    {
+      "value": "score read from input and output populations, relative to wild type",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "dissGeneticLandscapePhysical2018",
+        "sha256": "e3e7da929aea49c71a78b8c5acf96ca120882a7e6ab56934e1d49cfe7cd20b8d",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "input and output populations to be measured and a PPI score that represents the number of generation of each variant relative to the wild-type interaction to be computed.",
+      "note": null
+    },
+    {
+      "value": "counts are unique UMIs",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "dissGeneticLandscapePhysical2018",
+        "sha256": "e3e7da929aea49c71a78b8c5acf96ca120882a7e6ab56934e1d49cfe7cd20b8d",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "The frequency of each variant in each sample was then calculated by counting the number of unique UMIs associated to each unique amino acid variant",
+      "note": null
+    },
+    {
+      "value": "wild type reads one",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "dissGeneticLandscapePhysical2018",
+        "sha256": "e3e7da929aea49c71a78b8c5acf96ca120882a7e6ab56934e1d49cfe7cd20b8d",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "which keeps the WT PPI score as one in all replicates",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the score on FitnessPhenotype",
+      "why_rejected": "Changes the meaning of fitness from a property of the strain's growth to a reporter of one protein pair's binding (field_meaning), and has no slot for the input and output counts."
+    },
+    {
+      "alternative": "Store the score on PooledSortSeqExpressionPhenotype",
+      "why_rejected": "A different technology (cell sorting into expression bins); its required readout, reporter_gene and expression_units would be filled with statements the assay does not make."
+    },
+    {
+      "alternative": "Store the score on GeneInteractionPhenotype",
+      "why_rejected": "That leaf is an epistasis score computed from phenotypes; the PPI score is the measured phenotype the paper's epistasis scores are computed from."
+    },
+    {
+      "alternative": "Keep the candidate blocked",
+      "why_rejected": "Owner rule 2026-10-12: every released value is stored; the gate verdict (G5 gap, #1401) proposes this additive leaf."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/diss2018.py",
+      "dataset_classes": [
+        "_Diss2018Dataset",
+        "PpiTransDiss2018Dataset",
+        "PpiCisDiss2018Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ProteinInteractionScoreExperiment",
+        "ProteinInteractionScoreExperimentReference",
+        "ProteinInteractionScorePhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

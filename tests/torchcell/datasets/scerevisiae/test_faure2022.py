@@ -27,14 +27,14 @@ from torchcell.datasets.scerevisiae import faure2022 as f
 # --------------------------------------------------------------------------- #
 SYNTH_ROWS: list[tuple[Any, ...]] = [
     # protein, pca_type, aa_seq, Nham_aa, WT, fitness, sigma, growthrate, growthrate_sigma
-    ("GRB2-SH3", "Binding", "TYVQALFDFDPQ", 0, True, 0.0, 0.02, 0.5, 0.01),
+    ("GRB2-SH3", "Binding", "TYVQALFDFDPQ", 0, True, -0.0002, 0.02, 0.5, 0.01),
     ("GRB2-SH3", "Binding", "AYVQALFDFDPQ", 1, "NA", -1.5, 0.08, 0.2, 0.03),
     ("GRB2-SH3", "Binding", "AAVQALFDFDPQ", 2, "NA", -0.3, 0.05, 0.4, 0.02),
     ("GRB2-SH3", "Abundance", "TYVQALFDFDPQ", 0, True, 0.0, 0.03, 0.6, 0.01),
     ("GRB2-SH3", "Abundance", "AYVQALFDFDPQ", 1, "NA", -2.0, 0.09, 0.1, 0.04),
     ("PSD95-PDZ3", "Binding", "PRRIVIHRGSTG", 0, True, 0.0, 0.04, 0.7, 0.02),
     ("PSD95-PDZ3", "Binding", "ARRIVIHRGSTG", 1, "NA", -0.9, 0.06, 0.3, 0.03),
-    ("PSD95-PDZ3", "Abundance", "PRRIVIHRGSTG", 0, True, 0.0, 0.05, 0.8, 0.02),
+    ("PSD95-PDZ3", "Abundance", "PRRIVIHRGSTG", 0, True, 0.016, 0.05, 0.8, 0.02),
     ("PSD95-PDZ3", "Abundance", "ARRIVIHRGSTG", 1, "NA", -1.1, 0.07, 0.25, 0.03),
     ("GB1", "Binding", "QYKLILNGKTLK", 0, True, 0.01, 0.018, "NA", "NA"),
     ("GB1", "Binding", "QYKLILNGRTLK", 1, "NA", -1.76, 0.097, "NA", "NA"),
@@ -242,20 +242,38 @@ def test_the_sample_size_is_a_typed_gap_on_every_record(
 def test_the_reference_is_the_wild_type_of_the_same_library(
     dataset: f.ProteinFragmentComplementationFaure2022Dataset,
 ) -> None:
-    """Each record's reference phenotype is its library's wild-type fitness (0.0)."""
+    """Each record's reference phenotype is its own library's released wild-type row.
+
+    The released wild-type fitness is not exactly 0 (GRB2-SH3 Binding -0.00017 in the
+    real Table S6), so the synthetic wild types carry distinct values to tell the
+    libraries apart.
+    """
+    wild_type_fitness = {(r[0], r[1]): r[5] for r in SYNTH_YEAST if r[4] is True}
+    assert wild_type_fitness[("GRB2-SH3", "Binding")] == -0.0002
     for record in _records(dataset):
+        protein = record["experiment"]["genotype"]["perturbations"][0][
+            "systematic_gene_name"
+        ]
+        assay = record["experiment"]["phenotype"]["assay"]
+        pca = "Binding" if assay == "binding_pca" else "Abundance"
         reference = record["reference"]["phenotype_reference"]
-        assert reference["pca_fitness"] == 0.0
+        assert reference["pca_fitness"] == wild_type_fitness[(protein, pca)]
+        assert reference["assay"] == assay
         assert reference["variant_hamming_distance"] == 0
 
 
 def test_the_environment_is_the_competition_selection(
     dataset: f.ProteinFragmentComplementationFaure2022Dataset,
 ) -> None:
-    """SC-Ura/Met/Ade with methotrexate in DMSO at 30 C on every record."""
+    """SC-Ura/Met/Ade with methotrexate in DMSO; temperature and aerobicity gapped."""
     record = dataset[0]
     environment = record["experiment"]["environment"]
-    assert environment["temperature"]["value"] == 30.0
+    assert environment["temperature"] is None
+    assert environment["aerobicity"] is None
+    assert {g["field"] for g in environment["provenance_gaps"]} == {
+        "temperature",
+        "aerobicity",
+    }
     dropouts = {d["name"] for d in environment["media"]["dropouts"]}
     assert {"uracil", "L-methionine", "adenine"} <= dropouts
     perturbation = environment["perturbations"][0]

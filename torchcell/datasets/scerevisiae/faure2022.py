@@ -84,10 +84,13 @@ ENVIRONMENT
 The competition medium: SC without uracil, methionine and adenine, 200 ug/mL
 methotrexate, 2% DMSO. The source's recipe is a complete supplement mixture drop-out;
 the shared ``SC`` object with the three dropouts is used, as ``SC_URA`` is elsewhere,
-and the verbatim recipe is in ``SOURCED_VALUES``. The 30 C is stated for the input
-cycle the competition was inoculated from, into pre-warmed medium, and no other
-growth temperature appears anywhere in the protocol; that reading is an inference and
-is labeled as one on the sourced value. The competition length is released only as a
+and the verbatim recipe is in ``SOURCED_VALUES``. The source states 30 C only for the
+input cycle the competition was inoculated from (cells "resuspended in the pre-warmed
+output media") and never states the competition cycle's temperature, so
+``temperature`` is a typed gap (``ProvenanceGap(field='temperature')``), not an
+inferred 30 C; the input-cycle sentence is kept as a sourced value. The agitation
+("constant agitation at 200 rpm") is likewise stated only for the input cycle, so
+``aerobicity`` is a typed gap too, never a guessed ``aerobic`` (#1045). The competition length is released only as a
 range, so ``duration_generations`` is left unset.
 """
 
@@ -132,7 +135,6 @@ from torchcell.datamodels.schema import (
     ReferenceGenome,
     SmallMoleculePerturbation,
     Solvent,
-    Temperature,
     UncertaintyType,
 )
 from torchcell.datasets.dataset_registry import register_dataset
@@ -205,7 +207,7 @@ LOCALIZATION = Localization.episomal_replicon
 REPLICON_STATEMENT = (
     "URA3 cassette plasmid for yeast auxotrophic selection during the selection assays"
 )
-TEMPERATURE_C = 30.0
+INPUT_CYCLE_TEMPERATURE_C = 30.0
 METHOTREXATE_UG_PER_ML = 200.0
 DMSO_PERCENT = 2.0
 FITNESS_UNITS = (
@@ -309,14 +311,14 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         "(BioShop Canada Inc., Canada), 2% DMSO.",
         note="the selection every record was measured under",
     ),
-    "temperature": SourcedValue(
-        value=TEMPERATURE_C,
+    "input_cycle_temperature": SourcedValue(
+        value=INPUT_CYCLE_TEMPERATURE_C,
         provenance=_METHODS,
         quote="Cells were grown for 4 generations at 30ºC under constant "
         "agitation at 200 rpm.",
-        note="INFERENCE, stated as one: the sentence describes the input cycle; the "
-        "competition cycle is inoculated from it into pre-warmed output media and the "
-        "protocol states no other growth temperature",
+        note="the input cycle, NOT the competition the fitness is measured in; the "
+        "competition cycle's temperature is never stated, so Environment.temperature "
+        "is a typed gap",
     ),
     "competition_duration": SourcedValue(
         value="~5-5.2 generations",
@@ -537,12 +539,47 @@ def competition_medium() -> Media:
     )
 
 
+def _temperature_gap() -> ProvenanceGap:
+    """The typed absence of the competition cycle's temperature."""
+    return ProvenanceGap(
+        field="temperature",
+        reason=ProvenanceGapReason.not_reported_by_primary,
+        looked_in=_METHODS,
+        note=(
+            "30 C is stated for the input cycle ('Cells were grown for 4 generations "
+            "at 30ºC under constant agitation at 200 rpm.'); the competition cycle is "
+            "inoculated from it 'in the pre-warmed output media' and no temperature is "
+            "stated for it in the Supplementary Methods, the main Methods or Tables "
+            "S1 to S5"
+        ),
+    )
+
+
+def _aerobicity_gap() -> ProvenanceGap:
+    """The typed absence of the competition cycle's oxygen regime."""
+    return ProvenanceGap(
+        field="aerobicity",
+        reason=ProvenanceGapReason.not_reported_by_primary,
+        looked_in=_METHODS,
+        note=(
+            "'constant agitation at 200 rpm' is stated for the input cycle only; no "
+            "vessel, agitation or oxygen regime is stated for the competition cycle, "
+            "so 'aerobic' is not guessed"
+        ),
+    )
+
+
 def environment() -> Environment:
-    """The competition selection: SC-Ura/Met/Ade with methotrexate in DMSO, at 30 C."""
+    """The competition selection: SC-Ura/Met/Ade with methotrexate in DMSO.
+
+    The competition temperature and oxygen regime are typed gaps
+    (``_temperature_gap``, ``_aerobicity_gap``).
+    """
     return Environment(
         media=competition_medium(),
-        temperature=Temperature(value=TEMPERATURE_C),
-        aerobicity="aerobic",
+        temperature=None,
+        aerobicity=None,
+        provenance_gaps=[_temperature_gap(), _aerobicity_gap()],
         perturbations=[
             SmallMoleculePerturbation(
                 compound=resolved_compound("methotrexate"),

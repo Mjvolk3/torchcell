@@ -71,6 +71,7 @@ RELEASED AND NOT STORED (each is counted in the build ledger or by
   ``MicroarrayExpressionRatioPhenotype``) and wait for a follow-up loader.
 """
 
+import hashlib
 import json
 import logging
 import math
@@ -121,7 +122,12 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -944,6 +950,346 @@ class ProteinNoiseNewman2006Dataset(_Newman2006Base):
     def process(self) -> None:
         """Build the store; Table S1 is verified against its pin before any row is read."""
         self._build_store()
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4) of a built store
+# --------------------------------------------------------------------------- #
+class StoreSpec(BaseModel):
+    """What one of this module's two stores holds, for its gate."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    experiment_type: str
+    expected_records: int
+    label_key: str
+    method: str
+
+
+#: Keyed by the store root's basename, which is how ``verify_build`` picks the gate.
+STORES: dict[str, StoreSpec] = {
+    "protein_abundance_newman2006": StoreSpec(
+        experiment_type="protein_abundance",
+        expected_records=4978,
+        label_key="protein_abundance",
+        method=(
+            "flow cytometry of the GFP-fusion library, autofluorescence-corrected "
+            "median fluorescence; one record per (strain, medium) cell of Table S1 "
+            "that carries an abundance (2,528 YEPD + 2,450 SD), with the released "
+            "error; the reference is the untagged signal, 0 by construction"
+        ),
+    ),
+    "protein_noise_newman2006": StoreSpec(
+        experiment_type="protein_noise",
+        expected_records=4271,
+        label_key="protein_noise_cv",
+        method=(
+            "flow cytometry of the GFP-fusion library, coefficient of variation of "
+            "forward- and side-scatter gated cells in percent; one record per "
+            "(strain, medium) cell of Table S1 that carries a CV (2,213 YEPD + "
+            "2,058 SD), with the released distance to the running median (DM)"
+        ),
+    ),
+}
+
+#: The stored ``base_medium`` of each Table S1 medium.
+_BASE_MEDIUM: dict[str, Medium] = {
+    str(_MEDIA_OBJECTS[medium].base_medium): medium for medium in MEDIA
+}
+
+
+def _result(
+    level: Level, name: str, passed: bool, message: str, **details: Any
+) -> LevelResult:
+    return LevelResult(
+        level=level, name=name, passed=passed, message=message, details=details
+    )
+
+
+def store_spec(dataset_root: str) -> tuple[str, StoreSpec]:
+    """The store a root names, by its basename; a root of neither store is refused."""
+    name = osp.basename(osp.normpath(dataset_root))
+    if name not in STORES:
+        raise ValueError(
+            f"{dataset_root} is not a Newman 2006 store; expected a root named one "
+            f"of {sorted(STORES)}"
+        )
+    return name, STORES[name]
+
+
+def record_key(record: dict[str, Any]) -> tuple[str, str]:
+    """(released ORF, stored base medium) of one stored record."""
+    experiment = record["experiment"]
+    [perturbation] = experiment["genotype"]["perturbations"]
+    return (
+        str(perturbation["systematic_gene_name"]),
+        str(experiment["environment"]["media"]["base_medium"]),
+    )
+
+
+def released_values(
+    rows: Sequence[TableRow], label_key: str
+) -> dict[tuple[str, str], tuple[float, float]]:
+    """(ORF, base medium) -> the two released numbers a record of the store carries.
+
+    Abundance with its error for the abundance store, CV with its DM for the noise
+    store; one entry per Table S1 cell that carries the first number.
+    """
+    base = {medium: name for name, medium in _BASE_MEDIUM.items()}
+    out: dict[tuple[str, str], tuple[float, float]] = {}
+    for row in rows:
+        for medium in MEDIA:
+            cells = row.cells[medium]
+            first, second = (
+                (cells.abundance, cells.abundance_error)
+                if label_key == "protein_abundance"
+                else (cells.cv, cells.dm)
+            )
+            if first is None:
+                continue
+            if second is None:
+                raise ValueError(
+                    f"Table S1 row {row.row_index} ({row.orf}) {medium}: a released "
+                    f"{label_key} without its companion number"
+                )
+            out[(row.orf, base[medium])] = (first, second)
+    return out
+
+
+def check_keys(
+    records: Sequence[dict[str, Any]],
+    released: dict[tuple[str, str], tuple[float, float]],
+) -> LevelResult:
+    """L1: the stored (ORF, medium) keys are exactly the released cells, once each."""
+    counts = Counter(record_key(record) for record in records)
+    duplicated = sorted(key for key, n in counts.items() if n > 1)
+    missing = sorted(set(released) - set(counts))
+    unreleased = sorted(set(counts) - set(released))
+    return _result(
+        Level.L1,
+        "one_record_per_released_cell",
+        not (duplicated or missing or unreleased),
+        f"{len(counts)} distinct (ORF, medium) keys for {len(released)} released "
+        f"cells; {len(duplicated)} duplicated, {len(missing)} released and not "
+        f"stored, {len(unreleased)} stored and not released",
+        duplicated=duplicated[:20],
+        missing=missing[:20],
+        unreleased=unreleased[:20],
+    )
+
+
+def check_values(
+    records: Sequence[dict[str, Any]],
+    released: dict[tuple[str, str], tuple[float, float]],
+    label_key: str,
+) -> LevelResult:
+    """L2: every stored number equals its Table S1 cell exactly, under its own ORF."""
+    companion = (
+        "protein_abundance_se"
+        if label_key == "protein_abundance"
+        else "cv_distance_to_median"
+    )
+    wrong: list[list[str]] = []
+    for record in records:
+        key = record_key(record)
+        phenotype = record["experiment"]["phenotype"]
+        expected = released.get(key)
+        stated = (
+            None if expected is None else ({key[0]: expected[0]}, {key[0]: expected[1]})
+        )
+        if (phenotype[label_key], phenotype[companion]) != stated:
+            wrong.append(list(key))
+    return _result(
+        Level.L2,
+        "values_match_table_s1",
+        not wrong,
+        f"{len(records) - len(wrong)}/{len(records)} records carry their Table S1 "
+        f"{label_key} and {companion} exactly",
+        wrong=wrong[:20],
+    )
+
+
+def check_conventions(
+    records: Sequence[dict[str, Any]], spec: StoreSpec
+) -> list[LevelResult]:
+    """L3: one experiment type and measurement type, two measurements, the reference."""
+    types = sorted({r["experiment"]["experiment_type"] for r in records})
+    measurement_types = sorted(
+        {r["experiment"]["phenotype"]["measurement_type"] for r in records}
+    )
+    counts = sorted(
+        {
+            n
+            for r in records
+            for n in r["experiment"]["phenotype"]["n_replicates"].values()
+        }
+    )
+    results = [
+        _result(
+            Level.L3,
+            "experiment_type_consistent",
+            types == [spec.experiment_type],
+            f"experiment types {types}; expected [{spec.experiment_type!r}]",
+        ),
+        _result(
+            Level.L3,
+            "measurement_type_consistent",
+            len(measurement_types) == 1,
+            f"measurement types {measurement_types}",
+        ),
+        _result(
+            Level.L3,
+            "n_replicates_is_the_sourced_two",
+            counts == [N_MEASUREMENTS],
+            f"n_replicates values {counts}; the SI states {N_MEASUREMENTS} measurements",
+        ),
+    ]
+    if spec.label_key == "protein_abundance":
+        bad = sum(
+            r["reference"]["phenotype_reference"]["protein_abundance"]
+            != {record_key(r)[0]: 0.0}
+            for r in records
+        )
+        detail = "reference abundance is 0 under the record's own ORF"
+    else:
+        scales = {str(r["experiment"]["phenotype"]["cv_scale"]) for r in records}
+        results.append(
+            _result(
+                Level.L3,
+                "cv_scale_is_percent",
+                scales == {str(CoefficientOfVariationScale.percent)},
+                f"cv_scale values {sorted(scales)}",
+            )
+        )
+        bad = sum(
+            r["reference"]["phenotype_reference"]["protein_noise_cv"] != {}
+            or [
+                gap["keys"]
+                for gap in r["reference"]["phenotype_reference"]["provenance_gaps"]
+                if gap["field"] == "protein_noise_cv"
+            ]
+            != [[record_key(r)[0]]]
+            for r in records
+        )
+        detail = "reference CV is the typed gap naming the record's own ORF"
+    results.append(
+        _result(
+            Level.L3,
+            "reference_matches_record",
+            bad == 0,
+            f"{detail}: {len(records) - bad}/{len(records)} records",
+        )
+    )
+    return results
+
+
+def check_sourced(library_root: str) -> LevelResult:
+    """L3: every quote is still a verbatim substring of its sha256-pinned mirror file."""
+    from torchcell.verification.sourced import audit_sourced_value
+
+    results = [
+        audit_sourced_value(value, library_root) for value in SOURCED_VALUES.values()
+    ]
+    failed = [result.details for result in results if not result.passed]
+    return _result(
+        Level.L3,
+        "sourced_quotes_verbatim",
+        not failed,
+        f"{len(results) - len(failed)}/{len(results)} quotes verbatim in the mirror",
+        failed=failed,
+    )
+
+
+def check_sgd_containment(
+    records: Sequence[dict[str, Any]], sgd_genes: set[str]
+) -> LevelResult:
+    """L4 (a finding, never a gate): released ORFs that are S288C R64 systematic names."""
+    orfs = {record_key(record)[0] for record in records}
+    outside = sorted(orfs - sgd_genes)
+    return _result(
+        Level.L4,
+        "gene_containment_sgd",
+        not outside,
+        f"{len(orfs) - len(outside)} of {len(orfs)} released ORFs are S288C R64 "
+        f"systematic names; outside: {outside[:10]}",
+        n_orfs=len(orfs),
+        outside=outside,
+    )
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 report for a built Newman 2006 store, picked by the root's basename.
+
+    The released side of every rule is re-read from the store's own pinned copy of
+    Table S1 (``raw/si3.xls``), so the report states released cells against stored
+    records, not stored records against a count alone.
+    """
+    from pydantic import TypeAdapter
+
+    from torchcell.datamodels.schema import ExperimentType
+    from torchcell.verification import runners
+    from torchcell.verification.levels import l0_structural, l1_count
+
+    name, spec = store_spec(dataset_root)
+    root = data_root if data_root is not None else os.environ["DATA_ROOT"]
+    raw_path = osp.join(dataset_root, "raw", S1_FILENAME)
+    raw_sha256 = hashlib.sha256(Path(raw_path).read_bytes()).hexdigest()
+    rows = read_table_s1(raw_path)
+    released = released_values(rows, spec.label_key)
+    records = runners.load_records(dataset_root)
+    stored_ledger = BuildLedger.model_validate_json(
+        Path(dataset_root, "preprocess", "build_ledger.json").read_text()
+    )
+
+    report = VerificationReport(
+        dataset_name=name,
+        provenance=Provenance(
+            source_uri=S1_SOURCE_URL,
+            citation_key=CITATION_KEY,
+            sha256=S1_SHA256,
+            method=spec.method,
+            page="Nature 441:840; Supplementary Table S1",
+        ),
+    )
+    validate: Callable[[Any], object] = TypeAdapter(ExperimentType).validate_python
+    report.add(l0_structural((r["experiment"] for r in records), validate))
+    report.add(l1_count(len(records), spec.expected_records))
+    report.add(
+        _result(
+            Level.L1,
+            "stored_equals_released_cells",
+            len(records) == len(released),
+            f"{len(records)} stored records for {len(released)} Table S1 cells "
+            f"carrying a {spec.label_key} (of {2 * len(rows)} strain-medium cells)",
+            n_source_rows=len(rows),
+        )
+    )
+    report.add(check_keys(records, released))
+    report.add(
+        _result(
+            Level.L1,
+            "build_ledger_matches_release",
+            stored_ledger == build_ledger(rows),
+            "the ledger written at build time equals the one recomputed from "
+            "raw/si3.xls",
+        )
+    )
+    report.add(
+        _result(
+            Level.L2,
+            "raw_file_on_pin",
+            raw_sha256 == S1_SHA256,
+            f"raw/{S1_FILENAME} sha256 {raw_sha256}; pin {S1_SHA256}",
+        )
+    )
+    report.add(check_values(records, released, spec.label_key))
+    for result in check_conventions(records, spec):
+        report.add(result)
+    report.add(check_sourced(osp.join(root, "torchcell-library")))
+    report.add(check_sgd_containment(records, runners._sgd_gene_set(root)))
+    return report
 
 
 def main() -> None:

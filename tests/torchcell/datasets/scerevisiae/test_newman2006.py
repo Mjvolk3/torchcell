@@ -42,7 +42,10 @@ from torchcell.datasets.scerevisiae.newman2006 import (
     environment,
     noise_record,
     parse_table_s1,
+    verify_build,
 )
+from torchcell.verification import runners, sourced
+from torchcell.verification.report import FindingClass, Level, LevelResult
 from torchcell.verification.sourced import ProvenanceGapReason
 
 N = None
@@ -603,3 +606,286 @@ def test_every_sourced_quote_is_verbatim_in_the_mirrored_ocr() -> None:
     for key, value in module.SOURCED_VALUES.items():
         assert value.provenance.sha256 == texts[value.provenance.source_uri][0]
         assert value.quote in loaded[value.provenance.source_uri], key
+
+
+# --------------------------------------------------------------------------- #
+# The L0-L4 gate (``verify_build``) on stores built from the six-row sheet
+# --------------------------------------------------------------------------- #
+_STAND_IN_SHA256 = hashlib.sha256(b"stand-in for Table S1").hexdigest()
+_SIX_ROW_COUNTS = {"protein_abundance_newman2006": 7, "protein_noise_newman2006": 5}
+_DATASETS: dict[str, type[Any]] = {
+    "protein_abundance_newman2006": ProteinAbundanceNewman2006Dataset,
+    "protein_noise_newman2006": ProteinNoiseNewman2006Dataset,
+}
+
+
+def _ok(sv: Any, library_root: Any) -> LevelResult:
+    return LevelResult(level=Level.L3, name="quote", passed=True, message="ok")
+
+
+@pytest.fixture
+def gate(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Stand-ins for what the gate reads off the data root; returns the roots asked."""
+    asked: list[str] = []
+
+    def sgd(data_root: str) -> set[str]:
+        asked.append(data_root)
+        return {"YAL005C", "YAL061W", "YKL134C", "YOR045W"}
+
+    monkeypatch.setattr(runners, "_sgd_gene_set", sgd)
+    monkeypatch.setattr(sourced, "audit_sourced_value", _ok)
+    return asked
+
+
+def _built(tmp_path: Path, name: str) -> str:
+    root = _root(tmp_path, name)
+    _DATASETS[name](root=str(root))
+    return str(root)
+
+
+@pytest.mark.parametrize("name", sorted(_SIX_ROW_COUNTS))
+def test_verify_build_passes_a_store_that_is_its_released_cells(
+    name: str,
+    tmp_path: Path,
+    six_rows: None,
+    gate: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(module, "S1_SHA256", _STAND_IN_SHA256)
+    monkeypatch.setitem(
+        module.STORES,
+        name,
+        module.STORES[name].model_copy(
+            update={"expected_records": _SIX_ROW_COUNTS[name]}
+        ),
+    )
+    report = verify_build(_built(tmp_path, name), data_root=str(tmp_path))
+    assert gate == [str(tmp_path)]
+    assert report.dataset_name == name
+    assert report.provenance.source_uri == module.S1_SOURCE_URL
+    by_name = {result.name: result for result in report.results}
+    middle = [
+        "stored_equals_released_cells",
+        "one_record_per_released_cell",
+        "build_ledger_matches_release",
+        "raw_file_on_pin",
+        "values_match_table_s1",
+        "experiment_type_consistent",
+        "measurement_type_consistent",
+        "n_replicates_is_the_sourced_two",
+    ]
+    own = ["cv_scale_is_percent"] if name == "protein_noise_newman2006" else []
+    tail = [
+        "reference_matches_record",
+        "sourced_quotes_verbatim",
+        "gene_containment_sgd",
+    ]
+    assert [r.name for r in report.results][2:] == middle + own + tail
+    assert [r.level for r in report.results][:2] == [Level.L0, Level.L1]
+    # YPR190C is outside the stand-in genome set: a finding, and the store still passes
+    containment = by_name["gene_containment_sgd"]
+    assert containment.passed is False
+    assert containment.details["outside"] == ["YPR190C"]
+    assert containment.finding_class is FindingClass.report
+    assert all(r.passed for r in report.results if r is not containment)
+    assert report.passed is True
+    n = _SIX_ROW_COUNTS[name]
+    assert by_name["stored_equals_released_cells"].message.startswith(
+        f"{n} stored records for {n} Table S1 cells"
+    )
+    assert by_name["stored_equals_released_cells"].details == {"n_source_rows": 6}
+
+
+def test_verify_build_fails_a_six_row_store_against_the_release_pins(
+    tmp_path: Path, six_rows: None, gate: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Unpatched, the count is 7 of 4,978 and the stand-in raw file is off the pin."""
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    report = verify_build(_built(tmp_path, "protein_abundance_newman2006"))
+    assert gate == [str(tmp_path)]
+    failed = {r.name for r in report.gate_results if not r.passed}
+    assert failed == {"count", "raw_file_on_pin"}
+    assert report.passed is False
+
+
+def test_a_root_of_neither_store_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="is not a Newman 2006 store"):
+        verify_build(str(tmp_path / "proteome_messner2021"), data_root=str(tmp_path))
+    name, spec = module.store_spec("/x/protein_noise_newman2006/")
+    assert (name, spec.label_key) == ("protein_noise_newman2006", "protein_noise_cv")
+
+
+def _records(name: str) -> list[dict[str, Any]]:
+    """The six-row records of a store as plain dicts, without an LMDB."""
+    out = []
+    for row in _rows():
+        for medium in module.MEDIA:
+            cells = row.cells[medium]
+            experiment: Any
+            reference: Any
+            if name == "protein_abundance_newman2006":
+                if cells.abundance is None:
+                    continue
+                experiment, reference = abundance_record(row, medium, name)
+            else:
+                if cells.cv is None:
+                    continue
+                experiment, reference = noise_record(row, medium, name)
+            out.append(
+                {
+                    "experiment": experiment.model_dump(),
+                    "reference": reference.model_dump(),
+                }
+            )
+    return out
+
+
+def test_released_values_are_keyed_by_orf_and_stored_base_medium() -> None:
+    abundance = module.released_values(_rows(), "protein_abundance")
+    noise = module.released_values(_rows(), "protein_noise_cv")
+    assert len(abundance) == 7 and len(noise) == 5
+    assert abundance[("YAL005C", "YPD")] == (32395.0, 1125.6616635634748)
+    assert noise[("YOR045W", "YPD")] == (0.0, 0.0)
+    assert ("YOR045W", "YPD") not in abundance
+    assert [module.record_key(r) for r in _records("protein_noise_newman2006")] == list(
+        noise
+    )
+
+
+def test_a_released_number_without_its_companion_is_refused() -> None:
+    row = _by_orf()["YAL005C"]
+    cells = row.cells["YEPD"].model_copy(update={"dm": None})
+    broken = row.model_copy(update={"cells": row.cells | {"YEPD": cells}})
+    with pytest.raises(ValueError, match="YAL005C.*YEPD.*without its companion"):
+        module.released_values([broken], "protein_noise_cv")
+
+
+def test_key_rule_names_duplicated_missing_and_unreleased_records() -> None:
+    records = _records("protein_abundance_newman2006")
+    released = module.released_values(_rows(), "protein_abundance")
+    assert module.check_keys(records, released).passed is True
+    fewer = dict(released)
+    del fewer[("YAL005C", "YPD")]
+    result = module.check_keys(
+        [*records[1:], records[1]], fewer | {("Q", "SD"): (1.0, 1.0)}
+    )
+    assert result.passed is False
+    assert result.details == {
+        "duplicated": [("YAL005C", "SD")],
+        "missing": [("Q", "SD")],
+        "unreleased": [],
+    }
+    assert module.check_keys(records, fewer).details["unreleased"] == [
+        ("YAL005C", "YPD")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("name", "label_key", "field"),
+    [
+        ("protein_abundance_newman2006", "protein_abundance", "protein_abundance"),
+        ("protein_abundance_newman2006", "protein_abundance", "protein_abundance_se"),
+        ("protein_noise_newman2006", "protein_noise_cv", "protein_noise_cv"),
+        ("protein_noise_newman2006", "protein_noise_cv", "cv_distance_to_median"),
+    ],
+)
+def test_value_rule_catches_one_changed_number(
+    name: str, label_key: str, field: str
+) -> None:
+    records = _records(name)
+    released = module.released_values(_rows(), label_key)
+    assert module.check_values(records, released, label_key).passed is True
+    orf, medium = module.record_key(records[1])
+    records[1]["experiment"]["phenotype"][field] = {orf: 1e-3}
+    result = module.check_values(records, released, label_key)
+    assert result.passed is False
+    assert result.details == {"wrong": [[orf, medium]]}
+    # a record whose cell the release does not carry is wrong too
+    records = _records(name)
+    del released[(orf, medium)]
+    assert module.check_values(records[:1], released, label_key).passed is True
+    assert module.check_values(records[1:2], released, label_key).passed is False
+
+
+def _failed(name: str, records: list[dict[str, Any]]) -> list[str]:
+    results = module.check_conventions(records, module.STORES[name])
+    return [r.name for r in results if not r.passed]
+
+
+def test_convention_rules_hold_and_each_breaks_on_its_own_field() -> None:
+    for name in sorted(_SIX_ROW_COUNTS):
+        assert _failed(name, _records(name)) == []
+
+    abundance = _records("protein_abundance_newman2006")
+    abundance[0]["reference"]["phenotype_reference"]["protein_abundance"] = {"Q": 0.0}
+    assert _failed("protein_abundance_newman2006", abundance) == [
+        "reference_matches_record"
+    ]
+    abundance = _records("protein_abundance_newman2006")
+    abundance[0]["experiment"]["phenotype"]["n_replicates"] = {"YAL005C": 3}
+    abundance[1]["experiment"]["phenotype"]["measurement_type"] = "other"
+    assert _failed("protein_abundance_newman2006", abundance) == [
+        "measurement_type_consistent",
+        "n_replicates_is_the_sourced_two",
+    ]
+    noise = _records("protein_noise_newman2006")
+    noise[0]["experiment"]["experiment_type"] = "protein_abundance"
+    noise[0]["experiment"]["phenotype"]["cv_scale"] = "fraction"
+    noise[1]["reference"]["phenotype_reference"]["provenance_gaps"][0]["keys"] = ["Q"]
+    assert _failed("protein_noise_newman2006", noise) == [
+        "experiment_type_consistent",
+        "cv_scale_is_percent",
+        "reference_matches_record",
+    ]
+    noise = _records("protein_noise_newman2006")
+    noise[2]["reference"]["phenotype_reference"]["protein_noise_cv"] = {"YAL061W": 1.0}
+    assert _failed("protein_noise_newman2006", noise) == ["reference_matches_record"]
+
+
+def test_sourced_rule_reports_each_quote_that_left_the_mirror(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[str] = []
+
+    def audit(sv: Any, library_root: Any) -> LevelResult:
+        seen.append(library_root)
+        return LevelResult(
+            level=Level.L3,
+            name="quote",
+            passed=len(seen) != 2,
+            message="",
+            details={"n": len(seen)},
+        )
+
+    monkeypatch.setattr(sourced, "audit_sourced_value", audit)
+    result = module.check_sourced("/lib")
+    n = len(module.SOURCED_VALUES)
+    assert seen == ["/lib"] * n
+    assert result.passed is False
+    assert result.message == f"{n - 1}/{n} quotes verbatim in the mirror"
+    assert result.details == {"failed": [{"n": 2}]}
+
+
+def test_registry_entries_point_at_this_module_and_the_released_counts() -> None:
+    for name, spec in module.STORES.items():
+        entry = runners.PROTEIN_DATASETS[name]
+        assert entry["verify_build_module"] == module.__name__
+        assert entry["expected_count"] == spec.expected_records
+        assert entry["root"] == f"data/torchcell/{name}"
+        assert entry["provenance"].sha256 == module.S1_SHA256
+        assert entry["provenance"].source_uri == module.S1_SOURCE_URL
+        assert entry["provenance"].citation_key == module.CITATION_KEY
+    assert {n: s.expected_records for n, s in module.STORES.items()} == {
+        "protein_abundance_newman2006": 4978,
+        "protein_noise_newman2006": 4271,
+    }
+
+
+def test_the_released_table_holds_the_pinned_record_counts(
+    released_rows: list[TableRow],
+) -> None:
+    for spec in module.STORES.values():
+        assert (
+            len(module.released_values(released_rows, spec.label_key))
+            == spec.expected_records
+        )

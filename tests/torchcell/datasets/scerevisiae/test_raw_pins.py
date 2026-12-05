@@ -129,8 +129,6 @@ def _pins_from_constants(
             m.MATRIX_FILENAME: m.MATRIX_SHA256,
             m.METADATA_FILENAME: m.METADATA_SHA256,
         },
-        "ProteinAbundanceNewman2006Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
-        "ProteinNoiseNewman2006Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
         "ProteomeMuenzner2024Dataset": lambda: {
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
@@ -219,6 +217,8 @@ def _pins_from_constants(
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
+        "ProteinAbundanceNewman2006Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
+        "ProteinNoiseNewman2006Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
     }
     return by_class[cls.__name__]()
 

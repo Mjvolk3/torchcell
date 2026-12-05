@@ -135,7 +135,9 @@ from torchcell.adapters import (
     PineneFoldChangeNiu2019Adapter,
     PooledPromoterExpressionVaishnav2022Adapter,
     PromoterReporterMohiuddin2022Adapter,
+    ProteinAbundanceTkach2012Adapter,
     ProteinFoldChangeCaglar2017Adapter,
+    ProteinFoldChangeTkach2012Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
     ProteinTurnoverMuenzner2024Adapter,
@@ -469,6 +471,10 @@ from torchcell.datasets.scerevisiae.synth_leth_db import (
     SynthLethalityYeastSynthLethDbDataset,
     SynthRescueYeastSynthLethDbDataset,
 )
+from torchcell.datasets.scerevisiae.tkach2012 import (
+    ProteinAbundanceTkach2012Dataset,
+    ProteinFoldChangeTkach2012Dataset,
+)
 from torchcell.datasets.scerevisiae.vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -562,6 +568,8 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    ProteinAbundanceTkach2012Dataset: ProteinAbundanceTkach2012Adapter,
+    ProteinFoldChangeTkach2012Dataset: ProteinFoldChangeTkach2012Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

@@ -134,7 +134,12 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -895,6 +900,181 @@ class ProteinFoldChangeTkach2012Dataset(_Tkach2012Base):
     def process(self) -> None:
         """Build the store; Table S1 is verified against its pin before it is read."""
         self._build_store()
+
+
+# --------------------------------------------------------------------------- #
+# Verification (what ``run_protein`` and ``build_dataset_lmdb --verify`` call)
+# --------------------------------------------------------------------------- #
+ABUNDANCE_STORE = "protein_abundance_tkach2012"
+FOLD_CHANGE_STORE = "protein_fold_change_tkach2012"
+
+
+def _drug_name(condition: Condition) -> str:
+    """The compound an environment of ``condition`` carries, ``""`` for the control."""
+    return "".join(
+        str(perturbation.compound.name)
+        for perturbation in environment(condition).perturbations
+        if isinstance(perturbation, SmallMoleculePerturbation)
+    )
+
+
+def released_cells(
+    rows: Sequence[TableRow], store: str
+) -> list[tuple[str, str, float, str | None]]:
+    """``(compound, ORF, number, replicate_id)`` of every cell ``store`` holds, row by
+    row, then column by column.
+    """
+    cells: list[tuple[str, str, float, str | None]] = []
+    for row in rows:
+        printed: dict[Any, float | None] = dict(
+            row.abundance if store == ABUNDANCE_STORE else row.log2_ratio
+        )
+        for condition in CONDITIONS:
+            value = printed.get(condition)
+            if value is not None:
+                cells.append((_drug_name(condition), row.orf, value, row.replicate_id))
+    return cells
+
+
+def stored_cells(
+    records: Sequence[dict[str, Any]], label_key: str
+) -> list[tuple[str, str, float, str | None]]:
+    """The same four-tuples read back from a built store, in the order given."""
+    cells: list[tuple[str, str, float, str | None]] = []
+    for record in records:
+        experiment = record["experiment"]
+        drug = "".join(
+            str(perturbation["compound"]["name"])
+            for perturbation in experiment["environment"]["perturbations"]
+        )
+        phenotype = experiment["phenotype"]
+        for orf, value in phenotype[label_key].items():
+            cells.append((drug, str(orf), float(value), phenotype.get("replicate_id")))
+    return cells
+
+
+def check_values_match_release(
+    records: Sequence[dict[str, Any]], rows: Sequence[TableRow], store: str
+) -> LevelResult:
+    """L2: the stored numbers are exactly the Table S1 cells, nothing added and nothing
+    missing.
+
+    Compared as multisets of ``(compound, ORF, number, replicate_id)``: a store is read
+    back in LMDB key order, which is not the build order, and the two YBR163W rows are
+    kept apart by their ``replicate_id``.
+    """
+    label_key = (
+        "protein_abundance" if store == ABUNDANCE_STORE else "protein_fold_change"
+    )
+    released = Counter(released_cells(rows, store))
+    stored = Counter(stored_cells(records, label_key))
+    n_missing = (released - stored).total()
+    n_added = (stored - released).total()
+    holds = n_missing == 0 and n_added == 0
+    return LevelResult(
+        level=Level.L2,
+        name="stored_values_are_the_released_table_s1_cells",
+        passed=holds,
+        message=(
+            f"all {stored.total()} stored numbers are the {released.total()} Table S1 "
+            "cells"
+            if holds
+            else f"{n_missing} Table S1 cells are not stored and {n_added} stored "
+            "numbers are not Table S1 cells"
+        ),
+        details={
+            "n_released": released.total(),
+            "n_stored": stored.total(),
+            "n_missing": n_missing,
+            "n_added": n_added,
+        },
+    )
+
+
+def check_sgd_containment(
+    records: Sequence[dict[str, Any]], sgd_genes: set[str]
+) -> LevelResult:
+    """L4, a finding and never a gate: the released ORFs that are S288C systematic names.
+
+    The ORFs are stored as Table S1 prints them; one the annotation no longer carries
+    is listed here and stays in the store.
+    """
+    orfs = {
+        str(perturbation["systematic_gene_name"])
+        for record in records
+        for perturbation in record["experiment"]["genotype"]["perturbations"]
+    }
+    outside = sorted(orfs - sgd_genes)
+    fraction = (len(orfs) - len(outside)) / len(orfs) if orfs else 0.0
+    return LevelResult(
+        level=Level.L4,
+        name="gene_containment_sgd",
+        passed=bool(orfs) and not outside,
+        message=(
+            f"{fraction:.4f} of {len(orfs)} released ORFs are S288C systematic names; "
+            f"outside: {outside[:10]}"
+        ),
+        details={"n_orfs": len(orfs), "outside": outside},
+    )
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 report for whichever Tkach 2012 store ``dataset_root`` is.
+
+    The family gate (``verify_protein_dataset`` for the medians,
+    ``verify_protein_fold_change_dataset`` for the ratios), then every stored number
+    against the pinned Table S1 bytes, then the S288C containment finding. The
+    deletion-collection overlap ``run_protein`` adds to its generic entries is not run:
+    these strains carry a GFP fusion, not a deletion.
+    """
+    from torchcell.verification.protein import verify_protein_dataset
+    from torchcell.verification.protein_fold_change import (
+        verify_protein_fold_change_dataset,
+    )
+    from torchcell.verification.runners import _sgd_gene_set, load_records
+
+    store = osp.basename(osp.normpath(dataset_root))
+    if store not in (ABUNDANCE_STORE, FOLD_CHANGE_STORE):
+        raise ValueError(f"{dataset_root} is not a Tkach 2012 store")
+    root = data_root if data_root is not None else os.environ["DATA_ROOT"]
+    records = load_records(dataset_root)
+    provenance = Provenance(
+        source_uri=S1_SOURCE_URL,
+        citation_key=CITATION_KEY,
+        sha256=S1_SHA256,
+        method=(
+            ABUNDANCE_MEASUREMENT_TYPE
+            if store == ABUNDANCE_STORE
+            else FOLD_CHANGE_MEASUREMENT_TYPE
+        ),
+        page=f"Supplementary Table S1, sheet {SHEET_NAME!r}",
+    )
+    if store == ABUNDANCE_STORE:
+        # One ORF gives up to three records (Control, MMS, HU), so the family's
+        # one-record-per-ORF rule is informational here; the count and the cell-by-cell
+        # comparison below are what prove completeness.
+        report = verify_protein_dataset(
+            records,
+            dataset_name=store,
+            provenance=provenance,
+            expected_count=RELEASED_ABUNDANCE,
+            allow_duplicate_orfs=True,
+        )
+    else:
+        report = verify_protein_fold_change_dataset(
+            records,
+            dataset_name=store,
+            provenance=provenance,
+            expected_count=RELEASED_FOLD_CHANGE,
+        )
+    raw_dir = osp.join(dataset_root, "raw")
+    verify_raw_files(raw_dir, {S1_FILENAME: S1_SHA256})
+    rows = read_table_s1(osp.join(raw_dir, S1_FILENAME))
+    report.add(check_values_match_release(records, rows, store))
+    report.add(check_sgd_containment(records, _sgd_gene_set(root)))
+    return report
 
 
 def main() -> None:

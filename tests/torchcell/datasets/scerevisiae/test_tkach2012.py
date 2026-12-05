@@ -42,6 +42,8 @@ from torchcell.datasets.scerevisiae.tkach2012 import (
     parse_table_s1,
     ratio_agreement,
 )
+from torchcell.verification import runners
+from torchcell.verification.report import FindingClass, VerificationReport
 from torchcell.verification.sourced import ProvenanceGapReason
 
 E = ""
@@ -452,6 +454,154 @@ def test_a_raw_file_off_the_pin_is_refused_at_build_time(off_pin_raw: Any) -> No
         f"observed {staged.observed}"
     )
     assert not (staged.root / "preprocess").exists()
+
+
+# --------------------------------------------------------------------------- #
+# Verification of a built store
+# --------------------------------------------------------------------------- #
+_SEVEN_ROW_ORFS = {"YAL001C", "YAL041W", "YBR163W", "YDR334W", "YIL115C"}
+
+
+@pytest.fixture
+def seven_row_gate(monkeypatch: pytest.MonkeyPatch, seven_rows: None) -> None:
+    """The gate's two pins and the S288C universe, sized to the seven-row sheet."""
+    monkeypatch.setattr(module, "RELEASED_ABUNDANCE", 15)
+    monkeypatch.setattr(module, "RELEASED_FOLD_CHANGE", 10)
+    monkeypatch.setattr(
+        runners, "_sgd_gene_set", lambda data_root: _SEVEN_ROW_ORFS - {"YIL115C"}
+    )
+
+
+def _outcomes(report: VerificationReport) -> dict[str, bool]:
+    return {result.name: result.passed for result in report.results}
+
+
+def test_verify_build_passes_the_abundance_store_and_reports_containment(
+    tmp_path: Path, seven_row_gate: None
+) -> None:
+    root = _root(tmp_path, module.ABUNDANCE_STORE)
+    ProteinAbundanceTkach2012Dataset(root=str(root))
+    report = module.verify_build(str(root), data_root=str(tmp_path))
+    assert report.dataset_name == "protein_abundance_tkach2012"
+    assert report.provenance.sha256 == module.S1_SHA256
+    assert report.provenance.method == module.ABUNDANCE_MEASUREMENT_TYPE
+    outcomes = _outcomes(report)
+    assert outcomes["stored_values_are_the_released_table_s1_cells"] is True
+    # YIL115C is outside the stand-in universe: the finding says so, the store passes.
+    assert outcomes["gene_containment_sgd"] is False
+    assert all(
+        passed for name, passed in outcomes.items() if name != "gene_containment_sgd"
+    )
+    assert report.passed is True
+    containment = next(r for r in report.results if r.name == "gene_containment_sgd")
+    assert containment.finding_class is FindingClass.report
+    assert containment.details == {"n_orfs": 5, "outside": ["YIL115C"]}
+    assert containment.message == (
+        "0.8000 of 5 released ORFs are S288C systematic names; outside: ['YIL115C']"
+    )
+    values = next(
+        r
+        for r in report.results
+        if r.name == "stored_values_are_the_released_table_s1_cells"
+    )
+    assert values.finding_class is FindingClass.gate
+    assert values.details == {
+        "n_released": 15,
+        "n_stored": 15,
+        "n_missing": 0,
+        "n_added": 0,
+    }
+    assert values.message == "all 15 stored numbers are the 15 Table S1 cells"
+
+
+def test_verify_build_passes_the_fold_change_store(
+    tmp_path: Path, seven_row_gate: None
+) -> None:
+    root = _root(tmp_path, module.FOLD_CHANGE_STORE)
+    ProteinFoldChangeTkach2012Dataset(root=str(root))
+    report = module.verify_build(str(root), data_root=str(tmp_path))
+    assert report.dataset_name == "protein_fold_change_tkach2012"
+    assert report.provenance.method == module.FOLD_CHANGE_MEASUREMENT_TYPE
+    outcomes = _outcomes(report)
+    assert outcomes["contrast_uniqueness"] is True
+    assert outcomes["reference_is_the_scales_neutral_value"] is True
+    assert outcomes["stored_values_are_the_released_table_s1_cells"] is True
+    assert report.passed is True
+
+
+def test_verify_build_refuses_a_root_that_is_neither_store(tmp_path: Path) -> None:
+    with pytest.raises(ValueError) as excinfo:
+        module.verify_build(str(tmp_path / "ratio"), data_root=str(tmp_path))
+    assert str(excinfo.value) == f"{tmp_path / 'ratio'} is not a Tkach 2012 store"
+
+
+def test_released_and_stored_cells_are_read_row_by_row() -> None:
+    rows = _rows()
+    mms, hu = "methyl methanesulfonate", "hydroxyurea"
+    assert module.released_cells(rows, module.ABUNDANCE_STORE)[:4] == [
+        ("", "YAL001C", 0.51983091, None),
+        (mms, "YAL001C", 0.685213979, None),
+        (hu, "YAL001C", 0.639256476, None),
+        ("", "YAL041W", 1.071271505, None),
+    ]
+    ratios = module.released_cells(rows, module.FOLD_CHANGE_STORE)
+    assert len(ratios) == 10
+    assert ratios[4:6] == [
+        (mms, "YBR163W", 0.18187394169956653, "table_s1_row_7"),
+        (hu, "YBR163W", 0.1445655706692988, "table_s1_row_7"),
+    ]
+    experiment, _ = abundance_record(rows[2], "HU", "x")
+    record = {"experiment": experiment.model_dump(mode="json")}
+    assert module.stored_cells([record], "protein_abundance") == [
+        (hu, "YBR163W", 0.66237318, "table_s1_row_7")
+    ]
+
+
+def test_a_changed_or_missing_stored_number_fails_the_release_comparison() -> None:
+    rows = _rows()
+    records = [
+        {"experiment": abundance_record(row, condition, "x")[0].model_dump(mode="json")}
+        for row in rows
+        for condition in module.CONDITIONS
+        if row.abundance[condition] is not None
+    ]
+    assert len(records) == 15
+    records[3]["experiment"]["phenotype"]["protein_abundance"]["YAL041W"] = 1.0
+    changed = module.check_values_match_release(records, rows, module.ABUNDANCE_STORE)
+    assert changed.passed is False
+    assert changed.message == (
+        "1 Table S1 cells are not stored and 1 stored numbers are not Table S1 cells"
+    )
+    short = module.check_values_match_release(records[:2], rows, module.ABUNDANCE_STORE)
+    assert short.passed is False
+    assert short.details == {
+        "n_released": 15,
+        "n_stored": 2,
+        "n_missing": 13,
+        "n_added": 0,
+    }
+    empty = module.check_sgd_containment([], {"YAL001C"})
+    assert empty.passed is False
+    assert empty.details == {"n_orfs": 0, "outside": []}
+
+
+def test_registry_entries_point_at_this_module_and_the_released_counts() -> None:
+    abundance = runners.PROTEIN_DATASETS["protein_abundance_tkach2012"]
+    ratios = runners.PROTEIN_DATASETS["protein_fold_change_tkach2012"]
+    assert abundance["verify_build_module"] == module.__name__
+    assert ratios["verify_build_module"] == module.__name__
+    assert abundance["expected_count"] == module.RELEASED_ABUNDANCE == 12203
+    assert ratios["expected_count"] == module.RELEASED_FOLD_CHANGE == 8125
+    for spec, store in (
+        (abundance, module.ABUNDANCE_STORE),
+        (ratios, module.FOLD_CHANGE_STORE),
+    ):
+        assert spec["root"] == f"data/torchcell/{store}"
+        assert spec["provenance"].sha256 == module.S1_SHA256
+        assert spec["provenance"].source_uri == module.S1_SOURCE_URL
+        assert spec["provenance"].citation_key == module.CITATION_KEY
+    assert ProteinAbundanceTkach2012Dataset.expected_records == 12203
+    assert ProteinFoldChangeTkach2012Dataset.expected_records == 8125
 
 
 # --------------------------------------------------------------------------- #

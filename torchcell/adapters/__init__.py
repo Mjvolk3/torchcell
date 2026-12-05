@@ -152,6 +152,9 @@ from .foo2014_adapter import (
 from .fuhrer2017_adapter import (
     MetabolomeFuhrer2017Adapter as MetabolomeFuhrer2017Adapter,
 )
+from .gameiro2025_adapter import (
+    DegronChemicalInteractionGameiro2025Adapter as DegronChemicalInteractionGameiro2025Adapter,
+)
 from .gerdes2003_adapter import (
     GeneEssentialityGerdes2003Adapter as GeneEssentialityGerdes2003Adapter,
 )
@@ -550,6 +553,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+gameiro2025_adapters = ["DegronChemicalInteractionGameiro2025Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +681,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + gameiro2025_adapters
     + ecoli_adapters
     + pputida_adapters
 )

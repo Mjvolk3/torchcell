@@ -103,7 +103,7 @@ def test_inducer_and_agent_become_distinct_environment_perturbation_nodes() -> N
 
 def test_the_degron_is_the_genotype_perturbation_under_its_released_orf() -> None:
     row = g.ReleaseRow(
-        systematic_name="YAL016C-b",
+        systematic_name="YAL016C-B",
         standard_name=None,
         scores={"MMS": -0.25, "HU": 0.0, "CPT": 0.5},
         p_values={"MMS": 0.01, "HU": None, "CPT": 1.0},

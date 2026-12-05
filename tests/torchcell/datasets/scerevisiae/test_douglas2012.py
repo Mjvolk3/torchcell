@@ -755,3 +755,42 @@ def test_real_release_counts_and_named_records(tmp_path: Path) -> None:
     assert len(confirm) == 84
     assays = Counter(e.phenotype.assay_type for e in _experiments(confirm))
     assert assays == {AssayType.liquid_od_growth: 51, AssayType.spot_dilution: 33}
+
+
+def test_the_liquid_media_group_under_the_articles_own_sd_label() -> None:
+    from torchcell.datamodels.media import MEDIA_LIBRARY
+
+    assert d.SD_BASE in MEDIA_LIBRARY
+    assert d.pool_medium("galactose").base_medium == "SD"
+    assert d.pool_medium("D-glucose").base_medium == "SD"
+    assert d.growth_curve_medium("galactose").base_medium == "SD"
+    # the plates name no base: they stay a released label with a typed gap
+    assert d.plate_medium("galactose", d.COLONY_ASSAY).base_medium is None
+
+
+def test_verify_build_picks_the_registry_entry_from_the_store_root(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from torchcell.verification import runners
+
+    assert set(d.REGISTRY_NAMES) <= set(runners.ENVIRONMENT_RESPONSE_DATASETS)
+    assert {
+        osp.basename(runners.ENVIRONMENT_RESPONSE_DATASETS[name]["root"])
+        for name in d.REGISTRY_NAMES
+    } == set(d.REGISTRY_NAMES)
+    calls: list[tuple[str, str]] = []
+
+    def entry(name: str, data_root: str) -> str:
+        calls.append((name, data_root))
+        return "report"
+
+    monkeypatch.setattr(runners, "verify_environment_response_entry", entry)
+    monkeypatch.setenv("DATA_ROOT", "/env-root")
+    for name in d.REGISTRY_NAMES:
+        assert d.verify_build(f"/store/data/torchcell/{name}/") == "report"
+    assert d.verify_build("/x/dun1_sdl_confirmation_douglas2012", "/given") == "report"
+    assert calls == [(name, "/env-root") for name in d.REGISTRY_NAMES] + [
+        ("dun1_sdl_confirmation_douglas2012", "/given")
+    ]
+    with pytest.raises(ValueError, match="is not a Douglas 2012 store"):
+        d.verify_build("/store/data/torchcell/other_douglas2012")

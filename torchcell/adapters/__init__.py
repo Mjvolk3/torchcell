@@ -156,6 +156,15 @@ from .domingo2018_adapter import (
     TrnaFitnessDomingo2018Adapter as TrnaFitnessDomingo2018Adapter,
 )
 from .dong2021_adapter import RnaseqDong2021Adapter as RnaseqDong2021Adapter
+from .douglas2012_barflex_colony_size_adapter import (
+    Douglas2012BarflexColonySizeAdapter as Douglas2012BarflexColonySizeAdapter,
+)
+from .douglas2012_barflex_overexpression_adapter import (
+    Douglas2012BarflexOverexpressionAdapter as Douglas2012BarflexOverexpressionAdapter,
+)
+from .douglas2012_dun1_sdl_confirmation_adapter import (
+    Douglas2012Dun1SdlConfirmationAdapter as Douglas2012Dun1SdlConfirmationAdapter,
+)
 from .dutta2026_adapter import (
     IsolateBarseqDutta2026Adapter as IsolateBarseqDutta2026Adapter,
 )
@@ -706,6 +715,12 @@ brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
 domingo2018_adapters = ["TrnaFitnessDomingo2018Adapter"]
 
+douglas2012_adapters = [
+    "Douglas2012BarflexOverexpressionAdapter",
+    "Douglas2012BarflexColonySizeAdapter",
+    "Douglas2012Dun1SdlConfirmationAdapter",
+]
+
 duveau2021_adapters = [
     "PromoterActivitySingleSiteDuveau2021Adapter",
     "PromoterActivityEmsDuveau2021Adapter",
@@ -883,6 +898,7 @@ __all__ = (
     + bloom2013_adapters
     + brogaard2012_adapters
     + domingo2018_adapters
+    + douglas2012_adapters
     + duveau2021_adapters
     + faure2022_adapters
     + flynn2020_adapters

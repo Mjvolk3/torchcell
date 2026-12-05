@@ -64,6 +64,9 @@ from torchcell.adapters import (
     DmsUbiquitinMavor2016Adapter,
     DoublingTimeCaglar2017Adapter,
     DoublingTimeDeChiara2022Adapter,
+    Douglas2012BarflexColonySizeAdapter,
+    Douglas2012BarflexOverexpressionAdapter,
+    Douglas2012Dun1SdlConfirmationAdapter,
     EnvChemgenAuesukaree2009Adapter,
     EnvChemgenCostanzo2021Adapter,
     EnvChemgenGirgis2009Adapter,
@@ -462,6 +465,11 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
 )
 from torchcell.datasets.scerevisiae.domingo2018 import TrnaFitnessDomingo2018Dataset
 from torchcell.datasets.scerevisiae.dong2021 import RnaseqDong2021Dataset
+from torchcell.datasets.scerevisiae.douglas2012 import (
+    Douglas2012BarflexColonySizeDataset,
+    Douglas2012BarflexOverexpressionDataset,
+    Douglas2012Dun1SdlConfirmationDataset,
+)
 from torchcell.datasets.scerevisiae.dutta2026 import IsolateBarseqDutta2026Dataset
 from torchcell.datasets.scerevisiae.duveau2021 import (
     PromoterActivityEmsDuveau2021Dataset,
@@ -715,6 +723,9 @@ dataset_adapter_map: dict[type, type] = {
     DegronGrowthValenti2025Dataset: DegronGrowthValenti2025Adapter,
     DmsHsp90Flynn2020Dataset: DmsHsp90Flynn2020Adapter,
     DmsUbiquitinMavor2016Dataset: DmsUbiquitinMavor2016Adapter,
+    Douglas2012BarflexColonySizeDataset: Douglas2012BarflexColonySizeAdapter,
+    Douglas2012BarflexOverexpressionDataset: Douglas2012BarflexOverexpressionAdapter,
+    Douglas2012Dun1SdlConfirmationDataset: Douglas2012Dun1SdlConfirmationAdapter,
     EnvChemgenMira2010Dataset: EnvChemgenMira2010Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,

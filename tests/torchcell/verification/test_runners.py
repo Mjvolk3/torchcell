@@ -2705,6 +2705,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # #1045: every released cell, the 5% ethanol columns included (4,729 x 4 x 2)
         "env_chemgen_yoshikawa2009": 37832,
         "barcode_intensity_kofoed2015": 2358,
+        "barflex_colony_size_douglas2012": 422,
+        "barflex_overexpression_douglas2012": 5256,
         "crispr_orf_smorf_guo2018": 2488,
         "crispr_sgs1_substitution_guo2018": 456,
         # Guo 2018: the targeting members of each table x its screens (381 - 144
@@ -2723,6 +2725,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "degron_growth_valenti2025": 15447,
         "dms_hsp90_flynn2020": 102259,
         "dms_ubiquitin_mavor2016": 7007,
+        "dun1_sdl_confirmation_douglas2012": 84,
         "env_chemgen_mira2010": 636,
         "env_metal_depletion_effect_aulakh2025": 80833,
         # Aulakh 2025 Table S15: every released row, once per stored column
@@ -2895,7 +2898,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 15  # METABOLITE_DATASETS
         + 12  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
-        + 33  # ENVIRONMENT_RESPONSE_DATASETS
+        + 36  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

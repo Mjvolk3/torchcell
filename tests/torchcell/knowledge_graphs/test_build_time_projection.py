@@ -713,6 +713,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # bloom2013
         + 1  # brogaard2012
         + 1  # domingo2018
+        + 3  # douglas2012
         + 3  # duveau2021
         + 1  # faure2022
         + 1  # flynn2020
@@ -796,6 +797,9 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "CrisprSgs1TilingGuo2018Dataset",
         "DmsHsp90Flynn2020Dataset",
         "DmsUbiquitinMavor2016Dataset",
+        "Douglas2012BarflexColonySizeDataset",
+        "Douglas2012BarflexOverexpressionDataset",
+        "Douglas2012Dun1SdlConfirmationDataset",
         "EnvChemgenMira2010Dataset",
         "EnvMetalDepletionEffectAulakh2025Dataset",
         "EnvMetalDepletionFitnessAulakh2025Dataset",

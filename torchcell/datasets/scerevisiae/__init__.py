@@ -45,6 +45,15 @@ from .dechiara2022 import (
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
 from .domingo2018 import TrnaFitnessDomingo2018Dataset as TrnaFitnessDomingo2018Dataset
 from .dong2021 import RnaseqDong2021Dataset as RnaseqDong2021Dataset
+from .douglas2012 import (
+    Douglas2012BarflexColonySizeDataset as Douglas2012BarflexColonySizeDataset,
+)
+from .douglas2012 import (
+    Douglas2012BarflexOverexpressionDataset as Douglas2012BarflexOverexpressionDataset,
+)
+from .douglas2012 import (
+    Douglas2012Dun1SdlConfirmationDataset as Douglas2012Dun1SdlConfirmationDataset,
+)
 from .dutta2026 import IsolateBarseqDutta2026Dataset as IsolateBarseqDutta2026Dataset
 from .duveau2021 import (
     PromoterActivityEmsDuveau2021Dataset as PromoterActivityEmsDuveau2021Dataset,
@@ -371,6 +380,12 @@ brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
 dong_datasets = ["RnaseqDong2021Dataset"]
 
+douglas2012_datasets = [
+    "Douglas2012BarflexOverexpressionDataset",
+    "Douglas2012BarflexColonySizeDataset",
+    "Douglas2012Dun1SdlConfirmationDataset",
+]
+
 dutta2026_datasets = ["IsolateBarseqDutta2026Dataset"]
 
 flynn2020_datasets = ["DmsHsp90Flynn2020Dataset"]
@@ -469,6 +484,7 @@ __all__ = (
     + bloom2013_datasets
     + brauer2008_datasets
     + dong_datasets
+    + douglas2012_datasets
     + dutta2026_datasets
     + flynn2020_datasets
     + guo2018_datasets

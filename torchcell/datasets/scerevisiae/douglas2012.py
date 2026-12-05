@@ -550,6 +550,15 @@ def _gap(field: str, page: str, note: str) -> ProvenanceGap:
 # --------------------------------------------------------------------------- #
 # Media and environments
 # --------------------------------------------------------------------------- #
+#: The shared-library family both liquid media group under. The article names the
+#: medium by this label itself: SD is its "synthetic minimal media supplemented with
+#: glucose" (``SYNTHETIC``), SG the same base on galactose, and the growth curves run
+#: in "minimal glucose media" and "minimal galactose media" (``GROWTH_CURVE_MEDIA``).
+#: ``base_medium`` is a grouping label only: the stored components stay the ones the
+#: article states (the deferred base, the sugar, the dropouts), not the library recipe.
+SD_BASE = "SD"
+
+
 def _deferred_base() -> MediaComponent:
     """The synthetic base whose recipe the paper defers to Tong and Boone 2006."""
     return MediaComponent(
@@ -587,6 +596,7 @@ def pool_medium(carbon: str) -> Media:
         name=f"{label} (synthetic, 2% {carbon}, minus uracil and leucine), liquid",
         state="liquid",
         is_synthetic=SYNTHETIC.value,
+        base_medium=SD_BASE,
         components=[_deferred_base(), _carbon(carbon, percent=True)],
         dropouts=[resolved_compound("uracil"), resolved_compound("leucine")],
         provenance=[POOL_MEDIA],
@@ -618,6 +628,7 @@ def growth_curve_medium(carbon: str) -> Media:
         name=f"minimal {carbon} media (recipe not stated), liquid",
         state="liquid",
         is_synthetic=True,
+        base_medium=SD_BASE,
         components=[_deferred_base(), _carbon(carbon, percent=False)],
         provenance=[GROWTH_CURVE_MEDIA],
     )
@@ -1404,6 +1415,30 @@ class Douglas2012Dun1SdlConfirmationDataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """Experiment construction is handled inline in process() for this dataset."""
         raise NotImplementedError
+
+
+#: Registry name (``ENVIRONMENT_RESPONSE_DATASETS`` key) of each store, by root basename.
+REGISTRY_NAMES: tuple[str, ...] = (
+    "barflex_overexpression_douglas2012",
+    "barflex_colony_size_douglas2012",
+    "dun1_sdl_confirmation_douglas2012",
+)
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """The environment-response family's L0-L4 gate for one of the three stores.
+
+    What ``build_dataset_lmdb --verify`` calls. The store is picked from the root's
+    basename, and a root that is none of this module's stores is refused.
+    """
+    from torchcell.verification.runners import verify_environment_response_entry
+
+    name = osp.basename(osp.normpath(dataset_root))
+    if name not in REGISTRY_NAMES:
+        raise ValueError(
+            f"{dataset_root} is not a Douglas 2012 store: {REGISTRY_NAMES}"
+        )
+    return verify_environment_response_entry(name, data_root or _data_root())
 
 
 def main() -> None:

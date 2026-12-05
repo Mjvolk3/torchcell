@@ -152,6 +152,9 @@ from .desiqueira2025_proteome_percent_adapter import (
 from .desiqueira2025_titer_adapter import (
     IsoprenolTiterDeSiqueira2025Adapter as IsoprenolTiterDeSiqueira2025Adapter,
 )
+from .domingo2018_adapter import (
+    TrnaFitnessDomingo2018Adapter as TrnaFitnessDomingo2018Adapter,
+)
 from .dong2021_adapter import RnaseqDong2021Adapter as RnaseqDong2021Adapter
 from .dutta2026_adapter import (
     IsolateBarseqDutta2026Adapter as IsolateBarseqDutta2026Adapter,
@@ -682,6 +685,8 @@ baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
 brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
+domingo2018_adapters = ["TrnaFitnessDomingo2018Adapter"]
+
 duveau2021_adapters = [
     "PromoterActivitySingleSiteDuveau2021Adapter",
     "PromoterActivityEmsDuveau2021Adapter",
@@ -844,6 +849,7 @@ __all__ = (
     + environment_adapters
     + baryshnikova_adapters
     + brogaard2012_adapters
+    + domingo2018_adapters
     + duveau2021_adapters
     + faure2022_adapters
     + gasch2017_adapters

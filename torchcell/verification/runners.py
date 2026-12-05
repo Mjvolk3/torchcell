@@ -3665,6 +3665,46 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "trna_fitness_domingo2018": {
+        "root": "data/torchcell/trna_fitness_domingo2018",
+        # one record per data row of Supplementary Table 1, the wild-type row
+        # included: 4,176 released, 4,176 stored, nothing held out.
+        "expected_count": 4176,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/domingoPairwiseHigherorderGenetic2018/"
+                "si/si2.xlsx (Supplementary Table 1, sheet 'Sheet1'; retrieved from "
+                "https://pmc-oa-opendata.s3.amazonaws.com/PMC6193533.1/"
+                "NIHMS77059-supplement-Sup_Table_1.xlsx); Methods sourced from the "
+                "library mirror's paper.md"
+            ),
+            citation_key="domingoPairwiseHigherorderGenetic2018",
+            sha256="2a65f5a128e914371ab7c5a70f3cde7c6970eee80acf7fb827daf5d81ac5f75b",
+            method=(
+                "pooled competition of a tRNA-Arg(CCU) (HSX1) variant library on the "
+                "centromeric plasmid pJD001 in BY4742 with the chromosomal copy "
+                "deleted (natMX4), in SC minus histidine with 1 M NaCl at 37 C; the "
+                "released 'fitness' column, 'fitness=ln(fitness) values relative to "
+                "the S. Cerevisiae WT genotype', stored as released "
+                "(measurement_type=relative_fitness, 0 at the wild-type row); "
+                "uncertainty = the released 'SE' column ('SE=standard error of the "
+                "fitness estimate'), n_samples=6 output cultures. Each genotype is two "
+                "perturbations under the released names: the host deletion "
+                "(ReleasedIdentifierPerturbation) and the plasmid copy "
+                "(GeneAdditionPerturbation, variant = the row's 'id' cell verbatim, "
+                "None for the wild-type row). The eight read-count columns are not "
+                "stored; they stay in the pinned file"
+            ),
+            page=(
+                "Nature 2018 558:117-121 (doi:10.1038/s41586-018-0170-7; PMID "
+                "29849145; PMC6193533); Supplementary Table 1; si2.xlsx "
+                "sha256=2a65f5a128e914371ab7c5a70f3cde7c6970eee80acf7fb827daf5d81ac5f75b; "
+                "paper.md "
+                "sha256=8b2cff561981d356cc972fc34a1d444272a7b8c03b2a4eded4baf2e511c5495e"
+            ),
+        ),
+    },
 }
 
 

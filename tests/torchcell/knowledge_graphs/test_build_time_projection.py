@@ -711,6 +711,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # Su 2023's single-cell and bulk dilution RNA-seq libraries
         + 2  # Yu 2021 chemostat proteome and amino acids
         + 1  # brogaard2012
+        + 1  # domingo2018
         + 3  # duveau2021
         + 1  # faure2022
         + 1  # gasch2017
@@ -803,6 +804,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "SmfODuibhir2014Dataset",
         "TcaMetaboliteTengolics2024Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",
+        "TrnaFitnessDomingo2018Dataset",
         "UntargetedMetabolomeTengolics2024Dataset",
     }
 

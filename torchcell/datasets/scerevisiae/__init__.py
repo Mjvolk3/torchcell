@@ -319,6 +319,8 @@ gasch2017_datasets = ["SingleCellNaClGasch2017Dataset"]
 
 gibney2013_datasets = ["HeatShockSurvivalGibney2013Dataset"]
 
+domingo2018_datasets = ["TrnaFitnessDomingo2018Dataset"]
+
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
 jakobson2025_datasets = ["ProteomeSegregantJakobson2025Dataset"]
@@ -349,8 +351,6 @@ aulakh_datasets = [
 blank_datasets = ["FluxBlank2005Dataset"]
 
 brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
-
-domingo_datasets = ["TrnaFitnessDomingo2018Dataset"]
 
 dong_datasets = ["RnaseqDong2021Dataset"]
 
@@ -425,6 +425,7 @@ __all__ = (
     + faure2022_datasets
     + gasch2017_datasets
     + gibney2013_datasets
+    + domingo2018_datasets
     + hale_datasets
     + jakobson2025_datasets
     + jariani2020_datasets
@@ -436,7 +437,6 @@ __all__ = (
     + aulakh_datasets
     + blank_datasets
     + brauer2008_datasets
-    + domingo_datasets
     + dong_datasets
     + dutta2026_datasets
     + guo2018_datasets

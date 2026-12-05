@@ -230,6 +230,7 @@ from torchcell.adapters import (
     TmiKuzmin2018Adapter,
     TmiKuzmin2020Adapter,
     TranscriptionFactorKnockoutChoe2019Adapter,
+    TrnaFitnessDomingo2018Adapter,
     UntargetedMetabolomeTengolics2024Adapter,
     ValerolactamTiterThompson2019Adapter,
 )
@@ -451,6 +452,7 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.domingo2018 import TrnaFitnessDomingo2018Dataset
 from torchcell.datasets.scerevisiae.dong2021 import RnaseqDong2021Dataset
 from torchcell.datasets.scerevisiae.dutta2026 import IsolateBarseqDutta2026Dataset
 from torchcell.datasets.scerevisiae.duveau2021 import (
@@ -724,6 +726,7 @@ dataset_adapter_map: dict[type, type] = {
     ScRnaseqSu2023Dataset: ScRnaseqSu2023Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     TcaMetaboliteTengolics2024Dataset: TcaMetaboliteTengolics2024Adapter,
+    TrnaFitnessDomingo2018Dataset: TrnaFitnessDomingo2018Adapter,
     UntargetedMetabolomeTengolics2024Dataset: UntargetedMetabolomeTengolics2024Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,

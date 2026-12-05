@@ -50,6 +50,7 @@ from .lopez2024 import (
 )
 from .messner2021 import ProteomeMessner2021Dataset as ProteomeMessner2021Dataset
 from .messner2023 import ProteomeMessner2023Dataset as ProteomeMessner2023Dataset
+from .mira2010 import EnvChemgenMira2010Dataset as EnvChemgenMira2010Dataset
 from .mormino2022 import CrispriMormino2022Dataset as CrispriMormino2022Dataset
 from .mota2024 import EnvChemgenMota2024Dataset as EnvChemgenMota2024Dataset
 from .muenzner2024 import (
@@ -205,6 +206,8 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+mira2010_datasets = ["EnvChemgenMira2010Dataset"]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -252,5 +255,6 @@ __all__ = (
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets
+    + mira2010_datasets
     + yoshikawa_datasets
 )

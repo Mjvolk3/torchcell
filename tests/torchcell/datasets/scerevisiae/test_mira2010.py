@@ -38,6 +38,7 @@ import pytest
 import xlrd
 
 from torchcell.data import RawSha256MismatchError
+from torchcell.datamodels.media import MEDIA_LIBRARY
 from torchcell.datamodels.schema import (
     AssayType,
     EnvironmentPhysicalPerturbation,
@@ -404,8 +405,10 @@ def test_mm4_agar_states_the_recipe_per_liter() -> None:
     assert (medium.state, medium.is_synthetic, medium.base_medium) == (
         "solid",
         True,
-        "MM4",
+        "SD",
     )
+    # the base label is a shared library key, so the medium joins the SD family
+    assert medium.base_medium in MEDIA_LIBRARY
     assert medium.name is not None and "pH" not in medium.name
     rows = []
     for component in medium.components:

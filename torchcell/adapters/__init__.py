@@ -262,6 +262,7 @@ from .messner2021_adapter import (
 from .messner2023_adapter import (
     ProteomeMessner2023Adapter as ProteomeMessner2023Adapter,
 )
+from .mira2010_adapter import EnvChemgenMira2010Adapter as EnvChemgenMira2010Adapter
 from .mohiuddin2022_adapter import (
     PromoterReporterMohiuddin2022Adapter as PromoterReporterMohiuddin2022Adapter,
 )
@@ -550,6 +551,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+mira2010_adapters = ["EnvChemgenMira2010Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +679,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + mira2010_adapters
     + ecoli_adapters
     + pputida_adapters
 )

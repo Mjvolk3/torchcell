@@ -145,7 +145,6 @@ def _pins_from_constants(
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
         },
-        "EnvChemgenMira2010Dataset": lambda: {m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256},
         "EnvChemgenMota2024Dataset": lambda: {
             spec["filename"]: spec["sha256"] for spec in m._ACID_SPECS
         },
@@ -215,6 +214,7 @@ def _pins_from_constants(
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "EnvChemgenMira2010Dataset": lambda: {m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256},
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },

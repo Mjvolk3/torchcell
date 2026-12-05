@@ -217,6 +217,9 @@ def _pins_from_constants(
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
+        "Douglas2012BarflexOverexpressionDataset": lambda: dict(m.POOLED_PINS),
+        "Douglas2012BarflexColonySizeDataset": lambda: dict(m.COLONY_PINS),
+        "Douglas2012Dun1SdlConfirmationDataset": lambda: dict(m.CONFIRMATION_PINS),
     }
     return by_class[cls.__name__]()
 

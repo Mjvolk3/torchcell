@@ -310,6 +310,14 @@ HEAVY_LYSINE_SWITCH = _paper(
     "replaced with the media containing heavy 13<sub>C</sub>, 15<sub>N</sub>-<sub>L"
     "</sub>ysine (Cambridge Laboratories).",
 )
+HEAVY_LYSINE_REAGENT = _paper(
+    "L-lysine-13C6,15N2",
+    "| L-LYSINE:2HCL (13C6, 99%; 15N2, 99%) | Cambridge Isotope Laboratories | "
+    "CNLM-291-H-PK |",
+    note="the Key Resources Table row that names the isotopologue the Methods call "
+    "'heavy 13C, 15N-Lysine'; the reagent is the dihydrochloride salt, and the paper "
+    "does not say whether 0.22 g/L is the mass of the salt or of lysine",
+)
 TURNOVER_SAMPLING = _paper(
     2,
     "Sampling from two parallel bioreactors was carried out sequentially in which "
@@ -366,6 +374,7 @@ SOURCED_VALUES: tuple[SourcedValue, ...] = (
     VITAMINS,
     LYSINE_LIMITATION,
     HEAVY_LYSINE_SWITCH,
+    HEAVY_LYSINE_REAGENT,
     TURNOVER_SAMPLING,
     TRIPLICATE,
     IBAQ,
@@ -470,7 +479,7 @@ LAHTVEE_MINERAL = Media(
 )
 """The chemostat feed of all ten proteome conditions, every ingredient as stated."""
 
-HEAVY_LYSINE = "L-lysine-13C6,15N2"
+HEAVY_LYSINE = str(HEAVY_LYSINE_REAGENT.value)
 
 LAHTVEE_MINERAL_LYS8 = Media(
     name="glucose- and lysine-limited minimal mineral chemostat medium with 0.22 g/L "
@@ -483,13 +492,18 @@ LAHTVEE_MINERAL_LYS8 = Media(
             compound=resolved_compound(HEAVY_LYSINE),
             role=MediaComponentRole.amino_acid,
             concentration=Concentration(value=0.22, unit=_GL),
-            provenance=[LYSINE_LIMITATION, HEAVY_LYSINE_SWITCH],
+            provenance=[LYSINE_LIMITATION, HEAVY_LYSINE_SWITCH, HEAVY_LYSINE_REAGENT],
             note="the steady state was reached on unlabelled L-lysine at the same "
             "0.22 g/L; the feed was switched to the heavy isotopologue at t = 0 of "
             "the 13 h sampling window",
         ),
     ],
-    provenance=[BASE_MEDIUM, LYSINE_LIMITATION, HEAVY_LYSINE_SWITCH],
+    provenance=[
+        BASE_MEDIUM,
+        LYSINE_LIMITATION,
+        HEAVY_LYSINE_SWITCH,
+        HEAVY_LYSINE_REAGENT,
+    ],
 )
 """The turnover chemostat's feed after the switch to heavy lysine."""
 

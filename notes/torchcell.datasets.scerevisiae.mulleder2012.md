@@ -23,3 +23,14 @@ Store: `AuxotrophyGrowthRateMulleder2012Dataset`, slurm job 8387, 32 records sto
 | L1 | canonical_gene_names (finding) | 4 systematic names not current; reported, not gated |
 | L4 | gene_containment_sgd (finding) | 0 of 4 markers are S288C reference genes (his3, leu2, met15, ura3 are marker alleles); reported, not gated |
 | L4 | current_genome_genes (finding) | 4 names absent over 30 records; reported, not gated |
+
+## 2026.12.04 - Independent review
+
+Checked against the code, the pinned files and the PDF page images (read by eye for this check only; the loader reads the MinerU text).
+
+- Counts: Supplementary Table 1 has 16 data rows x 2 media = 32 released growth rates. The dev LMDB holds 32 entries, and `dropped_records.json` reads source 45, kept 32, dropped 13 (the 13 Supplementary Table 2 genes). All 16 rows of the OCR table match SI page 3 cell for cell, so no row is shifted.
+- Quotes found verbatim in the mirror: the `(n=5)` caption sentence and the grofit sentence in `si/si1.md`, and the Fig. 1a legend, the marker-combination sentence and the `S228c (MATa)` sentence in `paper.md` (sha256 `6c416dcf...`).
+- No annotation is consulted; each genotype is the released marker label.
+- Open, owner decision 1 (OCR loss): SI page 5 prints the CSM (-Ade-His-Leu-Trp-Ura), MPBio 4550-122, as nine rows: 50 mg/l L-arginine HCl, 80 mg/l L-aspartic acid, 50 mg/l L-isoleucine, 50 mg/l L-lysine HCl, 20 mg/l L-methionine, 50 mg/l L-phenylalanine, 100 mg/l L-threonine, 50 mg/l L-tyrosine, 140 mg/l L-valine. The MinerU text `si/si1.md` has these as empty cells and also merges the tryptophan row (Sigma T0254) into the CSM line, so the SC medium stores the CSM as `composition_deferred`. Storing the full SC recipe needs a re-OCR of `si/si1.pdf` that recovers these rows.
+- Open, owner decision 2 (held-out rows): the 13 Supplementary Table 2 genes (Tet-OFF strains whose doxycycline lethality was rescued by pHLUM) are counted as released and not stored. Their genes are released as symbols, and `ReleasedKind` has no promoter-replacement member.
+- Follow-up (source inconsistency): the main text gives the µmax range as 0.125 +/- 0.003 (leu2D) to 0.207 +/- 0.007 (ura3Δ his3Δ). Those are SC column values, but the Fig. 1a legend says panel a is growth "in the matching synthetic minimal media" with its values in Supplementary Table 1. The loader stores both columns under the table's own labels. The per-strain SM composition rests on the wording of the Fig. 1a and 1b legends.

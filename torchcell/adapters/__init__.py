@@ -385,6 +385,15 @@ from .synth_leth_db_adapter import (
 from .synth_leth_db_adapter import (
     SynthRescueYeastSynthLethDbAdapter as SynthRescueYeastSynthLethDbAdapter,
 )
+from .tengolics2024_adapter import (
+    AminoAcidTengolics2024Adapter as AminoAcidTengolics2024Adapter,
+)
+from .tengolics2024_adapter import (
+    TcaMetaboliteTengolics2024Adapter as TcaMetaboliteTengolics2024Adapter,
+)
+from .tengolics2024_adapter import (
+    UntargetedMetabolomeTengolics2024Adapter as UntargetedMetabolomeTengolics2024Adapter,
+)
 from .teteneva2024_adapter import (
     RbTnseqTeteneva2024Adapter as RbTnseqTeteneva2024Adapter,
 )
@@ -550,6 +559,12 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+tengolics2024_adapters = [
+    "AminoAcidTengolics2024Adapter",
+    "UntargetedMetabolomeTengolics2024Adapter",
+    "TcaMetaboliteTengolics2024Adapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +691,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + tengolics2024_adapters
     + ecoli_adapters
     + pputida_adapters
 )

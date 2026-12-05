@@ -110,6 +110,7 @@ import math
 import os
 import os.path as osp
 import pickle
+from collections import Counter
 from collections.abc import Callable, Iterator
 from enum import StrEnum
 from typing import Any, ClassVar, NamedTuple
@@ -125,6 +126,7 @@ from torchcell.data import (
     copy_verified,
     post_process,
     verify_raw_files,
+    verify_sha256,
 )
 from torchcell.data.data import compute_sha256_hash
 from torchcell.data.experiment_dataset import canonical_json
@@ -164,10 +166,16 @@ from torchcell.sequence.genome.registry import (
 from torchcell.sequence.natural_isolate import (
     GENOTYPE_FILES,
     NaturalIsolateGenotypes,
+    genotype_isolate,
     link_genotype_files,
     panel_isolates,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1325,6 +1333,340 @@ class TcaMetaboliteTengolics2024Dataset(_Tengolics2024Dataset):
     ) -> None:
         """Initialize the TCA cycle metabolite store."""
         super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4)
+# --------------------------------------------------------------------------- #
+#: Store root basename -> the dataset class whose workbook that store holds.
+STORE_CLASSES: dict[str, type[_Tengolics2024Dataset]] = {
+    "amino_acid_tengolics2024": AminoAcidTengolics2024Dataset,
+    "untargeted_metabolome_tengolics2024": UntargetedMetabolomeTengolics2024Dataset,
+    "tca_metabolite_tengolics2024": TcaMetaboliteTengolics2024Dataset,
+}
+
+#: A stored profile's key: (Peter 2018 isolate, layer, measurement type, replicate id).
+ProfileKey = tuple[str, str, str, str | None]
+
+
+def _result(
+    level: Level, name: str, passed: bool, message: str, **details: Any
+) -> LevelResult:
+    return LevelResult(
+        level=level, name=name, passed=passed, message=message, details=details
+    )
+
+
+def _sheet_quote_present(raw_dir: str, spec: WorkbookSpec, quote: str) -> bool:
+    """Whether ``quote`` is a cell of the pinned workbook's description sheet."""
+    sheet = _read_sheet(osp.join(raw_dir, spec.filename), spec.description_sheet, [])
+    cells = {str(c) for c in sheet.columns} | {str(c) for c in sheet.to_numpy().ravel()}
+    return quote in cells
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 for one Tengolics 2024 store; the store is named by its root's basename.
+
+    - L0: every record validates as its experiment, reference and publication class;
+      a genotype shared by an isolate's records is validated once.
+    - L1: the record count is the number of released profiles of the strains with a
+      Peter 2018 genome, re-derived from the pinned workbook; one record per (isolate,
+      layer, measurement type, replicate); every genotype names one panel isolate;
+      released profiles = stored + held out, with the held-out strains counted.
+    - L2: every stored level and replicate count equals its released profile.
+    - L3: the measurement types are the workbook's value columns; each reference is the
+      population mean of its layer and measurement type; every sourced quote is
+      verbatim in its pinned mirror file or description sheet; the shared media,
+      compound and gap rules on the records with their genotype set aside.
+    - L4 (a finding, never a gate): the sequence-variant genes against the S288C
+      gene set.
+    - The four isolate-genotype rules every natural-isolate store shares
+      (``natural_isolate_genotype.IsolateGenotypeAudit``), once per distinct genotype.
+    """
+    from dotenv import load_dotenv
+    from pydantic import TypeAdapter
+
+    from torchcell.verification.common import SharedRecordRules
+    from torchcell.verification.natural_isolate_genotype import IsolateGenotypeAudit
+    from torchcell.verification.runners import _sgd_gene_set, stream_records
+    from torchcell.verification.sourced import audit_sourced_value
+
+    name = osp.basename(osp.normpath(dataset_root))
+    if name not in STORE_CLASSES:
+        raise ValueError(
+            f"{dataset_root} is not a Tengolics 2024 store: its basename {name!r} is "
+            f"none of {sorted(STORE_CLASSES)}"
+        )
+    spec = STORE_CLASSES[name].spec
+    if data_root is None:
+        load_dotenv()
+        data_root = os.environ["DATA_ROOT"]
+    raw_dir = osp.join(dataset_root, "raw")
+    workbook = osp.join(raw_dir, spec.filename)
+    verify_sha256(workbook, spec.sha256)
+    verify_sha256(osp.join(raw_dir, STRAINS_FILENAME), STRAINS_SHA256)
+    release = read_release(workbook, spec)
+    cultures = assign_cultures(release.replicate, spec)
+    profiles = [
+        *strain_profiles(release, cultures, spec),
+        *replicate_profiles(cultures, spec),
+    ]
+    peter_ids = read_peter_ids(osp.join(raw_dir, STRAINS_FILENAME))
+    panel = panel_isolates(raw_dir)
+    fates = {
+        s: host_fate(s, peter_ids, panel)
+        for s in dict.fromkeys(p.strain_id for p in profiles)
+    }
+    stored = [p for p in profiles if fates[p.strain_id] is HostFate.stored]
+    expected: dict[ProfileKey, Profile] = {
+        (peter_ids[p.strain_id], p.layer.value, p.measurement_type, p.replicate_id): p
+        for p in stored
+    }
+    by_kind: dict[tuple[str, str], list[Profile]] = {}
+    for profile in stored:
+        by_kind.setdefault((profile.layer.value, profile.measurement_type), []).append(
+            profile
+        )
+    reference_dumps = {
+        kind: reference_phenotype(members, kind[1]).model_dump()
+        for kind, members in by_kind.items()
+    }
+    report = VerificationReport(
+        dataset_name=name,
+        provenance=Provenance(
+            source_uri=f"$DATA_ROOT/{RAW_MIRROR_REL}/si/{spec.filename}",
+            citation_key=CITATION_KEY,
+            sha256=spec.sha256,
+            method=f"{spec.dataset} (raw mirror), strain-level and replicate-level "
+            "sheets, one record per released profile; genotype per isolate from Peter "
+            "2018's gene-keyed stores in the genomes tier, the isolate named by "
+            "Dataset S6",
+            page="PNAS 121:e2313354121, Datasets S1 to S3 and S6",
+        ),
+    )
+
+    audit = IsolateGenotypeAudit(
+        NaturalIsolateGenotypes(
+            raw_dir,
+            osp.join(dataset_root, "preprocess"),
+            sorted({key[0] for key in expected}),
+            data_root,
+        ),
+        osp.join(data_root, "torchcell-library"),
+    )
+    validated: dict[int, Any] = {}
+    isolates: dict[int, str | None] = {}
+    variant_genes: set[str] = set()
+    validate_publication = TypeAdapter(Publication).validate_python
+    shared = SharedRecordRules()
+    n = 0
+    l0_failures: list[dict[str, Any]] = []
+    seen: Counter[ProfileKey] = Counter()
+    off_panel: list[str] = []
+    mismatched: list[str] = []
+    bad_reference: list[str] = []
+    types: set[str] = set()
+    for record in stream_records(dataset_root):
+        n += 1
+        experiment = record["experiment"]
+        genotype = experiment["genotype"]
+        gid = id(genotype)
+        if gid not in validated:
+            validated[gid] = Genotype.model_validate(genotype)
+            audit.add(genotype)
+            isolates[gid] = genotype_isolate(genotype)
+            for p in genotype["perturbations"]:
+                if p["perturbation_type"] == "sequence_variant":
+                    variant_genes.add(p["systematic_gene_name"])
+        reference = record["reference"]
+        try:
+            MetaboliteExperiment.model_validate(
+                {**experiment, "genotype": validated[gid]}
+            )
+            rid = id(reference)
+            if rid not in validated:
+                validated[rid] = MetaboliteExperimentReference.model_validate(reference)
+            validate_publication(record["publication"])
+        except (ValueError, TypeError) as err:
+            l0_failures.append({"index": n - 1, "error": str(err)[:300]})
+        isolate = isolates[gid]
+        if isolate is None or isolate not in panel:
+            off_panel.append(str(isolate))
+            continue
+        phenotype = experiment["phenotype"]
+        replicate_id = phenotype["replicate_id"]
+        layer = Layer.strain if replicate_id is None else Layer.replicate
+        measurement_type = str(phenotype["measurement_type"])
+        types.add(measurement_type)
+        key: ProfileKey = (isolate, layer.value, measurement_type, replicate_id)
+        seen[key] += 1
+        label = "|".join(str(part) for part in key)
+        released = expected.get(key)
+        if (
+            released is None
+            or dict(phenotype["metabolite_level"]) != released.levels
+            or dict(phenotype["n_replicates"]) != released.n_replicates
+        ):
+            mismatched.append(label)
+        if reference["phenotype_reference"] != reference_dumps.get(
+            (layer.value, measurement_type)
+        ):
+            bad_reference.append(f"{layer.value}|{measurement_type}")
+        shared.add(
+            {
+                "experiment": {**experiment, "genotype": {"perturbations": []}},
+                "reference": reference,
+            }
+        )
+
+    report.add(
+        _result(
+            Level.L0,
+            "structural",
+            not l0_failures,
+            f"{n} records validated ({len(validated)} distinct genotypes and references)"
+            if not l0_failures
+            else f"{len(l0_failures)}/{n} records failed schema validation",
+            failures=l0_failures[:20],
+        )
+    )
+    report.add(
+        _result(
+            Level.L1,
+            "count",
+            n == len(expected),
+            f"observed {n}, expected {len(expected)} released profiles of the strains "
+            "with a Peter 2018 genome",
+            observed=n,
+            expected=len(expected),
+        )
+    )
+    duplicates = {"|".join(map(str, k)): c for k, c in seen.items() if c > 1}
+    report.add(
+        _result(
+            Level.L1,
+            "profile_uniqueness",
+            not duplicates and len(expected) == len(stored),
+            f"{len(seen)} unique (isolate, layer, measurement type, replicate) records",
+            duplicates=dict(list(duplicates.items())[:20]),
+        )
+    )
+    report.add(
+        _result(
+            Level.L1,
+            "isolates_in_peter_panel",
+            not off_panel,
+            f"every record's genotype names one isolate of Peter's {len(panel)}-isolate "
+            f"panel ({len({k[0] for k in seen})} isolates)"
+            if not off_panel
+            else f"{len(off_panel)} records name no single panel isolate",
+            examples=off_panel[:20],
+        )
+    )
+    held = [p for p in profiles if fates[p.strain_id] is not HostFate.stored]
+    held_by_fate = Counter(fates[p.strain_id].value for p in held)
+    report.add(
+        _result(
+            Level.L1,
+            "release_accounting",
+            len(profiles) == n + len(held),
+            f"{len(profiles)} released profiles = {n} stored + {len(held)} held out "
+            "(strains the release gives no Peter 2018 genome for)",
+            n_released_profiles=len(profiles),
+            n_stored_profiles=n,
+            n_held_out_profiles=len(held),
+            held_out_profiles_by_reason=dict(sorted(held_by_fate.items())),
+            n_released_values=sum(len(p.levels) for p in profiles),
+            n_stored_values=sum(len(p.levels) for p in stored),
+            n_strain_level_rows=len(release.strain),
+            n_replicate_level_rows=len(release.replicate),
+        )
+    )
+    missing = sorted("|".join(map(str, k)) for k in set(expected) - set(seen))
+    report.add(
+        _result(
+            Level.L2,
+            "released_value_fidelity",
+            not mismatched and not missing,
+            f"every stored level and replicate count equals its released {spec.dataset} "
+            f"profile ({len(seen)} profiles)"
+            if not mismatched and not missing
+            else f"{len(mismatched)} stored profiles differ from the release; "
+            f"{len(missing)} released profiles are not stored",
+            mismatched=mismatched[:20],
+            missing=missing[:20],
+        )
+    )
+    declared = sorted({*spec.strain_columns.values(), *spec.replicate_columns.values()})
+    report.add(
+        _result(
+            Level.L3,
+            "measurement_type_consistent",
+            sorted(types) == declared,
+            f"measurement types {sorted(types)}",
+            measurement_types=sorted(types),
+            declared=declared,
+        )
+    )
+    report.add(
+        _result(
+            Level.L3,
+            "reference_is_population_mean",
+            not bad_reference,
+            "every reference phenotype is the population mean of its layer and "
+            "measurement type"
+            if not bad_reference
+            else f"{len(bad_reference)} records carry a reference that is not the "
+            "population mean of their layer and measurement type",
+            examples=sorted(set(bad_reference))[:20],
+        )
+    )
+    library_root = osp.join(data_root, "torchcell-library")
+    audits = [audit_sourced_value(sv, library_root) for sv in SOURCED_VALUES.values()]
+    failed = [a.details["source"] for a in audits if not a.passed]
+    sheet_quotes = [
+        sv
+        for sv in SHEET_SOURCED_VALUES.values()
+        if sv.provenance.source_uri == f"si/{spec.filename}"
+    ]
+    failed += [
+        f"{spec.filename}: {sv.quote}"
+        for sv in sheet_quotes
+        if not _sheet_quote_present(raw_dir, spec, sv.quote)
+    ]
+    report.add(
+        _result(
+            Level.L3,
+            "sourced_quotes_are_verbatim",
+            not failed,
+            f"{len(audits)} quotes re-read against their sha256-pinned mirror files and "
+            f"{len(sheet_quotes)} against the pinned workbook's description sheet; "
+            f"{len(failed)} failed",
+            failed=failed,
+        )
+    )
+    for result in shared.results():
+        report.add(result)
+    for result in audit.results():
+        report.add(result)
+    genes = _sgd_gene_set(data_root)
+    inside = len(variant_genes & genes)
+    share = inside / len(variant_genes) if variant_genes else 0.0
+    report.add(
+        _result(
+            Level.L4,
+            "s288c_gene_containment",
+            bool(variant_genes),
+            f"{share:.3f} of {len(variant_genes)} sequence-variant genes are SGD "
+            "R64-4-1 genes (reported, never a gate)",
+            n_genes=len(variant_genes),
+            n_inside=inside,
+            outside_examples=sorted(variant_genes - genes)[:20],
+        )
+    )
+    return report
 
 
 def main() -> None:

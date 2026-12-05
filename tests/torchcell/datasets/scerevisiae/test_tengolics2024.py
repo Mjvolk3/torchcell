@@ -46,7 +46,8 @@ from torchcell.datasets.scerevisiae import tengolics2024 as m
 from torchcell.sequence import natural_isolate as ni
 from torchcell.sequence.genome.registry import PETER2018_1011, SGD_S288C_R64
 from torchcell.sequence.natural_isolate import SGD_FSA_NAME
-from torchcell.verification.sourced import ProvenanceGapReason
+from torchcell.verification.report import FindingClass, Provenance
+from torchcell.verification.sourced import ProvenanceGapReason, SourcedValue
 
 Row = list[Any]
 ID = m.STRAIN_ID
@@ -677,3 +678,183 @@ def test_a_workbook_off_its_pin_is_refused_before_any_record(
     with pytest.raises(RawSha256MismatchError, match="expected f{64}"):
         m.TcaMetaboliteTengolics2024Dataset(root=str(root))
     assert not (root / "processed" / "lmdb").exists()
+
+
+# --------------------------------------------------------------------------- #
+# verify_build
+# --------------------------------------------------------------------------- #
+DESCRIPTION_ROWS: list[Row] = [
+    ["Sheet", "Description"],
+    ["Strain-level data", m.STRAIN_LEVEL_QUOTE],
+    ["Replicate-level data", m.REPLICATE_LEVEL_QUOTE],
+]
+
+
+def _verifiable_store(
+    data_root: Path, cls: type[m._Tengolics2024Dataset], monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    """A built store at its registry basename, with what ``verify_build`` re-reads.
+
+    The workbook gains the description sheet the sheet quotes are pinned to, the
+    literature mirror holds one synthetic sourced value, and Peter's Table S1 is the
+    synthetic workbook the isolate-genotype audit re-reads.
+    """
+    (name,) = [k for k, v in m.STORE_CLASSES.items() if v is cls]
+    workbook = openpyxl.load_workbook(io.BytesIO(WORKBOOK_BYTES[cls.spec.filename]))
+    sheet = workbook.create_sheet(cls.spec.description_sheet)
+    for row in DESCRIPTION_ROWS:
+        sheet.append(row)
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    data = buffer.getvalue()
+    monkeypatch.setattr(cls, "spec", cls.spec.model_copy(update={"sha256": _sha(data)}))
+    root = data_root / "data" / "torchcell" / name
+    raw = root / "raw"
+    raw.mkdir(parents=True)
+    (raw / cls.spec.filename).write_bytes(data)
+    (raw / m.STRAINS_FILENAME).write_bytes(S6_BYTES)
+    for filename, content in caudal._raw_bytes().items():
+        if filename in ni.GENOTYPE_FILES:
+            (raw / filename).write_bytes(content)
+    text = b"The strains were grown in SD media.\n"
+    folder = data_root / "torchcell-library" / m.CITATION_KEY
+    folder.mkdir(parents=True)
+    (folder / "paper.md").write_bytes(text)
+    sourced = SourcedValue(
+        value="SD",
+        quote="grown in SD media",
+        provenance=Provenance(
+            source_uri="paper.md", citation_key=m.CITATION_KEY, sha256=_sha(text)
+        ),
+    )
+    monkeypatch.setattr(m, "SOURCED_VALUES", {"medium": sourced})
+    tables = data_root / "torchcell-library" / ni.CITATION_KEY / ni.LIBRARY_TABLES_REL
+    tables.parent.mkdir(parents=True)
+    tables.write_bytes(caudal._WORKBOOK)
+    monkeypatch.setattr(ni, "TABLES_SHA256", _sha(caudal._WORKBOOK))
+    # CI runs the whole suite in one process: release the build's LMDB handle before
+    # verify_build opens the same store with its own reader.
+    cls(root=str(root)).close_lmdb()
+    return root
+
+
+@pytest.mark.parametrize(
+    ("cls", "n_stored", "n_released", "n_isolates", "types"),
+    [
+        (
+            m.AminoAcidTengolics2024Dataset,
+            10,
+            18,
+            2,
+            [
+                "lcms_pqn_normalized_concentration",
+                "lcms_pqn_od_normalized_ln_concentration",
+                "lcms_strain_level_measured_intensity",
+                "lcms_strain_level_normalized_intensity",
+            ],
+        ),
+        (
+            m.UntargetedMetabolomeTengolics2024Dataset,
+            5,
+            8,
+            1,
+            [
+                "fia_ms_pqn_normalized_intensity",
+                "fia_ms_pqn_od_normalized_ln_intensity",
+            ],
+        ),
+        (
+            m.TcaMetaboliteTengolics2024Dataset,
+            12,
+            16,
+            2,
+            [
+                "lcmsms_pqn_normalized_ln_concentration",
+                "lcmsms_pqn_od_normalized_ln_concentration",
+            ],
+        ),
+    ],
+    ids=lambda v: v.__name__ if isinstance(v, type) else None,
+)
+def test_verify_build_passes_each_synthetic_store(
+    cls: type[m._Tengolics2024Dataset],
+    n_stored: int,
+    n_released: int,
+    n_isolates: int,
+    types: list[str],
+    data_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Every rule holds, and the released profiles are stored plus held out."""
+    root = _verifiable_store(data_root, cls, monkeypatch)
+    report = m.verify_build(str(root), data_root=str(data_root))
+    results = {r.name: r for r in report.results}
+    assert report.passed, report.summary()
+    assert [r.name for r in report.results if not r.passed] == []
+    assert results["count"].details == {"observed": n_stored, "expected": n_stored}
+    accounting = results["release_accounting"].details
+    assert accounting["n_released_profiles"] == n_released
+    assert accounting["n_stored_profiles"] == n_stored
+    assert accounting["n_held_out_profiles"] == n_released - n_stored
+    assert sum(accounting["held_out_profiles_by_reason"].values()) == (
+        n_released - n_stored
+    )
+    assert results["measurement_type_consistent"].details["measurement_types"] == types
+    assert results["sourced_quotes_are_verbatim"].message == (
+        "1 quotes re-read against their sha256-pinned mirror files and 2 against the "
+        "pinned workbook's description sheet; 0 failed"
+    )
+    assert results["isolate_genotype_round_trip"].message == (
+        f"{n_isolates} stored genotypes equal their re-derivation from the pinned "
+        "Peter 2018 releases"
+    )
+    containment = results["s288c_gene_containment"]
+    assert containment.finding_class is FindingClass.report
+    # AAA carries the fixture's one sequence variant gene; SACE_YAU adds two more.
+    assert containment.details["n_genes"] == {1: 1, 2: 3}[n_isolates]
+
+
+def test_verify_build_names_a_changed_value_a_lost_record_and_a_missing_quote(
+    data_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A stored level off its released cell, a deleted record and an absent sheet
+    quote each fail their own rule; ``data_root`` defaults to ``$DATA_ROOT``.
+    """
+    cls = m.AminoAcidTengolics2024Dataset
+    root = _verifiable_store(data_root, cls, monkeypatch)
+    env = lmdb.open(str(root / "processed" / "lmdb"), map_size=1 << 28)
+    with env.begin(write=True) as txn:
+        record = pickle.loads(txn.get(b"0"))
+        record["experiment"]["phenotype"]["metabolite_level"]["Alanine"] = 101.5
+        txn.put(b"0", pickle.dumps(record))
+        assert txn.delete(b"9")
+    env.close()
+    absent = m.SHEET_SOURCED_VALUES["Dataset S1 strain-level sheet"].model_copy(
+        update={"quote": "Median of replicates"}
+    )
+    monkeypatch.setattr(m, "SHEET_SOURCED_VALUES", {"absent": absent})
+    report = m.verify_build(str(root))
+    results = {r.name: r for r in report.results}
+    assert not report.passed
+    assert [r.name for r in report.results if not r.passed] == [
+        "count",
+        "release_accounting",
+        "released_value_fidelity",
+        "sourced_quotes_are_verbatim",
+    ]
+    assert results["count"].details == {"observed": 9, "expected": 10}
+    fidelity = results["released_value_fidelity"].details
+    assert fidelity["mismatched"] == [
+        "AAA|strain_level|lcms_strain_level_measured_intensity|None"
+    ]
+    assert fidelity["missing"] == [
+        "SACE_YAU|strain_level|lcms_strain_level_normalized_intensity|None"
+    ]
+    assert results["sourced_quotes_are_verbatim"].details["failed"] == [
+        "si2.xlsx: Median of replicates"
+    ]
+
+
+def test_verify_build_refuses_a_root_that_is_none_of_its_stores(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="basename 'proteome_muenzner2024'"):
+        m.verify_build(str(tmp_path / "proteome_muenzner2024"))

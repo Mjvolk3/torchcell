@@ -23,6 +23,7 @@ from torchcell.adapters import (
     AbsoluteGrowthRateChoe2019Adapter,
     AminoAcidCooper2010Adapter,
     AminoAcidMulleder2016Adapter,
+    AminoAcidTengolics2024Adapter,
     BetaxanthinCachera2023Adapter,
     BiofuelTiterBrunk2016Adapter,
     Bloom2019Adapter,
@@ -184,12 +185,14 @@ from torchcell.adapters import (
     SynthLethalityYeastSynthLethDbAdapter,
     SynthRescueYeastSynthLethDbAdapter,
     TargetedMetabolomeRapp2026Adapter,
+    TcaMetaboliteTengolics2024Adapter,
     TfDeletionPseudobulkJackson2020Adapter,
     TmfKuzmin2018Adapter,
     TmfKuzmin2020Adapter,
     TmiKuzmin2018Adapter,
     TmiKuzmin2020Adapter,
     TranscriptionFactorKnockoutChoe2019Adapter,
+    UntargetedMetabolomeTengolics2024Adapter,
     ValerolactamTiterThompson2019Adapter,
 )
 from torchcell.adapters.carruthers2025_proteome_fold_change_adapter import (
@@ -469,6 +472,11 @@ from torchcell.datasets.scerevisiae.synth_leth_db import (
     SynthLethalityYeastSynthLethDbDataset,
     SynthRescueYeastSynthLethDbDataset,
 )
+from torchcell.datasets.scerevisiae.tengolics2024 import (
+    AminoAcidTengolics2024Dataset,
+    TcaMetaboliteTengolics2024Dataset,
+    UntargetedMetabolomeTengolics2024Dataset,
+)
 from torchcell.datasets.scerevisiae.vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -560,8 +568,11 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenHoepfner2014Dataset: EnvChemgenHoepfner2014Adapter,
     HetHillenmeyer2008Dataset: HetHillenmeyer2008Adapter,
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
+    AminoAcidTengolics2024Dataset: AminoAcidTengolics2024Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    TcaMetaboliteTengolics2024Dataset: TcaMetaboliteTengolics2024Adapter,
+    UntargetedMetabolomeTengolics2024Dataset: UntargetedMetabolomeTengolics2024Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

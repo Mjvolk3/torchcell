@@ -346,6 +346,7 @@ def _pins_from_constants(
         "OverexpressionToxicitySopko2006Dataset": lambda: dict(m.RAW_PINS),
         "ProteinAbundanceTkach2012Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
         "ProteinFoldChangeTkach2012Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
+        "ProteomeXia2022Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "SegregantGrowthBloom2013Dataset": lambda: dict(m.RAW_FILES),
     }
     return by_class[cls.__name__]()

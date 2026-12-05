@@ -1095,6 +1095,22 @@ class ProteinDnaBindingRossi2021Dataset(ExperimentDataset):
         raise NotImplementedError
 
 
+def run_verification(data_root: str | None = None) -> Any:
+    """Run the protein-DNA binding verifier (L0-L4) on the built dev LMDB."""
+    from torchcell.verification.runners import (
+        _write_report,
+        verify_protein_dna_binding_dataset,
+    )
+
+    base = data_root or _data_root()
+    root = osp.join(base, DATASET_ROOT)
+    report = verify_protein_dna_binding_dataset(
+        "protein_dna_binding_rossi2021", base, abs_root=root
+    )
+    _write_report(report, osp.join(root, "preprocess"))
+    return report
+
+
 def main() -> None:
     """Build the dataset from the raw mirror and report its size."""
     from dotenv import load_dotenv

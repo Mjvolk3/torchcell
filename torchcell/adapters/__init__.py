@@ -337,6 +337,9 @@ from .rapp2026_intensity_adapter import (
 from .rapp2026_targeted_adapter import (
     TargetedMetabolomeRapp2026Adapter as TargetedMetabolomeRapp2026Adapter,
 )
+from .rossi2021_adapter import (
+    ProteinDnaBindingRossi2021Adapter as ProteinDnaBindingRossi2021Adapter,
+)
 from .rousset2018_adapter import (
     CrispriScreenRousset2018Adapter as CrispriScreenRousset2018Adapter,
 )
@@ -550,6 +553,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+rossi2021_adapters = ["ProteinDnaBindingRossi2021Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +681,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + rossi2021_adapters
     + ecoli_adapters
     + pputida_adapters
 )

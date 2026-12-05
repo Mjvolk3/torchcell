@@ -193,6 +193,8 @@ RUN_ALL_ORDER = [
     "run_natural_isolate",
     # #991: the pooled sort-seq expression family, called last in run_all.
     "run_pooled_sort_seq",
+    # Rossi 2021 (#1452): the protein-DNA binding family, called last in run_all.
+    "run_protein_dna_binding",
 ]
 
 
@@ -2372,6 +2374,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     assert _oracles(runners.PSEUDOBULK_UMI_COUNT_DATASETS) == {
         "tf_deletion_pseudobulk_jackson2020": 784
     }
+    assert _oracles(runners.PROTEIN_DNA_BINDING_DATASETS) == {
+        "protein_dna_binding_rossi2021": 1162
+    }
     assert runners.MIN_JACKSON_FEATURE_CONTAINMENT == 0.999
     assert (runners.MIN_GENE_OVERLAP, runners.MIN_RNASEQ_GENE_CONTAINMENT) == (
         0.90,
@@ -2406,6 +2411,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.INDUCTION_TIMECOURSE_DATASETS,
         runners.POOLED_SORT_SEQ_DATASETS,
         runners.PHOSPHOSITE_INTENSITY_DATASETS,
+        runners.PROTEIN_DNA_BINDING_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -2434,6 +2440,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # INDUCTION_TIMECOURSE_DATASETS
         + 1  # POOLED_SORT_SEQ_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
+        + 1  # PROTEIN_DNA_BINDING_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

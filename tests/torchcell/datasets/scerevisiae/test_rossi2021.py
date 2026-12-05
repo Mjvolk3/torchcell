@@ -640,6 +640,81 @@ def test_process_stores_one_record_per_peak_file_and_counts_the_rest(
     assert table[1]["treatment"] == "6 min heat shock"
 
 
+def test_the_family_verifier_passes_the_built_store_and_counts_the_held_out_sample(
+    synthetic: None,
+    tmp_path: Path,
+    raw_pin_calls: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``run_verification`` re-reads the store's own ``raw/`` and writes the report.
+
+    The synthetic release is six peak files (7 locations) and one bigWig member; the
+    registry oracles and the SOFT pin are pointed at it, and the paper audits are
+    skipped because the temporary data root holds no library mirror.
+    """
+    from torchcell.verification import runners
+
+    name = "protein_dna_binding_rossi2021"
+    root = tmp_path / r.DATASET_ROOT
+    soft = _write_soft(root / "raw" / "GSE147927_family.soft.gz", _soft_text())
+    _write_tar(root / "raw" / "GSE147927_RAW.tar")
+    _write_si(root / "raw" / "si7.xlsx")
+    r.ProteinDnaBindingRossi2021Dataset(root=str(root)).close_lmdb()
+    spec = {
+        **runners.PROTEIN_DNA_BINDING_DATASETS[name],
+        "expected_count": 6,
+        "expected_locations": 7,
+    }
+    monkeypatch.setitem(runners.PROTEIN_DNA_BINDING_DATASETS, name, spec)
+    monkeypatch.setattr(r, "SOFT", r.SOFT.model_copy(update={"sha256": _sha(soft)}))
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+
+    report = r.run_verification()
+    assert report.passed, report.summary()
+    assert report.dataset_name == name
+    by_name = {result.name: result for result in report.results}
+    assert list(by_name) == [
+        "structural",
+        "count",
+        "sample_uniqueness",
+        "released_samples_accounted",
+        "location_count",
+        "released_peaks",
+        "labels_declared",
+        "reference_is_the_empty_control",
+        "tag_kind_is_stated_or_gapped",
+        "assembly_pin_chromosome_names",
+        "released_metadata_quotes_are_verbatim",
+    ]
+    accounted = by_name["released_samples_accounted"].details
+    assert (
+        accounted["n_released_members"],
+        accounted["n_stored"],
+        accounted["not_peak_files"],
+    ) == (7, 6, ["GSM7_107_NoTag_BY4741.bw"])
+    assert by_name["released_peaks"].details["n_locations"] == 7
+    assert by_name["tag_kind_is_stated_or_gapped"].details == {
+        "n_records": 6,
+        "kinds": {"affinity_tag": 3},
+        "n_gapped": 2,
+        "n_unperturbed": 1,
+        "silent": [],
+    }
+    assert by_name["released_metadata_quotes_are_verbatim"].details["n_quotes"] == 4
+    assert (root / "preprocess" / "verification_report.json").exists()
+
+    # the family runner reads the same registry, and an explicit data root wins
+    assert runners.run_protein_dna_binding(str(tmp_path)) is True
+    # a store one location short of the oracle fails the gate
+    monkeypatch.setitem(
+        runners.PROTEIN_DNA_BINDING_DATASETS, name, {**spec, "expected_locations": 8}
+    )
+    short = r.run_verification(str(tmp_path))
+    assert not short.passed
+    assert [x.name for x in short.results if not x.passed] == ["location_count"]
+    assert runners.run_protein_dna_binding(str(tmp_path)) is False
+
+
 def test_process_refuses_an_archive_that_is_not_the_samples_files(
     synthetic: None, tmp_path: Path
 ) -> None:

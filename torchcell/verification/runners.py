@@ -3608,6 +3608,114 @@ def run_genome_architecture(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# ADDITIVE (Rossi 2021, #1452): the protein-DNA binding family. One entry per store;
+# the verifier re-reads the released archive, so the spec pins the archive's sha256 and
+# the location total the store must reproduce.
+# --------------------------------------------------------------------------- #
+PROTEIN_DNA_BINDING_DATASETS: dict[str, dict[str, Any]] = {
+    "protein_dna_binding_rossi2021": {
+        "root": "data/torchcell/protein_dna_binding_rossi2021",
+        "raw_mirror": "torchcell-raw/rossiHighresolutionProteinArchitecture2021",
+        # Every GSE147927 sample that has a ChExMix peak file. The release lists 1,251
+        # samples; the other 89 have a bigWig coverage track only and are ledgered in
+        # preprocess/held_out_samples.json, not stored.
+        "expected_count": 1162,
+        # The rows of the 1,162 peak files, summed.
+        "expected_locations": 390836,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/rossiHighresolutionProteinArchitecture2021/"
+                "data/GSE147927_RAW.tar (GEO GSE147927 supplementary archive) and "
+                "data/GSE147927_family.soft.gz"
+            ),
+            citation_key="rossiHighresolutionProteinArchitecture2021",
+            sha256=("cc53b64a3effd13bdba220d0b5d0cfab1efbfe0bfb56022aa62230be419d2085"),
+            method=(
+                "one record per GEO sample that has a ChExMix peak file: the called "
+                "binding locations of one ChIP-exo or MNase ChIP-seq sample (BED rows "
+                "on sacCer3), with the target, antibody, assay and replicate its SOFT "
+                "block states"
+            ),
+            page=(
+                "Nature 592:309 (doi:10.1038/s41586-021-03314-8); Methods, 'Cell "
+                "growth and ChIP-exo' and 'Strains and antibodies'; Supplementary "
+                "Data 4; GEO GSE147927"
+            ),
+        ),
+    }
+}
+
+
+def verify_protein_dna_binding_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One PROTEIN_DNA_BINDING_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    verification entry point passes the store it just built. The released archive is
+    re-read from the store's own ``raw/`` directory, so L2 compares the stored
+    locations to the bytes the build consumed, and the provenance audits re-read the
+    paper in the library mirror.
+    """
+    import torchcell.datasets.scerevisiae.rossi2021 as rossi
+    from torchcell.datamodels.schema import ProteinDnaBindingAssay
+    from torchcell.verification.protein_dna_binding import (
+        l3_gzipped_source_quotes,
+        read_released_peaks,
+        verify_protein_dna_binding_records,
+    )
+    from torchcell.verification.sourced import audit_sourced_value, library_available
+
+    spec = PROTEIN_DNA_BINDING_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    released, other_members = read_released_peaks(
+        osp.join(root, "raw", osp.basename(rossi.RAW_TAR.relpath)), rossi.PEAK_SUFFIX
+    )
+    report = verify_protein_dna_binding_records(
+        lambda: stream_records(root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        expected_locations=spec["expected_locations"],
+        released=released,
+        other_members=other_members,
+        assays=frozenset(assay.value for assay in ProteinDnaBindingAssay),
+    )
+    # A value is sourced from the paper's OCR text (library mirror) or from the GEO
+    # family SOFT file, which the build linked into the store's own ``raw/``.
+    soft_uri = rossi.SOFT.relpath
+    report.add(
+        l3_gzipped_source_quotes(
+            osp.join(root, "raw", osp.basename(soft_uri)),
+            rossi.SOFT.sha256,
+            [
+                value.quote
+                for value in rossi.SOURCED_VALUES
+                if value.provenance.source_uri == soft_uri
+            ],
+        )
+    )
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in rossi.SOURCED_VALUES:
+            if value.provenance.source_uri != soft_uri:
+                report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_protein_dna_binding(data_root: str) -> bool:
+    """Verify protein-DNA binding datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in PROTEIN_DNA_BINDING_DATASETS.items():
+        report = verify_protein_dna_binding_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Pooled sort-seq expression datasets (#991): a massively parallel reporter assay,
 # where the identity of a record is the SEQUENCE rather than a well.
 # --------------------------------------------------------------------------- #
@@ -5358,6 +5466,7 @@ def run_all(data_root: str) -> bool:
     phosphosite_ok = run_phosphosite_intensity(data_root)
     natural_isolate_panel_ok = run_natural_isolate(data_root)
     pooled_sort_seq_ok = run_pooled_sort_seq(data_root)
+    protein_dna_binding_ok = run_protein_dna_binding(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5387,6 +5496,7 @@ def run_all(data_root: str) -> bool:
         and phosphosite_ok
         and natural_isolate_panel_ok
         and pooled_sort_seq_ok
+        and protein_dna_binding_ok
     )
 
 

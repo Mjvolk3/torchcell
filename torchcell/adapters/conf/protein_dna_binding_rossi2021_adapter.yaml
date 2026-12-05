@@ -1,0 +1,59 @@
+# Rossi 2021 protein-DNA binding: 1,162 sample records, ProteinDnaBindingExperiment.
+# One ReleasedIdentifierPerturbation per sample whose target is tagged or whose strain
+# the paper does not state (1,135) and an empty genotype on the 27 samples probed with
+# a specific antibody in BY4741, served as `perturbation`, so the released target name
+# is queryable per sample. The 22 heat-shock samples state the shock as the culture
+# treatment (temperature and duration on the environment), not as an environment
+# perturbation, so the environment-perturbation pair is left off. The phenotype node
+# carries the called locations as a JSON string of BED rows beside the genome build
+# that names their coordinates, and the target, assay, antibody, sample id and GEO
+# accession ride beside them so a stored location traces to the sample it was called in.
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "perturbation (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "protein dna binding phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "protein dna binding phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "perturbation to genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

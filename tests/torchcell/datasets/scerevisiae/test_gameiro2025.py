@@ -365,3 +365,37 @@ def test_download_refuses_a_manifest_digest_that_is_not_the_pin(
     monkeypatch.setattr(g, "S4_SHA256", "0" * 64)  # the module pin now disagrees
     with pytest.raises(ManifestPinMismatchError):
         _fresh_dataset(tmp_path, monkeypatch, release_rows)
+
+
+def test_verify_build_runs_the_registry_entry_for_the_registered_root_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.verification import runners
+
+    calls: list[tuple[str, str]] = []
+
+    def entry(name: str, data_root: str) -> str:
+        calls.append((name, data_root))
+        return "report"
+
+    monkeypatch.setattr(runners, "verify_gene_interaction_entry", entry)
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    root = tmp_path / "data" / "torchcell" / "degron_cgi_gameiro2025"
+    assert g.verify_build(str(root)) == "report"
+    assert g.verify_build(f"{root}/", data_root=str(tmp_path)) == "report"
+    assert calls == [("degron_cgi_gameiro2025", str(tmp_path))] * 2
+    with pytest.raises(ValueError, match="is not the registered store root"):
+        g.verify_build(str(tmp_path / "elsewhere"), data_root=str(tmp_path))
+    assert len(calls) == 2
+    spec = runners.GENE_INTERACTION_DATASETS[g.REGISTRY_NAME]
+    assert spec["root"] == g.DATASET_ROOT_REL
+    assert spec["expected_count"] == g.EXPECTED_RECORDS
+    (released,) = spec["released_files"]
+    assert (released.name, released.sha256) == (g.S4_NAME, g.S4_SHA256)
+    columns = spec["workbook_columns"]
+    assert columns.header_row == g.HEADER_ROW
+    assert columns.failed_p_value == g.GA_P_VALUE_NAN_TOKEN
+    assert columns.column_pairs == tuple(
+        (a.score_col, a.p_value_col) for a in g.GENOTOXIC_AGENTS
+    )
+    assert spec["sourced_values_module"] == g.__name__

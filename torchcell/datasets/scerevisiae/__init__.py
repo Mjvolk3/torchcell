@@ -68,6 +68,9 @@ from .faure2022 import (
     ProteinFragmentComplementationFaure2022Dataset as ProteinFragmentComplementationFaure2022Dataset,
 )
 from .flynn2020 import DmsHsp90Flynn2020Dataset as DmsHsp90Flynn2020Dataset
+from .gameiro2025 import (
+    DegronChemicalInteractionGameiro2025Dataset as DegronChemicalInteractionGameiro2025Dataset,
+)
 from .gasch2017 import SingleCellNaClGasch2017Dataset as SingleCellNaClGasch2017Dataset
 from .gibney2013 import (
     HeatShockSurvivalGibney2013Dataset as HeatShockSurvivalGibney2013Dataset,
@@ -390,6 +393,8 @@ dutta2026_datasets = ["IsolateBarseqDutta2026Dataset"]
 
 flynn2020_datasets = ["DmsHsp90Flynn2020Dataset"]
 
+gameiro2025_datasets = ["DegronChemicalInteractionGameiro2025Dataset"]
+
 guo2018_datasets = [
     "CrisprSgs1TilingGuo2018Dataset",
     "CrisprSgs1SubstitutionGuo2018Dataset",
@@ -487,6 +492,7 @@ __all__ = (
     + douglas2012_datasets
     + dutta2026_datasets
     + flynn2020_datasets
+    + gameiro2025_datasets
     + guo2018_datasets
     + kuroda2019_datasets
     + mavor2016_datasets

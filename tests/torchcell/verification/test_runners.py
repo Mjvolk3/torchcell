@@ -2792,6 +2792,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "dmi_costanzo2016": 20705612,
         "dmi_kuzmin2018": 410399,
         "tmi_kuzmin2018": 91111,
+        "degron_cgi_gameiro2025": 16860,
         "dmi_kuzmin2020": 632797,
         "tmi_kuzmin2020": 301798,
     }
@@ -2903,7 +2904,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS
         + 1  # SEGREGANT_PERTURBATION_DATASETS
-        + 5  # GENE_INTERACTION_DATASETS
+        + 6  # GENE_INTERACTION_DATASETS
         + 1  # GENE_ESSENTIALITY_DATASETS
         + 2  # SYNTHETIC_PAIR_DATASETS
         + 1  # NATURAL_ISOLATE_RESPONSE_DATASETS
@@ -3859,7 +3860,86 @@ def test_interaction_spec_picks_the_p_value_column_of_its_release() -> None:
         "tmi_kuzmin2018": (3, "tmf_kuzmin2018"),
         "dmi_kuzmin2020": (2, "dmf_kuzmin2020"),
         "tmi_kuzmin2020": (3, "tmf_kuzmin2020"),
+        # a chemical-genetic interaction: one gene against a compound, no companion
+        "degron_cgi_gameiro2025": (1, None),
     }
+    gameiro = runners.GENE_INTERACTION_DATASETS["degron_cgi_gameiro2025"]
+    assert gameiro["graph_level"] == "hyperedge"
+    assert gameiro["workbook_columns"].column_pairs == ((9, 10), (14, 15), (19, 20))
+    assert [f.name for f in gameiro["released_files"]] == ["si5.xlsx"]
+
+
+def test_gene_interaction_entry_reads_a_workbook_and_needs_no_companion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A one-gene (chemical-genetic) entry: workbook values, no companion row."""
+    import sys
+    import types
+
+    import openpyxl
+
+    from torchcell.verification.released import ReleasedFile, WorkbookInteractionColumns
+
+    _write_lmdb(
+        _root(tmp_path, "cgi"),
+        [
+            _interaction_record(["YAL001C"], -0.2, 0.01),
+            _interaction_record(["YBR085W"], 0.1, 0.3),
+        ],
+    )
+    raw = _root(tmp_path, "cgi") / "raw"
+    raw.mkdir()
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    assert sheet is not None
+    sheet.append(["a legend line"])
+    sheet.append(["orf", "CGI.score", "p.value"])
+    sheet.append(["YBR085W", 0.1, 0.3])
+    sheet.append(["YAL001C", -0.2, 0.01])
+    workbook.save(raw / "s4.xlsx")
+    _stub_sgd(monkeypatch, set(GENES))
+    _stub_genome(monkeypatch)
+    loader = types.ModuleType("fake_cgi_loader")
+    loader.SOURCED_VALUES = ()  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "fake_cgi_loader", loader)
+    spec = {
+        "root": "data/torchcell/cgi",
+        "expected_count": 2,
+        "order": 1,
+        "graph_level": "hyperedge",
+        "released_files": [
+            ReleasedFile(name="s4.xlsx", sha256=_sha256(raw / "s4.xlsx"))
+        ],
+        "workbook_columns": WorkbookInteractionColumns(
+            header_row=1,
+            column_pairs=((1, 2),),
+            score_header="CGI.score",
+            p_value_header="p.value",
+        ),
+        "selection": "the CGI column pair",
+        "companion": None,
+        "sourced_values_module": "fake_cgi_loader",
+        "provenance": PROV,
+    }
+    monkeypatch.setattr(runners, "GENE_INTERACTION_DATASETS", {"cgi": spec})
+    report = runners.verify_gene_interaction_entry("cgi", str(tmp_path))
+    by_name = {r.name: r for r in report.results}
+    assert by_name["released_values"].passed is True
+    assert by_name["released_values"].details["n_released"] == 2
+    assert by_name["interaction_order"].passed is True
+    assert by_name["interaction_order"].details["order"] == 1
+    assert by_name["interaction_order"].details["graph_level"] == "hyperedge"
+    assert "fitness_companion_containment" not in by_name
+    assert "provenance_audit" not in by_name
+
+    # the same store declared at the wrong graph level fails the order rule only
+    monkeypatch.setattr(
+        runners, "GENE_INTERACTION_DATASETS", {"cgi": {**spec, "graph_level": "edge"}}
+    )
+    wrong = runners.verify_gene_interaction_entry("cgi", str(tmp_path))
+    order = next(r for r in wrong.results if r.name == "interaction_order")
+    assert order.passed is False
+    assert order.details["by_problem"] == {"graph_level 'hyperedge'": 2}
 
 
 def test_companion_pair_keys_match_the_interaction_store_keys(tmp_path: Path) -> None:

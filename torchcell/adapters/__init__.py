@@ -197,6 +197,9 @@ from .foo2014_adapter import (
 from .fuhrer2017_adapter import (
     MetabolomeFuhrer2017Adapter as MetabolomeFuhrer2017Adapter,
 )
+from .gameiro2025_adapter import (
+    DegronChemicalInteractionGameiro2025Adapter as DegronChemicalInteractionGameiro2025Adapter,
+)
 from .gasch2017_adapter import (
     SingleCellNaClGasch2017Adapter as SingleCellNaClGasch2017Adapter,
 )
@@ -731,6 +734,8 @@ faure2022_adapters = ["ProteinFragmentComplementationFaure2022Adapter"]
 
 flynn2020_adapters = ["DmsHsp90Flynn2020Adapter"]
 
+gameiro2025_adapters = ["DegronChemicalInteractionGameiro2025Adapter"]
+
 gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
 gibney2013_adapters = ["HeatShockSurvivalGibney2013Adapter"]
@@ -902,6 +907,7 @@ __all__ = (
     + duveau2021_adapters
     + faure2022_adapters
     + flynn2020_adapters
+    + gameiro2025_adapters
     + gasch2017_adapters
     + gibney2013_adapters
     + jakobson2025_adapters

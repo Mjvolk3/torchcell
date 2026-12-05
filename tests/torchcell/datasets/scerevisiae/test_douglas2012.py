@@ -296,7 +296,8 @@ def test_genotype_stores_the_released_names_and_the_query() -> None:
     barcoder, query = released["ho"], released["dun1"]
     assert barcoder.strain_label == "YDR524W-A::BFLEX3"
     assert barcoder.cassette == "kanMX"
-    assert barcoder.collection == "Barcoder v2"
+    assert barcoder.collection == "Barcoders v2"
+    assert barcoder.systematic_gene_name == d.HO_LOCUS.value == "ho"
     assert barcoder.strain_id == "BY4741"
     assert barcoder.released_kind is ReleasedKind.deletion
     assert query.cassette == "natMX"
@@ -498,6 +499,8 @@ def test_pooled_build_stores_one_record_per_released_cell(
     assert accounting["not_a_measurement"] == {
         "empty cells of Table S17 'Dun1 (0.001 MS)-Log2 Ratio'": 2
     }
+    assert len(accounting["notes"]) == 2
+    assert "minus their stored standard value (-1.737, -1.7)" in accounting["notes"][1]
     assert dataset.preprocess_raw("frame") == "frame"
     with pytest.raises(NotImplementedError):
         dataset.create_experiment()
@@ -714,10 +717,32 @@ def test_every_paper_value_is_backed_by_its_verbatim_quote() -> None:
     root = _library_root()
     if root is None:
         pytest.skip("torchcell-library mirror not mounted")
-    assert len(d.SOURCED_VALUES) == 22
+    assert len(d.SOURCED_VALUES) == 24
+    assert d.ASSAY_TEMPERATURE_C == 30.0
     for value in d.SOURCED_VALUES:
         result = audit_sourced_value(value, root)
         assert result.passed, f"{value.value!r}: {result.message}"
+
+
+def test_table_s1_states_the_strains() -> None:
+    """The strain numbers and the collection label are Table S1's cells, verbatim."""
+    from openpyxl import load_workbook
+
+    root = _library_root()
+    if root is None:
+        pytest.skip("torchcell-library mirror not mounted")
+    path = osp.join(root, d.CITATION_KEY, d.TABLE_S1_RELPATH)
+    with open(path, "rb") as handle:
+        assert hashlib.sha256(handle.read()).hexdigest() == d.TABLE_S1_SHA256
+    rows = list(
+        load_workbook(path, data_only=True).worksheets[0].iter_rows(values_only=True)
+    )
+    by_strain = {row[0]: row[1:3] for row in rows[2:]}
+    assert by_strain["BY4741"][0] == d.BARCODER_COLLECTION
+    for name, strain in d.QUERY_STRAINS.values():
+        assert by_strain[strain][1].endswith(f" {name}D::NATMX")
+    assert by_strain["BY4923"][0] == "ura3D (Control)"
+    assert by_strain["BY4924"][0] == "dun1D"
 
 
 @pytest.mark.data

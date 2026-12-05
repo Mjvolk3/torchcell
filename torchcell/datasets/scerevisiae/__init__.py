@@ -176,6 +176,10 @@ from .mulleder2016 import AminoAcidMulleder2016Dataset as AminoAcidMulleder2016D
 from .nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset as NadalRibellesPerturbSeq2025Dataset,
 )
+from .newman2006 import (
+    ProteinAbundanceNewman2006Dataset as ProteinAbundanceNewman2006Dataset,
+)
+from .newman2006 import ProteinNoiseNewman2006Dataset as ProteinNoiseNewman2006Dataset
 from .nguessan2025 import Nguessan2025Dataset as Nguessan2025Dataset
 from .oduibhir2014 import SmfODuibhir2014Dataset as SmfODuibhir2014Dataset
 from .ohnuki2018 import ScmdOhnuki2018Dataset as ScmdOhnuki2018Dataset
@@ -486,6 +490,11 @@ momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
 mulleder2012_datasets = ["AuxotrophyGrowthRateMulleder2012Dataset"]
 
+newman2006_datasets = [
+    "ProteinAbundanceNewman2006Dataset",
+    "ProteinNoiseNewman2006Dataset",
+]
+
 pereira2014_datasets = ["EnvChemgenPereira2014Dataset"]
 
 roy2018_datasets = ["Sec14GrowthRoy2018Dataset"]
@@ -604,6 +613,7 @@ __all__ = (
     + mira2010_datasets
     + momen_roknabadi_datasets
     + mulleder2012_datasets
+    + newman2006_datasets
     + pereira2014_datasets
     + roy2018_datasets
     + smith2008_datasets

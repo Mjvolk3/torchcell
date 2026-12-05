@@ -389,6 +389,7 @@
       "impact": "stale",
       "via": [
         "CoefficientOfVariationScale",
+        "ExperimentType",
         "ProteinNoiseExperiment",
         "ProteinNoiseExperimentReference",
         "ProteinNoisePhenotype"

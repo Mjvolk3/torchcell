@@ -186,6 +186,7 @@ from torchcell.adapters import (
     PromoterActivitySingleSiteDuveau2021Adapter,
     PromoterReporterMohiuddin2022Adapter,
     ProteinAbundanceNativeprGfpWeill2018Adapter,
+    ProteinAbundanceNewman2006Adapter,
     ProteinAbundanceNop1prGfpWeill2018Adapter,
     ProteinAbundanceTef2prMcherryWeill2018Adapter,
     ProteinAbundanceTkach2012Adapter,
@@ -193,6 +194,7 @@ from torchcell.adapters import (
     ProteinFoldChangeCaglar2017Adapter,
     ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Adapter,
+    ProteinNoiseNewman2006Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverChristiano2014Adapter,
     ProteinTurnoverGupta2024Adapter,
@@ -634,6 +636,10 @@ from torchcell.datasets.scerevisiae.mulleder2016 import AminoAcidMulleder2016Dat
 from torchcell.datasets.scerevisiae.nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset,
 )
+from torchcell.datasets.scerevisiae.newman2006 import (
+    ProteinAbundanceNewman2006Dataset,
+    ProteinNoiseNewman2006Dataset,
+)
 from torchcell.datasets.scerevisiae.nguessan2025 import Nguessan2025Dataset
 from torchcell.datasets.scerevisiae.oduibhir2014 import SmfODuibhir2014Dataset
 from torchcell.datasets.scerevisiae.ohnuki2018 import ScmdOhnuki2018Dataset
@@ -849,12 +855,14 @@ dataset_adapter_map: dict[type, type] = {
     PromoterActivityEmsRetestDuveau2021Dataset: PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Dataset: PromoterActivitySingleSiteDuveau2021Adapter,
     ProteinAbundanceNativeprGfpWeill2018Dataset: ProteinAbundanceNativeprGfpWeill2018Adapter,
+    ProteinAbundanceNewman2006Dataset: ProteinAbundanceNewman2006Adapter,
     ProteinAbundanceNop1prGfpWeill2018Dataset: ProteinAbundanceNop1prGfpWeill2018Adapter,
     ProteinAbundanceTef2prMcherryWeill2018Dataset: ProteinAbundanceTef2prMcherryWeill2018Adapter,
     ProteinAbundanceTkach2012Dataset: ProteinAbundanceTkach2012Adapter,
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeTkach2012Dataset: ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
+    ProteinNoiseNewman2006Dataset: ProteinNoiseNewman2006Adapter,
     ProteinTurnoverChristiano2014Dataset: ProteinTurnoverChristiano2014Adapter,
     ProteinTurnoverLahtvee2017Dataset: ProteinTurnoverLahtvee2017Adapter,
     ProteinTurnoverMartinPerez2017Dataset: ProteinTurnoverMartinPerez2017Adapter,

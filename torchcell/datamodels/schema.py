@@ -12476,6 +12476,12 @@ class GfpFluorescenceAbundancePhenotype(Phenotype, ModelStrict):
     ``sample_sd`` requires ``sample_unit`` here but not ``n_samples``; when
     ``n_samples`` is absent the derived ``fluorescence_intensity_se`` stays ``None``
     and the loader states both absences as typed gaps.
+
+    ``fold_change`` holds a ratio the source releases beside the intensity (Breker 2013
+    prints a stress-over-reference ratio for every stress median), stored verbatim with
+    its scale and its denominator. It is not recomputed from stored intensities: the
+    release rounds it, and it carries ratios whose denominator intensity the release
+    withholds (a reference median printed as 'NA').
     """
 
     graph_level: str = "node"
@@ -12527,6 +12533,24 @@ class GfpFluorescenceAbundancePhenotype(Phenotype, ModelStrict):
         description="which ONE replicate measurement this record is, under the "
         "source's own label (Breker 2013's 'Repeat 1', 'Repeat 2'); None on a record "
         "that states a value combined over replicates or measured once",
+    )
+    fold_change: float | None = Field(
+        default=None,
+        description="the source's released ratio of this record's intensity to the "
+        "same strain's intensity in the condition named by "
+        "fold_change_reference_basis, verbatim (as rounded in the release); None when "
+        "the source releases no ratio for the record",
+    )
+    fold_change_scale: FoldChangeScale | None = Field(
+        default=None,
+        description="the scale fold_change is released on (linear, log2, ...); set "
+        "exactly when fold_change is",
+    )
+    fold_change_reference_basis: str | None = Field(
+        default=None,
+        description="the denominator of fold_change in the source's own terms (Breker "
+        "2013: the 'Control' column group, the two SD measurements combined); set "
+        "exactly when fold_change is",
     )
 
     @field_validator("fluorescence_intensity")
@@ -12588,6 +12612,25 @@ class GfpFluorescenceAbundancePhenotype(Phenotype, ModelStrict):
             and self.sample_unit is None
         ):
             raise ValueError(f"sample_unit is required for {typ}")
+        ratio = (
+            self.fold_change,
+            self.fold_change_scale,
+            self.fold_change_reference_basis,
+        )
+        if any(part is None for part in ratio) and any(
+            part is not None for part in ratio
+        ):
+            raise ValueError(
+                "fold_change, fold_change_scale and fold_change_reference_basis must "
+                "all be set or all be None (no ratio without its scale and denominator)"
+            )
+        if self.fold_change is not None and not math.isfinite(self.fold_change):
+            raise ValueError(f"fold_change must be finite, got {self.fold_change}")
+        if (
+            self.fold_change_reference_basis is not None
+            and not self.fold_change_reference_basis.strip()
+        ):
+            raise ValueError("fold_change_reference_basis cannot be blank")
         return self
 
 

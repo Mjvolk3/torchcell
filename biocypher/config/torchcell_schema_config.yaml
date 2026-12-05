@@ -807,6 +807,9 @@ gfp fluorescence abundance phenotype:
         readout: str
         intensity_units: str
         replicate_id: str
+        fold_change: float
+        fold_change_scale: str
+        fold_change_reference_basis: str
 # Where in the cell the same fused protein is seen, as the source calls it
 # (ProteinLocalizationPhenotype). The released terms are a list and serialize to a JSON
 # string, the convention for every non-scalar phenotype field; the vocabulary is the

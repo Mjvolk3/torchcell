@@ -77,6 +77,20 @@ def test_abundance_derives_the_se_when_the_cell_count_is_given() -> None:
     assert as_is.fluorescence_intensity_se == 0.4
 
 
+def test_abundance_stores_a_released_fold_change_with_scale_and_basis() -> None:
+    phenotype = _abundance(
+        fold_change=0.91,
+        fold_change_scale="linear",
+        fold_change_reference_basis="Control",
+    )
+    assert (
+        phenotype.fold_change,
+        phenotype.fold_change_scale,
+        phenotype.fold_change_reference_basis,
+    ) == (0.91, s.FoldChangeScale.linear, "Control")
+    assert _abundance().fold_change is None
+
+
 @pytest.mark.parametrize(
     ("overrides", "message"),
     [
@@ -103,6 +117,27 @@ def test_abundance_derives_the_se_when_the_cell_count_is_given() -> None:
                 "fluorescence_intensity_uncertainty_type": "sample_sd",
             },
             "sample_unit is required",
+        ),
+        ({"fold_change": 1.2}, "must all be set or all be None"),
+        (
+            {"fold_change_scale": "linear", "fold_change_reference_basis": "Control"},
+            "must all be set or all be None",
+        ),
+        (
+            {
+                "fold_change": math.inf,
+                "fold_change_scale": "linear",
+                "fold_change_reference_basis": "Control",
+            },
+            "fold_change must be finite",
+        ),
+        (
+            {
+                "fold_change": 1.2,
+                "fold_change_scale": "linear",
+                "fold_change_reference_basis": " ",
+            },
+            "fold_change_reference_basis cannot be blank",
         ),
     ],
 )

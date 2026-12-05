@@ -20,6 +20,7 @@ from torchcell.data import ManifestPinMismatchError
 from torchcell.datamodels.media import SD
 from torchcell.datamodels.schema import (
     ConcentrationUnit,
+    FoldChangeScale,
     Genotype,
     GfpFluorescenceAbundanceExperiment,
     GfpFluorescenceAbundanceExperimentReference,
@@ -138,7 +139,6 @@ def test_abundance_build_stores_every_released_median(abundance: Any) -> None:
     assert [(r["rule"], r["n_cells"]) for r in ledger["rules"]] == [
         ("median_not_released", 5),
         ("sd_without_median", 1),
-        ("fold_change_is_derived", 8),
     ]
     assert abundance.experiment_class is GfpFluorescenceAbundanceExperiment
     assert abundance.reference_class is GfpFluorescenceAbundanceExperimentReference
@@ -157,24 +157,37 @@ def test_abundance_records_carry_the_released_values(abundance: Any) -> None:
             e.phenotype.replicate_id,
             e.phenotype.fluorescence_intensity,
             e.phenotype.fluorescence_intensity_uncertainty,
+            e.phenotype.fold_change,
         )
         for e in experiments
     ]
+    # MLC2's three ratios stand beside an NA Control Median: stored as released.
     assert values == [
-        ("YOR367W", None, 13.5, 3.78),
-        ("YOR367W", "Repeat 1", 11.38, 2.79),
-        ("YOR367W", "Repeat 2", 15.63, 3.42),
-        ("YOR367W", None, 15.96, 5.95),
-        ("YOR367W", None, 17.55, 3.6),
-        ("YOR367W", None, 17.07, 5.82),
-        ("YDL126C", None, 227.7, 91.69),
-        ("YDL126C", "Repeat 2", 202.57, 84.15),
-        ("YDL126C", None, 314.32, 193.53),
-        ("YDL126C", None, 52.02, 104.5),
-        ("YPR188C", None, 18.45, 6.23),
-        ("YPR188C", None, 18.37, 4.51),
-        ("YPR188C", None, 20.16, 6.85),
+        ("YOR367W", None, 13.5, 3.78, None),
+        ("YOR367W", "Repeat 1", 11.38, 2.79, None),
+        ("YOR367W", "Repeat 2", 15.63, 3.42, None),
+        ("YOR367W", None, 15.96, 5.95, 1.18),
+        ("YOR367W", None, 17.55, 3.6, 1.3),
+        ("YOR367W", None, 17.07, 5.82, 1.26),
+        ("YDL126C", None, 227.7, 91.69, None),
+        ("YDL126C", "Repeat 2", 202.57, 84.15, None),
+        ("YDL126C", None, 314.32, 193.53, 1.38),
+        ("YDL126C", None, 52.02, 104.5, 0.22),
+        ("YPR188C", None, 18.45, 6.23, 0.89),
+        ("YPR188C", None, 18.37, 4.51, 0.89),
+        ("YPR188C", None, 20.16, 6.85, 0.97),
     ]
+    ratios = [e.phenotype for e in experiments if e.phenotype.fold_change is not None]
+    assert len(ratios) == 8
+    assert {(p.fold_change_scale, p.fold_change_reference_basis) for p in ratios} == {
+        (FoldChangeScale.linear, b.FOLD_CHANGE_REFERENCE_BASIS)
+    }
+    assert all(
+        e.phenotype.fold_change_scale is None
+        and e.phenotype.fold_change_reference_basis is None
+        for e in experiments
+        if e.phenotype.fold_change is None
+    )
     first = experiments[0].phenotype
     assert first.fluorescence_intensity_uncertainty_type is UncertaintyType.sample_sd
     assert first.sample_unit is SampleUnit.cell
@@ -642,7 +655,9 @@ def test_released_cells_are_keyed_by_orf_and_column_group() -> None:
     assert abundance_cells[("YDL126C", "DTT")] == {
         "fluorescence_intensity": 314.32,
         "fluorescence_intensity_uncertainty": 193.53,
+        "fold_change": 1.38,
     }
+    assert abundance_cells[("YDL126C", "Control")]["fold_change"] is None
     assert ("YPR188C", "Control") not in abundance_cells
     calls = b.released_localization(ROWS)
     assert len(calls) == 17
@@ -802,6 +817,21 @@ def test_the_deposited_release_reads_and_accounts_for_every_cell() -> None:
         for spec in b.CONDITIONS
     )
     assert (abundance, calls) == (30776, 31779)
+    ratios = [
+        (row, spec)
+        for row in rows
+        for spec in b.CONDITIONS
+        if (phenotype := b.abundance_phenotype(row, spec)) is not None
+        and phenotype.fold_change is not None
+    ]
+    # Every released FoldChange is stored; 184 stand beside an NA Control Median, so
+    # the store could not recompute them from its medians.
+    assert len(ratios) == 15107
+    assert sum(row.cells["Control"].median is None for row, _ in ratios) == 184
+    assert rows[0].orf == "YOR367W"
+    scp1_dtt = b.abundance_phenotype(rows[0], b.DTT)
+    assert scp1_dtt is not None
+    assert scp1_dtt.fold_change == 1.18
     by_orf = {row.orf: row for row in rows}
     scp1 = by_orf["YOR367W"]
     assert scp1.gene == "SCP1"
@@ -824,3 +854,10 @@ def test_the_deposited_release_reads_and_accounts_for_every_cell() -> None:
         "bud neck",
     )
     assert by_orf["YDL126C"].cells["Starvation"].median is None
+    ybl061c = b.abundance_phenotype(by_orf["YBL061C"], b.DTT)
+    assert ybl061c is not None
+    assert (by_orf["YBL061C"].cells["Control"].median, ybl061c.fold_change) == (
+        None,
+        0.91,
+    )
+    assert ybl061c.fluorescence_intensity == 26.75

@@ -23,7 +23,8 @@ TWO DATASETS, because the table releases two measurements of different kinds:
   (strain, column group) whose median is a number. 31,980 cells, 1,204 of them ``NA``,
   so 30,776 records. The released ``STD`` is stored as a sample SD over cells; the
   number of cells per strain is not released, so ``n_samples`` and the derived SE are
-  typed gaps.
+  typed gaps. A stress record also stores the released ``FoldChange`` beside its
+  median (15,107 ratios, linear, over the ``Control`` group).
 - ``ProteinLocalizationBreker2013Dataset``: one ``ProteinLocalizationExperiment`` per
   (strain, column group) whose localization cell is a call. 31,980 cells, 201 of them
   ``technical problem`` (the authors' statement that the well gave no observation), so
@@ -38,11 +39,14 @@ WHAT THE TABLE CARRIES THAT IS NOT A RECORD (each counted in the build ledger,
 - 73 ``Control STD`` values whose ``Control Median`` is ``NA``: a spread with no
   intensity beside it states no measurement the abundance leaf can hold.
 - 201 ``technical problem`` localization cells.
-- the three ``FoldChange`` columns (15,107 numbers): each is the ratio of two stored
-  medians ("the ratio of median GFP intensity measured under stress to the median GFP
-  intensity under reference conditions"), so storing it would store one measurement
-  twice.
 - the ``Description`` column: annotation text, not a measurement.
+
+The three ``FoldChange`` columns ARE stored, on the stress record they sit beside
+(``fold_change``): a ratio is released exactly where its stress median is. 14,923 of the
+15,107 equal the stress median over the ``Control Median`` to the release's two
+decimals, but 184 sit beside an ``NA`` ``Control Median`` (the denominator intensity
+was withheld, not unmeasured), so the ratio is not recoverable from stored medians and
+is stored as released.
 
 Tables S2 to S7 restate subsets of Table S1 with analysis calls (significance against
 the replicate noise model, a comparison with published mRNA data, Hartigan dip-test
@@ -95,6 +99,7 @@ from torchcell.datamodels.schema import (
     EnvironmentPerturbationType,
     Experiment,
     ExperimentReference,
+    FoldChangeScale,
     Genotype,
     GfpFluorescenceAbundanceExperiment,
     GfpFluorescenceAbundanceExperimentReference,
@@ -334,12 +339,14 @@ BELOW_THRESHOLD = _paper(
     note="median intensity not above the untagged strain's autofluorescence mean "
     "plus 2.58 SD in that condition; a released call, stored as released",
 )
-FOLD_CHANGE_IS_DERIVED = _paper(
+FOLD_CHANGE = _paper(
     "fold change = stress median / reference median",
     "For each stress condition, we calculated the ratio of median GFP intensity "
     "measured under stress to the median GFP intensity under reference conditions. "
     "Ratios are given in Table S1.",
-    note="a function of two stored records, so the FoldChange columns are not stored",
+    note="stored verbatim on the stress record (linear scale, denominator the "
+    "'Control' column group); not recomputed, because 184 ratios stand beside an 'NA' "
+    "Control Median",
 )
 AUTOFLUORESCENCE_CONTROL = _paper(
     86,
@@ -375,7 +382,7 @@ SOURCED_VALUES: tuple[SourcedValue, ...] = (
     MIN_OBJECTS,
     MANUAL_LOCALIZATION,
     BELOW_THRESHOLD,
-    FOLD_CHANGE_IS_DERIVED,
+    FOLD_CHANGE,
     AUTOFLUORESCENCE_CONTROL,
 )
 
@@ -384,6 +391,11 @@ INTENSITY_UNITS = (
     "arbitrary units (a.u.): the median, over the strain's live segmented cells, of "
     "each cell's mean GFP intensity after rolling-ball background correction (Olympus "
     "ScanR); the untagged strain's autofluorescence is not subtracted"
+)
+#: The denominator of every released ``FoldChange``: the ``Control`` column group.
+FOLD_CHANGE_REFERENCE_BASIS = (
+    "Control: the strain's median under reference conditions (SD), the two SD "
+    "measurements combined"
 )
 _ORF_RE = re.compile(r"^Y[A-P][LR]\d{3}[WC](-[A-Z])?$")
 
@@ -729,10 +741,11 @@ def _cells_gap(field: str) -> ProvenanceGap:
 def abundance_phenotype(
     row: ReleaseRow, spec: ConditionSpec
 ) -> GfpFluorescenceAbundancePhenotype | None:
-    """The group's median and STD as released, or ``None`` when the median is ``NA``."""
+    """The group's median, STD and fold change as released; ``None`` on an ``NA`` median."""
     cells = row.cells[spec.label]
     if cells.median is None:
         return None
+    released_ratio = cells.fold_change is not None
     return GfpFluorescenceAbundancePhenotype(
         fluorescence_intensity=cells.median,
         fluorescence_intensity_uncertainty=cells.sd,
@@ -743,6 +756,11 @@ def abundance_phenotype(
         readout=ReporterReadout.microscopy_fluorescence,
         intensity_units=INTENSITY_UNITS,
         replicate_id=spec.replicate_id,
+        fold_change=cells.fold_change,
+        fold_change_scale=FoldChangeScale.linear if released_ratio else None,
+        fold_change_reference_basis=(
+            FOLD_CHANGE_REFERENCE_BASIS if released_ratio else None
+        ),
         provenance_gaps=[
             _cells_gap("n_samples"),
             _cells_gap("fluorescence_intensity_se"),
@@ -990,7 +1008,7 @@ class GfpAbundanceBreker2013Dataset(_Breker2013Base):
         return experiment, reference
 
     def _held_out(self, rows: list[ReleaseRow]) -> list[HeldOutRule]:
-        """The ``NA`` medians (the difference), then what else the columns carry."""
+        """The ``NA`` medians (the difference), then the spreads that stand beside them."""
         groups = [row.cells[spec.label] for row in rows for spec in CONDITIONS]
         return [
             HeldOutRule(
@@ -1007,11 +1025,6 @@ class GfpAbundanceBreker2013Dataset(_Breker2013Base):
                 n_cells=sum(
                     cells.median is None and cells.sd is not None for cells in groups
                 ),
-            ),
-            HeldOutRule(
-                rule="fold_change_is_derived",
-                description="FoldChange columns: the ratio of two stored medians",
-                n_cells=sum(cells.fold_change is not None for cells in groups),
             ),
         ]
 
@@ -1114,11 +1127,12 @@ def record_key(
 
 
 def released_abundance(rows: list[ReleaseRow]) -> dict[tuple[str, str], dict[str, Any]]:
-    """Every released median with its STD, keyed by (ORF, column group)."""
+    """Every released median with its STD and fold change, keyed by (ORF, group)."""
     return {
         (row.orf, spec.label): {
             "fluorescence_intensity": row.cells[spec.label].median,
             "fluorescence_intensity_uncertainty": row.cells[spec.label].sd,
+            "fold_change": row.cells[spec.label].fold_change,
         }
         for row in rows
         for spec in CONDITIONS

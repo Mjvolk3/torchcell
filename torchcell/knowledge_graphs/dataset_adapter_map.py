@@ -173,6 +173,7 @@ from torchcell.adapters import (
     RnaseqPublicK12Lamoureux2023Adapter,
     ScmdOhnuki2018Adapter,
     ScmdOhnuki2022Adapter,
+    SegregantGrowthBloom2013Adapter,
     SmfBaryshnikova2010Adapter,
     SmfCostanzo2016Adapter,
     SmfKuzmin2018Adapter,
@@ -381,6 +382,7 @@ from torchcell.datasets.scerevisiae.auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset,
 )
 from torchcell.datasets.scerevisiae.baryshnikova2010 import SmfBaryshnikova2010Dataset
+from torchcell.datasets.scerevisiae.bloom2013 import SegregantGrowthBloom2013Dataset
 from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
 from torchcell.datasets.scerevisiae.cachera2023 import BetaxanthinCachera2023Dataset
@@ -562,6 +564,7 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    SegregantGrowthBloom2013Dataset: SegregantGrowthBloom2013Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

@@ -8,6 +8,9 @@ from .auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset as EnvChemgenAuesukaree2009Dataset,
 )
 from .baryshnikova2010 import SmfBaryshnikova2010Dataset as SmfBaryshnikova2010Dataset
+from .bloom2013 import (
+    SegregantGrowthBloom2013Dataset as SegregantGrowthBloom2013Dataset,
+)
 from .bloom2019 import Bloom2019Dataset as Bloom2019Dataset
 from .boocock2025 import Boocock2025Dataset as Boocock2025Dataset
 from .cachera2023 import BetaxanthinCachera2023Dataset as BetaxanthinCachera2023Dataset
@@ -197,6 +200,8 @@ smith2016_datasets = ["CrispriChemgenSmith2016Dataset"]
 
 baryshnikova_datasets = ["SmfBaryshnikova2010Dataset"]
 
+bloom2013_datasets = ["SegregantGrowthBloom2013Dataset"]
+
 dechiara_datasets = [
     "LifeCycleDeChiara2022Dataset",
     "DoublingTimeDeChiara2022Dataset",
@@ -250,6 +255,7 @@ __all__ = (
     + piotrowski2017_datasets
     + smith2016_datasets
     + baryshnikova_datasets
+    + bloom2013_datasets
     + dechiara_datasets
     + hale_datasets
     + yoshikawa_datasets

@@ -3215,7 +3215,44 @@ SEGREGANT_GROWTH_DATASETS: dict[str, dict[str, Any]] = {
             page="eLife 8:e49212; Methods 'Phenotyping by endpoint colony growth'; Figure 1 source data 1",
             sha256=("3942dbbc9280536f90cf4fc41ce39649cd2c638be623706a152b3a5406765575"),
         ),
-    }
+    },
+    "segregant_growth_bloom2013": {
+        "root": "data/torchcell/segregant_growth_bloom2013",
+        "raw_mirror": "torchcell-raw/bloomFindingSourcesMissing2013",
+        "library": "torchcell-library",
+        # the member index is resolved from the genomes tier (Peter 2018 set)
+        "assembly_index": "1011Assemblies.tar.gz.member_index.tsv",
+        # The release is one value per replicate slot, so the Bloom 2019 gate (one
+        # value per segregant-by-column cell, sixteen crosses) does not describe it;
+        # the loader's verify_build runs ``segregant_growth_replicates``.
+        "verify_build_module": "torchcell.datasets.scerevisiae.bloom2013",
+        # pheno_raw.Rdata: 96,745 replicate slots over 1,008 segregants x 46 traits,
+        # of which 87,456 hold a value (one record each); 9,289 slots are NA.
+        "expected_count": 87456,
+        "provenance": Provenance(
+            source_uri="https://doi.org/10.1038/nature11867",
+            citation_key="bloomFindingSourcesMissing2013",
+            method=(
+                "1,008 haploid segregants of a BY x RM cross genotyped at 11,623 "
+                "markers (released BYxRM_GenoData.txt, B = BY / R = RM hard calls) and "
+                "encoded as haplotype-block mosaics; 46 end-point colony-size traits "
+                "from pheno_raw.Rdata, one record per released replicate value: 44 are "
+                "residuals of colony size regressed on the same strain's growth on "
+                "control media, 2 (YPD, YNB) are the unregressed control colony sizes; "
+                "the mean table BYxRM_PhenoData.txt is re-derived from the stored "
+                "replicates, not stored; conditions from Supplementary Table 1 "
+                "(si3.xls sha256 3ceb7fd3...); raw mirror "
+                "torchcell-raw/bloomFindingSourcesMissing2013 (pheno_raw.Rdata sha256 "
+                "8dd1f28f..., BYxRM_GenoData.txt sha256 b1bd3528..., "
+                "BYxRM_PhenoData.txt sha256 f2147bda..., R_code.zip sha256 df223bb1...)"
+            ),
+            page=(
+                "Nature 494:234 (doi:10.1038/nature11867); Methods; Supplementary "
+                "Table 1; http://genomics-pubs.princeton.edu/YeastCross_BYxRM/data.shtml"
+            ),
+            sha256=("8dd1f28f6467a0a3e9fa9817ad81f1d8a53efa225928cc28f7eb0b83b6b7a63a"),
+        ),
+    },
 }
 
 
@@ -3232,6 +3269,14 @@ def run_segregant_growth(data_root: str) -> bool:
     all_passed = True
     for name, spec in SEGREGANT_GROWTH_DATASETS.items():
         abs_root = osp.join(data_root, spec["root"])
+        if spec.get("verify_build_module"):
+            module = importlib.import_module(spec["verify_build_module"])
+            report = module.verify_build(abs_root, data_root=data_root)
+            out = _write_report(report, osp.join(abs_root, "preprocess"))
+            print(report.summary())
+            print(f"  -> wrote {out}\n")
+            all_passed = all_passed and report.passed
+            continue
         report = verify_segregant_growth_streaming(
             stream_records(abs_root),
             dataset_name=name,

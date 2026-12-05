@@ -70,7 +70,6 @@ def _pins_from_constants(
     by_class: dict[str, Callable[[], dict[str, str]]] = {
         "EnvChemgenAuesukaree2009Dataset": lambda: {m._PDF_FILENAME: m._PDF_SHA256},
         "SmfBaryshnikova2010Dataset": lambda: {m.XLS_NAME: m.XLS_SHA256},
-        "SegregantGrowthBloom2013Dataset": lambda: dict(m.RAW_FILES),
         "BetaxanthinCachera2023Dataset": lambda: {
             m.DATA_FILENAME: m.DATA_SHA256,
             m.QD_FILENAME: m.QD_SHA256,
@@ -218,6 +217,7 @@ def _pins_from_constants(
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
+        "SegregantGrowthBloom2013Dataset": lambda: dict(m.RAW_FILES),
     }
     return by_class[cls.__name__]()
 

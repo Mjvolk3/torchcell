@@ -9453,6 +9453,98 @@ class ProteinAbundanceExperiment(Experiment, ModelStrict):
     phenotype: ProteinAbundancePhenotype
 
 
+# --- begin #1459: the subcellular-localization leaf ---------------------------- #
+class SubcellularLocalizationPhenotype(Phenotype, ModelStrict):
+    """Where one tagged protein is in the cell, as a score per localization class.
+
+    For imaging screens of fluorescent-protein fusion collections (Chong 2015's
+    CYCLoPs: the yeast ORF-GFP array imaged by confocal microscopy, every segmented
+    cell assigned to localization classes by an ensemble of classifiers). The strain
+    carries ONE tagged protein, named by ``protein`` under the identifier the release
+    gives, and ``localization_score`` maps each localization class, spelled as the
+    release spells it, to that protein's score for the class. ``score_type`` states
+    WHAT the number is (Chong 2015: the proportion of the strain's cells assigned to
+    the class), so a fraction of cells, a probability and a z-score are never mixed.
+
+    This is its own leaf rather than a use of ``ProteinAbundancePhenotype`` because the
+    physical measurement differs: abundance reads how much signal a cell carries,
+    localization reads where in the cell the signal is, and the two are released as
+    separate tables from the same images. The scores of one record need not sum to 1:
+    Chong 2015 scores each class with its own classifiers and releases rows summing
+    from 0.03 to 2.2.
+
+    ``n_cells`` is the number of cells the scores were computed over. It is a value or
+    a typed ``ProvenanceGap``, never a silent ``None``: the standard error of a
+    proportion depends on it, and a release that prints scores without their
+    denominator has to say so. ``replicate_id`` tells apart repeated screens of one
+    (strain, condition), exactly as on ``ProteinAbundancePhenotype``.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "localization_score"
+    label_statistic_name: str | None = None
+
+    protein: str = Field(
+        description="the tagged protein whose localization this is, under the "
+        "identifier the release gives (Chong 2015: the systematic ORF)"
+    )
+    localization_score: dict[str, float] = Field(
+        description="localization class, verbatim from the release -> score of that "
+        "class for ``protein``; a class the release scores 0 is stored as 0"
+    )
+    score_type: str = Field(
+        description="what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+    )
+    n_cells: int | None = Field(
+        default=None,
+        description="number of cells the scores were computed over; None only beside "
+        "a ProvenanceGap, when the release prints scores without their denominator",
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE screen or replicate this record is, as the source "
+        "labels it (Chong 2015: 'WT1', 'WT2', 'rpd3D_3'). It joins the uniqueness key "
+        "so repeated screens of one (strain, condition) stay distinct records. None "
+        "on a record that states an aggregate over replicates.",
+    )
+
+    @model_validator(mode="after")
+    def _check_localization(self) -> "SubcellularLocalizationPhenotype":
+        """Named protein, non-empty finite scores, a stated or gapped cell count."""
+        for name in ("protein", "score_type"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} cannot be empty")
+        if not self.localization_score:
+            raise ValueError("localization_score cannot be empty")
+        for key, score in self.localization_score.items():
+            if not key.strip():
+                raise ValueError("a localization class name cannot be empty")
+            if not math.isfinite(score):
+                raise ValueError(f"localization_score for {key} must be finite")
+        _require_value_or_gap(self, ("n_cells",))
+        if self.n_cells is not None and self.n_cells < 1:
+            raise ValueError("n_cells must be >= 1")
+        return self
+
+
+class SubcellularLocalizationExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a subcellular-localization experiment."""
+
+    experiment_reference_type: str = "subcellular_localization"
+    phenotype_reference: SubcellularLocalizationPhenotype
+
+
+class SubcellularLocalizationExperiment(Experiment, ModelStrict):
+    """Experiment scoring where one tagged protein localizes."""
+
+    experiment_type: str = "subcellular_localization"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: SubcellularLocalizationPhenotype
+
+
+# --- end #1459 ----------------------------------------------------------------- #
+
+
 # --- begin #770: the protein fold-change family -------------------------------- #
 class FoldChangeScale(StrEnum):
     """The scale a relative measurement is RELEASED on, which fixes its neutral value.
@@ -15786,6 +15878,7 @@ PhenotypeType = (
     | PooledBarcodeMpraPhenotype  # Renganaath 2020 (#1427)
     | BiosensorFluorescencePhenotype  # Zhang 2020 (#990)
     | ProteinFluorescencePhenotype  # Valenti 2025 (#1516)
+    | SubcellularLocalizationPhenotype  # Chong 2015 (#1459)
     | MorphologyPhenotype  # issue #774
     | MrnaNumberFractionPhenotype  # issue #854
     | FitnessContrastPhenotype  # issue #913
@@ -15837,6 +15930,7 @@ ExperimentType = (
     | PooledBarcodeMpraExperiment  # Renganaath 2020 (#1427)
     | BiosensorFluorescenceExperiment  # Zhang 2020 (#990)
     | ProteinFluorescenceExperiment  # Valenti 2025 (#1516)
+    | SubcellularLocalizationExperiment  # Chong 2015 (#1459)
     | GradedGeneEssentialityExperiment  # #909
     | PhosphositeIntensityExperiment  # issue #921
     | MorphologyExperiment  # issue #774
@@ -15892,6 +15986,7 @@ ExperimentReferenceType = (
     | PooledBarcodeMpraExperimentReference  # Renganaath 2020 (#1427)
     | BiosensorFluorescenceExperimentReference  # Zhang 2020 (#990)
     | ProteinFluorescenceExperimentReference  # Valenti 2025 (#1516)
+    | SubcellularLocalizationExperimentReference  # Chong 2015 (#1459)
     | GradedGeneEssentialityExperimentReference  # #909
     | PhosphositeIntensityExperimentReference  # issue #921
     | MorphologyExperimentReference  # issue #774
@@ -15947,6 +16042,7 @@ EXPERIMENT_TYPE_MAP = {
     "pooled_barcode_mpra": PooledBarcodeMpraExperiment,  # #1427
     "biosensor_fluorescence": BiosensorFluorescenceExperiment,  # #990
     "protein_fluorescence": ProteinFluorescenceExperiment,  # #1516
+    "subcellular_localization": SubcellularLocalizationExperiment,  # #1459
     "graded_gene_essentiality": GradedGeneEssentialityExperiment,
     # --- begin #770: the protein fold-change family ---
     # --- end #770 ---
@@ -16017,6 +16113,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pooled_barcode_mpra": PooledBarcodeMpraExperimentReference,  # #1427
     "biosensor_fluorescence": BiosensorFluorescenceExperimentReference,  # #990
     "protein_fluorescence": ProteinFluorescenceExperimentReference,  # #1516
+    "subcellular_localization": SubcellularLocalizationExperimentReference,  # #1459
     "graded_gene_essentiality": (GradedGeneEssentialityExperimentReference),
     # --- begin #770: the protein fold-change family ---
     # --- end #770 ---

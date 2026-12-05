@@ -238,6 +238,14 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "n_samples": 245,
         "sample_unit": "cell",
     },
+    # The generic builder leaves the optional n_cells unset, which the #1459 leaf
+    # refuses without a typed gap; a release that prints the count states it.
+    "torchcell.datamodels.schema.SubcellularLocalizationPhenotype": {
+        "protein": "YAL001C",
+        "localization_score": {"Nucleus": 0.842, "Cytoplasm": 0.0},
+        "score_type": "fraction_of_cells_assigned_to_class",
+        "n_cells": 362,
+    },
     # The same reason as the morphology phenotype above: the generic builder's "x" is
     # neither a registered genome-architecture assay nor one of its symbols, and the
     # ANtot aggregate has to agree with the chromosome values beside it.

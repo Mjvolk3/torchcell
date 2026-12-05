@@ -181,6 +181,9 @@ from .schema import (
     Solvent,
     SourceType,
     SpanDeletionCallPerturbation,
+    SubcellularLocalizationExperiment,
+    SubcellularLocalizationExperimentReference,
+    SubcellularLocalizationPhenotype,
     SuppressorAllelePerturbation,
     SynthesisRateUnit,
     Temperature,
@@ -394,6 +397,10 @@ __all__ = [
     "ProteinFluorescenceExperiment",
     "ProteinFluorescenceExperimentReference",
     "ProteinFluorescenceQuantity",
+    # #1459 Chong 2015: the subcellular-localization family
+    "SubcellularLocalizationPhenotype",
+    "SubcellularLocalizationExperiment",
+    "SubcellularLocalizationExperimentReference",
     # issue #1022: the error-model microarray score family
     "MicroarrayExpressionScorePhenotype",
     "MicroarrayExpressionScoreExperiment",

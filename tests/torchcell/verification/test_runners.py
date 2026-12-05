@@ -2355,7 +2355,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "dmi_costanzo2016": 20705612,
         "dmi_kuzmin2018": 410399,
         "tmi_kuzmin2018": 91111,
+        "dmi_decourty2021": 730139,
         "dmi_kuzmin2020": 632797,
+        "dmi_pleiotropy_corrected_decourty2021": 730139,
         "tmi_kuzmin2020": 301798,
     }
     assert _oracles(runners.GENE_ESSENTIALITY_DATASETS) == {
@@ -2424,7 +2426,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS
         + 1  # SEGREGANT_PERTURBATION_DATASETS
-        + 5  # GENE_INTERACTION_DATASETS
+        + 7  # GENE_INTERACTION_DATASETS
         + 1  # GENE_ESSENTIALITY_DATASETS
         + 2  # SYNTHETIC_PAIR_DATASETS
         + 1  # NATURAL_ISOLATE_RESPONSE_DATASETS
@@ -3373,6 +3375,8 @@ def test_interaction_spec_picks_the_p_value_column_of_its_release() -> None:
         "tmi_kuzmin2018": (3, "tmf_kuzmin2018"),
         "dmi_kuzmin2020": (2, "dmf_kuzmin2020"),
         "tmi_kuzmin2020": (3, "tmf_kuzmin2020"),
+        "dmi_decourty2021": (2, None),
+        "dmi_pleiotropy_corrected_decourty2021": (2, None),
     }
 
 

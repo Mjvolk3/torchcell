@@ -46,6 +46,7 @@ __all__ = [
     "ReleasedFile",
     "drifted_files",
     "interaction_values_from_table",
+    "interaction_values_from_zipped_matrix",
     "sgd_inviable_null_annotations",
     "sgd_json_digest",
     "sorted_value_mismatches",
@@ -140,6 +141,57 @@ def interaction_values_from_table(
     return InteractionValues(
         scores=np.concatenate(scores), p_values=np.concatenate(p_values)
     )
+
+
+def interaction_values_from_zipped_matrix(
+    raw_dir: str,
+    released: ReleasedFile,
+    *,
+    member: str,
+    sheet: str,
+    n_annotation_columns: int,
+    missing_marker: str,
+) -> InteractionValues:
+    """Every numeric cell of a (target row x screen column) matrix released as a workbook.
+
+    The release is one zip whose ``member`` workbook holds the matrix on ``sheet``: the
+    first ``n_annotation_columns`` columns describe the row's mutant and every later
+    column is one screen. A cell is a score or the release's ``missing_marker`` string;
+    the marker is not a measurement and is left out, and any other non-numeric cell
+    raises ``ValueError`` because the release would then hold something this reader
+    cannot name. The matrix states no p-value, so ``p_values`` is NaN throughout.
+    """
+    import io
+    import zipfile
+
+    import pandas as pd
+
+    with zipfile.ZipFile(osp.join(raw_dir, released.name)) as container:
+        payload = container.read(member)
+    frame = pd.read_excel(
+        io.BytesIO(payload),
+        sheet_name=sheet,
+        engine="openpyxl",
+        dtype=object,
+        keep_default_na=False,
+    )
+    cells = frame.iloc[:, n_annotation_columns:].to_numpy(dtype=object).ravel()
+    scores: list[float] = []
+    for cell in cells:
+        if isinstance(cell, str):
+            if cell != missing_marker:
+                raise ValueError(
+                    f"{released.name}:{member}:{sheet} holds the non-numeric cell "
+                    f"{cell!r}, which is not the missing marker {missing_marker!r}"
+                )
+            continue
+        if isinstance(cell, bool) or not isinstance(cell, (int, float)):
+            raise ValueError(
+                f"{released.name}:{member}:{sheet} holds the unreadable cell {cell!r}"
+            )
+        scores.append(float(cell))
+    values = np.asarray(scores, dtype=np.float64)
+    return InteractionValues(scores=values, p_values=np.full(values.shape, np.nan))
 
 
 def sorted_value_mismatches(

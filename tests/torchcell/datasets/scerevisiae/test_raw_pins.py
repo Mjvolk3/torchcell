@@ -102,10 +102,6 @@ def _pins_from_constants(
             }
             for name in DECHIARA_CLASSES
         },
-        "DmiDecourty2021Dataset": lambda: {m.ZIP_FILENAME: m.ZIP_SHA256},
-        "DmiPleiotropyCorrectedDecourty2021Dataset": lambda: {
-            m.ZIP_FILENAME: m.ZIP_SHA256
-        },
         "EnvChemgenCostanzo2021Dataset": lambda: {m._S1_FILENAME: m._S1_SHA256},
         "CrispriSegregantHale2024Dataset": lambda: {
             name: spec.sha256 for name, spec in m.RELEASED_FILES.items()
@@ -218,6 +214,10 @@ def _pins_from_constants(
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "DmiDecourty2021Dataset": lambda: {m.ZIP_FILENAME: m.ZIP_SHA256},
+        "DmiPleiotropyCorrectedDecourty2021Dataset": lambda: {
+            m.ZIP_FILENAME: m.ZIP_SHA256
+        },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
@@ -571,14 +571,6 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "PAPER_MD_SHA256",
         (("PDF_REL", "PDF_SHA256", "PDF_FILENAME"),),
     ),
-    ("decourty2021", "DmiDecourty2021Dataset", "ZIP_REL", "ZIP_SHA256", ()),
-    (
-        "decourty2021",
-        "DmiPleiotropyCorrectedDecourty2021Dataset",
-        "ZIP_REL",
-        "ZIP_SHA256",
-        (),
-    ),
     ("smith2006", "FattyAcidSmith2006Dataset", "XLS_REL", "XLS_SHA256", ()),
     ("smith2016", "CrispriChemgenSmith2016Dataset", "EFFECT_REL", "EFFECT_SHA256", ()),
     (
@@ -631,6 +623,14 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "EnvChemgenWildenhain2015Dataset",
         "DATA_REL",
         "DATA_SHA256",
+        (),
+    ),
+    ("decourty2021", "DmiDecourty2021Dataset", "ZIP_REL", "ZIP_SHA256", ()),
+    (
+        "decourty2021",
+        "DmiPleiotropyCorrectedDecourty2021Dataset",
+        "ZIP_REL",
+        "ZIP_SHA256",
         (),
     ),
     (

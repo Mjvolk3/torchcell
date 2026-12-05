@@ -695,6 +695,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
         + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
+        + 1  # brogaard2012
         + 3  # duveau2021
         + 1  # faure2022
         + 1  # gasch2017
@@ -743,6 +744,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "HeatShockSurvivalGibney2013Dataset",
         "MrnaTurnoverContrastSun2013Dataset",
         "MrnaTurnoverSun2013Dataset",
+        "NucleosomePositionBrogaard2012Dataset",
         "PBodyKofoed2015Dataset",
         "PromoterActivityEmsDuveau2021Dataset",
         "PromoterActivityEmsRetestDuveau2021Dataset",

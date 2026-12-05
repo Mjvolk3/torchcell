@@ -134,6 +134,7 @@ from torchcell.adapters import (
     MrnaTurnoverSun2013Adapter,
     NadalRibellesPerturbSeq2025Adapter,
     Nguessan2025Adapter,
+    NucleosomePositionBrogaard2012Adapter,
     OrganicAcidYoshida2012Adapter,
     PBodyKofoed2015Adapter,
     PhageRbTnseqMutalik2020Adapter,
@@ -397,6 +398,9 @@ from torchcell.datasets.scerevisiae.auesukaree2009 import (
 from torchcell.datasets.scerevisiae.baryshnikova2010 import SmfBaryshnikova2010Dataset
 from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
+from torchcell.datasets.scerevisiae.brogaard2012 import (
+    NucleosomePositionBrogaard2012Dataset,
+)
 from torchcell.datasets.scerevisiae.cachera2023 import BetaxanthinCachera2023Dataset
 from torchcell.datasets.scerevisiae.caudal2024 import CaudalPanTranscriptome2024Dataset
 from torchcell.datasets.scerevisiae.cooper2010 import AminoAcidCooper2010Dataset
@@ -609,6 +613,7 @@ dataset_adapter_map: dict[type, type] = {
     HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
+    NucleosomePositionBrogaard2012Dataset: NucleosomePositionBrogaard2012Adapter,
     PBodyKofoed2015Dataset: PBodyKofoed2015Adapter,
     PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Dataset: PromoterActivityEmsRetestDuveau2021Adapter,

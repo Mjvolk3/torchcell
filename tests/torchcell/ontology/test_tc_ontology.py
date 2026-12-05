@@ -143,7 +143,7 @@ def _lines(out: str) -> list[str]:
 def test_real_schema_compact_table(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The committed ``torchcell_schema_config.yaml``: 54 nodes (50 under six Biolink
+    """The committed ``torchcell_schema_config.yaml``: 55 nodes (51 under six Biolink
     parents and one torchcell parent, 4 auto-mapped by name), 15 edges under six
     relations, 13 concepts in all. The ontology unification (G, 2026-10-15) retired
     ``bacterial perturbation`` and ``bacterial sequence variant perturbation``, put
@@ -161,11 +161,12 @@ def test_real_schema_compact_table(
     expression score phenotype, Hackett 2020's induction timecourse expression
     phenotype, #991's pooled sort seq expression phenotype, #990's biosensor
     fluorescence phenotype, #921's phosphosite intensity phenotype, #989's
+    microarray expression ratio phenotype, #909's graded gene essentiality phenotype,
     #913's fitness contrast phenotype, #1294's full length single cell expression
     phenotype (Gasch 2017), #1323's mrna turnover phenotype and mrna turnover
     contrast phenotype (Sun 2013), #1457's protein fragment complementation
-    phenotype (Faure 2022) and #1516's protein fluorescence phenotype (Valenti 2025)
-    join it too.
+    phenotype (Faure 2022), #1516's protein fluorescence phenotype (Valenti 2025)
+    and Brogaard 2012's nucleosome position phenotype join it too.
     ``phage perturbation`` adds the SIXTH parent, ``biotic exposure``: Biolink defines
     ``environmental exposure`` as abiotic, and the two are siblings under
     ``exposure event``, so a phage node carries neither the other's label.
@@ -203,7 +204,8 @@ def test_real_schema_compact_table(
         "phenotype, microarray expression ratio phenotype, microarray expression "
         "score phenotype, mrna number fraction "
         "phenotype, mrna turnover contrast phenotype, mrna turnover phenotype, "
-        "phosphosite intensity phenotype, pooled sort seq expression "
+        "nucleosome position phenotype, phosphosite intensity phenotype, pooled sort "
+        "seq expression "
         "phenotype, product titer phenotype, "
         "promoter activity phenotype, protein "
         "abundance phenotype, protein fluorescence phenotype, protein fold change "
@@ -223,7 +225,7 @@ def test_real_schema_compact_table(
         f"{'participates in':25} → environment member of, genome member of, "
         "genotype member of, phenotype member of",
     ]
-    assert "Nodes:    50/54 explicit + 4 auto-mapped = 54/54 total" in lines
+    assert "Nodes:    51/55 explicit + 4 auto-mapped = 55/55 total" in lines
     assert "Edges:    15/15 mapped to 6 Biolink concepts" in lines
     assert "Total:    13 unique Biolink concepts used" in lines
     assert "✓ 4 nodes auto-mapped by name matching" in lines
@@ -234,7 +236,7 @@ def test_compact_headers_count_the_schema(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The compact headers print ``len(nodes)`` and ``len(edges)`` (issue #532; they were
-    the literals 16 and 11): the committed schema has 54 nodes (``interned constant``
+    the literals 16 and 11): the committed schema has 55 nodes (``interned constant``
     joined in tcdb-002, then the four bacterial-program classes, ``phage
     perturbation``, ``promoter activity phenotype``, ``bacterial sequence
     variant perturbation``, ``bacterial morphology phenotype``, for #770
@@ -261,7 +263,7 @@ def test_compact_headers_count_the_schema(
 
     small = tmp_path / "schema.yaml"
     small.write_text(yaml.safe_dump(SCHEMA))
-    for path, n_nodes, n_edges in ((REAL_SCHEMA, 54, 15), (small, 3, 2)):
+    for path, n_nodes, n_edges in ((REAL_SCHEMA, 55, 15), (small, 3, 2)):
         print_schema_mappings(str(path), compact=True)
         lines = _lines(capsys.readouterr().out)
         assert f"📦 NODES ({n_nodes} total)" in lines

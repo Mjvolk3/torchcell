@@ -113,6 +113,7 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.FullLengthSingleCellExpressionPhenotype: (
         "full length single cell expression phenotype"
     ),
+    s.NucleosomePositionPhenotype: "nucleosome position phenotype",
 }
 
 PHENOTYPE_CHUNKED = "<phenotype> (chunked)"

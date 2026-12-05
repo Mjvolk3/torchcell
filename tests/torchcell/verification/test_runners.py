@@ -210,6 +210,8 @@ RUN_ALL_ORDER = [
     "run_promoter_activity",
     # Kofoed 2015: the assay-vocabulary morphology family.
     "run_morphology_assay",
+    # Brogaard 2012: the nucleosome-position family, after the pooled sort-seq one.
+    "run_nucleosome_position",
 ]
 
 
@@ -2744,6 +2746,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.PROTEIN_FLUORESCENCE_DATASETS,
         runners.PROMOTER_ACTIVITY_DATASETS,
         runners.MORPHOLOGY_ASSAY_DATASETS,
+        runners.NUCLEOSOME_POSITION_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -2774,6 +2777,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # FULL_LENGTH_SINGLE_CELL_DATASETS
         + 2  # MRNA_TURNOVER_DATASETS
         + 1  # MORPHOLOGY_ASSAY_DATASETS
+        + 1  # NUCLEOSOME_POSITION_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS

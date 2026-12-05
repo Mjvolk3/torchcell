@@ -56,3 +56,14 @@ BY4741 with the H4S47C substitution in `HHF1` and `HHF2` replaced by a ura3 mark
 | 48,000 | 2,132,442 | 44.43 | 0.0186 GB |
 
 Estimate: about 0.02 GB for the one dataset class.
+
+## 2026.12.05 - Registration
+
+Registered for verification, build and serving.
+
+- Verification family: `NUCLEOSOME_POSITION_DATASETS` in `torchcell/verification/runners.py`, new with this dataset because no served family holds a list of genomic coordinates. Verifier: `torchcell/verification/nucleosome_position.py`. `expected_count` is 2 records; `expected_calls` pins 67,543 and 351,264 calls. `brogaard2012.verify_build` is what `build_dataset_lmdb --verify` calls.
+- L2 `released_calls` re-reads both tables from the store's `raw/` directory with the verifier's own reader and compares every stored call with the row at its index, all four columns.
+- L4 reads the paper's three statements about its maps back from the calls: the closest two unique-map neighbors are at least 147 - 40 = 107 bp apart, no redundant-map ratio is below 0.40, and every unique-map row is printed in the redundant map with the same two scores. No rule compares a name or a position with a genome.
+- Graph: the `nucleosome position phenotype` node class (`biocypher/config/torchcell_schema_config.yaml`, two `CellAdapter` methods). Its properties are exactly the phenotype's fields; `nucleosomes` is a JSON string of `[chromosome, position, ncp_score, ncp_score_noise_ratio]` rows in release order. Adapter: `NucleosomePositionBrogaard2012Adapter`, conf `nucleosome_position_brogaard2012_adapter.yaml`.
+- The redundant map's experiment row is one string of tens of megabytes; the generation step sizes `--read-buffer-size` from the longest row (`torchcell/knowledge_graphs/generation_array.py`), so this is a property of the build to watch, not a change made here.
+- Check run before any store exists: the verifier over records assembled in memory from the two mirrored tables passes every level (418,807 of 418,807 calls equal the release; closest unique-map pair 107 bp; smallest redundant ratio 0.4; 67,543 of 67,543 unique rows in the redundant map; 15 of 15 quote audits). The built store is verified by the build stage.

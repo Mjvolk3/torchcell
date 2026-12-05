@@ -194,8 +194,8 @@ ALLELE_BEARING_PERTURBATION_TYPES: frozenset[str] = frozenset(
 #:   allele-designated, and the construct rides on ``cassette`` / ``collection``.
 #: - the addition leaves (``gene_addition``, ``heterologous_pathway``,
 #:   ``rbs_variant_pathway``, ``promoter_driven_gene_integration``,
-#:   ``variable_promoter_reporter``): the name is the added gene's own, in its source
-#:   organism's spelling.
+#:   ``variable_promoter_reporter``, ``variable_utr_reporter``): the name is the added
+#:   gene's own, in its source organism's spelling.
 #: - the expression-modulation leaves (``crispr_activation``, ``crispr_interference``,
 #:   ``inducible_promoter_insertion``, ``promoter_replacement``): the target gene is
 #:   named and the construct is in ``crispr`` / ``promoter_name``.
@@ -244,5 +244,6 @@ PLAIN_GENE_NAME_PERTURBATION_TYPES: frozenset[str] = frozenset(
         "span_deletion_call",
         "transposon_insertion",
         "variable_promoter_reporter",
+        "variable_utr_reporter",
     }
 )

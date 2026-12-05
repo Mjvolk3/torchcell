@@ -153,6 +153,12 @@ from .crook2016_adapter import (
 from .cui2018_adapter import (
     CrispriKnockdownCui2018Adapter as CrispriKnockdownCui2018Adapter,
 )
+from .cuperus2017_native_adapter import (
+    NativeUtrGrowthCuperus2017Adapter as NativeUtrGrowthCuperus2017Adapter,
+)
+from .cuperus2017_random_adapter import (
+    RandomUtrGrowthCuperus2017Adapter as RandomUtrGrowthCuperus2017Adapter,
+)
 from .dasilveira2014_adapter import (
     MetaboliteDaSilveira2014Adapter as MetaboliteDaSilveira2014Adapter,
 )
@@ -998,6 +1004,11 @@ xiao2014_adapters = ["FurfuralToleranceXiao2014Adapter"]
 
 yofe2016_adapters = ["GfpAbundanceYofe2016Adapter"]
 
+cuperus2017_adapters = [
+    "RandomUtrGrowthCuperus2017Adapter",
+    "NativeUtrGrowthCuperus2017Adapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -1180,6 +1191,7 @@ __all__ = (
     + xia2022_adapters
     + xiao2014_adapters
     + yofe2016_adapters
+    + cuperus2017_adapters
     + ecoli_adapters
     + pputida_adapters
 )

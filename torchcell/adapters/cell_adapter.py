@@ -408,6 +408,10 @@ class CellAdapter:
                 self._pooled_barcode_mpra_phenotype_node,
             ),
             (
+                "pooled growth selection reporter phenotype (chunked)",
+                self._pooled_growth_selection_reporter_phenotype_node,
+            ),
+            (
                 "biosensor fluorescence phenotype (chunked)",
                 self._biosensor_fluorescence_phenotype_node,
             ),
@@ -596,6 +600,10 @@ class CellAdapter:
             (
                 "pooled barcode mpra phenotype reference",
                 self._get_pooled_barcode_mpra_phenotype_reference_nodes,
+            ),
+            (
+                "pooled growth selection reporter phenotype reference",
+                self._get_pooled_growth_selection_reporter_phenotype_reference_nodes,
             ),
             (
                 "biosensor fluorescence phenotype reference",
@@ -3792,6 +3800,82 @@ class CellAdapter:
         return nodes
 
     # --- end #1427 ---
+
+    # --- begin #1454: the pooled growth-selection reporter family ---
+    @staticmethod
+    def _pooled_growth_selection_reporter_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``PooledGrowthSelectionReporterPhenotype``.
+
+        Every value is a scalar: one record is one library sequence's enrichment over a
+        competitive growth selection. ``sequence_id`` is the identity key, as in the
+        sort-seq sibling; the two released read counts the enrichment is computed from
+        ride beside it, and the sequence itself stays on the genotype's perturbation
+        node, so it is not duplicated here.
+        """
+        uncertainty_type = phenotype.log2_growth_rate_uncertainty_type
+        sample_unit = phenotype.sample_unit
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "log2_growth_rate": phenotype.log2_growth_rate,
+            "log2_growth_rate_se": phenotype.log2_growth_rate_se,
+            "log2_growth_rate_uncertainty": phenotype.log2_growth_rate_uncertainty,
+            "log2_growth_rate_uncertainty_type": (
+                uncertainty_type.value if uncertainty_type is not None else None
+            ),
+            "n_samples": phenotype.n_samples,
+            "sample_unit": sample_unit.value if sample_unit is not None else None,
+            "input_reads": phenotype.input_reads,
+            "selection_reads": phenotype.selection_reads,
+            "sequence_id": phenotype.sequence_id,
+            "library_id": phenotype.library_id,
+            "readout": phenotype.readout.value,
+            "reporter_gene": phenotype.reporter_gene,
+            "selection_units": phenotype.selection_units,
+        }
+
+    @data_chunker
+    def _pooled_growth_selection_reporter_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="pooled growth selection reporter phenotype",
+            properties=self._pooled_growth_selection_reporter_properties(phenotype),
+        )
+
+    def _get_pooled_growth_selection_reporter_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="pooled growth selection reporter phenotype",
+                    node_label="pooled growth selection reporter phenotype",
+                    properties=self._pooled_growth_selection_reporter_properties(
+                        phenotype
+                    ),
+                )
+            )
+        return nodes
+
+    # --- end #1454 ---
 
     # --- begin #990: the biosensor fluorescence family ---
     @staticmethod

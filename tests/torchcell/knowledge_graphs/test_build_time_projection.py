@@ -783,6 +783,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 4  # sharifpoor2012
         + 1  # xiao2014
         + 4  # kochanowski2017
+        + 2  # cuperus2017
     )
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
@@ -839,6 +840,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "PromoterActivitySingleSiteDuveau2021Dataset",
         "ProteinFluorescenceValenti2025Dataset",
         "ProteinFragmentComplementationFaure2022Dataset",
+        "NativeUtrGrowthCuperus2017Dataset",
         "ProteinTurnoverMuenzner2024Dataset",
         "ProteomeSegregantJakobson2025Dataset",
         "ProteomeTimecourseMuenzner2024Dataset",
@@ -907,6 +909,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "RnaiToleranceCrook2016Dataset",
         "SdlSharifpoor2012Dataset",
         "SdlSpotAssaySharifpoor2012Dataset",
+        "RandomUtrGrowthCuperus2017Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",
         "TagFitnessDeutschbauer2005Dataset",

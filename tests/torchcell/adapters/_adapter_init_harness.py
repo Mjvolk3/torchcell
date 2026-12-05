@@ -85,6 +85,9 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.InductionTimecourseExpressionPhenotype: "induction timecourse expression phenotype",
     s.PooledSortSeqExpressionPhenotype: "pooled sort seq expression phenotype",
     s.PooledBarcodeMpraPhenotype: "pooled barcode mpra phenotype",
+    s.PooledGrowthSelectionReporterPhenotype: (
+        "pooled growth selection reporter phenotype"
+    ),
     s.BiosensorFluorescencePhenotype: "biosensor fluorescence phenotype",
     s.ProteinFragmentComplementationPhenotype: (
         "protein fragment complementation phenotype"

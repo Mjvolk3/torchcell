@@ -312,6 +312,10 @@ def _pins_from_constants(
             m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256,
             m.TABLE_S4_FILENAME: m.TABLE_S4_SHA256,
         },
+        "DmsHsp90Flynn2020Dataset": lambda: {
+            m.SI1_FILENAME: m.SI1_SHA256,
+            m.SI3_FILENAME: m.SI3_SHA256,
+        },
         "DmsUbiquitinMavor2016Dataset": lambda: dict(m.RAW_PINS),
         "EnvChemgenMira2010Dataset": lambda: {m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256},
         "MicroarrayBrauer2008Dataset": lambda: {
@@ -804,6 +808,14 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         (("TABLE_S1_REL", "TABLE_S1_SHA256", "TABLE_S1_FILENAME"),),
     ),
     ("su2023", "ScRnaseqSu2023Dataset", "TPM_REL", "TPM_SHA256", ()),
+    ("flynn2020", "DmsHsp90Flynn2020Dataset", "SI1_REL", "SI1_SHA256", ()),
+    (
+        "flynn2020",
+        "DmsHsp90Flynn2020Dataset",
+        "SI3_REL",
+        "SI3_SHA256",
+        (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),
+    ),
     (
         "mavor2016",
         "DmsUbiquitinMavor2016Dataset",

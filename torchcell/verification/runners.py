@@ -1147,6 +1147,69 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="Nature 630:149; Supplementary Table 13",
         ),
     },
+    # Weill 2018 SWAT libraries: one record per tagged strain with a numeric cell in
+    # Table S1's "NATIVEpr-GFP intensity" column.
+    "protein_abundance_nativepr_gfp_weill2018": {
+        "root": "data/torchcell/protein_abundance_nativepr_gfp_weill2018",
+        "expected_count": 5300,
+        "provenance": Provenance(
+            source_uri=(
+                "https://pmc-oa-opendata.s3.amazonaws.com/PMC6076999.1/"
+                "NIHMS77880-supplement-Supplementary_table_1.xlsx"
+            ),
+            citation_key="weillGenomewideSWApTagYeast2018a",
+            sha256="485a80ce3c7d88338ad85dc26f569229f06aae42ff0830adcac9ec33da56999d",
+            method=(
+                "automated microscopy, median GFP intensity over the recognized cells "
+                "(at least 30) of one N-terminally tagged strain, plate "
+                "autofluorescence subtracted; seamless N' GFP library under each gene's native promoter, swapped from the acceptor library; one "
+                "record per numeric cell, vs the non-expressing baseline of 0"
+            ),
+            page='Nat Methods 15:617; Supplementary Table 1, column "NATIVEpr-GFP intensity"',
+        ),
+    },
+    # Weill 2018 SWAT libraries: one record per tagged strain with a numeric cell in
+    # Table S1's "NOP1pr-GFP Intensity" column.
+    "protein_abundance_nop1pr_gfp_weill2018": {
+        "root": "data/torchcell/protein_abundance_nop1pr_gfp_weill2018",
+        "expected_count": 5455,
+        "provenance": Provenance(
+            source_uri=(
+                "https://pmc-oa-opendata.s3.amazonaws.com/PMC6076999.1/"
+                "NIHMS77880-supplement-Supplementary_table_1.xlsx"
+            ),
+            citation_key="weillGenomewideSWApTagYeast2018a",
+            sha256="485a80ce3c7d88338ad85dc26f569229f06aae42ff0830adcac9ec33da56999d",
+            method=(
+                "automated microscopy, median GFP intensity over the recognized cells "
+                "(at least 30) of one N-terminally tagged strain, plate "
+                "autofluorescence subtracted; N' SWAT acceptor library (NOP1pr-GFP and its MTS/SP variants), in BY4741; one "
+                "record per numeric cell, vs the non-expressing baseline of 0"
+            ),
+            page='Nat Methods 15:617; Supplementary Table 1, column "NOP1pr-GFP Intensity"',
+        ),
+    },
+    # Weill 2018 SWAT libraries: one record per tagged strain with a numeric cell in
+    # Table S1's "Tef2pr-mCherry intensity" column.
+    "protein_abundance_tef2pr_mcherry_weill2018": {
+        "root": "data/torchcell/protein_abundance_tef2pr_mcherry_weill2018",
+        "expected_count": 5171,
+        "provenance": Provenance(
+            source_uri=(
+                "https://pmc-oa-opendata.s3.amazonaws.com/PMC6076999.1/"
+                "NIHMS77880-supplement-Supplementary_table_1.xlsx"
+            ),
+            citation_key="weillGenomewideSWApTagYeast2018a",
+            sha256="485a80ce3c7d88338ad85dc26f569229f06aae42ff0830adcac9ec33da56999d",
+            method=(
+                "automated microscopy, median mCherry intensity over the recognized cells "
+                "(at least 30) of one N-terminally tagged strain, plate "
+                "autofluorescence subtracted; TEF2pr-mCherry library swapped from the acceptor library; one "
+                "record per numeric cell, vs the non-expressing baseline of 0"
+            ),
+            page='Nat Methods 15:617; Supplementary Table 1, column "Tef2pr-mCherry intensity"',
+        ),
+    },
     # A wild-type drug screen: one record per drug-treated run and per DMSO run (one
     # well each, #1178) against the mean of the DMSO runs, no gene perturbation at all. The gate is the loader module's
     # ``verify_build`` (it re-reads the deposited report), named by

@@ -2777,6 +2777,60 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "dms_hsp90_flynn2020": {
+        "root": "data/torchcell/dms_hsp90_flynn2020",
+        # Figure 1-source data 1 and Figure 2-source data 1, sheet 'Selection
+        # coefficients': 14,868 variant rows (708 positions x 21 residues) x 7 released
+        # 's (...)' columns = 104,076 cells; 102,259 hold a number and are stored, and
+        # 1,817 hold the string ' --' (no coefficient released: fewer than 100 reads
+        # at time 0), counted in preprocess/dropped_records.json.
+        "expected_count": 102259,
+        # 's (Standard rep1)' (14,599) and 's (Standard rep2)' (14,609) are the base
+        # condition (SD-W, 30 C, no stress), a measured condition of the scan.
+        "expected_unperturbed": 29208,
+        # No gene is excluded as background. The screened allele is itself keyed
+        # 'hsp82' (the plasmid-borne Hsp90 variant), as are the hsp82::leu2 deletion and
+        # the ho::pgals-hsp82-his3 shutoff copy, so excluding 'hsp82' would exclude the
+        # allele. The three constant DBY288 edits ride in every strain signature and
+        # the released ``variant`` tells the strains apart.
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/flynnComprehensiveFitnessMaps2020/si/"
+                "si{1,3}.xlsx (raw mirror; eLife Figure 1-source data 1 and Figure "
+                "2-source data 1)"
+            ),
+            citation_key="flynnComprehensiveFitnessMaps2020",
+            sha256="8dcee7489a1b76e9dfc15f240e25bb4fde493e3bf4563d55119e10b4002ee8bf",
+            method=(
+                "Released selection coefficients s of the Hsp90 (hsp82) deep mutational "
+                "scan, one record per numeric cell of one 's (...)' column, verbatim: "
+                "an empiricIST growth rate fitted from barcode read-count trajectories "
+                "of a bulk competition, 0 = the wild-type sequence, -1 = the average "
+                "stop codon of that condition; measurement_type=relative_fitness, "
+                "assay_type=pooled_competitive_growth_barcode, n_samples=1 (pooled), no "
+                "uncertainty released. The two standard-condition competitions are "
+                "kept apart (replicate_id rep1 / rep2). Genotype = the plasmid-borne "
+                "allele (GeneAdditionPerturbation on p414ADH Δter, variant = WT aa + "
+                "position + mutation as released, placement a typed gap) plus the "
+                "DBY288 shutoff strain edits under their released names (hsp82::leu2, "
+                "hsc82::leu2, ho::pgals-hsp82-his3). Environment = SD-W (SC minus "
+                "tryptophan), log phase, 30 C, with one typed edit per stress: 0.8 M "
+                "NaCl, 7.5% ethanol, 0.85 mM diamide, ammonium sulfate reduced to "
+                "0.0125%, or 37 C. Reference = the wild-type Hsp90 sequence in the "
+                "same strain and condition, s = 0. Not stored: the seven 'Counts' "
+                "sheets (codon-level read counts, the input of the fit)"
+            ),
+            page=(
+                "eLife 2020 9:e53810 (doi:10.7554/eLife.53810); si/si1.xlsx "
+                "sha256=8dcee7489a1b76e9dfc15f240e25bb4fde493e3bf4563d55119e10b4002ee8bf; "
+                "si/si3.xlsx "
+                "sha256=dd7a1e6329a33833e3479eee994aba1078214714398e722c7cfdc0337fa80e2b; "
+                "paper.md "
+                "sha256=ff771c550be71e1912e794b7541c02e54097b6e2d70ee7d2ccf2e94d800f32ad"
+            ),
+        ),
+    },
 }
 
 

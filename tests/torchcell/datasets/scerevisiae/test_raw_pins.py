@@ -141,10 +141,6 @@ def _pins_from_constants(
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
         },
-        "DmsHsp90Flynn2020Dataset": lambda: {
-            m.SI1_FILENAME: m.SI1_SHA256,
-            m.SI3_FILENAME: m.SI3_SHA256,
-        },
         "CrispriMormino2022Dataset": lambda: {
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
@@ -218,6 +214,10 @@ def _pins_from_constants(
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "DmsHsp90Flynn2020Dataset": lambda: {
+            m.SI1_FILENAME: m.SI1_SHA256,
+            m.SI3_FILENAME: m.SI3_SHA256,
+        },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
@@ -555,14 +555,6 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DESIGN_D_SHA256",
         (("REPLICATES_TSV_REL", "REPLICATES_TSV_SHA256", "REPLICATES_TSV_FILENAME"),),
     ),
-    ("flynn2020", "DmsHsp90Flynn2020Dataset", "SI1_REL", "SI1_SHA256", ()),
-    (
-        "flynn2020",
-        "DmsHsp90Flynn2020Dataset",
-        "SI3_REL",
-        "SI3_SHA256",
-        (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),
-    ),
     ("messner2021", "ProteomeMessner2021Dataset", "REPORT_REL", "REPORT_SHA256", ()),
     (
         "messner2021",
@@ -632,6 +624,14 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DATA_REL",
         "DATA_SHA256",
         (),
+    ),
+    ("flynn2020", "DmsHsp90Flynn2020Dataset", "SI1_REL", "SI1_SHA256", ()),
+    (
+        "flynn2020",
+        "DmsHsp90Flynn2020Dataset",
+        "SI3_REL",
+        "SI3_SHA256",
+        (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),
     ),
     (
         "wildenhain2015",

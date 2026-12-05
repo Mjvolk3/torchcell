@@ -870,6 +870,8 @@ class _Newman2006Base(ExperimentDataset):
 class ProteinAbundanceNewman2006Dataset(_Newman2006Base):
     """Newman 2006 corrected GFP fluorescence of the GFP library in YEPD and SD."""
 
+    organism = Organism.scerevisiae
+
     def __init__(
         self,
         root: str = "data/torchcell/protein_abundance_newman2006",
@@ -912,6 +914,8 @@ class ProteinAbundanceNewman2006Dataset(_Newman2006Base):
 @register_dataset
 class ProteinNoiseNewman2006Dataset(_Newman2006Base):
     """Newman 2006 cell-to-cell CV and DM of the GFP library in YEPD and SD."""
+
+    organism = Organism.scerevisiae
 
     def __init__(
         self,

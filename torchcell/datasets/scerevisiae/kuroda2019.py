@@ -76,7 +76,7 @@ RECORD FIELDS.
 
 NOT STORED, AND WHY. Table S6 (``si/si3.xlsx``) releases RNA-seq of wild type and gln3
 deletion with and without 1.3% isobutanol: 8 samples (2 strains x 2 conditions x 2
-replicates) x 6,531 genes, as FPKM + 1 with Cuffdiff contrasts. The served RNA-seq leaf
+replicates) x 6,532 genes, as FPKM + 1 with Cuffdiff contrasts. The served RNA-seq leaf
 (``RNASeqExpressionPhenotype``) stores TPM, a different quantity, so these 8 sample
 records need a schema decision and are held out of this loader; the count is stated in
 the stage result and in the ledger this build writes.
@@ -214,7 +214,7 @@ SI1_OCR = RawFile(
 HELD_OUT_RNASEQ_SAMPLES = 8
 HELD_OUT_NOTE = (
     "Table S6 (si/si3.xlsx): RNA-seq of wild type and gln3 deletion with and without "
-    "1.3% isobutanol, 8 samples (2 strains x 2 conditions x 2 replicates) x 6,531 "
+    "1.3% isobutanol, 8 samples (2 strains x 2 conditions x 2 replicates) x 6,532 "
     "genes, released as FPKM + 1 with Cuffdiff contrasts; RNASeqExpressionPhenotype "
     "stores TPM, so storing these needs a schema decision"
 )
@@ -1247,7 +1247,12 @@ def tolerance_phenotype(measurement: Measurement) -> EnvironmentResponsePhenotyp
             *_dispersion_gaps(ProvenanceGapReason.not_reported_by_primary, note),
         ]
     else:
-        n_samples = SECOND_SENSITIVE_N.value
+        # Table S3 follows the sensitive strains' repeat, Table S4 the tolerant ones'.
+        n_samples = (
+            SECOND_SENSITIVE_N
+            if measurement.screen_id == SCREEN_SENSITIVE
+            else SECOND_TOLERANT_N
+        ).value
         gaps = _dispersion_gaps(
             ProvenanceGapReason.not_reported_by_primary,
             "the second screen was repeated (n = 3); the table prints one value per "

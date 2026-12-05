@@ -61,7 +61,10 @@ They are the raw input of the released measurement, not a per-genotype phenotype
 no served phenotype class holds a read-count trajectory. The second standard replicate
 is stored as released for every position, including 679-709, which the authors
 "chose ... to exclude ... from analyses that include the second replicate of standard
-conditions" without withdrawing the released values.
+conditions" without withdrawing the released values. The other figure source-data
+workbooks (``si5``, ``si6``, ``si7``) repeat per-variant coefficients of these two cell
+for cell, and ``si2`` and ``si4`` are per-position averages
+(``experiments/database/scripts/flynn2020_derived_workbooks.py``).
 
 HOST: the paper names the strain ``DBY288`` and gives its genotype but no parent
 strain name; the candidate gate resolved the host assembly to S288C R64, which is what

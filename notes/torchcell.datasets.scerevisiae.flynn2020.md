@@ -30,3 +30,22 @@ The raw-mirror manifest carried a hand-written `retrieval.command` field that `R
 | L4 | current_genome_genes | hsc82 x102259, hsp82 x306777 absent from current genome | finding |
 
 Genome-reference rules are findings, never gates.
+
+## 2026.12.05 - Independent review
+
+Recount from the raw mirror (`si/si1.xlsx`, `si/si3.xlsx`, sheet `Selection coefficients`): 14,868 variant rows per workbook (positions 2-709, 21 residues each, unique identities), 104,076 value cells across the seven `s (...)` columns, 102,259 numeric and 1,817 holding `' --'`. No data row sits below the first empty row; the only cells outside the identity and value columns are eight `COUNTIF` formula cells in `si3.xlsx` columns X and Y. The dev LMDB holds 102,259 entries, so released numeric cells = stored records, and the 1,817 difference is cells with no released value, counted in `preprocess/dropped_records.json`.
+
+The other figure source-data workbooks hold no record the loader misses, checked cell for cell by `experiments/database/scripts/flynn2020_derived_workbooks.py`:
+
+| Workbook | Content | Rows | Differ from si1/si3 |
+|---|---|---|---|
+| `si5.xlsx` (Figure 4) | ts mutants, `s (Standard rep 1)` and `s (37°C)` | 663 | 0 |
+| `si6.xlsx` (Figure 5) | sheets `37C` and `Diamide` | 465, 353 | 0 |
+| `si7.xlsx` (Figure 6) | per-variant `s` in all six conditions | 1,750 | 0 |
+| `si2.xlsx` (Figure 1-source data 2) | per-position average `s`, standard rep 1 | 708 | derived average |
+| `si4.xlsx` (Figure 3) | per-position average `s` relative to standard | 708 | derived average |
+| `si9.xlsx` | oligo names and sequences | 55 | not a phenotype |
+
+Quotes re-read verbatim in `paper.md` (sha256 `ff771c55...`): the six-condition sentence, the `technical duplicates` sentence and the DBY288 genotype sentence.
+
+Follow-up for the owner, not a record field: the DBY288 markers (`can1-100 ade2-1 his3-11,15 leu2-3, 12 trp1-1, ura3-1`) are the W303 marker set. Hypothesis (unverified, the paper names no parent strain): DBY288 is W303-derived, in which case the S288C R64 assembly on the reference is a nearby rather than an exact host genome. The genomes tier has no W303 assembly.

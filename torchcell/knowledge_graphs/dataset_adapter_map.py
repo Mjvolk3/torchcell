@@ -135,6 +135,9 @@ from torchcell.adapters import (
     PineneFoldChangeNiu2019Adapter,
     PooledPromoterExpressionVaishnav2022Adapter,
     PromoterReporterMohiuddin2022Adapter,
+    ProteinAbundanceNativeprGfpWeill2018Adapter,
+    ProteinAbundanceNop1prGfpWeill2018Adapter,
+    ProteinAbundanceTef2prMcherryWeill2018Adapter,
     ProteinFoldChangeCaglar2017Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
@@ -473,6 +476,11 @@ from torchcell.datasets.scerevisiae.vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset,
 )
 from torchcell.datasets.scerevisiae.vanacloig2022 import EnvChemgenVanacloig2022Dataset
+from torchcell.datasets.scerevisiae.weill2018 import (
+    ProteinAbundanceNativeprGfpWeill2018Dataset,
+    ProteinAbundanceNop1prGfpWeill2018Dataset,
+    ProteinAbundanceTef2prMcherryWeill2018Dataset,
+)
 from torchcell.datasets.scerevisiae.wildenhain2015 import (
     EnvChemgenWildenhain2015Dataset,
 )
@@ -562,6 +570,9 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    ProteinAbundanceNativeprGfpWeill2018Dataset: ProteinAbundanceNativeprGfpWeill2018Adapter,
+    ProteinAbundanceNop1prGfpWeill2018Dataset: ProteinAbundanceNop1prGfpWeill2018Adapter,
+    ProteinAbundanceTef2prMcherryWeill2018Dataset: ProteinAbundanceTef2prMcherryWeill2018Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

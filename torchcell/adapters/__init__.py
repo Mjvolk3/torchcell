@@ -410,6 +410,15 @@ from .wang2018_gene_adapter import (
     CrispriGeneFitnessWang2018Adapter as CrispriGeneFitnessWang2018Adapter,
 )
 from .wang2024_adapter import EnvChemgenWang2024Adapter as EnvChemgenWang2024Adapter
+from .weill2018_nativepr_gfp_adapter import (
+    ProteinAbundanceNativeprGfpWeill2018Adapter as ProteinAbundanceNativeprGfpWeill2018Adapter,
+)
+from .weill2018_nop1pr_gfp_adapter import (
+    ProteinAbundanceNop1prGfpWeill2018Adapter as ProteinAbundanceNop1prGfpWeill2018Adapter,
+)
+from .weill2018_tef2pr_mcherry_adapter import (
+    ProteinAbundanceTef2prMcherryWeill2018Adapter as ProteinAbundanceTef2prMcherryWeill2018Adapter,
+)
 from .wetmore2015_adapter import RbTnseqWetmore2015Adapter as RbTnseqWetmore2015Adapter
 from .wildenhain2015_adapter import (
     EnvChemgenWildenhain2015Adapter as EnvChemgenWildenhain2015Adapter,
@@ -550,6 +559,12 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+weill2018_adapters = [
+    "ProteinAbundanceNop1prGfpWeill2018Adapter",
+    "ProteinAbundanceNativeprGfpWeill2018Adapter",
+    "ProteinAbundanceTef2prMcherryWeill2018Adapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +691,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + weill2018_adapters
     + ecoli_adapters
     + pputida_adapters
 )

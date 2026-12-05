@@ -1,0 +1,59 @@
+# torchcell/adapters/conf/protein_abundance_nop1pr_gfp_weill2018_adapter.yaml
+# [[torchcell.adapters.conf.protein_abundance_nop1pr_gfp_weill2018_adapter.yaml]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/conf/protein_abundance_nop1pr_gfp_weill2018_adapter.yaml
+# Test file: tests/torchcell/adapters/test_weill2018_nop1pr_gfp_adapter.py
+#
+# Weill 2018 SWAT libraries, Table S1 column "NOP1pr-GFP Intensity": 5455
+# ProteinAbundanceExperiment records, one per tagged strain with a numeric score
+# (N' SWAT acceptor library (NOP1pr-GFP and its MTS/SP variants), in BY4741).
+# Each genotype is one MarkedAllelePerturbation (the N-terminally tagged ORF), served as a
+# perturbation node; the phenotype is the median GFP intensity of that one protein.
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "perturbation (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "protein abundance phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "protein abundance phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "perturbation to genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

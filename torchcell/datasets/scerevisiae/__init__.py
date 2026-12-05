@@ -91,6 +91,15 @@ from .vaishnav2022 import (
 from .vanacloig2022 import (
     EnvChemgenVanacloig2022Dataset as EnvChemgenVanacloig2022Dataset,
 )
+from .weill2018 import (
+    ProteinAbundanceNativeprGfpWeill2018Dataset as ProteinAbundanceNativeprGfpWeill2018Dataset,
+)
+from .weill2018 import (
+    ProteinAbundanceNop1prGfpWeill2018Dataset as ProteinAbundanceNop1prGfpWeill2018Dataset,
+)
+from .weill2018 import (
+    ProteinAbundanceTef2prMcherryWeill2018Dataset as ProteinAbundanceTef2prMcherryWeill2018Dataset,
+)
 from .wildenhain2015 import (
     EnvChemgenWildenhain2015Dataset as EnvChemgenWildenhain2015Dataset,
 )
@@ -205,6 +214,12 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+weill2018_datasets = [
+    "ProteinAbundanceNop1prGfpWeill2018Dataset",
+    "ProteinAbundanceNativeprGfpWeill2018Dataset",
+    "ProteinAbundanceTef2prMcherryWeill2018Dataset",
+]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -252,5 +267,6 @@ __all__ = (
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets
+    + weill2018_datasets
     + yoshikawa_datasets
 )

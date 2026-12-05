@@ -431,7 +431,9 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
     "held_out_gb1_in_vitro": SourcedValue(
         value="in vitro",
         provenance=_PAPER,
-        quote="previously published in vitro mutagenesis data for the binding of "
+        # The OCR text has a no-break space (U+00A0) inside "in vitro"; the escape
+        # keeps the quote verbatim against the pinned bytes.
+        quote="previously published in\u00a0vitro mutagenesis data for the binding of "
         "nearly all single and double amino acid substitutions of protein G domain "
         "B1 to IgG-",
     ),

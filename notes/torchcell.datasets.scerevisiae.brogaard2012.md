@@ -63,7 +63,7 @@ Registered for verification, build and serving.
 
 - Verification family: `NUCLEOSOME_POSITION_DATASETS` in `torchcell/verification/runners.py`, new with this dataset because no served family holds a list of genomic coordinates. Verifier: `torchcell/verification/nucleosome_position.py`. `expected_count` is 2 records; `expected_calls` pins 67,543 and 351,264 calls. `brogaard2012.verify_build` is what `build_dataset_lmdb --verify` calls.
 - L2 `released_calls` re-reads both tables from the store's `raw/` directory with the verifier's own reader and compares every stored call with the row at its index, all four columns.
-- L4 reads the paper's three statements about its maps back from the calls: the closest two unique-map neighbors are at least 147 - 40 = 107 bp apart, no redundant-map ratio is below 0.40, and every unique-map row is printed in the redundant map with the same two scores. No rule compares a name or a position with a genome.
+- L4 reads the paper's three statements about its maps back from the calls: the closest two unique-map neighbors are at least 107 bp apart (the Supplementary Methods caller kept a center only "at least +/-107 bp away from any previously selected nucleosomes"), no redundant-map ratio is below 0.40, and every unique-map row is printed in the redundant map with the same two scores. No rule compares a name or a position with a genome.
 - Graph: the `nucleosome position phenotype` node class (`biocypher/config/torchcell_schema_config.yaml`, two `CellAdapter` methods). Its properties are exactly the phenotype's fields; `nucleosomes` is a JSON string of `[chromosome, position, ncp_score, ncp_score_noise_ratio]` rows in release order. Adapter: `NucleosomePositionBrogaard2012Adapter`, conf `nucleosome_position_brogaard2012_adapter.yaml`.
 - The redundant map's experiment row is one string of tens of megabytes; the generation step sizes `--read-buffer-size` from the longest row (`torchcell/knowledge_graphs/generation_array.py`), so this is a property of the build to watch, not a change made here.
 - Check run before any store exists: the verifier over records assembled in memory from the two mirrored tables passes every level (418,807 of 418,807 calls equal the release; closest unique-map pair 107 bp; smallest redundant ratio 0.4; 67,543 of 67,543 unique rows in the redundant map; 15 of 15 quote audits). The built store is verified by the build stage.
@@ -78,15 +78,23 @@ Built under slurm job 8552 (`--retire-existing --verify`), COMPLETED. Store: `$D
 | L1 | count | observed 2, expected 2 |
 | L1 | one_record_per_map_kind | 2 records over 2 map kinds |
 | L1 | call_count | 418,807 calls as released (67,543 + 351,264) |
-| L1 | provenance_gaps | none, fully sourced |
+| L1 | provenance_gaps | no gap on either phenotype (the rule counts phenotype gaps; the environment carries the two typed gaps, temperature and aerobicity) |
 | L2 | value_fidelity | 837,614 values checked, 0 bad |
 | L2 | released_calls | all stored calls equal released rows, in release order |
 | L3 | map_is_described | genome build, experiment count, growth phase named on both maps |
 | L3 | reference_map_is_gapped | typed gap on both reference maps |
 | L3 | calls_ascend_within_chromosome | each chromosome once, positions ascending |
-| L3 | provenance_audit | 14 values, each backed by a verbatim quote (si3.md, paper.md) |
+| L3 | provenance_audit | 15 values, each backed by a verbatim quote (si3.md, paper.md) |
 | L4 | unique_map_neighbor_spacing | closest neighbors 107 bp (bound 107 bp) |
 | L4 | redundant_map_ratio_threshold | smallest score/noise ratio 0.4 (threshold 0.4) |
 | L4 | unique_map_is_in_redundant_map | 67,543 of 67,543 |
 
 Report: `/scratch/projects/torchcell-scratch/data/torchcell/nucleosome_position_brogaard2012/preprocess/verification_report.json`
+
+## 2026.12.05 - Independent review
+
+- Recount from the raw mirror: `si/si5.txt` 67,543 rows and `si/si4.txt` 351,264 rows (418,807), four whitespace-separated fields on every line, no blank lines, no repeated chromosome-position pair in either file, 16 chromosomes (`chrI` to `chrXVI`). The built store holds 2 records whose 418,807 calls equal the raw rows one by one, in file order, all four columns. Withheld 0.
+- No row is filtered, merged or deduplicated, and no annotation or synonym table is read by the loader or the verifier. The two histone genes are stored under the released symbols `HHF1` and `HHF2`.
+- Every one of the 15 quotes reads back verbatim from the sha256-pinned OCR (`paper.md` `6015cc8db049...`, `si/si3.md` `ee95e008b1bc...`); checked by hand: the strain sentence, the redundant-set sentence and the second pair of counts (67,517 and 355,923).
+- `si/si2.doc` is the authors' SI guide (no OCR in the mirror). It names the four columns of both tables, "chromosome ID, position, NCP score and NCP score/noise ratio", which agrees with the column order the loader takes from the table legends. It also calls the files "Tab delimited"; the released bytes are space-padded, which the loader's whitespace split reads either way.
+- Fixed: the SI sentence quoted in the candidate-table genotype text (`build_candidate_datasets_table.py`) carried U+0394 where the mirror has U+2206 in `his3∆1` and the other three alleles; it is now verbatim. The unique-map spacing bound in the verifier spec is now sourced to the Supplementary Methods' own "+/-107 bp" sentence instead of a 147 - 40 derivation. The loader did not change, so the dev store was not rebuilt.

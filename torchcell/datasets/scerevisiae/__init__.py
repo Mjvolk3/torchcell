@@ -26,6 +26,15 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .douglas2012 import (
+    Douglas2012BarflexColonySizeDataset as Douglas2012BarflexColonySizeDataset,
+)
+from .douglas2012 import (
+    Douglas2012BarflexOverexpressionDataset as Douglas2012BarflexOverexpressionDataset,
+)
+from .douglas2012 import (
+    Douglas2012Dun1SdlConfirmationDataset as Douglas2012Dun1SdlConfirmationDataset,
+)
 from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
 )
@@ -203,6 +212,12 @@ dechiara_datasets = [
     "CellYieldDeChiara2022Dataset",
 ]
 
+douglas2012_datasets = [
+    "Douglas2012BarflexOverexpressionDataset",
+    "Douglas2012BarflexColonySizeDataset",
+    "Douglas2012Dun1SdlConfirmationDataset",
+]
+
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
@@ -251,6 +266,7 @@ __all__ = (
     + smith2016_datasets
     + baryshnikova_datasets
     + dechiara_datasets
+    + douglas2012_datasets
     + hale_datasets
     + yoshikawa_datasets
 )

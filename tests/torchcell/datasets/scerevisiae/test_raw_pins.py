@@ -214,12 +214,12 @@ def _pins_from_constants(
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "Douglas2012BarflexColonySizeDataset": lambda: dict(m.COLONY_PINS),
+        "Douglas2012BarflexOverexpressionDataset": lambda: dict(m.POOLED_PINS),
+        "Douglas2012Dun1SdlConfirmationDataset": lambda: dict(m.CONFIRMATION_PINS),
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
-        "Douglas2012BarflexOverexpressionDataset": lambda: dict(m.POOLED_PINS),
-        "Douglas2012BarflexColonySizeDataset": lambda: dict(m.COLONY_PINS),
-        "Douglas2012Dun1SdlConfirmationDataset": lambda: dict(m.CONFIRMATION_PINS),
     }
     return by_class[cls.__name__]()
 

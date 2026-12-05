@@ -134,6 +134,7 @@ from torchcell.adapters import (
     PhosphositeIntensityPotel2018Adapter,
     PineneFoldChangeNiu2019Adapter,
     PooledPromoterExpressionVaishnav2022Adapter,
+    PromoterReporterKeren2013Adapter,
     PromoterReporterMohiuddin2022Adapter,
     ProteinFoldChangeCaglar2017Adapter,
     ProteinSynthesisRateLi2014Adapter,
@@ -414,6 +415,7 @@ from torchcell.datasets.scerevisiae.jackson2020 import (
     TfDeletionPseudobulkJackson2020Dataset,
 )
 from torchcell.datasets.scerevisiae.kemmeren2014 import MicroarrayKemmeren2014Dataset
+from torchcell.datasets.scerevisiae.keren2013 import PromoterReporterKeren2013Dataset
 from torchcell.datasets.scerevisiae.kuzmin2018 import (
     DmfKuzmin2018Dataset,
     DmiKuzmin2018Dataset,
@@ -562,6 +564,7 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    PromoterReporterKeren2013Dataset: PromoterReporterKeren2013Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

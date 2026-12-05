@@ -33,6 +33,7 @@ from torchcell.datamodels.schema import (
     Temperature,
 )
 from torchcell.verification.promoter_activity import (
+    l2_released_values,
     verify_promoter_activity_dataset_streaming,
 )
 from torchcell.verification.report import Level, Provenance, VerificationReport
@@ -342,3 +343,53 @@ def test_promoter_l0_keeps_the_union_report_with_the_declared_member_first(
     assert _run(records).model_dump_json() == declared_first
     assert built == ["union"]
     assert not _row(_run(records), "structural").passed
+
+
+# --------------------------------------------------------------------------- #
+# L2 released values: the store against the release's own numbers
+# --------------------------------------------------------------------------- #
+def test_released_values_pass_when_the_store_is_exactly_the_release() -> None:
+    records = [
+        _record(12.0, 2.0, well="Untreated|AZ01|A1"),
+        _record(0.0, 2.0, well="Untreated|AZ01|A2"),
+    ]
+    row = l2_released_values(
+        iter(records), {"Untreated|AZ01|A1": 12.0, "Untreated|AZ01|A2": 0.0}
+    )
+    assert (row.level, row.name, row.passed) == (Level.L2, "released_values", True)
+    assert row.details == {
+        "n_records": 2,
+        "n_released": 2,
+        "largest_difference": 0.0,
+        "n_unknown": 0,
+        "n_drifted": 0,
+        "n_unstored": 0,
+        "unknown": [],
+        "drifted": [],
+        "unstored": [],
+    }
+    assert row.message == (
+        "all 2 records carry the released number of their reading (largest "
+        "difference 0); every one of the 2 released readings is stored"
+    )
+
+
+def test_released_values_fail_on_drift_an_unknown_reading_and_a_missing_one() -> None:
+    records = [
+        _record(12.5, 2.0, well="Untreated|AZ01|A1"),
+        _record(3.0, 2.0, well="Untreated|AZ01|A9"),
+    ]
+    released = {"Untreated|AZ01|A1": 12.0, "Untreated|AZ01|A2": 7.0}
+    row = l2_released_values(iter(records), released)
+    assert row.passed is False
+    assert row.details["unknown"] == ["Untreated|AZ01|A9"]
+    assert row.details["drifted"] == [{"well_id": "Untreated|AZ01|A1", "delta": 0.5}]
+    assert row.details["unstored"] == ["Untreated|AZ01|A2"]
+    assert row.message == (
+        "1 records name a reading the release does not hold, 1 differ from the "
+        "released number, 1 released readings are not stored"
+    )
+    # The same drift inside the tolerance is not drift; the other two findings stay.
+    lenient = l2_released_values(iter(records), released, tolerance=0.5)
+    assert (lenient.details["n_drifted"], lenient.passed) == (0, False)
+    assert lenient.details["largest_difference"] == 0.5

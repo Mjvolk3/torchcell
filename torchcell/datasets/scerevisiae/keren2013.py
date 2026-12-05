@@ -977,3 +977,19 @@ class PromoterReporterKeren2013Dataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """Experiment construction is inline in ``process`` for this dataset."""
         raise NotImplementedError
+
+
+def run_verification(data_root: str | None = None) -> Any:
+    """Run the promoter-activity verifier (L0-L4) on the built dev LMDB."""
+    from torchcell.verification.runners import (
+        _write_report,
+        verify_promoter_activity_dataset,
+    )
+
+    base = data_root or os.environ["DATA_ROOT"]
+    root = osp.join(base, DATASET_ROOT_REL)
+    report = verify_promoter_activity_dataset(
+        "promoter_reporter_keren2013", base, abs_root=root
+    )
+    _write_report(report, osp.join(root, "preprocess"))
+    return report

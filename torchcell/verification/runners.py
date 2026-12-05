@@ -3709,6 +3709,106 @@ def run_pooled_sort_seq(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Promoter-activity datasets: an arrayed reporter library, one strain per promoter,
+# where the stored number is the reporter's signal in one condition.
+# --------------------------------------------------------------------------- #
+PROMOTER_ACTIVITY_DATASETS: dict[str, dict[str, Any]] = {
+    "promoter_reporter_keren2013": {
+        "root": "data/torchcell/promoter_reporter_keren2013",
+        "raw_mirror": "torchcell-raw/kerenPromotersMaintainTheir2013",
+        # Every numeric cell of Table S3: 859 strains x 10 conditions = 8,590 cells,
+        # less the 177 the release writes as "NaN" (no number to store).
+        "expected_count": 8413,
+        # The released activity is background-subtracted and floored at the
+        # condition's detection level; the smallest released number is 0.
+        "minimum": 0.0,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/kerenPromotersMaintainTheir2013/si/"
+                "si2.xlsx (msb201359-s2.xlsx, PMC3817408), sheet 'Table S3'"
+            ),
+            citation_key="kerenPromotersMaintainTheir2013",
+            sha256=("df8963a15f24b4f0892fb72c28f00524ca13108f40998e8d8d35df2cdf8359cc"),
+            method=(
+                "one record per numeric Table S3 cell: the promoter activity of one "
+                "library strain (a native promoter driving Venus at the HIS3 locus) "
+                "in one of the ten growth conditions"
+            ),
+            page=(
+                "Mol Syst Biol 9:701 (doi:10.1038/msb.2013.59); Supplementary "
+                "Tables S1-S3"
+            ),
+        ),
+    }
+}
+
+
+def verify_promoter_activity_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One PROMOTER_ACTIVITY_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    verification entry point passes the store it just built. The released workbook is
+    re-read from the store's own ``raw/`` directory, so L2 compares the stored numbers
+    with the bytes the build consumed. The two rules that read a released ORF against
+    the S288C annotation (``promoter_gene_is_a_locus``, ``gene_containment_sgd``) are
+    report-class findings and never fail the store. The provenance audits re-read the
+    paper and the supplement in the library mirror.
+    """
+    import torchcell.datasets.scerevisiae.keren2013 as keren
+    from torchcell.verification.promoter_activity import (
+        l2_released_values,
+        verify_promoter_activity_dataset_streaming,
+    )
+    from torchcell.verification.sourced import audit_sourced_value, library_available
+
+    spec = PROMOTER_ACTIVITY_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    report = verify_promoter_activity_dataset_streaming(
+        lambda: stream_records(root),
+        dataset_name=keren.PromoterReporterKeren2013Dataset.__name__,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        resolve_gene_name=_genome(data_root).resolve_gene_name,
+        minimum=spec["minimum"],
+    )
+    release = keren.read_release(osp.join(root, "raw", keren.TABLES_NAME))
+    measured = release[release["activity"].notna()]
+    released: dict[str, float] = {}
+    for row in measured.itertuples(index=False):
+        well_id = keren.reading_id(str(row.condition), str(row.internal_id))
+        released[well_id] = float(cast(float, row.activity))
+    report.add(l2_released_values(stream_records(root), released))
+    report.add(
+        _l4_rnaseq_gene_containment(
+            _sgd_gene_set(data_root),
+            {
+                str(record["experiment"]["phenotype"]["promoter_gene"])
+                for record in stream_records(root)
+            },
+        )
+    )
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in keren.SOURCED_VALUES.values():
+            report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_promoter_activity(data_root: str) -> bool:
+    """Verify promoter-activity datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in PROMOTER_ACTIVITY_DATASETS.items():
+        report = verify_promoter_activity_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Perturbation-on-segregant datasets (a CRISPRi guide on a haplotype mosaic)
 # --------------------------------------------------------------------------- #
 SEGREGANT_PERTURBATION_DATASETS: dict[str, dict[str, Any]] = {
@@ -5358,6 +5458,7 @@ def run_all(data_root: str) -> bool:
     phosphosite_ok = run_phosphosite_intensity(data_root)
     natural_isolate_panel_ok = run_natural_isolate(data_root)
     pooled_sort_seq_ok = run_pooled_sort_seq(data_root)
+    promoter_activity_ok = run_promoter_activity(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5387,6 +5488,7 @@ def run_all(data_root: str) -> bool:
         and phosphosite_ok
         and natural_isolate_panel_ok
         and pooled_sort_seq_ok
+        and promoter_activity_ok
     )
 
 

@@ -63,3 +63,30 @@ rows to the data columns.
 A 20-segregant slice of the pinned release (script in the onboarding scratch directory,
 `slice_build.py`) wrote 1,836 records in 7,272,922 bytes of `processed/`, 3,961 bytes
 per record. For 87,456 records that is about 0.35 GB.
+
+## 2026.12.05 - Dev store build and L0-L4 verification
+
+Slurm job 8528 built `SegregantGrowthBloom2013Dataset` with `--retire-existing --verify`: 87,456 records (46 traits, one record per released replicate value), 322 MB, 6,220 genes, 4 references. Store: `/scratch/projects/torchcell-scratch/data/torchcell/segregant_growth_bloom2013`. Report: `preprocess/verification_report.json`. Verdict PASS.
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | 87,456 records validated |
+| L1 | count | observed 87,456, expected 87,456 |
+| L1 | pair_uniqueness | 87,456 unique (segregant, trait, replicate) |
+| L1 | trait_counts | 46 traits, one record per released replicate value |
+| L1 | segregant_coverage | 1,007 stored segregants; 1,007 of 1,008 genotyped have a released value |
+| L1 | provenance_gaps | 97,601 documented gaps; deferred field inchikey |
+| L2 | uncertainty_sanity | 0 labeled uncertainties, none zero |
+| L2 | value_fidelity | 87,456 values equal released replicate slots |
+| L2 | replicate_means | 43,946 released means match stored replicates (max diff 5.68e-14) |
+| L2 | mosaic_round_trip | 1,007 mosaics re-expand to released marker rows |
+| L2 | block_invariants | n_markers sums to 11,623, cross BYxRM |
+| L3 | compound_identity, media_compound_identity, media_membership | ok |
+| L3 | measurement_partition | 44 residual + 2 absolute traits (YNB, YPD) |
+| L3 | reference_zero, conditions_documented, sourced_values | ok (60 sourced values audited) |
+| L4 (finding) | canonical_gene_names | no gene perturbations to check |
+| L4 (finding) | parents_pinned | RM parent resolves in 1011 assembly; BY is S288C |
+| L4 (finding) | marker_reference | 0.367 of 2,000 sampled markers carry the S288C base as ref (threshold 0.95); reported, not gated |
+| L4 (finding) | gene_containment_sgd | 1.000 of 6,220 spanned genes in S288C |
+
+The one genotyped segregant with no released value is not stored (no measurement to record).

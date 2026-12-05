@@ -85,6 +85,12 @@ from .sameith2015 import (
 )
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
 from .smith2016 import CrispriChemgenSmith2016Dataset as CrispriChemgenSmith2016Dataset
+from .tkach2012 import (
+    ProteinAbundanceTkach2012Dataset as ProteinAbundanceTkach2012Dataset,
+)
+from .tkach2012 import (
+    ProteinFoldChangeTkach2012Dataset as ProteinFoldChangeTkach2012Dataset,
+)
 from .vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset as PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -205,6 +211,11 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+tkach2012_datasets = [
+    "ProteinAbundanceTkach2012Dataset",
+    "ProteinFoldChangeTkach2012Dataset",
+]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -252,5 +263,6 @@ __all__ = (
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets
+    + tkach2012_datasets
     + yoshikawa_datasets
 )

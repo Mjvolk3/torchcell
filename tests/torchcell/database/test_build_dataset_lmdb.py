@@ -1251,6 +1251,10 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "proteome_muenzner2024",
             "proteome_timecourse_muenzner2024",
         ],
+        "torchcell.datasets.scerevisiae.tkach2012.verify_build": [
+            "protein_abundance_tkach2012",
+            "protein_fold_change_tkach2012",
+        ],
     }
     for kind in shared:
         verify_build = importlib.import_module(kind.rsplit(".", 1)[0]).verify_build

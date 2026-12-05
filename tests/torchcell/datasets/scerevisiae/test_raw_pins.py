@@ -254,15 +254,6 @@ def _pins_from_constants(
         "EnvChemgenParsons2006Dataset": lambda: {
             table.filename: table.sha256 for table in m.RAW_TABLES
         },
-        "ProteinAbundanceNativeprGfpWeill2018Dataset": lambda: {
-            m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256
-        },
-        "ProteinAbundanceNop1prGfpWeill2018Dataset": lambda: {
-            m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256
-        },
-        "ProteinAbundanceTef2prMcherryWeill2018Dataset": lambda: {
-            m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256
-        },
         "EnvChemgenYoshikawa2009Dataset": lambda: {
             m.TABLE_S1.filename: m.TABLE_S1.sha256
         },
@@ -289,6 +280,15 @@ def _pins_from_constants(
         "DegronChemicalInteractionGameiro2025Dataset": lambda: {m.S4_NAME: m.S4_SHA256},
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "ProteinAbundanceNativeprGfpWeill2018Dataset": lambda: {
+            m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256
+        },
+        "ProteinAbundanceNop1prGfpWeill2018Dataset": lambda: {
+            m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256
+        },
+        "ProteinAbundanceTef2prMcherryWeill2018Dataset": lambda: {
+            m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256
         },
         "OpticalDensityKuroda2019Dataset": lambda: {
             m.TABLE_S2.filename: m.TABLE_S2.sha256

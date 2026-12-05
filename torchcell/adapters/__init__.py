@@ -555,6 +555,15 @@ from .wang2018_gene_adapter import (
     CrispriGeneFitnessWang2018Adapter as CrispriGeneFitnessWang2018Adapter,
 )
 from .wang2024_adapter import EnvChemgenWang2024Adapter as EnvChemgenWang2024Adapter
+from .weill2018_adapter import (
+    ProteinAbundanceNativeprGfpWeill2018Adapter as ProteinAbundanceNativeprGfpWeill2018Adapter,
+)
+from .weill2018_adapter import (
+    ProteinAbundanceNop1prGfpWeill2018Adapter as ProteinAbundanceNop1prGfpWeill2018Adapter,
+)
+from .weill2018_adapter import (
+    ProteinAbundanceTef2prMcherryWeill2018Adapter as ProteinAbundanceTef2prMcherryWeill2018Adapter,
+)
 from .weinberg2016_adapter import (
     RibosomeFootprintWeinberg2016Adapter as RibosomeFootprintWeinberg2016Adapter,
 )
@@ -791,6 +800,12 @@ valenti2025_adapters = [
     "ProteinFluorescenceValenti2025Adapter",
 ]
 
+weill2018_adapters = [
+    "ProteinAbundanceNop1prGfpWeill2018Adapter",
+    "ProteinAbundanceNativeprGfpWeill2018Adapter",
+    "ProteinAbundanceTef2prMcherryWeill2018Adapter",
+]
+
 weinberg2016_adapters = [
     "RibosomeFootprintWeinberg2016Adapter",
     "RnaSeqRpkmWeinberg2016Adapter",
@@ -946,6 +961,7 @@ __all__ = (
     + tengolics2024_adapters
     + tkach2012_adapters
     + valenti2025_adapters
+    + weill2018_adapters
     + weinberg2016_adapters
     + xia2022_adapters
     + ecoli_adapters

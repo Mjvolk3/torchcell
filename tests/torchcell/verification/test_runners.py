@@ -2584,6 +2584,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "proteome_messner2023": 5087,
         "proteome_muenzner2024": 795,
         "proteome_timecourse_muenzner2024": 30,
+        "protein_abundance_nativepr_gfp_weill2018": 5300,
+        "protein_abundance_nop1pr_gfp_weill2018": 5455,
+        "protein_abundance_tef2pr_mcherry_weill2018": 5171,
         "protein_abundance_tkach2012": 12203,
         "protein_fold_change_tkach2012": 8125,
         "protein_turnover_lahtvee2017": 1,
@@ -2906,7 +2909,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # EXPRESSION_RATIO_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
         + 15  # METABOLITE_DATASETS
-        + 17  # PROTEIN_DATASETS
+        + 20  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
         + 36  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS

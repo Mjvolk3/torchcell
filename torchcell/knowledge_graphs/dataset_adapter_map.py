@@ -168,6 +168,9 @@ from torchcell.adapters import (
     PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Adapter,
     PromoterReporterMohiuddin2022Adapter,
+    ProteinAbundanceNativeprGfpWeill2018Adapter,
+    ProteinAbundanceNop1prGfpWeill2018Adapter,
+    ProteinAbundanceTef2prMcherryWeill2018Adapter,
     ProteinAbundanceTkach2012Adapter,
     ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeCaglar2017Adapter,
@@ -628,6 +631,11 @@ from torchcell.datasets.scerevisiae.valenti2025 import (
     ProteinFluorescenceValenti2025Dataset,
 )
 from torchcell.datasets.scerevisiae.vanacloig2022 import EnvChemgenVanacloig2022Dataset
+from torchcell.datasets.scerevisiae.weill2018 import (
+    ProteinAbundanceNativeprGfpWeill2018Dataset,
+    ProteinAbundanceNop1prGfpWeill2018Dataset,
+    ProteinAbundanceTef2prMcherryWeill2018Dataset,
+)
 from torchcell.datasets.scerevisiae.weinberg2016 import (
     RibosomeFootprintWeinberg2016Dataset,
     RnaSeqRpkmWeinberg2016Dataset,
@@ -763,6 +771,9 @@ dataset_adapter_map: dict[type, type] = {
     PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Dataset: PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Dataset: PromoterActivitySingleSiteDuveau2021Adapter,
+    ProteinAbundanceNativeprGfpWeill2018Dataset: ProteinAbundanceNativeprGfpWeill2018Adapter,
+    ProteinAbundanceNop1prGfpWeill2018Dataset: ProteinAbundanceNop1prGfpWeill2018Adapter,
+    ProteinAbundanceTef2prMcherryWeill2018Dataset: ProteinAbundanceTef2prMcherryWeill2018Adapter,
     ProteinAbundanceTkach2012Dataset: ProteinAbundanceTkach2012Adapter,
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeTkach2012Dataset: ProteinFoldChangeTkach2012Adapter,

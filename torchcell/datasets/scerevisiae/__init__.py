@@ -220,6 +220,15 @@ from .valenti2025 import (
 from .vanacloig2022 import (
     EnvChemgenVanacloig2022Dataset as EnvChemgenVanacloig2022Dataset,
 )
+from .weill2018 import (
+    ProteinAbundanceNativeprGfpWeill2018Dataset as ProteinAbundanceNativeprGfpWeill2018Dataset,
+)
+from .weill2018 import (
+    ProteinAbundanceNop1prGfpWeill2018Dataset as ProteinAbundanceNop1prGfpWeill2018Dataset,
+)
+from .weill2018 import (
+    ProteinAbundanceTef2prMcherryWeill2018Dataset as ProteinAbundanceTef2prMcherryWeill2018Dataset,
+)
 from .weinberg2016 import (
     RibosomeFootprintWeinberg2016Dataset as RibosomeFootprintWeinberg2016Dataset,
 )
@@ -445,6 +454,12 @@ tkach2012_datasets = [
     "ProteinFoldChangeTkach2012Dataset",
 ]
 
+weill2018_datasets = [
+    "ProteinAbundanceNop1prGfpWeill2018Dataset",
+    "ProteinAbundanceNativeprGfpWeill2018Dataset",
+    "ProteinAbundanceTef2prMcherryWeill2018Dataset",
+]
+
 xia2022_datasets = ["ProteomeXia2022Dataset"]
 
 __all__ = (
@@ -527,5 +542,6 @@ __all__ = (
     + su2023_datasets
     + tengolics2024_datasets
     + tkach2012_datasets
+    + weill2018_datasets
     + xia2022_datasets
 )

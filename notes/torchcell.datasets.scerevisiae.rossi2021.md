@@ -92,3 +92,25 @@ coverage-track leaf.
 - The verifier's release reader over the mirrored `GSE147927_RAW.tar` counts 1,162
   peak files, 89 other members and 390,836 rows on 16 chromosome names, all sacCer3
   names. The L0-L4 table of the built store is the build stage's.
+
+## 2026.12.05 - Dev store build and L0-L4 table
+
+Built under slurm job 8515 (`--retire-existing --verify`), store
+`$DATA_ROOT/data/torchcell/protein_dna_binding_rossi2021`, 1,162 records, 390,836
+peak locations, gene_set 716, references 767. Verification PASSED.
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | 1,162 records validated |
+| L1 | count | observed 1,162, expected 1,162 |
+| L1 | sample_uniqueness | 1,162 records, 1,162 distinct accessions |
+| L1 | released_samples_accounted | 1,162 peak files stored; 89 released members are not peak files and are not stored |
+| L1 | location_count | 390,836 stored, expected 390,836 |
+| L2 | released_peaks | all locations equal released rows, 0 samples without a location |
+| L3 | labels_declared, reference_is_the_empty_control | all 1,162 pass |
+| L3 | tag_kind_is_stated_or_gapped | 1,100 state kind, 35 typed gap, 27 records no perturbation |
+| L3 | released_metadata_quotes_are_verbatim | 4 quotes verbatim in the SOFT file |
+| L3 | provenance_audit | all values backed by verbatim paper quotes |
+| L4 (finding, not gate) | assembly_pin_chromosome_names | 390,836 locations on 16 sacCer3 chromosome names |
+
+Released rows: 1,251 archive members; stored 1,162; difference 89 non-peak-file members.

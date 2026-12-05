@@ -840,7 +840,9 @@ def test_verify_build_names_a_changed_value_a_lost_record_and_a_missing_quote(
     root = _verifiable_store(data_root, cls, monkeypatch)
     env = lmdb.open(str(root / "processed" / "lmdb"), map_size=1 << 28)
     with env.begin(write=True) as txn:
-        record = pickle.loads(txn.get(b"0"))
+        raw = txn.get(b"0")
+        assert raw is not None
+        record = pickle.loads(raw)
         record["experiment"]["phenotype"]["metabolite_level"]["Alanine"] = 101.5
         txn.put(b"0", pickle.dumps(record))
         assert txn.delete(b"9")

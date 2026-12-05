@@ -1719,8 +1719,9 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # 2019's genome architecture, joined after the bacterial ones. The pooled sort-seq
     # expression leaf (#991) and the biosensor fluorescence leaf (#990) sit directly
     # after the promoter-activity class they are siblings of; #921's phosphosite
-    # intensity phenotype sits beside the protein synthesis-rate leaf.
-    assert sources[-14:] == [
+    # intensity phenotype sits beside the protein synthesis-rate leaf. Breker 2013's
+    # two fusion-library leaves (#1468) follow the biosensor leaf.
+    assert sources[-16:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "protein synthesis rate phenotype",
@@ -1729,6 +1730,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "promoter activity phenotype",
         "pooled sort seq expression phenotype",
         "biosensor fluorescence phenotype",
+        "gfp fluorescence abundance phenotype",
+        "protein localization phenotype",
         "bacterial morphology phenotype",
         "mrna number fraction phenotype",
         "single cell expression phenotype",

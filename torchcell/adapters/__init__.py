@@ -35,6 +35,12 @@ from .borchert2023_contrast_adapter import (
 from .borchert2024_adapter import (
     RbTnseqBorchert2024Adapter as RbTnseqBorchert2024Adapter,
 )
+from .breker2013_abundance_adapter import (
+    GfpAbundanceBreker2013Adapter as GfpAbundanceBreker2013Adapter,
+)
+from .breker2013_localization_adapter import (
+    ProteinLocalizationBreker2013Adapter as ProteinLocalizationBreker2013Adapter,
+)
 from .brunk2016_exometabolite_adapter import (
     ExometaboliteBrunk2016Adapter as ExometaboliteBrunk2016Adapter,
 )
@@ -550,6 +556,11 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+breker2013_adapters = [
+    "GfpAbundanceBreker2013Adapter",
+    "ProteinLocalizationBreker2013Adapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +687,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + breker2013_adapters
     + ecoli_adapters
     + pputida_adapters
 )

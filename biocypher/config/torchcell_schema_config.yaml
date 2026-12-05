@@ -780,6 +780,55 @@ biosensor fluorescence phenotype:
         signal_units: str
 # --- end #990 ---
 
+# --- begin #1468: the fusion-library fluorescence family ---
+# The abundance of ONE protein read as the fluorescence of a fluorophore fused to it at
+# its own locus (GfpFluorescenceAbundancePhenotype; Breker 2013's GFP collection under
+# stress). A SIBLING of `protein abundance phenotype`, not a reuse: that class holds a
+# mass-spectrometry profile over many proteins per sample, while one record here is one
+# tagged protein in one strain, in the imaging software's arbitrary units.
+# tagged_protein is the join key to the gene node. Every property is named by its field
+# so the phenotype <-> node class bijection (torchcell/datamodels/ontology_checks.py)
+# matches it without an alias table.
+gfp fluorescence abundance phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        fluorescence_intensity: float
+        fluorescence_intensity_se: float
+        fluorescence_intensity_uncertainty: float
+        fluorescence_intensity_uncertainty_type: str
+        n_samples: int
+        sample_unit: str
+        tagged_protein: str
+        fluorophore: str
+        readout: str
+        intensity_units: str
+        replicate_id: str
+        fold_change: float
+        fold_change_scale: str
+        fold_change_reference_basis: str
+# Where in the cell the same fused protein is seen, as the source calls it
+# (ProteinLocalizationPhenotype). The released terms are a list and serialize to a JSON
+# string, the convention for every non-scalar phenotype field; the vocabulary is the
+# source's own ('below threshold' and 'ambiguous' are calls) and is not mapped to GO.
+protein localization phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        localization: str
+        tagged_protein: str
+        fluorophore: str
+        readout: str
+        assignment_method: str
+        replicate_id: str
+# --- end #1468 ---
+
 # A bacterial strain's cell-morphology profile from one microscopy assay
 # (MorphologyPhenotype, issue #774). The dict-valued fields serialize to JSON
 # strings, the CalMorph convention; `assay` names the vocabulary the keys belong to, so a
@@ -999,6 +1048,8 @@ phenotype member of:
             promoter activity phenotype,
             pooled sort seq expression phenotype,
             biosensor fluorescence phenotype,
+            gfp fluorescence abundance phenotype,
+            protein localization phenotype,
             bacterial morphology phenotype,
             mrna number fraction phenotype,
             single cell expression phenotype,

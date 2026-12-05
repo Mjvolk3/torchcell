@@ -12441,6 +12441,295 @@ class BiosensorFluorescenceExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --- begin #1468: fusion-protein fluorescence abundance and localization ------- #
+class GfpFluorescenceAbundancePhenotype(Phenotype, ModelStrict):
+    """A protein's level read as the fluorescence of its own fluorophore fusion.
+
+    The strain carries one protein fused in frame to a fluorescent protein at the
+    protein's own chromosomal locus (the yeast GFP collection), and the released number
+    is the fluorescence of that fusion in the strain's cells, summarized per strain
+    (Breker 2013: the median over single segmented cells of each cell's mean GFP
+    intensity, background-corrected, in arbitrary units).
+
+    Why no existing leaf holds it (placed by the physical measurement):
+
+    - ``ProteinAbundancePhenotype`` is a mass-spectrometry proteome: one strain, a dict
+      of many proteins, a label-free or labeled MS signal. A fusion library inverts
+      that (one protein per strain, read optically), and an arbitrary-unit image
+      intensity is not an MS signal, so the two must not share a leaf and average
+      together.
+    - ``PromoterActivityPhenotype`` and ``BiosensorFluorescencePhenotype`` are reporter
+      readouts too, but the reporter there is a free fluorophore standing for a
+      promoter's transcription or a metabolite's level. Here the fluorophore is part
+      of the measured protein, so the signal follows that protein's synthesis,
+      degradation and compartment.
+
+    ``fluorescence_intensity`` is the value AS RELEASED, in ``intensity_units``; nothing
+    is converted to molecules per cell. ``tagged_protein`` is the released identifier of
+    the protein carrying the fluorophore, the key the record joins a gene node by; the
+    genotype states the same fusion as a sequence edit.
+
+    The uncertainty fields follow ``FitnessPhenotype``'s ontology with one difference
+    that the single-cell design forces: the released spread is the standard deviation
+    ACROSS CELLS (``sample_unit = cell``), and a release that prints that spread
+    without the number of cells behind it (Breker 2013) still stores the spread. So
+    ``sample_sd`` requires ``sample_unit`` here but not ``n_samples``; when
+    ``n_samples`` is absent the derived ``fluorescence_intensity_se`` stays ``None``
+    and the loader states both absences as typed gaps.
+
+    ``fold_change`` holds a ratio the source releases beside the intensity (Breker 2013
+    prints a stress-over-reference ratio for every stress median), stored verbatim with
+    its scale and its denominator. It is not recomputed from stored intensities: the
+    release rounds it, and it carries ratios whose denominator intensity the release
+    withholds (a reference median printed as 'NA').
+    """
+
+    graph_level: str = "node"
+    label_name: str = "fluorescence_intensity"
+    label_statistic_name: str | None = "fluorescence_intensity_se"
+
+    fluorescence_intensity: float = Field(
+        description="the fusion's fluorescence as released, in intensity_units"
+    )
+    fluorescence_intensity_se: float | None = Field(
+        default=None,
+        description="standard error of the intensity (derived; None when the number "
+        "of cells behind the released spread is not released)",
+    )
+    fluorescence_intensity_uncertainty: float | None = Field(
+        default=None,
+        description="source-reported spread, verbatim (meaning given by "
+        "fluorescence_intensity_uncertainty_type)",
+    )
+    fluorescence_intensity_uncertainty_type: UncertaintyType | None = Field(
+        default=None,
+        description="what fluorescence_intensity_uncertainty IS (sample_sd, ...)",
+    )
+    n_samples: int | None = Field(
+        default=None,
+        description="number of samples (cells, wells) the intensity summarizes",
+    )
+    sample_unit: SampleUnit | None = Field(
+        default=None,
+        description="what one sample in n_samples is (cell, biological_replicate, ...)",
+    )
+    tagged_protein: str = Field(
+        description="released identifier of the protein carrying the fluorophore "
+        "(e.g. the systematic ORF), verbatim"
+    )
+    fluorophore: str = Field(
+        description="the fluorescent protein fused to the measured protein, verbatim "
+        "(e.g. 'GFP')"
+    )
+    readout: ReporterReadout = Field(
+        description="HOW the fluorescence was read (microscopy, cytometer, ...)"
+    )
+    intensity_units: str = Field(
+        description="human-readable definition and units of the intensity, including "
+        "the per-strain summary statistic and any background correction"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate measurement this record is, under the "
+        "source's own label (Breker 2013's 'Repeat 1', 'Repeat 2'); None on a record "
+        "that states a value combined over replicates or measured once",
+    )
+    fold_change: float | None = Field(
+        default=None,
+        description="the source's released ratio of this record's intensity to the "
+        "same strain's intensity in the condition named by "
+        "fold_change_reference_basis, verbatim (as rounded in the release); None when "
+        "the source releases no ratio for the record",
+    )
+    fold_change_scale: FoldChangeScale | None = Field(
+        default=None,
+        description="the scale fold_change is released on (linear, log2, ...); set "
+        "exactly when fold_change is",
+    )
+    fold_change_reference_basis: str | None = Field(
+        default=None,
+        description="the denominator of fold_change in the source's own terms (Breker "
+        "2013: the 'Control' column group, the two SD measurements combined); set "
+        "exactly when fold_change is",
+    )
+
+    @field_validator("fluorescence_intensity")
+    def validate_intensity(cls, v: float) -> float:
+        """Reject a non-finite intensity (NaN or infinity is not a measurement)."""
+        if not math.isfinite(v):
+            raise ValueError(f"fluorescence_intensity must be finite, got {v}")
+        return v
+
+    @field_validator("n_samples")
+    def validate_n_samples(cls, v: int | None) -> int | None:
+        """n_samples is a positive integer or None."""
+        if v is not None and v < 1:
+            raise ValueError(f"n_samples must be a positive integer or None, got: {v}")
+        return v
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_intensity_se(cls, data: Any) -> Any:
+        """Derive the ML-facing SE from the reported spread when n_samples is known."""
+        if not isinstance(data, dict):
+            return data
+        unc = data.get("fluorescence_intensity_uncertainty")
+        typ = data.get("fluorescence_intensity_uncertainty_type")
+        if (
+            unc is None
+            or typ is None
+            or data.get("fluorescence_intensity_se") is not None
+        ):
+            return data
+        typ = UncertaintyType(typ)
+        n = data.get("n_samples")
+        if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and n is None:
+            return data
+        data["fluorescence_intensity_se"] = derive_se(unc, typ, n)
+        return data
+
+    @model_validator(mode="after")
+    def _check(self) -> "GfpFluorescenceAbundancePhenotype":
+        """Enforce the uncertainty invariant and non-empty identifiers."""
+        for name in ("tagged_protein", "fluorophore", "intensity_units"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} cannot be empty")
+        unc, typ = (
+            self.fluorescence_intensity_uncertainty,
+            self.fluorescence_intensity_uncertainty_type,
+        )
+        if (unc is None) != (typ is None):
+            raise ValueError(
+                "fluorescence_intensity_uncertainty and its type must both be set or "
+                "both be None (no unlabelled uncertainty)"
+            )
+        if unc is not None and unc < 0:
+            raise ValueError(
+                f"fluorescence_intensity_uncertainty must be >= 0, got {unc}"
+            )
+        if (
+            typ in (UncertaintyType.sample_sd, UncertaintyType.variance)
+            and self.sample_unit is None
+        ):
+            raise ValueError(f"sample_unit is required for {typ}")
+        ratio = (
+            self.fold_change,
+            self.fold_change_scale,
+            self.fold_change_reference_basis,
+        )
+        if any(part is None for part in ratio) and any(
+            part is not None for part in ratio
+        ):
+            raise ValueError(
+                "fold_change, fold_change_scale and fold_change_reference_basis must "
+                "all be set or all be None (no ratio without its scale and denominator)"
+            )
+        if self.fold_change is not None and not math.isfinite(self.fold_change):
+            raise ValueError(f"fold_change must be finite, got {self.fold_change}")
+        if (
+            self.fold_change_reference_basis is not None
+            and not self.fold_change_reference_basis.strip()
+        ):
+            raise ValueError("fold_change_reference_basis cannot be blank")
+        return self
+
+
+class GfpFluorescenceAbundanceExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a fusion-fluorescence abundance experiment."""
+
+    experiment_reference_type: str = "gfp_fluorescence_abundance"
+    phenotype_reference: GfpFluorescenceAbundancePhenotype
+
+
+class GfpFluorescenceAbundanceExperiment(Experiment, ModelStrict):
+    """Experiment reading one protein's level through its fluorophore fusion."""
+
+    experiment_type: str = "gfp_fluorescence_abundance"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: GfpFluorescenceAbundancePhenotype
+
+
+class ProteinLocalizationPhenotype(Phenotype, ModelStrict):
+    """Where in the cell a fluorophore-fused protein is seen, as the source calls it.
+
+    The sibling of ``GfpFluorescenceAbundancePhenotype`` for the other thing an imaged
+    fusion library releases: a categorical call of the compartment(s) the signal
+    occupies. It is its own leaf because it is a different measurement of the same
+    images. The intensity is computed by segmentation software; the localization is
+    assigned (in Breker 2013, by a person browsing the images), it exists for strains
+    whose intensity was withheld (bud-neck proteins), and a strain can change one
+    without the other.
+
+    ``localization`` holds the released terms verbatim and in released order, one list
+    member per term of a multi-compartment call ('nucleus,cytosol' is two members). The
+    vocabulary is the source's own and is not mapped to GO cellular-component terms
+    here: a call that is not a compartment ('below threshold', 'ambiguous') is still
+    what the source released for that strain and condition, and is stored as released.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "localization"
+    label_statistic_name: str | None = None
+
+    localization: list[str] = Field(
+        description="the released localization terms, verbatim, in released order "
+        "(one member per term of a multi-compartment call)"
+    )
+    tagged_protein: str = Field(
+        description="released identifier of the protein carrying the fluorophore "
+        "(e.g. the systematic ORF), verbatim"
+    )
+    fluorophore: str = Field(
+        description="the fluorescent protein fused to the observed protein, verbatim "
+        "(e.g. 'GFP')"
+    )
+    readout: ReporterReadout = Field(
+        description="HOW the signal was read (microscopy for an imaged library)"
+    )
+    assignment_method: str = Field(
+        description="how the call was made, in the source's terms (e.g. 'manual "
+        "assignment from images')"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate observation this record is, under the "
+        "source's own label; None on a call combined over replicates or made once",
+    )
+
+    @model_validator(mode="after")
+    def _check(self) -> "ProteinLocalizationPhenotype":
+        """At least one term, no empty or repeated term, non-empty identifiers."""
+        if not self.localization:
+            raise ValueError("localization cannot be empty")
+        for term in self.localization:
+            if not term or term != term.strip():
+                raise ValueError(f"localization term {term!r} is empty or padded")
+        if len(set(self.localization)) != len(self.localization):
+            raise ValueError(f"localization repeats a term: {self.localization}")
+        for name in ("tagged_protein", "fluorophore", "assignment_method"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} cannot be empty")
+        return self
+
+
+class ProteinLocalizationExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a protein-localization experiment."""
+
+    experiment_reference_type: str = "protein_localization"
+    phenotype_reference: ProteinLocalizationPhenotype
+
+
+class ProteinLocalizationExperiment(Experiment, ModelStrict):
+    """Experiment calling where a fluorophore-fused protein sits in the cell."""
+
+    experiment_type: str = "protein_localization"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: ProteinLocalizationPhenotype
+
+
+# --- end #1468 ----------------------------------------------------------------- #
+
+
 # --- begin #909: the graded essentiality sibling ------------------------------ #
 class GradedGeneEssentialityExperimentReference(ExperimentReference, ModelStrict):
     """Reference context for a graded gene-essentiality experiment."""
@@ -13414,6 +13703,8 @@ PhenotypeType = (
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
+    | GfpFluorescenceAbundancePhenotype  # Breker 2013 (#1468)
+    | ProteinLocalizationPhenotype  # Breker 2013 (#1468)
 )
 
 ExperimentType = (
@@ -13457,6 +13748,8 @@ ExperimentType = (
     | PseudobulkUmiCountExperiment  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
+    | GfpFluorescenceAbundanceExperiment  # Breker 2013 (#1468)
+    | ProteinLocalizationExperiment  # Breker 2013 (#1468)
 )
 
 ExperimentReferenceType = (
@@ -13500,6 +13793,8 @@ ExperimentReferenceType = (
     | PseudobulkUmiCountExperimentReference  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
+    | GfpFluorescenceAbundanceExperimentReference  # Breker 2013 (#1468)
+    | ProteinLocalizationExperimentReference  # Breker 2013 (#1468)
 )
 
 
@@ -13547,6 +13842,8 @@ EXPERIMENT_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
+    "gfp_fluorescence_abundance": GfpFluorescenceAbundanceExperiment,  # #1468
+    "protein_localization": ProteinLocalizationExperiment,  # #1468
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -13603,6 +13900,10 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
+    "gfp_fluorescence_abundance": (
+        GfpFluorescenceAbundanceExperimentReference  # #1468
+    ),
+    "protein_localization": ProteinLocalizationExperimentReference,  # #1468
 }
 
 

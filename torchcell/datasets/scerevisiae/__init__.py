@@ -77,6 +77,9 @@ from .piotrowski2017 import (
 from .puddu2019 import (
     GenomeArchitecturePuddu2019Dataset as GenomeArchitecturePuddu2019Dataset,
 )
+from .rossi2021 import (
+    ProteinDnaBindingRossi2021Dataset as ProteinDnaBindingRossi2021Dataset,
+)
 from .sameith2015 import (
     DmMicroarraySameith2015Dataset as DmMicroarraySameith2015Dataset,
 )
@@ -205,6 +208,8 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+rossi2021_datasets = ["ProteinDnaBindingRossi2021Dataset"]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -252,5 +257,6 @@ __all__ = (
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets
+    + rossi2021_datasets
     + yoshikawa_datasets
 )

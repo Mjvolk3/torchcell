@@ -780,6 +780,7 @@ class _Diss2018Dataset(ExperimentDataset):
 class PpiTransDiss2018Dataset(_Diss2018Dataset):
     """Diss 2018 trans library: Fos x Jun single and double mutants, per replicate."""
 
+    organism = Organism.scerevisiae
     library = TRANS
     mirror_rel = TRANS_REL
 
@@ -795,6 +796,7 @@ class PpiTransDiss2018Dataset(_Diss2018Dataset):
 class PpiCisDiss2018Dataset(_Diss2018Dataset):
     """Diss 2018 cis library: Fos single and double mutants, per replicate."""
 
+    organism = Organism.scerevisiae
     library = CIS
     mirror_rel = CIS_REL
 

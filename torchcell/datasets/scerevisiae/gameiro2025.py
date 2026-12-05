@@ -615,6 +615,22 @@ class DegronChemicalInteractionGameiro2025Dataset(ExperimentDataset):
         raise NotImplementedError
 
 
+def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
+    """The store's L0-L4 report, from its ``GENE_INTERACTION_DATASETS`` registry entry.
+
+    ``build_dataset_lmdb --verify`` resolves this. The registry roots a store at
+    ``<data_root>/data/torchcell/<name>``, so a ``dataset_root`` that is not that path
+    is refused rather than verified as another store.
+    """
+    from torchcell.verification import runners
+
+    root = _data_root() if data_root is None else data_root
+    expected = osp.join(root, DATASET_ROOT_REL)
+    if osp.normpath(dataset_root) != osp.normpath(expected):
+        raise ValueError(f"{dataset_root} is not the registered store root {expected}")
+    return runners.verify_gene_interaction_entry(REGISTRY_NAME, root)
+
+
 def main() -> None:
     """Build/load the dataset for interactive debugging."""
     from dotenv import load_dotenv

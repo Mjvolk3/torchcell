@@ -44,8 +44,10 @@ __all__ = [
     "KUZMIN_P_VALUE",
     "InteractionValues",
     "ReleasedFile",
+    "WorkbookInteractionColumns",
     "drifted_files",
     "interaction_values_from_table",
+    "interaction_values_from_workbook",
     "sgd_inviable_null_annotations",
     "sgd_json_digest",
     "sorted_value_mismatches",
@@ -139,6 +141,73 @@ def interaction_values_from_table(
         p_values.append(frame[p_value_column].to_numpy(dtype=np.float64))
     return InteractionValues(
         scores=np.concatenate(scores), p_values=np.concatenate(p_values)
+    )
+
+
+class WorkbookInteractionColumns(BaseModel):
+    """Where one workbook sheet keeps its (score, p-value) column pairs.
+
+    ``header_row`` is the 0-indexed row of the first sheet that holds the column
+    names; ``column_pairs`` are the 0-indexed (score, p-value) columns of each block
+    of the sheet (one block per condition), whose header cells must read
+    ``score_header`` and ``p_value_header``. ``failed_p_value`` is the cell text the
+    release prints where its p-value computation failed; it reads as NaN, which is how
+    a stored ``None`` is compared with it.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    header_row: int
+    column_pairs: tuple[tuple[int, int], ...]
+    score_header: str
+    p_value_header: str
+    failed_p_value: str | None = None
+
+
+def interaction_values_from_workbook(
+    raw_dir: str, released: ReleasedFile, columns: WorkbookInteractionColumns
+) -> InteractionValues:
+    """Read every (score, p-value) cell pair of a pinned workbook's first sheet.
+
+    One pair per (data row, column pair), so a sheet with three condition blocks gives
+    three pairs per row. A row with no cell at all is skipped (trailing padding); a
+    header cell that is not the declared name, or a score or p-value cell that is
+    neither a number nor the declared ``failed_p_value`` text, raises ``ValueError``.
+    """
+    import openpyxl
+
+    workbook = openpyxl.load_workbook(
+        osp.join(raw_dir, released.name), read_only=True, data_only=True
+    )
+    rows = list(workbook.worksheets[0].iter_rows(values_only=True))
+    workbook.close()
+    header = rows[columns.header_row]
+    for score_col, p_col in columns.column_pairs:
+        found = (header[score_col], header[p_col])
+        if found != (columns.score_header, columns.p_value_header):
+            raise ValueError(
+                f"{released.name}: columns ({score_col}, {p_col}) are headed "
+                f"{found!r}, not {(columns.score_header, columns.p_value_header)!r}"
+            )
+    scores: list[float] = []
+    p_values: list[float] = []
+    for row in rows[columns.header_row + 1 :]:
+        if all(cell is None for cell in row):
+            continue
+        for score_col, p_col in columns.column_pairs:
+            score, p_value = row[score_col], row[p_col]
+            if isinstance(score, bool) or not isinstance(score, int | float):
+                raise ValueError(f"{released.name}: score cell {score!r}")
+            scores.append(float(score))
+            if columns.failed_p_value is not None and p_value == columns.failed_p_value:
+                p_values.append(math.nan)
+            elif isinstance(p_value, bool) or not isinstance(p_value, int | float):
+                raise ValueError(f"{released.name}: p-value cell {p_value!r}")
+            else:
+                p_values.append(float(p_value))
+    return InteractionValues(
+        scores=np.asarray(scores, dtype=np.float64),
+        p_values=np.asarray(p_values, dtype=np.float64),
     )
 
 

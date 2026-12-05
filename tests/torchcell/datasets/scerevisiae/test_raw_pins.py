@@ -200,7 +200,6 @@ def _pins_from_constants(
             m.RAW_TABLE_NAME: m.RAW_TABLE_SHA256,
             m.S4_NAME: m.S4_SHA256,
         },
-        "DegronChemicalInteractionGameiro2025Dataset": lambda: {m.S4_NAME: m.S4_SHA256},
         "TmfKuzmin2018Dataset": lambda: {m.RAW_TABLE_NAME: m.RAW_TABLE_SHA256},
         "DmiKuzmin2018Dataset": lambda: {m.RAW_TABLE_NAME: m.RAW_TABLE_SHA256},
         "TmiKuzmin2018Dataset": lambda: {m.RAW_TABLE_NAME: m.RAW_TABLE_SHA256},
@@ -215,6 +214,7 @@ def _pins_from_constants(
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "DegronChemicalInteractionGameiro2025Dataset": lambda: {m.S4_NAME: m.S4_SHA256},
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },

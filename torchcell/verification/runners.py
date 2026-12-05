@@ -114,9 +114,12 @@ from torchcell.verification.released import (
     COSTANZO2016_SCORE,
     KUZMIN_FINAL_SCORE,
     KUZMIN_P_VALUE,
+    InteractionValues,
     ReleasedFile,
+    WorkbookInteractionColumns,
     drifted_files,
     interaction_values_from_table,
+    interaction_values_from_workbook,
     sgd_inviable_null_annotations,
     sgd_json_digest,
 )
@@ -4021,6 +4024,52 @@ GENE_INTERACTION_DATASETS: dict[str, dict[str, Any]] = {
             page="Science 360:eaao1729, Additional Data S1",
         ),
     ),
+    # A chemical-genetic interaction: ONE gene (its AID degron) scored against a
+    # genotoxic agent in the environment, so order 1, at the graph level the records
+    # carry. Table S4's normalized colony sizes are not loaded as a fitness store (the
+    # loader's docstring says why), so there is no companion and no L4 companion row.
+    "degron_cgi_gameiro2025": {
+        "root": "data/torchcell/degron_cgi_gameiro2025",
+        # 5,620 Table S4 ORFs x 3 genotoxic agents (MMS, HU, CPT), every CGI cell
+        "expected_count": 16860,
+        "order": 1,
+        "graph_level": "hyperedge",
+        "released_files": [
+            ReleasedFile(
+                name="si5.xlsx",
+                sha256=(
+                    "c664ceaac504dde6f06f4459dd7dbd736b33ea4bae90246cbd0177a487f6e07d"
+                ),
+            )
+        ],
+        "workbook_columns": WorkbookInteractionColumns(
+            header_row=13,
+            column_pairs=((9, 10), (14, 15), (19, 20)),
+            score_header="CGI.score",
+            p_value_header="p.value",
+            failed_p_value="#NUM!",
+        ),
+        "selection": "the three (CGI.score, p.value) column pairs of Table S4",
+        "companion": None,
+        "sourced_values_module": "torchcell.datasets.scerevisiae.gameiro2025",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/data/torchcell/degron_cgi_gameiro2025/raw/si5.xlsx "
+                "(Table S4, https://doi.org/10.1083/jcb.202409007)"
+            ),
+            citation_key="gameiroGenomewideConditionalDegron2024",
+            sha256="c664ceaac504dde6f06f4459dd7dbd736b33ea4bae90246cbd0177a487f6e07d",
+            method=(
+                "one record per (Table S4 ORF, genotoxic agent): the released "
+                "chemical-genetic interaction score of the AID-v2 strain (C-terminal "
+                "AID*-3myc, GAL1pr-OsTIR1(F74G), 1 uM 5-Ph-IAA) with MMS, HU or CPT on "
+                "YP Raf/Gal at 30 C and its Benjamini-Hochberg adjusted p-value; the one "
+                "HU p-value released as '#NUM!' (YDR141C) is a typed gap; reference "
+                "score 0; n_samples = 4 technical replicate colonies"
+            ),
+            page="J Cell Biol 224:e202409007, Table S4; Materials and methods",
+        ),
+    },
     "dmi_kuzmin2020": _interaction_spec(
         "dmi_kuzmin2020",
         expected_count=632797,
@@ -4083,6 +4132,83 @@ def companion_pair_keys(abs_root: str) -> set[bytes]:
     return {pair_key(record["experiment"]) for record in stream_records(abs_root)}
 
 
+def verify_gene_interaction_entry(
+    name: str, data_root: str, *, hosts: dict[tuple[str, ...], _Host] | None = None
+) -> VerificationReport:
+    """Verify ONE ``GENE_INTERACTION_DATASETS`` entry (L0-L4) and return its report.
+
+    The body of :func:`run_gene_interaction`'s loop, so a single registered store can be
+    verified the way the family run verifies it (a loader's ``verify_build`` calls this,
+    which is what ``build_dataset_lmdb --verify`` resolves).
+
+    The SGA entries (``_interaction_spec``) read their released table as tab-delimited
+    or Excel columns by name and name a companion fitness store. An entry may instead
+    declare ``workbook_columns`` (the released values are the (score, p-value) column
+    pairs of a workbook sheet), ``companion: None`` (the release has no fitness store
+    built from the same table, so the L4 companion row is omitted), ``graph_level``
+    (the level its records carry when the order is not an SGA one) and
+    ``sourced_values_module`` (the loader module whose ``SOURCED_VALUES`` are the
+    quotes to audit, imported here so this module does not import a loader at load).
+    """
+    spec = GENE_INTERACTION_DATASETS[name]
+    hosts = {} if hosts is None else hosts
+    abs_root = osp.join(data_root, spec["root"])
+    raw_dir = osp.join(abs_root, "raw")
+    reference = _first_genome_reference(abs_root)
+    host = _host_for_dataset(
+        name, (_reference_assembly_set(reference),), reference, data_root, hosts
+    )
+    drift = drifted_files(raw_dir, spec["released_files"])
+    values: InteractionValues | None
+    if drift:
+        values = None
+    elif "workbook_columns" in spec:
+        (workbook,) = spec["released_files"]
+        values = interaction_values_from_workbook(
+            raw_dir, workbook, spec["workbook_columns"]
+        )
+    else:
+        values = interaction_values_from_table(
+            raw_dir,
+            spec["released_files"],
+            score_column=spec["score_column"],
+            p_value_column=spec["p_value_column"],
+            combined_type=spec["combined_type"],
+        )
+    released = ReleasedComparison(
+        files=[f.name for f in spec["released_files"]],
+        drift=drift,
+        values=values,
+        description=spec["selection"],
+    )
+    companion = spec["companion"]
+    if "sourced_values_module" in spec:
+        module = importlib.import_module(spec["sourced_values_module"])
+        quotes = list(module.SOURCED_VALUES)
+    else:
+        quotes = spec["quotes"]
+    return verify_gene_interaction_dataset(
+        stream_records(abs_root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        order=spec["order"],
+        graph_level=spec.get("graph_level"),
+        released=released,
+        companion_keys=(
+            None
+            if companion is None
+            else companion_pair_keys(osp.join(data_root, "data/torchcell", companion))
+        ),
+        companion_name=companion,
+        extra_results=_audit_quotes(quotes, data_root),
+        resolve_gene_name=host.resolve_gene_name,
+        sgd_genes=host.universe,
+        gene_universe_label=host.label,
+        min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
+    )
+
+
 def run_gene_interaction(data_root: str) -> bool:
     """Verify the gene-interaction stores (L0-L4) and write reports. True if all pass.
 
@@ -4092,49 +4218,8 @@ def run_gene_interaction(data_root: str) -> bool:
     hosts: dict[tuple[str, ...], _Host] = {}
     all_passed = True
     for name, spec in GENE_INTERACTION_DATASETS.items():
-        abs_root = osp.join(data_root, spec["root"])
-        raw_dir = osp.join(abs_root, "raw")
-        reference = _first_genome_reference(abs_root)
-        host = _host_for_dataset(
-            name, (_reference_assembly_set(reference),), reference, data_root, hosts
-        )
-        drift = drifted_files(raw_dir, spec["released_files"])
-        values = (
-            None
-            if drift
-            else interaction_values_from_table(
-                raw_dir,
-                spec["released_files"],
-                score_column=spec["score_column"],
-                p_value_column=spec["p_value_column"],
-                combined_type=spec["combined_type"],
-            )
-        )
-        released = ReleasedComparison(
-            files=[f.name for f in spec["released_files"]],
-            drift=drift,
-            values=values,
-            description=spec["selection"],
-        )
-        companion = spec["companion"]
-        report = verify_gene_interaction_dataset(
-            stream_records(abs_root),
-            dataset_name=name,
-            provenance=spec["provenance"],
-            expected_count=spec["expected_count"],
-            order=spec["order"],
-            released=released,
-            companion_keys=companion_pair_keys(
-                osp.join(data_root, "data/torchcell", companion)
-            ),
-            companion_name=companion,
-            extra_results=_audit_quotes(spec["quotes"], data_root),
-            resolve_gene_name=host.resolve_gene_name,
-            sgd_genes=host.universe,
-            gene_universe_label=host.label,
-            min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
-        )
-        out = _write_report(report, osp.join(abs_root, "preprocess"))
+        report = verify_gene_interaction_entry(name, data_root, hosts=hosts)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
         print(report.summary())
         print(f"  -> wrote {out}\n")
         all_passed = all_passed and report.passed

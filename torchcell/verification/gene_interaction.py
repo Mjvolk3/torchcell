@@ -175,6 +175,7 @@ def verify_gene_interaction_dataset(
     released: ReleasedComparison,
     companion_keys: set[bytes] | None,
     companion_name: str | None,
+    graph_level: str | None = None,
     extra_results: Sequence[LevelResult] = (),
     resolve_gene_name: GeneNameResolver | None = None,
     sgd_genes: set[str] | None = None,
@@ -187,10 +188,17 @@ def verify_gene_interaction_dataset(
     store; None means the store has no companion and the L4 row is omitted (the caller
     says why in its registry). ``extra_results`` are rows the caller computed outside
     the pass, the provenance audits of the quotes that define the table.
+
+    ``graph_level`` is for a store whose order the SGA table does not name: a
+    chemical-genetic interaction perturbs ONE gene and scores it against a compound in
+    the environment, so its registry entry states ``order=1`` and the graph level its
+    records carry. Left None, the level is the one ``GRAPH_LEVEL_OF_ORDER`` gives the
+    order, and an order it does not hold raises ``ValueError``.
     """
-    if order not in GRAPH_LEVEL_OF_ORDER:
-        raise ValueError(f"interaction order {order} is not 2 or 3")
-    graph_level = GRAPH_LEVEL_OF_ORDER[order]
+    if graph_level is None:
+        if order not in GRAPH_LEVEL_OF_ORDER:
+            raise ValueError(f"interaction order {order} is not 2 or 3")
+        graph_level = GRAPH_LEVEL_OF_ORDER[order]
     validate = declared_member_validator("GeneInteractionExperiment")
     validate_reference = declared_member_validator(
         "GeneInteractionExperimentReference", union="ExperimentReferenceType"

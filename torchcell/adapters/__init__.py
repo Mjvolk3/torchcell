@@ -555,13 +555,13 @@ from .wang2018_gene_adapter import (
     CrispriGeneFitnessWang2018Adapter as CrispriGeneFitnessWang2018Adapter,
 )
 from .wang2024_adapter import EnvChemgenWang2024Adapter as EnvChemgenWang2024Adapter
-from .weill2018_adapter import (
+from .weill2018_nativepr_gfp_adapter import (
     ProteinAbundanceNativeprGfpWeill2018Adapter as ProteinAbundanceNativeprGfpWeill2018Adapter,
 )
-from .weill2018_adapter import (
+from .weill2018_nop1pr_gfp_adapter import (
     ProteinAbundanceNop1prGfpWeill2018Adapter as ProteinAbundanceNop1prGfpWeill2018Adapter,
 )
-from .weill2018_adapter import (
+from .weill2018_tef2pr_mcherry_adapter import (
     ProteinAbundanceTef2prMcherryWeill2018Adapter as ProteinAbundanceTef2prMcherryWeill2018Adapter,
 )
 from .weinberg2016_adapter import (

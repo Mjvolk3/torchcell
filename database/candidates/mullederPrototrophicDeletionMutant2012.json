@@ -21,8 +21,8 @@
     },
     {
       "gate": "G3",
-      "outcome": "unmeasured",
-      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "outcome": "pass",
+      "reason": "11 file(s) in library, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -37,8 +37,8 @@
     },
     {
       "gate": "G5",
-      "outcome": "unmeasured",
-      "reason": "not evaluated on this call",
+      "outcome": "pass",
+      "reason": "EnvironmentResponsePhenotype exists; compounds resolve",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -55,11 +55,164 @@
         "name": "S288C",
         "assembly_set": "sgd_S288C_R64-4-1_20230830",
         "resolvable": true,
-        "readable": true
+        "readable": true,
+        "public": true,
+        "annotated": true
       }
     ]
   },
-  "g3": null,
+  "g3": {
+    "citation_key": "mullederPrototrophicDeletionMutant2012",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.pdf",
+        "role": "si_pdf",
+        "bytes": 934917,
+        "sha256_manifest": "888e2ec0484dc42413cd0370cefad5466554842ec5e547eea3e58435fdf92fb0",
+        "sha256_disk": "888e2ec0484dc42413cd0370cefad5466554842ec5e547eea3e58435fdf92fb0",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_0_image_5.jpg",
+        "role": "ocr_image",
+        "bytes": 72685,
+        "sha256_manifest": "cf53a9a9e6b1c91f30449822bb23d32a7d85261e1a892f4148c9db8bbaf8c400",
+        "sha256_disk": "cf53a9a9e6b1c91f30449822bb23d32a7d85261e1a892f4148c9db8bbaf8c400",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_1_chart_0.jpg",
+        "role": "ocr_image",
+        "bytes": 77167,
+        "sha256_manifest": "d26c7657036aad536c6639371d30371bb050b6df1b9bea0eeffa82bd6871b998",
+        "sha256_disk": "d26c7657036aad536c6639371d30371bb050b6df1b9bea0eeffa82bd6871b998",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_1_chart_2.jpg",
+        "role": "ocr_image",
+        "bytes": 90236,
+        "sha256_manifest": "44daed2e2b3cdbc88009683f7d193ddcf29b2a7d8c85527afac5af8873bb98f6",
+        "sha256_disk": "44daed2e2b3cdbc88009683f7d193ddcf29b2a7d8c85527afac5af8873bb98f6",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_2_table_0.jpg",
+        "role": "ocr_image",
+        "bytes": 245530,
+        "sha256_manifest": "f88a605881d904215bd3e1025c9a57101c1d524254aa5a814035cf22d090b07e",
+        "sha256_disk": "f88a605881d904215bd3e1025c9a57101c1d524254aa5a814035cf22d090b07e",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_3_table_0.jpg",
+        "role": "ocr_image",
+        "bytes": 67374,
+        "sha256_manifest": "3a2784031436eb91895610b115ca477e9be197f01be3be92617ecd43a553dca6",
+        "sha256_disk": "3a2784031436eb91895610b115ca477e9be197f01be3be92617ecd43a553dca6",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_4_table_2.jpg",
+        "role": "ocr_image",
+        "bytes": 301032,
+        "sha256_manifest": "cb63a71c678796d60f608ae1c036f09fc052f1fd33d5fb4cd2e2534dd6943286",
+        "sha256_disk": "cb63a71c678796d60f608ae1c036f09fc052f1fd33d5fb4cd2e2534dd6943286",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1.md",
+        "role": "si_ocr",
+        "bytes": 10325,
+        "sha256_manifest": "21a0f9eb38807c43c95d9ed660cd3e4bae1b86f014e2aada94acac995d103c44",
+        "sha256_disk": "21a0f9eb38807c43c95d9ed660cd3e4bae1b86f014e2aada94acac995d103c44",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1_content_list.json",
+        "role": "ocr_layout",
+        "bytes": 13909,
+        "sha256_manifest": "9454a334d3c158a98ddb4d121ab0d4b99205a258b407415141f8839effa6b2f5",
+        "sha256_disk": "9454a334d3c158a98ddb4d121ab0d4b99205a258b407415141f8839effa6b2f5",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1_middle.json",
+        "role": "ocr_layout",
+        "bytes": 26789,
+        "sha256_manifest": "82298094fa38332710db2ea1bdfd382a3ca9a4af9130c3b71da936c9c636d6b1",
+        "sha256_disk": "82298094fa38332710db2ea1bdfd382a3ca9a4af9130c3b71da936c9c636d6b1",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1_ocr_provenance.json",
+        "role": "ocr_provenance",
+        "bytes": 1692,
+        "sha256_manifest": "cf0a23985f9bdb2d310eccca7766dda129e790c24cbd2f0353b866caee88fac9",
+        "sha256_disk": "cf0a23985f9bdb2d310eccca7766dda129e790c24cbd2f0353b866caee88fac9",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
   "g4_key": {
     "doi": "10.1038/nbt.2442",
     "pmid": null,
@@ -68,8 +221,13 @@
     "pmid_checked": false
   },
   "g4_value": null,
-  "g5": null,
+  "g5": {
+    "phenotype_class": "EnvironmentResponsePhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-02",
-  "torchcell_commit": "425b2aa6b81afbc25671de89b6025181d27f0e3c"
+  "decided_at": "2026-12-04",
+  "torchcell_commit": "1e3444aaf5da17c53b07576df20c435bb6a60038"
 }

@@ -86,6 +86,7 @@ from .sameith2015 import (
 )
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
 from .smith2016 import CrispriChemgenSmith2016Dataset as CrispriChemgenSmith2016Dataset
+from .sun2013 import MrnaTurnoverSun2013Dataset as MrnaTurnoverSun2013Dataset
 from .vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset as PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -208,6 +209,8 @@ gasch2017_datasets = ["SingleCellNaClGasch2017Dataset"]
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+sun2013_datasets = ["MrnaTurnoverSun2013Dataset"]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -256,5 +259,6 @@ __all__ = (
     + dechiara_datasets
     + gasch2017_datasets
     + hale_datasets
+    + sun2013_datasets
     + yoshikawa_datasets
 )

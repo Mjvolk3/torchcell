@@ -5323,6 +5323,66 @@ def run_phosphosite_intensity(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# mRNA turnover (#1323): per-gene degradation rates from metabolic RNA labeling, with
+# the total and labeled levels they are estimated from. Not an expression family (those
+# hold a standing level and their verifiers read a ratio or a count) and not the
+# protein family (whose turnover verifier reads protein keys against a proteome). The
+# family gate is ``torchcell.verification.mrna_turnover``; each loader's
+# ``verify_build`` adds its release's accounting, its cell re-read and its cross-table
+# L4, and ``expected_count`` is the count measured when the store was registered.
+# --------------------------------------------------------------------------- #
+MRNA_TURNOVER_DATASETS: dict[str, dict[str, Any]] = {
+    "mrna_turnover_sun2013": {
+        "root": "data/torchcell/mrna_turnover_sun2013",
+        "verify_build_module": "torchcell.datasets.scerevisiae.sun2013",
+        # 50 of the 53 released comparisons: 46 deletion strains against wild type
+        # and four drug time points. The three held out (release rows 45, 47, 48)
+        # have a reference that is not the host background.
+        "expected_count": 50,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/sunGlobalAnalysisEukaryotic2013/si/"
+                "si2.xlsx, si3.txt, si4.txt and si5.txt (Mol Cell Tables S2 to S5)"
+            ),
+            citation_key="sunGlobalAnalysisEukaryotic2013",
+            sha256="e748ef78e406e4b8d49cf1a522eb3c210204c8920f3485415291b11fc8bf6289",
+            method=(
+                "cDTA (4sU labeling, microarrays): per-ORF total level, labeled "
+                "level and degradation rate with their intervals and contrast "
+                "statistics, plus the Table S2 global folds; one "
+                "MRNATurnoverExperiment per stored comparison"
+            ),
+            page="Mol Cell 52:52 (doi:10.1016/j.molcel.2013.09.010); Tables S2 to S5",
+        ),
+    }
+}
+
+
+def verify_mrna_turnover_dataset(name: str, data_root: str) -> VerificationReport:
+    """One MRNA_TURNOVER_DATASETS entry's report: its loader's gate and the count pin."""
+    spec = MRNA_TURNOVER_DATASETS[name]
+    module = importlib.import_module(spec["verify_build_module"])
+    report = cast(
+        "VerificationReport",
+        module.verify_build(osp.join(data_root, spec["root"]), data_root=data_root),
+    )
+    report.add(registry_count_result(report, spec["expected_count"]))
+    return report
+
+
+def run_mrna_turnover(data_root: str) -> bool:
+    """Verify mRNA-turnover datasets (L0-L4) and write reports. True if all pass."""
+    all_passed = True
+    for name, spec in MRNA_TURNOVER_DATASETS.items():
+        report = verify_mrna_turnover_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Natural-isolate panels (De Chiara 2022): each record's genotype is one of the
 # 1,011 Peter 2018 isolates as a perturbation set off S288C, interned once per isolate
 # and shared by its records. The loader's own ``verify_build`` is the gate: it validates
@@ -5446,6 +5506,7 @@ def run_all(data_root: str) -> bool:
     phosphosite_ok = run_phosphosite_intensity(data_root)
     natural_isolate_panel_ok = run_natural_isolate(data_root)
     pooled_sort_seq_ok = run_pooled_sort_seq(data_root)
+    mrna_turnover_ok = run_mrna_turnover(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5476,6 +5537,7 @@ def run_all(data_root: str) -> bool:
         and phosphosite_ok
         and natural_isolate_panel_ok
         and pooled_sort_seq_ok
+        and mrna_turnover_ok
     )
 
 

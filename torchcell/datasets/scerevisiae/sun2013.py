@@ -75,8 +75,9 @@ import logging
 import os
 import os.path as osp
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 import openpyxl
@@ -118,12 +119,18 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import LevelResult, Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
     SourcedValue,
     audit_sourced_value,
+    library_available,
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -1037,3 +1044,241 @@ class MrnaTurnoverSun2013Dataset(ExperimentDataset):
 def audit_quotes(library_root: str | Path) -> list[LevelResult]:
     """Re-read every sourced quote against the sha256-pinned library mirror."""
     return [audit_sourced_value(value, library_root) for value in SOURCED_VALUES]
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4): the mRNA-turnover family gate plus this release's own pins
+# --------------------------------------------------------------------------- #
+#: Each stored quantity and the Table S2 column that summarizes its fold.
+S2_FOLD_FIELDS: dict[str, str] = {
+    "total_level": "total_level_fold",
+    "labeled_level": "labeled_level_fold",
+    "degradation_rate": "degradation_rate_fold",
+}
+#: Largest mean absolute difference, over the 46 deletion comparisons, between a Table
+#: S2 global fold and the median over ORFs of that quantity's per-ORF ``fold (real)``.
+#: Measured on the pinned release: 0.0176 (total level), 0.0085 (labeled level) and
+#: 0.0127 (degradation rate), against 0.07 to 0.28 for the nearest wrong Table S2 column
+#: (``experiments/database/scripts/sun2013_table_identity.py``), so 0.05 separates the
+#: assignment the loader uses from every other one.
+S2_FOLD_TOLERANCE = 0.05
+
+
+def _pair(phenotype: Mapping[str, Any]) -> tuple[str, str]:
+    """The released (condition, reference) labels a stored sample phenotype carries."""
+    summary = phenotype["global_fold_summary"]
+    return str(summary["condition"]), str(summary["reference"])
+
+
+def _l1_released_design_accounted(records: Sequence[Mapping[str, Any]]) -> LevelResult:
+    """L1: the stored comparisons are the released design minus the held-out ones."""
+    stored = sorted(_pair(rec["experiment"]["phenotype"]) for rec in records)
+    expected = sorted((c.condition, c.reference) for c in DESIGN if c.held_out is None)
+    held = [c.index for c in DESIGN if c.held_out is not None]
+    return LevelResult(
+        level=Level.L1,
+        name="released_design_accounted",
+        passed=stored == expected and len(expected) + len(held) == N_COMPARISONS,
+        message=(
+            f"{len(DESIGN)} released comparisons: {len(stored)} stored, "
+            f"{len(held)} held out (release rows {held})"
+        ),
+        details={
+            "released": len(DESIGN),
+            "stored": len(stored),
+            "held_out": held,
+            "unexpected": [list(p) for p in stored if p not in expected][:20],
+            "missing": [list(p) for p in expected if p not in stored][:20],
+        },
+    )
+
+
+def _n_cells(phenotype: MRNATurnoverPhenotype) -> int:
+    """Released cells one phenotype holds: every per-ORF value and the summary row."""
+    n = 0
+    for quantity in TABLE_QUANTITY.values():
+        for name in (quantity, f"{quantity}_lower", f"{quantity}_upper"):
+            n += len(getattr(phenotype, name) or {})
+        contrast = getattr(phenotype, f"{quantity}_contrast")
+        if contrast is not None:
+            n += sum(len(column) for column in contrast.model_dump().values())
+    if phenotype.global_fold_summary is not None:
+        n += len(S2_HEADER) - 2
+    return n
+
+
+def _l2_stored_cells_are_the_released_cells(
+    records: Sequence[Mapping[str, Any]], raw_dir: str | Path
+) -> LevelResult:
+    """L2: both phenotypes of every record equal a re-read of the build's raw files."""
+    summaries = read_table_s2(osp.join(raw_dir, osp.basename(S2_RELPATH)))
+    tables = {
+        quantity: read_table(osp.join(raw_dir, osp.basename(relpath)), relpath)[1]
+        for relpath, quantity in TABLE_QUANTITY.items()
+    }
+    by_pair = {_pair(rec["experiment"]["phenotype"]): rec for rec in records}
+    n_cells = 0
+    differing: list[dict[str, Any]] = []
+    for comparison in DESIGN:
+        if comparison.held_out is not None:
+            continue
+        record = by_pair.get((comparison.condition, comparison.reference))
+        if record is None:
+            differing.append({"index": comparison.index, "side": "absent"})
+            continue
+        blocks = {q: tables[q][comparison.index] for q in tables}
+        for side, stored in (
+            ("sample", record["experiment"]["phenotype"]),
+            ("reference", record["reference"]["phenotype_reference"]),
+        ):
+            released = phenotype_of(
+                comparison,
+                blocks,
+                summaries[comparison.index],
+                reference=side == "reference",
+            )
+            n_cells += _n_cells(released)
+            if MRNATurnoverPhenotype.model_validate(stored) != released:
+                differing.append({"index": comparison.index, "side": side})
+    return LevelResult(
+        level=Level.L2,
+        name="stored_cells_are_the_released_cells",
+        passed=n_cells > 0 and not differing,
+        message=(
+            f"{n_cells} released cells re-read over {len(by_pair)} records; "
+            f"{len(differing)} phenotypes differ"
+        ),
+        details={"n_cells": n_cells, "differing": differing[:20]},
+    )
+
+
+def _l2_rated_orfs_have_levels(records: Sequence[Mapping[str, Any]]) -> LevelResult:
+    """L2: every ORF with a rate has a total and a labeled level on the same side.
+
+    A statement about this release, measured on it (0 of 427,985 stored rates lack a
+    level): the rate is estimated from the two levels, so a rate beside an empty level
+    would mean the three tables are not row-aligned. An ORF with levels and no rate is
+    the ragged key the release carries and is not a finding.
+    """
+    n_rates = 0
+    missing: list[dict[str, Any]] = []
+    for index, record in enumerate(records):
+        for side, phenotype in (
+            ("sample", record["experiment"]["phenotype"]),
+            ("reference", record["reference"]["phenotype_reference"]),
+        ):
+            rated = set(phenotype["degradation_rate"])
+            n_rates += len(rated)
+            for name in ("total_level", "labeled_level"):
+                for orf in sorted(rated - set(phenotype[name])):
+                    missing.append(
+                        {"index": index, "side": side, "field": name, "orf": orf}
+                    )
+    return LevelResult(
+        level=Level.L2,
+        name="rated_orfs_have_levels",
+        passed=n_rates > 0 and not missing,
+        message=f"{n_rates} rates; {len(missing)} with no total or labeled level",
+        details={
+            "n_rates": n_rates,
+            "n_missing": len(missing),
+            "missing": missing[:20],
+        },
+    )
+
+
+def _l4_table_s2_folds_match_per_orf_medians(
+    records: Sequence[Mapping[str, Any]],
+) -> LevelResult:
+    """L4: Table S2's global folds agree with the per-ORF tables' median folds.
+
+    Table S2 and Tables S3 to S5 are separate released files. Over the deletion
+    records, each quantity's Table S2 fold is compared with the median over ORFs of
+    that quantity's stored ``fold_change``; the mean absolute difference per quantity
+    must stay within ``S2_FOLD_TOLERANCE``. This is the measurement the table-to-
+    quantity assignment rests on, since the legends of Tables S3 to S5 are not in the
+    mirror.
+    """
+    differences: dict[str, list[float]] = {quantity: [] for quantity in S2_FOLD_FIELDS}
+    for record in records:
+        if not record["experiment"]["genotype"]["perturbations"]:
+            continue
+        phenotype = record["experiment"]["phenotype"]
+        for quantity, field in S2_FOLD_FIELDS.items():
+            folds = phenotype[f"{quantity}_contrast"]["fold_change"].values()
+            differences[quantity].append(
+                abs(float(phenotype["global_fold_summary"][field]) - median(folds))
+            )
+    means = {
+        quantity: (sum(values) / len(values) if values else float("inf"))
+        for quantity, values in differences.items()
+    }
+    n = len(differences["degradation_rate"])
+    return LevelResult(
+        level=Level.L4,
+        name="table_s2_folds_match_per_orf_median_folds",
+        passed=all(value <= S2_FOLD_TOLERANCE for value in means.values()),
+        message=(
+            f"{n} deletion records; mean |Table S2 fold - median per-ORF fold| "
+            + ", ".join(f"{q} {v:.4f}" for q, v in means.items())
+            + f"; tolerance {S2_FOLD_TOLERANCE}"
+        ),
+        details={
+            "n_deletion_records": n,
+            "mean_abs_difference": means,
+            "tolerance": S2_FOLD_TOLERANCE,
+        },
+    )
+
+
+def verify_build(
+    dataset_root: str,
+    *,
+    data_root: str | None = None,
+    expected_count: int = EXPECTED_RECORDS,
+) -> VerificationReport:
+    """Run the L0-L4 gate on a built tree and write its report.
+
+    The mRNA-turnover family gate (``torchcell.verification.mrna_turnover``) runs L0,
+    the count and the shape rules every such store shares. This release adds its
+    accounting against the 53 released comparisons (L1), a re-read of every stored
+    cell from the build's own ``raw/`` files and the row alignment of the three
+    per-ORF tables (L2), the verbatim quotes (L3, when the library mirror is present)
+    and the agreement of Table S2 with Tables S3 to S5 (L4).
+    """
+    from torchcell.verification.mrna_turnover import verify_mrna_turnover_dataset
+    from torchcell.verification.runners import load_records
+
+    records = load_records(dataset_root)
+    raw_dir = osp.join(dataset_root, "raw")
+    verify_raw_files(raw_dir, {osp.basename(rel): sha for rel, sha in RAW_PINS.items()})
+    report = verify_mrna_turnover_dataset(
+        records,
+        dataset_name=osp.basename(osp.normpath(dataset_root)),
+        provenance=Provenance(
+            source_uri=f"$DATA_ROOT/{RAW_DIR_REL}/{S5_RELPATH}",
+            citation_key=CITATION_KEY,
+            sha256=S5_SHA256,
+            method=(
+                "cDTA (4sU labeling, microarrays): Tables S3 to S5 per-ORF total "
+                "level, labeled level and degradation rate with their intervals and "
+                "contrast statistics, Table S2 global folds; one MRNATurnoverExperiment "
+                "per stored comparison"
+            ),
+            page=f"Mol Cell 52:52 (doi:{DOI}); Tables S2 to S5",
+        ),
+        expected_count=expected_count,
+    )
+    report.add(_l1_released_design_accounted(records))
+    report.add(_l2_stored_cells_are_the_released_cells(records, raw_dir))
+    report.add(_l2_rated_orfs_have_levels(records))
+    library_root = osp.join(data_root or os.environ["DATA_ROOT"], "torchcell-library")
+    if library_available(library_root):
+        for result in audit_quotes(library_root):
+            report.add(result)
+    report.add(_l4_table_s2_folds_match_per_orf_medians(records))
+    preprocess = osp.join(dataset_root, "preprocess")
+    os.makedirs(preprocess, exist_ok=True)
+    with open(osp.join(preprocess, "verification_report.json"), "w") as handle:
+        handle.write(report.model_dump_json(indent=2))
+    return report

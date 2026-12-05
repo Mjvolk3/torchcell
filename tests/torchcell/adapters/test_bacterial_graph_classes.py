@@ -1719,11 +1719,13 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # 2019's genome architecture, joined after the bacterial ones. The pooled sort-seq
     # expression leaf (#991) and the biosensor fluorescence leaf (#990) sit directly
     # after the promoter-activity class they are siblings of; #921's phosphosite
-    # intensity phenotype sits beside the protein synthesis-rate leaf.
+    # intensity phenotype sits beside the protein synthesis-rate leaf, and
+    # #1323's mrna turnover phenotype directly after its protein counterpart.
     # Gasch 2017's full length single cell expression phenotype (#1294) is appended.
-    assert sources[-15:] == [
+    assert sources[-16:] == [
         "product titer phenotype",
         "protein turnover phenotype",
+        "mrna turnover phenotype",
         "protein synthesis rate phenotype",
         "phosphosite intensity phenotype",
         "flux phenotype",

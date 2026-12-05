@@ -162,6 +162,9 @@ from .muenzner2024 import ProteomeMuenzner2024Dataset as ProteomeMuenzner2024Dat
 from .muenzner2024 import (
     ProteomeTimecourseMuenzner2024Dataset as ProteomeTimecourseMuenzner2024Dataset,
 )
+from .mulleder2012 import (
+    AuxotrophyGrowthRateMulleder2012Dataset as AuxotrophyGrowthRateMulleder2012Dataset,
+)
 from .mulleder2016 import AminoAcidMulleder2016Dataset as AminoAcidMulleder2016Dataset
 from .nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset as NadalRibellesPerturbSeq2025Dataset,
@@ -459,6 +462,8 @@ mira2010_datasets = ["EnvChemgenMira2010Dataset"]
 
 momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
+mulleder2012_datasets = ["AuxotrophyGrowthRateMulleder2012Dataset"]
+
 sopko2006_datasets = ["OverexpressionToxicitySopko2006Dataset"]
 
 sousa2013b_datasets = ["EnvChemgenSousa2013bDataset"]
@@ -566,6 +571,7 @@ __all__ = (
     + mcglincy2021_datasets
     + mira2010_datasets
     + momen_roknabadi_datasets
+    + mulleder2012_datasets
     + sopko2006_datasets
     + sousa2013b_datasets
     + su2023_datasets

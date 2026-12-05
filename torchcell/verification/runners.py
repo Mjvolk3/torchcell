@@ -4307,6 +4307,53 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "auxotrophy_growth_rate_mulleder2012": {
+        "root": "data/torchcell/auxotrophy_growth_rate_mulleder2012",
+        # Supplementary Table 1: 16 marker strains (the prototroph and the 15
+        # combinations of his3, leu2, met15 and ura3) x 2 media columns (SC, SM), every
+        # released cell. Supplementary Table 2 (a hit list with no per-record value) is
+        # counted as released and not stored: preprocess/dropped_records.json.
+        "expected_count": 32,
+        "background_genes": frozenset(),
+        # An ABSOLUTE readout (#776): each reference is the prototroph's own rate in the
+        # same column. The condition is the medium alone; SC is the modal medium, so its
+        # 16 records are the measured base condition with no environmental edit, and each
+        # SM record is a base-medium swap.
+        "reference_centered": False,
+        "expected_unperturbed": 16,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/mullederPrototrophicDeletionMutant2012/"
+                "si/si1.md (raw mirror with manifest.json; the MinerU OCR of the "
+                "publisher's supplementary PDF si/si1.pdf, deposited beside it)"
+            ),
+            citation_key="mullederPrototrophicDeletionMutant2012",
+            sha256="21a0f9eb38807c43c95d9ed660cd3e4bae1b86f014e2aada94acac995d103c44",
+            method=(
+                "Supplementary Table 1 parsed from the sha256-pinned MinerU OCR text of "
+                "the supplementary PDF; the pinned header fixes the column order (SC "
+                "before SM) and exactly 16 data rows are required. One "
+                "EnvironmentResponseExperiment per (strain, medium) cell: the maximum "
+                "specific growth rate (h^-1, measurement_type growth_rate) with the "
+                "released STDEV as UncertaintyType.sample_sd, n_samples and sample_unit "
+                "sourced from the SI. Genotype = one ReleasedIdentifierPerturbation per "
+                "marker label of the Sample cell, stored as released (his3, leu2, met15, "
+                "ura3 are allele labels, not systematic names, so the genome-reference "
+                "rows report them and gate nothing); the prototroph row has an empty "
+                "genotype and is both a record and the reference of its column. "
+                "Environment = the SC recipe, or the SM recipe supplemented for exactly "
+                "the strain's markers; temperature and oxygen regime are typed "
+                "ProvenanceGaps"
+            ),
+            page=(
+                "Nat Biotechnol 2012 (doi:10.1038/nbt.2442); "
+                "Supplementary Table 1; "
+                "si1.pdf sha256=888e2ec0484dc42413cd0370cefad5466554842ec5e547eea3e58435fdf92fb0; "
+                "si1.md sha256=21a0f9eb38807c43c95d9ed660cd3e4bae1b86f014e2aada94acac995d103c44; "
+                "paper.md sha256=6c416dcf056537b4a7b0ca5f61d3775296fd90e131bd950752b2963d3a58b90f"
+            ),
+        ),
+    },
     "dna_damage_sensitivity_bennett2001": {
         "root": "data/torchcell/dna_damage_sensitivity_bennett2001",
         # Web Table A: 138 released rows x 6 agent columns = 828 ordinal grades, one

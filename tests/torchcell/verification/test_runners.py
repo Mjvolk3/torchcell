@@ -2726,6 +2726,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "env_chemgen_parsons2006": 300834,
         # #1045: every released cell, the 5% ethanol columns included (4,729 x 4 x 2)
         "env_chemgen_yoshikawa2009": 37832,
+        "auxotrophy_growth_rate_mulleder2012": 32,
         "barcode_intensity_kofoed2015": 2358,
         "barflex_colony_size_douglas2012": 422,
         "barflex_overexpression_douglas2012": 5256,
@@ -2923,7 +2924,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 16  # METABOLITE_DATASETS
         + 22  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
-        + 38  # ENVIRONMENT_RESPONSE_DATASETS
+        + 39  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

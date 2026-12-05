@@ -25,6 +25,7 @@ from torchcell.adapters import (
     AminoAcidMulleder2016Adapter,
     AminoAcidTengolics2024Adapter,
     AminoAcidYu2021Adapter,
+    AuxotrophyGrowthRateMulleder2012Adapter,
     BarcodeIntensityKofoed2015Adapter,
     BetaxanthinCachera2023Adapter,
     BiofuelTiterBrunk2016Adapter,
@@ -588,6 +589,9 @@ from torchcell.datasets.scerevisiae.muenzner2024 import (
     ProteomeMuenzner2024Dataset,
     ProteomeTimecourseMuenzner2024Dataset,
 )
+from torchcell.datasets.scerevisiae.mulleder2012 import (
+    AuxotrophyGrowthRateMulleder2012Dataset,
+)
 from torchcell.datasets.scerevisiae.mulleder2016 import AminoAcidMulleder2016Dataset
 from torchcell.datasets.scerevisiae.nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset,
@@ -759,6 +763,7 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     AminoAcidTengolics2024Dataset: AminoAcidTengolics2024Adapter,
     AminoAcidYu2021Dataset: AminoAcidYu2021Adapter,
+    AuxotrophyGrowthRateMulleder2012Dataset: AuxotrophyGrowthRateMulleder2012Adapter,
     BarcodeIntensityKofoed2015Dataset: BarcodeIntensityKofoed2015Adapter,
     BulkDilutionRnaseqSu2023Dataset: BulkDilutionRnaseqSu2023Adapter,
     CrisprOrfSmorfDeletionGuo2018Dataset: CrisprOrfSmorfDeletionGuo2018Adapter,

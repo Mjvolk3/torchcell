@@ -731,6 +731,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # mavor2016
         + 1  # mira2010
         + 1  # momenroknabadi2020
+        + 1  # mulleder2012
         + 1  # sopko2006
         + 1  # sousa2013b
         + 2  # sun2013
@@ -802,6 +803,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ProteomeTeyssonniere2024Dataset",
         "AminoAcidTengolics2024Dataset",
         "AminoAcidYu2021Dataset",
+        "AuxotrophyGrowthRateMulleder2012Dataset",
         "BulkDilutionRnaseqSu2023Dataset",
         "CrisprOrfSmorfDeletionGuo2018Dataset",
         "CrisprSgs1SubstitutionGuo2018Dataset",

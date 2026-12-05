@@ -391,6 +391,9 @@ from .muenzner2024_adapter import (
 from .muenzner2024_adapter import (
     ProteomeTimecourseMuenzner2024Adapter as ProteomeTimecourseMuenzner2024Adapter,
 )
+from .mulleder2012_adapter import (
+    AuxotrophyGrowthRateMulleder2012Adapter as AuxotrophyGrowthRateMulleder2012Adapter,
+)
 from .mulleder2016_adapter import (
     AminoAcidMulleder2016Adapter as AminoAcidMulleder2016Adapter,
 )
@@ -802,6 +805,8 @@ mavor2016_adapters = ["DmsUbiquitinMavor2016Adapter"]
 
 mira2010_adapters = ["EnvChemgenMira2010Adapter"]
 
+mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
+
 sopko2006_adapters = ["OverexpressionToxicitySopko2006Adapter"]
 
 sousa2013b_adapters = ["EnvChemgenSousa2013bAdapter"]
@@ -986,6 +991,7 @@ __all__ = (
     + lahtvee2017_adapters
     + mavor2016_adapters
     + mira2010_adapters
+    + mulleder2012_adapters
     + sopko2006_adapters
     + sousa2013b_adapters
     + sun2013_adapters

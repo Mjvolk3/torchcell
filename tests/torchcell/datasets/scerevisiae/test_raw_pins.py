@@ -102,6 +102,10 @@ def _pins_from_constants(
             }
             for name in DECHIARA_CLASSES
         },
+        "DmiDecourty2021Dataset": lambda: {m.ZIP_FILENAME: m.ZIP_SHA256},
+        "DmiPleiotropyCorrectedDecourty2021Dataset": lambda: {
+            m.ZIP_FILENAME: m.ZIP_SHA256
+        },
         "EnvChemgenCostanzo2021Dataset": lambda: {m._S1_FILENAME: m._S1_SHA256},
         "CrispriSegregantHale2024Dataset": lambda: {
             name: spec.sha256 for name, spec in m.RELEASED_FILES.items()
@@ -566,6 +570,14 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "PAPER_MD_REL",
         "PAPER_MD_SHA256",
         (("PDF_REL", "PDF_SHA256", "PDF_FILENAME"),),
+    ),
+    ("decourty2021", "DmiDecourty2021Dataset", "ZIP_REL", "ZIP_SHA256", ()),
+    (
+        "decourty2021",
+        "DmiPleiotropyCorrectedDecourty2021Dataset",
+        "ZIP_REL",
+        "ZIP_SHA256",
+        (),
     ),
     ("smith2006", "FattyAcidSmith2006Dataset", "XLS_REL", "XLS_SHA256", ()),
     ("smith2016", "CrispriChemgenSmith2016Dataset", "EFFECT_REL", "EFFECT_SHA256", ()),

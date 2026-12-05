@@ -805,6 +805,13 @@ MANIFEST_CHECKED_DOWNLOADS: list[
     ),
     ("su2023", "ScRnaseqSu2023Dataset", "TPM_REL", "TPM_SHA256", ()),
     (
+        "mavor2016",
+        "DmsUbiquitinMavor2016Dataset",
+        "DMSO_FLOORED_REL",
+        "DMSO_FLOORED_SHA256",
+        (),
+    ),
+    (
         "wildenhain2015",
         "EnvChemgenWildenhain2015Dataset",
         "AID_REL",

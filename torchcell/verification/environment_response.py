@@ -386,6 +386,14 @@ def _genotype_signature(
         # so it can only split a group and every other key is unchanged.
         if p.get("variant") is not None:
             ident = ident + (str(p["variant"]),)
+        # An added gene under its released variant label is that variant: a deep
+        # mutational scan measures MANY substitutions of one plasmid-borne gene (Mavor
+        # 2016: 'G75E' and 'Q2STOP' of ubiquitin), which agree on gene, kind and name
+        # and differ only in ``variant``. Declared only on ``GeneAdditionPerturbation``
+        # and absent (None) elsewhere, so every other key is unchanged, and a field
+        # can only split a group.
+        if p.get("variant") is not None:
+            ident = ident + (str(p["variant"]),)
         return ident
 
     return tuple(

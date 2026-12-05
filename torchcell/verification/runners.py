@@ -3500,6 +3500,65 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "dms_ubiquitin_mavor2016": {
+        "root": "data/torchcell/dms_ubiquitin_mavor2016",
+        # One record per (condition, substitution) cell that carries a fitness value:
+        # 5 matrices x 1,596 rows = 7,980 released cells, 973 of them '--' (no barcode
+        # or no competition reads), so 7,007 records (DMSO 1,449; caffeine 1,405; DTT
+        # 1,401; hydroxyurea 1,389; MG132 1,363). Rules + counts:
+        # preprocess/dropped_records.json.
+        "expected_count": 7007,
+        # The library ubiquitin is plasmid-borne and is the only perturbation, so no
+        # background gene needs excluding; SUB328's ubi1 to ubi4 deletions ride on the
+        # reference's StrainBackground.
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/mavorDeterminationUbiquitinFitness2016/code/"
+                "{DMSO,Caffeine,DTT,HU,MG132}_floored.csv (raw mirror; retrieved from "
+                "https://github.com/fraser-lab/PUBS2014 at commit "
+                "f7728d7b3db0eeba948edaf153023619c9e3acec, the repository the Materials "
+                "and methods names)"
+            ),
+            citation_key="mavorDeterminationUbiquitinFitness2016",
+            method=(
+                "EMPIRIC-BC deep mutational scan of ubiquitin in SUB328 under DMSO 0.5%, "
+                "caffeine 7.5 mM, DTT 1 mM, hydroxyurea 25 mM and MG132 50 uM. "
+                "environment_response = the released matrix cell VERBATIM "
+                "(measurement_type=relative_fitness, assay_type="
+                "pooled_competitive_growth_barcode): barcode scores 'log2(Mutant Slope/ WT "
+                "Slope)' averaged to the amino acid level, floored by the authors at -0.5 "
+                "('we set a minimum fitness score of -0.5'). Genotype = one "
+                "GeneAdditionPerturbation, the plasmid-borne library ubiquitin "
+                "(N18BC-UbLib), with the released row label verbatim in `variant` (G75E, "
+                "Q2STOP, and the wild-type labels such as K48K); placement is a typed "
+                "ProvenanceGap (no construct sequence released). Environment = SD + G418 "
+                "with the condition's compound as a SmallMoleculePerturbation; the "
+                "competition temperature is a typed gap. Reference = wild-type ubiquitin "
+                "in SUB328 under the same condition, 0 by the score's definition. "
+                "n_samples=3 biological replicates for DMSO ('Scores presented are the "
+                "average of three biological replicates'), a typed gap for the other four "
+                "conditions. The 6,262 released standard-deviation cells are NOT stored: "
+                "neither the paper nor the mirrored README states the statistic or its n, "
+                "so each record holds ProvenanceGap(deferred_pending_source_review) on "
+                "environment_response_uncertainty and the count is written to "
+                "dropped_records.json"
+            ),
+            page=(
+                "eLife 2016 5:e15802 (doi:10.7554/eLife.15802); DMSO_floored.csv "
+                "sha256=6c8e27ceae59e61d1efba05efe40fe50734d706991f9ba1df1403aad03bf2cb6, "
+                "Caffeine_floored.csv "
+                "sha256=1381df770fa87dbe303b06ccb03fa57add9d0a60ed622dbf4e5a78086c6cd321, "
+                "DTT_floored.csv "
+                "sha256=1339c7a975f00e76f0552e8a134cdf2ea045b24be4b80d89130b94d1a8187a9f, "
+                "HU_floored.csv "
+                "sha256=3ccb70ad77dae13853067765db80289b4cda803b3a9eb5ef1484aaf25c5d38d5, "
+                "MG132_floored.csv "
+                "sha256=94f7436b0a6989615f486215a9f77386a65db7d5d386da00795fad1d355e7ad4; "
+                "paper.md sha256=22b3f265ca135f11fbe924fea9abc1c7c452f992e118d361a105e145fd30dc0f"
+            ),
+        ),
+    },
     "env_chemgen_mira2010": {
         "root": "data/torchcell/env_chemgen_mira2010",
         # every gene row of Table S1, counted from the pinned bytes: 629 graded

@@ -107,6 +107,7 @@ from .martinperez2017 import (
 from .martinperez2017 import (
     ProteomeTimecourseMartinPerez2017Dataset as ProteomeTimecourseMartinPerez2017Dataset,
 )
+from .mavor2016 import DmsUbiquitinMavor2016Dataset as DmsUbiquitinMavor2016Dataset
 from .mcglincy2021 import (
     CrispriGuideFitnessMcGlincy2021Dataset as CrispriGuideFitnessMcGlincy2021Dataset,
 )
@@ -363,6 +364,8 @@ guo2018_datasets = [
     "CrisprOrfSmorfDeletionGuo2018Dataset",
 ]
 
+mavor2016_datasets = ["DmsUbiquitinMavor2016Dataset"]
+
 mcglincy2021_datasets = ["CrispriGuideFitnessMcGlincy2021Dataset"]
 
 mira2010_datasets = ["EnvChemgenMira2010Dataset"]
@@ -443,6 +446,7 @@ __all__ = (
     + dong_datasets
     + dutta2026_datasets
     + guo2018_datasets
+    + mavor2016_datasets
     + mcglincy2021_datasets
     + mira2010_datasets
     + momen_roknabadi_datasets

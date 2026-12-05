@@ -313,6 +313,9 @@ from .martinperez2017_adapter import (
 from .martinperez2017_adapter import (
     ProteomeTimecourseMartinPerez2017Adapter as ProteomeTimecourseMartinPerez2017Adapter,
 )
+from .mavor2016_adapter import (
+    DmsUbiquitinMavor2016Adapter as DmsUbiquitinMavor2016Adapter,
+)
 from .mcglincy2021_adapter import (
     CrispriGuideFitnessMcGlincy2021Adapter as CrispriGuideFitnessMcGlincy2021Adapter,
 )
@@ -704,6 +707,8 @@ jakobson2025_adapters = ["ProteomeSegregantJakobson2025Adapter"]
 
 kofoed2015_adapters = ["BarcodeIntensityKofoed2015Adapter", "PBodyKofoed2015Adapter"]
 
+mavor2016_adapters = ["DmsUbiquitinMavor2016Adapter"]
+
 mira2010_adapters = ["EnvChemgenMira2010Adapter"]
 
 sun2013_adapters = ["MrnaTurnoverContrastSun2013Adapter", "MrnaTurnoverSun2013Adapter"]
@@ -859,6 +864,7 @@ __all__ = (
     + gibney2013_adapters
     + jakobson2025_adapters
     + kofoed2015_adapters
+    + mavor2016_adapters
     + mira2010_adapters
     + sun2013_adapters
     + tengolics2024_adapters

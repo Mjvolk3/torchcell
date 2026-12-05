@@ -484,8 +484,10 @@ def read_table_s5(path: str | Path) -> list[TableRow]:
     """Every gene row of Table S5, in sheet order, after checking the header exactly.
 
     A count cell that is not an integer and a gene cell that is not a string both
-    raise: nothing is coerced and no row is skipped. The header check fixes the sheet
-    width, since a read-only sheet pads every row to it.
+    raise: nothing is coerced and no row is skipped. A gene identifier printed on two
+    rows also raises, because the phenotype is keyed by gene and a second row would
+    silently replace the first; the released table has none. The header check fixes
+    the sheet width, since a read-only sheet pads every row to it.
     """
     workbook = openpyxl.load_workbook(path, read_only=True)
     sheet = workbook[TABLE_S5_SHEET]
@@ -498,10 +500,17 @@ def read_table_s5(path: str | Path) -> list[TableRow]:
                 f"{cells[row_index]!r}"
             )
     rows: list[TableRow] = []
+    first_row: dict[str, int] = {}
     for row_index, row in enumerate(cells[FIRST_DATA_ROW:], start=FIRST_DATA_ROW):
         gene = row[0]
         if not isinstance(gene, str):
             raise ValueError(f"Table S5 row {row_index + 1} has gene cell {gene!r}")
+        if gene in first_row:
+            raise ValueError(
+                f"Table S5 row {row_index + 1} repeats gene {gene!r} of row "
+                f"{first_row[gene]}; a gene-keyed phenotype cannot hold both rows"
+            )
+        first_row[gene] = row_index + 1
         counts = row[1 : 1 + N_COUNT_COLUMNS]
         for value in counts:
             if type(value) is not int:

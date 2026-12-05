@@ -213,6 +213,16 @@ def test_reader_refuses_a_gene_cell_that_is_not_a_string(tmp_path: Path) -> None
     assert str(err.value) == "Table S5 row 9 has gene cell 7"
 
 
+def test_reader_refuses_a_gene_printed_on_two_rows(tmp_path: Path) -> None:
+    path = _workbook(tmp_path / "dup.xlsx", genes=("YAL001C", "YBR020W", "YAL001C"))
+    with pytest.raises(ValueError) as err:
+        read_table_s5(path)
+    assert str(err.value) == (
+        "Table S5 row 10 repeats gene 'YAL001C' of row 8; a gene-keyed phenotype "
+        "cannot hold both rows"
+    )
+
+
 # ---- ledger ---------------------------------------------------------------------- #
 def test_ledger_ties_stored_and_held_out_to_released(tmp_path: Path) -> None:
     ledger = build_ledger(_rows(tmp_path), NAME)

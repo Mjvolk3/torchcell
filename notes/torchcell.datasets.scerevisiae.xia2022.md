@@ -23,3 +23,11 @@ Store: `$DATA_ROOT/data/torchcell/proteome_xia2022` (ProteomeXia2022Dataset), bu
 | L4 | gene_containment_scmd_ohya2005 | finding (reported, not gated): 0 deletion genes, nothing to compare |
 
 Not stored: the mRNA profiles of si/si6.xlsx (9 profiles, 5401 mRNAs), no served leaf for mRNA molecules per cell (see `preprocess/dropped_records.json`).
+
+## 2026.12.05 - Independent review
+
+Recount of `si/si4.xlsx` (sha256 `4e6e2eb7...`), read independently with openpyxl: one sheet, 2821 protein rows (index 1 to 2821, contiguous), 27 sample columns, 58551 values, 17616 empty cells, no zero, no negative, no column past `Categories`, 2821 unique accessions. The store holds 27 records and 58551 values; every record's `protein_abundance` equals its released column exactly (27 of 27 compared). Quotes re-read against the mirror: the culture, feed and trace-metal quotes in `paper.md` (sha256 `b880cb65...`) and all five description quotes in `si/si3.docx` are verbatim.
+
+Fixed: the not-stored accounting now names, with counts, what the release carries beyond the mRNA table. `si/si8.zip` (Supplementary Software) holds `TotalProteinMeasured.csv`, 59 total-protein fractions; the triples of S1 to S27 average to Supplementary Table 6 (29.9, 31.2, 37.1, 41.9, 32.0, 37.8, 39.1, 41.9, 39.1 percent), so 27 are per-sample measurements of these records with no served leaf (owner decision). Also counted: Supplementary Table 6 (36 aggregate values), `si5.xlsx` gene lists (3556 rows), `si7.xlsx` (derived), and the deposits outside the SI (PRJNA523289, PXD012891, MTBLS697). The growth-rate note now says the workbook rates are measured specific growth rates (AVG +/- SD in Supplementary Table 6), stored as `dilution_rate_per_hour` because the paper states no per-condition setpoint.
+
+Rebuild: slurm job 8556 (`--retire-existing --verify`), 27 records, 2821 keys; family verifier job 8557, passed.

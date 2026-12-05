@@ -1,0 +1,438 @@
+{
+  "record_version": 1,
+  "slug": "mrna-turnover-leaf",
+  "date": "2026-12-04",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "44b5a2ecab6ca59cd81a79c89760fe153d531a0b",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "e5dd5d4a87439e9f961dab9d82bb928e08b859be63bda525795c6b2c859cecfb",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'mrna_turnover': MRNATurnoverExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "d86d3622677f70450805dbfe49b6927ba4ba7042d4c644013b8abbcfd12c818b",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'mrna_turnover': MRNATurnoverExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "c428f6903eea77d2087f6ae029886945b3399efdf0cfb320322bfd035b97756f",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['MRNATurnoverExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "690f37a9cfbaa1e9459dfe941adcfc079ab0b416e6015eecc47840b359c86912",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['MRNATurnoverExperiment']"
+      ]
+    },
+    {
+      "symbol": "MRNAContrastCall",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "c30af91ba3b71926d0b669854e18237853935f2df0c1e2e9c527c7c22fc2e38b",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MRNAContrastStatistics",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "7d9071a1ffb96b7e42b0151a426d89d21a50eb33a08fb1ab185978f3a46c4b35",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MRNAGlobalFoldSummary",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "e97e7cfac70db29ede0e3e09587322b8a619fc4b457b79dc4bdddb672f0af85b",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MRNATurnoverExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "a1c7867a575894b7b0ca63cc88481676b4caa4fa1a964c69ea9e6cc73e07e1f3",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MRNATurnoverExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "d5ffddb18c40a476d0d5e5a608cbabf98385aa74c3c1421ee176be3236e04e93",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MRNATurnoverPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "9d876ead348cef015d2f4551220f2aa200abe945140d7bdb87652694bdc01173",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "5a3ce5289979358a05c492e1f03205fca78252360006009773a16a36b67dcfd2",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['MRNATurnoverPhenotype']"
+      ]
+    }
+  ],
+  "correctness_argument": "Sun 2013 (issue #1323, candidate gate G5 gap) releases, per ORF and per strain, a total mRNA level, the level of the mRNA labeled during a 6 min 4sU pulse, and the degradation rate estimated from the two (cDTA). No served leaf states an mRNA degradation RATE: every expression leaf holds a standing level or a ratio of levels, and ProteinTurnoverPhenotype and ProteinSynthesisRatePhenotype are keyed and defined for proteins (pulse-SILAC, ribosome profiling), a different molecule and a different technology. Constitution principle 9 places a different physical measurement in its own leaf, so MRNATurnoverPhenotype is a sibling of ProteinTurnoverPhenotype and follows its shape: degradation_rate is the primary label, the total and labeled levels are companions on the same record because one labeled culture yields all three, and a published interval is stored as lower and upper bounds with confidence_level and interval_method (FluxPhenotype's lossless triple) rather than inverted into a standard deviation. MRNAContrastStatistics holds the released sample-versus-reference columns (two folds, logFC, t, P.Value, adj.P.Val, B, the call) one ragged map per column, and MRNAGlobalFoldSummary holds the release's per-condition row of global folds, because principle 2 stores every released value and neither can be recomputed from the stored levels. The change is additive: six new symbols and one new member in each of the five type unions and maps; no served class, field or enum member changes. Limits stated in the leaf: the center is not required to lie inside its interval (19,527 of the 1,361,045 released intervals exclude their own median), and rate_time_unit and labeling_time_minutes are set or carry a typed gap, never a silent None. The assignment of Sun 2013's three unlabeled per-ORF tables to total level, labeled level and degradation rate is measured from the pinned files by experiments/database/scripts/sun2013_table_identity.py (the table legends are on a publisher page a script cannot fetch); the leaf's field names do not depend on that assignment, only the loader's mapping does.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": 6.0,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "sunGlobalAnalysisEukaryotic2013",
+        "sha256": "f9be7b00aa2786b596acc709acfd871c70eabab68b4821991f7fdfd1e9843db7",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Results",
+        "retrieved": null
+      },
+      "quote": "Briefly, RNA was metabolically labeled with 4sU for 6 min,",
+      "note": null
+    },
+    {
+      "value": "Miller et al. (2011), Supplemental Experimental Procedures",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "sunGlobalAnalysisEukaryotic2013",
+        "sha256": "f9be7b00aa2786b596acc709acfd871c70eabab68b4821991f7fdfd1e9843db7",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Experimental Procedures, 'cDTA Data Analysis'",
+        "retrieved": null
+      },
+      "quote": "DRs and SRs were obtained as described in the Supplemental Experimental Procedures of Miller et al. (2011).",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the degradation rates on ProteinTurnoverPhenotype",
+      "why_rejected": "Its keys are protein locus tags and its measurement is a protein label chase; reusing it for an mRNA rate would give one field two meanings (principle 9) and it has no place for the total and labeled RNA levels or the released contrast statistics."
+    },
+    {
+      "alternative": "Three dataset classes on existing microarray expression leaves, one per table",
+      "why_rejected": "MicroarrayExpressionPhenotype has no interval, t, adjusted p-value, log-odds or call field, so released columns would be dropped, and a degradation rate is not an expression level; the three vectors are also one measurement of one culture."
+    },
+    {
+      "alternative": "A generic per-quantity leaf with a quantity enum",
+      "why_rejected": "One value field whose meaning depends on an enum breaks one fact, one field (principle 5) and the label_name convention."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/sun2013.py",
+      "dataset_classes": [
+        "MrnaTurnoverSun2013Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "MRNAContrastCall",
+        "MRNAContrastStatistics",
+        "MRNAGlobalFoldSummary",
+        "MRNATurnoverExperiment",
+        "MRNATurnoverExperimentReference",
+        "MRNATurnoverPhenotype"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

@@ -371,6 +371,15 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "generation_time_minutes": 21.5,
         "measurement_type": "ribosome_profiling_footprint_density",
     },
+    # #1323: the rate's time unit and the labeling time are stated or carry a gap, and
+    # the generic builder leaves both None.
+    "torchcell.datamodels.schema.MRNATurnoverPhenotype": {
+        "degradation_rate": {"YAL001C": 0.062},
+        "measurement_type": "cdta_4su_labeling_microarray_median_over_replicates",
+        "rate_time_unit": "per_minute",
+        "labeling_time_minutes": 6.0,
+        "n_replicates": 2,
+    },
     # #921: a site's key must be its own (proteins|residue|positions) and its window
     # must center on its residue, so the phosphosite family carries a released row
     # (Potel 2018 Table 2, gnd S86) rather than generic placeholders.

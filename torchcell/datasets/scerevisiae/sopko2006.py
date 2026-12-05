@@ -32,13 +32,20 @@ and ``screen_id`` says which table a record came from (``"Table S6"`` or
 table and not a second experiment). A systematic name a table lists more than once is
 one record per row, with the one-based sheet row in ``replicate_id``.
 
-WHAT IS NOT STORED -- Table S7 (184 strain rows) and Table S8 (120 strain rows), and
-the Table S9 columns that restate them, are morphology and cell-cycle phenotypes of a
-different kind; no served phenotype class holds an eye-scored categorical morphology
-descriptor or a DNA-content shift, so they are counted in the ledger
-(``n_released_rows_not_stored``) and left for a schema decision. The remaining Table
-S9 columns are other publications' data. The 4511 strains of the array that were not
-toxic have no released row: the release lists only the confirmed slow growers.
+WHAT IS NOT STORED -- Table S7 (184 strain rows) and Table S8 (120 strain rows) are
+morphology and cell-cycle phenotypes of a different kind; no served phenotype class
+holds an eye-scored categorical morphology descriptor or a DNA-content shift, so they
+are counted in the ledger (``n_released_rows_not_stored``) and left for a schema
+decision. The Table S9 columns of the same kind are held out by the same rule; they
+are cells of stored Table S9 rows, not extra rows. Its 'oe phenotype' column has a
+morphology summary on 184 rows: 183 are Table S7 strains, and YMR052C-A ('hyperpol')
+is not in Table S7, which lists YLR006C instead (a strain Table S9 lacks). Its 'FACS'
+column has a value on 120 rows, the same 120 strains as Table S8 (9 of which Table S7
+does not list, although the paper says the FACS strains were the 184 with a
+morphological abnormality). The 'LF/GF?' (45 rows) and 'complex based on YPD?' (25
+rows) columns are the authors' annotations, and the remaining Table S9 columns are
+other publications' data. The 4511 strains of the array that were not toxic have no
+released row: the release lists only the confirmed slow growers.
 
 SCHEMA PLACEMENT -- existing classes only. The perturbation is a
 ``GeneAdditionPerturbation`` (an extra native copy on its own replicon; the promoter

@@ -340,6 +340,7 @@ def _pins_from_constants(
         "ScRnaseqSu2023Dataset": lambda: dict(m.RAW_PINS),
         "TrnaFitnessDomingo2018Dataset": lambda: {m.TABLE_FILENAME: m.TABLE_SHA256},
         "OverexpressionToxicitySopko2006Dataset": lambda: dict(m.RAW_PINS),
+        "SegregantGrowthBloom2013Dataset": lambda: dict(m.RAW_FILES),
     }
     return by_class[cls.__name__]()
 

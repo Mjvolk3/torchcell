@@ -583,3 +583,91 @@ def test_the_pinned_release_has_the_recorded_counts_and_named_cells() -> None:
     assert int(second["rna_count"]) == 91 and pd.isna(second["dna_count"])
     assert design["singleVariantTiles_00005"].startswith("GGCGCGCCCCCCCTTCAAATTGCC")
     assert len(design["singleVariantTiles_00005"]) == 152
+
+
+# --------------------------------------------------------------------------- #
+# The family runner and the build's verification entry point
+# --------------------------------------------------------------------------- #
+def test_the_family_runner_verifies_the_store_it_is_pointed_at(
+    data_root: Path,
+    dataset: r.PooledBarcodeMpraRenganaath2020Dataset,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``verify_pooled_barcode_mpra_dataset`` re-reads the store's own ``raw/`` for L2.
+
+    Every level is in the report once and passes on the ten-record store: four records
+    carry the release's empty DNA cell as a typed gap, and the two samples that state
+    no DNA count are reported by L4, not refused.
+    """
+    from torchcell.verification import runners
+
+    name = "pooled_barcode_mpra_renganaath2020"
+    spec = dict(runners.POOLED_BARCODE_MPRA_DATASETS[name])
+    assert spec["expected_count"] == 148034 == 6463 * 14 + 9592 * 6
+    spec["expected_count"] = len(dataset)
+    monkeypatch.setitem(runners.POOLED_BARCODE_MPRA_DATASETS, name, spec)
+    report = runners.verify_pooled_barcode_mpra_dataset(
+        name, str(data_root), abs_root=str(data_root / "store")
+    )
+    assert [result.name for result in report.results] == [
+        "structural",
+        "count",
+        "sample_key_uniqueness",
+        "value_fidelity",
+        "units_declared",
+        "sequence_is_the_genotype",
+        "count_is_stated_or_gapped",
+        "released_counts",
+        "sample_coverage",
+    ]
+    assert report.passed, [x.message for x in report.results if not x.passed]
+    by_name = {result.name: result for result in report.results}
+    assert by_name["count"].details == {"observed": 10, "expected": 10}
+    assert by_name["value_fidelity"].details["n_values"] == 16
+    assert by_name["count_is_stated_or_gapped"].details["n_gapped"] == {
+        "rna_count": 0,
+        "dna_count": 4,
+    }
+    assert by_name["released_counts"].details["n_released"] == 10
+    assert by_name["released_counts"].details["n_absent_agree"] == 4
+    assert by_name["sample_coverage"].details["n_samples_without_dna"] == 2
+
+
+def test_the_family_runner_fails_a_store_whose_count_is_not_the_oracle(
+    data_root: Path, dataset: r.PooledBarcodeMpraRenganaath2020Dataset
+) -> None:
+    """Against the release's literal 148,034 the ten-record store fails L1 count only."""
+    from torchcell.verification import runners
+
+    report = runners.verify_pooled_barcode_mpra_dataset(
+        "pooled_barcode_mpra_renganaath2020",
+        str(data_root),
+        abs_root=str(data_root / "store"),
+    )
+    assert [x.name for x in report.results if not x.passed] == ["count"]
+
+
+def test_run_verification_writes_the_report_beside_the_store(
+    data_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The build's ``--verify`` entry point verifies the registry root under DATA_ROOT."""
+    from torchcell.verification import runners
+
+    name = "pooled_barcode_mpra_renganaath2020"
+    built = r.PooledBarcodeMpraRenganaath2020Dataset(
+        root=str(data_root / r.DATASET_ROOT_REL)
+    )
+    spec = dict(runners.POOLED_BARCODE_MPRA_DATASETS[name])
+    spec["expected_count"] = len(built)
+    monkeypatch.setitem(runners.POOLED_BARCODE_MPRA_DATASETS, name, spec)
+    report = r.run_verification()
+    assert report.passed
+    assert report.dataset_name == "PooledBarcodeMpraRenganaath2020Dataset"
+    written = sorted(
+        p.name for p in (data_root / r.DATASET_ROOT_REL / "preprocess").iterdir()
+    )
+    assert any(name_.endswith(".json") for name_ in written), written
+    monkeypatch.setattr(
+        runners, "verify_pooled_barcode_mpra_dataset", lambda *a, **k: report
+    )
+    assert runners.run_pooled_barcode_mpra(str(data_root)) is True

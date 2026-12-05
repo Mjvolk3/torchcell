@@ -1720,7 +1720,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # expression leaf (#991) and the biosensor fluorescence leaf (#990) sit directly
     # after the promoter-activity class they are siblings of; #921's phosphosite
     # intensity phenotype sits beside the protein synthesis-rate leaf.
-    assert sources[-14:] == [
+    # #1427's pooled barcode mpra phenotype sits after its sort-seq sibling.
+    assert sources[-15:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "protein synthesis rate phenotype",
@@ -1728,6 +1729,7 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "flux phenotype",
         "promoter activity phenotype",
         "pooled sort seq expression phenotype",
+        "pooled barcode mpra phenotype",
         "biosensor fluorescence phenotype",
         "bacterial morphology phenotype",
         "mrna number fraction phenotype",

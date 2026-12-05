@@ -83,7 +83,6 @@ def _pins_from_constants(
             name: m.RAW_SHA256[name] for name in m.RAW_FILES
         },
         "PooledPromoterExpressionVaishnav2022Dataset": lambda: dict(m.RAW_FILES),
-        "PooledBarcodeMpraRenganaath2020Dataset": lambda: dict(m.RAW_FILES),
         "IsolateGrowthPeter2018Dataset": lambda: {
             m.PHENO_NAME: m.PHENO_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
@@ -218,6 +217,7 @@ def _pins_from_constants(
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
+        "PooledBarcodeMpraRenganaath2020Dataset": lambda: dict(m.RAW_FILES),
     }
     return by_class[cls.__name__]()
 

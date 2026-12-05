@@ -657,3 +657,19 @@ class PooledBarcodeMpraRenganaath2020Dataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """Experiment construction is inline in ``process`` for this dataset."""
         raise NotImplementedError
+
+
+def run_verification(data_root: str | None = None) -> Any:
+    """Run the pooled barcode-count MPRA verifier (L0-L4) on the built dev LMDB."""
+    from torchcell.verification.runners import (
+        _write_report,
+        verify_pooled_barcode_mpra_dataset,
+    )
+
+    base = data_root or os.environ["DATA_ROOT"]
+    root = osp.join(base, DATASET_ROOT_REL)
+    report = verify_pooled_barcode_mpra_dataset(
+        "pooled_barcode_mpra_renganaath2020", base, abs_root=root
+    )
+    _write_report(report, osp.join(root, "preprocess"))
+    return report

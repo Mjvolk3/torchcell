@@ -57,3 +57,12 @@ Built under slurm (jobs 8510, 8511, `--retire-existing --verify`); reports from 
 | L1/L4 | canonical_gene_names, current_genome_genes | reported, not gated: 70 names absent from current genome over 72 records | reported, not gated: 71 names over 148 records |
 
 Total stored: 13,735 records. No record is dropped for failing to resolve against the genome.
+
+## 2026.12.05 - Independent review
+
+- Recount from the deposit: Table S2 `si/si2.xlsx` has 1,025 + 2,684 + 517 + 1 + 224 = 4,451 rows; 4,227 x 3 + 224 x 2 = 13,129 cells. The OCR `si/si1.md` carries Table S1 (6 factors), Table S3 (164 rows x 3) and Table S4 (36 rows x 3) = 606 cells. Released per-record cells 13,735; stored 4,833 + 8,902 = 13,735; difference 0.
+- The 26 non-systematic name cells (`VBR285W`, `YFLOOIW`, `YJR033c`, ...) are in the workbook as listed; the loader does not rewrite them.
+- Held out, unchanged: Table S6 `si/si3.xlsx`, 8 replicate RNA-seq samples x 6,532 genes (52,256 FPKM cells; earlier text said 6,531), FPKM + 1 ("To avoid infinite fold changes, a value of one was added to all the FPKM values."). The served `RNASeqExpressionPhenotype` stores TPM; an FPKM carrier is an owner decision.
+- Fixed: Table S4 records take `n_samples` from the tolerant screen's "(n = 3)" sentence instead of the sensitive screen's (value unchanged).
+- All 27 `SourcedValue` quotes found verbatim in `paper.md` / `si/si1.md` at the pinned sha256.
+- Rebuilt under slurm (jobs 8512, 8513, `--retire-existing --verify`): 4,833 and 8,902 records. The family runner, rerun under `srun`, passes both stores; `canonical_gene_names` and `current_genome_genes` (70 and 71 names) are listed as findings, not gates.

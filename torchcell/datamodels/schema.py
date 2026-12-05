@@ -11880,6 +11880,284 @@ class ProteinSynthesisRatePhenotype(Phenotype, ModelStrict):
 # --- end #857 ------------------------------------------------------------------- #
 
 
+# --- begin #1323: the mRNA turnover family ------------------------------------- #
+class MRNAContrastCall(StrEnum):
+    """The per-gene call a release attaches to a sample-versus-reference contrast.
+
+    The members are the three tokens Sun 2013 prints in its ``significance
+    (normalized)`` columns, verbatim. A gene the release gives no call (``NA``) is not
+    a key of the map that holds these.
+    """
+
+    not_significant = "not"
+    induced = "induced"
+    repressed = "repressed"
+
+
+class MRNAContrastStatistics(ModelStrict):
+    """The released per-gene statistics of ONE quantity, sample against reference.
+
+    A turnover study that contrasts a strain with its wild type usually releases the
+    contrast as well as the two levels: a fold change, a moderated test and a call.
+    They are stored as released, one ragged map per released column, because a column
+    can be empty for a gene whose neighbor is not (a fold that needs both sides is
+    absent where the test statistic of the fit is present). Nothing here is recomputed
+    from the stored levels.
+    """
+
+    fold_change: dict[str, float] = Field(
+        description="gene -> sample/reference fold on the released absolute scale "
+        "(Sun 2013 'fold (real)')"
+    )
+    fold_change_normalized: dict[str, float] = Field(
+        description="gene -> the fold after the source's between-sample "
+        "normalization (Sun 2013 'fold (normalized)')"
+    )
+    log_fold_change: dict[str, float] = Field(
+        description="gene -> the log fold change the test was run on (Sun 2013 "
+        "'logFC'); the base is the source's and is stated on the record's "
+        "measurement_type or carried as a gap there"
+    )
+    t_statistic: dict[str, float] = Field(
+        description="gene -> the test statistic of the contrast (Sun 2013 't')"
+    )
+    p_value: dict[str, float] = Field(
+        description="gene -> the unadjusted p-value, a probability in [0, 1]"
+    )
+    adjusted_p_value: dict[str, float] = Field(
+        description="gene -> the multiple-testing adjusted p-value, in [0, 1]"
+    )
+    log_odds: dict[str, float] = Field(
+        description="gene -> the log-odds of differential signal (Sun 2013 'B')"
+    )
+    call: dict[str, MRNAContrastCall] = Field(
+        description="gene -> the released call (not / induced / repressed)"
+    )
+
+    @model_validator(mode="after")
+    def validate_contrast(self) -> "MRNAContrastStatistics":
+        """Finite values everywhere; the two p-value maps hold probabilities."""
+        for name in (
+            "fold_change",
+            "fold_change_normalized",
+            "log_fold_change",
+            "t_statistic",
+            "p_value",
+            "adjusted_p_value",
+            "log_odds",
+        ):
+            for key, value in getattr(self, name).items():
+                if math.isnan(value) or math.isinf(value):
+                    raise ValueError(f"{name} for {key} must be finite")
+        for name in ("p_value", "adjusted_p_value"):
+            for key, value in getattr(self, name).items():
+                if not 0.0 <= value <= 1.0:
+                    raise ValueError(f"{name} for {key} must lie in [0, 1]")
+        return self
+
+
+class MRNAGlobalFoldSummary(ModelStrict):
+    """One row of a per-condition summary of global folds against the reference.
+
+    Sun 2013 Table S2 gives, for each strain or treatment, the fold of the total
+    level, the labeled level, their ratio, the degradation rate, the half-life and the
+    synthesis rate against the reference, each with a standard deviation. These are
+    properties of the whole contrast, not of a gene, and the per-gene tables do not
+    carry the synthesis-rate or half-life fold at all, so the row is stored on the
+    record it summarizes. ``condition`` and ``reference`` are the release's own labels.
+    """
+
+    condition: str = Field(description="the release's label of the sample, verbatim")
+    reference: str = Field(description="the release's label of the reference, verbatim")
+    theoretical_total_level_fold: float = Field(
+        description="total-level fold computed from the measured synthesis and "
+        "degradation rates (Sun 2013 'theoretical.TE.folds')"
+    )
+    total_level_fold: float = Field(description="measured total-level fold")
+    total_level_fold_sd: float = Field(description="its standard deviation")
+    labeled_level_fold: float = Field(description="measured labeled-level fold")
+    labeled_level_fold_sd: float = Field(description="its standard deviation")
+    labeled_to_total_ratio_fold: float = Field(
+        description="fold of the labeled/total ratio"
+    )
+    labeled_to_total_ratio_fold_sd: float = Field(description="its standard deviation")
+    degradation_rate_fold: float = Field(description="degradation-rate fold")
+    degradation_rate_fold_sd: float = Field(description="its standard deviation")
+    half_life_fold: float = Field(description="half-life fold")
+    half_life_fold_sd: float = Field(description="its standard deviation")
+    synthesis_rate_fold: float = Field(description="synthesis-rate fold")
+    synthesis_rate_fold_sd: float = Field(description="its standard deviation")
+
+
+class MRNATurnoverPhenotype(Phenotype, ModelStrict):
+    """Per-mRNA turnover from metabolic RNA labeling: a degradation RATE per gene.
+
+    The mRNA counterpart of ``ProteinTurnoverPhenotype`` and distinct from every
+    expression leaf, which hold a STANDING level: a pulse of a nucleoside analog (4sU)
+    marks the RNA made during the pulse, the labeled fraction is purified, and total
+    and labeled RNA are each quantified, so one culture yields three per-gene vectors:
+    the total level, the labeled (newly made) level, and the degradation rate
+    estimated from the two. Two strains can hold the same total level through
+    different synthesis and degradation, which is what the assay exists to resolve.
+    The three are stored on one record because they are one measurement of one
+    culture; ``degradation_rate`` is the primary label and ``total_level`` /
+    ``labeled_level`` are its companions, the shape ``ProteinTurnoverPhenotype`` set.
+
+    Keys are the gene identifiers the release prints, with the ragged-key honesty of
+    the other dict-valued families: a gene the release gives no rate (``NA`` / ``NaN``)
+    is not a key of ``degradation_rate`` while it stays a key of the levels.
+
+    A published interval is stored as an interval (``*_lower`` / ``*_upper`` with
+    ``confidence_level`` and ``interval_method``, the lossless triple of
+    ``FluxPhenotype``), never inverted into a standard deviation. The stored center is
+    NOT required to lie inside its interval: Sun 2013 prints a median beside an
+    interval and 19,527 of its 1,361,045 intervals exclude their own median, which is
+    stored as released.
+
+    The ``*_contrast`` fields hold the released sample-versus-reference statistics of
+    each quantity and are ``None`` on a reference phenotype, which is one side of the
+    contrast and not a contrast. ``global_fold_summary`` holds the release's
+    per-condition summary row, when it publishes one.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "degradation_rate"
+    label_statistic_name: str | None = None
+
+    degradation_rate: dict[str, float] = Field(
+        description="gene -> mRNA degradation rate, in rate_time_unit"
+    )
+    degradation_rate_lower: dict[str, float] | None = Field(
+        default=None, description="gene -> lower bound of the published interval"
+    )
+    degradation_rate_upper: dict[str, float] | None = Field(
+        default=None, description="gene -> upper bound of the published interval"
+    )
+    total_level: dict[str, float] | None = Field(
+        default=None,
+        description="gene -> total mRNA level on the release's absolute scale",
+    )
+    total_level_lower: dict[str, float] | None = Field(
+        default=None, description="gene -> lower bound of the published interval"
+    )
+    total_level_upper: dict[str, float] | None = Field(
+        default=None, description="gene -> upper bound of the published interval"
+    )
+    labeled_level: dict[str, float] | None = Field(
+        default=None,
+        description="gene -> level of the mRNA labeled during the pulse (newly made "
+        "RNA), on the same scale as total_level",
+    )
+    labeled_level_lower: dict[str, float] | None = Field(
+        default=None, description="gene -> lower bound of the published interval"
+    )
+    labeled_level_upper: dict[str, float] | None = Field(
+        default=None, description="gene -> upper bound of the published interval"
+    )
+    confidence_level: float | None = Field(
+        default=None,
+        description="the level the bounds are stated at, as a fraction; None when no "
+        "interval is stored, or a typed gap when the source does not say",
+    )
+    interval_method: str | None = Field(
+        default=None,
+        description="how the interval was produced; None when no interval is stored, "
+        "or a typed gap when the source does not say",
+    )
+    degradation_rate_contrast: MRNAContrastStatistics | None = Field(
+        default=None, description="released contrast statistics of the degradation rate"
+    )
+    total_level_contrast: MRNAContrastStatistics | None = Field(
+        default=None, description="released contrast statistics of the total level"
+    )
+    labeled_level_contrast: MRNAContrastStatistics | None = Field(
+        default=None, description="released contrast statistics of the labeled level"
+    )
+    global_fold_summary: MRNAGlobalFoldSummary | None = Field(
+        default=None,
+        description="the release's per-condition summary of global folds for this "
+        "contrast; None when it publishes none or on a reference phenotype",
+    )
+    measurement_type: str = Field(
+        description="what the numbers are and how they were obtained, e.g. "
+        "'cdta_4su_labeling_microarray_median_over_replicates'"
+    )
+    rate_time_unit: str | None = Field(
+        default=None,
+        description="the time unit of degradation_rate, e.g. 'per_minute'; None only "
+        "with a typed gap when the source does not state it",
+    )
+    labeling_time_minutes: float | None = Field(
+        default=None,
+        description="length of the labeling pulse in minutes; None only with a typed "
+        "gap",
+    )
+    n_replicates: int = Field(
+        description="independent cultures behind this record's values (a record-level "
+        "count; the release does not resolve it per gene)"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate measurement this record is, when the release "
+        "is per replicate; None on a record that states an aggregate over replicates",
+    )
+
+    @model_validator(mode="after")
+    def validate_mrna_turnover(self) -> "MRNATurnoverPhenotype":
+        """Non-empty finite rates, ordered bounds, and gaps where a value is absent."""
+        if not self.degradation_rate:
+            raise ValueError("degradation_rate cannot be empty")
+        if self.n_replicates < 1:
+            raise ValueError("n_replicates must be >= 1")
+        has_bounds = False
+        for name in ("degradation_rate", "total_level", "labeled_level"):
+            center = getattr(self, name)
+            lower = getattr(self, f"{name}_lower")
+            upper = getattr(self, f"{name}_upper")
+            if center is None:
+                if lower is not None or upper is not None:
+                    raise ValueError(f"{name} bounds are stored without {name}")
+                continue
+            for key, value in center.items():
+                if math.isnan(value) or math.isinf(value) or value < 0:
+                    raise ValueError(
+                        f"{name} for {key} must be finite and non-negative"
+                    )
+            if (lower is None) != (upper is None):
+                raise ValueError(f"{name} needs both bounds or neither")
+            if lower is None or upper is None:
+                continue
+            has_bounds = True
+            if set(lower) != set(upper):
+                raise ValueError(f"{name}_lower and {name}_upper keys differ")
+            for key, low in lower.items():
+                high = upper[key]
+                if math.isnan(low) or math.isnan(high) or low > high:
+                    raise ValueError(f"{name} bounds for {key} are not ordered")
+        gapped = self.gapped_fields()
+        for name in ("confidence_level", "interval_method"):
+            value = getattr(self, name)
+            if has_bounds and value is None and name not in gapped:
+                raise ValueError(
+                    f"an interval states its {name}: set it or carry a ProvenanceGap"
+                )
+            if not has_bounds and value is not None:
+                raise ValueError(f"{name} describes stored bounds; none are stored")
+        if self.confidence_level is not None and not 0.0 < self.confidence_level < 1.0:
+            raise ValueError(
+                f"confidence_level is a fraction in (0, 1), got {self.confidence_level}"
+            )
+        for name in ("rate_time_unit", "labeling_time_minutes"):
+            if getattr(self, name) is None and name not in gapped:
+                raise ValueError(f"{name} is set or carries a ProvenanceGap")
+        if self.labeling_time_minutes is not None and self.labeling_time_minutes <= 0:
+            raise ValueError("labeling_time_minutes must be positive")
+        return self
+
+
+# --- end #1323 ------------------------------------------------------------------ #
+
+
 class FluxPhenotype(Phenotype, ModelStrict):
     """Per-reaction net metabolic flux, with the confidence interval of the fit.
 
@@ -12317,6 +12595,24 @@ class ProteinSynthesisRateExperiment(Experiment, ModelStrict):
 
 
 # --- end #857 ------------------------------------------------------------------- #
+
+
+# --- begin #1323: the mRNA turnover family ------------------------------------- #
+class MRNATurnoverExperimentReference(ExperimentReference, ModelStrict):
+    """Reference (control) context for an mRNA-turnover experiment."""
+
+    experiment_reference_type: str = "mrna_turnover"
+    phenotype_reference: MRNATurnoverPhenotype
+
+
+class MRNATurnoverExperiment(Experiment, ModelStrict):
+    """Experiment measuring per-mRNA degradation rates by metabolic RNA labeling."""
+
+    experiment_type: str = "mrna_turnover"
+    phenotype: MRNATurnoverPhenotype
+
+
+# --- end #1323 ------------------------------------------------------------------ #
 
 
 class FluxExperimentReference(ExperimentReference, ModelStrict):
@@ -13694,6 +13990,7 @@ PhenotypeType = (
     | ProductTiterPhenotype
     | ProteinTurnoverPhenotype
     | ProteinSynthesisRatePhenotype  # issue #857
+    | MRNATurnoverPhenotype  # issue #1323
     | PhosphositeIntensityPhenotype  # issue #921
     | FluxPhenotype
     | PromoterActivityPhenotype
@@ -13736,6 +14033,7 @@ ExperimentType = (
     | ProductTiterExperiment
     | ProteinTurnoverExperiment
     | ProteinSynthesisRateExperiment  # issue #857
+    | MRNATurnoverExperiment  # issue #1323
     | FluxExperiment
     | PromoterActivityExperiment
     | PooledSortSeqExpressionExperiment  # Vaishnav 2022 (#991)
@@ -13780,6 +14078,7 @@ ExperimentReferenceType = (
     | ProductTiterExperimentReference
     | ProteinTurnoverExperimentReference
     | ProteinSynthesisRateExperimentReference  # issue #857
+    | MRNATurnoverExperimentReference  # issue #1323
     | FluxExperimentReference
     | PromoterActivityExperimentReference
     | PooledSortSeqExpressionExperimentReference  # Vaishnav 2022 (#991)
@@ -13824,6 +14123,7 @@ EXPERIMENT_TYPE_MAP = {
     "product_titer": ProductTiterExperiment,
     "protein_turnover": ProteinTurnoverExperiment,
     "protein_synthesis_rate": ProteinSynthesisRateExperiment,  # issue #857
+    "mrna_turnover": MRNATurnoverExperiment,  # issue #1323
     "flux": FluxExperiment,
     "promoter_activity": PromoterActivityExperiment,
     "pooled_sort_seq_expression": PooledSortSeqExpressionExperiment,  # #991
@@ -13877,6 +14177,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "product_titer": ProductTiterExperimentReference,
     "protein_turnover": ProteinTurnoverExperimentReference,
     "protein_synthesis_rate": ProteinSynthesisRateExperimentReference,  # issue #857
+    "mrna_turnover": MRNATurnoverExperimentReference,  # issue #1323
     "flux": FluxExperimentReference,
     "promoter_activity": PromoterActivityExperimentReference,
     "pooled_sort_seq_expression": (  # #991

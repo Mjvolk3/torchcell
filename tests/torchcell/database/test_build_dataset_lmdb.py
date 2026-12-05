@@ -1268,6 +1268,10 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "protein_turnover_lahtvee2017",
             "proteome_lahtvee2017",
         ],
+        "torchcell.datasets.scerevisiae.diss2018.verify_build": [
+            "ppi_cis_diss2018",
+            "ppi_trans_diss2018",
+        ],
         "torchcell.datasets.scerevisiae.muenzner2024.verify_build": [
             "protein_turnover_muenzner2024",
             "proteome_muenzner2024",

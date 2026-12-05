@@ -171,6 +171,8 @@ from .deutschbauer2005_adapter import (
 from .deutschbauer2005_adapter import (
     TagFitnessDeutschbauer2005Adapter as TagFitnessDeutschbauer2005Adapter,
 )
+from .diss2018_adapter import PpiCisDiss2018Adapter as PpiCisDiss2018Adapter
+from .diss2018_adapter import PpiTransDiss2018Adapter as PpiTransDiss2018Adapter
 from .domingo2018_adapter import (
     TrnaFitnessDomingo2018Adapter as TrnaFitnessDomingo2018Adapter,
 )
@@ -819,6 +821,8 @@ deutschbauer2005_adapters = [
     "TagFitnessDeutschbauer2005Adapter",
 ]
 
+diss2018_adapters = ["PpiTransDiss2018Adapter", "PpiCisDiss2018Adapter"]
+
 domingo2018_adapters = ["TrnaFitnessDomingo2018Adapter"]
 
 douglas2012_adapters = [
@@ -1050,6 +1054,7 @@ __all__ = (
     + brogaard2012_adapters
     + christiano2014_adapters
     + deutschbauer2005_adapters
+    + diss2018_adapters
     + domingo2018_adapters
     + douglas2012_adapters
     + duveau2021_adapters

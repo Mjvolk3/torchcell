@@ -57,6 +57,8 @@ from .deutschbauer2005 import (
 from .deutschbauer2005 import (
     TagFitnessDeutschbauer2005Dataset as TagFitnessDeutschbauer2005Dataset,
 )
+from .diss2018 import PpiCisDiss2018Dataset as PpiCisDiss2018Dataset
+from .diss2018 import PpiTransDiss2018Dataset as PpiTransDiss2018Dataset
 from .domingo2018 import TrnaFitnessDomingo2018Dataset as TrnaFitnessDomingo2018Dataset
 from .dong2021 import RnaseqDong2021Dataset as RnaseqDong2021Dataset
 from .douglas2012 import (
@@ -446,6 +448,8 @@ deutschbauer2005_datasets = [
     "TagFitnessDeutschbauer2005Dataset",
 ]
 
+diss2018_datasets = ["PpiTransDiss2018Dataset", "PpiCisDiss2018Dataset"]
+
 dong_datasets = ["RnaseqDong2021Dataset"]
 
 douglas2012_datasets = [
@@ -591,6 +595,7 @@ __all__ = (
     + christiano2014_datasets
     + crook2016_datasets
     + deutschbauer2005_datasets
+    + diss2018_datasets
     + dong_datasets
     + douglas2012_datasets
     + dutta2026_datasets

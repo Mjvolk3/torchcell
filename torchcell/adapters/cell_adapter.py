@@ -400,6 +400,10 @@ class CellAdapter:
                 self._pooled_sort_seq_expression_phenotype_node,
             ),
             (
+                "protein interaction score phenotype (chunked)",
+                self._protein_interaction_score_phenotype_node,
+            ),
+            (
                 "biosensor fluorescence phenotype (chunked)",
                 self._biosensor_fluorescence_phenotype_node,
             ),
@@ -574,6 +578,10 @@ class CellAdapter:
             (
                 "pooled sort seq expression phenotype reference",
                 self._get_pooled_sort_seq_expression_phenotype_reference_nodes,
+            ),
+            (
+                "protein interaction score phenotype reference",
+                self._get_protein_interaction_score_phenotype_reference_nodes,
             ),
             (
                 "biosensor fluorescence phenotype reference",
@@ -3636,6 +3644,75 @@ class CellAdapter:
         return nodes
 
     # --- end #991 ---
+
+    # --- begin #1401: the protein interaction score family ---
+    @staticmethod
+    def _protein_interaction_score_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``ProteinInteractionScorePhenotype``.
+
+        Every value is a scalar: one record is one variant pair's score in one
+        replicate selection (or one aggregate). The variants themselves stay on the
+        genotype's perturbation nodes; the two interactor names say which pair of
+        proteins the score reads.
+        """
+        sample_unit = phenotype.sample_unit
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "interaction_score": phenotype.interaction_score,
+            "measurement_type": phenotype.measurement_type,
+            "score_units": phenotype.score_units,
+            "interactor_a": phenotype.interactor_a,
+            "interactor_b": phenotype.interactor_b,
+            "input_count": phenotype.input_count,
+            "output_count": phenotype.output_count,
+            "count_unit": phenotype.count_unit,
+            "library_id": phenotype.library_id,
+            "n_samples": phenotype.n_samples,
+            "sample_unit": sample_unit.value if sample_unit is not None else None,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @data_chunker
+    def _protein_interaction_score_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="protein interaction score phenotype",
+            properties=self._protein_interaction_score_properties(phenotype),
+        )
+
+    def _get_protein_interaction_score_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="protein interaction score phenotype",
+                    node_label="protein interaction score phenotype",
+                    properties=self._protein_interaction_score_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end #1401 ---
 
     # --- begin #990: the biosensor fluorescence family ---
     @staticmethod

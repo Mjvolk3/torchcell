@@ -271,6 +271,11 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
             "tag_fitness_deutschbauer2005_adapter.yaml"
         ),
     },
+    # Diss 2018 (#1401): the trans and the cis deepPCA library, one module.
+    "diss2018_adapter.py": {
+        "PpiCisDiss2018Dataset": "ppi_cis_diss2018_adapter.yaml",
+        "PpiTransDiss2018Dataset": "ppi_trans_diss2018_adapter.yaml",
+    },
     "hillenmeyer2008_adapter.py": {
         "HetHillenmeyer2008Dataset": "het_hillenmeyer2008_adapter.yaml",
         "HomHillenmeyer2008Dataset": "hom_hillenmeyer2008_adapter.yaml",

@@ -324,14 +324,16 @@ def test_cached_environment_is_safe_to_pass_unvalidated() -> None:
     validator reads or rewrites the environment, and instances are not revalidated.
 
     The declared classes are pinned exactly, and a new family or environment subclass
-    must be added here deliberately. Five families declare ``CultureEnvironment``:
+    must be added here deliberately. Six families declare ``CultureEnvironment``:
     ``strain_environment_response`` (#507, the chemogenomic family that states its
     culture protocol), ``product_titer`` (a titer is read with its vessel, so the
     fermentation format is part of what was measured), ``life_cycle`` (De Chiara
     2022: a sporulation efficiency is read with the protocol that induced it),
-    ``pseudobulk_umi_count`` (Jackson 2020: each pooled culture states its protocol)
-    and ``induction_timecourse_expression`` (Hackett 2020: an array is one chemostat
-    at one time after induction). Every other family declares ``Environment``.
+    ``pseudobulk_umi_count`` (Jackson 2020: each pooled culture states its protocol),
+    ``induction_timecourse_expression`` (Hackett 2020: an array is one chemostat
+    at one time after induction) and ``protein_dna_binding`` (Rossi 2021: a sample
+    crosslinked minutes after a heat shock is a treatment after a pre-culture).
+    Every other family declares ``Environment``.
     """
     culture = {
         "strain_environment_response",
@@ -339,6 +341,7 @@ def test_cached_environment_is_safe_to_pass_unvalidated() -> None:
         "life_cycle",
         "pseudobulk_umi_count",
         "induction_timecourse_expression",
+        "protein_dna_binding",
     }
     assert {
         kind: nqr.environment_class_for(kind) for kind in s.EXPERIMENT_TYPE_MAP

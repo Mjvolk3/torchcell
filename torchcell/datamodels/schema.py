@@ -13377,6 +13377,193 @@ class GenomeArchitectureExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# PROTEIN-DNA BINDING BLOCK START (Rossi 2021, issue #1452) -- ADDITIVE
+# --------------------------------------------------------------------------- #
+
+
+class ProteinDnaBindingAssay(StrEnum):
+    """The immunoprecipitation assay that located a protein on the genome.
+
+    Members are different library chemistries, so a position from one is not a
+    position from the other:
+
+    - ``chip_exo``: chromatin immunoprecipitation followed by lambda-exonuclease
+      trimming to the protein-DNA crosslink; a tag is the 5' end of read 1, the
+      exonuclease stop site (Rossi 2021).
+    - ``mnase_chip_seq``: immunoprecipitation of micrococcal-nuclease-digested
+      chromatin; a tag is the midpoint of a paired-end fragment (Rossi 2021's
+      nucleosome and histone-mark samples).
+    """
+
+    chip_exo = "chip_exo"
+    mnase_chip_seq = "mnase_chip_seq"
+
+
+class BindingPeak(ModelStrict):
+    """One called binding location, in the coordinates its release prints.
+
+    ``start`` and ``end`` are the BED columns verbatim: 0-based and end-exclusive, on
+    the chromosome NAME the release writes (``chrXII`` for a sacCer3 file) and the
+    genome build the phenotype names in ``genome_build``. They are deliberately not a
+    :class:`GenomicSpan`: that class is 1-based on a deposited assembly set, and
+    placing a released coordinate on an assembly is the genome layer's act, made
+    downstream, never the loader's. ``score`` is the release's own score column,
+    ``None`` when the release prints none.
+    """
+
+    chromosome: str = Field(description="the chromosome name as the release writes it")
+    start: int = Field(description="0-based start, the BED column verbatim")
+    end: int = Field(description="end-exclusive end, the BED column verbatim")
+    score: int | None = Field(
+        default=None,
+        description="the release's score column for this location, verbatim; None "
+        "when the release prints none",
+    )
+
+    @model_validator(mode="after")
+    def _check_peak(self) -> "BindingPeak":
+        """The interval is a BED interval on a named chromosome."""
+        if not self.chromosome or self.chromosome != self.chromosome.strip():
+            raise ValueError(
+                f"BindingPeak needs a verbatim chromosome name, got {self.chromosome!r}"
+            )
+        if self.start < 0 or self.end <= self.start:
+            raise ValueError(
+                f"BindingPeak needs 0 <= start < end, got {self.start}..{self.end}"
+            )
+        return self
+
+
+class ProteinDnaBindingPhenotype(Phenotype, ModelStrict):
+    """Where one immunoprecipitated target sits on the genome in one sample.
+
+    The quantity is the set of genomic locations a peak caller reported as enriched
+    for the target in one sequenced immunoprecipitation: a protein-DNA occupancy map,
+    read out as called positions. Rossi et al. 2021 (Nature 592:309) released one
+    ChExMix peak file per ChIP-exo or MNase ChIP-seq sample of epitope-tagged or
+    antibody-probed yeast strains (GEO GSE147927).
+
+    Why its own class. No served phenotype holds a genomic position: the expression,
+    proteome and morphology families are keyed by a gene or a feature symbol, and
+    ``GenomeArchitecturePhenotype`` holds copy numbers of named features. A binding
+    location is a coordinate, and its target is a property of the assay, so neither
+    fits a gene-keyed dict. This class is additive: no served record changes.
+
+    What is stored is the physical call, not an analysis of it. A per-gene "bound"
+    flag, a promoter-class assignment or a colocalization count are derived from these
+    locations with an interval definition the analysis chose; they are recomputable
+    from the peaks and are not this phenotype.
+
+    - ``target`` is what was immunoprecipitated, as the release names it: a protein
+      (``Reb1``), a histone mark (``H3K4me3``) or a control label. It is the
+      measured entity, kept apart from the genotype because an antibody against a
+      native protein involves no edit to the strain at all.
+    - ``antibody`` is the reagent the release states, verbatim; with ``assay`` it is
+      what makes two samples of one target comparable or not.
+    - ``peaks`` are the called locations, in release order. An empty list is a
+      sample whose peak file holds no location, which is a result; a sample the
+      release gives no peak file for is not a record of this class.
+    - ``sample_id``, ``sample_accession`` and ``replicate_id`` identify the sequenced
+      sample. Two replicates of one target are two records, never merged.
+    """
+
+    graph_level: str = "global"
+    label_name: str = "peaks"
+    label_statistic_name: str | None = None
+    target: str = Field(
+        description="the immunoprecipitated target as the release names it, verbatim"
+    )
+    assay: ProteinDnaBindingAssay = Field(
+        description="the immunoprecipitation assay that produced the locations"
+    )
+    antibody: str = Field(
+        description="the immunoprecipitating reagent the release states, verbatim"
+    )
+    peak_caller: str = Field(
+        description="the peak caller and version the release states, verbatim"
+    )
+    genome_build: str = Field(
+        description="the genome build the release names for its coordinates, verbatim "
+        "(e.g. 'sacCer3'); the released name, not an assembly-set id"
+    )
+    peaks: list[BindingPeak] = Field(
+        description="the called binding locations of this sample, in release order",
+        repr=False,
+    )
+    sample_id: str | None = Field(
+        default=None,
+        description="the source's own identifier of the sequenced sample, verbatim; "
+        "None for a profile that is not one sample",
+    )
+    sample_accession: str | None = Field(
+        default=None,
+        description="the sequence-archive accession of that sample, verbatim "
+        "('GSM4449150'); None when the source releases none",
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate this record is, as the source labels it "
+        "('rep1'); None on a record that is not one replicate",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the peak list."""
+        return (
+            f"ProteinDnaBindingPhenotype(target={self.target!r}, "
+            f"assay={self.assay.value!r}, peaks={len(self.peaks)}, "
+            f"sample_id={self.sample_id!r})"
+        )
+
+    @model_validator(mode="after")
+    def _check_verbatim_labels(self) -> "ProteinDnaBindingPhenotype":
+        """Every released label is a non-empty verbatim string."""
+        for field in (
+            "target",
+            "antibody",
+            "peak_caller",
+            "genome_build",
+            "sample_id",
+            "sample_accession",
+            "replicate_id",
+        ):
+            value = getattr(self, field)
+            if value is None:
+                continue
+            if not value or value != value.strip():
+                raise ValueError(f"{field} must be a non-empty verbatim string")
+        return self
+
+
+class ProteinDnaBindingExperimentReference(ExperimentReference, ModelStrict):
+    """Reference for a protein-DNA binding experiment.
+
+    The reference phenotype is the negative control the locations were called
+    against (an immunoprecipitation from the untagged parent), which by the caller's
+    construction holds no enriched location. The environment is a
+    ``CultureEnvironment`` because a sample crosslinked after an acute shift (a
+    heat shock of minutes) is a treatment after a pre-culture, which the base class
+    cannot state.
+    """
+
+    experiment_reference_type: str = "protein_dna_binding"
+    environment_reference: CultureEnvironment
+    phenotype_reference: ProteinDnaBindingPhenotype
+
+
+class ProteinDnaBindingExperiment(Experiment, ModelStrict):
+    """One immunoprecipitated sample's called binding locations for one target."""
+
+    experiment_type: str = "protein_dna_binding"
+    environment: CultureEnvironment  # narrowed: this family states its culture protocol
+    phenotype: ProteinDnaBindingPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# PROTEIN-DNA BINDING BLOCK END (Rossi 2021, issue #1452)
+# --------------------------------------------------------------------------- #
+
+
 PhenotypeType = (
     Phenotype
     | FitnessPhenotype
@@ -13414,6 +13601,7 @@ PhenotypeType = (
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
+    | ProteinDnaBindingPhenotype  # Rossi 2021, #1452 (additive)
 )
 
 ExperimentType = (
@@ -13457,6 +13645,7 @@ ExperimentType = (
     | PseudobulkUmiCountExperiment  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
+    | ProteinDnaBindingExperiment  # Rossi 2021, #1452 (additive)
 )
 
 ExperimentReferenceType = (
@@ -13500,6 +13689,7 @@ ExperimentReferenceType = (
     | PseudobulkUmiCountExperimentReference  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
+    | ProteinDnaBindingExperimentReference  # Rossi 2021, #1452 (additive)
 )
 
 
@@ -13547,6 +13737,8 @@ EXPERIMENT_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
+    # ADDITIVE (Rossi 2021 protein-DNA binding, #1452)
+    "protein_dna_binding": ProteinDnaBindingExperiment,
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -13603,6 +13795,8 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
+    # ADDITIVE (Rossi 2021 protein-DNA binding, #1452)
+    "protein_dna_binding": ProteinDnaBindingExperimentReference,
 }
 
 

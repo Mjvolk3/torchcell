@@ -21,8 +21,8 @@
     },
     {
       "gate": "G3",
-      "outcome": "unmeasured",
-      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "outcome": "pass",
+      "reason": "14 file(s) in library, 100 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -37,10 +37,10 @@
     },
     {
       "gate": "G5",
-      "outcome": "pass",
-      "reason": "FitnessPhenotype exists; compounds resolve",
+      "outcome": "gap",
+      "reason": "1 compound(s) unresolved: 4130-1276",
       "evidence": [],
-      "issue": null,
+      "issue": 1383,
       "blocked_kind": null
     }
   ],
@@ -55,11 +55,212 @@
         "name": "S288C",
         "assembly_set": "sgd_S288C_R64-4-1_20230830",
         "resolvable": true,
-        "readable": true
+        "readable": true,
+        "public": true,
+        "annotated": true
       }
     ]
   },
-  "g3": null,
+  "g3": {
+    "citation_key": "royMultiplexedPrecisionGenome2018",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.docx",
+        "role": "si_data",
+        "bytes": 9433532,
+        "sha256_manifest": "0276fc496e57260acce2b12aae768853bee8a0cb12359c11fa9990adbe78e275",
+        "sha256_disk": "0276fc496e57260acce2b12aae768853bee8a0cb12359c11fa9990adbe78e275",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.pdf",
+        "role": "si_pdf",
+        "bytes": 126649,
+        "sha256_manifest": "a0ae2d8a596ecb5f48e7db67ffa503048ce80119d6fce8574a0c9cbab87aacbf",
+        "sha256_disk": "a0ae2d8a596ecb5f48e7db67ffa503048ce80119d6fce8574a0c9cbab87aacbf",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.xlsx",
+        "role": "si_data",
+        "bytes": 95740,
+        "sha256_manifest": "4bd0ea6c79a2b07d1391e0f69c48388430f4199a6f5522878964e0dea8c248c1",
+        "sha256_disk": "4bd0ea6c79a2b07d1391e0f69c48388430f4199a6f5522878964e0dea8c248c1",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "ReadMe",
+            "rows": 10
+          },
+          {
+            "sheet": "OD measurements",
+            "rows": 90
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si2/page_0_chart_6.jpg",
+        "role": "ocr_image",
+        "bytes": 140813,
+        "sha256_manifest": "60688e955dbe47ded9671baf4595edd483667f1e4cf553bd92dae122beaad836",
+        "sha256_disk": "60688e955dbe47ded9671baf4595edd483667f1e4cf553bd92dae122beaad836",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si2/page_0_table_1.jpg",
+        "role": "ocr_image",
+        "bytes": 309294,
+        "sha256_manifest": "24917634979d7c5d70ad34cda30c4a719c50ccfbc1c1fb4a49f5dacd861fe433",
+        "sha256_disk": "24917634979d7c5d70ad34cda30c4a719c50ccfbc1c1fb4a49f5dacd861fe433",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si2/page_0_table_2.jpg",
+        "role": "ocr_image",
+        "bytes": 103765,
+        "sha256_manifest": "4271be97b41e703f0e64b50c1ca78b2395252a881bcc012d906f4212f4201dae",
+        "sha256_disk": "4271be97b41e703f0e64b50c1ca78b2395252a881bcc012d906f4212f4201dae",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si2/page_0_table_3.jpg",
+        "role": "ocr_image",
+        "bytes": 140742,
+        "sha256_manifest": "4fab99baf74c8cb57a6e322bd620bd8e7a6d4327ddf0b5c3deb78699681a8de2",
+        "sha256_disk": "4fab99baf74c8cb57a6e322bd620bd8e7a6d4327ddf0b5c3deb78699681a8de2",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si2/page_0_table_4.jpg",
+        "role": "ocr_image",
+        "bytes": 27923,
+        "sha256_manifest": "faad573f7dffef7a0fbce85b1004effa2c44adf08daf644a8e4d66df00355b14",
+        "sha256_disk": "faad573f7dffef7a0fbce85b1004effa2c44adf08daf644a8e4d66df00355b14",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si2/page_2_table_0.jpg",
+        "role": "ocr_image",
+        "bytes": 65145,
+        "sha256_manifest": "12444517cbf468d99f421e35f1f9ce7bb4ece7f12a0143ebf6a98ebb129c377c",
+        "sha256_disk": "12444517cbf468d99f421e35f1f9ce7bb4ece7f12a0143ebf6a98ebb129c377c",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si2/page_3_table_1.jpg",
+        "role": "ocr_image",
+        "bytes": 676420,
+        "sha256_manifest": "241291ab624bf0bce905f9ab69c5cc3cfe990705f142390729a86d778364e7d8",
+        "sha256_disk": "241291ab624bf0bce905f9ab69c5cc3cfe990705f142390729a86d778364e7d8",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.md",
+        "role": "si_ocr",
+        "bytes": 11094,
+        "sha256_manifest": "fbda88d567fb00e1d6a68cd0a4686caaf99d10f2d940a2e7d44f1d1593c411a2",
+        "sha256_disk": "fbda88d567fb00e1d6a68cd0a4686caaf99d10f2d940a2e7d44f1d1593c411a2",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2_content_list.json",
+        "role": "ocr_layout",
+        "bytes": 17666,
+        "sha256_manifest": "59278e18cd37b5d7ae4fa6342e9c62de715d53629318764067760cd7577ee137",
+        "sha256_disk": "59278e18cd37b5d7ae4fa6342e9c62de715d53629318764067760cd7577ee137",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2_middle.json",
+        "role": "ocr_layout",
+        "bytes": 23790,
+        "sha256_manifest": "0750644d40d9cdeefe765611187713e3ede8a910f933d848bb55abc1daa84b67",
+        "sha256_disk": "0750644d40d9cdeefe765611187713e3ede8a910f933d848bb55abc1daa84b67",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2_ocr_provenance.json",
+        "role": "ocr_provenance",
+        "bytes": 1687,
+        "sha256_manifest": "5a25432d22fa06d5ad593644d4025215aedfa7832bf87f503cf1f9df8f36ad94",
+        "sha256_disk": "5a25432d22fa06d5ad593644d4025215aedfa7832bf87f503cf1f9df8f36ad94",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
   "g4_key": {
     "doi": "10.1038/nbt.4137",
     "pmid": null,
@@ -71,10 +272,12 @@
   "g5": {
     "phenotype_class": "FitnessPhenotype",
     "class_exists": true,
-    "unresolved_compounds": [],
+    "unresolved_compounds": [
+      "4130-1276"
+    ],
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-11-30",
-  "torchcell_commit": "452bdfd09b2c76a0e7d032b11486ce3a69292de8"
+  "decided_at": "2026-12-04",
+  "torchcell_commit": "94a79a97843e1e2ab9a5fafceda8cdd13bd8780c"
 }

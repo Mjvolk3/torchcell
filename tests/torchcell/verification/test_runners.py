@@ -2225,6 +2225,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "proteome_messner2023": 5087,
         "proteome_muenzner2024": 795,
         "proteome_timecourse_muenzner2024": 30,
+        "protein_turnover_lahtvee2017": 1,
+        "proteome_lahtvee2017": 10,
         "proteome_messner2021": 94,
     }
     # The natural-isolate proteome is verified by its loader's own gate (one record per
@@ -2240,7 +2242,11 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         name: spec["verify_build_module"]
         for name, spec in runners.PROTEIN_DATASETS.items()
         if spec.get("verify_build_module")
-    } == {"proteome_messner2021": "torchcell.datasets.scerevisiae.messner2021"}
+    } == {
+        "protein_turnover_lahtvee2017": "torchcell.datasets.scerevisiae.lahtvee2017",
+        "proteome_lahtvee2017": "torchcell.datasets.scerevisiae.lahtvee2017",
+        "proteome_messner2021": "torchcell.datasets.scerevisiae.messner2021",
+    }
     assert (
         runners.PROTEIN_DATASETS["proteome_messner2023"]["allow_duplicate_orfs"] is True
     )
@@ -2417,7 +2423,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # EXPRESSION_SCORE_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
         + 14  # METABOLITE_DATASETS
-        + 5  # PROTEIN_DATASETS
+        + 7  # PROTEIN_DATASETS
         + 6  # RNASEQ_DATASETS
         + 16  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS

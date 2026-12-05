@@ -138,6 +138,7 @@ from torchcell.adapters import (
     ProteinFoldChangeCaglar2017Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
+    ProteinTurnoverLahtvee2017Adapter,
     ProteinTurnoverMuenzner2024Adapter,
     ProteomeBanerjee2025Adapter,
     ProteomeBrunk2016Adapter,
@@ -145,6 +146,7 @@ from torchcell.adapters import (
     ProteomeCarruthers2025Adapter,
     ProteomeDeSiqueira2025Adapter,
     ProteomeIshii2007Adapter,
+    ProteomeLahtvee2017Adapter,
     ProteomeLim2025Adapter,
     ProteomeLog10PercentDeSiqueira2025Adapter,
     ProteomeMenasalvas2025Adapter,
@@ -428,6 +430,10 @@ from torchcell.datasets.scerevisiae.kuzmin2020 import (
     TmfKuzmin2020Dataset,
     TmiKuzmin2020Dataset,
 )
+from torchcell.datasets.scerevisiae.lahtvee2017 import (
+    ProteinTurnoverLahtvee2017Dataset,
+    ProteomeLahtvee2017Dataset,
+)
 from torchcell.datasets.scerevisiae.lian2019 import CrisprMagicLian2019Dataset
 from torchcell.datasets.scerevisiae.lopez2024 import (
     IsobutanolScreenLopez2024Dataset,
@@ -562,6 +568,8 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    ProteinTurnoverLahtvee2017Dataset: ProteinTurnoverLahtvee2017Adapter,
+    ProteomeLahtvee2017Dataset: ProteomeLahtvee2017Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

@@ -41,6 +41,10 @@ from .kemmeren2014 import MicroarrayKemmeren2014Dataset as MicroarrayKemmeren201
 from .kuzmin2018 import DmfKuzmin2018Dataset as DmfKuzmin2018Dataset
 from .kuzmin2018 import SmfKuzmin2018Dataset as SmfKuzmin2018Dataset
 from .kuzmin2018 import TmfKuzmin2018Dataset as TmfKuzmin2018Dataset
+from .lahtvee2017 import (
+    ProteinTurnoverLahtvee2017Dataset as ProteinTurnoverLahtvee2017Dataset,
+)
+from .lahtvee2017 import ProteomeLahtvee2017Dataset as ProteomeLahtvee2017Dataset
 from .lian2019 import CrisprMagicLian2019Dataset as CrisprMagicLian2019Dataset
 from .lopez2024 import (
     IsobutanolScreenLopez2024Dataset as IsobutanolScreenLopez2024Dataset,
@@ -205,6 +209,11 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+lahtvee2017_datasets = [
+    "ProteomeLahtvee2017Dataset",
+    "ProteinTurnoverLahtvee2017Dataset",
+]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -252,5 +261,6 @@ __all__ = (
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets
+    + lahtvee2017_datasets
     + yoshikawa_datasets
 )

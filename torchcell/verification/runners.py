@@ -1149,6 +1149,47 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="Nature 630:149; Supplementary Table 13",
         ),
     },
+    "protein_turnover_lahtvee2017": {
+        "root": "data/torchcell/protein_turnover_lahtvee2017",
+        "expected_count": 1,
+        "verify_build_module": "torchcell.datasets.scerevisiae.lahtvee2017",
+        "provenance": Provenance(
+            source_uri=(
+                "https://ars.els-cdn.com/content/image/"
+                "1-s2.0-S2405471217300881-mmc5.xlsx"
+            ),
+            citation_key="lahtveeAbsoluteQuantificationProtein2017",
+            sha256="8d65a92ebd4ffb167a2dbc275cdc0c3f289e678a8980a5b902602dec7fd1d361",
+            method=(
+                "heavy lysine replaces unlabelled lysine at steady state in the lys1 "
+                "deletion strain; fitted degradation rate per protein with the "
+                "released 2.5% and 97.5% bounds; one record over all proteins"
+            ),
+            page="Cell Syst 4:495; Table S5",
+        ),
+    },
+    # Lahtvee 2017: the unperturbed CEN.PK113-7D in ten chemostat conditions (Table S3)
+    # and one turnover record of its lys1 deletion (Table S5). Both gates are the loader
+    # module's ``verify_build``, which re-reads the pinned workbook in ``raw/``.
+    "proteome_lahtvee2017": {
+        "root": "data/torchcell/proteome_lahtvee2017",
+        "expected_count": 10,
+        "verify_build_module": "torchcell.datasets.scerevisiae.lahtvee2017",
+        "provenance": Provenance(
+            source_uri=(
+                "https://ars.els-cdn.com/content/image/"
+                "1-s2.0-S2405471217300881-mmc3.xlsx"
+            ),
+            citation_key="lahtveeAbsoluteQuantificationProtein2017",
+            sha256="cc0d6c0ed6134d6687bb7c19f8c75558dca3a20854607fafc6bff75bd834cf4f",
+            method=(
+                "UPS2-calibrated iBAQ of a heavy lysine standard, then H/L ratios; "
+                "molecules per pg dry weight; one record per chemostat condition of "
+                "unperturbed CEN.PK113-7D vs the REF column"
+            ),
+            page="Cell Syst 4:495; Table S3",
+        ),
+    },
     # A wild-type drug screen: one record per drug-treated run and per DMSO run (one
     # well each, #1178) against the mean of the DMSO runs, no gene perturbation at all. The gate is the loader module's
     # ``verify_build`` (it re-reads the deposited report), named by

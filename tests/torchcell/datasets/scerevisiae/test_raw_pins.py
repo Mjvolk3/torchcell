@@ -257,12 +257,6 @@ def _pins_from_constants(
         "EnvChemgenYoshikawa2009Dataset": lambda: {
             m.TABLE_S1.filename: m.TABLE_S1.sha256
         },
-        "GfpAbundanceBreker2013Dataset": lambda: {
-            m.TABLE_S1.filename: m.TABLE_S1.sha256
-        },
-        "ProteinLocalizationBreker2013Dataset": lambda: {
-            m.TABLE_S1.filename: m.TABLE_S1.sha256
-        },
         "YeastPhenomeDataset": lambda: {
             f"{s['pmid']}_{s['stem']}_valuez.txt": s["valuez_sha256"] for s in m.SCREENS
         },
@@ -377,8 +371,14 @@ def _pins_from_constants(
         "EnvChemgenPereira2014Dataset": lambda: {
             spec["filename"]: spec["sha256"] for spec in m._TABLE_SPECS
         },
+        "GfpAbundanceBreker2013Dataset": lambda: {
+            m.TABLE_S1.filename: m.TABLE_S1.sha256
+        },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "ProteinLocalizationBreker2013Dataset": lambda: {
+            m.TABLE_S1.filename: m.TABLE_S1.sha256
         },
         "MicroarrayRatioSmith2008Dataset": lambda: {
             **m.RAW_SHA256,

@@ -89,6 +89,8 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
         "protein fragment complementation phenotype"
     ),
     s.ProteinFluorescencePhenotype: "protein fluorescence phenotype",
+    s.GfpFluorescenceAbundancePhenotype: "gfp fluorescence abundance phenotype",
+    s.ProteinLocalizationPhenotype: "protein localization phenotype",
     s.RNASeqExpressionPhenotype: "rnaseq expression phenotype",
     s.PseudobulkExpressionPhenotype: "pseudobulk expression phenotype",
     s.VisualScorePhenotype: "visual score phenotype",

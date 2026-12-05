@@ -65,6 +65,7 @@ Vaishnav 2022), on the S288C assembly.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import os.path as osp
@@ -1077,6 +1078,85 @@ class ProteinLocalizationBreker2013Dataset(_Breker2013Base):
                 ),
             )
         ]
+
+
+# --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+def _canonical(node: Any) -> str:
+    """A deterministic string of a dumped sub-object, enums read as their values."""
+    return json.dumps(
+        node, sort_keys=True, default=lambda value: getattr(value, "value", value)
+    )
+
+
+def _condition_index() -> dict[tuple[str, str | None], str]:
+    """(dumped environment, replicate id) -> the Table S1 column group it is."""
+    return {
+        (_canonical(environment(spec).model_dump()), spec.replicate_id): spec.label
+        for spec in CONDITIONS
+    }
+
+
+def record_key(
+    record: dict[str, Any], conditions: dict[tuple[str, str | None], str]
+) -> tuple[str, str]:
+    """(released ORF, column group) of one stored record.
+
+    The column group is read back from what the record states (its environment and its
+    replicate label), so the key is recovered from the store alone and a record whose
+    culture is none of the six groups raises instead of matching one.
+    """
+    experiment = record["experiment"]
+    phenotype = experiment["phenotype"]
+    condition = (_canonical(experiment["environment"]), phenotype["replicate_id"])
+    return str(phenotype["tagged_protein"]), conditions[condition]
+
+
+def released_abundance(rows: list[ReleaseRow]) -> dict[tuple[str, str], dict[str, Any]]:
+    """Every released median with its STD, keyed by (ORF, column group)."""
+    return {
+        (row.orf, spec.label): {
+            "fluorescence_intensity": row.cells[spec.label].median,
+            "fluorescence_intensity_uncertainty": row.cells[spec.label].sd,
+        }
+        for row in rows
+        for spec in CONDITIONS
+        if row.cells[spec.label].median is not None
+    }
+
+
+def released_localization(
+    rows: list[ReleaseRow],
+) -> dict[tuple[str, str], dict[str, Any]]:
+    """Every released localization call as its terms, keyed by (ORF, column group)."""
+    return {
+        (row.orf, spec.label): {
+            "localization": localization_terms(row.cells[spec.label].localization)
+        }
+        for row in rows
+        for spec in CONDITIONS
+        if row.cells[spec.label].localization != TECHNICAL_PROBLEM
+    }
+
+
+def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
+    """L0-L4 report for one built Breker 2013 store, chosen by the root's basename.
+
+    Both stores of this module reach this entry point, so the store is picked from the
+    root and a root that is neither store is refused before any record is read.
+    """
+    from torchcell.verification.runners import verify_fusion_fluorescence_dataset
+
+    name = osp.basename(osp.normpath(dataset_root))
+    stores = {osp.basename(ABUNDANCE_ROOT_REL), osp.basename(LOCALIZATION_ROOT_REL)}
+    if name not in stores:
+        raise ValueError(
+            f"{dataset_root}: {name} is not a Breker 2013 store ({sorted(stores)})"
+        )
+    return verify_fusion_fluorescence_dataset(
+        name, data_root or _data_root(), abs_root=dataset_root
+    )
 
 
 def main() -> None:

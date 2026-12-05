@@ -55,6 +55,12 @@ from .borchert2024_adapter import (
 from .brauer2008_adapter import (
     MicroarrayBrauer2008Adapter as MicroarrayBrauer2008Adapter,
 )
+from .breker2013_abundance_adapter import (
+    GfpAbundanceBreker2013Adapter as GfpAbundanceBreker2013Adapter,
+)
+from .breker2013_localization_adapter import (
+    ProteinLocalizationBreker2013Adapter as ProteinLocalizationBreker2013Adapter,
+)
 from .brogaard2012_adapter import (
     NucleosomePositionBrogaard2012Adapter as NucleosomePositionBrogaard2012Adapter,
 )
@@ -838,6 +844,11 @@ bloom2025_adapters = ["CrispriSegregantGoldstein2025Adapter"]
 
 boer2010_adapters = ["MetabolomeBoer2010Adapter"]
 
+breker2013_adapters = [
+    "GfpAbundanceBreker2013Adapter",
+    "ProteinLocalizationBreker2013Adapter",
+]
+
 brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
 christiano2014_adapters = ["ProteinTurnoverChristiano2014Adapter"]
@@ -1075,6 +1086,7 @@ __all__ = (
     + bloom2013_adapters
     + bloom2025_adapters
     + boer2010_adapters
+    + breker2013_adapters
     + brogaard2012_adapters
     + christiano2014_adapters
     + deutschbauer2005_adapters

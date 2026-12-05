@@ -140,6 +140,10 @@ def _pins_from_constants(
         "IsobutanolValidatedLopez2024Dataset": lambda: {
             m._XLSX_FILENAME: m._XLSX_SHA256
         },
+        "ProteomeLahtvee2017Dataset": lambda: {m.TABLE_S3.filename: m.TABLE_S3.sha256},
+        "ProteinTurnoverLahtvee2017Dataset": lambda: {
+            m.TABLE_S5.filename: m.TABLE_S5.sha256
+        },
         "ProteomeMessner2021Dataset": lambda: {
             m.REPORT_FILENAME: m.REPORT_SHA256,
             m.INFO_FILENAME: m.INFO_SHA256,

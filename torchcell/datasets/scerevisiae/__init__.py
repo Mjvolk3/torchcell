@@ -89,6 +89,12 @@ from .kofoed2015 import (
     BarcodeIntensityKofoed2015Dataset as BarcodeIntensityKofoed2015Dataset,
 )
 from .kofoed2015 import PBodyKofoed2015Dataset as PBodyKofoed2015Dataset
+from .kuroda2019 import (
+    OpticalDensityKuroda2019Dataset as OpticalDensityKuroda2019Dataset,
+)
+from .kuroda2019 import (
+    ToleranceFactorKuroda2019Dataset as ToleranceFactorKuroda2019Dataset,
+)
 from .kuzmin2018 import DmfKuzmin2018Dataset as DmfKuzmin2018Dataset
 from .kuzmin2018 import SmfKuzmin2018Dataset as SmfKuzmin2018Dataset
 from .kuzmin2018 import TmfKuzmin2018Dataset as TmfKuzmin2018Dataset
@@ -370,6 +376,11 @@ guo2018_datasets = [
     "CrisprOrfSmorfDeletionGuo2018Dataset",
 ]
 
+kuroda2019_datasets = [
+    "ToleranceFactorKuroda2019Dataset",
+    "OpticalDensityKuroda2019Dataset",
+]
+
 mavor2016_datasets = ["DmsUbiquitinMavor2016Dataset"]
 
 mcglincy2021_datasets = ["CrispriGuideFitnessMcGlincy2021Dataset"]
@@ -455,6 +466,7 @@ __all__ = (
     + dutta2026_datasets
     + flynn2020_datasets
     + guo2018_datasets
+    + kuroda2019_datasets
     + mavor2016_datasets
     + mcglincy2021_datasets
     + mira2010_datasets

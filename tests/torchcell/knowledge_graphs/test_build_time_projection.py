@@ -719,6 +719,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # gibney2013
         + 1  # jakobson2025
         + 2  # kofoed2015
+        + 2  # kuroda2019
         + 1  # mavor2016
         + 1  # mira2010
         + 1  # momenroknabadi2020
@@ -801,6 +802,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "IsolateBarseqDutta2026Dataset",
         "MicroarrayBrauer2008Dataset",
         "MicroarrayRatioAiroldi2016Dataset",
+        "OpticalDensityKuroda2019Dataset",
         "OverexpressionToxicitySopko2006Dataset",
         "ProteinTurnoverMartinPerez2017Dataset",
         "ProteomeDetection30Teyssonniere2024Dataset",
@@ -812,6 +814,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "SmfODuibhir2014Dataset",
         "TcaMetaboliteTengolics2024Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",
+        "ToleranceFactorKuroda2019Dataset",
         "TrnaFitnessDomingo2018Dataset",
         "UntargetedMetabolomeTengolics2024Dataset",
     }

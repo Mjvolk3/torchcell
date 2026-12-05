@@ -817,3 +817,77 @@ def test_the_deposited_release_reads_and_reproduces_the_papers_counts() -> None:
     for released in (factors, readings):
         keys = {(m.orf, m.condition, m.screen_id, m.replicate_id) for m in released}
         assert len(keys) == len(released)
+
+
+# --------------------------------------------------------------------------- #
+# The registered verification entries, run on the synthetic stores
+# --------------------------------------------------------------------------- #
+def _verify_entry(
+    name: str, root: Path, count: int, monkeypatch: pytest.MonkeyPatch, **changes: Any
+) -> Any:
+    """Run the registered entry ``name`` over the synthetic store at ``root``.
+
+    The entry keeps every declaration it registers (the baseline branch, the
+    unperturbed count); only the store location and the synthetic record count stand
+    in, plus ``changes``. The host is a stand-in universe with no resolver: the genome
+    rules are findings and are not what this checks.
+    """
+    from torchcell.verification import runners
+
+    spec = {
+        **runners.ENVIRONMENT_RESPONSE_DATASETS[name],
+        "root": root.name,
+        "expected_count": count,
+        **changes,
+    }
+    monkeypatch.setitem(runners.ENVIRONMENT_RESPONSE_DATASETS, name, spec)
+    monkeypatch.setattr(
+        runners,
+        "_host_for_dataset",
+        lambda *args: runners._Host(
+            universe={"YAL001C", "YAL002W"}, resolve_gene_name=None, label="stand-in"
+        ),
+    )
+    report = runners.verify_environment_response_entry(name, str(root.parent))
+    return {result.name: result for result in report.results}
+
+
+def test_registered_tolerance_entry_runs_the_ratio_reference_branch(
+    tolerance: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tolerance factor is 1.0 at its control, so the entry declares
+    ``reference_unit_scaled`` and the runner has to pass it through: without it the
+    zero-reference rule runs and refuses all 24 references.
+    """
+    name = "tolerance_factor_kuroda2019"
+    tolerance.close_lmdb()
+    root = tmp_path / "tolerance"
+    by_name = _verify_entry(name, root, 24, monkeypatch)
+    assert by_name["reference_zero"].details["rule"] == "ratio_reference"
+    assert by_name["reference_zero"].passed
+    assert by_name["environment_perturbed"].passed
+    assert by_name["pair_uniqueness"].passed
+    assert by_name["count"].passed
+    centered = _verify_entry(name, root, 24, monkeypatch, reference_unit_scaled=False)
+    assert centered["reference_zero"].details["rule"] == "numeric_zero"
+    assert not centered["reference_zero"].passed
+
+
+def test_registered_od_entry_runs_the_absolute_reference_branch(
+    optical: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """OD600 is an absolute readout whose 0% isobutanol cell is a measured base
+    condition: 7 of the 14 synthetic records carry no environmental edit.
+    """
+    name = "optical_density_kuroda2019"
+    optical.close_lmdb()
+    root = tmp_path / "optical"
+    by_name = _verify_entry(name, root, 14, monkeypatch, expected_unperturbed=7)
+    assert by_name["reference_zero"].details["rule"] == "absolute_reference"
+    assert by_name["reference_zero"].passed
+    assert by_name["environment_perturbed"].details["expected_unperturbed"] == 7
+    assert by_name["environment_perturbed"].passed
+    assert by_name["pair_uniqueness"].passed
+    # the registered count is the release's, which the synthetic store does not have
+    registered = _verify_entry(name, root, 14, monkeypatch, expected_unperturbed=4451)
+    assert not registered["environment_perturbed"].passed

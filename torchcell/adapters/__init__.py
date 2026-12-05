@@ -262,6 +262,12 @@ from .kofoed2015_adapter import (
     BarcodeIntensityKofoed2015Adapter as BarcodeIntensityKofoed2015Adapter,
 )
 from .kofoed2015_adapter import PBodyKofoed2015Adapter as PBodyKofoed2015Adapter
+from .kuroda2019_adapter import (
+    ToleranceFactorKuroda2019Adapter as ToleranceFactorKuroda2019Adapter,
+)
+from .kuroda2019_optical_density_adapter import (
+    OpticalDensityKuroda2019Adapter as OpticalDensityKuroda2019Adapter,
+)
 from .kuzmin2018_adapter import DmfKuzmin2018Adapter as DmfKuzmin2018Adapter
 from .kuzmin2018_adapter import DmiKuzmin2018Adapter as DmiKuzmin2018Adapter
 from .kuzmin2018_adapter import SmfKuzmin2018Adapter as SmfKuzmin2018Adapter
@@ -713,6 +719,11 @@ jakobson2025_adapters = ["ProteomeSegregantJakobson2025Adapter"]
 
 kofoed2015_adapters = ["BarcodeIntensityKofoed2015Adapter", "PBodyKofoed2015Adapter"]
 
+kuroda2019_adapters = [
+    "ToleranceFactorKuroda2019Adapter",
+    "OpticalDensityKuroda2019Adapter",
+]
+
 mavor2016_adapters = ["DmsUbiquitinMavor2016Adapter"]
 
 mira2010_adapters = ["EnvChemgenMira2010Adapter"]
@@ -873,6 +884,7 @@ __all__ = (
     + gibney2013_adapters
     + jakobson2025_adapters
     + kofoed2015_adapters
+    + kuroda2019_adapters
     + mavor2016_adapters
     + mira2010_adapters
     + sopko2006_adapters

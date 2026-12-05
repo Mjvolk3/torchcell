@@ -152,6 +152,7 @@ from torchcell.adapters import (
     NadalRibellesPerturbSeq2025Adapter,
     Nguessan2025Adapter,
     NucleosomePositionBrogaard2012Adapter,
+    OpticalDensityKuroda2019Adapter,
     OrganicAcidYoshida2012Adapter,
     OverexpressionToxicitySopko2006Adapter,
     PBodyKofoed2015Adapter,
@@ -233,6 +234,7 @@ from torchcell.adapters import (
     TmfKuzmin2020Adapter,
     TmiKuzmin2018Adapter,
     TmiKuzmin2020Adapter,
+    ToleranceFactorKuroda2019Adapter,
     TranscriptionFactorKnockoutChoe2019Adapter,
     TrnaFitnessDomingo2018Adapter,
     UntargetedMetabolomeTengolics2024Adapter,
@@ -499,6 +501,10 @@ from torchcell.datasets.scerevisiae.kofoed2015 import (
     BarcodeIntensityKofoed2015Dataset,
     PBodyKofoed2015Dataset,
 )
+from torchcell.datasets.scerevisiae.kuroda2019 import (
+    OpticalDensityKuroda2019Dataset,
+    ToleranceFactorKuroda2019Dataset,
+)
 from torchcell.datasets.scerevisiae.kuzmin2018 import (
     DmfKuzmin2018Dataset,
     DmiKuzmin2018Dataset,
@@ -719,6 +725,7 @@ dataset_adapter_map: dict[type, type] = {
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
     NucleosomePositionBrogaard2012Dataset: NucleosomePositionBrogaard2012Adapter,
+    OpticalDensityKuroda2019Dataset: OpticalDensityKuroda2019Adapter,
     OverexpressionToxicitySopko2006Dataset: OverexpressionToxicitySopko2006Adapter,
     PBodyKofoed2015Dataset: PBodyKofoed2015Adapter,
     PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,
@@ -740,6 +747,7 @@ dataset_adapter_map: dict[type, type] = {
     ScRnaseqSu2023Dataset: ScRnaseqSu2023Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     TcaMetaboliteTengolics2024Dataset: TcaMetaboliteTengolics2024Adapter,
+    ToleranceFactorKuroda2019Dataset: ToleranceFactorKuroda2019Adapter,
     TrnaFitnessDomingo2018Dataset: TrnaFitnessDomingo2018Adapter,
     UntargetedMetabolomeTengolics2024Dataset: UntargetedMetabolomeTengolics2024Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.

@@ -5191,3 +5191,121 @@ def test_a_gapped_pathway_part_hashes_and_compares_inside_a_genotype() -> None:
     assert Genotype(perturbations=[part]) != Genotype(
         perturbations=[_pathway_part(source_organism="Enterococcus faecalis")]
     )
+
+
+# --------------------------------------------------------------------------- #
+# The protein-noise family (Newman 2006): cell-to-cell variation of a protein's level
+# --------------------------------------------------------------------------- #
+def _noise(**kw: Any) -> s.ProteinNoisePhenotype:
+    fields: dict[str, Any] = {
+        "protein_noise_cv": {"YAL005C": 25.1},
+        "cv_scale": "percent",
+        "cv_distance_to_median": {"YAL005C": 13.096602760306945},
+        "n_replicates": {"YAL005C": 2},
+        "measurement_type": "gfp_fusion_flow_cytometry_fsc_ssc_gated_cv",
+    }
+    fields.update(kw)
+    return s.ProteinNoisePhenotype(**fields)
+
+
+def test_protein_noise_stores_the_released_cv_on_a_typed_scale() -> None:
+    """The coefficient of variation is the label; its scale is a required enum."""
+    phenotype = _noise()
+    assert phenotype.label_name == "protein_noise_cv"
+    assert phenotype.label_statistic_name == "protein_noise_cv_se"
+    assert phenotype.graph_level == "node"
+    assert phenotype.cv_scale is s.CoefficientOfVariationScale.percent
+    assert [m.value for m in s.CoefficientOfVariationScale] == ["fraction", "percent"]
+    assert phenotype.protein_noise_cv_se is None and phenotype.replicate_id is None
+    # a released coefficient of variation of exactly 0 is a value
+    assert _noise(protein_noise_cv={"YAL005C": 0.0}).protein_noise_cv == {
+        "YAL005C": 0.0
+    }
+    assert _noise(cv_distance_to_median=None).cv_distance_to_median is None
+    assert _noise(protein_noise_cv_se={"YAL005C": 0.4}).protein_noise_cv_se == {
+        "YAL005C": 0.4
+    }
+    with pytest.raises(ValidationError):
+        s.ProteinNoisePhenotype(
+            protein_noise_cv={"YAL005C": 25.1},
+            n_replicates={"YAL005C": 2},
+            measurement_type="x",
+        )  # type: ignore[call-arg]  # cv_scale is required: that is the assertion
+
+
+def test_protein_noise_refuses_values_that_are_not_a_coefficient_of_variation() -> None:
+    """Each validator branch: range, key agreement, replicate counts, the label."""
+    with _refuses("protein_noise_cv for YAL005C is -1.0; a coefficient of"):
+        _noise(protein_noise_cv={"YAL005C": -1.0})
+    with _refuses("protein_noise_cv for YAL005C is nan; a coefficient of"):
+        _noise(protein_noise_cv={"YAL005C": math.nan})
+    with _refuses("n_replicates keys must match protein_noise_cv keys"):
+        _noise(n_replicates={"YAL001C": 2})
+    with _refuses("n_replicates for YAL005C must be >= 1"):
+        _noise(n_replicates={"YAL005C": 0})
+    with _refuses("SE key YAL001C not in protein_noise_cv"):
+        _noise(protein_noise_cv_se={"YAL001C": 0.1})
+    with _refuses("SE for YAL005C must be non-negative"):
+        _noise(protein_noise_cv_se={"YAL005C": -0.1})
+    with _refuses("cv_distance_to_median key YAL001C not in protein_noise_cv"):
+        _noise(cv_distance_to_median={"YAL001C": 1.0})
+    with _refuses("cv_distance_to_median for YAL005C must be finite"):
+        _noise(cv_distance_to_median={"YAL005C": math.inf})
+    with _refuses("measurement_type cannot be empty"):
+        _noise(measurement_type=" ")
+
+
+def test_an_unmeasured_noise_reference_is_a_per_key_gap_not_a_number() -> None:
+    """The mapping is empty only beside a gap that names the absent proteins."""
+    with _refuses("protein_noise_cv cannot be empty unless a per-key ProvenanceGap"):
+        _noise(protein_noise_cv={}, cv_distance_to_median=None, n_replicates={})
+    gap = ProvenanceGap(
+        field="protein_noise_cv",
+        reason=ProvenanceGapReason.not_reported_by_primary,
+        keys=["YAL005C"],
+    )
+    reference = _noise(
+        protein_noise_cv={},
+        cv_distance_to_median=None,
+        n_replicates={},
+        provenance_gaps=[gap],
+    )
+    assert reference.protein_noise_cv == {}
+    assert reference.provenance_gaps == [gap]
+    # a stored value and a gap on the same key is still refused by the mixin
+    with _refuses("field 'protein_noise_cv' declares keys ['YAL005C'] missing but"):
+        _noise(provenance_gaps=[gap])
+
+
+def test_the_protein_noise_family_round_trips_through_the_type_maps() -> None:
+    """Leaf plus experiment plus reference, reconstructed by tag as the loaders do."""
+    assert _experiment_cls("protein_noise") is s.ProteinNoiseExperiment
+    assert _reference_cls("protein_noise") is s.ProteinNoiseExperimentReference
+    experiment = s.ProteinNoiseExperiment(
+        dataset_name="Toy",
+        genotype=Genotype(
+            perturbations=[
+                s.MarkedAllelePerturbation(
+                    systematic_gene_name="YAL005C",
+                    perturbed_gene_name="SSA1",
+                    gene_namespace=s.SGD_S288C_NAMESPACE,
+                    tag="GFP",
+                    terminus="C",
+                    allele_effect="not_stated",
+                )
+            ]
+        ),
+        environment=Environment(media=_lb()),
+        phenotype=_noise(),
+    )
+    assert experiment.experiment_type == "protein_noise"
+    assert (
+        s.ProteinNoiseExperiment.model_validate(experiment.model_dump()) == experiment
+    )
+    assert s.ProteinNoisePhenotype in typing.get_args(s.PhenotypeType)
+    assert s.ProteinNoiseExperiment in typing.get_args(s.ExperimentType)
+    assert s.ProteinNoiseExperimentReference in typing.get_args(
+        s.ExperimentReferenceType
+    )
+    # a sibling of the abundance leaf, not a subclass of it
+    assert s.ProteinNoisePhenotype.__mro__[1] is s.Phenotype

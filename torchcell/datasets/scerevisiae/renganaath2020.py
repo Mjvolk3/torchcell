@@ -39,7 +39,14 @@ What the release carries that is not a record here
 ==================================================
 
 - 1,038 oligos of the 17,093 in the design (Supplementary file 1) have no row in the
-  count file: designed and synthesized, never counted, so there is no measurement.
+  count file (748 of the 7,211 ``firstTileUTR`` TSS oligos and 290 of the 9,882
+  ``singleVariantTiles`` Upstream oligos), so the release holds no count for them.
+  The paper accounts for most of them: "In the TSS library, these barcodes tagged 6565
+  oligos, which was 91% of all designed TSS oligos. In the Upstream library, the
+  barcodes tagged 9646 oligos, representing 98% of the design." The count file lists
+  6,463 TSS and 9,592 Upstream oligos, so 102 TSS and 54 Upstream oligos that the
+  annotation run tagged also have no row; the release does not say why, and nothing
+  is inferred for them.
 - The limma statistics computed FROM these counts (Figure 2 source data, 3,035 TSS and
   4,469 Upstream allele contrasts; Figure 6 source data, 342 epistasis tests;
   Supplementary file 3, 6,362 variant rows; Figure 3 source data, 5,832 variants) are
@@ -122,11 +129,11 @@ PAPER_TITLE = (
 )
 DATASET_ROOT_REL = "data/torchcell/pooled_barcode_mpra_renganaath2020"
 
-#: Supplementary file 2, "Oligo counts per replicate" (elife-62669-supp2-v2.xls).
+#: Supplementary file 2, "Oligo counts per replicate" (elife-62669-supp2.xls).
 COUNTS_NAME = "si9.xls"
 COUNTS_REL = f"si/{COUNTS_NAME}"
 COUNTS_SHA256 = "14204570070934b57cdc69812973ceb9b4e77e341652ab130fb3b63da4aa9e4e"
-#: Supplementary file 1, "Oligo design" (elife-62669-supp1-v2.xlsx).
+#: Supplementary file 1, "Oligo design" (elife-62669-supp1.xlsx).
 DESIGN_NAME = "si8.xlsx"
 DESIGN_REL = f"si/{DESIGN_NAME}"
 DESIGN_SHA256 = "5474322dc063227fed45e62111da8d1cf34161aff800c8a70901fc948e0b65ff"
@@ -273,9 +280,10 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         "$30^{\\circ}\\mathrm{C}$ **to an** $\\mathrm{OD}_{600}$ **of 0.4–0.5.",
         note=(
             "stated for Protocol 1. Protocol 2 ('Aliquots of 500 million cells were "
-            "inoculated in 650 mL of growth medium and grown to OD600 = 0.4') does "
-            "not restate a temperature, and the release does not say which growth "
-            "protocol each sample followed beyond its PCR columns; 30 C is the only "
+            "inoculated in 650 mL of growth medium and grown to** "
+            "$\\mathrm{OD}_{600} = 0.4$ **') does not restate a temperature, and "
+            "the release does not say which growth protocol each sample followed "
+            "beyond its PCR columns; 30 C is the only "
             "growth temperature the paper states for yeast and is used for every "
             "sample. Flagged for review as a documented representative"
         ),

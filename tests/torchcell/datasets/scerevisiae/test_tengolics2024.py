@@ -337,6 +337,22 @@ def test_read_release_refuses_bad_sheets(tmp_path: Path) -> None:
         _read(tmp_path, spec, _workbook(spec, repeated, S1_REPLICATE))
 
 
+def test_read_release_keeps_the_released_double_to_the_last_bit(tmp_path: Path) -> None:
+    # Dataset S1's released Proline value of Scer_HN15; pd.to_numeric reads this text
+    # as -0.003177197191384, a different double.
+    released = -0.00317719719138408
+    assert pd.to_numeric(pd.Series([repr(released)]))[0] != released
+    replicate = [S1_REPLICATE[0], [*S1_REPLICATE[1][:2], released, released]]
+    replicate += S1_REPLICATE[2:]
+    release = _read(
+        tmp_path, m.AMINO_ACID, _workbook(m.AMINO_ACID, S1_STRAIN, replicate)
+    )
+    pqn = release.replicate["PQN normalized concentration"]
+    od = release.replicate["OD normalized concentration"]
+    assert pqn.iloc[0] == released
+    assert od.iloc[0] == released
+
+
 def test_release_position_groups_non_contiguous_rows_into_cultures(
     tmp_path: Path,
 ) -> None:

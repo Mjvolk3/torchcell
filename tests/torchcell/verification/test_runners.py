@@ -2584,6 +2584,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "proteome_messner2023": 5087,
         "proteome_muenzner2024": 795,
         "proteome_timecourse_muenzner2024": 30,
+        "protein_abundance_tkach2012": 12203,
+        "protein_fold_change_tkach2012": 8125,
         "protein_turnover_martinperez2017": 24,
         "proteome_detection30_teyssonniere2024": 941,
         "proteome_martinperez2017": 22,
@@ -2608,6 +2610,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         for name, spec in runners.PROTEIN_DATASETS.items()
         if spec.get("verify_build_module")
     } == {
+        "protein_abundance_tkach2012": "torchcell.datasets.scerevisiae.tkach2012",
+        "protein_fold_change_tkach2012": "torchcell.datasets.scerevisiae.tkach2012",
         "protein_turnover_martinperez2017": (
             "torchcell.datasets.scerevisiae.martinperez2017"
         ),
@@ -2897,7 +2901,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # EXPRESSION_RATIO_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
         + 15  # METABOLITE_DATASETS
-        + 12  # PROTEIN_DATASETS
+        + 14  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
         + 36  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS

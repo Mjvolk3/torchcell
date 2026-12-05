@@ -521,6 +521,12 @@ from .thompson2019_valerolactam_growth_adapter import (
 from .thompson2019_valerolactam_titer_adapter import (
     ValerolactamTiterThompson2019Adapter as ValerolactamTiterThompson2019Adapter,
 )
+from .tkach2012_abundance_adapter import (
+    ProteinAbundanceTkach2012Adapter as ProteinAbundanceTkach2012Adapter,
+)
+from .tkach2012_fold_change_adapter import (
+    ProteinFoldChangeTkach2012Adapter as ProteinFoldChangeTkach2012Adapter,
+)
 from .tong2020_adapter import CarbonSourceTong2020Adapter as CarbonSourceTong2020Adapter
 from .vaishnav2022_adapter import (
     PooledPromoterExpressionVaishnav2022Adapter as PooledPromoterExpressionVaishnav2022Adapter,
@@ -763,6 +769,11 @@ tengolics2024_adapters = [
     "TcaMetaboliteTengolics2024Adapter",
 ]
 
+tkach2012_adapters = [
+    "ProteinAbundanceTkach2012Adapter",
+    "ProteinFoldChangeTkach2012Adapter",
+]
+
 valenti2025_adapters = [
     "DegronGrowthValenti2025Adapter",
     "ProteinFluorescenceValenti2025Adapter",
@@ -918,6 +929,7 @@ __all__ = (
     + sopko2006_adapters
     + sun2013_adapters
     + tengolics2024_adapters
+    + tkach2012_adapters
     + valenti2025_adapters
     + weinberg2016_adapters
     + ecoli_adapters

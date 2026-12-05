@@ -1,0 +1,66 @@
+# torchcell/adapters/conf/protein_abundance_tkach2012_adapter.yaml
+# [[torchcell.adapters.conf.protein_abundance_tkach2012_adapter.yaml]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/conf/protein_abundance_tkach2012_adapter.yaml
+# Test file: tests/torchcell/adapters/test_tkach2012_abundance_adapter.py
+#
+# Tkach 2012 GFP-collection abundance: 12,203 ProteinAbundanceExperiment records, one
+# per released median GFP fluorescence of Table S1 (4,067 Control, 4,067 MMS, 4,069 HU).
+# Every genotype carries one MarkedAllelePerturbation (the row's ORF fused to GFP,
+# HIS3MX-selected), so the perturbation pair is enabled. The MMS and HU records carry
+# one SmallMoleculePerturbation in the environment and the Control records carry none,
+# so the environment-perturbation pair is enabled as well.
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "perturbation (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "environment perturbation (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment perturbation reference"
+    - method_name: "protein abundance phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "protein abundance phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "perturbation to genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment perturbation to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment perturbation to environment reference"
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

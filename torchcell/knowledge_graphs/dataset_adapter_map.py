@@ -168,8 +168,10 @@ from torchcell.adapters import (
     PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Adapter,
     PromoterReporterMohiuddin2022Adapter,
+    ProteinAbundanceTkach2012Adapter,
     ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeCaglar2017Adapter,
+    ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
@@ -607,6 +609,10 @@ from torchcell.datasets.scerevisiae.teyssonniere2024 import (
     ProteomeDetection30Teyssonniere2024Dataset,
     ProteomeTeyssonniere2024Dataset,
 )
+from torchcell.datasets.scerevisiae.tkach2012 import (
+    ProteinAbundanceTkach2012Dataset,
+    ProteinFoldChangeTkach2012Dataset,
+)
 from torchcell.datasets.scerevisiae.vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -749,7 +755,9 @@ dataset_adapter_map: dict[type, type] = {
     PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Dataset: PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Dataset: PromoterActivitySingleSiteDuveau2021Adapter,
+    ProteinAbundanceTkach2012Dataset: ProteinAbundanceTkach2012Adapter,
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
+    ProteinFoldChangeTkach2012Dataset: ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
     ProteinTurnoverMartinPerez2017Dataset: ProteinTurnoverMartinPerez2017Adapter,
     ProteomeMartinPerez2017Dataset: ProteomeMartinPerez2017Adapter,

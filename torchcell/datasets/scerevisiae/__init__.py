@@ -198,6 +198,12 @@ from .teyssonniere2024 import (
 from .teyssonniere2024 import (
     ProteomeTeyssonniere2024Dataset as ProteomeTeyssonniere2024Dataset,
 )
+from .tkach2012 import (
+    ProteinAbundanceTkach2012Dataset as ProteinAbundanceTkach2012Dataset,
+)
+from .tkach2012 import (
+    ProteinFoldChangeTkach2012Dataset as ProteinFoldChangeTkach2012Dataset,
+)
 from .vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset as PooledPromoterExpressionVaishnav2022Dataset,
 )
@@ -424,6 +430,11 @@ tengolics2024_datasets = [
     "TcaMetaboliteTengolics2024Dataset",
 ]
 
+tkach2012_datasets = [
+    "ProteinAbundanceTkach2012Dataset",
+    "ProteinFoldChangeTkach2012Dataset",
+]
+
 __all__ = (
     costanzo_datasets
     + kuzmin_datasets
@@ -502,4 +513,5 @@ __all__ = (
     + sopko2006_datasets
     + su2023_datasets
     + tengolics2024_datasets
+    + tkach2012_datasets
 )

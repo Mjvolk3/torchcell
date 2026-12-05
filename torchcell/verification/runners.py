@@ -1303,6 +1303,56 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="doi:10.1073/pnas.2319211121; Zenodo record 10567083 data_upload.zip",
         ),
     },
+    # Tkach 2012, the GFP collection under MMS and hydroxyurea: one record per released
+    # Table S1 number. The strains carry a GFP fusion, not a deletion, so the gate is
+    # the loader module's ``verify_build`` (family gate, every number against the
+    # pinned bytes, S288C containment as a finding) and not the deletion-overlap L4.
+    "protein_abundance_tkach2012": {
+        "root": "data/torchcell/protein_abundance_tkach2012",
+        # 4,067 Control + 4,067 MMS + 4,069 HU medians; 241 NA cells give no record.
+        "expected_count": 12203,
+        "verify_build_module": "torchcell.datasets.scerevisiae.tkach2012",
+        "provenance": Provenance(
+            source_uri=(
+                "https://pmc-oa-opendata.s3.amazonaws.com/PMC3434236.1/"
+                "NIHMS390373-supplement-5.xls"
+            ),
+            citation_key="tkachDissectingDNADamage2012",
+            sha256="d2c8e1d54c1758846c7ed864d992f405840ad5f793c06fa879e32ca609d1203a",
+            method=(
+                "median total cellular GFP fluorescence of each GFP-collection strain "
+                "(confocal imaging, three images of one well) in medium alone, 0.03% "
+                "MMS or 0.2 M hydroxyurea for 2 h; one record per released median, "
+                "each its own reference"
+            ),
+            page="Nat Cell Biol 14:966; Supplementary Table S1",
+        ),
+    },
+    # The same table's log2 ratios of drug over control, stored as released (270 of
+    # them are not log2 of the printed medians). A ``ProteinFoldChangeExperiment``
+    # store: its family gate is ``verify_protein_fold_change_dataset``, reached through
+    # the same ``verify_build``.
+    "protein_fold_change_tkach2012": {
+        "root": "data/torchcell/protein_fold_change_tkach2012",
+        # 4,062 MMS + 4,063 HU ratios; 171 NA cells give no record.
+        "expected_count": 8125,
+        "verify_build_module": "torchcell.datasets.scerevisiae.tkach2012",
+        "provenance": Provenance(
+            source_uri=(
+                "https://pmc-oa-opendata.s3.amazonaws.com/PMC3434236.1/"
+                "NIHMS390373-supplement-5.xls"
+            ),
+            citation_key="tkachDissectingDNADamage2012",
+            sha256="d2c8e1d54c1758846c7ed864d992f405840ad5f793c06fa879e32ca609d1203a",
+            method=(
+                "log2 ratio of median total cellular GFP fluorescence, 0.03% MMS or "
+                "0.2 M hydroxyurea over medium alone, as printed in Table S1; one "
+                "record per released ratio vs the neutral log2 ratio 0 in the control "
+                "incubation"
+            ),
+            page="Nat Cell Biol 14:966; Supplementary Table S1",
+        ),
+    },
     # Martin-Perez 2017: wild-type DBY10144 only, one record per released sample column
     # (a replicate culture, or a culture at one time point), keyed by the released
     # ``Protein IDs`` cells. The gate is the loader module's ``verify_build``, which

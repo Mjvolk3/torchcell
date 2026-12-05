@@ -730,6 +730,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # sun2013
         + 3  # tengolics2024
         + 2  # teyssonniere2024
+        + 2  # tkach2012
         + 2  # valenti2025
         + 2  # weinberg2016
     )
@@ -811,6 +812,8 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "MicroarrayRatioAiroldi2016Dataset",
         "OpticalDensityKuroda2019Dataset",
         "OverexpressionToxicitySopko2006Dataset",
+        "ProteinAbundanceTkach2012Dataset",
+        "ProteinFoldChangeTkach2012Dataset",
         "ProteinTurnoverMartinPerez2017Dataset",
         "ProteomeDetection30Teyssonniere2024Dataset",
         "ProteomeMartinPerez2017Dataset",

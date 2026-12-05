@@ -166,13 +166,27 @@
 <span class="sd">matching ``n_replicates`` keys), and its reference carries the same keys at 1.0.</span>
 <span class="sd">``n_replicates`` is the conservative lower end 1 for every key: strains were screened in</span>
 <span class="sd">duplicate and the two replicates averaged, but *"In the case where only one quality</span>
-<span class="sd">trace was collected, those data were used alone."* and no per-row replicate count is</span>
-<span class="sd">released. Supplemental Tables 3A/3B list the integrated peaks of the first and second</span>
-<span class="sd">collection, but they are not a per-row join (two Table 4 rows are in neither after</span>
-<span class="sd">identifier normalization, 46 duplicated identifiers cannot be paired row to row, and</span>
-<span class="sd">membership counts collected traces rather than traces that passed the 0.35 template</span>
-<span class="sd">correlation cut), so they are not consumed. ``metabolite_level_se`` is a typed</span>
-<span class="sd">``ProvenanceGap`` on every phenotype.</span>
+<span class="sd">trace was collected, those data were used alone."* and Table 4 releases no per-row</span>
+<span class="sd">replicate count. ``metabolite_level_se`` is a typed ``ProvenanceGap`` on every phenotype.</span>
+
+<span class="sd">REPLICATES (per-replicate policy #1178; retrieval re-attempted 2026-11-26, #1281). A</span>
+<span class="sd">replicate is biological: *"Strains were screened in duplicate, starting from fresh yeast</span>
+<span class="sd">colonies."* (paper.md L26), each its own overnight culture, extract and CE trace. Table 4</span>
+<span class="sd">is the authors' average of the two: *"An average of the two replicates was calculated</span>
+<span class="sd">(Supplemental Table 4)."* (L149). The only per-replicate release is Supplemental Tables</span>
+<span class="sd">3A/3B (``REPLICATE_TABLES_LEGEND``), which the publisher's supplement page lists as</span>
+<span class="sd">``SupplementalTable3A-peaks.txt`` and ``SupplementalTable3B-peaks.txt``</span>
+<span class="sd">(``DC1_LISTING_CAPTURE``). They are NOT in the raw mirror: on 2026-11-26 the publisher</span>
+<span class="sd">answered every URL with a Cloudflare browser challenge, the Wayback Machine holds no copy</span>
+<span class="sd">of either file, and neither PMC nor Europe PMC carries a supplement for the article</span>
+<span class="sd">(``TABLE3_ATTEMPTS``). The store therefore keeps one averaged record per Table 4 row and</span>
+<span class="sd">the build ledger names the unretrieved release (``PER_REPLICATE_RELEASE``). Per the</span>
+<span class="sd">legend a 3A/3B row is one trace's list of integrated peaks (height, % total height, area,</span>
+<span class="sd">% total area per identified peak) as exported from 32Karat (L129), with no amino-acid</span>
+<span class="sd">label; a per-replicate value would also need the authors' peak-to-amino-acid assignment</span>
+<span class="sd">(dynamic programming plus manual adjustment, L145) and each trace's plate. Whether either</span>
+<span class="sd">is released is unverified: ``ClusterInNorm.zip`` is listed on the same page and was not</span>
+<span class="sd">read.</span>
 
 <span class="sd">RETENTION RULES (every count written to ``preprocess/dropped_records.json``). The data is</span>
 <span class="sd">the data (owner rule, 2026-10-12): every Table 4 row is a record under the identifier the</span>
@@ -187,9 +201,12 @@
 <span class="sd">  such as the pseudogene YCL074W, 9 retired names such as YCL006C) are stored under the</span>
 <span class="sd">  released name like every other row. Whether a released name is a current gene is a</span>
 <span class="sd">  question for the genome layer at modeling time, never for the loader.</span>
-<span class="sd">- Duplicate identifiers: 46 identifiers occur twice and one three times (94 rows), the</span>
-<span class="sd">  replicate strains of the collection with different values. Every row is a record; the</span>
-<span class="sd">  rows that share an identifier are listed in the ``duplicate_identifiers`` ledger. The</span>
+<span class="sd">- Duplicate identifiers: 48 identifiers occur on exactly two rows each (96 rows) with</span>
+<span class="sd">  different values: 46 are repeated verbatim in the release and two pairs form after</span>
+<span class="sd">  normalization (``YML009C``/``YML009c``, ``YML048W-A``/``YML048WA-``); measured</span>
+<span class="sd">  2026-11-26, correcting the earlier "46 twice and one three times". Every row is a</span>
+<span class="sd">  record; the rows that share an identifier are listed in the ``duplicate_identifiers``</span>
+<span class="sd">  ledger. They are not the two screening replicates, which Table 4 averages. The</span>
 <span class="sd">  release carries no plate, well or clone key, so the records of one identifier differ</span>
 <span class="sd">  only in their values; the metabolite verifier reports the collisions as a finding</span>
 <span class="sd">  (``allow_duplicate_strains``) rather than refusing the store.</span>
@@ -220,7 +237,10 @@
 <span class="sd">retrieval record is a genuine ``manual_browser`` recipe and the canonical copy is the RAW</span>
 <span class="sd">MIRROR ``$DATA_ROOT/torchcell-raw/cooperHighthroughputProfilingAmino2010/`` with its</span>
 <span class="sd">``manifest.json``. ``download()`` symlinks and sha256-verifies from the mirror and has</span>
-<span class="sd">NO network path: when the mirror is absent it raises with the recipe.</span>
+<span class="sd">NO network path: when the mirror is absent it raises with the recipe. Re-measured</span>
+<span class="sd">2026-11-26: genome.cshlp.org answers the article, the supplement page and every file URL</span>
+<span class="sd">with HTTP 403 and ``cf-mitigated: challenge`` (a Cloudflare browser challenge; whether a</span>
+<span class="sd">subscription is also needed behind it was not reached).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
@@ -305,6 +325,20 @@
 <span class="n">ARTICLE_URL</span> <span class="o">=</span> <span class="s2">"https://genome.cshlp.org/content/20/9/1288"</span>
 <span class="n">DC1_URL</span> <span class="o">=</span> <span class="s2">"http://genome.cshlp.org/content/suppl/2010/07/07/gr.105825.110.DC1"</span>
 <span class="n">RETRIEVED_AT</span> <span class="o">=</span> <span class="s2">"2026-09-15"</span>
+
+<span class="c1">#: The per-replicate tables the supplement page lists; never retrieved (TABLE3_ATTEMPTS).</span>
+<span class="n">TABLE3A_NAME</span> <span class="o">=</span> <span class="s2">"SupplementalTable3A-peaks.txt"</span>
+<span class="n">TABLE3B_NAME</span> <span class="o">=</span> <span class="s2">"SupplementalTable3B-peaks.txt"</span>
+<span class="c1">#: The only surviving copy of the supplement page's file list: the Wayback capture of</span>
+<span class="c1">#: the publisher's DC1 page, whose 11 links include both 3A/3B files and Table 4. The</span>
+<span class="c1">#: sha256 is of the capture's raw bytes (``id_`` form, 23,235 B, fetched 2026-11-26).</span>
+<span class="n">DC1_LISTING_CAPTURE</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"https://web.archive.org/web/20170710141614id_/"</span>
+    <span class="s2">"http://genome.cshlp.org/content/20/9/1288/suppl/DC1"</span>
+<span class="p">)</span>
+<span class="n">DC1_LISTING_CAPTURE_SHA256</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"9942f5ef212e31e07abd534d44459c1148606883ee785e9e963d4b9d59f147dc"</span>
+<span class="p">)</span>
 
 <span class="c1">#: The manual recipe that produced the deposited bytes, recorded as the</span>
 <span class="c1">#: ``retrieval_command`` of a typed ``manual_browser`` record: un-scriptable, but not</span>
@@ -413,8 +447,16 @@
 <span class="n">REPLICATE_RULE</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"n_replicates = 1 for every key (conservative lower end): strains were screened in "</span>
     <span class="s2">"duplicate and averaged, but a strain with only one quality trace was used alone and "</span>
-    <span class="s2">"no per-row replicate count is released; Supplemental Tables 3A/3B do not join row "</span>
-    <span class="s2">"to row and count collected rather than quality traces"</span>
+    <span class="s2">"Table 4 releases no per-row replicate count"</span>
+<span class="p">)</span>
+<span class="n">PER_REPLICATE_RELEASE</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"one record per Table 4 row, the authors' average of two biological replicates "</span>
+    <span class="s2">"(duplicate screens from fresh colonies); the per-replicate release, Supplemental "</span>
+    <span class="s2">"Tables 3A/3B (SupplementalTable3A-peaks.txt, SupplementalTable3B-peaks.txt, listed "</span>
+    <span class="s2">"on the publisher's DC1 page), is not in the raw mirror: every retrieval route was "</span>
+    <span class="s2">"blocked or empty on 2026-11-26 (per_replicate_release_attempts), so no per-replicate "</span>
+    <span class="s2">"record is stored and nothing is substituted; a 3A/3B row holds unassigned "</span>
+    <span class="s2">"integrated peaks of one trace, not amino-acid values"</span>
 <span class="p">)</span>
 <span class="n">LEGEND_CONTRADICTION</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"the deposited legend and the Methods call Table 4 log2-transformed ratios; the "</span>
@@ -612,12 +654,35 @@
         <span class="n">note</span><span class="o">=</span><span class="s2">"the paper's own description of Table 4's transform, contradicted by the "</span>
         <span class="s2">"released values"</span><span class="p">,</span>
     <span class="p">),</span>
+    <span class="s2">"replicate_tables_content"</span><span class="p">:</span> <span class="n">_sv</span><span class="p">(</span>
+        <span class="s2">"Supplemental Tables 3A,B: 32Karat integration data per trace"</span><span class="p">,</span>
+        <span class="s2">"for each trace and integration data (migration time, percentage area, height and "</span>
+        <span class="s2">"width for each peak) (Supplemental Tables 2A,B, 3A,B)."</span><span class="p">,</span>
+        <span class="n">note</span><span class="o">=</span><span class="s2">"the per-replicate release; peaks carry no amino-acid label, which the "</span>
+        <span class="s2">"authors assigned afterwards (peak_assignment_algorithm); not mirrored "</span>
+        <span class="s2">"(TABLE3_ATTEMPTS)"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"peak_assignment_algorithm"</span><span class="p">:</span> <span class="n">_sv</span><span class="p">(</span>
+        <span class="s2">"dynamic programming against a manual template, then manual adjustment"</span><span class="p">,</span>
+        <span class="s2">"To assign each peak in the trace to an amino acid peak we implemented a dynamic "</span>
+        <span class="s2">"programming algorithm that assigns sample peaks to a manually generated template "</span>
+        <span class="s2">"based on a composite of peaks observed in the whole data set."</span><span class="p">,</span>
+        <span class="n">note</span><span class="o">=</span><span class="s2">"the step between a 3A/3B peak list and a Table 4 amino-acid value; no "</span>
+        <span class="s2">"assignment table is named anywhere in the paper or the legends"</span><span class="p">,</span>
+    <span class="p">),</span>
 <span class="p">}</span>
 
 <span class="c1">#: The one quote taken from the deposited legend rather than from paper.md.</span>
 <span class="n">LEGEND_QUOTE</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"Supplemental Table 4. Log2 transformed ratios representing fold change compared to "</span>
     <span class="s2">"average for each identified amino acid in each of nearly 4500 samples."</span>
+<span class="p">)</span>
+<span class="c1">#: The legend of the per-replicate tables (verbatim, double spaces included).</span>
+<span class="n">REPLICATE_TABLES_LEGEND</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Supplemental Tables 3A and 3B. Integrated peak information for first (3A) and "</span>
+    <span class="s2">"second (3B) replicate data collection.  For each row, the number of peaks "</span>
+    <span class="s2">"identified is listed in column 3. The next four sets of columns correspond to "</span>
+    <span class="s2">"height, %total height, area and %total area of each identified peak."</span>
 <span class="p">)</span>
 <span class="n">LEGEND_SOURCED_VALUES</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SourcedValue</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"table4_legend"</span><span class="p">:</span> <span class="n">SourcedValue</span><span class="p">(</span>
@@ -631,8 +696,110 @@
         <span class="p">),</span>
         <span class="n">quote</span><span class="o">=</span><span class="n">LEGEND_QUOTE</span><span class="p">,</span>
         <span class="n">note</span><span class="o">=</span><span class="n">LEGEND_CONTRADICTION</span><span class="p">,</span>
-    <span class="p">)</span>
+    <span class="p">),</span>
+    <span class="s2">"replicate_tables_legend"</span><span class="p">:</span> <span class="n">SourcedValue</span><span class="p">(</span>
+        <span class="n">value</span><span class="o">=</span><span class="s2">"Supplemental Tables 3A/3B: integrated peaks of replicate 1 and 2"</span><span class="p">,</span>
+        <span class="n">provenance</span><span class="o">=</span><span class="n">Provenance</span><span class="p">(</span>
+            <span class="n">source_uri</span><span class="o">=</span><span class="n">_RAW_FILES</span><span class="p">[</span><span class="n">LEGENDS_NAME</span><span class="p">][</span><span class="s2">"relpath"</span><span class="p">],</span>
+            <span class="n">citation_key</span><span class="o">=</span><span class="n">CITATION_KEY</span><span class="p">,</span>
+            <span class="n">sha256</span><span class="o">=</span><span class="n">LEGENDS_SHA256</span><span class="p">,</span>
+            <span class="n">method</span><span class="o">=</span><span class="s2">"manual browser deposit of the Genome Research supplement; the legend "</span>
+            <span class="s2">"text is 8-bit in the Word binary"</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">quote</span><span class="o">=</span><span class="n">REPLICATE_TABLES_LEGEND</span><span class="p">,</span>
+        <span class="n">note</span><span class="o">=</span><span class="n">PER_REPLICATE_RELEASE</span><span class="p">,</span>
+    <span class="p">),</span>
 <span class="p">}</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RetrievalAttempt</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One request for a released file that did not yield the file."""</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">extra</span><span class="o">=</span><span class="s2">"forbid"</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">observed</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">checked_at</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<span class="c1">#: Every route tried for Supplemental Tables 3A/3B on 2026-11-26 (scripted, generic user</span>
+<span class="c1">#: agent unless stated). No route yielded either file, so nothing was deposited or</span>
+<span class="c1">#: substituted. The routes are the ones the paper names (the Genome Research supplement)</span>
+<span class="c1">#: plus the PMC and Europe PMC records of the article; the paper and legends name no</span>
+<span class="c1">#: other repository.</span>
+<span class="n">TABLE3_ATTEMPTS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">RetrievalAttempt</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">RetrievalAttempt</span><span class="p">(</span>
+        <span class="n">url</span><span class="o">=</span><span class="s2">"https://genome.cshlp.org/content/suppl/2010/07/07/gr.105825.110.DC1/"</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">TABLE3A_NAME</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="n">observed</span><span class="o">=</span><span class="s2">"HTTP 403, cf-mitigated: challenge (Cloudflare 'Just a moment...' page); "</span>
+        <span class="s2">"the same with a browser user agent"</span><span class="p">,</span>
+        <span class="n">checked_at</span><span class="o">=</span><span class="s2">"2026-11-26"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">RetrievalAttempt</span><span class="p">(</span>
+        <span class="n">url</span><span class="o">=</span><span class="s2">"https://genome.cshlp.org/content/suppl/2010/07/07/gr.105825.110.DC1/"</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">TABLE3B_NAME</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="n">observed</span><span class="o">=</span><span class="s2">"HTTP 403, cf-mitigated: challenge"</span><span class="p">,</span>
+        <span class="n">checked_at</span><span class="o">=</span><span class="s2">"2026-11-26"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">RetrievalAttempt</span><span class="p">(</span>
+        <span class="n">url</span><span class="o">=</span><span class="s2">"https://genome.cshlp.org/content/suppl/2010/07/07/gr.105825.110.DC1"</span><span class="p">,</span>
+        <span class="n">observed</span><span class="o">=</span><span class="s2">"HTTP 403, cf-mitigated: challenge; so do "</span>
+        <span class="s2">"https://genome.cshlp.org/content/20/9/1288, .../1288/suppl/DC1, the doi.org "</span>
+        <span class="s2">"redirect target and the legacy www.genome.org paths (redirected to cshlp)"</span><span class="p">,</span>
+        <span class="n">checked_at</span><span class="o">=</span><span class="s2">"2026-11-26"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">RetrievalAttempt</span><span class="p">(</span>
+        <span class="n">url</span><span class="o">=</span><span class="s2">"https://web.archive.org/cdx/search/cdx?url=genome.cshlp.org/content/suppl/"</span>
+        <span class="s2">"2010/07/07/gr.105825.110.DC1/&lt;file&gt;"</span><span class="p">,</span>
+        <span class="n">observed</span><span class="o">=</span><span class="s2">"no capture of SupplementalTable3A-peaks.txt, SupplementalTable3B-peaks.txt"</span>
+        <span class="s2">", ClusterInNorm.zip, SupplementalTable4.txt or any other DC1 file; the only "</span>
+        <span class="s2">"capture is the page listing (DC1_LISTING_CAPTURE)"</span><span class="p">,</span>
+        <span class="n">checked_at</span><span class="o">=</span><span class="s2">"2026-11-26"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">RetrievalAttempt</span><span class="p">(</span>
+        <span class="n">url</span><span class="o">=</span><span class="s2">"https://pmc.ncbi.nlm.nih.gov/articles/PMC2928507/"</span><span class="p">,</span>
+        <span class="n">observed</span><span class="o">=</span><span class="s2">"HTTP 200; no supplementary-material section, only the pointer to "</span>
+        <span class="s2">"http://www.genome.org"</span><span class="p">,</span>
+        <span class="n">checked_at</span><span class="o">=</span><span class="s2">"2026-11-26"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">RetrievalAttempt</span><span class="p">(</span>
+        <span class="n">url</span><span class="o">=</span><span class="s2">"https://pmc-oa-opendata.s3.amazonaws.com/?list-type=2&amp;prefix=PMC2928507"</span><span class="p">,</span>
+        <span class="n">observed</span><span class="o">=</span><span class="s2">"HTTP 200, KeyCount 0 (also for the oa_comm, oa_noncomm and "</span>
+        <span class="s2">"author_manuscript prefixes): the article is not in the PMC open-access set"</span><span class="p">,</span>
+        <span class="n">checked_at</span><span class="o">=</span><span class="s2">"2026-11-26"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">RetrievalAttempt</span><span class="p">(</span>
+        <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.ncbi.nlm.nih.gov/pmc/utils/oa/oa.fcgi?id=PMC2928507"</span><span class="p">,</span>
+        <span class="n">observed</span><span class="o">=</span><span class="s2">"HTTP 404 (the endpoint answers 404 for a known open-access article too)"</span><span class="p">,</span>
+        <span class="n">checked_at</span><span class="o">=</span><span class="s2">"2026-11-26"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">RetrievalAttempt</span><span class="p">(</span>
+        <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2928507/"</span>
+        <span class="s2">"supplementaryFiles"</span><span class="p">,</span>
+        <span class="n">observed</span><span class="o">=</span><span class="s2">"HTTP 200 errorBean 'Article with id PMC2928507 is not open access one'"</span>
+        <span class="s2">"; the core record reads isOpenAccess N, hasSuppl N"</span><span class="p">,</span>
+        <span class="n">checked_at</span><span class="o">=</span><span class="s2">"2026-11-26"</span><span class="p">,</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="c1">#: What the publisher's supplement page lists (DC1_LISTING_CAPTURE), and what became of</span>
+<span class="c1">#: each file. Written to the raw mirror's ``manifest.json`` as ``si_expected``.</span>
+<span class="n">SI_EXPECTED</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Supplemental Figure 1 (k562Suppl.pdf; K-562 RPS19 knockdown; not mirrored)"</span><span class="p">,</span>
+    <span class="s2">"Supplemental Table 1 (SupplementalTable1.xls; growth-rate effects; not mirrored)"</span><span class="p">,</span>
+    <span class="s2">"Supplemental Tables 2A,B (SupplementalTable2A-raw.txt, SupplementalTable2B-raw.txt; "</span>
+    <span class="s2">"raw electropherograms per replicate, raw instrument traces, out of scope; not "</span>
+    <span class="s2">"mirrored)"</span><span class="p">,</span>
+    <span class="sa">f</span><span class="s2">"Supplemental Tables 3A,B (</span><span class="si">{</span><span class="n">TABLE3A_NAME</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">TABLE3B_NAME</span><span class="si">}</span><span class="s2">; integrated peaks per "</span>
+    <span class="s2">"replicate; listed on the DC1 page, NOT mirrored: Cloudflare browser challenge and no "</span>
+    <span class="s2">"archived copy on 2026-11-26, see TABLE3_ATTEMPTS in the loader)"</span><span class="p">,</span>
+    <span class="sa">f</span><span class="s2">"Supplemental Table 4 (</span><span class="si">{</span><span class="n">TABLE4_NAME</span><span class="si">}</span><span class="s2">; consumed)"</span><span class="p">,</span>
+    <span class="sa">f</span><span class="s2">"Supplemental Table Legends (</span><span class="si">{</span><span class="n">LEGENDS_NAME</span><span class="si">}</span><span class="s2">; consumed for the Table 4 legend)"</span><span class="p">,</span>
+    <span class="s2">"ClusterInNorm.zip (Cluster software input; listed on the DC1 page, not read, not "</span>
+    <span class="s2">"mirrored)"</span><span class="p">,</span>
+    <span class="s2">"Theberge017574_SuppFig1.jpg, Theberge017574_SuppFig2.jpg (listed on the DC1 page "</span>
+    <span class="s2">"under another manuscript's file names; not mirrored)"</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">_TEMPERATURE_GAP</span> <span class="o">=</span> <span class="n">ProvenanceGap</span><span class="p">(</span>
     <span class="n">field</span><span class="o">=</span><span class="s2">"temperature"</span><span class="p">,</span>
@@ -790,13 +957,7 @@
         <span class="p">),</span>
         <span class="n">files</span><span class="o">=</span><span class="n">files</span><span class="p">,</span>
         <span class="n">si_data_sources</span><span class="o">=</span><span class="p">[</span><span class="n">DC1_URL</span><span class="p">],</span>
-        <span class="n">si_expected</span><span class="o">=</span><span class="p">[</span>
-            <span class="s2">"Supplemental Table 1 (SupplementalTable1.xls; growth-rate effects)"</span><span class="p">,</span>
-            <span class="s2">"Supplemental Tables 2A,B (raw electropherograms; not deposited)"</span><span class="p">,</span>
-            <span class="s2">"Supplemental Tables 3A,B (integrated peaks per replicate; not deposited)"</span><span class="p">,</span>
-            <span class="sa">f</span><span class="s2">"Supplemental Table 4 (</span><span class="si">{</span><span class="n">TABLE4_NAME</span><span class="si">}</span><span class="s2">; consumed)"</span><span class="p">,</span>
-            <span class="sa">f</span><span class="s2">"Supplemental Table Legends (</span><span class="si">{</span><span class="n">LEGENDS_NAME</span><span class="si">}</span><span class="s2">; consumed for the Table 4 legend)"</span><span class="p">,</span>
-        <span class="p">],</span>
+        <span class="n">si_expected</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">SI_EXPECTED</span><span class="p">),</span>
         <span class="n">provenance_complete</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">created_at</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">UTC</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
     <span class="p">)</span>
@@ -880,6 +1041,10 @@
     <span class="n">duplicate_rule</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">exclusion_rule</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">replicate_rule</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">per_replicate_release</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">per_replicate_release_attempts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">RetrievalAttempt</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"every route tried for Supplemental Tables 3A/3B; none yielded a file"</span>
+    <span class="p">)</span>
     <span class="n">legend_contradiction</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">n_source_rows</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">n_kept</span><span class="p">:</span> <span class="nb">int</span>
@@ -1007,6 +1172,8 @@
         <span class="n">duplicate_rule</span><span class="o">=</span><span class="n">DUPLICATE_RULE</span><span class="p">,</span>
         <span class="n">exclusion_rule</span><span class="o">=</span><span class="n">EXCLUSION_RULE</span><span class="p">,</span>
         <span class="n">replicate_rule</span><span class="o">=</span><span class="n">REPLICATE_RULE</span><span class="p">,</span>
+        <span class="n">per_replicate_release</span><span class="o">=</span><span class="n">PER_REPLICATE_RELEASE</span><span class="p">,</span>
+        <span class="n">per_replicate_release_attempts</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">TABLE3_ATTEMPTS</span><span class="p">),</span>
         <span class="n">legend_contradiction</span><span class="o">=</span><span class="n">LEGEND_CONTRADICTION</span><span class="p">,</span>
         <span class="n">n_source_rows</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span>
         <span class="n">n_kept</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">kept</span><span class="p">),</span>

@@ -110,6 +110,7 @@ from torchcell.adapters import (
     LactamGrowthRateThompson2019Adapter,
     Lian2019Adapter,
     LifeCycleDeChiara2022Adapter,
+    LocalizationChong2015Adapter,
     MetaboliteChoe2019Adapter,
     MetaboliteDaSilveira2014Adapter,
     MetaboliteGrowthPhaseMenasalvas2025Adapter,
@@ -135,7 +136,10 @@ from torchcell.adapters import (
     PineneFoldChangeNiu2019Adapter,
     PooledPromoterExpressionVaishnav2022Adapter,
     PromoterReporterMohiuddin2022Adapter,
+    ProteinAbundanceChong2015Adapter,
     ProteinFoldChangeCaglar2017Adapter,
+    ProteinFoldChangeChong2015Adapter,
+    ProteinMoleculesChong2015Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
     ProteinTurnoverMuenzner2024Adapter,
@@ -385,6 +389,12 @@ from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
 from torchcell.datasets.scerevisiae.cachera2023 import BetaxanthinCachera2023Dataset
 from torchcell.datasets.scerevisiae.caudal2024 import CaudalPanTranscriptome2024Dataset
+from torchcell.datasets.scerevisiae.chong2015 import (
+    LocalizationChong2015Dataset,
+    ProteinAbundanceChong2015Dataset,
+    ProteinFoldChangeChong2015Dataset,
+    ProteinMoleculesChong2015Dataset,
+)
 from torchcell.datasets.scerevisiae.cooper2010 import AminoAcidCooper2010Dataset
 from torchcell.datasets.scerevisiae.costanzo2016 import (
     DmfCostanzo2016Dataset,
@@ -562,6 +572,10 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    LocalizationChong2015Dataset: LocalizationChong2015Adapter,
+    ProteinAbundanceChong2015Dataset: ProteinAbundanceChong2015Adapter,
+    ProteinFoldChangeChong2015Dataset: ProteinFoldChangeChong2015Adapter,
+    ProteinMoleculesChong2015Dataset: ProteinMoleculesChong2015Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

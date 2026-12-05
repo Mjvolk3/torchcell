@@ -857,6 +857,24 @@ life cycle phenotype:
         cells_per_sample: int
         cells_per_sample_is_minimum: bool
 
+# ADDITIVE (Chong 2015, #1459): where one tagged protein is in the cell
+# (SubcellularLocalizationPhenotype). `localization_score` is a JSON string mapping each
+# localization class, spelled as released, to the protein's score for it; `score_type`
+# says what the number is and travels with it. `n_cells` is null beside a provenance
+# gap when the release prints scores without their denominator.
+subcellular localization phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        protein: str
+        localization_score: str
+        score_type: str
+        n_cells: int
+        replicate_id: str
+
 # ADDITIVE (Puddu 2019 genome architecture): the realized genome content of one
 # sequenced sample. The two maps are JSON strings keyed by the assay's own symbols, so
 # `assay` must travel with them: a key's unit basis is declared by the assay, never by
@@ -1005,6 +1023,7 @@ phenotype member of:
             life cycle phenotype,
             genome architecture phenotype,
             fitness contrast phenotype,
+            subcellular localization phenotype,
         ]
     target: [experiment, experiment reference]
 

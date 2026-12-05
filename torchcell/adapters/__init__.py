@@ -102,6 +102,18 @@ from .choe2019_tf_knockout_adapter import (
 from .choe2025_adapter import (
     CrispriChemgenChoe2025Adapter as CrispriChemgenChoe2025Adapter,
 )
+from .chong2015_localization_adapter import (
+    LocalizationChong2015Adapter as LocalizationChong2015Adapter,
+)
+from .chong2015_protein_abundance_adapter import (
+    ProteinAbundanceChong2015Adapter as ProteinAbundanceChong2015Adapter,
+)
+from .chong2015_protein_fold_change_adapter import (
+    ProteinFoldChangeChong2015Adapter as ProteinFoldChangeChong2015Adapter,
+)
+from .chong2015_protein_molecules_adapter import (
+    ProteinMoleculesChong2015Adapter as ProteinMoleculesChong2015Adapter,
+)
 from .cooper2010_adapter import AminoAcidCooper2010Adapter as AminoAcidCooper2010Adapter
 from .costanzo2016_adapter import DmfCostanzo2016Adapter as DmfCostanzo2016Adapter
 from .costanzo2016_adapter import DmiCostanzo2016Adapter as DmiCostanzo2016Adapter
@@ -550,6 +562,13 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+chong2015cyclops_adapters = [
+    "ProteinAbundanceChong2015Adapter",
+    "ProteinMoleculesChong2015Adapter",
+    "ProteinFoldChangeChong2015Adapter",
+    "LocalizationChong2015Adapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +695,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + chong2015cyclops_adapters
     + ecoli_adapters
     + pputida_adapters
 )

@@ -24,20 +24,30 @@ HU p-value the release carries as ``#NUM!`` (gene YDR141C/DOP1) is stored with a
 NOT LOADED HERE, and why (each is a separate modular loader, not a silent drop; the
 counts are stated in the PR and the dataset note):
 
-- Table S4's eight normalized colony-size columns (8 x 5,620 = 44,960 cells). They are
-  the inputs the CGI is computed from. Their stored form is a normalized median-centered
+- Table S4's eight normalized colony-size columns (8 x 5,620 = 44,960 cells) and the
+  control-vs-5-Ph-IAA ``p.value`` column beside them (5,620 cells; one BH-adjusted test
+  per ORF of the degradation fitness defect). The sizes are the inputs the CGI is
+  computed from. Their stored form is a normalized median-centered
   colony size, for which there is no exact ``MeasurementType`` member today
   (``colony_size`` is defined as an ABSOLUTE size); storing them faithfully needs an
   additive measurement-type member, an owner/schema decision out of this loader's scope.
-- Table S4's ``class.fitness`` and ``class.CGI`` columns are thresholded calls derivable
-  from the stored CGI score, size and p-value (Hit iff size <= 0.9, CGI <= -0.2, p <
-  0.05); they are reconstructable, not independent measurements.
+- Table S4's three ``class.CGI`` columns (3 x 5,620) are thresholded calls: Hit iff
+  size(5-Ph-IAA, GA) <= 0.9, CGI <= -0.2 and p < 0.05 (Materials and methods). Every
+  one of the 16,860 calls reproduces from the released size, CGI score and p-value, so
+  they are reconstructable, not independent measurements; the size they need is one of
+  the held-out colony-size columns above.
+- Table S4's ``class.fitness`` column (5,620 calls, 791 'Impaired fitness') goes with the
+  held-out colony sizes and their p-value. It is NOT exactly reconstructable from the
+  stated rule (size(5-Ph-IAA)/size(control) < 0.8 and p < 0.05): YGR245C is released as
+  'Not affected' although its released values meet the rule. It is the authors' call,
+  and a follow-up loader of the colony-size columns stores it as released.
+- Table S4's ``description`` column is SGD free-text annotation, not a measurement.
 - Table S1 (competition, 5,247 ORFs) and Table S3 (AID-v1, 5,604 ORFs) are separate
   measurement families (a two-genotype HaloTag differential fitness; a fluorescence
   degradation readout with no existing phenotype leaf). Each is a follow-up loader.
 
 THE GENOME NEVER GATES A RECORD. Every ORF is stored under the systematic name the
-release prints, upper-cased; no annotation is consulted.
+release prints, verbatim; no annotation is consulted.
 
 DATA SOURCE: ``$DATA_ROOT/torchcell-raw/gameiroGenomewideConditionalDegron2024/si/``.
 The build reads only the publisher ``si5.xlsx`` (Table S4) and verifies its sha256.
@@ -310,15 +320,7 @@ def read_release(path: str | Path) -> list[ReleaseRow]:
                 p_values=p_values,
             )
         )
-    stored = [stored_orf(r.systematic_name) for r in out]
-    if len(set(stored)) != len(stored):
-        raise RuntimeError("two released ORFs coincide once upper-cased")
     return out
-
-
-def stored_orf(released: str) -> str:
-    """The release's ORF cell as stored: upper-cased (``YAL016C-b`` -> ``YAL016C-B``)."""
-    return released.upper()
 
 
 # --------------------------------------------------------------------------- #
@@ -368,23 +370,47 @@ def _ga_perturbation(agent: GenotoxicAgent) -> SmallMoleculePerturbation:
     )
 
 
+_IMAGING_SENTENCE = (
+    "Colony arrays were grown at 30°C and photographed after 24 and 48 h with a colony "
+    "imager (Phenobooth; Singer Instruments)."
+)
+#: The paper photographs the arrays at two times and neither Table S4's preamble, its
+#: column headers, Fig. 4, Fig. S5 nor the Methods say which feeds the released colony
+#: sizes and CGI scores, so the growth duration is a typed absence, not 24 or 48.
+DURATION_GAP = ProvenanceGap(
+    field="duration_hours",
+    reason=ProvenanceGapReason.not_reported_by_primary,
+    looked_in=Provenance(
+        source_uri=PAPER_MD,
+        citation_key=CITATION_KEY,
+        sha256=PAPER_MD_SHA256,
+        method="Materials and methods, Fig. 4 and Fig. S5 legends, and the Table S4 "
+        "preamble and headers read in full",
+    ),
+    note=f"'{_IMAGING_SENTENCE}' Table S4 does not state which time point its colony "
+    "sizes and CGI scores were computed from.",
+)
+
+
 def environment(agent: GenotoxicAgent) -> Environment:
     """The double-perturbation plate the CGI is scored on: YP Raf/Gal, 30 C, IAA + GA."""
     return Environment(
         media=YP_RAF_GAL,
         temperature=Temperature(value=TEMPERATURE_C.value),
         perturbations=[_iaa_perturbation(), _ga_perturbation(agent)],
+        duration_hours=None,
+        provenance_gaps=[DURATION_GAP],
     )
 
 
 def genotype(row: ReleaseRow) -> Genotype:
     """One AID-v2 strain: the ORF C-terminally fused to the AID*-3myc degron.
 
-    The strain is stored under the systematic name the release prints (upper-cased); no
+    The strain is stored under the systematic name the release prints, verbatim; no
     annotation is consulted. ``perturbed_gene_name`` is the release's standard name when
     it prints one, else the ORF (the systematic name is always present).
     """
-    orf = stored_orf(row.systematic_name)
+    orf = row.systematic_name
     return Genotype(
         perturbations=[
             DegronPerturbation(

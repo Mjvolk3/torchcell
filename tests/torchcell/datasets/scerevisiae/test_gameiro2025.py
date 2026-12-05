@@ -6,21 +6,22 @@
 ``read_release`` runs on a synthetic openpyxl workbook shaped exactly like Table S4
 (the header at row 13, the three CGI blocks), and the build stubs ``_read_release`` with
 parsed rows so everything downstream (the degron genotype, the IAA + GA environment, the
-CGI phenotype, the interning) runs for real.
-
-Named cells asserted against the real release:
+CGI phenotype, the interning) runs for real. The four synthetic rows copy the real
+release's (score, p-value) cells for these ORFs, and the data-gated tests at the end read
+the real Table S4 from the raw mirror and assert the same cells:
 
 - YAL005C / SSA1, the first data row: MMS CGI 0.00410185075010494, p 0.673942291668709.
 - YBL033C / RIB1, an MMS hit: CGI -0.206604892307804, p 0.0233813684836157.
 - YDR141C / DOP1, the one HU p.value the release carries as '#NUM!': stored as a typed
-  gap, the CGI score kept.
+  gap, the HU CGI score (released as the integer 0) kept as 0.0.
 - YAL016C-B, a row whose standard.name is absent: ``perturbed_gene_name`` falls back to
-  the ORF.
+  the ORF, stored verbatim.
 """
 
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 from typing import Any
 
@@ -55,9 +56,36 @@ _ROWS: list[tuple[str, str | None, float, float, float, Any, float, float]] = [
         0.0236195908102714,
         0.290682987595981,
     ),
-    ("YBL033C", "RIB1", -0.206604892307804, 0.0233813684836157, 0.1, 0.5, 0.2, 0.6),
-    ("YDR141C", "DOP1", 0.05, 0.4, 0.0, "#NUM!", -0.03, 0.18),
-    ("YAL016C-b", None, 0.0351361226719518, 0.0788895905218139, 0.01, 0.2, 0.02, 0.3),
+    (
+        "YBL033C",
+        "RIB1",
+        -0.206604892307804,
+        0.0233813684836157,
+        -0.078903360871011,
+        0.150685803905042,
+        0.0165863949987002,
+        0.781607073450304,
+    ),
+    (
+        "YDR141C",
+        "DOP1",
+        0.0657070602632903,
+        7.05477171376561e-05,
+        0,
+        "#NUM!",
+        0.0649393734947575,
+        0.000615147109777679,
+    ),
+    (
+        "YAL016C-B",
+        None,
+        0.0351361226719518,
+        0.0788895905218139,
+        0.0141096474001189,
+        0.0980968383171072,
+        0.0171475829342176,
+        0.10662192255135,
+    ),
 ]
 
 
@@ -197,7 +225,7 @@ def test_genotype_is_a_c_terminal_aid_degron(release_rows: list[g.ReleaseRow]) -
 def test_genotype_names_the_orf_when_standard_name_is_absent(
     release_rows: list[g.ReleaseRow],
 ) -> None:
-    noname = next(r for r in release_rows if r.systematic_name == "YAL016C-b")
+    noname = next(r for r in release_rows if r.systematic_name == "YAL016C-B")
     perturbation = g.genotype(noname).perturbations[0]
     assert perturbation.systematic_gene_name == "YAL016C-B"
     assert perturbation.perturbed_gene_name == "YAL016C-B"
@@ -208,6 +236,10 @@ def test_environment_carries_iaa_and_the_agent_at_its_dose() -> None:
     env = g.environment(mms)
     assert env.media.name == "YP Raf/Gal"
     assert env.temperature is not None and env.temperature.value == 30.0
+    assert env.duration_hours is None
+    (duration_gap,) = env.provenance_gaps
+    assert duration_gap.field == "duration_hours"
+    assert duration_gap.reason == ProvenanceGapReason.not_reported_by_primary
     iaa, agent = env.perturbations
     assert isinstance(iaa, SmallMoleculePerturbation)
     assert iaa.compound.name == "5-Ph-IAA"
@@ -283,6 +315,7 @@ def test_build_keeps_every_released_cgi_cell(built: Any) -> None:
     assert by_key[("YAL005C", "MMS")] == 0.00410185075010494
     assert by_key[("YBL033C", "MMS")] == -0.206604892307804
     assert by_key[("YDR141C", "HU")] == 0.0
+    assert by_key[("YAL016C-B", "CPT")] == 0.0171475829342176
     assert len(by_key) == 12
 
 
@@ -399,3 +432,40 @@ def test_verify_build_runs_the_registry_entry_for_the_registered_root_only(
         (a.score_col, a.p_value_col) for a in g.GENOTOXIC_AGENTS
     )
     assert spec["sourced_values_module"] == g.__name__
+
+
+# --------------------------------------------------------------------------- #
+# Data-gated: the real Table S4 from the raw mirror (absent in CI)
+# --------------------------------------------------------------------------- #
+_REAL_S4 = Path(os.environ.get("DATA_ROOT", "")) / g.RAW_DIR_REL / g.S4_REL
+_needs_mirror = pytest.mark.skipif(
+    not _REAL_S4.is_file(), reason="requires the Gameiro 2025 raw mirror at $DATA_ROOT"
+)
+
+
+@pytest.mark.data
+@_needs_mirror
+def test_real_release_reads_every_orf_and_every_cgi_cell() -> None:
+    assert g._sha256(_REAL_S4) == g.S4_SHA256
+    rows = g.read_release(_REAL_S4)
+    assert len(rows) == 5620
+    assert len({r.systematic_name for r in rows}) == 5620
+    assert sum(r.standard_name is None for r in rows) == 884
+    assert sum(len(r.scores) for r in rows) == g.EXPECTED_RECORDS == 16860
+    gapped = [
+        (r.systematic_name, label)
+        for r in rows
+        for label, p in r.p_values.items()
+        if p is None
+    ]
+    assert gapped == [("YDR141C", "HU")]
+    by_orf = {r.systematic_name: r for r in rows}
+    for systematic, standard, mms_s, mms_p, hu_s, hu_p, cpt_s, cpt_p in _ROWS:
+        row = by_orf[systematic]
+        assert row.standard_name == standard
+        assert row.scores == {"MMS": mms_s, "HU": hu_s, "CPT": cpt_s}
+        assert row.p_values == {
+            "MMS": mms_p,
+            "HU": None if hu_p == "#NUM!" else hu_p,
+            "CPT": cpt_p,
+        }

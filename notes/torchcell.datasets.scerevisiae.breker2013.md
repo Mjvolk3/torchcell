@@ -37,3 +37,5 @@ What the release carries that no record stores, after the fix:
 | `Control STD` beside an `NA` `Control Median` | 73 | a spread with no intensity; among the 1,204 above, kept out of the abundance leaf, whose intensity is required |
 | `technical problem` localization cells | 201 | the authors' statement that the well gave no observation |
 | `Description` column | 5,330 | SGD annotation text, not a measurement |
+
+Rebuilt under slurm at commit 0dc2206f8 (`--retire-existing --verify`): job 8548 wrote 30,776 `gfp_abundance_breker2013` records and job 8549 wrote 31,779 `protein_localization_breker2013` records from 31,980 released cells each. Both stores PASS L0-L4, each with one genome-reference finding reported and not gated (YFL057C, as before).

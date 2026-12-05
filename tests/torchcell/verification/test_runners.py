@@ -193,6 +193,8 @@ RUN_ALL_ORDER = [
     "run_natural_isolate",
     # #991: the pooled sort-seq expression family, called last in run_all.
     "run_pooled_sort_seq",
+    # #1454: the pooled growth-selection reporter family.
+    "run_pooled_growth_selection",
 ]
 
 
@@ -2405,6 +2407,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.GENOME_ARCHITECTURE_DATASETS,
         runners.INDUCTION_TIMECOURSE_DATASETS,
         runners.POOLED_SORT_SEQ_DATASETS,
+        runners.POOLED_GROWTH_SELECTION_DATASETS,
         runners.PHOSPHOSITE_INTENSITY_DATASETS,
     ]
     roots = {
@@ -2434,6 +2437,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # INDUCTION_TIMECOURSE_DATASETS
         + 1  # POOLED_SORT_SEQ_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
+        + 2  # POOLED_GROWTH_SELECTION_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

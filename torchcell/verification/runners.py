@@ -3709,6 +3709,130 @@ def run_pooled_sort_seq(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Pooled growth-selection reporter datasets (#1454): a pooled reporter library read
+# as each sequence's log2 read enrichment over a competitive growth selection.
+# --------------------------------------------------------------------------- #
+POOLED_GROWTH_SELECTION_DATASETS: dict[str, dict[str, Any]] = {
+    "random_utr_growth_cuperus2017": {
+        "root": "data/torchcell/random_utr_growth_cuperus2017",
+        "raw_mirror": "torchcell-raw/cuperusDeepLearningRegulatory2017",
+        # Every data row of Supplemental Table S1 (si12.xlsx): one 50-nt random 5' UTR
+        # per row, each with an enrichment and both read counts.
+        "expected_count": 489348,
+        "library": "random",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/cuperusDeepLearningRegulatory2017/si/"
+                "si12.xlsx (Supplemental Table S1, sheet "
+                "Supplemental_Table_1_Random_Lib)"
+            ),
+            citation_key="cuperusDeepLearningRegulatory2017",
+            sha256=("ef007e1fc54f167e937bf9a0f34bb26ab238087a1d50dfc99fb5433027a753b0"),
+            method=(
+                "one record per released random 50-nt 5' UTR: its log2 enrichment "
+                "over the HIS3 growth selection in SD-His-Leu + 1.5 mM 3-AT, with the "
+                "released input and selection read counts; the sequence is the "
+                "record's identity"
+            ),
+            page=(
+                "Genome Res 27:2015 (doi:10.1101/gr.224964.117); Methods, 'Library "
+                "selection' and 'Enrichment analysis'"
+            ),
+        ),
+    },
+    "native_utr_growth_cuperus2017": {
+        "root": "data/torchcell/native_utr_growth_cuperus2017",
+        "raw_mirror": "torchcell-raw/cuperusDeepLearningRegulatory2017",
+        # Every data row of the native-library table (si14.xlsx): one native 5' UTR
+        # fragment per row, keyed by the release's own id (YAL001C:38:0).
+        "expected_count": 11856,
+        "library": "native",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/cuperusDeepLearningRegulatory2017/si/"
+                "si14.xlsx (sheet Native_HIS3_Growth_Rates)"
+            ),
+            citation_key="cuperusDeepLearningRegulatory2017",
+            sha256=("62571edb459a6631a74dcaf6d2a8b89371f9be1e5d37176228cba1e9374b0f82"),
+            method=(
+                "one record per released native 5' UTR fragment: its log2 enrichment "
+                "over the HIS3 growth selection in SD-His-Leu + 1.5 mM 3-AT, with the "
+                "released input and selection read counts; the release's Native UTR "
+                "id is the record's identity, stored verbatim"
+            ),
+            page=(
+                "Genome Res 27:2015 (doi:10.1101/gr.224964.117); Methods, 'Native "
+                "5' UTR library' and 'Enrichment analysis'"
+            ),
+        ),
+    },
+}
+
+
+def verify_pooled_growth_selection_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One POOLED_GROWTH_SELECTION_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``. The released table
+    is re-read from the store's own ``raw/`` directory, so L2 compares the stored
+    enrichments and read counts to the bytes the build consumed, and the provenance
+    audits re-read the paper in the library mirror.
+    """
+    import torchcell.datasets.scerevisiae.cuperus2017 as cuperus
+    from torchcell.verification.pooled_growth_selection import (
+        l2_released_values,
+        l4_read_depth,
+        verify_pooled_growth_selection_dataset_streaming,
+    )
+    from torchcell.verification.sourced import audit_sourced_value, library_available
+
+    spec = POOLED_GROWTH_SELECTION_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    if spec["library"] == "random":
+        dataset_name = cuperus.RandomUtrGrowthCuperus2017Dataset.__name__
+        table = cuperus.read_random(osp.join(root, "raw", cuperus.RANDOM_NAME))
+    else:
+        dataset_name = cuperus.NativeUtrGrowthCuperus2017Dataset.__name__
+        table = cuperus.read_native(osp.join(root, "raw", cuperus.NATIVE_NAME))
+    report = verify_pooled_growth_selection_dataset_streaming(
+        lambda: stream_records(root),
+        dataset_name=dataset_name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+    )
+    released: dict[str, tuple[float, int, int]] = {
+        str(sequence_id): (float(level), int(input_reads), int(selection_reads))
+        for sequence_id, level, input_reads, selection_reads in zip(
+            table["sequence_id"].tolist(),
+            table["log2_growth_rate"].tolist(),
+            table["input_reads"].tolist(),
+            table["selection_reads"].tolist(),
+            strict=True,
+        )
+    }
+    report.add(l2_released_values(stream_records(root), released))
+    report.add(l4_read_depth(stream_records(root)))
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in cuperus.SOURCED_VALUES.values():
+            report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_pooled_growth_selection(data_root: str) -> bool:
+    """Verify pooled growth-selection reporter datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in POOLED_GROWTH_SELECTION_DATASETS.items():
+        report = verify_pooled_growth_selection_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Perturbation-on-segregant datasets (a CRISPRi guide on a haplotype mosaic)
 # --------------------------------------------------------------------------- #
 SEGREGANT_PERTURBATION_DATASETS: dict[str, dict[str, Any]] = {
@@ -5358,6 +5482,7 @@ def run_all(data_root: str) -> bool:
     phosphosite_ok = run_phosphosite_intensity(data_root)
     natural_isolate_panel_ok = run_natural_isolate(data_root)
     pooled_sort_seq_ok = run_pooled_sort_seq(data_root)
+    pooled_growth_selection_ok = run_pooled_growth_selection(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5387,6 +5512,7 @@ def run_all(data_root: str) -> bool:
         and phosphosite_ok
         and natural_isolate_panel_ok
         and pooled_sort_seq_ok
+        and pooled_growth_selection_ok
     )
 
 

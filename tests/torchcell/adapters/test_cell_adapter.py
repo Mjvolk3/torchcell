@@ -409,6 +409,7 @@ NODE_METHODS = [
     "flux phenotype (chunked)",
     "promoter activity phenotype (chunked)",
     "pooled sort seq expression phenotype (chunked)",
+    "pooled growth selection reporter phenotype (chunked)",
     "biosensor fluorescence phenotype (chunked)",
     "bacterial morphology phenotype (chunked)",
     "mrna number fraction phenotype (chunked)",
@@ -441,6 +442,7 @@ NODE_METHODS = [
     "flux phenotype reference",
     "promoter activity phenotype reference",
     "pooled sort seq expression phenotype reference",
+    "pooled growth selection reporter phenotype reference",
     "biosensor fluorescence phenotype reference",
     "bacterial morphology phenotype reference",
     "mrna number fraction phenotype reference",
@@ -476,7 +478,7 @@ EDGE_METHODS = [
 def test_supported_method_names_are_the_registration_tables_in_order(
     recorder: _WandbRecorder,
 ) -> None:
-    """85 node methods and 17 edge methods, in the order ``__init__`` registers them;
+    """87 node methods and 17 edge methods, in the order ``__init__`` registers them;
     every "(chunked)" name maps to a decorated handler and every other name to a
     ``_get_`` collector, which is how ``get_nodes`` routes them.
     """
@@ -1202,6 +1204,41 @@ PHENOTYPE_CASES: list[tuple[str, str, Any, Any, dict[str, Any]]] = [
             # Wetmore 2015's own release: the test statistic the source released
             "environment_response_t_statistic": None,
             "environment_response_z_score": None,
+        },
+    ),
+    # #1454: a pooled growth-selection enrichment, every field a scalar; the released
+    # read counts ride beside the value and the absent uncertainty stays None.
+    (
+        "pooled_growth_selection_reporter",
+        "pooled growth selection reporter phenotype",
+        s.PooledGrowthSelectionReporterExperimentReference,
+        s.PooledGrowthSelectionReporterPhenotype(
+            log2_growth_rate=-1.25,
+            input_reads=40,
+            selection_reads=7,
+            sequence_id="YAL001C:38:0",
+            library_id="YTLN200",
+            readout=s.ReporterReadout.growth_selection,
+            reporter_gene="HIS3",
+            selection_units="log2 enrichment over a growth selection",
+        ),
+        {
+            "graph_level": "node",
+            "label_name": "log2_growth_rate",
+            "label_statistic_name": "log2_growth_rate_se",
+            "log2_growth_rate": -1.25,
+            "log2_growth_rate_se": None,
+            "log2_growth_rate_uncertainty": None,
+            "log2_growth_rate_uncertainty_type": None,
+            "n_samples": None,
+            "sample_unit": None,
+            "input_reads": 40,
+            "selection_reads": 7,
+            "sequence_id": "YAL001C:38:0",
+            "library_id": "YTLN200",
+            "readout": "growth_selection",
+            "reporter_gene": "HIS3",
+            "selection_units": "log2 enrichment over a growth selection",
         },
     ),
 ]

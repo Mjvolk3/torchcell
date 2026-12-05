@@ -193,7 +193,8 @@ ALLELE_BEARING_PERTURBATION_TYPES: frozenset[str] = frozenset(
 #:   ``heterozygous_deletion``, ``span_deletion_call``): a deleted gene is named, not
 #:   allele-designated, and the construct rides on ``cassette`` / ``collection``.
 #: - the addition leaves (``gene_addition``, ``heterologous_pathway``,
-#:   ``promoter_driven_gene_integration``, ``variable_promoter_reporter``): the name is
+#:   ``promoter_driven_gene_integration``, ``variable_promoter_reporter``,
+#:   ``variable_utr_reporter``): the name is
 #:   the added gene's own, in its source organism's spelling.
 #: - the expression-modulation leaves (``crispr_activation``, ``crispr_interference``,
 #:   ``inducible_promoter_insertion``, ``promoter_replacement``): the target gene is
@@ -240,5 +241,6 @@ PLAIN_GENE_NAME_PERTURBATION_TYPES: frozenset[str] = frozenset(
         "span_deletion_call",
         "transposon_insertion",
         "variable_promoter_reporter",
+        "variable_utr_reporter",
     }
 )

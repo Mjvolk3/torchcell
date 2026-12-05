@@ -752,6 +752,37 @@ pooled sort seq expression phenotype:
         expression_units: str
 # --- end #991 ---
 
+# --- begin #1454: the pooled growth-selection reporter family ---
+# Reporter level of ONE pooled-library sequence, read as its log2 read enrichment over a
+# competitive growth selection (PooledGrowthSelectionReporterPhenotype; Cuperus 2017's
+# HIS3 5' UTR libraries). A SIBLING of `pooled sort seq expression phenotype`, not a
+# reuse: there are no sort bins and no fluorescence here, the number is a read-count
+# ratio across a selection. sequence_id is the identity key, input_reads and
+# selection_reads the released counts the enrichment is computed from. Every property is
+# named by its field so the phenotype <-> node class bijection
+# (torchcell/datamodels/ontology_checks.py) matches it without an alias table.
+pooled growth selection reporter phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        log2_growth_rate: float
+        log2_growth_rate_se: float
+        log2_growth_rate_uncertainty: float
+        log2_growth_rate_uncertainty_type: str
+        n_samples: int
+        sample_unit: str
+        input_reads: int
+        selection_reads: int
+        sequence_id: str
+        library_id: str
+        readout: str
+        reporter_gene: str
+        selection_units: str
+# --- end #1454 ---
+
 # --- begin #990: the biosensor fluorescence family ---
 # A biosensor reporter's signal, standing for the metabolite it senses
 # (BiosensorFluorescencePhenotype; Zhang 2020's trpR-GFP device reports intracellular
@@ -998,6 +1029,7 @@ phenotype member of:
             flux phenotype,
             promoter activity phenotype,
             pooled sort seq expression phenotype,
+            pooled growth selection reporter phenotype,
             biosensor fluorescence phenotype,
             bacterial morphology phenotype,
             mrna number fraction phenotype,

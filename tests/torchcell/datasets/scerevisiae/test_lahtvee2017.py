@@ -372,6 +372,10 @@ def test_the_turnover_strain_is_the_lys1_deletion_on_heavy_lysine(
     assert env.perturbations == []
     lysine = env.media.components[-1]
     assert lysine.compound.name == "L-lysine-13C6,15N2"
+    assert [value.quote for value in lysine.provenance][-1] == (
+        "| L-LYSINE:2HCL (13C6, 99%; 15N2, 99%) | Cambridge Isotope Laboratories | "
+        "CNLM-291-H-PK |"
+    )
     assert lysine.role is MediaComponentRole.amino_acid
     assert lysine.concentration is not None
     assert (lysine.concentration.value, lysine.concentration.unit) == (
@@ -497,7 +501,7 @@ def test_the_medium_states_every_ingredient_at_its_medium_concentration() -> Non
 
 
 def test_every_sourced_value_is_pinned_to_the_paper_ocr() -> None:
-    assert len(m.SOURCED_VALUES) == 18
+    assert len(m.SOURCED_VALUES) == 19
     for value in m.SOURCED_VALUES:
         assert value.provenance.sha256 == m.PAPER_MD_SHA256
         assert value.provenance.citation_key == m.CITATION_KEY

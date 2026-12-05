@@ -117,6 +117,7 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.NucleosomePositionPhenotype: "nucleosome position phenotype",
     s.RibosomeFootprintPhenotype: "ribosome footprint phenotype",
     s.RNASeqRPKMExpressionPhenotype: "rnaseq rpkm expression phenotype",
+    s.ProteinDnaBindingPhenotype: "protein dna binding phenotype",  # #1452
 }
 
 PHENOTYPE_CHUNKED = "<phenotype> (chunked)"

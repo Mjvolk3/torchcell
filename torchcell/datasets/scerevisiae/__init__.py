@@ -212,6 +212,9 @@ from .piotrowski2017 import (
 from .puddu2019 import (
     GenomeArchitecturePuddu2019Dataset as GenomeArchitecturePuddu2019Dataset,
 )
+from .rossi2021 import (
+    ProteinDnaBindingRossi2021Dataset as ProteinDnaBindingRossi2021Dataset,
+)
 from .roy2018 import Sec14GrowthRoy2018Dataset as Sec14GrowthRoy2018Dataset
 from .sameith2015 import (
     DmMicroarraySameith2015Dataset as DmMicroarraySameith2015Dataset,
@@ -519,6 +522,8 @@ mulleder2012_datasets = ["AuxotrophyGrowthRateMulleder2012Dataset"]
 
 pereira2014_datasets = ["EnvChemgenPereira2014Dataset"]
 
+rossi2021_datasets = ["ProteinDnaBindingRossi2021Dataset"]
+
 roy2018_datasets = ["Sec14GrowthRoy2018Dataset"]
 
 smith2008_datasets = ["MicroarrayRatioSmith2008Dataset"]
@@ -637,6 +642,7 @@ __all__ = (
     + mukherjee_datasets
     + mulleder2012_datasets
     + pereira2014_datasets
+    + rossi2021_datasets
     + roy2018_datasets
     + smith2008_datasets
     + sopko2006_datasets

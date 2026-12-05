@@ -502,6 +502,9 @@ from .rapp2026_targeted_adapter import (
 from .reyes2011_adapter import (
     ButanolLibraryEnrichmentReyes2011Adapter as ButanolLibraryEnrichmentReyes2011Adapter,
 )
+from .rossi2021_adapter import (
+    ProteinDnaBindingRossi2021Adapter as ProteinDnaBindingRossi2021Adapter,
+)
 from .rousset2018_adapter import (
     CrispriScreenRousset2018Adapter as CrispriScreenRousset2018Adapter,
 )
@@ -893,6 +896,8 @@ mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
 
 pereira2014_adapters = ["EnvChemgenPereira2014Adapter"]
 
+rossi2021_adapters = ["ProteinDnaBindingRossi2021Adapter"]
+
 roy2018_adapters = ["Sec14GrowthRoy2018Adapter"]
 
 smith2008_adapters = ["MicroarrayRatioSmith2008Adapter"]
@@ -1094,6 +1099,7 @@ __all__ = (
     + mira2010_adapters
     + mulleder2012_adapters
     + pereira2014_adapters
+    + rossi2021_adapters
     + roy2018_adapters
     + smith2008_adapters
     + sopko2006_adapters

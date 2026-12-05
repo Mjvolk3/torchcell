@@ -196,6 +196,7 @@ from torchcell.adapters import (
     ProteinAbundanceNop1prGfpWeill2018Adapter,
     ProteinAbundanceTef2prMcherryWeill2018Adapter,
     ProteinAbundanceTkach2012Adapter,
+    ProteinDnaBindingRossi2021Adapter,
     ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeCaglar2017Adapter,
     ProteinFoldChangeTkach2012Adapter,
@@ -663,6 +664,7 @@ from torchcell.datasets.scerevisiae.piotrowski2017 import (
     EnvChemgenPiotrowski2017Dataset,
 )
 from torchcell.datasets.scerevisiae.puddu2019 import GenomeArchitecturePuddu2019Dataset
+from torchcell.datasets.scerevisiae.rossi2021 import ProteinDnaBindingRossi2021Dataset
 from torchcell.datasets.scerevisiae.roy2018 import Sec14GrowthRoy2018Dataset
 from torchcell.datasets.scerevisiae.sameith2015 import (
     DmMicroarraySameith2015Dataset,
@@ -875,6 +877,7 @@ dataset_adapter_map: dict[type, type] = {
     ProteinAbundanceNop1prGfpWeill2018Dataset: ProteinAbundanceNop1prGfpWeill2018Adapter,
     ProteinAbundanceTef2prMcherryWeill2018Dataset: ProteinAbundanceTef2prMcherryWeill2018Adapter,
     ProteinAbundanceTkach2012Dataset: ProteinAbundanceTkach2012Adapter,
+    ProteinDnaBindingRossi2021Dataset: ProteinDnaBindingRossi2021Adapter,
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeTkach2012Dataset: ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,

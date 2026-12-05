@@ -460,6 +460,11 @@ class CellAdapter:
                 self._rnaseq_rpkm_expression_phenotype_node,
             ),
             # --- end #1519 ---
+            # Rossi 2021 (#1452): the protein-DNA binding family.
+            (
+                "protein dna binding phenotype (chunked)",
+                self._protein_dna_binding_phenotype_node,
+            ),
             (
                 "fitness phenotype reference",
                 self._get_fitness_phenotype_reference_nodes,
@@ -639,6 +644,11 @@ class CellAdapter:
                 self._get_rnaseq_rpkm_expression_phenotype_reference_nodes,
             ),
             # --- end #1519 ---
+            # Rossi 2021 (#1452): the protein-DNA binding family.
+            (
+                "protein dna binding phenotype reference",
+                self._get_protein_dna_binding_phenotype_reference_nodes,
+            ),
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
         ]
@@ -4405,6 +4415,71 @@ class CellAdapter:
         return nodes
 
     # --- end Brogaard 2012 --------------------------------------------------- #
+
+    # --- begin Rossi 2021 (#1452): the protein-DNA binding phenotype ---------- #
+    @staticmethod
+    def _protein_dna_binding_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``ProteinDnaBindingPhenotype`` (experiment or reference).
+
+        ``peaks`` serializes to one JSON string of the release's BED rows in release
+        order, the multi-valued phenotype convention; an empty list is ``"[]"``, which
+        is a result (a sample with no called location, or the negative-control
+        reference). ``genome_build`` rides beside it because a coordinate is only a
+        position on the build the release names. Every other field is a scalar
+        property named by its field.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "target": phenotype.target,
+            "assay": phenotype.assay.value,
+            "antibody": phenotype.antibody,
+            "peak_caller": phenotype.peak_caller,
+            "genome_build": phenotype.genome_build,
+            "peaks": json.dumps([peak.model_dump() for peak in phenotype.peaks]),
+            "sample_id": phenotype.sample_id,
+            "sample_accession": phenotype.sample_accession,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @data_chunker
+    def _protein_dna_binding_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="protein dna binding phenotype",
+            properties=self._protein_dna_binding_properties(phenotype),
+        )
+
+    def _get_protein_dna_binding_phenotype_reference_nodes(self) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="protein dna binding phenotype",
+                    node_label="protein dna binding phenotype",
+                    properties=self._protein_dna_binding_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end Rossi 2021 ------------------------------------------------------ #
 
     # --- begin #913: the fitness-contrast phenotype --------------------------- #
     @staticmethod

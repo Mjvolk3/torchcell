@@ -63,3 +63,32 @@ coverage-track leaf.
   node class and the adapter are the register stage's.
 - Dev store size estimate: 0.03 GB (a 62-record slice of the real release, every 20th
   sample, is 952,794 bytes with 12,351 locations: 77 bytes per location times 390,836).
+
+## 2026.12.05 - Registration: adapter, graph class and verification family
+
+- Graph class `protein dna binding phenotype` in
+  `biocypher/config/torchcell_schema_config.yaml` (additive, one more source on
+  `phenotype member of`). `peaks` is one JSON string of the release's BED rows in
+  release order; `genome_build`, `target`, `assay`, `antibody`, `peak_caller`,
+  `sample_id`, `sample_accession` and `replicate_id` are scalar properties.
+- `CellAdapter` node methods `protein dna binding phenotype (chunked)` and
+  `protein dna binding phenotype reference`; adapter
+  `torchcell/adapters/rossi2021_adapter.py` with
+  `conf/protein_dna_binding_rossi2021_adapter.yaml` (15 node and 13 edge methods,
+  perturbation nodes on, no environment perturbation: the heat shock is the culture
+  treatment on the environment).
+- Verification family `PROTEIN_DNA_BINDING_DATASETS` in
+  `torchcell/verification/runners.py`, verifier
+  `torchcell/verification/protein_dna_binding.py`, entry point
+  `rossi2021.run_verification`. Rules: L0 `structural`; L1 `count` (1,162),
+  `sample_uniqueness`, `released_samples_accounted` (the stored accessions are the
+  archive's peak-file members; the members that are not peak files are counted and
+  named), `location_count` (390,836); L2 `released_peaks` (stored rows equal the
+  released BED rows, parsed independently of the loader's reader); L3
+  `labels_declared`, `reference_is_the_empty_control`, `tag_kind_is_stated_or_gapped`,
+  `released_metadata_quotes_are_verbatim` (the SOFT-sourced quotes against the pinned
+  gzipped file); L4 `assembly_pin_chromosome_names`, a genome-reference rule that is
+  reported and never fails the store.
+- The verifier's release reader over the mirrored `GSE147927_RAW.tar` counts 1,162
+  peak files, 89 other members and 390,836 rows on 16 chromosome names, all sacCer3
+  names. The L0-L4 table of the built store is the build stage's.

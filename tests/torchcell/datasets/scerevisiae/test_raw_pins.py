@@ -96,9 +96,6 @@ def _pins_from_constants(
         "GenomeArchitecturePuddu2019Dataset": lambda: {
             m.SI_TABLES_FILENAME: m.SI_TABLES_XLSX_SHA256
         },
-        "ProteinDnaBindingRossi2021Dataset": lambda: {
-            raw.relpath.rsplit("/", 1)[-1]: raw.sha256 for raw in m.RAW_FILES
-        },
         "MicroarrayScoreHu2007Dataset": lambda: {
             raw.relpath.rsplit("/", 1)[-1]: raw.sha256
             for raw in (m.SOFT, m.SI_TABLE1_TEXT)
@@ -376,6 +373,9 @@ def _pins_from_constants(
         },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "ProteinDnaBindingRossi2021Dataset": lambda: {
+            raw.relpath.rsplit("/", 1)[-1]: raw.sha256 for raw in m.RAW_FILES
         },
         "MicroarrayRatioSmith2008Dataset": lambda: {
             **m.RAW_SHA256,

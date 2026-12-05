@@ -1038,7 +1038,6 @@ def manifest_sha256(manifest: Manifest, relpath: str) -> str:
 class _LahtveeDataset(ExperimentDataset):
     """What the two stores share: one pinned workbook linked from the raw mirror."""
 
-    organism = Organism.scerevisiae
     raw_file: RawFile
 
     def __init__(
@@ -1090,6 +1089,7 @@ class _LahtveeDataset(ExperimentDataset):
 class ProteomeLahtvee2017Dataset(_LahtveeDataset):
     """Lahtvee 2017 Table S3: wild type x chemostat condition -> absolute proteome."""
 
+    organism = Organism.scerevisiae
     raw_file = TABLE_S3
     #: Every record is the unperturbed wild type, so the store has no gene set.
     has_gene_perturbations = False
@@ -1166,6 +1166,7 @@ class ProteomeLahtvee2017Dataset(_LahtveeDataset):
 class ProteinTurnoverLahtvee2017Dataset(_LahtveeDataset):
     """Lahtvee 2017 Table S5: lys1 deletion in the reference chemostat -> turnover."""
 
+    organism = Organism.scerevisiae
     raw_file = TABLE_S5
 
     def __init__(

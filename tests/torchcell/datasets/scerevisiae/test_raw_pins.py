@@ -141,6 +141,7 @@ def _pins_from_constants(
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
         },
+        "DmsUbiquitinMavor2016Dataset": lambda: dict(m.RAW_PINS),
         "CrispriMormino2022Dataset": lambda: {
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
@@ -558,6 +559,13 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "INFO_REL",
         "INFO_SHA256",
         (("REPORT_REL", "REPORT_SHA256", "REPORT_FILENAME"),),
+    ),
+    (
+        "mavor2016",
+        "DmsUbiquitinMavor2016Dataset",
+        "DMSO_FLOORED_REL",
+        "DMSO_FLOORED_SHA256",
+        (),
     ),
     ("mormino2022", "CrispriMormino2022Dataset", "PDF_REL", "PDF_SHA256", ()),
     (

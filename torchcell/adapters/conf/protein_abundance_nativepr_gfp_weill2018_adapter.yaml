@@ -1,7 +1,7 @@
 # torchcell/adapters/conf/protein_abundance_nativepr_gfp_weill2018_adapter.yaml
 # [[torchcell.adapters.conf.protein_abundance_nativepr_gfp_weill2018_adapter.yaml]]
 # https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/conf/protein_abundance_nativepr_gfp_weill2018_adapter.yaml
-# Test file: tests/torchcell/adapters/test_weill2018_adapter.py
+# Test file: tests/torchcell/adapters/test_weill2018_nativepr_gfp_adapter.py
 #
 # Weill 2018 SWAT libraries, Table S1 column "NATIVEpr-GFP intensity": 5300
 # ProteinAbundanceExperiment records, one per tagged strain with a numeric score

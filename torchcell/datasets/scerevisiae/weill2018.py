@@ -935,6 +935,7 @@ class _SwatLibraryDataset(ExperimentDataset):
 class ProteinAbundanceNop1prGfpWeill2018Dataset(_SwatLibraryDataset):
     """N' SWAT acceptor library (NOP1pr-GFP): median GFP score per tagged strain."""
 
+    organism = Organism.scerevisiae
     LIBRARY = NOP1PR_GFP
 
     def __init__(
@@ -953,6 +954,7 @@ class ProteinAbundanceNop1prGfpWeill2018Dataset(_SwatLibraryDataset):
 class ProteinAbundanceNativeprGfpWeill2018Dataset(_SwatLibraryDataset):
     """Seamless NATIVEpr-GFP library: median GFP score per tagged strain."""
 
+    organism = Organism.scerevisiae
     LIBRARY = NATIVEPR_GFP
 
     def __init__(
@@ -971,6 +973,7 @@ class ProteinAbundanceNativeprGfpWeill2018Dataset(_SwatLibraryDataset):
 class ProteinAbundanceTef2prMcherryWeill2018Dataset(_SwatLibraryDataset):
     """TEF2pr-mCherry library: median mCherry score per tagged strain."""
 
+    organism = Organism.scerevisiae
     LIBRARY = TEF2PR_MCHERRY
 
     def __init__(

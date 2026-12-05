@@ -18,6 +18,12 @@ from .cooper2010 import AminoAcidCooper2010Dataset as AminoAcidCooper2010Dataset
 from .costanzo2016 import DmfCostanzo2016Dataset as DmfCostanzo2016Dataset
 from .costanzo2016 import SmfCostanzo2016Dataset as SmfCostanzo2016Dataset
 from .costanzo2021 import EnvChemgenCostanzo2021Dataset as EnvChemgenCostanzo2021Dataset
+from .cuperus2017 import (
+    NativeUtrGrowthCuperus2017Dataset as NativeUtrGrowthCuperus2017Dataset,
+)
+from .cuperus2017 import (
+    RandomUtrGrowthCuperus2017Dataset as RandomUtrGrowthCuperus2017Dataset,
+)
 from .dasilveira2014 import (
     MetaboliteDaSilveira2014Dataset as MetaboliteDaSilveira2014Dataset,
 )
@@ -197,6 +203,11 @@ smith2016_datasets = ["CrispriChemgenSmith2016Dataset"]
 
 baryshnikova_datasets = ["SmfBaryshnikova2010Dataset"]
 
+cuperus2017_datasets = [
+    "RandomUtrGrowthCuperus2017Dataset",
+    "NativeUtrGrowthCuperus2017Dataset",
+]
+
 dechiara_datasets = [
     "LifeCycleDeChiara2022Dataset",
     "DoublingTimeDeChiara2022Dataset",
@@ -250,6 +261,7 @@ __all__ = (
     + piotrowski2017_datasets
     + smith2016_datasets
     + baryshnikova_datasets
+    + cuperus2017_datasets
     + dechiara_datasets
     + hale_datasets
     + yoshikawa_datasets

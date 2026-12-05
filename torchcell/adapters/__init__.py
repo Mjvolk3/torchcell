@@ -112,6 +112,12 @@ from .costanzo2021_adapter import (
 from .cui2018_adapter import (
     CrispriKnockdownCui2018Adapter as CrispriKnockdownCui2018Adapter,
 )
+from .cuperus2017_native_adapter import (
+    NativeUtrGrowthCuperus2017Adapter as NativeUtrGrowthCuperus2017Adapter,
+)
+from .cuperus2017_random_adapter import (
+    RandomUtrGrowthCuperus2017Adapter as RandomUtrGrowthCuperus2017Adapter,
+)
 from .dasilveira2014_adapter import (
     MetaboliteDaSilveira2014Adapter as MetaboliteDaSilveira2014Adapter,
 )
@@ -550,6 +556,11 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+cuperus2017_adapters = [
+    "RandomUtrGrowthCuperus2017Adapter",
+    "NativeUtrGrowthCuperus2017Adapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +687,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + cuperus2017_adapters
     + ecoli_adapters
     + pputida_adapters
 )

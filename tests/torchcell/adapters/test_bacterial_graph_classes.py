@@ -1718,9 +1718,10 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # merged into it, #1016), De Chiara 2022's yeast life cycle phenotype and Puddu
     # 2019's genome architecture, joined after the bacterial ones. The pooled sort-seq
     # expression leaf (#991) and the biosensor fluorescence leaf (#990) sit directly
-    # after the promoter-activity class they are siblings of; #921's phosphosite
+    # after the promoter-activity class they are siblings of, with #1454's pooled
+    # growth selection reporter leaf beside the sort-seq one; #921's phosphosite
     # intensity phenotype sits beside the protein synthesis-rate leaf.
-    assert sources[-14:] == [
+    assert sources[-15:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "protein synthesis rate phenotype",
@@ -1728,6 +1729,7 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "flux phenotype",
         "promoter activity phenotype",
         "pooled sort seq expression phenotype",
+        "pooled growth selection reporter phenotype",
         "biosensor fluorescence phenotype",
         "bacterial morphology phenotype",
         "mrna number fraction phenotype",

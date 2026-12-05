@@ -128,6 +128,7 @@ from torchcell.adapters import (
     MorphologyCampos2018Adapter,
     MrnaFractionBalakrishnan2022Adapter,
     NadalRibellesPerturbSeq2025Adapter,
+    NativeUtrGrowthCuperus2017Adapter,
     Nguessan2025Adapter,
     OrganicAcidYoshida2012Adapter,
     PhageRbTnseqMutalik2020Adapter,
@@ -160,6 +161,7 @@ from torchcell.adapters import (
     ProteomeTimecourseMuenzner2024Adapter,
     ProteomeZelezniak2018Adapter,
     PutidaPrecise321Lim2022Adapter,
+    RandomUtrGrowthCuperus2017Adapter,
     RbTnseqBorchert2023Adapter,
     RbTnseqBorchert2024Adapter,
     RbTnseqFitnessBrowserEcoliAdapter,
@@ -392,6 +394,10 @@ from torchcell.datasets.scerevisiae.costanzo2016 import (
     SmfCostanzo2016Dataset,
 )
 from torchcell.datasets.scerevisiae.costanzo2021 import EnvChemgenCostanzo2021Dataset
+from torchcell.datasets.scerevisiae.cuperus2017 import (
+    NativeUtrGrowthCuperus2017Dataset,
+    RandomUtrGrowthCuperus2017Dataset,
+)
 from torchcell.datasets.scerevisiae.dasilveira2014 import (
     MetaboliteDaSilveira2014Dataset,
 )
@@ -562,6 +568,8 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    NativeUtrGrowthCuperus2017Dataset: NativeUtrGrowthCuperus2017Adapter,
+    RandomUtrGrowthCuperus2017Dataset: RandomUtrGrowthCuperus2017Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

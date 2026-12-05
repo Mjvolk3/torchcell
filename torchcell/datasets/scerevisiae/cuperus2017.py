@@ -641,6 +641,8 @@ class _Cuperus2017Dataset(ExperimentDataset):
 class RandomUtrGrowthCuperus2017Dataset(_Cuperus2017Dataset):
     """Cuperus 2017 growth-selection enrichment of 489,348 random 5' UTRs in SD-His-Leu."""
 
+    organism = Organism.scerevisiae
+
     _RAW_NAME = RANDOM_NAME
     _RAW_REL = RANDOM_REL
     _RAW_FILES = RANDOM_RAW_FILES
@@ -662,6 +664,8 @@ class RandomUtrGrowthCuperus2017Dataset(_Cuperus2017Dataset):
 @register_dataset
 class NativeUtrGrowthCuperus2017Dataset(_Cuperus2017Dataset):
     """Cuperus 2017 growth-selection enrichment of 11,856 native 5' UTR fragments."""
+
+    organism = Organism.scerevisiae
 
     _RAW_NAME = NATIVE_NAME
     _RAW_REL = NATIVE_REL

@@ -102,6 +102,14 @@ def _pins_from_constants(
             }
             for name in DECHIARA_CLASSES
         },
+        **{
+            name: lambda: {
+                cls.spec.filename: cls.spec.sha256,  # type: ignore[attr-defined]
+                m.STRAINS_FILENAME: m.STRAINS_SHA256,
+                **{name: genome(name) for name in m.GENOTYPE_FILES},
+            }
+            for name in TENGOLICS_CLASSES
+        },
         "EnvChemgenCostanzo2021Dataset": lambda: {m._S1_FILENAME: m._S1_SHA256},
         "CrispriSegregantHale2024Dataset": lambda: {
             name: spec.sha256 for name, spec in m.RELEASED_FILES.items()
@@ -228,6 +236,14 @@ DECHIARA_CLASSES = (
     "CellYieldDeChiara2022Dataset",
 )
 
+#: The three Tengolics 2024 stores: a workbook pin each, the strain-list pin, plus the
+#: Peter genomes-tier files.
+TENGOLICS_CLASSES = (
+    "AminoAcidTengolics2024Dataset",
+    "UntargetedMetabolomeTengolics2024Dataset",
+    "TcaMetaboliteTengolics2024Dataset",
+)
+
 #: Classes whose pins are the raw-mirror manifest's records rather than constants.
 MANIFEST_PINNED = {
     "Bloom2019Dataset",
@@ -246,6 +262,7 @@ GENOME_TIER_PINNED = {
     "ProteinTurnoverMuenzner2024Dataset",
     "ProteomeTimecourseMuenzner2024Dataset",
     *DECHIARA_CLASSES,
+    *TENGOLICS_CLASSES,
 }
 
 #: The genome-tier-pinned classes whose ``_data_root`` is a method (the rest read a
@@ -256,6 +273,7 @@ DATA_ROOT_METHOD = {
     "ProteinTurnoverMuenzner2024Dataset",
     "ProteomeTimecourseMuenzner2024Dataset",
     *DECHIARA_CLASSES,
+    *TENGOLICS_CLASSES,
 }
 
 

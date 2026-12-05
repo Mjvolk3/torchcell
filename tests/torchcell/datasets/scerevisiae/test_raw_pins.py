@@ -214,6 +214,7 @@ def _pins_from_constants(
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "DmsUbiquitinMavor2016Dataset": lambda: dict(m.RAW_PINS),
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
@@ -619,6 +620,13 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "EnvChemgenWildenhain2015Dataset",
         "DATA_REL",
         "DATA_SHA256",
+        (),
+    ),
+    (
+        "mavor2016",
+        "DmsUbiquitinMavor2016Dataset",
+        "DMSO_FLOORED_REL",
+        "DMSO_FLOORED_SHA256",
         (),
     ),
     (

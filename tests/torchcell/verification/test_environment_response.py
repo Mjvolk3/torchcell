@@ -981,6 +981,27 @@ def test_genotype_signature_construction_without_fields_adds_five_nones() -> Non
     )
 
 
+def test_genotype_signature_splits_an_added_gene_by_its_released_variant() -> None:
+    """Two substitutions of one plasmid-borne gene are two strains: ``variant`` joins
+    the key last when the leaf states one, and a leaf without it keeps its key.
+    """
+    added = {
+        "systematic_gene_name": "ubiquitin",
+        "perturbation_type": "gene_addition",
+        "perturbed_gene_name": "ubiquitin",
+    }
+
+    def signature(variant: str | None) -> tuple[tuple[str | None, ...], ...]:
+        experiment = {"genotype": {"perturbations": [{**added, "variant": variant}]}}
+        return _genotype_signature(experiment, frozenset())
+
+    assert signature("G75E") == (("ubiquitin", "gene_addition", "ubiquitin", "G75E"),)
+    assert signature("Q2STOP") == (
+        ("ubiquitin", "gene_addition", "ubiquitin", "Q2STOP"),
+    )
+    assert signature(None) == (("ubiquitin", "gene_addition", "ubiquitin"),)
+
+
 # #776: the ABSOLUTE-readout declarations. Each of the three is an oracle the caller
 # states, so the tests pin both the satisfied count and the count that moved.
 

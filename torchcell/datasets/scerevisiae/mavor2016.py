@@ -42,17 +42,25 @@ ACCOUNTING (counted from the pinned files; ``RELEASED_VALUED_CELLS``):
   without fitness values (due to lack of barcode or competition sequencing reads)").
 - standard-deviation cells that carry a value: 6,262 (DMSO 1,159; caffeine 1,276; DTT
   1,281; hydroxyurea 1,269; MG132 1,277). NONE is stored, and that is a deliberate,
-  counted hold-out of a released value, not a silent one. ``UncertaintyType`` has no
-  ``unknown`` member ("if the kind is unknown we do not ingest the value"), and
-  neither the paper nor the mirrored ``README.md`` says what the statistic is or over
-  how many observations: the file names differ (``DMSO_mean_stdev.csv`` against
-  ``<condition>_stdev.csv``), and a sample SD needs an ``n_samples`` no released file
-  carries. Each record therefore holds a ``ProvenanceGap`` on
-  ``environment_response_uncertainty`` with reason
-  ``deferred_pending_source_review``; the two matrices stay pinned raw files so the
-  count is proved at every build and written to ``dropped_records.json``. The
-  repository's per-module READMEs (not in the raw mirror) are the place a later
-  revision should read first.
+  counted hold-out of a released value, not a silent one. The paper does not define
+  the statistic; the repository's module README does
+  (``04_create_matrix/README.md`` at the pinned commit, sha256
+  ``dc31fd9181aaf3af1f661a1602e3028f0b870bc976107fbbd145ce154a7e9342``): the script
+  "calculates the standard devation of the barcodes mapping to a given amino acid
+  substitution", and ``heatmap_BCs.py`` (sha256
+  ``8dd2d8e0c160f61581107ff6ceff10b0437fc8acb0069e180dcf37657d868b51``) computes it
+  as ``np.std`` (divisor n, not n - 1). It is therefore a dispersion of barcode
+  scores over a per-substitution barcode count that no released file carries, and
+  ``DMSO_mean_stdev.csv`` combines the three DMSO replicates in a way neither the
+  paper nor the README describes. No ``UncertaintyType`` member names that
+  statistic: ``sample_sd`` divides by ``sqrt(n_samples)``, and ``n_samples`` here is
+  the biological-replicate count (3 for DMSO), not the barcode count, so storing it
+  as ``sample_sd`` would derive a false SE. Each record therefore holds a
+  ``ProvenanceGap`` on ``environment_response_uncertainty`` with reason
+  ``deferred_pending_source_review`` (recoverable by a schema decision on how a
+  barcode-level dispersion with an unreleased count is typed); the two matrices stay
+  pinned raw files so the count is proved at every build and written to
+  ``dropped_records.json``.
 
 Values are stored as released. The floor is the authors' own ("we set a minimum
 fitness score of -0.5"), 76 wild-type cells per condition read exactly ``0.0`` in four
@@ -404,10 +412,16 @@ def _gap(
 
 _UNCERTAINTY_GAP_NOTE = (
     "the release carries a standard-deviation matrix for this condition "
-    "(DMSO_mean_stdev.csv, <condition>_stdev.csv), but neither the article nor the "
-    "mirrored README.md states what the statistic is or over how many observations, "
-    "and UncertaintyType has no member for an unlabeled dispersion; the value is "
-    "held out, counted in dropped_records.json, until the statistic is sourced"
+    "(DMSO_mean_stdev.csv, <condition>_stdev.csv); the article does not define it, "
+    "and the repository's 04_create_matrix/README.md (commit "
+    f"{SOURCE_COMMIT}, sha256 "
+    "dc31fd9181aaf3af1f661a1602e3028f0b870bc976107fbbd145ce154a7e9342) says the "
+    "script 'calculates the standard devation of the barcodes mapping to a given "
+    "amino acid substitution' (np.std, divisor n, in heatmap_BCs.py); the barcode "
+    "count is not released and the DMSO replicate combination is not described, so "
+    "no UncertaintyType member fits (sample_sd would divide by the replicate count "
+    "n_samples and derive a false SE); the value is held out, counted in "
+    "dropped_records.json, pending a schema decision on that statistic"
 )
 
 

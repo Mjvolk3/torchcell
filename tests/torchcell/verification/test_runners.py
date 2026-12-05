@@ -193,6 +193,8 @@ RUN_ALL_ORDER = [
     "run_natural_isolate",
     # #991: the pooled sort-seq expression family, called last in run_all.
     "run_pooled_sort_seq",
+    # Brogaard 2012: the nucleosome-position family, after the pooled sort-seq one.
+    "run_nucleosome_position",
 ]
 
 
@@ -2406,6 +2408,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.INDUCTION_TIMECOURSE_DATASETS,
         runners.POOLED_SORT_SEQ_DATASETS,
         runners.PHOSPHOSITE_INTENSITY_DATASETS,
+        runners.NUCLEOSOME_POSITION_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -2433,6 +2436,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # GENOME_ARCHITECTURE_DATASETS
         + 1  # INDUCTION_TIMECOURSE_DATASETS
         + 1  # POOLED_SORT_SEQ_DATASETS
+        + 1  # NUCLEOSOME_POSITION_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
     )
     assert all(

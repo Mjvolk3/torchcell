@@ -1,0 +1,510 @@
+{
+  "record_version": 1,
+  "slug": "nucleosome-position-phenotype",
+  "date": "2026-12-05",
+  "pr": 1472,
+  "author_kind": "agent",
+  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "683121f9f9e83e2345d3ea7ec4096bf3a2a45681d5a4bf9b393451c446caed4f",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'nucleosome_position': NucleosomePositionExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "8a5c203d555e23e02887436d7f54c06e989c599eb165da39c879d0918ff5fb0a",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'nucleosome_position': NucleosomePositionExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "91fdb192eb33cfca40d21ed626c6800ed3464b52580e91e0de69cad90298b740",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['NucleosomePositionExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "50c30900ae3622d912af7617465fe936c96c67627b36c554a392932c89c9b669",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['NucleosomePositionExperiment']"
+      ]
+    },
+    {
+      "symbol": "NucleosomeCall",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "5ef79d9401e649c392b28af66a1e3e40c995f0f2fcec241c19692cd27794da3a",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "NucleosomeMapKind",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "7a2cdf7c5aec299edee13fec407013853d7bc589058ad73c174b4cf74fe36d22",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "NucleosomePositionExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "1638a4b0be718774c937340ab4f7aef95cfe5576359d9fe20eac29334ce98548",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "NucleosomePositionExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "986cc463970677740372bdce1976711c0234f2297a5db30e4089d6a61fc143e3",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "NucleosomePositionPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "2a4a3d4eb66ccedd392fb475061da0cb49a4bff2851aa58a82868e274fcccb33",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "461c886f2e4a57afc8883bf2ceb4a3de6249dc7f9bceaca3d80dac3cf8049eec",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['NucleosomePositionPhenotype']"
+      ]
+    }
+  ],
+  "correctness_argument": "Brogaard 2012 (#1469, doi 10.1038/nature11142) releases two tables of called nucleosome centers from one combined chemical-cleavage data set of one strain in one condition: Supplementary Table 2, the unique map (67,543 rows), and Supplementary Table 3, the redundant map (351,264 rows), each row a chromosome, a position, the nucleosome center positioning (NCP) score and the NCP score/noise ratio. No served phenotype can hold a genomic coordinate: the expression, proteome and morphology families are keyed by a gene or a feature symbol, and GenomeArchitecturePhenotype holds copy numbers of a registered feature vocabulary. The quantity is placed by the physical measurement: a called nucleosome center from site-directed hydroxyl-radical cleavage at an engineered H4S47C cysteine, stored as the columns the release prints with the genome build the source names. The call fields carry the chemical method's own score names, so a micrococcal-nuclease map (protected-fragment occupancy, a different technology and a different score) is a sibling leaf and cannot be written into this one. One record is one released map: every call of a map shares the genotype, the environment and the combined cleavage data, so the calls are features of one measurement, as the genes of one expression profile are, and not 418,807 experiments. NucleosomeCall is deliberately not a GenomicSpan: placing a released coordinate on a deposited assembly set is the genome layer's act, made downstream. nucleosomes is required and may be None only beside a typed ProvenanceGap, which is how the reference states that no map of the untagged parent exists (the chemistry needs the cysteine). The harvest growth phase is a phenotype field, following the MicroarrayExpressionScorePhenotype harvest precedent, because Environment.growth_phase means a phase held as the condition. Additive: five new symbols no served closure holds, and the three unions and two maps gain one member each; no served record serializes differently.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "chromosome, position, NCP score, NCP score/noise ratio",
+      "provenance": {
+        "source_uri": "si/si3.md",
+        "citation_key": "brogaardMapNucleosomePositions2012",
+        "sha256": "ee95e008b1bce8cbd5d183c2a7d88bda5a5ba7095677fb8c412c9a35f238a1f2",
+        "method": "MinerU OCR of the Supplementary Information PDF (torchcell-library mirror)",
+        "page": "Supplementary Table legends",
+        "retrieved": null
+      },
+      "quote": "**Supplementary Table 2| List of nucleosomes in the unique map with NCP score and NCP score/noise ratio.**",
+      "note": "the released file has no header; the legend names the two score columns in the order the file prints them, after the chromosome and the position"
+    },
+    {
+      "value": "chromosome, position, NCP score, NCP score/noise ratio",
+      "provenance": {
+        "source_uri": "si/si3.md",
+        "citation_key": "brogaardMapNucleosomePositions2012",
+        "sha256": "ee95e008b1bce8cbd5d183c2a7d88bda5a5ba7095677fb8c412c9a35f238a1f2",
+        "method": "MinerU OCR of the Supplementary Information PDF (torchcell-library mirror)",
+        "page": "Supplementary Table legends",
+        "retrieved": null
+      },
+      "quote": "**Supplementary Table 3| List of nucleosomes in the redundant map with NCP score and NCP score/noise ratio.**",
+      "note": null
+    },
+    {
+      "value": "NCP score: mean of the Watson and Crick deconvolved scores at a position",
+      "provenance": {
+        "source_uri": "si/si3.md",
+        "citation_key": "brogaardMapNucleosomePositions2012",
+        "sha256": "ee95e008b1bce8cbd5d183c2a7d88bda5a5ba7095677fb8c412c9a35f238a1f2",
+        "method": "MinerU OCR of the Supplementary Information PDF (torchcell-library mirror)",
+        "page": "Supplementary Methods 9, 'Selection of unique and redundant nucleosome sets'",
+        "retrieved": null
+      },
+      "quote": "We define the nucleosome center positioning (NCP) score at position i as the average of the Watson and Crick NCP scores",
+      "note": null
+    },
+    {
+      "value": "NCP score divided by the mean of the two strands' noise estimates",
+      "provenance": {
+        "source_uri": "si/si3.md",
+        "citation_key": "brogaardMapNucleosomePositions2012",
+        "sha256": "ee95e008b1bce8cbd5d183c2a7d88bda5a5ba7095677fb8c412c9a35f238a1f2",
+        "method": "MinerU OCR of the Supplementary Information PDF (torchcell-library mirror)",
+        "page": "Supplementary Methods 9, 'Selection of unique and redundant nucleosome sets'",
+        "retrieved": null
+      },
+      "quote": "We used the ratio of $\\overline{k}_i / \\lambda_i^0$ as the signal/noise ratio index for a!positioned nucleosome at location i.",
+      "note": null
+    },
+    {
+      "value": 67543,
+      "provenance": {
+        "source_uri": "si/si3.md",
+        "citation_key": "brogaardMapNucleosomePositions2012",
+        "sha256": "ee95e008b1bce8cbd5d183c2a7d88bda5a5ba7095677fb8c412c9a35f238a1f2",
+        "method": "MinerU OCR of the Supplementary Information PDF (torchcell-library mirror)",
+        "page": "Supplementary Methods 9, 'Selection of unique and redundant nucleosome sets'",
+        "retrieved": null
+      },
+      "quote": "67,543 corresponding to 90% that have highest NCP score/noise ratio were further selected in the unique set to represent the collection of most likely nucleosome positions (**Supplementary Table 2**).",
+      "note": null
+    },
+    {
+      "value": 351264,
+      "provenance": {
+        "source_uri": "si/si3.md",
+        "citation_key": "brogaardMapNucleosomePositions2012",
+        "sha256": "ee95e008b1bce8cbd5d183c2a7d88bda5a5ba7095677fb8c412c9a35f238a1f2",
+        "method": "MinerU OCR of the Supplementary Information PDF (torchcell-library mirror)",
+        "page": "Supplementary Methods 9, 'Selection of unique and redundant nucleosome sets'",
+        "retrieved": null
+      },
+      "quote": "comprehensive redundant set by including all positions that have NCP score/noise ratio >=0.40 which corresponds to the smallest $\\overline{k}_i / \\lambda_i^0$ value from the unique map of 67,543 nucleosomes. In total 351,264 positions were selected (**Supplementary Table 3**).",
+      "note": "the stated threshold is >=0.40; the smallest ratio in the released redundant table is 0.400 and in the unique table 0.404"
+    },
+    {
+      "value": "UCSC SAC2",
+      "provenance": {
+        "source_uri": "si/si3.md",
+        "citation_key": "brogaardMapNucleosomePositions2012",
+        "sha256": "ee95e008b1bce8cbd5d183c2a7d88bda5a5ba7095677fb8c412c9a35f238a1f2",
+        "method": "MinerU OCR of the Supplementary Information PDF (torchcell-library mirror)",
+        "page": "Supplementary Methods 5, 'Data'",
+        "retrieved": null
+      },
+      "quote": "The sequencing reads from the six experiments were first mapped to the yeast genome (UCSC -SAC2 version).",
+      "note": "stored as the build name without the OCR's stray hyphen; the released name, not an assembly-set id"
+    },
+    {
+      "value": 6,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "brogaardMapNucleosomePositions2012",
+        "sha256": "6015cc8db0498eaa492ea4fed537e3507ab83db6ed15f52f1edf29ef1e0aafef",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "main text, 'A chemical approach to mapping nucleosomes'",
+        "retrieved": null
+      },
+      "quote": "Hence we combined the six independent data sets and produced a final unique map of 67,543 nucleosomes (Supplementary Methods), allowing two neighbouring nucleosomes to overlap by no more than 40 base pairs (bp)",
+      "note": "the released maps are of the six data sets combined, so each map is one measurement over six independent mapping experiments"
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "One record per released row (418,807 experiments, each a single position)",
+      "why_rejected": "Every row shares one genotype, one environment and one combined data set; a position is a feature of the map, not an experiment. It would write 418,807 experiment nodes that differ only in a coordinate, and the unit of the release is the map."
+    },
+    {
+      "alternative": "Carry the calls on GenomeArchitecturePhenotype",
+      "why_rejected": "That class holds copy numbers keyed by a registered feature vocabulary with declared unit bases; a coordinate list with a positioning score has no feature symbol to key on and no copy-number basis."
+    },
+    {
+      "alternative": "Hold calls as GenomicSpan on an assembly set",
+      "why_rejected": "GenomicSpan names a deposited assembly set and a 1-based span; the release gives a single position on a build it names (UCSC SAC2) without stating its base. Converting at load time would make the genome layer gate the record; the released coordinate and build name are stored as printed."
+    },
+    {
+      "alternative": "Store only the unique map and derive the redundant map's membership, or the reverse",
+      "why_rejected": "Both tables are released. The unique map is a selection from the same scores under an overlap rule and the redundant map a threshold selection; storing one and deriving the other would replace a released table with a recomputation."
+    },
+    {
+      "alternative": "A technology-neutral nucleosome class with an assay enum and a generic score",
+      "why_rejected": "An NCP score and an MNase occupancy are different physical measurements; one generic score field would be reused with two meanings. A different technology is its own leaf."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brogaard2012.py",
+      "dataset_classes": [
+        "NucleosomePositionBrogaard2012Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "NucleosomeCall",
+        "NucleosomeMapKind",
+        "NucleosomePositionExperiment",
+        "NucleosomePositionExperimentReference",
+        "NucleosomePositionPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

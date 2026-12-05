@@ -3610,6 +3610,106 @@ def run_genome_architecture(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# ADDITIVE (Brogaard 2012, #1469): the nucleosome-position family. One record is one
+# released map of called nucleosome centers; the verifier re-reads both released tables
+# from the store's own raw directory and compares every call with its row.
+# --------------------------------------------------------------------------- #
+NUCLEOSOME_POSITION_DATASETS: dict[str, dict[str, Any]] = {
+    "nucleosome_position_brogaard2012": {
+        "root": "data/torchcell/nucleosome_position_brogaard2012",
+        "raw_mirror": "torchcell-raw/brogaardMapNucleosomePositions2012",
+        # One record per released table: Supplementary Table 2 (the unique map) and
+        # Supplementary Table 3 (the redundant map).
+        "expected_count": 2,
+        # Released rows per table, each a stored call: 67,543 + 351,264 = 418,807.
+        "expected_calls": {"unique": 67543, "redundant": 351264},
+        # The unique-map caller kept a center only if it was "at least +/-107 bp
+        # away from any previously selected nucleosomes" (Supplementary Methods 9,
+        # si/si3.md), which is the stated "maximum of 40 bp overlap between two
+        # neighboring nucleosomes". Measured on the released table: the closest pair
+        # is 107 bp apart.
+        "unique_min_spacing_bp": 107,
+        # "all positions that have NCP score/noise ratio >=0.40" (Supplementary
+        # Methods 9). Measured: the smallest released ratio is 0.4.
+        "redundant_min_ratio": 0.40,
+        # Every unique-map row is printed in the redundant map with the same two
+        # scores (measured: 67,543 of 67,543).
+        "expected_shared": 67543,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/brogaardMapNucleosomePositions2012/"
+                "si/si5.txt (Supplementary Table 2, the unique map; the pinned "
+                "digest) and si/si4.txt (Supplementary Table 3, the redundant map)"
+            ),
+            citation_key="brogaardMapNucleosomePositions2012",
+            sha256=("8e2b583c32a1b34a1f736286d00ae3f5ea345da576cf56a295c2b0d5144af4d8"),
+            method=(
+                "one record per released map: every called nucleosome center of the "
+                "table as chromosome, position, NCP score and NCP score/noise ratio, "
+                "in release order, from site-directed hydroxyl-radical cleavage at "
+                "histone H4S47C in BY4741 and a deconvolution of six combined mapping "
+                "experiments"
+            ),
+            page=(
+                "Nature 486:496 (doi:10.1038/nature11142); Supplementary Methods 9, "
+                "'Selection of unique and redundant nucleosome sets'; Supplementary "
+                "Tables 2 and 3"
+            ),
+        ),
+    }
+}
+
+
+def verify_nucleosome_position_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One NUCLEOSOME_POSITION_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built. Both released tables are re-read
+    from the store's own ``raw/`` directory by the verifier's own reader, so L2
+    compares every stored call with the bytes the build consumed.
+    """
+    import torchcell.datasets.scerevisiae.brogaard2012 as brogaard
+    from torchcell.verification.nucleosome_position import (
+        read_released_rows,
+        verify_nucleosome_position_records,
+    )
+
+    spec = NUCLEOSOME_POSITION_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    released = {
+        table.map_kind.value: read_released_rows(osp.join(root, "raw", table.filename))
+        for table in brogaard.RELEASED_MAPS
+    }
+    return verify_nucleosome_position_records(
+        list(stream_records(root)),
+        dataset_name=brogaard.NucleosomePositionBrogaard2012Dataset.__name__,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        expected_calls=spec["expected_calls"],
+        released=released,
+        unique_min_spacing_bp=spec["unique_min_spacing_bp"],
+        redundant_min_ratio=spec["redundant_min_ratio"],
+        expected_shared=spec["expected_shared"],
+        sourced_values=list(brogaard.SOURCED_VALUES.values()),
+        library_root=osp.join(data_root, "torchcell-library"),
+    )
+
+
+def run_nucleosome_position(data_root: str) -> bool:
+    """Verify nucleosome-position datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in NUCLEOSOME_POSITION_DATASETS.items():
+        report = verify_nucleosome_position_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Pooled sort-seq expression datasets (#991): a massively parallel reporter assay,
 # where the identity of a record is the SEQUENCE rather than a well.
 # --------------------------------------------------------------------------- #
@@ -5360,6 +5460,7 @@ def run_all(data_root: str) -> bool:
     phosphosite_ok = run_phosphosite_intensity(data_root)
     natural_isolate_panel_ok = run_natural_isolate(data_root)
     pooled_sort_seq_ok = run_pooled_sort_seq(data_root)
+    nucleosome_position_ok = run_nucleosome_position(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5389,6 +5490,7 @@ def run_all(data_root: str) -> bool:
         and phosphosite_ok
         and natural_isolate_panel_ok
         and pooled_sort_seq_ok
+        and nucleosome_position_ok
     )
 
 

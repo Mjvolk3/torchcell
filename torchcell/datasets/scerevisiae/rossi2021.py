@@ -39,15 +39,19 @@ GENOTYPE, per sample, from the SOFT ``antibody`` line and the Methods:
 - an antibody the Methods name as a specific antibody (the Pol II CTD, histone and
   histone-mark antibodies, Cse4 from C. Wu, Hsf1 from D. Gross): BY4741 with no
   perturbation, because "ChIPs with specific antibodies were performed with BY4741".
-- an antibody the Methods do not name (``Weil Lab``, ``Abcam ab56``, ``Abcam
-  18181``, ``Abcam ab61411``; 35 samples): the strain is not stated, so the target
-  gene is stored as released with ``released_kind`` a typed gap.
+- an antibody the Methods do not name (35 samples): the target gene is stored as
+  released with ``released_kind`` a typed gap. For ``Weil Lab`` (24 samples of this
+  study) the strain is not stated; for ``Abcam ab56``, ``Abcam 18181`` and ``Abcam
+  ab61411`` (11 samples of Hsf1, Msn2, Spt15, Ifh1 and Fhl1) the Methods defer to the
+  previously published datasets of refs 23 and 36, which are not mirrored, so the
+  gap is ``deferred_pending_source_review`` naming those papers.
 
 ENVIRONMENT. YPD at 25 C, as a culture environment. The 22 samples GEO marks ``treatment: 6 min heat shock``
 or ``3 min heat shock`` carry the heat-shock
 temperature and duration as the treatment, the YPD log-phase growth to OD600 0.8 as
-the pre-culture. The paper states 37 C for the 6-minute shock only, so the 3-minute
-samples carry a typed temperature gap.
+the pre-culture. The paper states 37 C for the 6-minute shock only and defers the
+heat-shock protocol to ref 36, so the two 3-minute samples carry a typed temperature
+gap deferred to that paper.
 
 NOT STORED, counted in ``preprocess/held_out_samples.json``: the 89 samples whose
 only GEO supplementary file is a bigWig coverage track (15 untagged BY4741 negative
@@ -399,10 +403,12 @@ SPECIFIC_ANTIBODIES: dict[str, SourcedValue] = {
         ("Active Motif 39237", _Q_MNASE),
     )
 }
-#: GEO antibody strings the Methods do not name: the strain is not stated.
-UNNAMED_ANTIBODIES = frozenset(
-    {"Weil Lab", "Abcam ab56", "Abcam 18181", "Abcam ab61411"}
-)
+#: GEO antibody strings the Methods do not name: the strain is not stated. Weil Lab
+#: samples are this study's own; the three Abcam reagents are the previously
+#: published datasets the Methods defer to refs 23 and 36.
+WEIL_ANTIBODIES = frozenset({"Weil Lab"})
+PUBLISHED_ANTIBODIES = frozenset({"Abcam ab56", "Abcam 18181", "Abcam ab61411"})
+UNNAMED_ANTIBODIES = WEIL_ANTIBODIES | PUBLISHED_ANTIBODIES
 #: The untagged parent's label: the GEO target token and the one antibody-less sample.
 NO_TAG_TARGET = "NoTag"
 NO_ANTIBODY = "-"
@@ -437,26 +443,67 @@ _PAPER_METHODS = Provenance(
     page="Methods, 'Strains and antibodies'; 'Cell growth and ChIP-exo'; 'Sequencing "
     "and mapping'",
 )
-STRAIN_GAP = ProvenanceGap(
+#: The Methods' deferral for the six targets whose ChIP-exo data came from refs 23
+#: (Reja 2015) and 36 (Vinayachandran 2018), and for the heat-shock protocol.
+_Q_PUBLISHED_DATASETS = (
+    "Additional previously published ChIP–exo datasets23,36 for Hsf1, Msn2, Spt15, "
+    "Spt16, Ifh1 and Fhl1 were included in data processing and analysis for our study."
+)
+_Q_HEAT_SHOCK_DEFERRAL = (
+    "promoters that became bound by SAGA upon acute heat shock (as described36), we "
+    "carried out equivalent heat-shock experiments"
+)
+#: The targets ``_Q_PUBLISHED_DATASETS`` names.
+PUBLISHED_TARGETS = frozenset({"Hsf1", "Msn2", "Spt15", "Spt16", "Ifh1", "Fhl1"})
+#: Refs 23 and 36 of the paper, which are not in the library mirror.
+REF23_DOI = "10.1101/gad.268896.115"
+REF36_DOI = "10.1101/gr.226761.117"
+_CITED_REFS = Provenance(
+    source_uri=f"https://doi.org/{REF23_DOI} ; https://doi.org/{REF36_DOI}",
+    method="mirror refs 23 (Reja et al. 2015, Genes Dev. 29:1942) and 36 "
+    "(Vinayachandran et al. 2018, Genome Res. 28:357) and read their strain and "
+    "antibody Methods",
+    page="Methods, strains and antibodies of the cited ChIP-exo datasets",
+)
+_REF36 = Provenance(
+    source_uri=f"https://doi.org/{REF36_DOI}",
+    method="mirror ref 36 (Vinayachandran et al. 2018, Genome Res. 28:357) and read "
+    "its heat-shock Methods",
+    page="Methods, heat shock",
+)
+#: Weil Lab: samples of this study (sample IDs 19993-20024) whose antibody the
+#: Methods do not name, so the strain is not stated anywhere this paper points to.
+STRAIN_NOT_STATED_GAP = ProvenanceGap(
     field="released_kind",
     reason=ProvenanceGapReason.not_reported_by_primary,
     looked_in=_PAPER_METHODS,
-    note="the sample's GEO antibody (Weil Lab, Abcam ab56, Abcam 18181 or Abcam "
-    "ab61411) is not among the antibodies the Methods name, and the Methods say "
-    "previously published ChIP-exo datasets for Hsf1, Msn2, Spt15, Spt16, Ifh1 and "
-    "Fhl1 were included; whether the target carries an epitope tag in this sample's "
-    "strain is not stated",
+    note="the sample's GEO antibody (Weil Lab) is not among the antibodies the "
+    "Methods name; whether the target carries an epitope tag in this sample's strain "
+    "is not stated",
+)
+#: Abcam ab56, Abcam 18181, Abcam ab61411: the previously published datasets the
+#: Methods defer to refs 23 and 36 for.
+STRAIN_DEFERRED_GAP = ProvenanceGap(
+    field="released_kind",
+    reason=ProvenanceGapReason.deferred_pending_source_review,
+    looked_in=_PAPER_METHODS,
+    resolve_with=_CITED_REFS,
+    note="the sample's GEO antibody (Abcam ab56, Abcam 18181 or Abcam ab61411) is "
+    "not among the antibodies the Methods name; the Methods defer these targets to "
+    f"the cited papers: {_Q_PUBLISHED_DATASETS!r}. Neither cited paper is mirrored",
 )
 HEAT_SHOCK_3_MIN_TEMPERATURE_GAP = ProvenanceGap(
     field="temperature",
-    reason=ProvenanceGapReason.not_reported_by_primary,
+    reason=ProvenanceGapReason.deferred_pending_source_review,
     looked_in=_PAPER_METHODS,
+    resolve_with=_REF36,
     note="GEO marks the sample 'treatment: 3 min heat shock'; the Methods describe "
-    "only the 6-minute shock at 37 C, so the temperature of the 3-minute shock is "
-    "not stated",
+    "only the 6-minute shock at 37 C and defer the heat-shock protocol to ref 36 "
+    f"({_Q_HEAT_SHOCK_DEFERRAL!r}), which is not mirrored",
 )
 PROVENANCE_GAPS: tuple[ProvenanceGap, ...] = (
-    STRAIN_GAP,
+    STRAIN_NOT_STATED_GAP,
+    STRAIN_DEFERRED_GAP,
     HEAT_SHOCK_3_MIN_TEMPERATURE_GAP,
 )
 
@@ -823,12 +870,24 @@ def strain_of(sample: GeoSample) -> StrainCall:
             perturbations=[],
             basis="specific antibody in BY4741",
         )
-    if sample.antibody in UNNAMED_ANTIBODIES:
+    if sample.antibody in WEIL_ANTIBODIES:
         return StrainCall(
             strain="S288C",
             ploidy="haploid",
-            perturbations=[_tagged(sample.target, "", [STRAIN_GAP])],
+            perturbations=[_tagged(sample.target, "", [STRAIN_NOT_STATED_GAP])],
             basis="strain not stated",
+        )
+    if sample.antibody in PUBLISHED_ANTIBODIES:
+        if sample.target not in PUBLISHED_TARGETS:
+            raise ValueError(
+                f"{sample.gsm}: {sample.antibody!r} on {sample.target!r}, a target the "
+                "Methods do not name as previously published"
+            )
+        return StrainCall(
+            strain="S288C",
+            ploidy="haploid",
+            perturbations=[_tagged(sample.target, "", [STRAIN_DEFERRED_GAP])],
+            basis="strain deferred to refs 23 and 36",
         )
     raise ValueError(f"{sample.gsm}: unknown antibody {sample.antibody!r}")
 

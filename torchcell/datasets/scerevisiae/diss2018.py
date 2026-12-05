@@ -64,6 +64,21 @@ WHAT THE RELEASE CARRIES THAT IS NOT STORED (measured by
 - The wild type and stop-codon variants: the authors excluded them before release
   ("The WT and variants containing stop codons were also excluded from downstream
   analyses"), so no table has a row for them.
+- Cis variants the authors filtered before release: "all amino acid variants with more
+  than two substitutions were filtered out along with amino acid substitution that
+  require more than one nucleotide substitution from the WT sequence". The table's own
+  title row reads "Data from the restricted cis library"; no row of the doped library
+  outside that filter is released, so there is nothing further to store.
+- The 14 variants re-tested one by one in a plate reader (Figure 1D, "R = 0.95 for 14
+  variants chosen randomly"): no table releases their values. Supplementary file 2
+  (variance explained per position by amino-acid property indices) is a model fit, not
+  a per-variant measurement, and Supplementary file 5 lists primers.
+
+THE PAPER'S PROSE AND THE FILE DIFFER BY SEVEN ROWS. The Results state "we obtained data
+for 107,625 of the 369,664 possible double mutants" and "n = 108,840 mutation
+combinations"; Supplementary file 1 holds 107,618 double-mutant rows and 1,215 single
+mutants (108,833). The record count is taken from the file; the seven rows the prose
+counts are not in any released table, so they cannot be stored.
 
 GENOTYPE. Both zippers ride on one plasmid, so every record carries two
 ``GeneAdditionPerturbation`` entries, FOS and JUN, heterologous (Homo sapiens), on an

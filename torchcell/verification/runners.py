@@ -2685,6 +2685,66 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "barflex_colony_size_douglas2012": {
+        "root": "data/torchcell/barflex_colony_size_douglas2012",
+        # One record per Table S11 row.
+        "expected_count": 422,
+        # Galactose plates are the induction, not an environmental edit, so all 422
+        # records sit on the base condition; the glucose plates are the reference.
+        "expected_unperturbed": 422,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/douglasFunctionalAnalysisBarcoder2012/si/"
+                "si16.xlsx (Table S11; raw mirror, retrieved from the PMC open-data "
+                "bucket https://pmc-oa-opendata.s3.amazonaws.com/PMC3464120.1/)"
+            ),
+            citation_key="douglasFunctionalAnalysisBarcoder2012",
+            sha256="9705fcefbe24e89428a10546d42c4282207bbb509c1393c130e58514ec79d011",
+            method=(
+                "'Difference in mean colony size' of the arrayed FLEX strains, "
+                "galactose versus glucose plates (0 at the glucose arm by "
+                "construction); n_samples = the smaller of the two 'valid Spots' "
+                "counts; the plate recipe is not stated (typed gap on is_synthetic)"
+            ),
+            page="G3 2:1279-1289 (doi:10.1534/g3.112.003400); Table S11",
+        ),
+    },
+    "barflex_overexpression_douglas2012": {
+        "root": "data/torchcell/barflex_overexpression_douglas2012",
+        # One record per released log2-ratio cell: Table S10 (4,246) plus two measured
+        # columns of each hit list, Tables S14 to S18 (104 + 394 + 270 + 152 + 90). Two
+        # Table S17 cells are empty and are not measurements.
+        "expected_count": 5256,
+        # The galactose culture IS the induction, so a pool grown without MMS carries
+        # no environmental edit: every record but the 452 MMS cells (S15 to S18's MMS
+        # columns). The glucose culture is the ratio's denominator and the reference.
+        "expected_unperturbed": 4804,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/douglasFunctionalAnalysisBarcoder2012/si/"
+                "si15.xlsx (Table S10) and si19.xlsx to si23.xlsx (Tables S14 to "
+                "S18); raw mirror, retrieved from the PMC open-data bucket "
+                "https://pmc-oa-opendata.s3.amazonaws.com/PMC3464120.1/"
+            ),
+            citation_key="douglasFunctionalAnalysisBarcoder2012",
+            method=(
+                "log2 ratio of barcode signal intensity (TAG4 microarray), galactose "
+                "over glucose, after 20 generations of pooled growth; one record per "
+                "released cell, screen_id = '<table>: <column header>'. Genotype = the "
+                "galactose-inducible FLEX plasmid ORF (GeneAdditionPerturbation, "
+                "episomal, placement a typed gap) + the Barcoder ho cassette + the "
+                "dun1 or ura3 query deletion where the column names one, all under the "
+                "released identifiers. Table S10's highlighted rows carry the "
+                "'Toxic set in liquid' call. n_samples is a typed gap"
+            ),
+            page=(
+                "G3 2:1279-1289 (doi:10.1534/g3.112.003400); Tables S10 and S14 to "
+                "S18; each workbook's sha256 is douglas2012.POOLED_PINS"
+            ),
+        ),
+    },
     "crispri_chemgen_smith2016": {
         "root": "data/torchcell/crispri_chemgen_smith2016",
         # One record per released replicate (#1178, 2026.11.24): 7,053 A records (the
@@ -2779,6 +2839,44 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "dun1_sdl_confirmation_douglas2012": {
+        "root": "data/torchcell/dun1_sdl_confirmation_douglas2012",
+        # Table S14 releases two confirmation assays of the dun1 hits side by side:
+        # 51 growth-curve fitness scores (the one '#N/A' row is not a measurement) and
+        # 33 spot-dilution calls (19 rows read 'not tested').
+        "expected_count": 84,
+        # Each assay has its own control and its own baseline, so the family's rules
+        # run per readout (merge_readout_reports). In both, galactose is the induction
+        # and no record carries an environmental edit.
+        "readouts": {
+            # fitness = log-phase slope over the control strain's: 1.0 at the control
+            "relative_growth_rate": {
+                "expected_count": 51,
+                "reference_unit_scaled": True,
+                "expected_unperturbed": 51,
+            },
+            # 'yes' or 'no'; the control is the unaffected call
+            "categorical": {"expected_count": 33, "expected_unperturbed": 33},
+        },
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/douglasFunctionalAnalysisBarcoder2012/si/"
+                "si19.xlsx (Table S14; raw mirror, retrieved from the PMC open-data "
+                "bucket https://pmc-oa-opendata.s3.amazonaws.com/PMC3464120.1/)"
+            ),
+            citation_key="douglasFunctionalAnalysisBarcoder2012",
+            sha256="a28290a337938bb9b1a76ff747f182cd6f9a402a44b09648c7916ac441b817a2",
+            method=(
+                "individual confirmation of the dun1 synthetic dosage lethality hits "
+                "in the dun1 query strain: triplicate TECAN growth curves in minimal "
+                "galactose medium at 30 C (fitness normalized to the control, with "
+                "its SD and the table's yes/no call) and serial spot dilutions on "
+                "galactose plates (yes/no call, replicate count a typed gap)"
+            ),
+            page="G3 2:1279-1289 (doi:10.1534/g3.112.003400); Table S14",
+        ),
+    },
 }
 
 
@@ -2835,21 +2933,111 @@ def verify_environment_response_entry(
             data_root,
             hosts,
         )
-        report = verify_environment_response_dataset(
-            records,
-            dataset_name=name,
-            provenance=spec["provenance"],
-            expected_count=spec.get("expected_count", len(records)),
-            background_genes=background,
-            resolve_gene_name=host.resolve_gene_name,
-            sgd_genes=host.universe,
-            gene_universe_label=host.label,
-            min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
-            reference_centered=spec.get("reference_centered", True),
-            expected_unperturbed=spec.get("expected_unperturbed", 0),
-            expected_duplicated_pairs=spec.get("expected_duplicated_pairs", 0),
-        )
+
+        def verify(
+            subset: list[dict[str, Any]], declared: Mapping[str, Any]
+        ) -> VerificationReport:
+            return verify_environment_response_dataset(
+                subset,
+                dataset_name=name,
+                provenance=spec["provenance"],
+                expected_count=declared.get("expected_count", len(subset)),
+                background_genes=background,
+                resolve_gene_name=host.resolve_gene_name,
+                sgd_genes=host.universe,
+                gene_universe_label=host.label,
+                min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
+                reference_centered=declared.get("reference_centered", True),
+                reference_unit_scaled=declared.get("reference_unit_scaled", False),
+                expected_unperturbed=declared.get("expected_unperturbed", 0),
+                expected_duplicated_pairs=declared.get("expected_duplicated_pairs", 0),
+            )
+
+        if "readouts" in spec:
+            by_readout = records_by_readout(records)
+            report = merge_readout_reports(
+                name,
+                spec["provenance"],
+                {
+                    readout: verify(by_readout.get(readout, []), declared)
+                    for readout, declared in spec["readouts"].items()
+                },
+                observed={r: len(rows) for r, rows in by_readout.items()},
+                expected_count=spec["expected_count"],
+            )
+        else:
+            report = verify(records, spec)
     return report
+
+
+def records_by_readout(
+    records: Sequence[dict[str, Any]],
+) -> dict[str, list[dict[str, Any]]]:
+    """Records grouped by their phenotype's ``measurement_type`` value, in store order."""
+    out: dict[str, list[dict[str, Any]]] = {}
+    for record in records:
+        readout = str(record["experiment"]["phenotype"]["measurement_type"])
+        out.setdefault(readout, []).append(record)
+    return out
+
+
+def merge_readout_reports(
+    dataset_name: str,
+    provenance: Provenance,
+    reports: Mapping[str, VerificationReport],
+    *,
+    observed: Mapping[str, int],
+    expected_count: int,
+) -> VerificationReport:
+    """One report for a store that holds more than one readout (a ``readouts`` entry).
+
+    A source table can release two assays of the same strains side by side (Douglas
+    2012 Table S14: a growth-curve fitness score, 1.0 at its control, and a spot
+    dilution call). Each readout has its own reference and its own baseline, so the
+    family's rules are run on each readout's records under that readout's own
+    declarations, and this folds the per-readout reports into one: a rule holds only
+    when it holds for every readout, and its message and details name each readout.
+    Rule names are unchanged, so each keeps its gate or report class.
+
+    ``count`` is replaced by the store-level row: it holds only when every declared
+    readout has its declared count, the store total is ``expected_count``, and the
+    store carries no readout the entry does not declare (``observed`` is the store's
+    own count per readout). Within one readout ``measurement_type_consistent`` is the
+    ordinary single-type rule.
+    """
+    merged = VerificationReport(dataset_name=dataset_name, provenance=provenance)
+    by_rule: dict[str, list[tuple[str, LevelResult]]] = {}
+    for readout, report in reports.items():
+        for result in report.results:
+            by_rule.setdefault(result.name, []).append((readout, result))
+    undeclared = {r: n for r, n in observed.items() if r not in reports}
+    total = sum(observed.values())
+    for rule, parts in by_rule.items():
+        passed = all(result.passed for _, result in parts)
+        message = "; ".join(f"{readout}: {result.message}" for readout, result in parts)
+        details: dict[str, Any] = {readout: result.details for readout, result in parts}
+        if rule == "count":
+            passed = passed and not undeclared and total == expected_count
+            message = (
+                f"observed {total}, expected {expected_count} ({message}); "
+                f"undeclared readouts: {undeclared}"
+            )
+            details = {
+                "observed": total,
+                "expected": expected_count,
+                "readouts": details,
+                "undeclared_readouts": undeclared,
+            }
+        merged.add(
+            LevelResult(
+                level=parts[0][1].level,
+                name=rule,
+                passed=passed,
+                message=message,
+                details=details,
+            )
+        )
+    return merged
 
 
 def run_environment_response(data_root: str) -> bool:

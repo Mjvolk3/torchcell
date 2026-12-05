@@ -136,6 +136,15 @@ from .desiqueira2025_proteome_percent_adapter import (
 from .desiqueira2025_titer_adapter import (
     IsoprenolTiterDeSiqueira2025Adapter as IsoprenolTiterDeSiqueira2025Adapter,
 )
+from .douglas2012_barflex_colony_size_adapter import (
+    Douglas2012BarflexColonySizeAdapter as Douglas2012BarflexColonySizeAdapter,
+)
+from .douglas2012_barflex_overexpression_adapter import (
+    Douglas2012BarflexOverexpressionAdapter as Douglas2012BarflexOverexpressionAdapter,
+)
+from .douglas2012_dun1_sdl_confirmation_adapter import (
+    Douglas2012Dun1SdlConfirmationAdapter as Douglas2012Dun1SdlConfirmationAdapter,
+)
 from .fang2025_adapter import (
     CrispriGuideFfaEnrichmentFang2025Adapter as CrispriGuideFfaEnrichmentFang2025Adapter,
 )
@@ -550,6 +559,12 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+douglas2012_adapters = [
+    "Douglas2012BarflexOverexpressionAdapter",
+    "Douglas2012BarflexColonySizeAdapter",
+    "Douglas2012Dun1SdlConfirmationAdapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +691,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + douglas2012_adapters
     + ecoli_adapters
     + pputida_adapters
 )

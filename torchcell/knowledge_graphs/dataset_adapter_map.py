@@ -53,6 +53,9 @@ from torchcell.adapters import (
     DmMicroarraySameith2015Adapter,
     DoublingTimeCaglar2017Adapter,
     DoublingTimeDeChiara2022Adapter,
+    Douglas2012BarflexColonySizeAdapter,
+    Douglas2012BarflexOverexpressionAdapter,
+    Douglas2012Dun1SdlConfirmationAdapter,
     EnvChemgenAuesukaree2009Adapter,
     EnvChemgenCostanzo2021Adapter,
     EnvChemgenGirgis2009Adapter,
@@ -400,6 +403,11 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.douglas2012 import (
+    Douglas2012BarflexColonySizeDataset,
+    Douglas2012BarflexOverexpressionDataset,
+    Douglas2012Dun1SdlConfirmationDataset,
+)
 from torchcell.datasets.scerevisiae.hackett2020 import (
     InductionTimecourseHackett2020Dataset,
 )
@@ -560,6 +568,9 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenHoepfner2014Dataset: EnvChemgenHoepfner2014Adapter,
     HetHillenmeyer2008Dataset: HetHillenmeyer2008Adapter,
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
+    Douglas2012BarflexColonySizeDataset: Douglas2012BarflexColonySizeAdapter,
+    Douglas2012BarflexOverexpressionDataset: Douglas2012BarflexOverexpressionAdapter,
+    Douglas2012Dun1SdlConfirmationDataset: Douglas2012Dun1SdlConfirmationAdapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.

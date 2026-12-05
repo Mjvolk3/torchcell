@@ -2300,10 +2300,13 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "env_chemgen_parsons2006": 300834,
         # #1045: every released cell, the 5% ethanol columns included (4,729 x 4 x 2)
         "env_chemgen_yoshikawa2009": 37832,
+        "barflex_colony_size_douglas2012": 422,
+        "barflex_overexpression_douglas2012": 5256,
         # #1178: 7,053 A records (one per Additional file 10 row, replicate 1) plus
         # 10,654 culture records, one per replicate culture Additional files 6 and 7
         # release (7,216 + 3,438)
         "crispri_chemgen_smith2016": 17707,
+        "dun1_sdl_confirmation_douglas2012": 84,
     }
     assert {
         name
@@ -2419,7 +2422,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 14  # METABOLITE_DATASETS
         + 5  # PROTEIN_DATASETS
         + 6  # RNASEQ_DATASETS
-        + 16  # ENVIRONMENT_RESPONSE_DATASETS
+        + 19  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

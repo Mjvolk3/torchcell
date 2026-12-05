@@ -26,6 +26,8 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .diss2018 import PpiCisDiss2018Dataset as PpiCisDiss2018Dataset
+from .diss2018 import PpiTransDiss2018Dataset as PpiTransDiss2018Dataset
 from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
 )
@@ -203,6 +205,8 @@ dechiara_datasets = [
     "CellYieldDeChiara2022Dataset",
 ]
 
+diss2018_datasets = ["PpiTransDiss2018Dataset", "PpiCisDiss2018Dataset"]
+
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
@@ -251,6 +255,7 @@ __all__ = (
     + smith2016_datasets
     + baryshnikova_datasets
     + dechiara_datasets
+    + diss2018_datasets
     + hale_datasets
     + yoshikawa_datasets
 )

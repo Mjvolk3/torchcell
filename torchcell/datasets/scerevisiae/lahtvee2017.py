@@ -142,7 +142,19 @@ from torchcell.sequence.genome.registry import (
     SCEREVISIAE_CENPK113_7D,
     SCEREVISIAE_CENPK113_7D_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.levels import (
+    l0_structural,
+    l1_count,
+    l2_value_fidelity,
+    l3_convention,
+    validate_by_type_tag,
+)
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1246,6 +1258,251 @@ class ProteinTurnoverLahtvee2017Dataset(_LahtveeDataset):
             ledger.n_stored_values,
             ledger.n_release_rows,
         )
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4), what ``build_dataset_lmdb --verify`` and the family runner call
+# --------------------------------------------------------------------------- #
+PROTEOME_STORE = "proteome_lahtvee2017"
+TURNOVER_STORE = "protein_turnover_lahtvee2017"
+PUBLISHER_URL = "https://ars.els-cdn.com/content/image/1-s2.0-S2405471217300881-{name}"
+
+
+def _provenance(raw: RawFile, method: str, page: str) -> Provenance:
+    """The verification report's provenance for one pinned workbook."""
+    return Provenance(
+        source_uri=PUBLISHER_URL.format(name=raw.publisher_name),
+        citation_key=CITATION_KEY,
+        sha256=raw.sha256,
+        method=method,
+        page=page,
+    )
+
+
+def verify_proteome(
+    records: Sequence[dict[str, Any]], rows: Sequence[AbundanceRow], sgd_genes: set[str]
+) -> VerificationReport:
+    """L0-L4 for the proteome store against the Table S3 rows it was built from.
+
+    L1: ten records, ten distinct environments. L2: every stored value is the released
+    cell (exact), finite and non-negative, and the stored cells number what the ledger
+    pins. L3: one measurement type, no SE map with its typed gap, an empty genotype, and
+    the reference is the ``REF`` column's profile. L4 (a finding, never a gate): the
+    share of released gene ids that are S288C systematic names.
+    """
+    report = VerificationReport(
+        dataset_name=PROTEOME_STORE,
+        provenance=_provenance(
+            TABLE_S3,
+            f"{SPIKE_IN_CALIBRATION.value}, {PER_PG_DRY_WEIGHT.value}; one record per "
+            "chemostat condition, one released value per protein; reference = the "
+            f"{REFERENCE_COLUMN} column",
+            "Cell Syst 4:495; Table S3",
+        ),
+    )
+    experiments = [rec["experiment"] for rec in records]
+    report.add(l0_structural(experiments, validate_by_type_tag))
+    report.add(l1_count(len(records), EXPECTED_PROTEOME_RECORDS))
+    environments = {
+        json.dumps(exp["environment"], sort_keys=True) for exp in experiments
+    }
+    report.add(
+        LevelResult(
+            level=Level.L1,
+            name="one_record_per_condition",
+            passed=len(environments) == len(records),
+            message=f"{len(environments)} distinct environments in {len(records)} records",
+            details={"n_environments": len(environments)},
+        )
+    )
+    kept, _ = unique_rows(rows)
+    stored = [exp["phenotype"]["protein_abundance"] for exp in experiments]
+    report.add(
+        l2_value_fidelity(
+            (v for profile in stored for v in profile.values()), minimum=0.0
+        )
+    )
+    released = [
+        {
+            row.gene_id: value
+            for row in kept
+            if (value := row.abundance[spec.column]) is not None
+        }
+        for spec in CONDITIONS
+    ]
+    n_stored = sum(len(profile) for profile in stored)
+    report.add(
+        LevelResult(
+            level=Level.L2,
+            name="stored_values_are_the_released_cells",
+            passed=stored == released and n_stored == EXPECTED_S3_STORED_VALUES,
+            message=(
+                f"{n_stored} stored values (pin {EXPECTED_S3_STORED_VALUES}); each of "
+                f"the {len(CONDITIONS)} profiles compared exactly with its Table S3 column"
+            ),
+            details={"n_stored_values": n_stored},
+        )
+    )
+    types = {exp["phenotype"]["measurement_type"] for exp in experiments}
+    report.add(
+        l3_convention(
+            "measurement_type_consistent",
+            types == {PROTEOME_MEASUREMENT_TYPE},
+            detail=f"measurement types: {sorted(types)}",
+        )
+    )
+    gapped = all(
+        exp["phenotype"]["protein_abundance_se"] is None
+        and [gap["field"] for gap in exp["phenotype"]["provenance_gaps"]]
+        == [SE_GAP.field]
+        for exp in experiments
+    )
+    report.add(
+        l3_convention(
+            "absent_se_is_a_typed_gap",
+            gapped,
+            detail="no record carries an SE map; each states the protein_abundance_se gap",
+        )
+    )
+    unperturbed = all(exp["genotype"]["perturbations"] == [] for exp in experiments)
+    report.add(
+        l3_convention(
+            "genotype_is_the_unperturbed_host",
+            unperturbed,
+            detail=f"every genotype is empty on {HOST_STRAIN.value}",
+        )
+    )
+    reference_index = CONDITION_COLUMNS.index(REFERENCE_COLUMN)
+    shared = all(
+        rec["reference"]["phenotype_reference"]["protein_abundance"]
+        == released[reference_index]
+        for rec in records
+    )
+    report.add(
+        l3_convention(
+            "reference_is_the_ref_column",
+            shared,
+            detail=(
+                f"every record's reference is the {REFERENCE_COLUMN} profile "
+                f"({len(released[reference_index])} proteins)"
+            ),
+        )
+    )
+    keys = {key for profile in stored for key in profile}
+    inside = keys & sgd_genes
+    report.add(
+        LevelResult(
+            level=Level.L4,
+            name="gene_containment_sgd",
+            passed=True,
+            message=(
+                f"{len(inside)} of {len(keys)} released gene ids are S288C systematic "
+                f"names; outside: {sorted(keys - sgd_genes)[:10]}"
+            ),
+            details={"n_keys": len(keys), "outside": sorted(keys - sgd_genes)},
+        )
+    )
+    return report
+
+
+def verify_turnover(
+    records: Sequence[dict[str, Any]], rows: Sequence[TurnoverRow]
+) -> VerificationReport:
+    """L0-L3 for the turnover store against the Table S5 rows it was built from.
+
+    L1: one record over one key per released row. L2: rate and both bounds are the
+    released cells (exact) and finite; that the bounds bracket the rate is the schema's
+    own rule, so L0 holds it. L3: the genotype is the one LYS1 deletion and the
+    reference restates the same profile (no wild-type turnover was measured). The keys
+    are the released UniProt accessions, so no annotation containment is computed.
+    """
+    report = VerificationReport(
+        dataset_name=TURNOVER_STORE,
+        provenance=_provenance(
+            TABLE_S5,
+            f"{HEAVY_LYSINE_SWITCH.value}, in the lys1 deletion strain; fitted "
+            "degradation rate per protein with the released 2.5% and 97.5% bounds; "
+            "one record over all proteins",
+            "Cell Syst 4:495; Table S5",
+        ),
+    )
+    experiments = [rec["experiment"] for rec in records]
+    report.add(l0_structural(experiments, validate_by_type_tag))
+    report.add(l1_count(len(records), EXPECTED_TURNOVER_RECORDS))
+    expected = turnover_phenotype(rows)
+    fields = ("degradation_rate", "degradation_rate_lower", "degradation_rate_upper")
+    values = [
+        v
+        for exp in experiments
+        for name in fields
+        for v in exp["phenotype"][name].values()
+    ]
+    report.add(l2_value_fidelity(values))
+    matches = all(
+        exp["phenotype"][name] == getattr(expected, name)
+        for exp in experiments
+        for name in fields
+    )
+    n_keys = sum(len(exp["phenotype"]["degradation_rate"]) for exp in experiments)
+    report.add(
+        LevelResult(
+            level=Level.L2,
+            name="stored_values_are_the_released_cells",
+            passed=matches and n_keys == EXPECTED_S5_ROWS,
+            message=(
+                f"{n_keys} proteins (pin {EXPECTED_S5_ROWS} Table S5 rows); rate, lower "
+                "and upper bound compared exactly with the workbook"
+            ),
+            details={"n_proteins": n_keys},
+        )
+    )
+    deletion = lys1_deletion().model_dump()
+    genotypes = all(
+        [p["systematic_gene_name"] for p in exp["genotype"]["perturbations"]]
+        == [deletion["systematic_gene_name"]]
+        for exp in experiments
+    )
+    report.add(
+        l3_convention(
+            "genotype_is_the_lys1_deletion",
+            genotypes,
+            detail=f"every genotype is one deletion of {deletion['systematic_gene_name']}",
+        )
+    )
+    same = all(
+        rec["reference"]["phenotype_reference"]["degradation_rate"]
+        == rec["experiment"]["phenotype"]["degradation_rate"]
+        for rec in records
+    )
+    report.add(
+        l3_convention(
+            "reference_restates_the_measured_profile",
+            same,
+            detail="no wild-type turnover was released; the reference is the same profile",
+        )
+    )
+    return report
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 report for a built Lahtvee 2017 store, picked by the root's basename."""
+    from torchcell.verification.runners import _sgd_gene_set, load_records
+
+    name = osp.basename(osp.normpath(dataset_root))
+    if name == PROTEOME_STORE:
+        return verify_proteome(
+            load_records(dataset_root),
+            read_table_s3(osp.join(dataset_root, "raw", TABLE_S3.filename)),
+            _sgd_gene_set(data_root or _data_root()),
+        )
+    if name == TURNOVER_STORE:
+        return verify_turnover(
+            load_records(dataset_root),
+            read_table_s5(osp.join(dataset_root, "raw", TABLE_S5.filename)),
+        )
+    raise ValueError(f"{dataset_root} is neither {PROTEOME_STORE} nor {TURNOVER_STORE}")
 
 
 def main() -> None:

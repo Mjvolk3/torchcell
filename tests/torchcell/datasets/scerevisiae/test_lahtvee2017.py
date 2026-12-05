@@ -617,6 +617,167 @@ def test_main_builds_both_stores_under_data_root(
 
 
 # --------------------------------------------------------------------------- #
+# The L0-L4 gate (``verify_build``)
+# --------------------------------------------------------------------------- #
+S3_STORED_VALUES = 27  # FULL 10 + PARTIAL 7 + the repeated row once, 10
+SGD = {"YAL003W", "YBR010W"}
+
+
+def _rules(report: Any) -> dict[str, bool]:
+    return {f"L{int(r.level)} {r.name}": r.passed for r in report.results}
+
+
+def _proteome_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    root = tmp_path / m.PROTEOME_STORE
+    (root / "raw").mkdir(parents=True)
+    _write_s3(root / "raw" / m.TABLE_S3.filename, S3_DATA)
+    monkeypatch.setattr(m, "check_table_s3", lambda ledger: None)
+    monkeypatch.setattr(m, "verify_raw_files", lambda raw_dir, pins: None)
+    monkeypatch.setattr(m, "EXPECTED_S3_STORED_VALUES", S3_STORED_VALUES)
+    m.ProteomeLahtvee2017Dataset(root=str(root)).close_lmdb()
+    return root
+
+
+def _turnover_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    root = tmp_path / m.TURNOVER_STORE
+    (root / "raw").mkdir(parents=True)
+    _write_s5(root / "raw" / m.TABLE_S5.filename, S5_DATA)
+    monkeypatch.setattr(m, "check_table_s5", lambda rows: None)
+    monkeypatch.setattr(m, "verify_raw_files", lambda raw_dir, pins: None)
+    monkeypatch.setattr(m, "EXPECTED_S5_ROWS", len(S5_DATA))
+    m.ProteinTurnoverLahtvee2017Dataset(root=str(root)).close_lmdb()
+    return root
+
+
+def test_verify_build_passes_the_proteome_store_and_reports_containment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.verification import runners
+
+    root = _proteome_store(tmp_path, monkeypatch)
+    monkeypatch.setattr(runners, "_sgd_gene_set", lambda data_root: SGD)
+    report = m.verify_build(str(root), data_root=str(tmp_path))
+    assert report.dataset_name == "proteome_lahtvee2017"
+    assert report.provenance.sha256 == m.TABLE_S3.sha256
+    assert report.provenance.source_uri.endswith("-mmc3.xlsx")
+    assert report.passed
+    assert _rules(report) == {
+        "L0 structural": True,
+        "L1 count": True,
+        "L1 one_record_per_condition": True,
+        "L2 value_fidelity": True,
+        "L2 stored_values_are_the_released_cells": True,
+        "L3 measurement_type_consistent": True,
+        "L3 absent_se_is_a_typed_gap": True,
+        "L3 genotype_is_the_unperturbed_host": True,
+        "L3 reference_is_the_ref_column": True,
+        "L4 gene_containment_sgd": True,
+    }
+    containment = report.results[-1]
+    assert containment.details == {"n_keys": 3, "outside": ["YKR059W"]}
+    assert containment.message.startswith("2 of 3 released gene ids")
+
+
+def test_verify_proteome_fails_a_store_that_departs_from_the_release(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.verification.runners import load_records
+
+    root = _proteome_store(tmp_path, monkeypatch)
+    rows = m.read_table_s3(root / "raw" / m.TABLE_S3.filename)
+    records = load_records(str(root))
+    # one value moved, one condition dropped, a deletion added, the reference altered
+    records[1]["experiment"]["phenotype"]["protein_abundance"]["YAL003W"] = 1.0
+    records[2]["experiment"]["genotype"]["perturbations"] = [
+        m.lys1_deletion().model_dump()
+    ]
+    records[3]["experiment"]["phenotype"]["protein_abundance_se"] = {"YAL003W": 0.1}
+    records[4]["experiment"]["phenotype"]["measurement_type"] = "other"
+    records[5]["reference"]["phenotype_reference"]["protein_abundance"] = {}
+    records[6]["experiment"]["environment"] = records[7]["experiment"]["environment"]
+    report = m.verify_proteome(records[:9], rows, SGD)
+    assert not report.passed
+    assert _rules(report) == {
+        "L0 structural": False,
+        "L1 count": False,
+        "L1 one_record_per_condition": False,
+        "L2 value_fidelity": True,
+        "L2 stored_values_are_the_released_cells": False,
+        "L3 measurement_type_consistent": False,
+        "L3 absent_se_is_a_typed_gap": False,
+        "L3 genotype_is_the_unperturbed_host": False,
+        "L3 reference_is_the_ref_column": False,
+        "L4 gene_containment_sgd": True,
+    }
+
+
+def test_verify_build_passes_the_turnover_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _turnover_store(tmp_path, monkeypatch)
+    report = m.verify_build(str(root), data_root=str(tmp_path))
+    assert report.dataset_name == "protein_turnover_lahtvee2017"
+    assert report.provenance.sha256 == m.TABLE_S5.sha256
+    assert report.provenance.source_uri.endswith("-mmc5.xlsx")
+    assert report.passed
+    assert _rules(report) == {
+        "L0 structural": True,
+        "L1 count": True,
+        "L2 value_fidelity": True,
+        "L2 stored_values_are_the_released_cells": True,
+        "L3 genotype_is_the_lys1_deletion": True,
+        "L3 reference_restates_the_measured_profile": True,
+    }
+    assert report.results[3].details == {"n_proteins": 3}
+
+
+def test_verify_turnover_fails_a_store_that_departs_from_the_release(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.verification.runners import load_records
+
+    root = _turnover_store(tmp_path, monkeypatch)
+    rows = m.read_table_s5(root / "raw" / m.TABLE_S5.filename)
+    records = load_records(str(root))
+    records[0]["experiment"]["phenotype"]["degradation_rate"]["P37303"] = 3.0
+    records[0]["experiment"]["genotype"]["perturbations"] = []
+    report = m.verify_turnover(records * 2, rows)
+    assert not report.passed
+    assert _rules(report) == {
+        "L0 structural": True,
+        "L1 count": False,
+        "L2 value_fidelity": True,
+        "L2 stored_values_are_the_released_cells": False,
+        "L3 genotype_is_the_lys1_deletion": False,
+        "L3 reference_restates_the_measured_profile": False,
+    }
+
+
+def test_verify_build_refuses_a_root_that_is_neither_store(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="is neither proteome_lahtvee2017 nor"):
+        m.verify_build(str(tmp_path / "proteome_other"), data_root=str(tmp_path))
+
+
+def test_both_stores_are_registered_with_the_module_gate() -> None:
+    from torchcell.verification import runners
+
+    for store, count in (
+        (m.PROTEOME_STORE, m.EXPECTED_PROTEOME_RECORDS),
+        (m.TURNOVER_STORE, m.EXPECTED_TURNOVER_RECORDS),
+    ):
+        spec = runners.PROTEIN_DATASETS[store]
+        assert spec["root"] == f"data/torchcell/{store}"
+        assert spec["expected_count"] == count
+        assert spec["verify_build_module"] == m.__name__
+        raw = m.TABLE_S3 if store == m.PROTEOME_STORE else m.TABLE_S5
+        assert spec["provenance"].sha256 == raw.sha256
+        assert spec["provenance"].citation_key == m.CITATION_KEY
+        assert spec["provenance"].source_uri == m.PUBLISHER_URL.format(
+            name=raw.publisher_name
+        )
+
+
+# --------------------------------------------------------------------------- #
 # The pinned release (``--data``; skip when the mirrors are absent)
 # --------------------------------------------------------------------------- #
 def _data_root() -> Path | None:

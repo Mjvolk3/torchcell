@@ -1,0 +1,292 @@
+{
+  "citation_key": "flynnComprehensiveFitnessMaps2020",
+  "table": "yeast",
+  "row_name": "Flynn 2020 (Hsp90 DMS across environments)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Deep mutational scan', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "10 file(s) in library, 343556 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "FitnessPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "annotated": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "flynnComprehensiveFitnessMaps2020",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.xlsx",
+        "role": "si_data",
+        "bytes": 4855349,
+        "sha256_manifest": "8dcee7489a1b76e9dfc15f240e25bb4fde493e3bf4563d55119e10b4002ee8bf",
+        "sha256_disk": "8dcee7489a1b76e9dfc15f240e25bb4fde493e3bf4563d55119e10b4002ee8bf",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Selection coefficients",
+            "rows": 15018
+          },
+          {
+            "sheet": "Counts - Standard rep1",
+            "rows": 44047
+          },
+          {
+            "sheet": "Counts - Standard rep2",
+            "rows": 44047
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.xlsx",
+        "role": "si_data",
+        "bytes": 26578,
+        "sha256_manifest": "42739297cce06d1802740c3598971494e5e8a909d7082174a1a84939ecd76a73",
+        "sha256_disk": "42739297cce06d1802740c3598971494e5e8a909d7082174a1a84939ecd76a73",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet1",
+            "rows": 709
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.xlsx",
+        "role": "si_data",
+        "bytes": 11176924,
+        "sha256_manifest": "dd7a1e6329a33833e3479eee994aba1078214714398e722c7cfdc0337fa80e2b",
+        "sha256_disk": "dd7a1e6329a33833e3479eee994aba1078214714398e722c7cfdc0337fa80e2b",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Selection coefficients",
+            "rows": 15018
+          },
+          {
+            "sheet": "Counts - Nitrogen Depletion",
+            "rows": 44047
+          },
+          {
+            "sheet": "Counts - Salt",
+            "rows": 44047
+          },
+          {
+            "sheet": "Counts - Ethanol",
+            "rows": 44047
+          },
+          {
+            "sheet": "Counts - Diamide",
+            "rows": 44047
+          },
+          {
+            "sheet": "Counts - 37C",
+            "rows": 44047
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si4.xlsx",
+        "role": "si_data",
+        "bytes": 56953,
+        "sha256_manifest": "fd9c86ec0f1c7de3586bff546765e241ae2067523a6175233da8d13ab7076983",
+        "sha256_disk": "fd9c86ec0f1c7de3586bff546765e241ae2067523a6175233da8d13ab7076983",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet1",
+            "rows": 710
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si5.xlsx",
+        "role": "si_data",
+        "bytes": 40603,
+        "sha256_manifest": "f7ce128a1004c11e3ad5ac789169b094e36b1d0008e3258a52bcd802fbf46a41",
+        "sha256_disk": "f7ce128a1004c11e3ad5ac789169b094e36b1d0008e3258a52bcd802fbf46a41",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "ts mutants",
+            "rows": 879
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si6.xlsx",
+        "role": "si_data",
+        "bytes": 36188,
+        "sha256_manifest": "4c1fecf5c4b87185b45d5793c8d466de6eb270d7c540559998b4b54db7ab4324",
+        "sha256_disk": "4c1fecf5c4b87185b45d5793c8d466de6eb270d7c540559998b4b54db7ab4324",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "37C",
+            "rows": 466
+          },
+          {
+            "sheet": "Diamide",
+            "rows": 354
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si7.xlsx",
+        "role": "si_data",
+        "bytes": 174527,
+        "sha256_manifest": "a2f172473f7355cdc634917cd2f9f65047c85adc2ed273f93ee289ab364a953c",
+        "sha256_disk": "a2f172473f7355cdc634917cd2f9f65047c85adc2ed273f93ee289ab364a953c",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet1",
+            "rows": 1751
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si8.docx",
+        "role": "si_data",
+        "bytes": 17450,
+        "sha256_manifest": "77f5293f6d21d8ec46580d66605151b85dfa75410c409fa47c5814bac7cedb18",
+        "sha256_disk": "77f5293f6d21d8ec46580d66605151b85dfa75410c409fa47c5814bac7cedb18",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si9.xlsx",
+        "role": "si_data",
+        "bytes": 11602,
+        "sha256_manifest": "f545de4a4a114134d33c012d4cc2df1241f8c9281e7e09300735a958700616d6",
+        "sha256_disk": "f545de4a4a114134d33c012d4cc2df1241f8c9281e7e09300735a958700616d6",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet1",
+            "rows": 322
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si10.docx",
+        "role": "si_data",
+        "bytes": 252278,
+        "sha256_manifest": "f00a0865e6e9ec3a27ff38c673d5a3db6faeabf74e91b1bd8d369584e2a59ceb",
+        "sha256_disk": "f00a0865e6e9ec3a27ff38c673d5a3db6faeabf74e91b1bd8d369584e2a59ceb",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.7554/eLife.53810",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "FitnessPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": "FlynnHsp90DmsDataset"
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-05",
+  "torchcell_commit": "b0366f268f3977455599fd43b90dd8292b11b64f"
+}

@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "mrna-turnover-leaf",
   "date": "2026-12-04",
-  "pr": null,
+  "pr": 1384,
   "author_kind": "agent",
   "base_commit": "44b5a2ecab6ca59cd81a79c89760fe153d531a0b",
   "python_version": "3.13.0",

@@ -24,3 +24,29 @@ Build: slurm job 8527, `PromoterReporterKeren2013Dataset`, `--retire-existing --
 | L4 | gene_containment_sgd | finding (reported, not gated): 0.999 of 859 measured genes are S288C reference genes |
 
 Report: `/scratch/projects/torchcell-scratch/data/torchcell/promoter_reporter_keren2013/preprocess/verification_report.json`
+
+## 2026.12.05 - Independent review: counts and what is not stored
+
+Correction to the line above: "8,413 released; no difference" counts numeric cells only. Recounted from the raw-mirror workbook `si/si2.xlsx` (sha256 `df8963a1...`) with openpyxl, independently of the loader:
+
+| Quantity | Count | Source |
+|---|---|---|
+| Table S3 promoter rows | 859 | rows 3 to 861 of the sheet, none blank |
+| Table S3 condition cells (859 x 10) | 8,590 | columns `Glucose` to `Ethanol` |
+| Numeric cells (8,409 float + 4 int `0`) | 8,413 | stored, one record each |
+| Cells holding the string `NaN` | 177 | not stored: no number to store; listed in `preprocess/unmeasured_cells.csv` |
+| Records in the dev LMDB | 8,413 | 8,413 distinct `well_id`, every value equal to the released cell |
+
+Per condition, stored records: Glucose 851, Fructose 836, Sorbitol 1M 827, Growth at 39o 838, NaCl 1M 826, Glucose lacking amino acids 849, Galactose lacking amino acids 841, Galactose 852, Glycerol 843, Ethanol 850.
+
+Released but not stored, each with its count:
+
+- 177 Table S3 cells written `NaN` (no measurement; `promoter_activity` is a required float).
+- 859 Table S3 `Cluster` values (735 integers 1 to 5, 124 `NaN`): an analysis output, not a measurement.
+- 859 x 3 Table S1 annotation cells taken from other sources (`TFIID/SAGA*`, `OPN/DPN**`, `Divergent/Unique***`) and 859 x 2 primers.
+- 8 promoters that failed construction (Table S1, below the strain block): no measurement exists.
+- Table S9 (E. coli promoter activities): another host.
+
+Twelve records' promoters carry a typed `promoter_sequence` gap instead of the sequence, because the schema accepts only upper-case ACGT: two `NoSeq` cells, eight sequences with `N`, two with `:`. The records themselves are stored; the released strings are in `preprocess/promoters.csv`.
+
+Follow-up for the owner, not a loader change: the reference of each record restates the record's own reading, because the release names no control arm. The paper does use glucose as an analysis reference ("using glucose as a reference condition", `paper.md` line 67) when it calls a promoter condition specific. Pointing references at the same strain's glucose reading would leave the other-condition records of the 8 strains whose glucose cell is `NaN` with no reference reading, so the self-reference was kept.

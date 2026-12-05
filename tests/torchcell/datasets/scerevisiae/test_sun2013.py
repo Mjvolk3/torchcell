@@ -837,6 +837,13 @@ def test_the_release_is_the_pinned_supplement() -> None:
     assert len(stored) == m.EXPECTED_RECORDS == 50
     assert sum(len(rate[c.index].sample.center) for c in stored) == 213_121
     assert sum(len(total[c.index].sample.center) for c in stored) == 50 * 4305
+    # held-out row 48 (xrn1 vs xrn1pm) repeats the stored xrn1 sample (row 46) and
+    # the held-out xrn1pm sample (row 45); its contrast columns are its own
+    assert [m.DESIGN[i].condition for i in (45, 46, 48)] == ["xrn1pm", "xrn1", "xrn1"]
+    for _, blocks in tables.values():
+        assert blocks[48].sample == blocks[46].sample
+        assert blocks[48].reference == blocks[45].sample
+        assert blocks[48].contrast != blocks[46].contrast
 
 
 @pytest.mark.data

@@ -43,18 +43,32 @@ released; 50 are stored (46 kanMX deletions against wild type, and wild type und
 untreated wild type).
 
 HELD OUT, pending an owner decision, written to ``preprocess/held_out.json``: three
-comparisons whose REFERENCE is not the host background, which
-``ExperimentReference`` cannot state (it carries a reference genome and no reference
-genotype):
+comparisons that pass the host-and-perturbation criterion only in part, or whose
+typing needs a choice no served leaf makes. Each sample and reference column is
+checked against the release: all three are counted in the 53 released comparisons.
 
-* ``xrn1pm`` against ``Isogenic WT``: both strains carry an integrated 3HA-His3MX
-  XRN1 construct (Table S1 rows 51 and 52).
-* ``XRN1-AA`` against ``XRN1-AA w/o Treatment``: the anchor-away strain in the W303
-  derivative Y40343 (``tor1-1 fpr1::NAT RPL13A-2xFKBP12::TRP1``) with rapamycin. The
-  host is not among the gated assemblies, and Table S2's reference label disagrees
-  with the column header, which names the parental strain with rapamycin.
-* ``xrn1`` against ``xrn1pm``: the same xrn1 deletion column as the stored
-  ``xrn1`` record, contrasted with the point mutant.
+* ``xrn1pm`` against ``Isogenic WT`` (release row 45). Both strains are BY4741 with
+  the XRN1 locus replaced by a pFA6a construct, ``YGL173C:: pFA6a-YGL173C-3HA-His3MX``
+  in the reference and ``ygl173c:: pFA6a-ygl173c-D206A,D208A-3HA-His3MX`` in the
+  sample (Table S1 rows 51 and 52). A ``StrainReferenceGenome`` background can carry
+  the reference's construct, but ``BackgroundAllele.edit`` has no tag-insertion kind,
+  and no served gene-perturbation leaf states an engineered amino-acid substitution
+  with its residues (``AllelePerturbation`` has no substitution field,
+  ``NamedAllelePerturbation`` asserts that no sequence change is stated, and
+  ``SequenceVariantPerturbation`` is natural variation by pointer).
+* ``XRN1-AA`` against ``XRN1-AA w/o Treatment`` (row 47): the anchor-away strain is
+  built in the W303 derivative Y40343 (``tor1-1 fpr1::NAT RPL13A-2xFKBP12::TRP1``),
+  and W303 is not a ``ReferenceStrain`` with a deposited assembly set in the genomes
+  tier. Table S2's reference label also disagrees with the column header, which names
+  the parental strain with rapamycin.
+* ``xrn1`` against ``xrn1pm`` (row 48): the sample is the BY4741 ``xrn1::kanMX4``
+  deletion and the reference is the xrn1pm strain, which the sample is not derived
+  from. ``genome_reference`` is the background the sample's genotype is written
+  against, so a reference strain that is not the sample's background has no field.
+  Both sides repeat released columns: the sample median and interval columns are
+  byte-identical to the stored ``xrn1`` record's sample (row 46) in all three tables,
+  and the reference columns to the ``xrn1pm`` sample (row 45). What only this
+  comparison carries is its eight contrast columns per table and its Table S2 row.
 
 NOT STORED AS A VALUE: a released ``NA`` or ``NaN`` is the absence of a number, so the
 ORF is not a key of that map; 253 interval cells that the release carries as
@@ -483,10 +497,6 @@ _CODE_EXCEPTIONS: dict[str, str] = {
     "rtt103": "RT13RT13",
     "xrn1": "XN2SXRN1",
 }
-_HELD_OUT_REFERENCE = (
-    "the reference of this comparison is not the host background, and "
-    "ExperimentReference carries a reference genome and no reference genotype"
-)
 _SPECIAL: dict[int, Comparison] = {
     45: Comparison(
         index=45,
@@ -495,8 +505,10 @@ _SPECIAL: dict[int, Comparison] = {
         sample_code="X1PMxxxxxxxxXRN1",
         reference_code="WTXR",
         kind="point_mutant",
-        held_out=f"{_HELD_OUT_REFERENCE}: both strains carry an integrated "
-        "3HA-His3MX XRN1 construct (Table S1 rows 51 and 52)",
+        held_out="both strains carry a pFA6a XRN1-3HA-His3MX construct at the XRN1 "
+        "locus (Table S1 rows 51 and 52); BackgroundAllele.edit has no tag-insertion "
+        "kind for the reference's construct and no served leaf states the sample's "
+        "engineered D206A,D208A substitution with its residues",
     ),
     47: Comparison(
         index=47,
@@ -505,10 +517,10 @@ _SPECIAL: dict[int, Comparison] = {
         sample_code="XRA2xxxxxxxxmmmmppppXRN1aaaaaaaaaaaaaaaaRAPA",
         reference_code="WTA2",
         kind="anchor_away",
-        held_out=f"{_HELD_OUT_REFERENCE}: the anchor-away strain is built in the W303 "
-        "derivative Y40343 (Table S1 rows 49 and 50), a host outside the gated "
-        "assemblies, and Table S2 names the reference 'XRN1-AA w/o Treatment' while "
-        "the column header names the parental strain with rapamycin",
+        held_out="the anchor-away strain is built in the W303 derivative Y40343 "
+        "(Table S1 rows 49 and 50), and W303 is not a ReferenceStrain with a "
+        "deposited assembly set; Table S2 names the reference 'XRN1-AA w/o Treatment' "
+        "while the column header names the parental strain with rapamycin",
     ),
     48: Comparison(
         index=48,
@@ -517,8 +529,11 @@ _SPECIAL: dict[int, Comparison] = {
         sample_code="XN2SXRN1",
         reference_code="X1PM",
         kind="deletion_vs_point_mutant",
-        held_out=f"{_HELD_OUT_REFERENCE}: the xrn1 deletion against the xrn1pm point "
-        "mutant; the sample column is the one the stored xrn1 record holds",
+        held_out="the BY4741 xrn1 deletion against the xrn1pm strain, which it is not "
+        "derived from; genome_reference is the background the sample genotype is "
+        "written against, so this reference has no field. The sample columns repeat "
+        "the stored xrn1 sample (row 46) and the reference columns the xrn1pm sample "
+        "(row 45); only the contrast columns and the Table S2 row are its own",
     ),
     49: Comparison(
         index=49,

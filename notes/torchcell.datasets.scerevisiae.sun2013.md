@@ -26,3 +26,19 @@ Build: slurm job 8401 (`--retire-existing --verify`), `MrnaTurnoverSun2013Datase
 | L4 | table_s2_folds_match_per_orf_median_folds | mean abs diff 0.0176 / 0.0085 / 0.0127 (tolerance 0.05) |
 
 Genome-reference findings: 0 (reported, never gated). Verdict: PASSED.
+
+## 2026.12.04 - Review: the held-out reasons, restated
+
+An independent review recounted the release from the raw mirror: Table S2 has 53 data rows, and each of Tables S3 to S5 has 4,305 ORF rows and 638 columns (`orf`, `gene` and 53 blocks of 12). 50 comparisons are stored and 3 held out, matching the build. The 253 unreadable interval cells (239 in S3, 14 in S4, 0 in S5) are spreadsheet date serials in the `(confidence)` columns; their verbatim strings are kept in `preprocess/cell_census.json`.
+
+The earlier reason, "`ExperimentReference` carries a reference genome and no reference genotype", was not accurate: `genome_reference` accepts a `StrainReferenceGenome`, whose typed background carries alleles. The reasons, per row:
+
+| Row | Comparison | What blocks storage | Owner question |
+|---|---|---|---|
+| 45 | xrn1pm vs Isogenic WT | Both strains carry a pFA6a XRN1-3HA-His3MX construct at the XRN1 locus (Table S1 rows 51, 52). `BackgroundAllele.edit` has no tag-insertion kind, and no served leaf states an engineered amino-acid substitution (D206A, D208A) with its residues | Which leaf types the reference construct and the substitution, or an additive leaf |
+| 47 | XRN1-AA vs XRN1-AA w/o Treatment | Host is the W303 derivative Y40343; W303 is not a `ReferenceStrain` with a deposited assembly set. Table S2's reference label also disagrees with the column header | Deposit W303 in the genomes tier, or keep it held out |
+| 48 | xrn1 vs xrn1pm | The sample (BY4741 xrn1::kanMX4) is not derived from the reference strain (xrn1pm), and `genome_reference` is the sample's background | Add a reference-genotype field (schema change), or keep it held out. Its sample columns are byte-identical to stored row 46's sample, and its reference columns to row 45's sample; only its 8 contrast columns per table and its Table S2 row are its own |
+
+The row 48 duplication is pinned by `test_the_release_is_the_pinned_supplement`.
+
+Rebuilt after the review under slurm job 8402 (`--retire-existing --verify`, 37 s): L1 count observed 50, expected 50; released_design_accounted 53 released, 50 stored, 3 held out; L4 mean abs diff 0.0176 / 0.0085 / 0.0127; 0 genome-reference findings; verdict PASSED. Records are unchanged; only the `held_out.json` reasons changed.

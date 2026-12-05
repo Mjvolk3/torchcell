@@ -5337,7 +5337,7 @@ MRNA_TURNOVER_DATASETS: dict[str, dict[str, Any]] = {
         "verify_build_module": "torchcell.datasets.scerevisiae.sun2013",
         # 50 of the 53 released comparisons: 46 deletion strains against wild type
         # and four drug time points. The three held out (release rows 45, 47, 48)
-        # have a reference that is not the host background.
+        # wait on an owner decision; the loader's DESIGN states each reason.
         "expected_count": 50,
         "provenance": Provenance(
             source_uri=(

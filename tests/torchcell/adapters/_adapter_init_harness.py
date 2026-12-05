@@ -95,6 +95,7 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.ProductTiterPhenotype: "product titer phenotype",
     s.PromoterActivityPhenotype: "promoter activity phenotype",
     s.ProteinTurnoverPhenotype: "protein turnover phenotype",
+    s.MRNATurnoverPhenotype: "mrna turnover phenotype",
     s.ProteinSynthesisRatePhenotype: "protein synthesis rate phenotype",
     s.PhosphositeIntensityPhenotype: "phosphosite intensity phenotype",
     s.FluxPhenotype: "flux phenotype",

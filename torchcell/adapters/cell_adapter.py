@@ -371,6 +371,9 @@ class CellAdapter:
                 "protein turnover phenotype (chunked)",
                 self._protein_turnover_phenotype_node,
             ),
+            # --- begin #1323: the mRNA turnover family ---
+            ("mrna turnover phenotype (chunked)", self._mrna_turnover_phenotype_node),
+            # --- end #1323 ---
             # --- begin #857: the protein synthesis-rate family ---
             (
                 "protein synthesis rate phenotype (chunked)",
@@ -503,6 +506,12 @@ class CellAdapter:
                 "protein turnover phenotype reference",
                 self._get_protein_turnover_phenotype_reference_nodes,
             ),
+            # --- begin #1323: the mRNA turnover family ---
+            (
+                "mrna turnover phenotype reference",
+                self._get_mrna_turnover_phenotype_reference_nodes,
+            ),
+            # --- end #1323 ---
             # --- begin #857: the protein synthesis-rate family ---
             (
                 "protein synthesis rate phenotype reference",
@@ -3012,6 +3021,131 @@ class CellAdapter:
                 )
             )
         return nodes
+
+    # --- begin #1323: the mRNA turnover family ---
+    @staticmethod
+    def _mrna_turnover_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of an ``MRNATurnoverPhenotype`` (experiment or reference).
+
+        Every dict keyed by the released gene identifier is a JSON string, as for
+        protein turnover; a contrast block and the global fold summary are the JSON of
+        their ``model_dump``. A field the record does not carry (a contrast on a
+        reference, an interval the release does not publish) is ``None``. Every field
+        but ``provenance_gaps`` is projected, named by its field.
+        """
+        degradation_rate_lower = phenotype.degradation_rate_lower
+        degradation_rate_upper = phenotype.degradation_rate_upper
+        total_level = phenotype.total_level
+        total_level_lower = phenotype.total_level_lower
+        total_level_upper = phenotype.total_level_upper
+        labeled_level = phenotype.labeled_level
+        labeled_level_lower = phenotype.labeled_level_lower
+        labeled_level_upper = phenotype.labeled_level_upper
+        degradation_rate_contrast = phenotype.degradation_rate_contrast
+        total_level_contrast = phenotype.total_level_contrast
+        labeled_level_contrast = phenotype.labeled_level_contrast
+        global_fold_summary = phenotype.global_fold_summary
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "degradation_rate": json.dumps(phenotype.degradation_rate),
+            "degradation_rate_lower": (
+                json.dumps(degradation_rate_lower)
+                if degradation_rate_lower is not None
+                else None
+            ),
+            "degradation_rate_upper": (
+                json.dumps(degradation_rate_upper)
+                if degradation_rate_upper is not None
+                else None
+            ),
+            "total_level": json.dumps(total_level) if total_level is not None else None,
+            "total_level_lower": (
+                json.dumps(total_level_lower) if total_level_lower is not None else None
+            ),
+            "total_level_upper": (
+                json.dumps(total_level_upper) if total_level_upper is not None else None
+            ),
+            "labeled_level": (
+                json.dumps(labeled_level) if labeled_level is not None else None
+            ),
+            "labeled_level_lower": (
+                json.dumps(labeled_level_lower)
+                if labeled_level_lower is not None
+                else None
+            ),
+            "labeled_level_upper": (
+                json.dumps(labeled_level_upper)
+                if labeled_level_upper is not None
+                else None
+            ),
+            "confidence_level": phenotype.confidence_level,
+            "interval_method": phenotype.interval_method,
+            "degradation_rate_contrast": (
+                json.dumps(degradation_rate_contrast.model_dump(mode="json"))
+                if degradation_rate_contrast is not None
+                else None
+            ),
+            "total_level_contrast": (
+                json.dumps(total_level_contrast.model_dump(mode="json"))
+                if total_level_contrast is not None
+                else None
+            ),
+            "labeled_level_contrast": (
+                json.dumps(labeled_level_contrast.model_dump(mode="json"))
+                if labeled_level_contrast is not None
+                else None
+            ),
+            "global_fold_summary": (
+                json.dumps(global_fold_summary.model_dump(mode="json"))
+                if global_fold_summary is not None
+                else None
+            ),
+            "measurement_type": phenotype.measurement_type,
+            "rate_time_unit": phenotype.rate_time_unit,
+            "labeling_time_minutes": phenotype.labeling_time_minutes,
+            "n_replicates": phenotype.n_replicates,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @data_chunker
+    def _mrna_turnover_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="mrna turnover phenotype",
+            properties=self._mrna_turnover_properties(phenotype),
+        )
+
+    def _get_mrna_turnover_phenotype_reference_nodes(self) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="mrna turnover phenotype",
+                    node_label="mrna turnover phenotype",
+                    properties=self._mrna_turnover_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end #1323 ---
 
     # --- begin #857: the protein synthesis-rate family ---
     @staticmethod

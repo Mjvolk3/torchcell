@@ -334,6 +334,7 @@ from .messner2021_adapter import (
 from .messner2023_adapter import (
     ProteomeMessner2023Adapter as ProteomeMessner2023Adapter,
 )
+from .mira2010_adapter import EnvChemgenMira2010Adapter as EnvChemgenMira2010Adapter
 from .mohiuddin2022_adapter import (
     PromoterReporterMohiuddin2022Adapter as PromoterReporterMohiuddin2022Adapter,
 )
@@ -703,6 +704,8 @@ jakobson2025_adapters = ["ProteomeSegregantJakobson2025Adapter"]
 
 kofoed2015_adapters = ["BarcodeIntensityKofoed2015Adapter", "PBodyKofoed2015Adapter"]
 
+mira2010_adapters = ["EnvChemgenMira2010Adapter"]
+
 sun2013_adapters = ["MrnaTurnoverContrastSun2013Adapter", "MrnaTurnoverSun2013Adapter"]
 
 tengolics2024_adapters = [
@@ -856,6 +859,7 @@ __all__ = (
     + gibney2013_adapters
     + jakobson2025_adapters
     + kofoed2015_adapters
+    + mira2010_adapters
     + sun2013_adapters
     + tengolics2024_adapters
     + valenti2025_adapters

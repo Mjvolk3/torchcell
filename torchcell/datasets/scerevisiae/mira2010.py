@@ -362,7 +362,10 @@ MM4_AGAR = Media(
     name="MM4 (solid, 2% agar; Mira 2010)",
     state="solid",
     is_synthetic=True,
-    base_medium="MM4",
+    # the grouping label is the shared library medium MM4 derives from: SD is YNB
+    # without amino acids + ammonium sulfate + glucose, and MM4 is that with its own
+    # ammonium sulfate amount, the BY4741 supplements and agar. "MM4" stays in the name.
+    base_medium="SD",
     components=[
         MediaComponent(
             compound=Compound(

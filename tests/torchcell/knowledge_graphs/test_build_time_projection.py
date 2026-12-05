@@ -718,6 +718,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # gibney2013
         + 1  # jakobson2025
         + 2  # kofoed2015
+        + 1  # mira2010
         + 1  # momenroknabadi2020
         + 2  # sun2013
         + 3  # tengolics2024
@@ -788,6 +789,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "CrisprOrfSmorfDeletionGuo2018Dataset",
         "CrisprSgs1SubstitutionGuo2018Dataset",
         "CrisprSgs1TilingGuo2018Dataset",
+        "EnvChemgenMira2010Dataset",
         "EnvMetalDepletionEffectAulakh2025Dataset",
         "EnvMetalDepletionFitnessAulakh2025Dataset",
         "FluxBlank2005Dataset",

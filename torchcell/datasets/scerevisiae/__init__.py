@@ -112,6 +112,7 @@ from .mcglincy2021 import (
 )
 from .messner2021 import ProteomeMessner2021Dataset as ProteomeMessner2021Dataset
 from .messner2023 import ProteomeMessner2023Dataset as ProteomeMessner2023Dataset
+from .mira2010 import EnvChemgenMira2010Dataset as EnvChemgenMira2010Dataset
 from .momen_roknabadi2020 import (
     CrispriDepletionMomenRoknabadi2020Dataset as CrispriDepletionMomenRoknabadi2020Dataset,
 )
@@ -364,6 +365,8 @@ guo2018_datasets = [
 
 mcglincy2021_datasets = ["CrispriGuideFitnessMcGlincy2021Dataset"]
 
+mira2010_datasets = ["EnvChemgenMira2010Dataset"]
+
 momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
 su2023_datasets = ["ScRnaseqSu2023Dataset", "BulkDilutionRnaseqSu2023Dataset"]
@@ -441,6 +444,7 @@ __all__ = (
     + dutta2026_datasets
     + guo2018_datasets
     + mcglincy2021_datasets
+    + mira2010_datasets
     + momen_roknabadi_datasets
     + su2023_datasets
     + tengolics2024_datasets

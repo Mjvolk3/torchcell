@@ -66,6 +66,7 @@ from torchcell.adapters import (
     EnvChemgenCostanzo2021Adapter,
     EnvChemgenGirgis2009Adapter,
     EnvChemgenHoepfner2014Adapter,
+    EnvChemgenMira2010Adapter,
     EnvChemgenMota2024Adapter,
     EnvChemgenNichols2011Adapter,
     EnvChemgenParsons2006Adapter,
@@ -523,6 +524,7 @@ from torchcell.datasets.scerevisiae.mcglincy2021 import (
 )
 from torchcell.datasets.scerevisiae.messner2021 import ProteomeMessner2021Dataset
 from torchcell.datasets.scerevisiae.messner2023 import ProteomeMessner2023Dataset
+from torchcell.datasets.scerevisiae.mira2010 import EnvChemgenMira2010Dataset
 from torchcell.datasets.scerevisiae.momen_roknabadi2020 import (
     CrispriDepletionMomenRoknabadi2020Dataset,
 )
@@ -695,6 +697,7 @@ dataset_adapter_map: dict[type, type] = {
     CrisprSgs1SubstitutionGuo2018Dataset: CrisprSgs1SubstitutionGuo2018Adapter,
     CrisprSgs1TilingGuo2018Dataset: CrisprSgs1TilingGuo2018Adapter,
     DegronGrowthValenti2025Dataset: DegronGrowthValenti2025Adapter,
+    EnvChemgenMira2010Dataset: EnvChemgenMira2010Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     EnvMetalDepletionEffectAulakh2025Dataset: EnvMetalDepletionEffectAulakh2025Adapter,

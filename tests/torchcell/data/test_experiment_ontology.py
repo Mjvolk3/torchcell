@@ -266,11 +266,13 @@ def test_encoder_is_deterministic_on_the_annotation_and_zero_for_absent_subtrees
     assert torch.equal(tok, _encoder(vocab)(x))
     assert tok.shape == (7, 4)
     assert torch.allclose(tok[0], tok[1])  # the two Kuzmin screens
-    # Costanzo differs (small at init, learnable). The size of the difference at seed 0
-    # depends on how many schema classes the vocabulary holds, because the weights are
-    # drawn per node: 6.0e-5 at 398 nodes, measured when #1294 added the full-length
-    # single-cell family, so the floor is an order below that rather than 1e-4.
-    assert (tok[0] - tok[2]).abs().max() > 1e-5
+    # Costanzo differs (small at init, learnable). The size of the difference at init
+    # moves with the number of schema classes the vocabulary holds (6.8e-6 at 399
+    # nodes, once the nucleosome-position family joined, #1469), so the bound is not
+    # a magnitude: it is "clearly above the float noise between the two Kuzmin
+    # screens", which share an annotation and differ by one float32 ulp (1.2e-7).
+    noise = max(float((tok[0] - tok[1]).abs().max()), torch.finfo(tok.dtype).eps)
+    assert float((tok[0] - tok[2]).abs().max()) > 10 * noise
     assert (tok[0] - tok[3]).abs().max() > 1e-4  # fitness differs from interaction
     states = enc.states(x)
     # a subtree no record touches stays at zero: pick a class node never annotated

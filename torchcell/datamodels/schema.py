@@ -14869,6 +14869,180 @@ class ProteinFragmentComplementationExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# NUCLEOSOME POSITION BLOCK START (Brogaard 2012, issue #1469) -- ADDITIVE
+# --------------------------------------------------------------------------- #
+
+
+class NucleosomeMapKind(StrEnum):
+    """Which selection of called nucleosome centers a released map is.
+
+    One mapping data set yields more than one released list of centers, and the
+    lists differ in the rule that admitted a position, not in the measurement:
+
+    - ``unique``: at most one nucleosome per stretch of DNA, chosen so that two
+      neighbors overlap by no more than a stated number of base pairs (Brogaard
+      2012: 40 bp).
+    - ``redundant``: every position whose score-to-noise ratio passes a threshold,
+      so alternative overlapping positions of one nucleosome are all listed.
+    """
+
+    unique = "unique"
+    redundant = "redundant"
+
+
+class NucleosomeCall(ModelStrict):
+    """One called nucleosome center, in the coordinates and scores its release prints.
+
+    ``chromosome`` and ``position`` are the release's columns verbatim, on the genome
+    build the phenotype names in ``genome_build``. They are deliberately not a
+    :class:`GenomicSpan`: placing a released coordinate on a deposited assembly set is
+    the genome layer's act, made downstream, never the loader's. ``ncp_score`` is the
+    nucleosome center positioning score of the chemical-cleavage deconvolution and
+    ``ncp_score_noise_ratio`` its ratio to the local noise estimate, both as printed.
+    """
+
+    chromosome: str = Field(description="the chromosome name as the release writes it")
+    position: int = Field(
+        description="the nucleosome center coordinate, the release's column verbatim"
+    )
+    ncp_score: float = Field(
+        description="nucleosome center positioning (NCP) score at the position, verbatim"
+    )
+    ncp_score_noise_ratio: float = Field(
+        description="NCP score divided by the noise estimate at the position, verbatim"
+    )
+
+    @model_validator(mode="after")
+    def _check_call(self) -> "NucleosomeCall":
+        """A named chromosome, a non-negative coordinate and finite scores."""
+        if not self.chromosome or self.chromosome != self.chromosome.strip():
+            raise ValueError(
+                f"NucleosomeCall needs a verbatim chromosome name, got "
+                f"{self.chromosome!r}"
+            )
+        if self.position < 0:
+            raise ValueError(
+                f"NucleosomeCall needs a non-negative position, got {self.position}"
+            )
+        for name in ("ncp_score", "ncp_score_noise_ratio"):
+            value = getattr(self, name)
+            if not math.isfinite(value) or value < 0.0:
+                raise ValueError(
+                    f"NucleosomeCall.{name} must be finite and non-negative, got "
+                    f"{value}"
+                )
+        return self
+
+
+class NucleosomePositionPhenotype(Phenotype, ModelStrict):
+    """The nucleosome centers one chemical-cleavage map calls across a genome.
+
+    The quantity is where nucleosome centers sit on the genome of one strain in one
+    culture condition, read out by site-directed hydroxyl-radical cleavage from a
+    cysteine engineered into histone H4 and a deconvolution of the cleavage pattern
+    into a nucleosome center positioning (NCP) score per position. Brogaard et al.
+    2012 (Nature 486:496) released two lists of called centers from one combined data
+    set, a unique map and a redundant map, each row a chromosome, a position, the NCP
+    score and the NCP score-to-noise ratio.
+
+    Why its own class. No served phenotype holds a genomic coordinate: the
+    expression, proteome and morphology families are keyed by a gene or a feature
+    symbol, and ``GenomeArchitecturePhenotype`` holds copy numbers of named features.
+    A nucleosome center is a coordinate with a score, so it fits no gene-keyed dict.
+    The scores are those of the chemical method, which is why the call fields carry
+    its names: a micrococcal-nuclease map measures protected fragments, a different
+    technology with a different score, and is a sibling leaf, not a mode of this one.
+    This class is additive: no served record changes.
+
+    One record is one released map, the whole list of calls under one selection rule.
+    The sample is the mapped culture population, so the calls are features of one
+    measurement and not separate experiments: every call shares the genotype, the
+    environment and the combined cleavage data. Two maps released from the same data
+    are two records, kept apart by ``map_kind``, and neither is derived here from the
+    other.
+
+    - ``nucleosomes`` are the calls in release order. ``None`` only beside a typed
+      gap, which is how a reference states that no map of the untagged parent exists.
+    - ``genome_build`` is the build the source names for its coordinates, as the
+      source names it; it is a released name, not an assembly-set id.
+    - ``n_samples`` counts the independent mapping experiments whose cleavage data
+      were combined into the map.
+    - ``growth_phase`` is the phase the culture was harvested in, a property of the
+      sample (the ``MicroarrayExpressionScorePhenotype`` harvest precedent).
+    """
+
+    graph_level: str = "global"
+    label_name: str = "nucleosomes"
+    label_statistic_name: str | None = None
+    map_kind: NucleosomeMapKind = Field(
+        description="which selection of called centers this map is"
+    )
+    genome_build: str = Field(
+        description="the genome build the source names for its coordinates, as the "
+        "source names it (e.g. 'UCSC SAC2'); the released name, not an assembly-set id"
+    )
+    nucleosomes: list[NucleosomeCall] | None = Field(
+        description="the called nucleosome centers of this map, in release order; "
+        "None only with a ProvenanceGap(field='nucleosomes')",
+        repr=False,
+    )
+    n_samples: int | None = Field(
+        default=None,
+        description="independent mapping experiments whose cleavage data were "
+        "combined into the map",
+    )
+    growth_phase: CultureGrowthPhase | None = Field(
+        default=None,
+        description="the growth phase the mapped culture was harvested in, as the "
+        "source names it; None when unstated",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the call list."""
+        n_calls = None if self.nucleosomes is None else len(self.nucleosomes)
+        return (
+            f"NucleosomePositionPhenotype(map_kind={self.map_kind.value!r}, "
+            f"genome_build={self.genome_build!r}, nucleosomes={n_calls})"
+        )
+
+    @model_validator(mode="after")
+    def _check_map(self) -> "NucleosomePositionPhenotype":
+        """The build is named, the calls are stated or gapped, the count is positive."""
+        if not self.genome_build or self.genome_build != self.genome_build.strip():
+            raise ValueError("genome_build must be a non-empty verbatim string")
+        _require_value_or_gap(self, ("nucleosomes",))
+        if self.n_samples is not None and self.n_samples < 1:
+            raise ValueError(f"n_samples must be at least 1, got {self.n_samples}")
+        return self
+
+
+class NucleosomePositionExperimentReference(ExperimentReference, ModelStrict):
+    """Reference for a nucleosome-position experiment.
+
+    ``genome_reference`` is a ``StrainReferenceGenome`` so the background the mapped
+    strain was engineered in is stated. The reference phenotype is the map of that
+    untagged parent, which the chemical method cannot produce (cleavage needs the
+    engineered cysteine), so it carries a typed gap on ``nucleosomes``.
+    """
+
+    experiment_reference_type: str = "nucleosome_position"
+    genome_reference: StrainReferenceGenome
+    phenotype_reference: NucleosomePositionPhenotype
+
+
+class NucleosomePositionExperiment(Experiment, ModelStrict):
+    """One released nucleosome-center map of one strain in one culture condition."""
+
+    experiment_type: str = "nucleosome_position"
+    phenotype: NucleosomePositionPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# NUCLEOSOME POSITION BLOCK END (Brogaard 2012, issue #1469)
+# --------------------------------------------------------------------------- #
+
+
 PhenotypeType = (
     Phenotype
     | FitnessPhenotype
@@ -14911,6 +15085,8 @@ PhenotypeType = (
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
     | ProteinFragmentComplementationPhenotype  # Faure 2022 (#1457)
+    # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
+    | NucleosomePositionPhenotype
 )
 
 ExperimentType = (
@@ -14960,6 +15136,8 @@ ExperimentType = (
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
     | ProteinFragmentComplementationExperiment  # Faure 2022 (#1457)
+    # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
+    | NucleosomePositionExperiment
 )
 
 ExperimentReferenceType = (
@@ -15009,6 +15187,8 @@ ExperimentReferenceType = (
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
     | ProteinFragmentComplementationExperimentReference  # Faure 2022 (#1457)
+    # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
+    | NucleosomePositionExperimentReference
 )
 
 
@@ -15064,6 +15244,8 @@ EXPERIMENT_TYPE_MAP = {
     "protein_fragment_complementation": (  # Faure 2022 (#1457)
         ProteinFragmentComplementationExperiment
     ),
+    # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
+    "nucleosome_position": NucleosomePositionExperiment,
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -15128,6 +15310,8 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "protein_fragment_complementation": (  # Faure 2022 (#1457)
         ProteinFragmentComplementationExperimentReference
     ),
+    # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
+    "nucleosome_position": NucleosomePositionExperimentReference,
 }
 
 

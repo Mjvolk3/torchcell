@@ -247,6 +247,9 @@ def _pins_from_constants(
             m.TABLE_S6_NAME: m.TABLE_S6_SHA256
         },
         "ProteinFluorescenceValenti2025Dataset": lambda: dict(m.RAW_PINS),
+        "NucleosomePositionBrogaard2012Dataset": lambda: {
+            released.filename: released.sha256 for released in m.RELEASED_MAPS
+        },
         "PBodyKofoed2015Dataset": lambda: {m.TABLE_S5_NAME: m.TABLE_S5_SHA256},
     }
     return by_class[cls.__name__]()

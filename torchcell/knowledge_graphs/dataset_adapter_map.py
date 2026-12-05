@@ -175,6 +175,7 @@ from torchcell.adapters import (
     ProteinFragmentComplementationFaure2022Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
+    ProteinTurnoverLahtvee2017Adapter,
     ProteinTurnoverMartinPerez2017Adapter,
     ProteinTurnoverMuenzner2024Adapter,
     ProteomeBanerjee2025Adapter,
@@ -184,6 +185,7 @@ from torchcell.adapters import (
     ProteomeDeSiqueira2025Adapter,
     ProteomeDetection30Teyssonniere2024Adapter,
     ProteomeIshii2007Adapter,
+    ProteomeLahtvee2017Adapter,
     ProteomeLim2025Adapter,
     ProteomeLog10PercentDeSiqueira2025Adapter,
     ProteomeMartinPerez2017Adapter,
@@ -536,6 +538,10 @@ from torchcell.datasets.scerevisiae.kuzmin2020 import (
     TmfKuzmin2020Dataset,
     TmiKuzmin2020Dataset,
 )
+from torchcell.datasets.scerevisiae.lahtvee2017 import (
+    ProteinTurnoverLahtvee2017Dataset,
+    ProteomeLahtvee2017Dataset,
+)
 from torchcell.datasets.scerevisiae.lian2019 import CrisprMagicLian2019Dataset
 from torchcell.datasets.scerevisiae.lopez2024 import (
     IsobutanolScreenLopez2024Dataset,
@@ -761,7 +767,9 @@ dataset_adapter_map: dict[type, type] = {
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeTkach2012Dataset: ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
+    ProteinTurnoverLahtvee2017Dataset: ProteinTurnoverLahtvee2017Adapter,
     ProteinTurnoverMartinPerez2017Dataset: ProteinTurnoverMartinPerez2017Adapter,
+    ProteomeLahtvee2017Dataset: ProteomeLahtvee2017Adapter,
     ProteomeMartinPerez2017Dataset: ProteomeMartinPerez2017Adapter,
     ProteomeSegregantJakobson2025Dataset: ProteomeSegregantJakobson2025Adapter,
     ProteomeTimecourseMartinPerez2017Dataset: ProteomeTimecourseMartinPerez2017Adapter,

@@ -140,10 +140,6 @@ def _pins_from_constants(
         "IsobutanolValidatedLopez2024Dataset": lambda: {
             m._XLSX_FILENAME: m._XLSX_SHA256
         },
-        "ProteomeLahtvee2017Dataset": lambda: {m.TABLE_S3.filename: m.TABLE_S3.sha256},
-        "ProteinTurnoverLahtvee2017Dataset": lambda: {
-            m.TABLE_S5.filename: m.TABLE_S5.sha256
-        },
         "ProteomeMessner2021Dataset": lambda: {
             m.REPORT_FILENAME: m.REPORT_SHA256,
             m.INFO_FILENAME: m.INFO_SHA256,
@@ -352,6 +348,10 @@ def _pins_from_constants(
         "ProteinFoldChangeTkach2012Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
         "ProteomeXia2022Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "SegregantGrowthBloom2013Dataset": lambda: dict(m.RAW_FILES),
+        "ProteinTurnoverLahtvee2017Dataset": lambda: {
+            m.TABLE_S5.filename: m.TABLE_S5.sha256
+        },
+        "ProteomeLahtvee2017Dataset": lambda: {m.TABLE_S3.filename: m.TABLE_S3.sha256},
     }
     return by_class[cls.__name__]()
 

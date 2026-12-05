@@ -290,6 +290,12 @@ from .kuzmin2020_adapter import DmiKuzmin2020Adapter as DmiKuzmin2020Adapter
 from .kuzmin2020_adapter import SmfKuzmin2020Adapter as SmfKuzmin2020Adapter
 from .kuzmin2020_adapter import TmfKuzmin2020Adapter as TmfKuzmin2020Adapter
 from .kuzmin2020_adapter import TmiKuzmin2020Adapter as TmiKuzmin2020Adapter
+from .lahtvee2017_protein_turnover_adapter import (
+    ProteinTurnoverLahtvee2017Adapter as ProteinTurnoverLahtvee2017Adapter,
+)
+from .lahtvee2017_proteome_adapter import (
+    ProteomeLahtvee2017Adapter as ProteomeLahtvee2017Adapter,
+)
 from .lamoureux2023_adapter import (
     RnaseqLamoureux2023Adapter as RnaseqLamoureux2023Adapter,
 )
@@ -756,6 +762,11 @@ kuroda2019_adapters = [
     "OpticalDensityKuroda2019Adapter",
 ]
 
+lahtvee2017_adapters = [
+    "ProteomeLahtvee2017Adapter",
+    "ProteinTurnoverLahtvee2017Adapter",
+]
+
 mavor2016_adapters = ["DmsUbiquitinMavor2016Adapter"]
 
 mira2010_adapters = ["EnvChemgenMira2010Adapter"]
@@ -927,6 +938,7 @@ __all__ = (
     + jakobson2025_adapters
     + kofoed2015_adapters
     + kuroda2019_adapters
+    + lahtvee2017_adapters
     + mavor2016_adapters
     + mira2010_adapters
     + sopko2006_adapters

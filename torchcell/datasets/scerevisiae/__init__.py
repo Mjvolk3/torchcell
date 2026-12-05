@@ -113,6 +113,10 @@ from .kuroda2019 import (
 from .kuzmin2018 import DmfKuzmin2018Dataset as DmfKuzmin2018Dataset
 from .kuzmin2018 import SmfKuzmin2018Dataset as SmfKuzmin2018Dataset
 from .kuzmin2018 import TmfKuzmin2018Dataset as TmfKuzmin2018Dataset
+from .lahtvee2017 import (
+    ProteinTurnoverLahtvee2017Dataset as ProteinTurnoverLahtvee2017Dataset,
+)
+from .lahtvee2017 import ProteomeLahtvee2017Dataset as ProteomeLahtvee2017Dataset
 from .lian2019 import CrisprMagicLian2019Dataset as CrisprMagicLian2019Dataset
 from .lopez2024 import (
     IsobutanolScreenLopez2024Dataset as IsobutanolScreenLopez2024Dataset,
@@ -413,6 +417,11 @@ kuroda2019_datasets = [
     "OpticalDensityKuroda2019Dataset",
 ]
 
+lahtvee2017_datasets = [
+    "ProteomeLahtvee2017Dataset",
+    "ProteinTurnoverLahtvee2017Dataset",
+]
+
 mavor2016_datasets = ["DmsUbiquitinMavor2016Dataset"]
 
 mcglincy2021_datasets = ["CrispriGuideFitnessMcGlincy2021Dataset"]
@@ -509,6 +518,7 @@ __all__ = (
     + gameiro2025_datasets
     + guo2018_datasets
     + kuroda2019_datasets
+    + lahtvee2017_datasets
     + mavor2016_datasets
     + mcglincy2021_datasets
     + mira2010_datasets

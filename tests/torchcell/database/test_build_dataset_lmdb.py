@@ -1260,6 +1260,10 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "barflex_overexpression_douglas2012",
             "dun1_sdl_confirmation_douglas2012",
         ],
+        "torchcell.datasets.scerevisiae.lahtvee2017.verify_build": [
+            "protein_turnover_lahtvee2017",
+            "proteome_lahtvee2017",
+        ],
         "torchcell.datasets.scerevisiae.muenzner2024.verify_build": [
             "protein_turnover_muenzner2024",
             "proteome_muenzner2024",

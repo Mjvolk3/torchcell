@@ -2586,8 +2586,10 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "proteome_timecourse_muenzner2024": 30,
         "protein_abundance_tkach2012": 12203,
         "protein_fold_change_tkach2012": 8125,
+        "protein_turnover_lahtvee2017": 1,
         "protein_turnover_martinperez2017": 24,
         "proteome_detection30_teyssonniere2024": 941,
+        "proteome_lahtvee2017": 10,
         "proteome_martinperez2017": 22,
         "proteome_messner2021": 94,
         "proteome_segregant_jakobson2025": 887,
@@ -2613,12 +2615,14 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     } == {
         "protein_abundance_tkach2012": "torchcell.datasets.scerevisiae.tkach2012",
         "protein_fold_change_tkach2012": "torchcell.datasets.scerevisiae.tkach2012",
+        "protein_turnover_lahtvee2017": "torchcell.datasets.scerevisiae.lahtvee2017",
         "protein_turnover_martinperez2017": (
             "torchcell.datasets.scerevisiae.martinperez2017"
         ),
         "proteome_detection30_teyssonniere2024": (
             "torchcell.datasets.scerevisiae.teyssonniere2024"
         ),
+        "proteome_lahtvee2017": "torchcell.datasets.scerevisiae.lahtvee2017",
         "proteome_martinperez2017": "torchcell.datasets.scerevisiae.martinperez2017",
         "proteome_messner2021": "torchcell.datasets.scerevisiae.messner2021",
         "proteome_segregant_jakobson2025": "torchcell.datasets.scerevisiae.jakobson2025",
@@ -2902,7 +2906,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # EXPRESSION_RATIO_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
         + 15  # METABOLITE_DATASETS
-        + 15  # PROTEIN_DATASETS
+        + 17  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
         + 36  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS

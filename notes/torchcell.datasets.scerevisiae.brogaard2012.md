@@ -67,3 +67,26 @@ Registered for verification, build and serving.
 - Graph: the `nucleosome position phenotype` node class (`biocypher/config/torchcell_schema_config.yaml`, two `CellAdapter` methods). Its properties are exactly the phenotype's fields; `nucleosomes` is a JSON string of `[chromosome, position, ncp_score, ncp_score_noise_ratio]` rows in release order. Adapter: `NucleosomePositionBrogaard2012Adapter`, conf `nucleosome_position_brogaard2012_adapter.yaml`.
 - The redundant map's experiment row is one string of tens of megabytes; the generation step sizes `--read-buffer-size` from the longest row (`torchcell/knowledge_graphs/generation_array.py`), so this is a property of the build to watch, not a change made here.
 - Check run before any store exists: the verifier over records assembled in memory from the two mirrored tables passes every level (418,807 of 418,807 calls equal the release; closest unique-map pair 107 bp; smallest redundant ratio 0.4; 67,543 of 67,543 unique rows in the redundant map; 15 of 15 quote audits). The built store is verified by the build stage.
+
+## 2026.12.05 - Dev store build and L0-L4 verification
+
+Built under slurm job 8552 (`--retire-existing --verify`), COMPLETED. Store: `$DATA_ROOT/data/torchcell/nucleosome_position_brogaard2012`, 18.2 MB processed. Released rows: 418,807 calls (67,543 unique map, 351,264 redundant map). Stored records: 2 (one per map kind), holding all 418,807 calls; difference 0, nothing withdrawn. No genome-reference rule fires; every rule below is gate-class and passed.
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | 2 records validated, 0 failures |
+| L1 | count | observed 2, expected 2 |
+| L1 | one_record_per_map_kind | 2 records over 2 map kinds |
+| L1 | call_count | 418,807 calls as released (67,543 + 351,264) |
+| L1 | provenance_gaps | none, fully sourced |
+| L2 | value_fidelity | 837,614 values checked, 0 bad |
+| L2 | released_calls | all stored calls equal released rows, in release order |
+| L3 | map_is_described | genome build, experiment count, growth phase named on both maps |
+| L3 | reference_map_is_gapped | typed gap on both reference maps |
+| L3 | calls_ascend_within_chromosome | each chromosome once, positions ascending |
+| L3 | provenance_audit | 14 values, each backed by a verbatim quote (si3.md, paper.md) |
+| L4 | unique_map_neighbor_spacing | closest neighbors 107 bp (bound 107 bp) |
+| L4 | redundant_map_ratio_threshold | smallest score/noise ratio 0.4 (threshold 0.4) |
+| L4 | unique_map_is_in_redundant_map | 67,543 of 67,543 |
+
+Report: `/scratch/projects/torchcell-scratch/data/torchcell/nucleosome_position_brogaard2012/preprocess/verification_report.json`

@@ -88,6 +88,7 @@ from torchcell.datamodels.schema import (
     TransposonInsertionPerturbation,
     TsAllelePerturbation,
     VariablePromoterReporterPerturbation,
+    VariableUtrReporterPerturbation,
     VariantCallMode,
     VariantCallPerturbation,
     VariantFrequencyBasis,
@@ -362,6 +363,23 @@ FACTORY: dict[type[GenePerturbation], dict[str, Any]] = {
         scaffold_name="pTpA",
         variable_region_start=18,
         variable_region_end=97,
+    ),
+    # #1454 Cuperus 2017: a native HIS3 reporter whose variable element is the 5' UTR
+    # (native library id YAL001C:38:0). The reporter is an extra copy of a NATIVE gene,
+    # so its identity is the real systematic name and is_heterologous is False.
+    VariableUtrReporterPerturbation: dict(
+        systematic_gene_name="YOR202W",
+        perturbed_gene_name="HIS3",
+        gene_namespace=SGD_S288C_NAMESPACE,
+        source_organism="Saccharomyces cerevisiae",
+        is_heterologous=False,
+        localization="episomal_replicon",
+        replicon_statement="low-copy CEN plasmid (pRS415 / p415-pCYC1)",
+        placement=None,
+        provenance_gaps=[_PLACEMENT_GAP],
+        utr_variant_id="YAL001C:38:0",
+        utr_sequence="AGAGGACGTTTGGTTGAAGCCAACTAGCCACAAGAAAA",
+        reporter_context="p415-pCYC1-HIS3",
     ),
     NaturalGeneAbsencePerturbation: {
         **_SYS,
@@ -825,6 +843,7 @@ def test_sequence_ref_round_trips_through_its_string_form(
         HeterologousPathwayPerturbation,
         PromoterDrivenGeneIntegrationPerturbation,
         VariablePromoterReporterPerturbation,
+        VariableUtrReporterPerturbation,
     ],
 )
 def test_sequence_pointer_is_one_ref_field(cls: type[GenePerturbation]) -> None:

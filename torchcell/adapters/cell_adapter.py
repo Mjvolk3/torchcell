@@ -384,6 +384,12 @@ class CellAdapter:
                 self._protein_synthesis_rate_phenotype_node,
             ),
             # --- end #857 ---
+            # --- begin #1318: the ribosome-profiling translation family ---
+            (
+                "ribosome profiling translation phenotype (chunked)",
+                self._ribosome_profiling_translation_phenotype_node,
+            ),
+            # --- end #1318 ---
             # --- begin #921: the phosphosite intensity family ---
             (
                 "phosphosite intensity phenotype (chunked)",
@@ -560,6 +566,12 @@ class CellAdapter:
                 self._get_protein_synthesis_rate_phenotype_reference_nodes,
             ),
             # --- end #857 ---
+            # --- begin #1318: the ribosome-profiling translation family ---
+            (
+                "ribosome profiling translation phenotype reference",
+                self._get_ribosome_profiling_translation_phenotype_reference_nodes,
+            ),
+            # --- end #1318 ---
             # --- begin #921: the phosphosite intensity family ---
             (
                 "phosphosite intensity phenotype reference",
@@ -3347,6 +3359,68 @@ class CellAdapter:
         return nodes
 
     # --- end #857 ---
+
+    # --- begin #1318: the ribosome-profiling translation family ---
+    @staticmethod
+    def _ribosome_profiling_translation_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``RibosomeProfilingTranslationPhenotype`` (either side).
+
+        The two per-gene read-count dicts are JSON strings keyed by the released gene
+        identifier; ``mrna_count`` is null only on a profile with no matched mRNA
+        library. Every field but ``provenance_gaps`` is projected, named by its field.
+        """
+        mrna_count = phenotype.mrna_count
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "ribosome_footprint_count": json.dumps(phenotype.ribosome_footprint_count),
+            "mrna_count": json.dumps(mrna_count) if mrna_count is not None else None,
+            "measurement_type": phenotype.measurement_type,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @data_chunker
+    def _ribosome_profiling_translation_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="ribosome profiling translation phenotype",
+            properties=self._ribosome_profiling_translation_properties(phenotype),
+        )
+
+    def _get_ribosome_profiling_translation_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="ribosome profiling translation phenotype",
+                    node_label="ribosome profiling translation phenotype",
+                    properties=self._ribosome_profiling_translation_properties(
+                        phenotype
+                    ),
+                )
+            )
+        return nodes
+
+    # --- end #1318 ---
 
     # --- begin #921: the phosphosite intensity family ---
     @staticmethod

@@ -154,6 +154,9 @@ from .mavor2016 import DmsUbiquitinMavor2016Dataset as DmsUbiquitinMavor2016Data
 from .mcglincy2021 import (
     CrispriGuideFitnessMcGlincy2021Dataset as CrispriGuideFitnessMcGlincy2021Dataset,
 )
+from .mcmanus2014 import (
+    RibosomeProfilingMcManus2014Dataset as RibosomeProfilingMcManus2014Dataset,
+)
 from .messner2021 import ProteomeMessner2021Dataset as ProteomeMessner2021Dataset
 from .messner2023 import ProteomeMessner2023Dataset as ProteomeMessner2023Dataset
 from .mira2010 import EnvChemgenMira2010Dataset as EnvChemgenMira2010Dataset
@@ -480,6 +483,8 @@ mavor2016_datasets = ["DmsUbiquitinMavor2016Dataset"]
 
 mcglincy2021_datasets = ["CrispriGuideFitnessMcGlincy2021Dataset"]
 
+mcmanus2014_datasets = ["RibosomeProfilingMcManus2014Dataset"]
+
 mira2010_datasets = ["EnvChemgenMira2010Dataset"]
 
 momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
@@ -601,6 +606,7 @@ __all__ = (
     + lahtvee2017_datasets
     + mavor2016_datasets
     + mcglincy2021_datasets
+    + mcmanus2014_datasets
     + mira2010_datasets
     + momen_roknabadi_datasets
     + mulleder2012_datasets

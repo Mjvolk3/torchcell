@@ -788,3 +788,14 @@ class RibosomeProfilingMcManus2014Dataset(ExperimentDataset):
     def preprocess_raw(self, df: Any, preprocess: dict[str, Any] | None = None) -> Any:
         """Preprocessing is handled inside process() for this dataset."""
         return df
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """L0-L3 report for a built store (``build_dataset_lmdb --verify`` calls this)."""
+    from torchcell.verification import runners
+
+    return runners.verify_ribosome_profiling_dataset(
+        "ribosome_profiling_mcmanus2014",
+        data_root if data_root is not None else os.environ["DATA_ROOT"],
+        abs_root=dataset_root,
+    )

@@ -663,3 +663,89 @@ def test_released_table_has_4864_gene_rows_and_the_named_values() -> None:
     assert rep_a.ribosome_footprint_count["YHR071W"] == 99
     assert rep_a.mrna_count is not None
     assert rep_a.mrna_count["YHR071W"] == 367
+
+
+# ---- verification entry points ---------------------------------------------------- #
+#: The store's key in ``runners.RIBOSOME_PROFILING_DATASETS``: its root's basename.
+REGISTRY_NAME = "ribosome_profiling_mcmanus2014"
+FAMILY_RULES = [
+    ("L0", "structural"),
+    ("L1", "count"),
+    ("L1", "one_record_per_sample"),
+    ("L1", "reference_gene_keys_match"),
+    ("L2", "counts_are_integers"),
+    ("L3", "measurement_type_consistent"),
+    ("L2", "released_counts"),
+]
+
+
+def test_verify_build_reruns_the_family_gate_and_rereads_the_table(
+    built: RibosomeProfilingMcManus2014Dataset, tmp_path: Path
+) -> None:
+    # tmp_path holds no torchcell-library, so the paper audits are skipped.
+    report = module.verify_build(built.root, data_root=str(tmp_path))
+    assert report.dataset_name == REGISTRY_NAME
+    assert [(r.level.name, r.name) for r in report.results] == FAMILY_RULES
+    assert report.passed
+    released = {r.name: r for r in report.results}["released_counts"]
+    # 3 genes x 2 libraries x 2 replicates
+    assert released.details == {"n_values": 12, "mismatches": []}
+
+
+def test_verify_build_reads_data_root_from_the_environment(
+    built: RibosomeProfilingMcManus2014Dataset,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    assert module.verify_build(built.root).passed
+
+
+def test_verify_build_fails_when_the_raw_table_differs_from_the_store(
+    built: RibosomeProfilingMcManus2014Dataset, tmp_path: Path
+) -> None:
+    changed = ((999, *COUNTS[0][1:]), *COUNTS[1:])
+    _workbook(Path(built.root) / "raw" / module.TABLE_S5_NAME, counts=changed)
+    report = module.verify_build(built.root, data_root=str(tmp_path))
+    assert not report.passed
+    released = {r.name: r for r in report.results}["released_counts"]
+    assert released.details == {
+        "n_values": 12,
+        "mismatches": ["A:ribosome_footprint_count:YAL001C"],
+    }
+
+
+def test_verify_build_audits_the_paper_quotes_when_the_library_is_mounted(
+    built: RibosomeProfilingMcManus2014Dataset, tmp_path: Path
+) -> None:
+    # A paper.md whose bytes are not the pinned ones: every paper quote reads drift.
+    library = tmp_path / "torchcell-library" / module.CITATION_KEY
+    library.mkdir(parents=True)
+    (library / module.PAPER_MD).write_text("not the mirrored OCR")
+    report = module.verify_build(built.root, data_root=str(tmp_path))
+    audits = [r for r in report.results if r.name == "provenance_audit"]
+    n_paper = sum(v.provenance.source_uri == module.PAPER_MD for v in SOURCED.values())
+    assert n_paper > 0
+    assert len(audits) == n_paper == len(report.results) - len(FAMILY_RULES)
+    assert all(not r.passed and not r.details["sha256_ok"] for r in audits)
+    assert not report.passed
+
+
+def test_family_runner_verifies_the_registry_root_and_writes_the_report(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from torchcell.verification import runners
+
+    spec = runners.RIBOSOME_PROFILING_DATASETS[REGISTRY_NAME]
+    assert spec["expected_count"] == 2
+    assert spec["provenance"].sha256 == module.TABLE_S5_SHA256
+    assert spec["provenance"].citation_key == module.CITATION_KEY
+    root = tmp_path / spec["root"]
+    (root / "raw").mkdir(parents=True)
+    _workbook(root / "raw" / module.TABLE_S5_NAME)
+    RibosomeProfilingMcManus2014Dataset(root=str(root))
+    assert runners.run_ribosome_profiling(str(tmp_path)) is True
+    written = json.loads((root / "preprocess" / "verification_report.json").read_text())
+    assert written["dataset_name"] == REGISTRY_NAME
+    assert [r["name"] for r in written["results"]] == [name for _, name in FAMILY_RULES]
+    assert "verification_report.json" in capsys.readouterr().out

@@ -369,6 +369,9 @@ from .mavor2016_adapter import (
 from .mcglincy2021_adapter import (
     CrispriGuideFitnessMcGlincy2021Adapter as CrispriGuideFitnessMcGlincy2021Adapter,
 )
+from .mcmanus2014_adapter import (
+    RibosomeProfilingMcManus2014Adapter as RibosomeProfilingMcManus2014Adapter,
+)
 from .menasalvas2025_adapter import (
     IsoprenolSelectionMenasalvas2025Adapter as IsoprenolSelectionMenasalvas2025Adapter,
 )
@@ -859,6 +862,8 @@ lahtvee2017_adapters = [
 
 mavor2016_adapters = ["DmsUbiquitinMavor2016Adapter"]
 
+mcmanus2014_adapters = ["RibosomeProfilingMcManus2014Adapter"]
+
 mira2010_adapters = ["EnvChemgenMira2010Adapter"]
 
 mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
@@ -1063,6 +1068,7 @@ __all__ = (
     + kuroda2019_adapters
     + lahtvee2017_adapters
     + mavor2016_adapters
+    + mcmanus2014_adapters
     + mira2010_adapters
     + mulleder2012_adapters
     + pereira2014_adapters

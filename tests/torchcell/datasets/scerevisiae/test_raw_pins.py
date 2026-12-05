@@ -104,9 +104,6 @@ def _pins_from_constants(
             raw.name: raw.sha256 for raw in m.RAW_FILES
         },
         "AminoAcidCooper2010Dataset": lambda: {m.TABLE4_NAME: m.TABLE4_SHA256},
-        "RibosomeProfilingMcManus2014Dataset": lambda: {
-            m.TABLE_S5_NAME: m.TABLE_S5_SHA256
-        },
         **{
             name: lambda: {
                 m.TABLES_FILENAME: m.TABLES_SHA256,
@@ -376,6 +373,9 @@ def _pins_from_constants(
         },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "RibosomeProfilingMcManus2014Dataset": lambda: {
+            m.TABLE_S5_NAME: m.TABLE_S5_SHA256
         },
         "MicroarrayRatioSmith2008Dataset": lambda: {
             **m.RAW_SHA256,

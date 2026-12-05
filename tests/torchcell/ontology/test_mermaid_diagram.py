@@ -521,7 +521,8 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 55 and 96 since Brogaard 2012's `nucleosome position phenotype` (#1469) joined.
     # 57 and 100 since #1519's `ribosome footprint phenotype` and `rnaseq rpkm expression phenotype` (Weinberg 2016) joined.
     # 58 and 102 since `dropseq expression phenotype` (Urbonaite 2021) joined.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (58, 15, 102)
+    # 59 and 104 since McManus 2014's ribosome profiling translation phenotype (#1318) joined.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (59, 15, 104)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -543,7 +544,8 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 237 = 233 + 4 for Brogaard 2012's `nucleosome position phenotype` (#1469).
     # 245 = 237 + 8 for #1519's `ribosome footprint phenotype` and `rnaseq rpkm expression phenotype` (Weinberg 2016).
     # 249 = 245 + 4 for the dropseq expression phenotype (Urbonaite 2021).
-    assert len(lines) == 249
+    # 253 = 249 + 4 for McManus 2014's ribosome profiling translation phenotype (#1318).
+    assert len(lines) == 253
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [

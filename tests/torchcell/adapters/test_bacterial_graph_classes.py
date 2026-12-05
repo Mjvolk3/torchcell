@@ -1557,6 +1557,10 @@ NEW_CLASSES: dict[str, tuple[str, type[Any] | None]] = {
         "fitness contrast phenotype (chunked)",
         s.FitnessContrastPhenotype,
     ),
+    "ribosome profiling translation phenotype": (
+        "ribosome profiling translation phenotype (chunked)",
+        s.RibosomeProfilingTranslationPhenotype,
+    ),
     "microarray expression score phenotype": (
         "microarray expression score phenotype (chunked)",
         s.MicroarrayExpressionScorePhenotype,
@@ -1687,6 +1691,12 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "fitness contrast phenotype reference": (
             "_get_fitness_contrast_phenotype_reference_nodes"
         ),
+        "ribosome profiling translation phenotype (chunked)": (
+            "_ribosome_profiling_translation_phenotype_node"
+        ),
+        "ribosome profiling translation phenotype reference": (
+            "_get_ribosome_profiling_translation_phenotype_reference_nodes"
+        ),
         "microarray expression score phenotype (chunked)": (
             "_microarray_expression_score_phenotype_node"
         ),
@@ -1727,12 +1737,14 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # leaf, and the protein-fragment complementation leaf (#1457) follows the reporter
     # leaves, the other pooled-library readouts. Weinberg 2016's two RPKM leaves (#1519)
     # are appended last, then Urbonaite 2021's dropseq expression phenotype.
-    assert sources[-22:] == [
+    # McManus 2014's ribosome profiling translation phenotype (#1318).
+    assert sources[-23:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "mrna turnover phenotype",
         "mrna turnover contrast phenotype",
         "protein synthesis rate phenotype",
+        "ribosome profiling translation phenotype",
         "phosphosite intensity phenotype",
         "flux phenotype",
         "promoter activity phenotype",

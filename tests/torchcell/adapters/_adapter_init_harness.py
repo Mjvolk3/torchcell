@@ -107,6 +107,7 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.MorphologyPhenotype: "bacterial morphology phenotype",
     s.MrnaNumberFractionPhenotype: "mrna number fraction phenotype",
     s.FitnessContrastPhenotype: "fitness contrast phenotype",
+    s.RibosomeProfilingTranslationPhenotype: "ribosome profiling translation phenotype",
     s.SingleCellExpressionPhenotype: "single cell expression phenotype",
     s.DropSeqExpressionPhenotype: "dropseq expression phenotype",
     s.LifeCyclePhenotype: "life cycle phenotype",

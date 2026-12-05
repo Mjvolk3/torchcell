@@ -2694,7 +2694,7 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
         "provenance": Provenance(
             source_uri=(
                 "$DATA_ROOT/torchcell-raw/douglasFunctionalAnalysisBarcoder2012/si/"
-                "si11.xlsx (Table S11; raw mirror, retrieved from the PMC open-data "
+                "si16.xlsx (Table S11; raw mirror, retrieved from the PMC open-data "
                 "bucket https://pmc-oa-opendata.s3.amazonaws.com/PMC3464120.1/)"
             ),
             citation_key="douglasFunctionalAnalysisBarcoder2012",
@@ -2721,9 +2721,9 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
         "background_genes": frozenset(),
         "provenance": Provenance(
             source_uri=(
-                "$DATA_ROOT/torchcell-raw/douglasFunctionalAnalysisBarcoder2012/si/ "
-                "si10.xlsx (Table S10), si14.xlsx and si19.xlsx to si23.xlsx (Tables "
-                "S14 to S18); raw mirror, retrieved from the PMC open-data bucket "
+                "$DATA_ROOT/torchcell-raw/douglasFunctionalAnalysisBarcoder2012/si/"
+                "si15.xlsx (Table S10) and si19.xlsx to si23.xlsx (Tables S14 to "
+                "S18); raw mirror, retrieved from the PMC open-data bucket "
                 "https://pmc-oa-opendata.s3.amazonaws.com/PMC3464120.1/"
             ),
             citation_key="douglasFunctionalAnalysisBarcoder2012",
@@ -2860,7 +2860,7 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
         "provenance": Provenance(
             source_uri=(
                 "$DATA_ROOT/torchcell-raw/douglasFunctionalAnalysisBarcoder2012/si/"
-                "si14.xlsx (Table S14; raw mirror, retrieved from the PMC open-data "
+                "si19.xlsx (Table S14; raw mirror, retrieved from the PMC open-data "
                 "bucket https://pmc-oa-opendata.s3.amazonaws.com/PMC3464120.1/)"
             ),
             citation_key="douglasFunctionalAnalysisBarcoder2012",

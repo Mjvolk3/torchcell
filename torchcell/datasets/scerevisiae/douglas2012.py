@@ -509,7 +509,21 @@ FITNESS_DEFINITION = _paper(
     "average G values to the negative control",
     "Materials and Methods, 'Liquid growth curve assays'",
 )
-ASSAY_TEMPERATURE_C = 30.0
+HO_LOCUS = _paper(
+    "ho",
+    "carry a unique oligonucleotide identifier integrated at a neutral locus "
+    "([ho](http://www.yeastgenome.org/cgi-bin/locus.fpl?dbid=S000002386))",
+    "Introduction",
+    note="the Barcoder cassette's locus; the quote keeps the OCR's hyperlink markup",
+)
+ASSAY_TEMPERATURE = _paper(
+    30.0,
+    "in minimal galacose media and grown at 30",
+    "Materials and Methods, 'Liquid growth curve assays'",
+    note="30 is also stated for the spot dilutions (``SPOT_ASSAY``); the degree glyph "
+    "after 30 is the control character 0x01 in the OCR, so the quote stops before it",
+)
+ASSAY_TEMPERATURE_C: float = ASSAY_TEMPERATURE.value
 
 SOURCED_VALUES: tuple[SourcedValue, ...] = (
     POOL_MEDIA,
@@ -534,6 +548,8 @@ SOURCED_VALUES: tuple[SourcedValue, ...] = (
     GROWTH_CURVE_HOURS,
     TRIPLICATE,
     FITNESS_DEFINITION,
+    HO_LOCUS,
+    ASSAY_TEMPERATURE,
 )
 
 
@@ -693,7 +709,17 @@ def growth_curve_environment() -> Environment:
 # --------------------------------------------------------------------------- #
 # Genotype
 # --------------------------------------------------------------------------- #
+#: Table S1 (strain list), the source of the strain numbers and the collection label
+#: below. It is not read by a build; ``test_table_s1_states_the_strains`` re-reads
+#: the pinned workbook and checks every value here against its cells.
+TABLE_S1_RELPATH = "si/si6.xlsx"
+TABLE_S1_SHA256 = "1d68425a6e17fe9d8c3af077f637788e79913ed5614a0e983fd8c68a23725579"
+#: Table S1's ``Description`` of BY4741, verbatim.
+BARCODER_COLLECTION = "Barcoders v2"
+
 #: Query alleles as Table S1 writes them: ``column label -> (gene, strain)``.
+#: BY4923 is ``ura3D (Control)``, ``ura3D::NATMX``; BY4924 is ``dun1D``,
+#: ``dun1D::NATMX``.
 QUERY_STRAINS: dict[str, tuple[str, str]] = {
     "dun1": ("dun1", "BY4924"),
     "ura3": ("ura3", "BY4923"),
@@ -745,14 +771,14 @@ def genotype(identifier: str, gene: str | None, query: str | None) -> Genotype:
             provenance_gaps=[_placement_gap()],
         ),
         ReleasedIdentifierPerturbation(
-            systematic_gene_name="ho",
+            systematic_gene_name=HO_LOCUS.value,
             gene_namespace=SGD_S288C_NAMESPACE,
-            perturbed_gene_name="ho",
+            perturbed_gene_name=HO_LOCUS.value,
             identifier_kind="locus symbol, as the paper writes it",
             released_kind=ReleasedKind.deletion,
             strain_label=identifier if PROBE_SEPARATOR in identifier else None,
             cassette=BARCODER.value,
-            collection="Barcoder v2",
+            collection=BARCODER_COLLECTION,
             strain_id=QUERY_BACKGROUND.value,
         ),
     ]
@@ -1260,7 +1286,11 @@ class Douglas2012BarflexOverexpressionDataset(ExperimentDataset):
                 notes=[
                     "one record per released log2-ratio cell of Tables S10 and S14 "
                     "to S18; the difference columns are arithmetic on stored cells "
-                    "and are not stored"
+                    "and are not stored",
+                    "the two rows with an empty Table S17 MMS cell (YLR018C::BFLEX, "
+                    "YHR039C-A::BFLEX) carry a 'dun1(MMS)-dun1 (standard)' value equal "
+                    "to minus their stored standard value (-1.737, -1.7): the empty "
+                    "cell read as 0, so the difference holds no MMS measurement",
                 ],
             ),
         )

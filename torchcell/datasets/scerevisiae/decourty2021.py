@@ -59,7 +59,8 @@ RECORD = one numeric cell = one (target mutant x query screen)
   stated range (45 of "45-60 h"; 16 of "16-24 h" for the TETO2 screens).
 - PHENOTYPE: ``GeneInteractionPhenotype`` with ``gene_interaction`` the released
   log2(Q/R) (S3) or adjusted log2(Q/R) (S5), ``graph_level="edge"``, ``screen_id`` the
-  released column header, ``n_samples = 2`` screens. The source says each value
+  released column header (S3 headers without their ``_mean`` suffix, so one screen
+  carries the same id in both stores), ``n_samples = 2`` screens. The source says each value
   combines "at least two independent screens"; S2 lists 2 replicates for 139 screens,
   3 for 12 and 4 for 3, and no released column says how many replicates carried a
   given target, so the conservative lower end is stored. No p-value and no dispersion

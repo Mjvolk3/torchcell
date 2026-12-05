@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "gfp-fusion-fluorescence-abundance-and-protein-localization-leaves",
   "date": "2026-12-05",
-  "pr": null,
+  "pr": 1471,
   "author_kind": "agent",
   "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
   "python_version": "3.13.0",

@@ -655,3 +655,117 @@ def test_every_quote_is_in_the_mirrored_paper_text() -> None:
     )
     text = data.decode("utf-8")
     assert [k for k, v in d.SOURCED_VALUES.items() if v.quote not in text] == []
+
+
+# --------------------------------------------------------------------------- #
+# The verifier (the path the slurm build's ``--verify`` takes)
+# --------------------------------------------------------------------------- #
+VERIFIER_RULES = [
+    "structural",
+    "count",
+    "variant_replicate_uniqueness",
+    "value_fidelity",
+    "units_declared",
+    "interactors_are_on_the_genotype",
+    "replicate_design_is_stated",
+    "score_is_stated_or_gapped",
+    "released_values",
+    "count_coverage",
+]
+
+
+@pytest.mark.parametrize(
+    ("name", "dataset_class", "n_records"),
+    [
+        ("ppi_trans_diss2018", d.PpiTransDiss2018Dataset, 21),
+        ("ppi_cis_diss2018", d.PpiCisDiss2018Dataset, 15),
+    ],
+)
+def test_verify_build_passes_every_level_on_the_built_store(
+    name: str,
+    dataset_class: type[Any],
+    n_records: int,
+    data_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """L0 to L4 pass on each library's store, against the release read back from it.
+
+    21 = 3 replicates x (3 rows + 4 single mutants); 15 = 3 x (2 rows + 3 singles).
+    """
+    from torchcell.verification import runners
+
+    root = data_root / name
+    dataset = dataset_class(root=str(root))
+    assert len(dataset) == n_records
+    spec = dict(runners.PROTEIN_INTERACTION_SCORE_DATASETS[name])
+    spec["expected_count"] = n_records
+    monkeypatch.setitem(runners.PROTEIN_INTERACTION_SCORE_DATASETS, name, spec)
+    report = d.verify_build(str(root))
+    assert report.passed, [r.message for r in report.results if not r.passed]
+    assert report.dataset_name == dataset_class.__name__
+    assert [r.name for r in report.results] == VERIFIER_RULES
+    released = next(r for r in report.results if r.name == "released_values")
+    assert released.details["max_abs_delta"] == 0.0
+    assert released.details["n_records"] == n_records
+    assert released.details["n_released"] == n_records
+    coverage = next(r for r in report.results if r.name == "count_coverage")
+    assert coverage.details["n_with_counts"] == n_records
+
+
+def test_verify_build_fails_the_count_against_the_real_oracle(data_root: Path) -> None:
+    """With the registry's real count the synthetic store fails L1 ``count`` alone."""
+    root = data_root / "ppi_trans_diss2018"
+    d.PpiTransDiss2018Dataset(root=str(root))
+    report = d.verify_build(str(root), data_root=str(data_root))
+    assert [r.name for r in report.results if not r.passed] == ["count"]
+
+
+def test_verify_build_refuses_a_root_that_is_not_a_diss_store(data_root: Path) -> None:
+    """The gate is picked by the root's basename, so another name is an error."""
+    with pytest.raises(ValueError, match="is not a Diss 2018 store"):
+        d.verify_build(str(data_root / "trans"))
+
+
+def test_the_family_runner_writes_each_stores_report(
+    data_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``run_protein_interaction_score`` verifies both stores and writes both reports."""
+    from torchcell.verification import runners
+
+    counts = {"ppi_trans_diss2018": 21, "ppi_cis_diss2018": 15}
+    classes = {
+        "ppi_trans_diss2018": d.PpiTransDiss2018Dataset,
+        "ppi_cis_diss2018": d.PpiCisDiss2018Dataset,
+    }
+    monkeypatch.setitem(
+        runners.__dict__,
+        "PROTEIN_INTERACTION_SCORE_DATASETS",
+        {
+            name: {**spec, "root": name, "expected_count": counts[name]}
+            for name, spec in runners.PROTEIN_INTERACTION_SCORE_DATASETS.items()
+        },
+    )
+    for name, dataset_class in classes.items():
+        dataset_class(root=str(data_root / name))
+    assert runners.run_protein_interaction_score(str(data_root)) is True
+    out = capsys.readouterr().out
+    for name in counts:
+        assert (data_root / name / "preprocess" / "verification_report.json").is_file()
+    assert out.count("-> wrote") == 2
+
+
+def test_the_registry_counts_are_the_release_counts() -> None:
+    """Each oracle is 3 replicates x (released rows + single mutants) of its library."""
+    from torchcell.verification.runners import PROTEIN_INTERACTION_SCORE_DATASETS
+
+    assert {
+        name: spec["expected_count"]
+        for name, spec in PROTEIN_INTERACTION_SCORE_DATASETS.items()
+    } == {
+        "ppi_trans_diss2018": 3 * (d.TRANS.expected_rows + d.TRANS.expected_singles),
+        "ppi_cis_diss2018": 3 * (d.CIS.expected_rows + d.CIS.expected_singles),
+    }
+    assert {
+        name: spec["provenance"].sha256
+        for name, spec in PROTEIN_INTERACTION_SCORE_DATASETS.items()
+    } == {"ppi_trans_diss2018": d.TRANS_SHA256, "ppi_cis_diss2018": d.CIS_SHA256}

@@ -804,3 +804,26 @@ class PpiCisDiss2018Dataset(_Diss2018Dataset):
 
     def _pins(self) -> dict[str, str]:
         return dict(CIS_RAW_FILES)
+
+
+def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
+    """L0-L4 for one Diss 2018 store; the store is named by its root's basename.
+
+    Runs the pooled protein-interaction score verifier
+    (``torchcell.verification.protein_interaction_score``) with the registry entry of
+    the store at ``dataset_root``, re-reading the released table from that store's own
+    ``raw/`` directory. A root that is neither library's store is refused.
+    """
+    from torchcell.verification.runners import (
+        PROTEIN_INTERACTION_SCORE_DATASETS,
+        verify_protein_interaction_score_dataset,
+    )
+
+    name = osp.basename(osp.normpath(dataset_root))
+    if name not in PROTEIN_INTERACTION_SCORE_DATASETS:
+        raise ValueError(
+            f"{dataset_root!r} is not a Diss 2018 store: expected a root named one of "
+            f"{sorted(PROTEIN_INTERACTION_SCORE_DATASETS)}"
+        )
+    base = data_root or os.environ["DATA_ROOT"]
+    return verify_protein_interaction_score_dataset(name, base, abs_root=dataset_root)

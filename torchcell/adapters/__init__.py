@@ -136,6 +136,8 @@ from .desiqueira2025_proteome_percent_adapter import (
 from .desiqueira2025_titer_adapter import (
     IsoprenolTiterDeSiqueira2025Adapter as IsoprenolTiterDeSiqueira2025Adapter,
 )
+from .diss2018_adapter import PpiCisDiss2018Adapter as PpiCisDiss2018Adapter
+from .diss2018_adapter import PpiTransDiss2018Adapter as PpiTransDiss2018Adapter
 from .fang2025_adapter import (
     CrispriGuideFfaEnrichmentFang2025Adapter as CrispriGuideFfaEnrichmentFang2025Adapter,
 )
@@ -550,6 +552,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+diss2018_adapters = ["PpiTransDiss2018Adapter", "PpiCisDiss2018Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +680,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + diss2018_adapters
     + ecoli_adapters
     + pputida_adapters
 )

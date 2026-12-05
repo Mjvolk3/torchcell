@@ -3709,6 +3709,131 @@ def run_pooled_sort_seq(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Pooled protein-interaction score datasets (#1401): a protein-fragment
+# complementation selection read by sequencing, one record per variant per replicate.
+# --------------------------------------------------------------------------- #
+PROTEIN_INTERACTION_SCORE_DATASETS: dict[str, dict[str, Any]] = {
+    "ppi_trans_diss2018": {
+        "root": "data/torchcell/ppi_trans_diss2018",
+        "raw_mirror": "torchcell-raw/dissGeneticLandscapePhysical2018",
+        "variant_library": "trans",
+        # 3 replicates x (107,618 double-mutant rows + the 1,215 single mutants the
+        # rows print beside them): every released per-replicate measurement.
+        "expected_count": 326499,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/dissGeneticLandscapePhysical2018/si/si1.xlsx "
+                "(eLife Supplementary file 1, sheet table1.txt)"
+            ),
+            citation_key="dissGeneticLandscapePhysical2018",
+            sha256=("d5f722dd29dbfc72a9f7bd01b562650114ac052256e82ce41ea56fcd9549aa54"),
+            method=(
+                "one record per Fos x Jun variant per replicate competition: the "
+                "released deepPCA protein-protein interaction score with the input "
+                "and output unique-UMI counts behind it, double mutants row by row "
+                "and each single mutant once per replicate"
+            ),
+            page=(
+                "eLife 7:e32472 (doi:10.7554/eLife.32472); Materials and methods, "
+                "Supplementary file 1"
+            ),
+        ),
+    },
+    "ppi_cis_diss2018": {
+        "root": "data/torchcell/ppi_cis_diss2018",
+        "raw_mirror": "torchcell-raw/dissGeneticLandscapePhysical2018",
+        "variant_library": "cis",
+        # 3 replicates x (17,467 double-mutant rows + the 218 single mutants the rows
+        # print beside them): every released per-replicate measurement.
+        "expected_count": 53055,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/dissGeneticLandscapePhysical2018/si/si4.xlsx "
+                "(eLife Supplementary file 4, sheet Table4.txt)"
+            ),
+            citation_key="dissGeneticLandscapePhysical2018",
+            sha256=("71bac3f22a4ec2de1427b8588ed2695729a14235245aa22d6889843bea423676"),
+            method=(
+                "one record per Fos double or single mutant (wild-type Jun) per "
+                "replicate competition: the released deepPCA protein-protein "
+                "interaction score with the input and output unique-UMI counts behind "
+                "it, double mutants row by row and each single mutant once per "
+                "replicate"
+            ),
+            page=(
+                "eLife 7:e32472 (doi:10.7554/eLife.32472); Materials and methods, "
+                "Supplementary file 4"
+            ),
+        ),
+    },
+}
+
+
+def verify_protein_interaction_score_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One PROTEIN_INTERACTION_SCORE_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    verification entry point passes the store it just built. The released table is
+    re-read from the store's own ``raw/`` directory, so L2 compares the stored scores
+    and counts to the bytes the build consumed, and the provenance audits re-read the
+    paper in the library mirror.
+    """
+    import torchcell.datasets.scerevisiae.diss2018 as diss
+    from torchcell.verification.protein_interaction_score import (
+        RecordKey,
+        Released,
+        l2_released_values,
+        l4_count_coverage,
+        verify_protein_interaction_score_dataset_streaming,
+    )
+    from torchcell.verification.sourced import audit_sourced_value, library_available
+
+    spec = PROTEIN_INTERACTION_SCORE_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    dataset_class: type[Any] = {
+        "trans": diss.PpiTransDiss2018Dataset,
+        "cis": diss.PpiCisDiss2018Dataset,
+    }[spec["variant_library"]]
+    library = dataset_class.library
+    report = verify_protein_interaction_score_dataset_streaming(
+        lambda: stream_records(root),
+        dataset_name=dataset_class.__name__,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+    )
+    table = diss.read_release(osp.join(root, "raw", library.file_name), library)
+    released: dict[RecordKey, Released] = {}
+    for m in diss.measurements(table, library):
+        key: RecordKey = (
+            ((diss.FOS, ";".join(m.fos_ids)), (diss.JUN, ";".join(m.jun_ids))),
+            library.label,
+            m.replicate_id,
+        )
+        released[key] = (m.score, m.input_count, m.output_count)
+    report.add(l2_released_values(stream_records(root), released))
+    report.add(l4_count_coverage(stream_records(root)))
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in diss.SOURCED_VALUES.values():
+            report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_protein_interaction_score(data_root: str) -> bool:
+    """Verify pooled protein-interaction score datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in PROTEIN_INTERACTION_SCORE_DATASETS.items():
+        report = verify_protein_interaction_score_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Perturbation-on-segregant datasets (a CRISPRi guide on a haplotype mosaic)
 # --------------------------------------------------------------------------- #
 SEGREGANT_PERTURBATION_DATASETS: dict[str, dict[str, Any]] = {
@@ -5358,6 +5483,7 @@ def run_all(data_root: str) -> bool:
     phosphosite_ok = run_phosphosite_intensity(data_root)
     natural_isolate_panel_ok = run_natural_isolate(data_root)
     pooled_sort_seq_ok = run_pooled_sort_seq(data_root)
+    protein_interaction_score_ok = run_protein_interaction_score(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5387,6 +5513,7 @@ def run_all(data_root: str) -> bool:
         and phosphosite_ok
         and natural_isolate_panel_ok
         and pooled_sort_seq_ok
+        and protein_interaction_score_ok
     )
 
 

@@ -137,8 +137,7 @@ def built(
     cls = g.DegronChemicalInteractionGameiro2025Dataset
     monkeypatch.setattr(cls, "_read_release", lambda self: list(release_rows))
     monkeypatch.setattr(g, "verify_raw_files", lambda raw_dir, pins: None)
-    raw = tmp_path / "ds" / "raw"
-    raw.mkdir(parents=True)
+    _synthetic_mirror(tmp_path, monkeypatch, b"table s4 bytes")
     return cls(root=str(tmp_path / "ds"))
 
 

@@ -630,15 +630,21 @@ def _read_sheet(path: str, sheet: str, columns: list[str]) -> pd.DataFrame:
 
 
 def _as_float(df: pd.DataFrame, column: str, where: str) -> pd.Series:
-    """``column`` as finite floats; a blank or non-numeric cell is refused by name."""
-    values = pd.to_numeric(df[column], errors="coerce")
-    bad = ~np.isfinite(values.to_numpy(dtype=float))
+    """``column`` as finite floats; a blank or non-numeric cell is refused by name.
+
+    Each cell's text is parsed with Python's correctly rounded ``float``, so a stored
+    value is the released double. ``pd.to_numeric`` only finds the bad cells: its
+    parser is not correctly rounded and, on the pinned Dataset S1, turns the released
+    ``-0.00317719719138408`` into ``-0.003177197191384``.
+    """
+    text = df[column]
+    bad = ~np.isfinite(pd.to_numeric(text, errors="coerce").to_numpy(dtype=float))
     if bad.any():
         raise ReleaseFormatError(
             f"{where} column {column!r}: {int(bad.sum())} cells are not finite numbers "
-            f"(first: {df[column][bad].iloc[0]!r})"
+            f"(first: {text[bad].iloc[0]!r})"
         )
-    return values.astype(float)
+    return text.map(float).astype(float)
 
 
 def read_release(path: str, spec: WorkbookSpec) -> Release:

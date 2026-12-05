@@ -68,6 +68,20 @@ NOT STORED, AND WHY.
 - Supplementary Data 2 (``si5.xlsx``): the functional category gene lists, an annotation
   and not a measurement. Supplementary Data 4 (``si7.xlsx``): amino-acid totals computed
   from Supplementary Data 1 and protein sequences, a derived quantity.
+- Supplementary Software (``si8.zip``, the authors' analysis inputs, not in the raw
+  mirror): ``TotalProteinMeasured.csv`` holds 59 total-protein fractions, ``S1`` ..
+  ``S59``; the triples of ``S1`` .. ``S27`` average to the nine means of Supplementary
+  Table 6, so 27 of them are the per-sample total protein content of these records and
+  32 (``S28`` .. ``S59``) name no condition. No served leaf states a protein mass
+  fraction of dry weight, so the 27 wait for an owner decision. The archive also carries
+  the MaxQuant protein groups Supplementary Data 1 was computed from, model-derived
+  fluxes (3,493 reactions x 9 rates) and a copy of the Supplementary Data 3 mRNA table.
+- Supplementary Table 6 (``si1.pdf``): nine condition means and SDs of total protein
+  content and specific growth rate, aggregates of the per-sample values above.
+- Deposits outside the SI, not mirrored: RNA-seq reads (SRA PRJNA523289), proteome and
+  phosphoproteome raw spectra (PRIDE PXD012891), metabolome (MetaboLights MTBLS697 and
+  the authors' GitHub). The phosphoproteome and metabolome values live in those
+  deposits and are follow-ups, not this class.
 
 DATA. The one consumed file is ``si/si4.xlsx`` of the raw mirror, pinned by sha256; the
 column descriptions quoted here are ``si/si3.docx`` of the same mirror.
@@ -189,6 +203,42 @@ EXPECTED_EMPTY_CELLS = 17616
 UNSTORED_TRANSCRIPTOME_FILE = "si/si6.xlsx"
 UNSTORED_TRANSCRIPTOME_PROFILES = 9
 UNSTORED_TRANSCRIPTOME_MRNAS = 5401
+#: The rest of the release this class does not store, each with its count.
+ALSO_NOT_STORED: tuple[dict[str, Any], ...] = (
+    {
+        "file": "si/si8.zip (Supplementary Software) TotalProteinMeasured.csv",
+        "values": 59,
+        "of_which_these_samples": 27,
+        "rule": "no_served_leaf_for_total_protein_fraction",
+        "description": "per-sample total protein fraction; S1..S27 triples average to "
+        "Supplementary Table 6, S28..S59 name no condition",
+    },
+    {
+        "file": "si/si1.pdf Supplementary Table 6",
+        "values": 36,
+        "rule": "aggregate_of_unstored_per_sample_values",
+        "description": "nine condition means and SDs of total protein content and of "
+        "the specific growth rate",
+    },
+    {
+        "file": "si/si5.xlsx (Supplementary Data 2)",
+        "values": 3556,
+        "rule": "annotation_not_measurement",
+        "description": "functional category gene lists, 3,556 gene rows over 12 sheets",
+    },
+    {
+        "file": "si/si7.xlsx (Supplementary Data 4)",
+        "values": None,
+        "rule": "derived_from_stored_values",
+        "description": "amino-acid totals computed from Supplementary Data 1",
+    },
+    {
+        "file": "PRJNA523289, PXD012891, MTBLS697 (not mirrored)",
+        "values": None,
+        "rule": "outside_the_si_follow_up",
+        "description": "RNA-seq reads, proteome and phosphoproteome spectra, metabolome",
+    },
+)
 
 TEMPERATURE_C = 30.0
 PH = 4.5
@@ -348,7 +398,10 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         _Q_DATA_1_TRIPLICATE,
         note="the nine values are the workbook's own second header row ('μ = 0.027h-1' "
         f".. 'μ = 0.379h-1' in {DATA_MIRROR_RELPATH}, sha256 {DATA_SHA256}), each "
-        "printed over its three sample columns",
+        "printed over its three sample columns; they are the measured specific growth "
+        "rates (Supplementary Table 6 prints each as AVG +/- SD of the triplicate), and "
+        "the paper states no per-condition dilution-rate setpoint beyond 'from 0.025 to "
+        "~0.4' and the reference D = 0.1, so the measured rate is the stated value",
     ),
     "feed_glucose_g_per_l": _paper(FEED_GLUCOSE_G_PER_L, _Q_FEED),
     "replicate_kind": _paper("biological", _Q_TRIPLICATE),
@@ -940,6 +993,7 @@ class ProteomeXia2022Dataset(ExperimentDataset):
                             "new leaf and wait for an owner decision"
                         ),
                     },
+                    "also_not_stored": list(ALSO_NOT_STORED),
                     "notes": [
                         "an empty sample cell is a key absence in that sample's "
                         "record, never a stored zero",

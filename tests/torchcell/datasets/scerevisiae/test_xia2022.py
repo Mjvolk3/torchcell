@@ -464,6 +464,14 @@ def test_process_builds_one_record_per_sample_column(
     assert ledger["dropped_values"] == 0
     assert ledger["not_stored"]["profiles"] == 9
     assert ledger["not_stored"]["mrnas"] == 5401
+    also = {entry["rule"]: entry["values"] for entry in ledger["also_not_stored"]}
+    assert also == {
+        "no_served_leaf_for_total_protein_fraction": 59,
+        "aggregate_of_unstored_per_sample_values": 36,
+        "annotation_not_measurement": 3556,
+        "derived_from_stored_values": None,
+        "outside_the_si_follow_up": None,
+    }
     sourced = json.loads((preprocess / "sourced_values.json").read_text())
     assert set(sourced) == set(xia.SOURCED_VALUES)
     identifiers = pd.read_csv(preprocess / "protein_identifiers.csv")

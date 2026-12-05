@@ -48,3 +48,7 @@ are now typed `ProvenanceGap`s (the choe2019 precedent), and the dev store was r
 (slurm job 8529, `--retire-existing --verify`). Three quotes were reopened in the mirror
 and are verbatim: the strain (paper.md, Reporting Summary), the competition medium
 (si1.docx) and the GB1 in vitro sentence (paper.md, with its no-break space).
+
+Family runner `run_protein_fragment_complementation` on the rebuilt store: slurm job 8531,
+47 min, exit 0, every L0 to L3 check passed (112,038 records typed or gapped, 21 quotes
+verbatim); no genome-reference finding was raised.

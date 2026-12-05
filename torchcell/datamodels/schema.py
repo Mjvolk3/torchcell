@@ -12273,6 +12273,140 @@ class PooledSortSeqExpressionExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# begin ADDITIVE (#1427 Renganaath 2020): a POOLED barcode-count reporter readout.
+#
+# A barcode-count massively parallel reporter assay reads a whole promoter library at
+# once without sorting anything: every construct carries random barcodes transcribed in
+# the reporter's 3' end, the pooled culture's reporter mRNA and its plasmid DNA are each
+# amplified and sequenced, and what the release carries per library sequence and sample
+# is two integers, the barcode reads counted in RNA and in DNA. Neither served reporter
+# leaf holds that:
+#
+#   - ``PromoterActivityPhenotype`` is an arrayed library whose required ``well_id`` is
+#     its L1 identity; a pooled library has no well.
+#   - ``PooledSortSeqExpressionPhenotype`` is the pooled sibling by FLUORESCENCE: one
+#     float, the read-weighted mean of sort-bin indices, on a scale the sorter sets. A
+#     barcode count is another physical measurement (sequenced reporter transcripts and
+#     plasmid molecules, no fluorescence, no bins), and the released quantity is a pair
+#     of counts, so storing it in ``expression_level`` would need a ratio the release
+#     does not carry and would change what that field means.
+#
+# So this is a third sibling under ``Phenotype``. The counts are stored as released; the
+# expression metric a model wants (a log RNA/DNA ratio, with its library-size
+# normalization) is computed from them downstream, never at load time.
+# --------------------------------------------------------------------------- #
+class PooledBarcodeMpraPhenotype(Phenotype, ModelStrict):
+    """Barcode reads of ONE library sequence in the RNA and the DNA of ONE sample.
+
+    For a barcode-count massively parallel reporter assay (Renganaath 2020): the strain
+    carries a reporter whose promoter holds the library sequence and whose transcript
+    carries a random barcode; reporter cDNA and plasmid DNA of one pooled culture are
+    amplified over the barcode and sequenced; and the counts of all barcodes assigned to
+    one library sequence are summed. ``rna_count`` is that sum in the RNA library and
+    ``dna_count`` the sum in the DNA library of the same sample, both as released.
+
+    The measured entity is the SEQUENCE, as in the sort-seq sibling: ``sequence_id`` is
+    the source's own identifier of it, verbatim, and the bases live on the genotype
+    (``VariablePromoterReporterPerturbation.promoter_sequence``). ``library_id`` is the
+    source's label for the library the sequence was cloned and assayed in.
+    ``replicate_id`` is the source's label of the sample (one culture's RNA and DNA
+    libraries, or one technical replicate of them), so one record is one sequence in one
+    released sample and replicates are never collapsed.
+
+    A count of zero is a measurement and is stored as 0. A cell the release leaves EMPTY
+    is not zero: the sample's library was not sequenced (Renganaath 2020: "For two out
+    of twelve TSS samples and two out of six Upstream samples, DNA counts were
+    unavailable"), so the count is ``None`` beside a ``ProvenanceGap`` on that field,
+    never a refused record and never a count borrowed from another sample.
+
+    There is no ``label_statistic_name``: a count of one sample has no dispersion of
+    its own, and the replicate structure is the set of records sharing a
+    ``sequence_id``.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "rna_count"
+    label_statistic_name: str | None = None
+
+    rna_count: int | None = Field(
+        description="barcode reads of this sequence in the sample's RNA (reporter cDNA) "
+        "library, summed over the sequence's barcodes, as released; None only beside a "
+        "ProvenanceGap, for a release cell that is empty"
+    )
+    dna_count: int | None = Field(
+        description="barcode reads of this sequence in the sample's plasmid DNA "
+        "library, summed over the sequence's barcodes, as released; None only beside a "
+        "ProvenanceGap, for a release cell that is empty"
+    )
+    sequence_id: str = Field(
+        description="the source's own identifier of the measured sequence, verbatim; "
+        "the identity key a pooled library has in place of a well"
+    )
+    library_id: str | None = Field(
+        default=None,
+        description="the source's own label for the library this sequence was cloned "
+        "and assayed in (e.g. Renganaath 2020 sheet 'TSS'); None when unreleased",
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE released sample this record's counts come from: the "
+        "source's own sample label (e.g. Renganaath 2020 'TSS_2016_1'). It joins the L1 "
+        "uniqueness key, so the samples of one sequence stay distinct records. None on "
+        "a record that states an aggregate over samples.",
+    )
+    reporter_gene: str = Field(
+        description="the reporter the library sequence drives, verbatim (e.g. 'yEGFP')"
+    )
+    count_units: str = Field(
+        description="human-readable definition of what one count is: which reads were "
+        "counted, how barcodes were assigned and how they were aggregated"
+    )
+
+    @field_validator("rna_count", "dna_count")
+    def validate_count(cls, v: int | None) -> int | None:
+        """A released count is a non-negative integer (zero reads is a measurement)."""
+        if v is not None and v < 0:
+            raise ValueError(f"a barcode count is a non-negative integer, got: {v}")
+        return v
+
+    @model_validator(mode="after")
+    def _check(self) -> "PooledBarcodeMpraPhenotype":
+        """Value-or-gap on both counts, and non-empty identifiers."""
+        _require_value_or_gap(self, ("rna_count", "dna_count"))
+        if not self.sequence_id.strip():
+            raise ValueError("sequence_id cannot be empty")
+        if self.library_id is not None and not self.library_id.strip():
+            raise ValueError("library_id is a released label or None, never blank")
+        if self.replicate_id is not None and not self.replicate_id.strip():
+            raise ValueError("replicate_id is a released label or None, never blank")
+        if not self.reporter_gene.strip():
+            raise ValueError("reporter_gene cannot be empty")
+        if not self.count_units.strip():
+            raise ValueError("count_units cannot be empty")
+        return self
+
+
+class PooledBarcodeMpraExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a pooled barcode-count reporter experiment."""
+
+    experiment_reference_type: str = "pooled_barcode_mpra"
+    phenotype_reference: PooledBarcodeMpraPhenotype
+
+
+class PooledBarcodeMpraExperiment(Experiment, ModelStrict):
+    """Experiment counting one library sequence's barcodes in one pooled sample."""
+
+    experiment_type: str = "pooled_barcode_mpra"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: PooledBarcodeMpraPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# end ADDITIVE (#1427)
+# --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
 # begin ADDITIVE (#990 Zhang 2020): a BIOSENSOR fluorescence readout.
 #
 # Zhang 2020's reporter is a trpR-based biosensor: its GFP reports the strain's
@@ -13406,6 +13540,7 @@ PhenotypeType = (
     | FluxPhenotype
     | PromoterActivityPhenotype
     | PooledSortSeqExpressionPhenotype  # Vaishnav 2022 (#991)
+    | PooledBarcodeMpraPhenotype  # Renganaath 2020 (#1427)
     | BiosensorFluorescencePhenotype  # Zhang 2020 (#990)
     | MorphologyPhenotype  # issue #774
     | MrnaNumberFractionPhenotype  # issue #854
@@ -13446,6 +13581,7 @@ ExperimentType = (
     | FluxExperiment
     | PromoterActivityExperiment
     | PooledSortSeqExpressionExperiment  # Vaishnav 2022 (#991)
+    | PooledBarcodeMpraExperiment  # Renganaath 2020 (#1427)
     | BiosensorFluorescenceExperiment  # Zhang 2020 (#990)
     | GradedGeneEssentialityExperiment  # #909
     | PhosphositeIntensityExperiment  # issue #921
@@ -13489,6 +13625,7 @@ ExperimentReferenceType = (
     | FluxExperimentReference
     | PromoterActivityExperimentReference
     | PooledSortSeqExpressionExperimentReference  # Vaishnav 2022 (#991)
+    | PooledBarcodeMpraExperimentReference  # Renganaath 2020 (#1427)
     | BiosensorFluorescenceExperimentReference  # Zhang 2020 (#990)
     | GradedGeneEssentialityExperimentReference  # #909
     | PhosphositeIntensityExperimentReference  # issue #921
@@ -13532,6 +13669,7 @@ EXPERIMENT_TYPE_MAP = {
     "flux": FluxExperiment,
     "promoter_activity": PromoterActivityExperiment,
     "pooled_sort_seq_expression": PooledSortSeqExpressionExperiment,  # #991
+    "pooled_barcode_mpra": PooledBarcodeMpraExperiment,  # #1427
     "biosensor_fluorescence": BiosensorFluorescenceExperiment,  # #990
     "graded_gene_essentiality": GradedGeneEssentialityExperiment,
     # --- begin #770: the protein fold-change family ---
@@ -13586,6 +13724,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pooled_sort_seq_expression": (  # #991
         PooledSortSeqExpressionExperimentReference
     ),
+    "pooled_barcode_mpra": PooledBarcodeMpraExperimentReference,  # #1427
     "biosensor_fluorescence": BiosensorFluorescenceExperimentReference,  # #990
     "graded_gene_essentiality": (GradedGeneEssentialityExperimentReference),
     # --- begin #770: the protein fold-change family ---

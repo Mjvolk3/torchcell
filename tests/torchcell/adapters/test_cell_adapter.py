@@ -409,6 +409,7 @@ NODE_METHODS = [
     "flux phenotype (chunked)",
     "promoter activity phenotype (chunked)",
     "pooled sort seq expression phenotype (chunked)",
+    "pooled barcode mpra phenotype (chunked)",
     "biosensor fluorescence phenotype (chunked)",
     "bacterial morphology phenotype (chunked)",
     "mrna number fraction phenotype (chunked)",
@@ -441,6 +442,7 @@ NODE_METHODS = [
     "flux phenotype reference",
     "promoter activity phenotype reference",
     "pooled sort seq expression phenotype reference",
+    "pooled barcode mpra phenotype reference",
     "biosensor fluorescence phenotype reference",
     "bacterial morphology phenotype reference",
     "mrna number fraction phenotype reference",
@@ -476,7 +478,7 @@ EDGE_METHODS = [
 def test_supported_method_names_are_the_registration_tables_in_order(
     recorder: _WandbRecorder,
 ) -> None:
-    """85 node methods and 17 edge methods, in the order ``__init__`` registers them;
+    """87 node methods and 17 edge methods, in the order ``__init__`` registers them;
     every "(chunked)" name maps to a decorated handler and every other name to a
     ``_get_`` collector, which is how ``get_nodes`` routes them.
     """

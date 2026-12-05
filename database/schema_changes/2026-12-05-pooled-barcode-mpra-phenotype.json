@@ -1,0 +1,426 @@
+{
+  "record_version": 1,
+  "slug": "pooled-barcode-mpra-phenotype",
+  "date": "2026-12-05",
+  "pr": 1440,
+  "author_kind": "agent",
+  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "1d8a1736b2cf82192f9d6964c0a3a0feab21d1b050648ca75953141fb886efb9",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'pooled_barcode_mpra': PooledBarcodeMpraExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "8203cfd7ea429df446f15340306e5eaa4a5b6f7eb88747261939e220a801ab78",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'pooled_barcode_mpra': PooledBarcodeMpraExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "1c54d803f841d49a60a98e232c101cbf129e71e5e74585002bb3526a7866bf12",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['PooledBarcodeMpraExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "be06fb5f553efd7e01bd35bee5af4aac7ba9d65759ecd0e74a06cd95eca684d8",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['PooledBarcodeMpraExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "1d1dcc941d5267f5d70f56f48e97a254b57ef2a2c046f69524164c2860e021c2",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['PooledBarcodeMpraPhenotype']"
+      ]
+    },
+    {
+      "symbol": "PooledBarcodeMpraExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "2e6fa74f2c0e5048df0bab5255d5944601aa3cadfdc943030fed1673cafded5d",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "PooledBarcodeMpraExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "4f406893a132a88316e4b6e2b2576209ac158af5673656678fac7826a6b01b6f",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "PooledBarcodeMpraPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "e55bf6d955d6a9346891687aa7c0318d6e05a37186774fa0324f9ffdd4ee46bd",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Renganaath 2020 (#1427) releases, per promoter oligo and per sample, two integers: the barcode reads counted in the pooled culture's reporter RNA and in its plasmid DNA, summed over the oligo's barcodes (Supplementary file 2, 16,055 oligo rows over 20 samples). No served phenotype holds that pair.\n\nPromoterActivityPhenotype is an arrayed reporter library whose required well_id is its L1 identity, and a pooled library has no well. PooledSortSeqExpressionPhenotype is pooled, but its measurement is fluorescence: one float, the read-weighted mean of sort-bin indices on a scale the sorter sets. A barcode-count MPRA sorts nothing and reads no fluorescence; it sequences reporter transcripts and plasmid molecules, and the released quantity is a count pair. Schema-change policy rule 6 places a new type by the physical measurement and the released quantity, and both differ here, so this is a separate sibling leaf under Phenotype, PooledBarcodeMpraPhenotype, with its experiment pair.\n\nThe leaf stores what the release carries and nothing derived: rna_count and dna_count as non-negative integers (zero is a measurement), each value-or-gap so a cell the release leaves empty (the four samples whose DNA library failed) is None beside a typed ProvenanceGap instead of a refused record or a borrowed count; sequence_id, library_id and replicate_id as the source's own labels, so one record is one sequence in one released sample and replicates are never collapsed. The expression metric (a log RNA/DNA ratio with library-size normalization) is a modeling-time computation over the stored counts. There is no label statistic because one sample's count has no dispersion of its own.\n\nThe change is additive: three new classes and one new member in each of the five type unions and maps. No existing class, field, validator or enum member changes, so no stored record of any served dataset serializes differently; the unions' fingerprints move only by the gained member. The genotype reuses the served VariablePromoterReporterPerturbation unchanged.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "the reporter is read as barcoded mRNA, not as fluorescence",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "renganaathSystematicIdentificationCisregulatory2020",
+        "sha256": "d58085183efce8411b59e85ea8eee528062d3b00bb90a4cb2e46f7370dc58bd7",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "we measured reporter gene expression by quantifying yEGFP mRNA instead of fluorescence signal",
+      "note": "Materials and methods, Reporter design: why the sort-seq fluorescence leaf does not fit."
+    },
+    {
+      "value": "the measured number is a read count of annotated barcodes",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "renganaathSystematicIdentificationCisregulatory2020",
+        "sha256": "d58085183efce8411b59e85ea8eee528062d3b00bb90a4cb2e46f7370dc58bd7",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "In each sample, we counted the number of reads that contained a unique barcode. Only barcodes that had been previously observed in the annotation runs were retained.",
+      "note": "Materials and methods, Barcode counting: defines count_units."
+    },
+    {
+      "value": "counts are released per oligo as sums over its barcodes, in RNA and in DNA",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "renganaathSystematicIdentificationCisregulatory2020",
+        "sha256": "d58085183efce8411b59e85ea8eee528062d3b00bb90a4cb2e46f7370dc58bd7",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "ratio of summed RNA counts of all barcodes assigned to a given oligo, divided by the summed DNA counts",
+      "note": "Barcode counting: the ratio is the paper's derived metric; the release (Supplementary file 2, 'Oligo counts per replicate') carries the two sums."
+    },
+    {
+      "value": "some DNA counts do not exist, which is why dna_count is value-or-gap",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "renganaathSystematicIdentificationCisregulatory2020",
+        "sha256": "d58085183efce8411b59e85ea8eee528062d3b00bb90a4cb2e46f7370dc58bd7",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "For two out of twelve TSS samples and two out of six Upstream samples, DNA counts were unavailable.",
+      "note": "Barcode counting: the count file leaves those four DNA columns empty."
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store log2(RNA/DNA) in the served PooledSortSeqExpressionPhenotype.expression_level, with a new ReporterReadout member.",
+      "why_rejected": "The release carries counts, not the ratio, so the loader would compute a modeled quantity before the data enters (zero DNA counts and four missing DNA libraries each need a modeling choice), and the two integers the authors released would not be stored. expression_level would also come to mean either a sort-bin index or a log count ratio depending on the readout tag, a field-meaning change on a served class."
+    },
+    {
+      "alternative": "Make PromoterActivityPhenotype.well_id optional and store a count there.",
+      "why_rejected": "well_id is that served class's L1 identity rule (Mohiuddin 2022); loosening it is field_required_loosened for a source that has no well, and its fields describe a per-well fluorescence reading, not a count pair."
+    },
+    {
+      "alternative": "Add optional rna_count / dna_count fields to PooledSortSeqExpressionPhenotype.",
+      "why_rejected": "Its required expression_level, readout and expression_units would all be gaps on every barcode-count record, so the class would hold two measurements with disjoint field sets; rule 6 makes a different physical measurement its own leaf."
+    },
+    {
+      "alternative": "Store only the limma allele contrasts (logFC per variant) the paper analyzes.",
+      "why_rejected": "They are an analysis of the counts, not the measurement, and a contrast between two constructs has no served leaf either; the counts they were fitted to are the per-record data the release carries."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/renganaath2020.py",
+      "dataset_classes": [
+        "PooledBarcodeMpraRenganaath2020Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "PooledBarcodeMpraExperiment",
+        "PooledBarcodeMpraExperimentReference",
+        "PooledBarcodeMpraPhenotype"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

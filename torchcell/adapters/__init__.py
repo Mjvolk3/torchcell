@@ -38,6 +38,7 @@ from .bennett2001_adapter import (
 )
 from .blank2005_flux_adapter import FluxBlank2005Adapter as FluxBlank2005Adapter
 from .bloom2019_adapter import Bloom2019Adapter as Bloom2019Adapter
+from .boer2010_adapter import MetabolomeBoer2010Adapter as MetabolomeBoer2010Adapter
 from .boocock2025_adapter import Boocock2025Adapter as Boocock2025Adapter
 from .borchert2023_adapter import (
     RbTnseqBorchert2023Adapter as RbTnseqBorchert2023Adapter,
@@ -753,6 +754,8 @@ bloom2013_adapters = ["SegregantGrowthBloom2013Adapter"]
 
 bloom2025_adapters = ["CrispriSegregantGoldstein2025Adapter"]
 
+boer2010_adapters = ["MetabolomeBoer2010Adapter"]
+
 brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
 christiano2014_adapters = ["ProteinTurnoverChristiano2014Adapter"]
@@ -966,6 +969,7 @@ __all__ = (
     + bennett2001_adapters
     + bloom2013_adapters
     + bloom2025_adapters
+    + boer2010_adapters
     + brogaard2012_adapters
     + christiano2014_adapters
     + domingo2018_adapters

@@ -1139,6 +1139,37 @@ METABOLITE_DATASETS: dict[str, dict[str, Any]] = {
             page="eLife 10:e65722; Supplementary File 1d",
         ),
     },
+    "metabolome_boer2010": {
+        "root": "data/torchcell/metabolome_boer2010",
+        # One record per released Data Set 2 row: 104 experimental samples + 32 samples
+        # of the phosphate-limited reference chemostats, nothing dropped or merged.
+        "expected_count": 136,
+        # Normalized ion counts against the mean of the two paired reference samples.
+        "reference_centered": False,
+        # Must equal the loader's MEASUREMENT_TYPES values: the two harvest methods are
+        # two quantities and a record's reference shares its method.
+        "protocol_measurement_types": frozenset(
+            {
+                "lcms_ms_normalized_ion_count_floor_300_vacuum_filtration",
+                "lcms_ms_normalized_ion_count_floor_300_methanol_quench_pellet",
+            }
+        ),
+        # Three strains across 25 chemostats sampled four times each: one strain is in
+        # many records, told apart by the released row label (replicate_id), which
+        # joins the L1 uniqueness key.
+        "provenance": Provenance(
+            source_uri="https://pmc-oa-opendata.s3.amazonaws.com/PMC2801714.1/E09-07-0597_Data_Set_2.txt",
+            citation_key="boerGrowthlimitingIntracellularMetabolites2010",
+            sha256="9104f7fa0a24d3bd34f58f542ec9151009ff3e1d1ab6e0723b0b25cbbd478e6c",
+            method=(
+                "LC-MS/MS normalized ion counts (floor 300) of nutrient-limited "
+                "chemostats, vacuum filtration and methanol-quench pellet kept separate; "
+                "one record per released sample, reference chemostat samples included, "
+                "vs the mean of the two date- and method-matched reference samples"
+            ),
+            page="Mol Biol Cell 21:198 Supplemental Data Set 2",
+        ),
+    },
 }
 
 

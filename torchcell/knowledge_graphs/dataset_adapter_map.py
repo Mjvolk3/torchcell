@@ -141,6 +141,7 @@ from torchcell.adapters import (
     MetaboliteIntensityRapp2026Adapter,
     MetaboliteProductionPhaseMenasalvas2025Adapter,
     MetaboliteZelezniak2018Adapter,
+    MetabolomeBoer2010Adapter,
     MetabolomeBrunk2016Adapter,
     MetabolomeFuhrer2017Adapter,
     MetabolomeIshii2007Adapter,
@@ -458,6 +459,7 @@ from torchcell.datasets.scerevisiae.bennett2001 import (
 from torchcell.datasets.scerevisiae.blank2005 import FluxBlank2005Dataset
 from torchcell.datasets.scerevisiae.bloom2013 import SegregantGrowthBloom2013Dataset
 from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
+from torchcell.datasets.scerevisiae.boer2010 import MetabolomeBoer2010Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
 from torchcell.datasets.scerevisiae.brauer2008 import MicroarrayBrauer2008Dataset
 from torchcell.datasets.scerevisiae.brogaard2012 import (
@@ -781,6 +783,7 @@ dataset_adapter_map: dict[type, type] = {
     GfpAbundanceYofe2016Dataset: GfpAbundanceYofe2016Adapter,
     HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
     IsolateBarseqDutta2026Dataset: IsolateBarseqDutta2026Adapter,
+    MetabolomeBoer2010Dataset: MetabolomeBoer2010Adapter,
     MicroarrayBrauer2008Dataset: MicroarrayBrauer2008Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,

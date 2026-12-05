@@ -25,6 +25,7 @@ from .bloom2013 import (
     SegregantGrowthBloom2013Dataset as SegregantGrowthBloom2013Dataset,
 )
 from .bloom2019 import Bloom2019Dataset as Bloom2019Dataset
+from .boer2010 import MetabolomeBoer2010Dataset as MetabolomeBoer2010Dataset
 from .boocock2025 import Boocock2025Dataset as Boocock2025Dataset
 from .brauer2008 import MicroarrayBrauer2008Dataset as MicroarrayBrauer2008Dataset
 from .brogaard2012 import (
@@ -414,6 +415,8 @@ bloom2013_datasets = ["SegregantGrowthBloom2013Dataset"]
 
 bloom2025_datasets = ["CrispriSegregantGoldstein2025Dataset"]
 
+boer2010_datasets = ["MetabolomeBoer2010Dataset"]
+
 brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
 christiano2014_datasets = ["ProteinTurnoverChristiano2014Dataset"]
@@ -548,6 +551,7 @@ __all__ = (
     + blank_datasets
     + bloom2013_datasets
     + bloom2025_datasets
+    + boer2010_datasets
     + brauer2008_datasets
     + christiano2014_datasets
     + dong_datasets

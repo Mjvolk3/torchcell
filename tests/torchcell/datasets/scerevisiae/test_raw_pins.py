@@ -104,7 +104,6 @@ def _pins_from_constants(
             raw.name: raw.sha256 for raw in m.RAW_FILES
         },
         "AminoAcidCooper2010Dataset": lambda: {m.TABLE4_NAME: m.TABLE4_SHA256},
-        "MetabolomeBoer2010Dataset": lambda: {m.DATASET2_NAME: m.DATASET2_SHA256},
         **{
             name: lambda: {
                 m.TABLES_FILENAME: m.TABLES_SHA256,
@@ -374,6 +373,7 @@ def _pins_from_constants(
             m.TABLE_S5.filename: m.TABLE_S5.sha256
         },
         "ProteomeLahtvee2017Dataset": lambda: {m.TABLE_S3.filename: m.TABLE_S3.sha256},
+        "MetabolomeBoer2010Dataset": lambda: {m.DATASET2_NAME: m.DATASET2_SHA256},
     }
     return by_class[cls.__name__]()
 

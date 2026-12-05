@@ -2543,6 +2543,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "metabolite_intensity_rapp2026": 822,
         # Yu 2021 sheet 1d: one record per chemostat culture with amino acid data.
         "amino_acid_yu2021": 27,
+        "metabolome_boer2010": 136,
     }
     assert {
         name
@@ -2577,6 +2578,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     } == {
         "metabolite_zelezniak2018",
         "amino_acid_mulleder2016",
+        # Boer 2010: vacuum filtration and methanol-quench pellet are two quantities.
+        "metabolome_boer2010",
         "metabolome_fuhrer2017",
     }
     assert _oracles(runners.PROTEIN_DATASETS) == {
@@ -2917,7 +2920,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # EXPRESSION_SCORE_DATASETS
         + 1  # EXPRESSION_RATIO_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
-        + 15  # METABOLITE_DATASETS
+        + 16  # METABOLITE_DATASETS
         + 22  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
         + 38  # ENVIRONMENT_RESPONSE_DATASETS

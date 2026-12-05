@@ -822,6 +822,7 @@ class _Decourty2021Dataset(ExperimentDataset):
 class DmiDecourty2021Dataset(_Decourty2021Dataset):
     """Supplementary Table S3: the average log2(Q/R) of each (target, screen)."""
 
+    organism = Organism.scerevisiae
     MEMBER = S3_MEMBER
     SHEET = S3_SHEET
 
@@ -841,6 +842,7 @@ class DmiDecourty2021Dataset(_Decourty2021Dataset):
 class DmiPleiotropyCorrectedDecourty2021Dataset(_Decourty2021Dataset):
     """Supplementary Table S5: the pleiotropy-adjusted log2(Q/R) of each cell."""
 
+    organism = Organism.scerevisiae
     MEMBER = S5_MEMBER
     SHEET = S5_SHEET
 

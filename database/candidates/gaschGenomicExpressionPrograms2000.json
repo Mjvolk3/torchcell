@@ -13,46 +13,32 @@
     },
     {
       "gate": "G2",
-      "outcome": "blocked",
-      "reason": "assembly_set (composed: hosts named by the paper): DBY7286 (background not stated in the paper): no tier set",
-      "evidence": [
-        {
-          "value": "host strain, background not stated",
-          "provenance": {
-            "source_uri": "paper.md",
-            "citation_key": "gaschGenomicExpressionPrograms2000",
-            "sha256": "e22b3e01f5664a00b9a6fdcd4c78bacd5803e5c31f285f45b98c47a871a98fbb",
-            "method": null,
-            "page": null,
-            "retrieved": null
-          },
-          "quote": "Wild-type DBY7286 cells harboring each plasmid",
-          "note": null
-        }
-      ],
+      "outcome": "fail",
+      "reason": "assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+      "evidence": [],
       "issue": null,
-      "blocked_kind": "provision"
+      "blocked_kind": null
     },
     {
       "gate": "G3",
-      "outcome": "unmeasured",
-      "reason": "not evaluated: G2 stopped the run",
+      "outcome": "pass",
+      "reason": "5 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
     },
     {
       "gate": "G4",
-      "outcome": "unmeasured",
-      "reason": "not evaluated: G2 stopped the run",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
     },
     {
       "gate": "G5",
-      "outcome": "unmeasured",
-      "reason": "not evaluated: G2 stopped the run",
+      "outcome": "pass",
+      "reason": "MicroarrayExpressionPhenotype exists; compounds resolve",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -63,20 +49,99 @@
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
-    "outcome": "absent_provisionable",
-    "hosts": [
-      {
-        "name": "DBY7286 (background not stated in the paper)",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false
-      }
-    ]
+    "outcome": "absent_unnamed",
+    "hosts": []
   },
-  "g3": null,
-  "g4_key": null,
+  "g3": {
+    "citation_key": "gaschGenomicExpressionPrograms2000",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/complete_dataset.txt",
+        "role": "raw_data",
+        "bytes": 6306835,
+        "sha256_manifest": "3050664e0deba976b70b954676675cce74d3288198d850abb6fb123bac58daa7",
+        "sha256_disk": "3050664e0deba976b70b954676675cce74d3288198d850abb6fb123bac58daa7",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/materials.pdf",
+        "role": "si_pdf",
+        "bytes": 27908,
+        "sha256_manifest": "2fb093bb1a9875652ddfaee4274dda70de745106ab6095ea331a0b76361369b4",
+        "sha256_disk": "2fb093bb1a9875652ddfaee4274dda70de745106ab6095ea331a0b76361369b4",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/data.shtml",
+        "role": "si_data",
+        "bytes": 4988,
+        "sha256_manifest": "61e6e743e1ec757f7fa755feb21f746956c525fd29c9c7db56cb040f0d340c47",
+        "sha256_disk": "61e6e743e1ec757f7fa755feb21f746956c525fd29c9c7db56cb040f0d340c47",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/arraylist.html",
+        "role": "si_data",
+        "bytes": 25739,
+        "sha256_manifest": "594157fd008117de3a77897d59811ef3b62cd7300b621752bcf5255dec08389b",
+        "sha256_disk": "594157fd008117de3a77897d59811ef3b62cd7300b621752bcf5255dec08389b",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/materials.txt",
+        "role": "si_text",
+        "bytes": 17648,
+        "sha256_manifest": "5402523a710262509ab1cc7bfbf84b09f4a74f145b41fd3c2c715aed73ecaf73",
+        "sha256_disk": "5402523a710262509ab1cc7bfbf84b09f4a74f145b41fd3c2c715aed73ecaf73",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1091/mbc.11.12.4241",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
   "g4_value": null,
-  "g5": null,
-  "decided_at": "2026-10-11",
-  "torchcell_commit": "e83a1e1803a87127d6b983208b050f88dccfec63"
+  "g5": {
+    "phenotype_class": "MicroarrayExpressionPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-04",
+  "torchcell_commit": "299cb8509b68135848296e2314345ebe5d0da64f"
 }

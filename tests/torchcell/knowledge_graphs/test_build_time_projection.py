@@ -719,6 +719,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # kofoed2015
         + 1  # momenroknabadi2020
         + 2  # sun2013
+        + 3  # tengolics2024
         + 2  # teyssonniere2024
         + 2  # valenti2025
         + 2  # weinberg2016
@@ -780,6 +781,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ScRnaSeqLagPhaseJariani2020Dataset",
         "SingleCellNaClGasch2017Dataset",
         "ProteomeTeyssonniere2024Dataset",
+        "AminoAcidTengolics2024Dataset",
         "AminoAcidYu2021Dataset",
         "BulkDilutionRnaseqSu2023Dataset",
         "CrisprOrfSmorfDeletionGuo2018Dataset",
@@ -799,7 +801,9 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ScRnaseqSu2023Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",
+        "TcaMetaboliteTengolics2024Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",
+        "UntargetedMetabolomeTengolics2024Dataset",
     }
 
 

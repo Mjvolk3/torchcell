@@ -1276,6 +1276,11 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "amino_acid_yu2021",
             "proteome_yu2021",
         ],
+        "torchcell.datasets.scerevisiae.tengolics2024.verify_build": [
+            "amino_acid_tengolics2024",
+            "tca_metabolite_tengolics2024",
+            "untargeted_metabolome_tengolics2024",
+        ],
     }
     for kind in shared:
         verify_build = importlib.import_module(kind.rsplit(".", 1)[0]).verify_build

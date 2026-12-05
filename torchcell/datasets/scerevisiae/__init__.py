@@ -155,6 +155,15 @@ from .sun2013 import (
     MrnaTurnoverContrastSun2013Dataset as MrnaTurnoverContrastSun2013Dataset,
 )
 from .sun2013 import MrnaTurnoverSun2013Dataset as MrnaTurnoverSun2013Dataset
+from .tengolics2024 import (
+    AminoAcidTengolics2024Dataset as AminoAcidTengolics2024Dataset,
+)
+from .tengolics2024 import (
+    TcaMetaboliteTengolics2024Dataset as TcaMetaboliteTengolics2024Dataset,
+)
+from .tengolics2024 import (
+    UntargetedMetabolomeTengolics2024Dataset as UntargetedMetabolomeTengolics2024Dataset,
+)
 from .teyssonniere2024 import (
     ProteomeDetection30Teyssonniere2024Dataset as ProteomeDetection30Teyssonniere2024Dataset,
 )
@@ -356,6 +365,12 @@ momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
 su2023_datasets = ["ScRnaseqSu2023Dataset", "BulkDilutionRnaseqSu2023Dataset"]
 
+tengolics2024_datasets = [
+    "AminoAcidTengolics2024Dataset",
+    "UntargetedMetabolomeTengolics2024Dataset",
+    "TcaMetaboliteTengolics2024Dataset",
+]
+
 __all__ = (
     costanzo_datasets
     + kuzmin_datasets
@@ -424,4 +439,5 @@ __all__ = (
     + mcglincy2021_datasets
     + momen_roknabadi_datasets
     + su2023_datasets
+    + tengolics2024_datasets
 )

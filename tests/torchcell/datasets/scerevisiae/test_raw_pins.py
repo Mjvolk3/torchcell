@@ -111,14 +111,6 @@ def _pins_from_constants(
             }
             for name in DECHIARA_CLASSES
         },
-        **{
-            name: lambda: {
-                cls.spec.filename: cls.spec.sha256,  # type: ignore[attr-defined]
-                m.STRAINS_FILENAME: m.STRAINS_SHA256,
-                **{name: genome(name) for name in m.GENOTYPE_FILES},
-            }
-            for name in TENGOLICS_CLASSES
-        },
         "EnvChemgenCostanzo2021Dataset": lambda: {m._S1_FILENAME: m._S1_SHA256},
         "EnvMetalDepletionFitnessAulakh2025Dataset": lambda: {
             m._TABLES_FILENAME: m._TABLES_SHA256
@@ -276,6 +268,14 @@ def _pins_from_constants(
         },
         "BarcodeIntensityKofoed2015Dataset": lambda: {
             m.TABLE_S4_NAME: m.TABLE_S4_SHA256
+        },
+        **{
+            name: lambda: {
+                cls.spec.filename: cls.spec.sha256,  # type: ignore[attr-defined]
+                m.STRAINS_FILENAME: m.STRAINS_SHA256,
+                **{name: genome(name) for name in m.GENOTYPE_FILES},
+            }
+            for name in TENGOLICS_CLASSES
         },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256

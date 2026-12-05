@@ -465,6 +465,15 @@ from .synth_leth_db_adapter import (
 from .synth_leth_db_adapter import (
     SynthRescueYeastSynthLethDbAdapter as SynthRescueYeastSynthLethDbAdapter,
 )
+from .tengolics2024_adapter import (
+    AminoAcidTengolics2024Adapter as AminoAcidTengolics2024Adapter,
+)
+from .tengolics2024_adapter import (
+    TcaMetaboliteTengolics2024Adapter as TcaMetaboliteTengolics2024Adapter,
+)
+from .tengolics2024_adapter import (
+    UntargetedMetabolomeTengolics2024Adapter as UntargetedMetabolomeTengolics2024Adapter,
+)
 from .teteneva2024_adapter import (
     RbTnseqTeteneva2024Adapter as RbTnseqTeteneva2024Adapter,
 )
@@ -691,6 +700,12 @@ kofoed2015_adapters = ["BarcodeIntensityKofoed2015Adapter", "PBodyKofoed2015Adap
 
 sun2013_adapters = ["MrnaTurnoverContrastSun2013Adapter", "MrnaTurnoverSun2013Adapter"]
 
+tengolics2024_adapters = [
+    "AminoAcidTengolics2024Adapter",
+    "UntargetedMetabolomeTengolics2024Adapter",
+    "TcaMetaboliteTengolics2024Adapter",
+]
+
 valenti2025_adapters = [
     "DegronGrowthValenti2025Adapter",
     "ProteinFluorescenceValenti2025Adapter",
@@ -836,6 +851,7 @@ __all__ = (
     + jakobson2025_adapters
     + kofoed2015_adapters
     + sun2013_adapters
+    + tengolics2024_adapters
     + valenti2025_adapters
     + weinberg2016_adapters
     + ecoli_adapters

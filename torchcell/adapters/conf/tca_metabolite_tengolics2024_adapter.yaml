@@ -1,0 +1,57 @@
+# torchcell/adapters/conf/tca_metabolite_tengolics2024_adapter.yaml
+# [[torchcell.adapters.conf.tca_metabolite_tengolics2024_adapter.yaml]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/conf/tca_metabolite_tengolics2024_adapter.yaml
+# Test file: tests/torchcell/adapters/test_tengolics2024_adapter.py
+#
+# Tengolics 2024 Dataset S3 TCA cycle intermediates and pyruvate (targeted LC-MS/MS): one MetaboliteExperiment per released
+# profile (a strain-level aggregate or one replicate culture, per value column).
+# COMPACT GENOTYPE, as for Caudal 2024: each natural isolate carries ~5,000 perturbations
+# off S288C (sequence variants, natural presences and absences from Peter 2018), held on
+# the genotype node and off-graph in the sha256-pinned Peter tier. The per-perturbation
+# node and the perturbation-to-genotype edge are therefore not enabled; every culture
+# shares one environment, so no environment perturbation is carried.
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "metabolite phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "metabolite phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

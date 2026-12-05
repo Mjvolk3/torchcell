@@ -626,6 +626,41 @@ protein turnover phenotype:
         # --- end #753 ---
         replicate_id: str
 
+# --- begin #1323: the mRNA turnover family ---
+# Per-mRNA turnover from metabolic RNA labeling (MRNATurnoverPhenotype; Sun 2013 cDTA):
+# the mRNA counterpart of `protein turnover phenotype`. Every dict keyed by the released
+# gene identifier is a JSON string; the three *_contrast blocks and global_fold_summary
+# are the JSON of their model_dump, null on a reference. Every field but
+# provenance_gaps is projected, named by its field.
+mrna turnover phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        degradation_rate: str
+        degradation_rate_lower: str
+        degradation_rate_upper: str
+        total_level: str
+        total_level_lower: str
+        total_level_upper: str
+        labeled_level: str
+        labeled_level_lower: str
+        labeled_level_upper: str
+        confidence_level: float
+        interval_method: str
+        degradation_rate_contrast: str
+        total_level_contrast: str
+        labeled_level_contrast: str
+        global_fold_summary: str
+        measurement_type: str
+        rate_time_unit: str
+        labeling_time_minutes: float
+        n_replicates: int
+        replicate_id: str
+# --- end #1323 ---
+
 # --- begin #857: the protein synthesis-rate family ---
 # Per-protein synthesis rates with no degradation (ProteinSynthesisRatePhenotype): every
 # dict keyed by locus tag is a JSON string, as for protein turnover; rate_unit is the
@@ -993,6 +1028,7 @@ phenotype member of:
             environment response phenotype,
             product titer phenotype,
             protein turnover phenotype,
+            mrna turnover phenotype,
             protein synthesis rate phenotype,
             phosphosite intensity phenotype,
             flux phenotype,

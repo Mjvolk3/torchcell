@@ -94,9 +94,6 @@ def _pins_from_constants(
             raw.relpath.rsplit("/", 1)[-1]: raw.sha256
             for raw in (m.SOFT, m.SI_TABLE1_TEXT)
         },
-        "MrnaTurnoverSun2013Dataset": lambda: {
-            rel.rsplit("/", 1)[-1]: sha for rel, sha in m.RAW_PINS.items()
-        },
         "AminoAcidCooper2010Dataset": lambda: {m.TABLE4_NAME: m.TABLE4_SHA256},
         **{
             name: lambda: {
@@ -219,6 +216,9 @@ def _pins_from_constants(
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "MrnaTurnoverSun2013Dataset": lambda: {
+            rel.rsplit("/", 1)[-1]: sha for rel, sha in m.RAW_PINS.items()
         },
     }
     return by_class[cls.__name__]()

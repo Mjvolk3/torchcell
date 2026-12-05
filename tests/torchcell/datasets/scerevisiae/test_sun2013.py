@@ -28,6 +28,7 @@ from torchcell.datamodels import schema as s
 from torchcell.datamodels.media import YPD_LIQUID
 from torchcell.datasets.scerevisiae import sun2013 as m
 from torchcell.literature.manifest import ArtifactRecord, Manifest
+from torchcell.verification.report import Level, LevelResult
 from torchcell.verification.runners import load_records
 
 _ORFS = ["YAL001C", "YAL002W", "YAL008W"]
@@ -588,6 +589,186 @@ def test_the_experiment_pair_is_registered_under_mrna_turnover() -> None:
 
 
 # --------------------------------------------------------------------------- #
+# verification: the family gate plus this release's pins, on the synthetic store
+# --------------------------------------------------------------------------- #
+#: Released cells the synthetic store holds. A full record is 3 quantities x (2 sides x
+#: 3 ORFs x (median, low, high) + 3 ORFs x 8 contrast columns) + 13 Table S2 cells = 139,
+#: so 50 records are 6,950; the edits remove 11 (YAL002W's sample median, interval and
+#: eight contrast cells in the air1 rate block), 6 (YAL008W's reference median and
+#: interval, two folds and the call) and 2 (the date-serial interval of ccr4).
+_SYNTHETIC_CELLS = 6950 - 11 - 6 - 2
+
+
+def _built(tmp_path: Path) -> tuple[Path, list[dict[str, Any]]]:
+    """The synthetic store under ``<tmp>/data/torchcell`` and its records."""
+    parent = tmp_path / "data" / "torchcell"
+    parent.mkdir(parents=True)
+    root = _raw_root(parent)
+    dataset = m.MrnaTurnoverSun2013Dataset(root=str(root))
+    dataset.close_lmdb()
+    return root, load_records(str(root))
+
+
+def _by_name(report: Any) -> dict[str, Any]:
+    return {result.name: result for result in report.results}
+
+
+def test_verify_build_runs_the_family_gate_and_the_release_pins(
+    synthetic: None,
+    tmp_path: Path,
+    raw_pin_calls: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, _ = _built(tmp_path)
+    report = m.verify_build(str(root), data_root=str(tmp_path))
+    assert raw_pin_calls[-1][1] == str(root / "raw")
+    assert report.dataset_name == "mrna_turnover_sun2013"
+    assert report.provenance.sha256 == m.S5_SHA256
+    # no library mirror under tmp_path, so no quote row is added
+    assert [(r.level.name, r.name, r.passed) for r in report.results] == [
+        ("L0", "structural", True),
+        ("L1", "count", True),
+        ("L1", "one_record_per_contrast", True),
+        ("L1", "provenance_gaps", True),
+        ("L2", "reference_side_carries_no_contrast", True),
+        ("L3", "measurement_type_consistent", True),
+        ("L3", "reference_shares_measurement_basis", True),
+        ("L1", "released_design_accounted", True),
+        ("L2", "stored_cells_are_the_released_cells", True),
+        ("L2", "rated_orfs_have_levels", True),
+        ("L4", "table_s2_folds_match_per_orf_median_folds", False),
+    ]
+    results = _by_name(report)
+    assert results["count"].details == {"observed": 50, "expected": 50}
+    assert results["released_design_accounted"].details == {
+        "released": 53,
+        "stored": 50,
+        "held_out": [45, 47, 48],
+        "unexpected": [],
+        "missing": [],
+    }
+    assert results["stored_cells_are_the_released_cells"].details == {
+        "n_cells": _SYNTHETIC_CELLS,
+        "differing": [],
+    }
+    # 50 records x 2 sides x 3 ORFs, less the one rate each side of air1 leaves empty
+    assert results["rated_orfs_have_levels"].details["n_rates"] == 300 - 2
+    # the synthetic Table S2 holds index + j/10, not a fold: the cross-table rule fails
+    cross = results["table_s2_folds_match_per_orf_median_folds"]
+    assert cross.details["n_deletion_records"] == 46
+    assert cross.details["tolerance"] == 0.05
+    assert not report.passed
+    written = json.loads((root / "preprocess" / "verification_report.json").read_text())
+    assert written["dataset_name"] == "mrna_turnover_sun2013"
+    assert len(written["results"]) == 11
+
+    # with the cross-table tolerance lifted the same store passes, quotes included
+    monkeypatch.setattr(m, "S2_FOLD_TOLERANCE", 1e9)
+    library = tmp_path / "torchcell-library"
+    library.mkdir()
+    monkeypatch.setattr(
+        m,
+        "audit_quotes",
+        lambda library_root: [
+            LevelResult(
+                level=Level.L3,
+                name="quote_stub",
+                passed=True,
+                message=str(library_root),
+            )
+        ],
+    )
+    lifted = m.verify_build(str(root), data_root=str(tmp_path))
+    assert lifted.passed
+    assert _by_name(lifted)["quote_stub"].message == str(library)
+    assert len(lifted.results) == 12
+
+
+def test_runner_dispatches_to_the_loader_gate_and_pins_the_registry_count(
+    synthetic: None,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from torchcell.verification import runners
+
+    root, _ = _built(tmp_path)
+    monkeypatch.setattr(m, "S2_FOLD_TOLERANCE", 1e9)
+    spec = runners.MRNA_TURNOVER_DATASETS["mrna_turnover_sun2013"]
+    assert spec["root"] == "data/torchcell/mrna_turnover_sun2013"
+    assert spec["expected_count"] == m.EXPECTED_RECORDS == 50
+    assert spec["provenance"].citation_key == m.CITATION_KEY
+    assert spec["provenance"].sha256 == m.S5_SHA256
+    report = runners.verify_mrna_turnover_dataset(
+        "mrna_turnover_sun2013", str(tmp_path)
+    )
+    assert report.results[-1].name == "registry_count"
+    assert report.results[-1].details == {"observed": 50, "expected": 50}
+    assert report.passed
+    assert runners.run_mrna_turnover(str(tmp_path)) is True
+    out = capsys.readouterr().out
+    assert f"-> wrote {root / 'preprocess'}" in out
+
+    # a registry count the store does not have fails the family run
+    monkeypatch.setitem(
+        runners.MRNA_TURNOVER_DATASETS,
+        "mrna_turnover_sun2013",
+        {**spec, "expected_count": 51},
+    )
+    assert runners.run_mrna_turnover(str(tmp_path)) is False
+
+
+def test_release_rules_name_what_a_broken_store_breaks(
+    synthetic: None, tmp_path: Path
+) -> None:
+    root, records = _built(tmp_path)
+    by_condition = {
+        r["experiment"]["phenotype"]["global_fold_summary"]["condition"]: r
+        for r in records
+    }
+
+    # a record dropped from the store is missing from the released design
+    without = [r for r in records if r is not by_condition["air1"]]
+    accounted = m._l1_released_design_accounted(without)
+    assert not accounted.passed
+    assert accounted.details["missing"] == [["air1", "WT"]]
+    reread = m._l2_stored_cells_are_the_released_cells(without, root / "raw")
+    assert reread.details["differing"] == [{"index": 0, "side": "absent"}]
+
+    # one stored cell off the released bytes is found on its side of its comparison
+    ccr4 = by_condition["ccr4"]
+    ccr4["reference"]["phenotype_reference"]["total_level"]["YAL001C"] += 1.0
+    reread = m._l2_stored_cells_are_the_released_cells(records, root / "raw")
+    assert not reread.passed
+    assert reread.details["differing"] == [{"index": 3, "side": "reference"}]
+
+    # a rate whose level is absent is named by record, side, field and ORF
+    air1 = by_condition["air1"]["experiment"]["phenotype"]
+    del air1["labeled_level"]["YAL008W"]
+    rated = m._l2_rated_orfs_have_levels([by_condition["air1"]])
+    assert not rated.passed
+    assert rated.details["missing"] == [
+        {"index": 0, "side": "sample", "field": "labeled_level", "orf": "YAL008W"}
+    ]
+    assert not m._l2_rated_orfs_have_levels([]).passed
+
+    # the cross-table rule: 1.646 is every per-ORF fold of the synthetic release
+    for field in m.S2_FOLD_FIELDS.values():
+        air1["global_fold_summary"][field] = 1.646 + 0.03
+    cross = m._l4_table_s2_folds_match_per_orf_medians([by_condition["air1"]])
+    assert cross.passed
+    assert cross.details["mean_abs_difference"] == pytest.approx(
+        dict.fromkeys(m.S2_FOLD_FIELDS, 0.03)
+    )
+    air1["global_fold_summary"]["degradation_rate_fold"] = 1.646 + 0.06
+    assert not m._l4_table_s2_folds_match_per_orf_medians([by_condition["air1"]]).passed
+    # a drug record has no deletion and no deletion record means no evidence
+    drug = by_condition["cycloheximide 10 min"]
+    empty = m._l4_table_s2_folds_match_per_orf_medians([drug])
+    assert (empty.passed, empty.details["n_deletion_records"]) == (False, 0)
+
+
+# --------------------------------------------------------------------------- #
 # the real mirrors
 # --------------------------------------------------------------------------- #
 def _data_root() -> str:
@@ -667,3 +848,56 @@ def test_every_quote_reads_from_the_library_mirror() -> None:
     results = m.audit_quotes(_LIBRARY)
     assert len(results) == 56
     assert [r.details for r in results if not r.passed] == []
+
+
+@pytest.mark.data
+@pytest.mark.skipif(
+    not osp.isfile(osp.join(_RAW, "manifest.json")),
+    reason="Sun 2013 raw mirror not on disk",
+)
+def test_the_release_satisfies_its_own_verification_rules() -> None:
+    """The three release rules of ``verify_build`` hold on the pinned bytes.
+
+    The phenotypes are built from the mirror exactly as ``process`` builds them and
+    dumped as a store holds them; only the fields the three rules read are kept.
+    """
+    summaries = m.read_table_s2(osp.join(_RAW, m.S2_RELPATH))
+    tables = {
+        quantity: m.read_table(osp.join(_RAW, relpath), relpath)[1]
+        for relpath, quantity in m.TABLE_QUANTITY.items()
+    }
+    records: list[dict[str, Any]] = []
+    for comparison in m.DESIGN:
+        if comparison.held_out is not None:
+            continue
+        blocks = {q: tables[q][comparison.index] for q in tables}
+        sides = [
+            m.phenotype_of(
+                comparison, blocks, summaries[comparison.index], reference=reference
+            ).model_dump()
+            for reference in (False, True)
+        ]
+        records.append(
+            {
+                "experiment": {
+                    "genotype": m.genotype_of(comparison).model_dump(),
+                    "phenotype": sides[0],
+                },
+                "reference": {"phenotype_reference": sides[1]},
+            }
+        )
+    accounted = m._l1_released_design_accounted(records)
+    assert accounted.passed
+    assert (accounted.details["stored"], accounted.details["held_out"]) == (
+        50,
+        [45, 47, 48],
+    )
+    rated = m._l2_rated_orfs_have_levels(records)
+    assert (rated.passed, rated.details["n_rates"]) == (True, 427985)
+    cross = m._l4_table_s2_folds_match_per_orf_medians(records)
+    assert cross.passed
+    assert cross.details["n_deletion_records"] == 46
+    assert cross.details["mean_abs_difference"] == pytest.approx(
+        {"total_level": 0.0176, "labeled_level": 0.0085, "degradation_rate": 0.0127},
+        abs=5e-5,
+    )

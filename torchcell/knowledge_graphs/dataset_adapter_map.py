@@ -187,6 +187,7 @@ from torchcell.adapters import (
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
     PineneFoldChangeNiu2019Adapter,
+    PooledBarcodeMpraRenganaath2020Adapter,
     PooledPromoterExpressionVaishnav2022Adapter,
     PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Adapter,
@@ -663,6 +664,9 @@ from torchcell.datasets.scerevisiae.piotrowski2017 import (
     EnvChemgenPiotrowski2017Dataset,
 )
 from torchcell.datasets.scerevisiae.puddu2019 import GenomeArchitecturePuddu2019Dataset
+from torchcell.datasets.scerevisiae.renganaath2020 import (
+    PooledBarcodeMpraRenganaath2020Dataset,
+)
 from torchcell.datasets.scerevisiae.roy2018 import Sec14GrowthRoy2018Dataset
 from torchcell.datasets.scerevisiae.sameith2015 import (
     DmMicroarraySameith2015Dataset,
@@ -868,6 +872,7 @@ dataset_adapter_map: dict[type, type] = {
     OpticalDensityKuroda2019Dataset: OpticalDensityKuroda2019Adapter,
     OverexpressionToxicitySopko2006Dataset: OverexpressionToxicitySopko2006Adapter,
     PBodyKofoed2015Dataset: PBodyKofoed2015Adapter,
+    PooledBarcodeMpraRenganaath2020Dataset: PooledBarcodeMpraRenganaath2020Adapter,
     PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Dataset: PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Dataset: PromoterActivitySingleSiteDuveau2021Adapter,

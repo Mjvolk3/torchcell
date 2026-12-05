@@ -499,6 +499,9 @@ from .rapp2026_intensity_adapter import (
 from .rapp2026_targeted_adapter import (
     TargetedMetabolomeRapp2026Adapter as TargetedMetabolomeRapp2026Adapter,
 )
+from .renganaath2020_adapter import (
+    PooledBarcodeMpraRenganaath2020Adapter as PooledBarcodeMpraRenganaath2020Adapter,
+)
 from .reyes2011_adapter import (
     ButanolLibraryEnrichmentReyes2011Adapter as ButanolLibraryEnrichmentReyes2011Adapter,
 )
@@ -893,6 +896,8 @@ mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
 
 pereira2014_adapters = ["EnvChemgenPereira2014Adapter"]
 
+renganaath2020_adapters = ["PooledBarcodeMpraRenganaath2020Adapter"]
+
 roy2018_adapters = ["Sec14GrowthRoy2018Adapter"]
 
 smith2008_adapters = ["MicroarrayRatioSmith2008Adapter"]
@@ -1094,6 +1099,7 @@ __all__ = (
     + mira2010_adapters
     + mulleder2012_adapters
     + pereira2014_adapters
+    + renganaath2020_adapters
     + roy2018_adapters
     + smith2008_adapters
     + sopko2006_adapters

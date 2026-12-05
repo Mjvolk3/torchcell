@@ -807,6 +807,30 @@ pooled sort seq expression phenotype:
         expression_units: str
 # --- end #991 ---
 
+# --- begin #1427: the pooled barcode-count MPRA family ---
+# Barcode reads of ONE library sequence in the RNA and the DNA of ONE released sample
+# (PooledBarcodeMpraPhenotype; Renganaath 2020). A SIBLING of `pooled sort seq
+# expression phenotype`, not a reuse: that class holds an expression estimate from sort
+# bins, while this one holds the two raw counts a barcode-count reporter assay releases.
+# sequence_id is the identity key, library_id the library the sequence was assayed in
+# and replicate_id the released sample, so replicates stay distinct nodes. A count is
+# null only where the release cell is empty. Every property is named by its field.
+pooled barcode mpra phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        rna_count: int
+        dna_count: int
+        sequence_id: str
+        library_id: str
+        replicate_id: str
+        reporter_gene: str
+        count_units: str
+# --- end #1427 ---
+
 # --- begin #990: the biosensor fluorescence family ---
 # A biosensor reporter's signal, standing for the metabolite it senses
 # (BiosensorFluorescencePhenotype; Zhang 2020's trpR-GFP device reports intracellular
@@ -1227,6 +1251,7 @@ phenotype member of:
             flux phenotype,
             promoter activity phenotype,
             pooled sort seq expression phenotype,
+            pooled barcode mpra phenotype,
             biosensor fluorescence phenotype,
             protein fluorescence phenotype,
             protein fragment complementation phenotype,

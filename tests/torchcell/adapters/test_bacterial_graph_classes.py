@@ -1727,7 +1727,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # leaf, and the protein-fragment complementation leaf (#1457) follows the reporter
     # leaves, the other pooled-library readouts. Weinberg 2016's two RPKM leaves (#1519)
     # are appended last, then Urbonaite 2021's dropseq expression phenotype.
-    assert sources[-22:] == [
+    # #1427's pooled barcode mpra phenotype sits after its sort-seq sibling.
+    assert sources[-23:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "mrna turnover phenotype",
@@ -1737,6 +1738,7 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "flux phenotype",
         "promoter activity phenotype",
         "pooled sort seq expression phenotype",
+        "pooled barcode mpra phenotype",
         "biosensor fluorescence phenotype",
         "protein fluorescence phenotype",
         "protein fragment complementation phenotype",

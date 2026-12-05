@@ -6780,6 +6780,100 @@ def run_promoter_activity(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Pooled barcode-count MPRA datasets (#1427): the sort-seq family's sibling, where a
+# record is one library sequence's RNA and DNA barcode counts in one released sample.
+# --------------------------------------------------------------------------- #
+POOLED_BARCODE_MPRA_DATASETS: dict[str, dict[str, Any]] = {
+    "pooled_barcode_mpra_renganaath2020": {
+        "root": "data/torchcell/pooled_barcode_mpra_renganaath2020",
+        "raw_mirror": "torchcell-raw/renganaathSystematicIdentificationCisregulatory2020",
+        # Every (oligo, sample) cell pair of the count workbook: 6,463 TSS oligos in
+        # 14 samples plus 9,592 Upstream oligos in 6. The 32,110 whose DNA cell is
+        # empty are records with a typed gap on dna_count, not refusals.
+        "expected_count": 148034,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "renganaathSystematicIdentificationCisregulatory2020/si/si9.xls "
+                "(eLife Supplementary file 5, the oligo count workbook) and "
+                "si/si8.xlsx (the oligo design table)"
+            ),
+            citation_key="renganaathSystematicIdentificationCisregulatory2020",
+            sha256=("14204570070934b57cdc69812973ceb9b4e77e341652ab130fb3b63da4aa9e4e"),
+            method=(
+                "one record per released (oligo, sample) cell pair of the count "
+                "workbook: the RNA and the DNA barcode counts of one library oligo in "
+                "one sample, as released, with the oligo's designed sequence from the "
+                "design table on the genotype"
+            ),
+            page="eLife 9:e62669 (doi:10.7554/eLife.62669)",
+        ),
+    }
+}
+
+
+def verify_pooled_barcode_mpra_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One POOLED_BARCODE_MPRA_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    verification entry point passes the store it just built. The released workbook is
+    re-read from the store's own ``raw/`` directory, so L2 compares the stored counts
+    to the bytes the build consumed, and the provenance audits re-read the paper in the
+    library mirror.
+    """
+    from pathlib import Path
+
+    import pandas as pd
+
+    import torchcell.datasets.scerevisiae.renganaath2020 as renganaath
+    from torchcell.verification.pooled_barcode_mpra import (
+        SampleKey,
+        l2_released_counts,
+        l4_sample_coverage,
+        verify_pooled_barcode_mpra_dataset_streaming,
+    )
+    from torchcell.verification.sourced import audit_sourced_value, library_available
+
+    spec = POOLED_BARCODE_MPRA_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    report = verify_pooled_barcode_mpra_dataset_streaming(
+        lambda: stream_records(root),
+        dataset_name=renganaath.PooledBarcodeMpraRenganaath2020Dataset.__name__,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+    )
+    counts = renganaath.read_counts(Path(root) / "raw" / renganaath.COUNTS_NAME)
+    released: dict[SampleKey, tuple[int | None, int | None]] = {}
+    for row in counts.itertuples(index=False):
+        rna, dna = row.rna_count, row.dna_count
+        released[(str(row.library_id), str(row.sequence_id), str(row.replicate_id))] = (
+            None if pd.isna(rna) else int(cast(int, rna)),
+            None if pd.isna(dna) else int(cast(int, dna)),
+        )
+    report.add(l2_released_counts(stream_records(root), released))
+    report.add(l4_sample_coverage(stream_records(root)))
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in renganaath.SOURCED_VALUES.values():
+            report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_pooled_barcode_mpra(data_root: str) -> bool:
+    """Verify pooled barcode-count MPRA datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in POOLED_BARCODE_MPRA_DATASETS.items():
+        report = verify_pooled_barcode_mpra_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Perturbation-on-segregant datasets (a CRISPRi guide on a haplotype mosaic)
 # --------------------------------------------------------------------------- #
 SEGREGANT_PERTURBATION_DATASETS: dict[str, dict[str, Any]] = {
@@ -8933,6 +9027,7 @@ def run_all(data_root: str) -> bool:
     promoter_activity_ok = run_promoter_activity(data_root)
     morphology_assay_ok = run_morphology_assay(data_root)
     nucleosome_position_ok = run_nucleosome_position(data_root)
+    pooled_barcode_mpra_ok = run_pooled_barcode_mpra(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -8973,6 +9068,7 @@ def run_all(data_root: str) -> bool:
         and promoter_activity_ok
         and morphology_assay_ok
         and nucleosome_position_ok
+        and pooled_barcode_mpra_ok
     )
 
 

@@ -400,6 +400,10 @@ class CellAdapter:
                 self._pooled_sort_seq_expression_phenotype_node,
             ),
             (
+                "pooled barcode mpra phenotype (chunked)",
+                self._pooled_barcode_mpra_phenotype_node,
+            ),
+            (
                 "biosensor fluorescence phenotype (chunked)",
                 self._biosensor_fluorescence_phenotype_node,
             ),
@@ -574,6 +578,10 @@ class CellAdapter:
             (
                 "pooled sort seq expression phenotype reference",
                 self._get_pooled_sort_seq_expression_phenotype_reference_nodes,
+            ),
+            (
+                "pooled barcode mpra phenotype reference",
+                self._get_pooled_barcode_mpra_phenotype_reference_nodes,
             ),
             (
                 "biosensor fluorescence phenotype reference",
@@ -3636,6 +3644,67 @@ class CellAdapter:
         return nodes
 
     # --- end #991 ---
+
+    # --- begin #1427: the pooled barcode-count MPRA family ---
+    @staticmethod
+    def _pooled_barcode_mpra_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``PooledBarcodeMpraPhenotype``.
+
+        Every value is a scalar: one record is one library sequence's RNA and DNA
+        barcode counts in one released sample. A count the release leaves empty is
+        ``None`` here, as on the record (its typed gap travels in the serialized
+        record). The sequence itself stays on the genotype's perturbation node.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "rna_count": phenotype.rna_count,
+            "dna_count": phenotype.dna_count,
+            "sequence_id": phenotype.sequence_id,
+            "library_id": phenotype.library_id,
+            "replicate_id": phenotype.replicate_id,
+            "reporter_gene": phenotype.reporter_gene,
+            "count_units": phenotype.count_units,
+        }
+
+    @data_chunker
+    def _pooled_barcode_mpra_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="pooled barcode mpra phenotype",
+            properties=self._pooled_barcode_mpra_properties(phenotype),
+        )
+
+    def _get_pooled_barcode_mpra_phenotype_reference_nodes(self) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="pooled barcode mpra phenotype",
+                    node_label="pooled barcode mpra phenotype",
+                    properties=self._pooled_barcode_mpra_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end #1427 ---
 
     # --- begin #990: the biosensor fluorescence family ---
     @staticmethod

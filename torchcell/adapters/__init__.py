@@ -140,6 +140,9 @@ from .fang2025_adapter import (
     CrispriGuideFfaEnrichmentFang2025Adapter as CrispriGuideFfaEnrichmentFang2025Adapter,
 )
 from .fang2025_titer_adapter import FfaTiterFang2025Adapter as FfaTiterFang2025Adapter
+from .faure2022_adapter import (
+    ProteinFragmentComplementationFaure2022Adapter as ProteinFragmentComplementationFaure2022Adapter,
+)
 from .fitness_browser_ecoli_adapter import (
     RbTnseqFitnessBrowserEcoliAdapter as RbTnseqFitnessBrowserEcoliAdapter,
 )
@@ -550,6 +553,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+faure2022_adapters = ["ProteinFragmentComplementationFaure2022Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +681,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + faure2022_adapters
     + ecoli_adapters
     + pputida_adapters
 )

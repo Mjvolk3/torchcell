@@ -213,12 +213,12 @@ def _pins_from_constants(
             f"{s['pmid']}_{s['stem']}_valuez.txt": s["valuez_sha256"] for s in m.SCREENS
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
-        "ProteinFragmentComplementationFaure2022Dataset": lambda: {
-            m.TABLE_S6_NAME: m.TABLE_S6_SHA256
-        },
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "ProteinFragmentComplementationFaure2022Dataset": lambda: {
+            m.TABLE_S6_NAME: m.TABLE_S6_SHA256
         },
     }
     return by_class[cls.__name__]()

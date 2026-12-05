@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "protein-fragment-complementation-leaf-faure2022",
   "date": "2026-12-05",
-  "pr": null,
+  "pr": 1461,
   "author_kind": "agent",
   "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
   "python_version": "3.13.0",

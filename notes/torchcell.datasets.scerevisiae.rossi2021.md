@@ -114,3 +114,41 @@ peak locations, gene_set 716, references 767. Verification PASSED.
 | L4 (finding, not gate) | assembly_pin_chromosome_names | 390,836 locations on 16 sacCer3 chromosome names |
 
 Released rows: 1,251 archive members; stored 1,162; difference 89 non-peak-file members.
+
+## 2026.12.05 - Independent review
+
+Recount from the mirror (`GSE147927_RAW.tar`, `GSE147927_family.soft.gz`), read with
+a script independent of the loader: 1,251 archive members and 1,251 `^SAMPLE` blocks;
+1,162 `*_peaks.bed.gz` members holding 390,836 rows, every row 5 columns with name
+`ChExMix`, no empty file, no repeated row within a file; 89 `.bw` members (74 target
+samples, 15 `NoTag` controls). The LMDB read back holds 1,162 records and 390,836
+locations. Released 1,251; stored 1,162; difference 89, all bigWig-only samples,
+listed in `preprocess/held_out_samples.json`.
+
+All 33 `SourcedValue` quotes are verbatim in `paper.md` (sha256 `6458a5c5...`) or in
+the gunzipped SOFT file.
+
+Fix (loader and tests, store rebuilt under slurm job 8516, `--retire-existing
+--verify`, PASS): the strain gap was one `not_reported_by_primary` gap for all 35
+unnamed-antibody samples. The Methods defer 11 of them: "Additional previously
+published ChIP–exo datasets23,36 for Hsf1, Msn2, Spt15, Spt16, Ifh1 and Fhl1 were
+included in data processing and analysis for our study." Those 11 samples (Abcam ab56,
+Abcam 18181 and Abcam ab61411; Fhl1, Ifh1, Hsf1, Msn2, Spt15) now carry
+`deferred_pending_source_review` with `resolve_with` naming Reja 2015
+(10.1101/gad.268896.115) and Vinayachandran 2018 (10.1101/gr.226761.117), neither of
+them mirrored. The 24 Weil Lab samples belong to this study (sample IDs 19993-20024)
+and keep `not_reported_by_primary`. The 3-minute heat-shock temperature gap now defers
+to ref 36, which the Methods cite for the heat-shock protocol ("as described36").
+
+| basis | records |
+|---|---|
+| TAP-tagged collection | 1,060 |
+| HA-tagged collection | 40 |
+| specific antibody in BY4741 | 27 |
+| strain not stated (Weil Lab) | 24 |
+| strain deferred to refs 23 and 36 | 11 |
+
+Open for the owner, unchanged: the 35 unnamed-antibody records carry
+`ReferenceGenome(strain="S288C", ploidy="haploid")`. Every strain the Methods name
+derives from S288C, but neither the strain nor the ploidy of these samples is stated,
+and `ReferenceGenome.strain` and `ploidy` are required fields with no gap route.

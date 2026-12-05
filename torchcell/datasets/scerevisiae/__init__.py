@@ -14,6 +14,16 @@ from .cachera2023 import BetaxanthinCachera2023Dataset as BetaxanthinCachera2023
 from .caudal2024 import (
     CaudalPanTranscriptome2024Dataset as CaudalPanTranscriptome2024Dataset,
 )
+from .chong2015 import LocalizationChong2015Dataset as LocalizationChong2015Dataset
+from .chong2015 import (
+    ProteinAbundanceChong2015Dataset as ProteinAbundanceChong2015Dataset,
+)
+from .chong2015 import (
+    ProteinFoldChangeChong2015Dataset as ProteinFoldChangeChong2015Dataset,
+)
+from .chong2015 import (
+    ProteinMoleculesChong2015Dataset as ProteinMoleculesChong2015Dataset,
+)
 from .cooper2010 import AminoAcidCooper2010Dataset as AminoAcidCooper2010Dataset
 from .costanzo2016 import DmfCostanzo2016Dataset as DmfCostanzo2016Dataset
 from .costanzo2016 import SmfCostanzo2016Dataset as SmfCostanzo2016Dataset
@@ -197,6 +207,13 @@ smith2016_datasets = ["CrispriChemgenSmith2016Dataset"]
 
 baryshnikova_datasets = ["SmfBaryshnikova2010Dataset"]
 
+chong2015cyclops_datasets = [
+    "ProteinAbundanceChong2015Dataset",
+    "ProteinMoleculesChong2015Dataset",
+    "ProteinFoldChangeChong2015Dataset",
+    "LocalizationChong2015Dataset",
+]
+
 dechiara_datasets = [
     "LifeCycleDeChiara2022Dataset",
     "DoublingTimeDeChiara2022Dataset",
@@ -250,6 +267,7 @@ __all__ = (
     + piotrowski2017_datasets
     + smith2016_datasets
     + baryshnikova_datasets
+    + chong2015cyclops_datasets
     + dechiara_datasets
     + hale_datasets
     + yoshikawa_datasets

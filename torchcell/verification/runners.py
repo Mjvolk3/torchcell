@@ -1147,6 +1147,89 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="Nature 630:149; Supplementary Table 13",
         ),
     },
+    # Table S2A-R: every row, a SubcellularLocalizationPhenotype (the
+    # localization readout of the same ORF-GFP images; no other family holds it).
+    "localization_chong2015": {
+        "root": "data/torchcell/localization_chong2015",
+        "expected_count": 50983,
+        "verify_build_module": "torchcell.datasets.scerevisiae.chong2015",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/chongYeastProteomeDynamics2015/si/si3.xlsx"
+            ),
+            citation_key="chongYeastProteomeDynamics2015",
+            sha256="14d75350f7faf913607bcb7346909a0aa0bc8aba3d5fc383ea5ac3053c30cf41",
+            method=(
+                "LOC-score (fraction of the strain's cells assigned to a localization "
+                "class by the classifier ensemble) of every class the sheet carries, one "
+                "record per ORF-GFP strain and screen (Table S2A-R); the cell count is not "
+                "released; the reference is the record's own measurement"
+            ),
+            page="Cell 161:1413 (doi:10.1016/j.cell.2015.04.051); Table S2A-R",
+        ),
+    },
+    # Chong 2015 (CYCLoPs, #1459): ORF-GFP strains imaged in 18 screens, one record
+    # per released (strain, screen) cell. The gate is the loader module's
+    # ``verify_build``, which picks the store by its root's name and re-reads the
+    # pinned table; a record is one tagged protein, not a knockout proteome, so the
+    # ORF gate of ``verify_protein_dataset`` does not apply.
+    # Table S1A-C: every non-blank mean-intensity cell.
+    "protein_abundance_chong2015": {
+        "root": "data/torchcell/protein_abundance_chong2015",
+        "expected_count": 70086,
+        "verify_build_module": "torchcell.datasets.scerevisiae.chong2015",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/chongYeastProteomeDynamics2015/si/si2.xls"
+            ),
+            citation_key="chongYeastProteomeDynamics2015",
+            sha256="3547d6ccad23694772f5c0a4b4bc88b952bf8f367d818ea8bf8b200d0bcf820d",
+            method=(
+                "confocal imaging of the yeast ORF-GFP collection; mean GFP intensity of "
+                "one strain in one screen (Table S1A), SE = Table S1B SD / sqrt(Table S1C "
+                "cell count); the reference is the record's own measurement"
+            ),
+            page="Cell 161:1413 (doi:10.1016/j.cell.2015.04.051); Table S1A-C",
+        ),
+    },
+    # Table S4: every non-blank log2 ratio, treated or rpd3 over untreated.
+    "protein_fold_change_chong2015": {
+        "root": "data/torchcell/protein_fold_change_chong2015",
+        "expected_count": 56061,
+        "verify_build_module": "torchcell.datasets.scerevisiae.chong2015",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/chongYeastProteomeDynamics2015/si/si4.xls"
+            ),
+            citation_key="chongYeastProteomeDynamics2015",
+            sha256="cfd3e107c8ec986ce5efe126ab3b48893708910a6090f1345c90974b785debc4",
+            method=(
+                "log2 ratio of mean GFP intensity of one ORF-GFP strain in one treated or "
+                "rpd3 screen over the untreated wild type (Table S4); the reference is the "
+                "untreated medium at log2 ratio 0"
+            ),
+            page="Cell 161:1413 (doi:10.1016/j.cell.2015.04.051); Table S4",
+        ),
+    },
+    # Table S1D: every non-blank molecules-per-cell cell.
+    "protein_molecules_chong2015": {
+        "root": "data/torchcell/protein_molecules_chong2015",
+        "expected_count": 52608,
+        "verify_build_module": "torchcell.datasets.scerevisiae.chong2015",
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/chongYeastProteomeDynamics2015/si/si2.xls"
+            ),
+            citation_key="chongYeastProteomeDynamics2015",
+            sha256="3547d6ccad23694772f5c0a4b4bc88b952bf8f367d818ea8bf8b200d0bcf820d",
+            method=(
+                "estimated molecules per cell of one ORF-GFP strain in one screen (Table "
+                "S1D, a linear model of GFP intensity) over the Table S1C cell count; no "
+                "dispersion is released; the reference is the record's own measurement"
+            ),
+            page="Cell 161:1413 (doi:10.1016/j.cell.2015.04.051); Table S1D",
+        ),
+    },
     # A wild-type drug screen: one record per drug-treated run and per DMSO run (one
     # well each, #1178) against the mean of the DMSO runs, no gene perturbation at all. The gate is the loader module's
     # ``verify_build`` (it re-reads the deposited report), named by

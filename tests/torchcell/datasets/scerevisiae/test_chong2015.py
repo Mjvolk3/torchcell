@@ -703,3 +703,209 @@ def test_every_sourced_quote_is_verbatim_in_the_pinned_ocr() -> None:
     assert len(m.SOURCED_VALUES) == 11
     for sourced in m.SOURCED_VALUES:
         assert audit_sourced_value(sourced, library).passed, sourced.quote
+
+
+# --------------------------------------------------------------------------- #
+# verify_build: the L0-L4 gate of a built store
+# --------------------------------------------------------------------------- #
+_STORE_COUNTS = {
+    "protein_abundance_chong2015": N_ABUNDANCE,
+    "protein_molecules_chong2015": N_MOLECULES,
+    "protein_fold_change_chong2015": N_FOLD_CHANGE,
+    "localization_chong2015": N_LOCALIZATION,
+}
+
+
+def _built_store(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Path, list[dict[str, Any]]]:
+    """Build one store under its real root name, with the toy release's count."""
+    cls = m.STORES[name].dataset_class
+    root = tmp_path / "data" / "torchcell" / name
+    _raw(root)
+    monkeypatch.setattr(cls, "expected_records", _STORE_COUNTS[name])
+    cls(root=str(root))
+    return root, _records(root)
+
+
+def _offline(monkeypatch: pytest.MonkeyPatch, genes: set[str]) -> None:
+    """No library mirror and no genome on disk: the quote audit and the SGD set."""
+    from torchcell.verification import runners
+    from torchcell.verification.report import Level, LevelResult
+
+    monkeypatch.setattr(
+        m,
+        "check_sourced",
+        lambda library_root: LevelResult(
+            level=Level.L3, name="sourced_quotes_verbatim", passed=True, message="stub"
+        ),
+    )
+    monkeypatch.setattr(runners, "_sgd_gene_set", lambda data_root: set(genes))
+
+
+def _rewrite(root: Path, records: list[dict[str, Any]]) -> None:
+    env = lmdb.open(str(root / "processed" / "lmdb"), map_size=int(1e9))
+    with env.begin(write=True) as txn:
+        for key, _ in list(txn.cursor()):
+            txn.delete(key)
+        for i, record in enumerate(records):
+            txn.put(f"{i}".encode(), pickle.dumps(record))
+    env.close()
+
+
+@pytest.mark.parametrize("name", sorted(_STORE_COUNTS))
+def test_verify_build_passes_each_store_and_names_its_rules(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, records = _built_store(name, tmp_path, monkeypatch)
+    _offline(monkeypatch, {orf for orf, _ in ORFS})
+    report = m.verify_build(str(root), data_root=str(tmp_path))
+    assert report.passed, report.summary()
+    assert report.dataset_name == name
+    assert report.provenance.sha256 == m.STORES[name].raw_sha256
+    names = [result.name for result in report.results]
+    expected = [
+        "structural",
+        "count",
+        "strain_screen_census",
+        "provenance_gaps",
+        "stored_values_are_the_released_cells",
+        "value_fidelity",
+        "genotype_and_environment_are_the_screens",
+        "reference_follows_the_store_convention",
+        "sourced_quotes_verbatim",
+        "gene_containment_sgd",
+    ]
+    if name == "protein_abundance_chong2015":
+        expected.insert(6, "se_nonnegative")
+    assert names[2:] == expected[2:]
+    by_name = {result.name: result for result in report.results}
+    assert by_name["count"].details == {
+        "observed": _STORE_COUNTS[name],
+        "expected": _STORE_COUNTS[name],
+    }
+    assert by_name["stored_values_are_the_released_cells"].details == {
+        "n_stored": len(records),
+        "n_released": len(records),
+        "mismatched": [],
+    }
+    assert by_name["strain_screen_census"].details["n_repeated"] == 0
+
+
+def test_verify_build_reports_an_unannotated_orf_without_failing_the_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The genome never gates: a released ORF outside the annotation is a finding."""
+    from torchcell.verification.report import FindingClass
+
+    root, _ = _built_store("localization_chong2015", tmp_path, monkeypatch)
+    _offline(monkeypatch, {"YAL001C"})
+    report = m.verify_build(str(root), data_root=str(tmp_path))
+    containment = {r.name: r for r in report.results}["gene_containment_sgd"]
+    assert containment.passed is False
+    assert containment.finding_class is FindingClass.report
+    assert containment.details["outside"] != []
+    assert "YAL001C" not in containment.details["outside"]
+    assert report.passed
+
+
+def test_verify_build_refuses_a_root_that_is_none_of_its_stores(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="is not a Chong 2015 store"):
+        m.verify_build(str(tmp_path / "proteome_messner2021"), data_root=str(tmp_path))
+
+
+def test_verify_build_fails_an_altered_dropped_or_misdesigned_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A changed value, a missing record, a wrong screen design and a wrong reference
+    each fail the rule that owns them.
+    """
+    name = "protein_fold_change_chong2015"
+    root, records = _built_store(name, tmp_path, monkeypatch)
+    _offline(monkeypatch, {orf for orf, _ in ORFS})
+
+    def failed(changed: list[dict[str, Any]]) -> set[str]:
+        _rewrite(root, changed)
+        report = m.verify_build(str(root), data_root=str(tmp_path))
+        assert not report.passed
+        return {r.name for r in report.results if not r.passed}
+
+    altered = pickle.loads(pickle.dumps(records))
+    (orf,) = altered[0]["experiment"]["phenotype"]["protein_fold_change"]
+    altered[0]["experiment"]["phenotype"]["protein_fold_change"][orf] += 1.0
+    assert failed(altered) == {"stored_values_are_the_released_cells"}
+
+    assert failed(records[:-1]) == {"count", "stored_values_are_the_released_cells"}
+
+    misdesigned = pickle.loads(pickle.dumps(records))
+    misdesigned[0]["experiment"]["environment"]["duration_hours"] = 99.0
+    assert failed(misdesigned) == {"genotype_and_environment_are_the_screens"}
+
+    wrong_reference = pickle.loads(pickle.dumps(records))
+    reference = wrong_reference[0]["reference"]["phenotype_reference"]
+    reference["protein_fold_change"][orf] = 1.0
+    assert failed(wrong_reference) == {"reference_follows_the_store_convention"}
+
+    _rewrite(root, records)
+    assert m.verify_build(str(root), data_root=str(tmp_path)).passed
+
+
+def test_read_store_refuses_a_gap_in_the_index(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, records = _built_store("localization_chong2015", tmp_path, monkeypatch)
+    env = lmdb.open(str(root / "processed" / "lmdb"), map_size=int(1e9))
+    with env.begin(write=True) as txn:
+        txn.delete(b"0")
+        txn.put(b"extra", pickle.dumps(records[0]))
+    env.close()
+    with pytest.raises(KeyError, match="record 0 of"):
+        m.read_store(str(root))
+
+
+def test_check_sourced_counts_the_quotes_that_hold(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from torchcell.verification import sourced
+    from torchcell.verification.report import Level, LevelResult
+
+    first = m.SOURCED_VALUES[0]
+    monkeypatch.setattr(
+        sourced,
+        "audit_sourced_value",
+        lambda sv, library_root: LevelResult(
+            level=Level.L3,
+            name="sourced",
+            passed=sv is not first,
+            message="",
+            details={"quote": sv.quote},
+        ),
+    )
+    result = m.check_sourced("/nowhere")
+    assert result.passed is False
+    assert result.message == "10/11 quotes verbatim in the mirror"
+    assert result.details == {"failed": [{"quote": first.quote}]}
+
+
+def test_the_tagged_allele_is_found_behind_a_sorted_rpd3_deletion() -> None:
+    """A genotype sorts its perturbations: for an ORF after YNL330C in an rpd3 screen
+    the deletion comes first, and the gate still reads the tagged ORF and the design.
+    """
+    screen = m.SCREEN_BY_LABEL["rpd3D_1"]
+    experiment = {
+        "genotype": m.genotype("YPR001W", "CIT3", screen).model_dump(),
+        "environment": m.environment(screen).model_dump(),
+        "phenotype": m.localization_phenotype(
+            "YPR001W", {"Nucleus": 1.0}, "rpd3D_1"
+        ).model_dump(),
+    }
+    names = [p["systematic_gene_name"] for p in experiment["genotype"]["perturbations"]]
+    assert names == ["YNL330C", "YPR001W"]
+    record = {"experiment": experiment}
+    assert m._tagged_orf(record) == "YPR001W"
+    assert m.check_screen_design([record]).passed
+    # the same strain filed under a wild-type screen carries a deletion it should not
+    experiment["phenotype"]["replicate_id"] = "WT1"
+    result = m.check_screen_design([record])
+    assert result.passed is False
+    assert result.details == {"n_bad": 1, "bad": [0]}

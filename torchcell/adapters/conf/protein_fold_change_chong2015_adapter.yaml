@@ -1,0 +1,69 @@
+# torchcell/adapters/conf/protein_fold_change_chong2015_adapter.yaml
+# [[torchcell.adapters.conf.protein_fold_change_chong2015_adapter.yaml]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/conf/protein_fold_change_chong2015_adapter.yaml
+# Test file: tests/torchcell/adapters/test_chong2015_protein_fold_change_adapter.py
+#
+# Chong 2015 (CYCLoPs), Table S4: 56,061 ProteinFoldChangeExperiment records, the log2 abundance ratio of one
+# ORF-GFP strain in one treated or rpd3 screen over the untreated wild type. The
+# reference is the untreated medium at log2 ratio 0.
+# The genotype is gene-keyed: the GFP-tagged allele (MarkedAllelePerturbation) of the
+# imaged ORF, plus the RPD3 deletion in an rpd3 screen, so the perturbation node and its
+# edge to the genotype are enabled. Rapamycin and hydroxyurea screens carry the drug as an
+# environment perturbation. The release states no temperature (a typed gap), so the
+# temperature methods emit nothing; they stay listed so a later sourced value is served
+# without a conf change.
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "perturbation (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "environment perturbation (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment perturbation reference"
+    - method_name: "protein fold change phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "protein fold change phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "perturbation to genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment perturbation to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment perturbation to environment reference"
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

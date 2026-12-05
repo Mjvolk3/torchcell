@@ -301,17 +301,34 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 def test_a_conflicted_rebase_is_resolved_by_the_registrar(
-    tmp_path: Path, after_ab: dict[str, str]
+    tmp_path: Path, after_a: dict[str, str]
 ) -> None:
+    # The second registration sorts directly before ``A`` in every container (slug,
+    # module and class keys alike), so the two insertions touch and git conflicts
+    # whatever real datasets the tree registers. ``B`` stopped conflicting with ``A``
+    # once a real slug sorted between ``airfake2001`` and ``fakea2099``.
+    near = _registration("fakea2098", ["ProteomeFakea2098Dataset"])
+    after_both = r.registered(near, after_a, after_a, ROOT)
     for path in [*r.REGISTRY_FILES, "pyproject.toml"]:
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / path, tmp_path / path)
     _fake_modules(tmp_path)
+    for name, body in [
+        (
+            "torchcell/datasets/scerevisiae/fakea2098.py",
+            "class ProteomeFakea2098Dataset:\n    pass\n",
+        ),
+        (
+            "torchcell/adapters/fakea2098_adapter.py",
+            "class ProteomeFakea2098Adapter:\n    pass\n",
+        ),
+    ]:
+        (tmp_path / name).write_text(body)
     assert _git(tmp_path, "init", "-q", "-b", "main").returncode == 0
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-qm", "main")
     _git(tmp_path, "update-ref", "refs/remotes/origin/main", "HEAD")
-    for branch, registration in (("a", A), ("b", B)):
+    for branch, registration in (("a", A), ("b", near)):
         _git(tmp_path, "checkout", "-qb", branch, "main")
         assert r.register(tmp_path, registration)
         _git(tmp_path, "commit", "-qam", branch)
@@ -324,5 +341,5 @@ def test_a_conflicted_rebase_is_resolved_by_the_registrar(
     done, left = r.resolve(tmp_path)
     assert left == [] and done
     assert _git(tmp_path, "rebase", "--continue").returncode == 0
-    assert r.worktree_texts(tmp_path) == after_ab
-    assert r.register(tmp_path, B, write=False) == []
+    assert r.worktree_texts(tmp_path) == after_both
+    assert r.register(tmp_path, near, write=False) == []

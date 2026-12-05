@@ -111,6 +111,9 @@ def test_abundance_node_projects_every_field_as_a_scalar() -> None:
         "readout": "microscopy_fluorescence",
         "intensity_units": "arbitrary units",
         "replicate_id": "Repeat 2",
+        "fold_change": None,
+        "fold_change_scale": None,
+        "fold_change_reference_basis": None,
         "id": pid,
         "preferred_id": f"phenotype_{pid}",
     }
@@ -132,6 +135,21 @@ def test_abundance_without_a_spread_projects_its_type_and_unit_as_none() -> None
     )
     assert [properties[k] for k in absent] == [None] * len(absent)
     assert properties["fluorescence_intensity"] == 227.7
+
+
+def test_abundance_projects_a_released_fold_change_with_its_scale_and_basis() -> None:
+    phenotype = _intensity(
+        replicate_id=None,
+        fold_change=0.91,
+        fold_change_scale=s.FoldChangeScale.linear,
+        fold_change_reference_basis="Control",
+    )
+    properties = CellAdapter._gfp_fluorescence_abundance_properties(phenotype)
+    assert (
+        properties["fold_change"],
+        properties["fold_change_scale"],
+        properties["fold_change_reference_basis"],
+    ) == (0.91, "linear", "Control")
 
 
 def test_localization_node_serves_the_released_terms_as_one_json_string() -> None:

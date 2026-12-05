@@ -3903,6 +3903,7 @@ class CellAdapter:
         """
         uncertainty_type = phenotype.fluorescence_intensity_uncertainty_type
         sample_unit = phenotype.sample_unit
+        fold_change_scale = phenotype.fold_change_scale
         return {
             "graph_level": phenotype.graph_level,
             "label_name": phenotype.label_name,
@@ -3922,6 +3923,11 @@ class CellAdapter:
             "readout": phenotype.readout.value,
             "intensity_units": phenotype.intensity_units,
             "replicate_id": phenotype.replicate_id,
+            "fold_change": phenotype.fold_change,
+            "fold_change_scale": (
+                fold_change_scale.value if fold_change_scale is not None else None
+            ),
+            "fold_change_reference_basis": phenotype.fold_change_reference_basis,
         }
 
     @data_chunker

@@ -44,6 +44,7 @@ from torchcell.adapters import (
     CrispriPanelProteomeYunus2026Adapter,
     CrispriScreenRousset2018Adapter,
     CrisprPineneToleranceNiu2019Adapter,
+    DegronChemicalInteractionGameiro2025Adapter,
     DmfCostanzo2016Adapter,
     DmfKuzmin2018Adapter,
     DmfKuzmin2020Adapter,
@@ -400,6 +401,9 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.gameiro2025 import (
+    DegronChemicalInteractionGameiro2025Dataset,
+)
 from torchcell.datasets.scerevisiae.hackett2020 import (
     InductionTimecourseHackett2020Dataset,
 )
@@ -560,6 +564,7 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenHoepfner2014Dataset: EnvChemgenHoepfner2014Adapter,
     HetHillenmeyer2008Dataset: HetHillenmeyer2008Adapter,
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
+    DegronChemicalInteractionGameiro2025Dataset: DegronChemicalInteractionGameiro2025Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.

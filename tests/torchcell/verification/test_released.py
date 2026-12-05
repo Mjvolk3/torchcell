@@ -30,8 +30,10 @@ from torchcell.verification.released import (
     KUZMIN_P_VALUE,
     InteractionValues,
     ReleasedFile,
+    WorkbookInteractionColumns,
     drifted_files,
     interaction_values_from_table,
+    interaction_values_from_workbook,
     sgd_inviable_null_annotations,
     sgd_json_digest,
     sorted_value_mismatches,
@@ -193,3 +195,61 @@ def test_sgd_json_digest_changes_with_any_gene_file(tmp_path: Path) -> None:
     assert sgd_json_digest(str(tmp_path)) == before
     _write_gene(tmp_path, "YBR085W", [])
     assert sgd_json_digest(str(tmp_path)) != before
+
+
+def _cgi_workbook(path: Path, rows: list[list[object]]) -> ReleasedFile:
+    import openpyxl
+
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    assert sheet is not None
+    sheet.append(["legend"])
+    sheet.append(["orf", "CGI.score", "p.value", "size", "CGI.score", "p.value"])
+    for row in rows:
+        sheet.append(row)
+    workbook.save(path)
+    return ReleasedFile(name=path.name, sha256=_sha(path))
+
+
+_CGI_COLUMNS = WorkbookInteractionColumns(
+    header_row=1,
+    column_pairs=((1, 2), (4, 5)),
+    score_header="CGI.score",
+    p_value_header="p.value",
+    failed_p_value="#NUM!",
+)
+
+
+def test_workbook_values_are_one_pair_per_row_and_column_pair(tmp_path: Path) -> None:
+    released = _cgi_workbook(
+        tmp_path / "s4.xlsx",
+        [
+            ["YAL001C", -0.2, 0.01, 0.9, 1, "#NUM!"],
+            [None, None, None, None, None, None],
+            ["YBR085W", 0.1, 0.3, 0.8, -0.5, 1],
+        ],
+    )
+    values = interaction_values_from_workbook(str(tmp_path), released, _CGI_COLUMNS)
+    assert values.scores.tolist() == [-0.2, 1.0, 0.1, -0.5]
+    assert values.p_values[[0, 2, 3]].tolist() == [0.01, 0.3, 1.0]
+    assert np.isnan(values.p_values[1])
+    assert values.n_rows == 4
+
+
+def test_workbook_reader_refuses_a_header_or_cell_it_was_not_told_of(
+    tmp_path: Path,
+) -> None:
+    released = _cgi_workbook(
+        tmp_path / "s4.xlsx", [["YAL001C", -0.2, 0.01, 0.9, 1, "#NUM!"]]
+    )
+    shifted = _CGI_COLUMNS.model_copy(update={"column_pairs": ((1, 2), (3, 4))})
+    with pytest.raises(ValueError, match=r"columns \(3, 4\) are headed"):
+        interaction_values_from_workbook(str(tmp_path), released, shifted)
+    no_token = _CGI_COLUMNS.model_copy(update={"failed_p_value": None})
+    with pytest.raises(ValueError, match="p-value cell '#NUM!'"):
+        interaction_values_from_workbook(str(tmp_path), released, no_token)
+    text_score = _cgi_workbook(
+        tmp_path / "bad.xlsx", [["YAL001C", "n/a", 0.01, 0.9, 1, 0.5]]
+    )
+    with pytest.raises(ValueError, match="score cell 'n/a'"):
+        interaction_values_from_workbook(str(tmp_path), text_score, _CGI_COLUMNS)

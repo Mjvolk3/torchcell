@@ -209,13 +209,6 @@ def _pins_from_constants(
         "EnvChemgenYoshikawa2009Dataset": lambda: {
             m.TABLE_S1.filename: m.TABLE_S1.sha256
         },
-        "ToleranceFactorKuroda2019Dataset": lambda: {
-            m.TABLE_S2.filename: m.TABLE_S2.sha256,
-            m.SI1_OCR.filename: m.SI1_OCR.sha256,
-        },
-        "OpticalDensityKuroda2019Dataset": lambda: {
-            m.TABLE_S2.filename: m.TABLE_S2.sha256
-        },
         "YeastPhenomeDataset": lambda: {
             f"{s['pmid']}_{s['stem']}_valuez.txt": s["valuez_sha256"] for s in m.SCREENS
         },
@@ -223,6 +216,13 @@ def _pins_from_constants(
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "OpticalDensityKuroda2019Dataset": lambda: {
+            m.TABLE_S2.filename: m.TABLE_S2.sha256
+        },
+        "ToleranceFactorKuroda2019Dataset": lambda: {
+            m.TABLE_S2.filename: m.TABLE_S2.sha256,
+            m.SI1_OCR.filename: m.SI1_OCR.sha256,
         },
     }
     return by_class[cls.__name__]()

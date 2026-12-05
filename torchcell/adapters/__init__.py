@@ -201,6 +201,12 @@ from .kang2026_adapter import (
 from .kemmeren2014_adapter import (
     MicroarrayKemmeren2014Adapter as MicroarrayKemmeren2014Adapter,
 )
+from .kuroda2019_adapter import (
+    ToleranceFactorKuroda2019Adapter as ToleranceFactorKuroda2019Adapter,
+)
+from .kuroda2019_optical_density_adapter import (
+    OpticalDensityKuroda2019Adapter as OpticalDensityKuroda2019Adapter,
+)
 from .kuzmin2018_adapter import DmfKuzmin2018Adapter as DmfKuzmin2018Adapter
 from .kuzmin2018_adapter import DmiKuzmin2018Adapter as DmiKuzmin2018Adapter
 from .kuzmin2018_adapter import SmfKuzmin2018Adapter as SmfKuzmin2018Adapter
@@ -550,6 +556,11 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+kuroda2019_adapters = [
+    "ToleranceFactorKuroda2019Adapter",
+    "OpticalDensityKuroda2019Adapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +687,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + kuroda2019_adapters
     + ecoli_adapters
     + pputida_adapters
 )

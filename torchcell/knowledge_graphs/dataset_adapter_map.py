@@ -129,6 +129,7 @@ from torchcell.adapters import (
     MrnaFractionBalakrishnan2022Adapter,
     NadalRibellesPerturbSeq2025Adapter,
     Nguessan2025Adapter,
+    OpticalDensityKuroda2019Adapter,
     OrganicAcidYoshida2012Adapter,
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
@@ -189,6 +190,7 @@ from torchcell.adapters import (
     TmfKuzmin2020Adapter,
     TmiKuzmin2018Adapter,
     TmiKuzmin2020Adapter,
+    ToleranceFactorKuroda2019Adapter,
     TranscriptionFactorKnockoutChoe2019Adapter,
     ValerolactamTiterThompson2019Adapter,
 )
@@ -414,6 +416,10 @@ from torchcell.datasets.scerevisiae.jackson2020 import (
     TfDeletionPseudobulkJackson2020Dataset,
 )
 from torchcell.datasets.scerevisiae.kemmeren2014 import MicroarrayKemmeren2014Dataset
+from torchcell.datasets.scerevisiae.kuroda2019 import (
+    OpticalDensityKuroda2019Dataset,
+    ToleranceFactorKuroda2019Dataset,
+)
 from torchcell.datasets.scerevisiae.kuzmin2018 import (
     DmfKuzmin2018Dataset,
     DmiKuzmin2018Dataset,
@@ -562,6 +568,8 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    OpticalDensityKuroda2019Dataset: OpticalDensityKuroda2019Adapter,
+    ToleranceFactorKuroda2019Dataset: ToleranceFactorKuroda2019Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

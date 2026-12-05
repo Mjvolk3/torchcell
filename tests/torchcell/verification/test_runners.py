@@ -197,6 +197,8 @@ RUN_ALL_ORDER = [
     "run_pooled_sort_seq",
     # #1323: the mRNA turnover family, called after the pooled sort-seq one.
     "run_mrna_turnover",
+    # #1457: the protein-fragment complementation family, called after it.
+    "run_protein_fragment_complementation",
 ]
 
 
@@ -2475,6 +2477,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.POOLED_SORT_SEQ_DATASETS,
         runners.PHOSPHOSITE_INTENSITY_DATASETS,
         runners.MRNA_TURNOVER_DATASETS,
+        runners.PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -2505,6 +2508,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # FULL_LENGTH_SINGLE_CELL_DATASETS
         + 2  # MRNA_TURNOVER_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
+        + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

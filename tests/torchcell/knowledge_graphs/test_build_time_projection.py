@@ -693,6 +693,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1176 Muenzner 2024 SI Table 13 time course
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
+        + 1  # faure2022
         + 1  # gasch2017
         + 2  # sun2013
     )
@@ -732,6 +733,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ProteomeMuenzner2024Dataset",
         "MrnaTurnoverContrastSun2013Dataset",
         "MrnaTurnoverSun2013Dataset",
+        "ProteinFragmentComplementationFaure2022Dataset",
         "ProteinTurnoverMuenzner2024Dataset",
         "ProteomeTimecourseMuenzner2024Dataset",
         "SingleCellNaClGasch2017Dataset",

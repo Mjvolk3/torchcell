@@ -26,6 +26,9 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .faure2022 import (
+    ProteinFragmentComplementationFaure2022Dataset as ProteinFragmentComplementationFaure2022Dataset,
+)
 from .gasch2017 import SingleCellNaClGasch2017Dataset as SingleCellNaClGasch2017Dataset
 from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
@@ -208,6 +211,8 @@ dechiara_datasets = [
     "CellYieldDeChiara2022Dataset",
 ]
 
+faure2022_datasets = ["ProteinFragmentComplementationFaure2022Dataset"]
+
 gasch2017_datasets = ["SingleCellNaClGasch2017Dataset"]
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
@@ -260,6 +265,7 @@ __all__ = (
     + smith2016_datasets
     + baryshnikova_datasets
     + dechiara_datasets
+    + faure2022_datasets
     + gasch2017_datasets
     + hale_datasets
     + sun2013_datasets

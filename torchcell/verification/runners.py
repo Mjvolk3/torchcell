@@ -3796,6 +3796,122 @@ def run_pooled_sort_seq(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Protein-fragment complementation datasets (#1457): a pooled library of protein
+# variants read through growth, where the identity of a record is the variant sequence.
+# --------------------------------------------------------------------------- #
+PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS: dict[str, dict[str, Any]] = {
+    "protein_fragment_complementation_faure2022": {
+        "root": "data/torchcell/protein_fragment_complementation_faure2022",
+        "raw_mirror": "torchcell-raw/faureMappingEnergeticAllosteric2022",
+        # The four yeast libraries of Table S6: GRB2-SH3 Binding 33,442 and Abundance
+        # 63,367, PSD95-PDZ3 Binding 8,252 and Abundance 6,977. The table's other
+        # 495,533 rows (GB1, an in vitro selection with no host) are held out.
+        "expected_count": 112038,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/faureMappingEnergeticAllosteric2022/"
+                "si/si9.xlsx (41586_2022_4586_MOESM9_ESM.xlsx, Supplementary Table 6, "
+                "sheet TableS6)"
+            ),
+            citation_key="faureMappingEnergeticAllosteric2022",
+            sha256=("b5b244fb88661fb7cf1ea32080ebaf8e483169ab3537d26d1d0c583ab885f36f"),
+            method=(
+                "one record per released Table S6 row of a yeast library: the DiMSum "
+                "fitness of one amino-acid variant of GRB2-SH3 or PSD95-PDZ3 in "
+                "BindingPCA or AbundancePCA, with its released standard error, growth "
+                "rate and mutation order"
+            ),
+            page=(
+                "doi:10.1038/s41586-022-04586-4; Supplementary Table 6 and the "
+                "Supplementary Methods"
+            ),
+        ),
+    }
+}
+
+
+def verify_protein_fragment_complementation_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS entry's report.
+
+    ``abs_root`` defaults to the registry root under ``data_root``. Table S6 is re-read
+    from the store's own ``raw/`` directory, so L2 compares the stored numbers with the
+    bytes the build consumed. Each sourced value is audited in the library mirror: a
+    paper quote in the OCR text, a Supplementary Methods quote in the paragraphs of the
+    pinned ``.docx``, and a column description in the cells of the workbook's README.
+    """
+    import openpyxl
+
+    import torchcell.datasets.scerevisiae.faure2022 as faure
+    from torchcell.verification.protein_fragment_complementation import (
+        ReleasedValues,
+        VariantKey,
+        audit_quote_in_text,
+        l2_released_values,
+        verify_protein_fragment_complementation_dataset_streaming,
+    )
+    from torchcell.verification.sourced import library_available
+
+    spec = PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    report = verify_protein_fragment_complementation_dataset_streaming(
+        lambda: stream_records(root),
+        dataset_name=faure.ProteinFragmentComplementationFaure2022Dataset.__name__,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+    )
+    released: dict[VariantKey, ReleasedValues] = {
+        (row.protein, faure.ASSAYS[row.pca_type].value, row.aa_seq): (
+            row.fitness,
+            row.sigma,
+            row.growth_rate,
+            row.growth_rate_sigma,
+            row.nham_aa,
+        )
+        for row in faure.read_rows(osp.join(root, "raw", faure.TABLE_S6_NAME))
+    }
+    report.add(l2_released_values(stream_records(root), released))
+
+    def readme_cells(path: Path) -> list[str]:
+        book = openpyxl.load_workbook(path, read_only=True)
+        cells = [
+            str(cell)
+            for row in book[faure.TABLE_S6_README_SHEET].iter_rows(values_only=True)
+            for cell in row
+            if cell is not None
+        ]
+        book.close()
+        return cells
+
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in faure.SOURCED_VALUES.values():
+            source = str(value.provenance.source_uri)
+            if source.endswith(".docx"):
+                report.add(
+                    audit_quote_in_text(value, library_root, faure.docx_paragraphs)
+                )
+            elif source.endswith(".xlsx"):
+                report.add(audit_quote_in_text(value, library_root, readme_cells))
+            else:
+                report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_protein_fragment_complementation(data_root: str) -> bool:
+    """Verify protein-fragment complementation datasets (L0-L3). True if all pass."""
+    all_passed = True
+    for name, spec in PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS.items():
+        report = verify_protein_fragment_complementation_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Perturbation-on-segregant datasets (a CRISPRi guide on a haplotype mosaic)
 # --------------------------------------------------------------------------- #
 SEGREGANT_PERTURBATION_DATASETS: dict[str, dict[str, Any]] = {
@@ -5527,6 +5643,9 @@ def run_all(data_root: str) -> bool:
     natural_isolate_panel_ok = run_natural_isolate(data_root)
     pooled_sort_seq_ok = run_pooled_sort_seq(data_root)
     mrna_turnover_ok = run_mrna_turnover(data_root)
+    protein_fragment_complementation_ok = run_protein_fragment_complementation(
+        data_root
+    )
     return (
         expression_ok
         and expression_score_ok
@@ -5558,6 +5677,7 @@ def run_all(data_root: str) -> bool:
         and natural_isolate_panel_ok
         and pooled_sort_seq_ok
         and mrna_turnover_ok
+        and protein_fragment_complementation_ok
     )
 
 

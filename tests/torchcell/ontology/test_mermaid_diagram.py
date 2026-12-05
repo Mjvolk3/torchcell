@@ -515,8 +515,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 50 and 86 since `full length single cell expression phenotype` joined (Gasch 2017,
     # #1294): the phenotype shape once more. 52 and 90 since `mrna turnover phenotype`
     # and `mrna turnover contrast phenotype` joined (Sun 2013, #1323): the phenotype
-    # shape twice more.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (52, 15, 90)
+    # shape twice more. 53 and 92 since #1457's `protein fragment complementation
+    # phenotype` joined: one node and one data line per `phenotype member of` target.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (53, 15, 92)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -532,8 +533,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # ontology unification: one node fewer (two retired, one joined), the data lines
     # unchanged in number. 217 = 213 + 4 for the full length single cell expression
     # phenotype (#1294). 225 = 217 + 4 each for the mrna turnover phenotype and its
-    # contrast leaf (#1323).
-    assert len(lines) == 225
+    # contrast leaf (#1323). 229 = 225 + 4 for #1457's protein fragment
+    # complementation phenotype.
+    assert len(lines) == 229
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [

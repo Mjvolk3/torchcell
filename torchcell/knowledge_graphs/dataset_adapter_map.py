@@ -138,6 +138,7 @@ from torchcell.adapters import (
     PooledPromoterExpressionVaishnav2022Adapter,
     PromoterReporterMohiuddin2022Adapter,
     ProteinFoldChangeCaglar2017Adapter,
+    ProteinFragmentComplementationFaure2022Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
     ProteinTurnoverMuenzner2024Adapter,
@@ -403,6 +404,9 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.faure2022 import (
+    ProteinFragmentComplementationFaure2022Dataset,
+)
 from torchcell.datasets.scerevisiae.gasch2017 import SingleCellNaClGasch2017Dataset
 from torchcell.datasets.scerevisiae.hackett2020 import (
     InductionTimecourseHackett2020Dataset,
@@ -572,6 +576,7 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
+    ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,

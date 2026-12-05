@@ -404,6 +404,10 @@ class CellAdapter:
                 self._biosensor_fluorescence_phenotype_node,
             ),
             (
+                "protein fragment complementation phenotype (chunked)",
+                self._protein_fragment_complementation_phenotype_node,
+            ),
+            (
                 "bacterial morphology phenotype (chunked)",
                 self._bacterial_morphology_phenotype_node,
             ),
@@ -548,6 +552,10 @@ class CellAdapter:
             (
                 "biosensor fluorescence phenotype reference",
                 self._get_biosensor_fluorescence_phenotype_reference_nodes,
+            ),
+            (
+                "protein fragment complementation phenotype reference",
+                self._get_protein_fragment_complementation_phenotype_reference_nodes,
             ),
             (
                 "bacterial morphology phenotype reference",
@@ -3646,6 +3654,85 @@ class CellAdapter:
         return nodes
 
     # --- end #990 ---
+
+    # --- begin #1457: the protein-fragment complementation family ---
+    @staticmethod
+    def _protein_fragment_complementation_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``ProteinFragmentComplementationPhenotype``.
+
+        Every value is a scalar: one record is one variant's fitness in one assay. The
+        variant's sequence stays on the genotype's perturbation node, so it is not
+        duplicated here; ``variant_hamming_distance`` is the released mutation order.
+        """
+        fitness_type = phenotype.pca_fitness_uncertainty_type
+        rate_type = phenotype.growth_rate_uncertainty_type
+        sample_unit = phenotype.sample_unit
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "assay": phenotype.assay.value,
+            "reporter_enzyme": phenotype.reporter_enzyme,
+            "binding_partner": phenotype.binding_partner,
+            "pca_fitness": phenotype.pca_fitness,
+            "pca_fitness_se": phenotype.pca_fitness_se,
+            "pca_fitness_uncertainty": phenotype.pca_fitness_uncertainty,
+            "pca_fitness_uncertainty_type": (
+                fitness_type.value if fitness_type is not None else None
+            ),
+            "growth_rate": phenotype.growth_rate,
+            "growth_rate_uncertainty": phenotype.growth_rate_uncertainty,
+            "growth_rate_uncertainty_type": (
+                rate_type.value if rate_type is not None else None
+            ),
+            "n_samples": phenotype.n_samples,
+            "sample_unit": sample_unit.value if sample_unit is not None else None,
+            "variant_hamming_distance": phenotype.variant_hamming_distance,
+            "fitness_units": phenotype.fitness_units,
+            "growth_rate_units": phenotype.growth_rate_units,
+        }
+
+    @data_chunker
+    def _protein_fragment_complementation_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="protein fragment complementation phenotype",
+            properties=self._protein_fragment_complementation_properties(phenotype),
+        )
+
+    def _get_protein_fragment_complementation_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="protein fragment complementation phenotype",
+                    node_label="protein fragment complementation phenotype",
+                    properties=self._protein_fragment_complementation_properties(
+                        phenotype
+                    ),
+                )
+            )
+        return nodes
+
+    # --- end #1457 ---
 
     @staticmethod
     def _bacterial_morphology_properties(phenotype: Any) -> dict[str, Any]:

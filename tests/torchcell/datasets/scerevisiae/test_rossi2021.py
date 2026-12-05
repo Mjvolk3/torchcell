@@ -44,6 +44,7 @@ from torchcell.datamodels.schema import (
 from torchcell.datasets.scerevisiae import rossi2021 as r
 from torchcell.literature.manifest import Manifest
 from torchcell.verification.runners import load_records
+from torchcell.verification.sourced import ProvenanceGapReason
 
 _PROCESSING = (
     "!Sample_data_processing = Library strategy: ChIP-exo",
@@ -344,7 +345,7 @@ def test_strain_of_follows_the_antibody_line_and_the_methods(
         ("Y800", "diploid", "HA-tagged collection"),
         ("BY4741", "haploid", "specific antibody in BY4741"),
         ("S288C", "haploid", "strain not stated"),
-        ("S288C", "haploid", "strain not stated"),
+        ("S288C", "haploid", "strain deferred to refs 23 and 36"),
         ("BY4741", "haploid", "untagged parent negative control"),
     ]
     tap = calls[0].perturbations[0]
@@ -378,7 +379,32 @@ def test_strain_of_follows_the_antibody_line_and_the_methods(
         unstated.released_kind,
         unstated.collection,
         unstated.provenance_gaps,
-    ) == ("Taf1", None, None, [r.STRAIN_GAP])
+    ) == ("Taf1", None, None, [r.STRAIN_NOT_STATED_GAP])
+    deferred = calls[5].perturbations[0]
+    assert (
+        deferred.systematic_gene_name,
+        deferred.released_kind,
+        deferred.collection,
+        deferred.provenance_gaps,
+    ) == ("Spt15", None, None, [r.STRAIN_DEFERRED_GAP])
+    assert (
+        r.STRAIN_NOT_STATED_GAP.reason,
+        r.STRAIN_DEFERRED_GAP.reason,
+        r.HEAT_SHOCK_3_MIN_TEMPERATURE_GAP.reason,
+    ) == (
+        ProvenanceGapReason.not_reported_by_primary,
+        ProvenanceGapReason.deferred_pending_source_review,
+        ProvenanceGapReason.deferred_pending_source_review,
+    )
+    assert r.STRAIN_NOT_STATED_GAP.resolve_with is None
+    assert r.STRAIN_DEFERRED_GAP.resolve_with is not None
+    assert r.STRAIN_DEFERRED_GAP.resolve_with.source_uri == (
+        "https://doi.org/10.1101/gad.268896.115 ; https://doi.org/10.1101/gr.226761.117"
+    )
+    assert r.HEAT_SHOCK_3_MIN_TEMPERATURE_GAP.resolve_with is not None
+    assert r.HEAT_SHOCK_3_MIN_TEMPERATURE_GAP.resolve_with.source_uri == (
+        "https://doi.org/10.1101/gr.226761.117"
+    )
 
 
 def test_strain_of_refuses_an_antibody_it_has_no_rule_for(
@@ -391,6 +417,12 @@ def test_strain_of_refuses_an_antibody_it_has_no_rule_for(
     with pytest.raises(ValueError) as err:
         r.strain_of(sample.model_copy(update={"antibody": "-"}))
     assert str(err.value) == "GSM1: no antibody on a target sample"
+    with pytest.raises(ValueError) as err:
+        r.strain_of(sample.model_copy(update={"antibody": "Abcam ab56"}))
+    assert str(err.value) == (
+        "GSM1: 'Abcam ab56' on 'Reb1', a target the Methods do not name as "
+        "previously published"
+    )
 
 
 def test_environment_is_ypd_at_25_or_the_heat_shock_after_log_phase_growth(
@@ -605,13 +637,19 @@ def test_process_stores_one_record_per_peak_file_and_counts_the_rest(
     assert gsm4["experiment"]["phenotype"]["assay"] == "mnase_chip_seq"
     gsm5 = by_gsm["GSM5"]["experiment"]["genotype"]["perturbations"][0]
     assert (gsm5["systematic_gene_name"], gsm5["released_kind"]) == ("Taf1", None)
-    assert [g["field"] for g in gsm5["provenance_gaps"]] == ["released_kind"]
+    assert [(g["field"], g["reason"]) for g in gsm5["provenance_gaps"]] == [
+        ("released_kind", "not_reported_by_primary")
+    ]
     # a peak file with no location is a stored result
     gsm6 = by_gsm["GSM6"]["experiment"]
     assert gsm6["phenotype"]["peaks"] == []
     assert gsm6["environment"]["temperature"] is None
-    assert [g["field"] for g in gsm6["environment"]["provenance_gaps"]] == [
-        "temperature"
+    assert [
+        (g["field"], g["reason"]) for g in gsm6["environment"]["provenance_gaps"]
+    ] == [("temperature", "deferred_pending_source_review")]
+    gsm6_tag = gsm6["genotype"]["perturbations"][0]
+    assert [(g["field"], g["reason"]) for g in gsm6_tag["provenance_gaps"]] == [
+        ("released_kind", "deferred_pending_source_review")
     ]
 
     held = json.loads((root / "preprocess" / "held_out_samples.json").read_text())
@@ -634,7 +672,7 @@ def test_process_stores_one_record_per_peak_file_and_counts_the_rest(
         ("GSM3", "True", "HA-tagged collection", "1"),
         ("GSM4", "True", "specific antibody in BY4741", "2"),
         ("GSM5", "True", "strain not stated", "1"),
-        ("GSM6", "True", "strain not stated", "0"),
+        ("GSM6", "True", "strain deferred to refs 23 and 36", "0"),
         ("GSM7", "False", "", ""),
     ]
     assert table[1]["treatment"] == "6 min heat shock"
@@ -893,6 +931,13 @@ def test_every_antibody_rule_is_disjoint_and_sourced() -> None:
     named = set(r.SPECIFIC_ANTIBODIES)
     assert len(named) == 14
     assert named.isdisjoint(r.UNNAMED_ANTIBODIES)
+    assert r.WEIL_ANTIBODIES.isdisjoint(r.PUBLISHED_ANTIBODIES)
+    assert r.UNNAMED_ANTIBODIES == {
+        "Weil Lab",
+        "Abcam ab56",
+        "Abcam 18181",
+        "Abcam ab61411",
+    }
     assert {r.TAP_ANTIBODY.value, r.HA_ANTIBODY.value}.isdisjoint(
         named | r.UNNAMED_ANTIBODIES
     )
@@ -900,7 +945,11 @@ def test_every_antibody_rule_is_disjoint_and_sourced() -> None:
         r.PAPER_MD_SHA256,
         r.SOFT.sha256,
     }
-    assert [g.field for g in r.PROVENANCE_GAPS] == ["released_kind", "temperature"]
+    assert [g.field for g in r.PROVENANCE_GAPS] == [
+        "released_kind",
+        "released_kind",
+        "temperature",
+    ]
     assert (r.EXPECTED_RECORDS + r.EXPECTED_HELD_OUT, r.N_GEO_SAMPLES) == (1251, 1251)
 
 
@@ -929,6 +978,7 @@ def test_the_release_is_the_pinned_gse147927() -> None:
     assert (len(samples), len(with_peaks)) == (1251, r.EXPECTED_RECORDS)
     assert len(samples) - len(with_peaks) == r.EXPECTED_HELD_OUT
     n_peaks = 0
+    bases: dict[str, int] = {}
     with tarfile.open(_mirror_file(r.RAW_TAR)) as tar:
         assert set(tar.getnames()) == {s.supplementary_file for s in samples}
         for sample in with_peaks:
@@ -941,9 +991,17 @@ def test_the_release_is_the_pinned_gse147927() -> None:
                 assert peaks[0] == BindingPeak(
                     chromosome="chrXII", start=490245, end=490246, score=1000
                 )
-            r.strain_of(sample)
+            basis = r.strain_of(sample).basis
+            bases[basis] = bases.get(basis, 0) + 1
             r.environment_of(sample)
     assert n_peaks == r.EXPECTED_PEAKS
+    assert bases == {
+        "TAP-tagged collection": 1060,
+        "HA-tagged collection": 40,
+        "specific antibody in BY4741": 27,
+        "strain not stated": 24,
+        "strain deferred to refs 23 and 36": 11,
+    }
 
 
 @pytest.mark.data
@@ -963,3 +1021,5 @@ def test_every_quote_reads_from_its_pinned_source() -> None:
         text = paper if value.provenance.source_uri == r.PAPER_MD else soft
         assert value.quote in text, value.quote
     assert r._Q_GENOME in paper
+    assert r._Q_PUBLISHED_DATASETS in paper
+    assert r._Q_HEAT_SHOCK_DEFERRAL in paper

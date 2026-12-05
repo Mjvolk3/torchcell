@@ -90,3 +90,70 @@ Slurm job 8528 built `SegregantGrowthBloom2013Dataset` with `--retire-existing -
 | L4 (finding) | gene_containment_sgd | 1.000 of 6,220 spanned genes in S288C |
 
 The one genotyped segregant with no released value is not stored (no measurement to record).
+
+## 2026.12.05 - Independent review
+
+Numbers below come from `experiments/database/scripts/bloom2013_review_checks.py`
+(raw mirror, the SGD R64-4-1 FASTA and the Bloom 2019 `phenotypes.tsv.gz`), and the
+store count from the LMDB itself (`lmdb.stat()["entries"]`).
+
+### Counts
+
+| what | count |
+|---|---|
+| replicate slots in `pheno_raw.Rdata` (46 traits) | 96,745 |
+| slots holding a value (released measurements) | 87,456 |
+| `NA` slots (no measurement) | 9,289 |
+| records in the dev store LMDB | 87,456 |
+| genotyped segregants / segregants with at least one value | 1,008 / 1,007 |
+
+Released measurements equal stored records; no measurement is dropped. The `NA` slots
+are values the authors' own processing set to missing (`plateGrowth.R` lines 214 and
+230 write `NA` for control-plate colonies below size 11 and for plate edges with a
+significant edge effect), so they hold no measurement to store. Segregant `A09_65` is
+genotyped but every one of its slots is `NA`, so it has no record.
+
+### Quotes
+
+Every `SOURCED` quote was re-read against its pinned source: the ten `paper.md` quotes
+and the two `data/data.shtml` quotes are verbatim substrings; the two R code quotes are
+`plate_growth/plateGrowth.R` line 240 and `plate_growth/plateGrowthFx.R` line 588 of
+`code/R_code.zip`. `paper.md` sha256 matches `PAPER_MD_SHA256`.
+
+### Finding: marker coordinates are not R64 coordinates
+
+The L4 `marker_reference` finding (0.367 of 2,000 sampled markers) holds on all 11,623
+markers: the released ref allele is the R64 base at the released position for 0.3626
+of them (0.3277 and 0.3478 at a one-base shift either way). The genome-wide position in
+each marker name gives each chromosome's start offset, and these trail the R64
+cumulative lengths by 0 (chr01), 10 (chr02), 57 (chr11) and 425 bp (chr16); the implied
+chr01 length is 230,208 bp against R64's 230,218. The release positions are therefore
+on an earlier S288C assembly than R64, which the paper does not name ("Reads were
+aligned to the S288C reference genome"). The blocks store the released positions
+verbatim; the offset matters only downstream (gene-set spans, any join of a block to
+R64 features) and is a follow-up for that layer, not a loader change. Bloom 2019's
+markers, by contrast, match R64 at 0.9924.
+
+### Finding: 912 segregants are shared with Bloom 2019
+
+912 of the 1,008 segregant ids (`A01_01` ...) are also in Bloom 2019's
+`phenotypes.tsv.gz`. The phenotypes are independent measurements: no cell is equal
+across any of the 40 x 46 trait-column pairs (0 of 1,596,200 compared cells), so G4's
+pass by content stands and nothing here duplicates a served record. The two stores
+carry separate `SegregantGenotype` mosaics for the same physical segregant (different
+marker sets), which a downstream join by `segregant_id` can link.
+
+The same overlap supports typing trait 22 as manganese sulfate: Bloom 2019's
+`Manganese_Sulfate;;1` correlates at r = 0.725 with this release's `Magnesium_Sulfate`
+column, while Bloom 2019's `Magnesium_Chloride;;1` correlates at r = -0.13 with it.
+The released column name stays verbatim in `units`.
+
+### Rules checked
+
+No record is filtered, collapsed or deduplicated; no annotation or synonym table is
+read in `process()` (the genome is read only by `compute_gene_set`, after the records
+exist); every non-column schema value is a `SourcedValue` or a `ProvenanceGap`; tests
+assert exact counts and named values (mirror test pins 87,456 values, 43,946 means,
+A01_01's YPD slot 2 = 25.611686734784236). Tests: 233 passed, 2 skipped (need
+`--data`); strict mypy clean on the 13 changed files; line coverage 100% on the loader
+and adapter, 98% on the verifier.

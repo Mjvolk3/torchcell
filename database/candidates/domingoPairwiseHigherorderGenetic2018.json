@@ -1,0 +1,132 @@
+{
+  "citation_key": "domingoPairwiseHigherorderGenetic2018",
+  "table": "yeast",
+  "row_name": "Domingo 2018 (tRNA double-mutant landscape)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Deep mutational scan', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "3 file(s) in library, 4182 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "FitnessPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "domingoPairwiseHigherorderGenetic2018",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.pdf",
+        "role": "si_pdf",
+        "bytes": 70766,
+        "sha256_manifest": "31c76a3d3be8ef131fafa291b544b66a63091798b0b6d6f1d8ecaf2212f7ff03",
+        "sha256_disk": "31c76a3d3be8ef131fafa291b544b66a63091798b0b6d6f1d8ecaf2212f7ff03",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.xlsx",
+        "role": "si_data",
+        "bytes": 520213,
+        "sha256_manifest": "2a65f5a128e914371ab7c5a70f3cde7c6970eee80acf7fb827daf5d81ac5f75b",
+        "sha256_disk": "2a65f5a128e914371ab7c5a70f3cde7c6970eee80acf7fb827daf5d81ac5f75b",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet1",
+            "rows": 4182
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.pdf",
+        "role": "si_pdf",
+        "bytes": 42411,
+        "sha256_manifest": "31815312637c583df46f9e8de9a7454db85479ce52afa8a9b9a5b1d8e1c12628",
+        "sha256_disk": "31815312637c583df46f9e8de9a7454db85479ce52afa8a9b9a5b1d8e1c12628",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1038/s41586-018-0170-7",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "FitnessPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-02",
+  "torchcell_commit": "8072a5e72015e260a0b9142a9bf9a6c89fc8f105"
+}

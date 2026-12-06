@@ -981,6 +981,28 @@ def test_genotype_signature_construction_without_fields_adds_five_nones() -> Non
     )
 
 
+def test_genotype_signature_splits_added_gene_variants_of_one_gene() -> None:
+    """Two expressed variants of one added gene are two strains, and the wild-type
+    copy (``variant`` None) keeps the three-field key it had before the field joined.
+    """
+
+    def _addition(variant: str | None) -> dict[str, Any]:
+        return {
+            "systematic_gene_name": "HSX1",
+            "perturbed_gene_name": "HSX1",
+            "perturbation_type": "gene_addition",
+            "variant": variant,
+        }
+
+    def _signature(variant: str | None) -> tuple[tuple[str | None, ...], ...]:
+        experiment = {"genotype": {"perturbations": [_addition(variant)]}}
+        return _genotype_signature(experiment, frozenset())
+
+    assert _signature(None) == (("HSX1", "gene_addition", "HSX1"),)
+    assert _signature("G1A") == (("HSX1", "gene_addition", "HSX1", "G1A"),)
+    assert _signature("G1A,U2G") == (("HSX1", "gene_addition", "HSX1", "G1A,U2G"),)
+
+
 # #776: the ABSOLUTE-readout declarations. Each of the three is an oracle the caller
 # states, so the tests pin both the satisfied count and the count that moved.
 

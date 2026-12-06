@@ -217,6 +217,7 @@ def _pins_from_constants(
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
+        "TrnaFitnessDomingo2018Dataset": lambda: {m.TABLE_FILENAME: m.TABLE_SHA256},
     }
     return by_class[cls.__name__]()
 
@@ -621,6 +622,7 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DATA_SHA256",
         (),
     ),
+    ("domingo2018", "TrnaFitnessDomingo2018Dataset", "TABLE_REL", "TABLE_SHA256", ()),
     (
         "wildenhain2015",
         "EnvChemgenWildenhain2015Dataset",

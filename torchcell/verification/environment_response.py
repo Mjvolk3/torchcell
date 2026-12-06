@@ -379,6 +379,13 @@ def _genotype_signature(
         constructed = p.get("constructed_orf")
         if isinstance(constructed, dict):
             ident = ident + (constructed.get("source_systematic_name"),)
+        # A gene added as an expressed variant is that variant: Domingo 2018 measures
+        # 4,175 substitution combinations of one plasmid-borne tRNA gene plus its wild
+        # type, which agree on gene, kind and name and differ only in
+        # ``GeneAdditionPerturbation.variant`` ('G1A,U2G'). Appended only when stated,
+        # so it can only split a group and every other key is unchanged.
+        if p.get("variant") is not None:
+            ident = ident + (str(p["variant"]),)
         return ident
 
     return tuple(

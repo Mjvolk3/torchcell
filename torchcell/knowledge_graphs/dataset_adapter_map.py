@@ -67,6 +67,8 @@ from torchcell.adapters import (
     EnvChemgenWang2024Adapter,
     EnvChemgenWildenhain2015Adapter,
     EnvChemgenYoshikawa2009Adapter,
+    EnvMetalDepletionEffectAulakh2025Adapter,
+    EnvMetalDepletionFitnessAulakh2025Adapter,
     EnvMetalTnseqRoyet2025Adapter,
     ExometaboliteBrunk2016Adapter,
     FattyAcidXue2025Adapter,
@@ -380,6 +382,10 @@ from torchcell.datasets.private_torchcell.volk2021_inhibitor_bioscreen import (
 from torchcell.datasets.scerevisiae.auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset,
 )
+from torchcell.datasets.scerevisiae.aulakh2025 import (
+    EnvMetalDepletionEffectAulakh2025Dataset,
+    EnvMetalDepletionFitnessAulakh2025Dataset,
+)
 from torchcell.datasets.scerevisiae.baryshnikova2010 import SmfBaryshnikova2010Dataset
 from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
@@ -562,6 +568,8 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    EnvMetalDepletionFitnessAulakh2025Dataset: EnvMetalDepletionFitnessAulakh2025Adapter,
+    EnvMetalDepletionEffectAulakh2025Dataset: EnvMetalDepletionEffectAulakh2025Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,
     MrnaFractionBalakrishnan2022Dataset: MrnaFractionBalakrishnan2022Adapter,

@@ -189,6 +189,21 @@ MAINS: list[tuple[str, list[tuple[str, str]], bool, str | None]] = [
         False,
         None,
     ),
+    (
+        "aulakh2025",
+        [
+            (
+                "EnvMetalDepletionFitnessAulakh2025Dataset",
+                "env_metal_depletion_fitness_aulakh2025",
+            ),
+            (
+                "EnvMetalDepletionEffectAulakh2025Dataset",
+                "env_metal_depletion_effect_aulakh2025",
+            ),
+        ],
+        False,
+        None,
+    ),
 ]
 
 REC0 = repr(RECORDS[0])
@@ -217,6 +232,7 @@ EXPECTED_STDOUT: dict[str, str] = {
     "yoshikawa2009": f"len = 2\n{REC0}\n",
     "baryshnikova2010": f"len = 2\n{REC0}\n",
     "cooper2010": f"len = 2\n{REC0}\n",
+    "aulakh2025": f"len = 2\n{REC0}\nlen = 2\n{REC0}\n",
 }
 
 

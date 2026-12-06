@@ -5952,6 +5952,228 @@ JACKSON2020_MEDIA: dict[str, Media] = {
 # --- end jackson2020 ---
 
 
+# --- begin aulakh2025 ---
+# =========================================================================== #
+# Aulakh 2025 (Cell Systems 16:101319) grew the prototrophic deletion collection on a
+# synthetic minimal (SM) agarose made from single-reagent stocks, so that one metal
+# salt at a time can be omitted or reduced. Methods Table S9 (sheet ``ST_M9`` of
+# ``metallica_manuscript_supplementary_tables_M.xlsx``, Zenodo record 18428635) states
+# every reagent in mg/L; ``SM_ALLELE_AULAKH2025`` is the complete recipe (row
+# ``SM_AllEle``, the control medium ``AE``), and the sixteen depletion media the loader
+# derives from it name it as ``base_medium``, so all seventeen join at this one object.
+# Quotes are verbatim cells of the workbook.
+# =========================================================================== #
+AULAKH2025_CITATION_KEY = "aulakhMolecularLandscapeCellular2025"
+AULAKH2025_PAPER_MD = "paper.md"
+AULAKH2025_PAPER_MD_SHA256 = (
+    "a1887a24dcb38e28797b05f8d1bea23e5d421e7f246e27f054a9197d2913b5f6"
+)
+AULAKH2025_METHODS_RAW_RELPATH = "si/metallica_manuscript_supplementary_tables_M.xlsx"
+AULAKH2025_METHODS_SHA256 = (
+    "806c6d1ed6f56c170a632368d736fa41d2264fa072f44606133c6f0754eb2a40"
+)
+AULAKH2025_RECIPE_SHEET = "ST_M9"
+
+
+def aulakh2025_paper_sv(
+    value: object, quote: str, note: str | None = None
+) -> SourcedValue:
+    """A value sourced from the mirrored OCR of the paper (STAR Methods)."""
+    return SourcedValue(
+        value=value,
+        quote=quote,
+        note=note,
+        provenance=Provenance(
+            source_uri=AULAKH2025_PAPER_MD,
+            citation_key=AULAKH2025_CITATION_KEY,
+            sha256=AULAKH2025_PAPER_MD_SHA256,
+            method="MinerU OCR of the publisher PDF (library mirror)",
+            page="Cell Systems 16, 101319, STAR Methods",
+        ),
+    )
+
+
+def aulakh2025_recipe_sv(
+    value: object, quote: str, cell: str, note: str | None = None
+) -> SourcedValue:
+    """A value sourced from a verbatim cell of Methods Table S9 (sheet ST_M9)."""
+    return SourcedValue(
+        value=value,
+        quote=quote,
+        note=note,
+        provenance=Provenance(
+            source_uri=AULAKH2025_METHODS_RAW_RELPATH,
+            citation_key=AULAKH2025_CITATION_KEY,
+            sha256=AULAKH2025_METHODS_SHA256,
+            method="openpyxl cell read (raw mirror)",
+            page=f"sheet {AULAKH2025_RECIPE_SHEET!r}, {cell}",
+        ),
+    )
+
+
+AULAKH2025_MEDIA_SET = aulakh2025_paper_sv(
+    20,
+    "These media included two types of depletion for Ca and Fe [Ca omission, Ca "
+    "omission with chelator EGTA (Ethylene glycol tetraacetic acid), Fe omission and "
+    "Fe omission combined with the chelator dipyridyl (DiP)], three concentrations of "
+    "K, Mg and Zn and three controls (SM media, SM with DiP and SM with EGTA).",
+    note="17 of the 20 reach ST_15; the label 'Ca' is read as the omission without "
+    "EGTA because the chelator arm of Fe is labeled 'Fe_DiP' and no label names EGTA",
+)
+
+#: Row 3 of ST_M9 ("Conc. (in mg/L) in SM"): (column header, compound, role, mg/L, cell).
+AULAKH2025_SM_RECIPE: tuple[tuple[str, str, MediaComponentRole, float, str], ...] = (
+    ("H3BO3", "boric acid", MediaComponentRole.trace_element, 0.5, "0.5"),
+    ("CaCl2", "calcium chloride", MediaComponentRole.bulk_salt, 100.0, "100"),
+    ("CuSO4", "copper sulfate", MediaComponentRole.trace_element, 0.04, "0.04"),
+    ("FeCl3", "iron(III) chloride", MediaComponentRole.trace_element, 0.2, "0.2"),
+    (
+        "KH2PO4",
+        "potassium dihydrogen phosphate",
+        MediaComponentRole.bulk_salt,
+        1000.0,
+        "1000",
+    ),
+    ("MgSO4", "magnesium sulfate", MediaComponentRole.bulk_salt, 500.0, "500"),
+    (
+        "MnCl2.4H2O (original media has MnSO4.4H2O - 0.4 mg/L )",
+        "manganese(II) chloride tetrahydrate",
+        MediaComponentRole.trace_element,
+        0.4,
+        "0.4 ( change to account for difference in Cl and SO4)",
+    ),
+    (
+        "(NH4)6Mo7O24 \xb7 4H2O",
+        "ammonium heptamolybdate tetrahydrate",
+        MediaComponentRole.trace_element,
+        0.2,
+        "0.2 ( Change to account for different in Na and and NH4 molybdate)",
+    ),
+    ("NaCl", "sodium chloride", MediaComponentRole.bulk_salt, 100.0, "100"),
+    ("ZnSO4", "zinc sulfate", MediaComponentRole.trace_element, 0.4, "0.4"),
+    ("KI", "potassium iodide", MediaComponentRole.trace_element, 0.1, "0.1"),
+    (
+        "(NH4)2SO4",
+        "ammonium sulfate",
+        MediaComponentRole.nitrogen_source,
+        5000.0,
+        "5000",
+    ),
+    ("Biotin", "biotin", MediaComponentRole.vitamin, 0.002, "0.002"),
+    ("Ca Pantothenate", "calcium pantothenate", MediaComponentRole.vitamin, 0.4, "0.4"),
+    ("Folic Acid", "folic acid", MediaComponentRole.vitamin, 0.002, "0.002"),
+    (
+        "p-Amino Benzoic Acid",
+        "4-aminobenzoic acid",
+        MediaComponentRole.vitamin,
+        0.2,
+        "0.2",
+    ),
+)
+
+#: The one ST_M9 column that holds five vitamins, and its row-3 cell.
+AULAKH2025_BASE_HEADER = (
+    "Base minimal media (myinositol + nicotinic acid + pyridoxine HCl + riboflavin + "
+    "thiamine HCl)"
+)
+AULAKH2025_BASE_CELL = "(2 + 0.4 + 0.4 +0.2 + 0.4)"
+AULAKH2025_BASE_VITAMINS: tuple[tuple[str, float], ...] = (
+    ("myo-inositol", 2.0),
+    ("nicotinic acid", 0.4),
+    ("pyridoxine hydrochloride", 0.4),
+    ("riboflavin", 0.2),
+    ("thiamine hydrochloride", 0.4),
+)
+AULAKH2025_GLUCOSE_CELL = "2% ( 20g/L)"
+AULAKH2025_AGAROSE_CELL = "1% (1g/100mL)"
+
+
+def aulakh2025_mg_per_l(value: float) -> Concentration:
+    """A released mg/L amount in the numerically equal ug/mL unit."""
+    return Concentration(value=value, unit=ConcentrationUnit.ug_per_ml)
+
+
+def _aulakh2025_sm_components() -> list[MediaComponent]:
+    """The complete SM agarose of ST_M9 row ``SM_AllEle``, one component per reagent."""
+    vitamins = [
+        MediaComponent(
+            compound=resolved_compound(name),
+            role=MediaComponentRole.vitamin,
+            concentration=aulakh2025_mg_per_l(amount),
+            provenance=[
+                aulakh2025_recipe_sv(
+                    amount,
+                    AULAKH2025_BASE_CELL,
+                    f"column {AULAKH2025_BASE_HEADER!r}, row 'Conc. (in mg/L) in SM'",
+                    note="the cell lists five amounts in the order the column header "
+                    "names the five vitamins",
+                )
+            ],
+        )
+        for name, amount in AULAKH2025_BASE_VITAMINS
+    ]
+    salts = [
+        MediaComponent(
+            compound=resolved_compound(name),
+            role=role,
+            concentration=aulakh2025_mg_per_l(amount),
+            provenance=[
+                aulakh2025_recipe_sv(
+                    amount, cell, f"column {header!r}, row 'Conc. (in mg/L) in SM'"
+                )
+            ],
+        )
+        for header, name, role, amount, cell in AULAKH2025_SM_RECIPE
+    ]
+    glucose = MediaComponent(
+        compound=resolved_compound("D-glucose"),
+        role=MediaComponentRole.carbon_source,
+        concentration=Concentration(value=2.0, unit=ConcentrationUnit.percent_w_v),
+        provenance=[
+            aulakh2025_recipe_sv(
+                2.0,
+                AULAKH2025_GLUCOSE_CELL,
+                "column 'Glucose', row 'Conc. (in mg/L) in SM'",
+            )
+        ],
+    )
+    agarose = MediaComponent(
+        compound=resolved_compound("agarose"),
+        role=MediaComponentRole.gelling_agent,
+        concentration=Concentration(value=1.0, unit=ConcentrationUnit.percent_w_v),
+        provenance=[
+            aulakh2025_recipe_sv(
+                1.0,
+                AULAKH2025_AGAROSE_CELL,
+                "column 'Agarose', row 'Conc. (in mg/L) in SM'",
+            )
+        ],
+    )
+    return [*vitamins, *salts, glucose, agarose]
+
+
+SM_ALLELE_AULAKH2025 = Media(
+    name="SM agarose, SM_AllEle (Aulakh 2025 Methods Table S9)",
+    state="solid",
+    is_synthetic=True,
+    base_medium="SM_ALLELE_AULAKH2025",
+    components=_aulakh2025_sm_components(),
+    provenance=[
+        aulakh2025_recipe_sv(
+            "SM_AllEle",
+            "SM_AllEle",
+            "column 'Media Name'",
+            note="the complete synthetic minimal agarose, made from single-reagent "
+            "stocks so that one metal salt at a time can be left out; ST_15 calls it "
+            "AE",
+        ),
+        AULAKH2025_MEDIA_SET,
+    ],
+)
+"""The control medium ``AE``: every reagent of ST_M9 at its 'Conc. (in mg/L) in SM'."""
+# --- end aulakh2025 ---
+
+
 # Registry of the canonical media (name -> object), for discovery/migration.
 MEDIA_LIBRARY: dict[str, Media] = {
     "SD_MSG": SD_MSG,
@@ -6039,6 +6261,7 @@ MEDIA_LIBRARY: dict[str, Media] = {
     "MOPS_CASAMINO_WANG2018": MOPS_CASAMINO_WANG2018,
     "M9_MODIFIED_FANG2025": M9_MODIFIED_FANG2025,
     **JACKSON2020_MEDIA,  # jackson2020: Supplementary file 1, Table 4
+    "SM_ALLELE_AULAKH2025": SM_ALLELE_AULAKH2025,  # aulakh2025: Methods Table S9
     "RCH2_DEFINED_NOCARBON_PRICE2018": RCH2_DEFINED_NOCARBON_PRICE2018,
     "MOPS_RICH_DEFINED_NOCARBON_PRICE2018": MOPS_RICH_DEFINED_NOCARBON_PRICE2018,
     "M9_AA_SCHMIDT2016": M9_AA_SCHMIDT2016,

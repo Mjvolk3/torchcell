@@ -277,6 +277,27 @@ from .muenzner2024_adapter import (
 from .muenzner2024_adapter import (
     ProteomeTimecourseMuenzner2024Adapter as ProteomeTimecourseMuenzner2024Adapter,
 )
+from .mukherjee2021_adapter import (
+    BioscreenGenerationTimeMukherjee2021Adapter as BioscreenGenerationTimeMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    BioscreenLagTimeMukherjee2021Adapter as BioscreenLagTimeMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    BioscreenYieldMukherjee2021Adapter as BioscreenYieldMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    CellYieldMukherjee2021Adapter as CellYieldMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    GenerationTimeMukherjee2021Adapter as GenerationTimeMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    LscCellYieldMukherjee2021Adapter as LscCellYieldMukherjee2021Adapter,
+)
+from .mukherjee2021_adapter import (
+    LscGenerationTimeMukherjee2021Adapter as LscGenerationTimeMukherjee2021Adapter,
+)
 from .mulleder2016_adapter import (
     AminoAcidMulleder2016Adapter as AminoAcidMulleder2016Adapter,
 )
@@ -538,6 +559,13 @@ environment_adapters = [
     "Smith2016Adapter",
     "Lian2019Adapter",
     "Mormino2022Adapter",
+    "GenerationTimeMukherjee2021Adapter",
+    "CellYieldMukherjee2021Adapter",
+    "LscGenerationTimeMukherjee2021Adapter",
+    "LscCellYieldMukherjee2021Adapter",
+    "BioscreenGenerationTimeMukherjee2021Adapter",
+    "BioscreenLagTimeMukherjee2021Adapter",
+    "BioscreenYieldMukherjee2021Adapter",
     "EnvChemgenVanacloig2022Adapter",
     "EnvChemgenPiotrowski2017Adapter",
     "EnvChemgenWildenhain2015Adapter",

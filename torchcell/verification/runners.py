@@ -1384,6 +1384,31 @@ RNASEQ_DATASETS: dict[str, dict[str, Any]] = {
             page="Metab. Eng. 72:297; si/si2.xlsx sheets 1-Sample_list and X",
         ),
     },
+    "segregant_rnaseq_albert2018": {
+        "root": "data/torchcell/segregant_rnaseq_albert2018",
+        # one record per row of Source data 1: 1,012 haploid BY x RM segregants, each
+        # with the 5,720 released transcripts and its Source data 3 haplotype mosaic
+        "expected_count": 1012,
+        # the genotype is a SegregantGenotype (no perturbations): L1 keys on
+        # ``segregant_id`` and L0 validates by the record's own type tag
+        "segregants": True,
+        "provenance": Provenance(
+            source_uri="https://doi.org/10.7554/eLife.35471",
+            citation_key="albertGeneticsTransregulatoryVariation2018",
+            # Source data 1, elife-35471-data1-v2.zip (the expression values)
+            sha256="dd1848e3c885a3c76ddcbf4aa251edcb8452bce7236bbbbfc04887667539cfe1",
+            method=(
+                "Albert 2018 bulk RNA-seq of 1,012 haploid BY x RM segregants: per "
+                "segregant, Source data 1 (SI_Data_01_expressionValues.txt, "
+                "log2(TPM + 0.5)) back-transformed to TPM for the 5,720 released "
+                "transcripts, no read counts released (typed gap); genotype the "
+                "Source data 3 hard calls (SI_Data_03_genotypes.txt, -1 = BY, 1 = RM) "
+                "at 42,052 markers run-length encoded as haplotype blocks; reference "
+                "the panel mean TPM per transcript"
+            ),
+            page="eLife 7:e35471; Source data 1 and Source data 3",
+        ),
+    },
 }
 
 # S288C reference gene universe (ORF + RNA-coding systematic names) for L4 containment.
@@ -1788,6 +1813,16 @@ def _l4_rnaseq_gene_containment(sgd_genes: set[str], measured: set[str]) -> Leve
     )
 
 
+def _segregant_id_of(record: Mapping[str, Any]) -> str | None:
+    """The strain of a segregant record: its ``SegregantGenotype.segregant_id``.
+
+    A haplotype mosaic carries no perturbations, so the (strain, condition) L1 rule of
+    an RNA-seq store reads the segregant's released label instead.
+    """
+    segregant_id = record["experiment"]["genotype"].get("segregant_id")
+    return None if segregant_id is None else str(segregant_id)
+
+
 def verify_rnaseq_store(
     name: str,
     data_root: str,
@@ -1803,6 +1838,10 @@ def verify_rnaseq_store(
     ``natural_isolates`` (Caudal 2024) also gets the four
     isolate-genotype rules every natural-isolate store shares, over the isolates of its
     ``preprocess/data.csv``.
+
+    An entry marked ``segregants`` (Albert 2018) holds one bulk transcriptome per
+    haploid segregant: its genotype is a ``SegregantGenotype``, so L1 keys on the
+    ``segregant_id`` and L0 validates each record against the class its type tag names.
     """
     spec = RNASEQ_DATASETS[name]
     abs_root = abs_root or osp.join(data_root, spec["root"])
@@ -1814,7 +1853,12 @@ def verify_rnaseq_store(
         expected_count=spec.get("expected_count", len(records)),
         replicate_aware=spec.get("replicate_aware", False),
         replicate_id_per_library=spec.get("replicate_id_per_library", False),
-        l0_validator=(validate_by_type_tag if spec.get("natural_isolates") else None),
+        l0_validator=(
+            validate_by_type_tag
+            if spec.get("natural_isolates") or spec.get("segregants")
+            else None
+        ),
+        strain_of=_segregant_id_of if spec.get("segregants") else None,
     )
     assembly_sets = _dataset_assembly_sets(records)
     if assembly_sets != (SGD_S288C_R64,):

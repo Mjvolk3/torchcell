@@ -13,11 +13,11 @@
     },
     {
       "gate": "G2",
-      "outcome": "fail",
-      "reason": "assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+      "outcome": "blocked",
+      "reason": "assembly_set: DBY7286 has no assembly set (genomes-tier deposit PR first); DBY8768 has no assembly set (genomes-tier deposit PR first); DBY9434 has no assembly set (genomes-tier deposit PR first); DBY9435 has no assembly set (genomes-tier deposit PR first); DBY9439 has no assembly set (genomes-tier deposit PR first); DBY9440 has no assembly set (genomes-tier deposit PR first); DBY9441 has no assembly set (genomes-tier deposit PR first)",
       "evidence": [],
       "issue": null,
-      "blocked_kind": null
+      "blocked_kind": "provision"
     },
     {
       "gate": "G3",
@@ -49,8 +49,72 @@
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
-    "outcome": "absent_unnamed",
-    "hosts": []
+    "outcome": "absent_provisionable",
+    "hosts": [
+      {
+        "name": "DBY7286",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY8768",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY9434",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY9435",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY9439",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY9440",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY9441",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      }
+    ]
   },
   "g3": {
     "citation_key": "gaschGenomicExpressionPrograms2000",
@@ -142,6 +206,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-04",
-  "torchcell_commit": "299cb8509b68135848296e2314345ebe5d0da64f"
+  "decided_at": "2026-12-06",
+  "torchcell_commit": "6551b92260e8709ce4265016e8f8bc0191d8daa6"
 }

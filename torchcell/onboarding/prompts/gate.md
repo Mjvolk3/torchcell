@@ -15,15 +15,27 @@ Decide whether this dataset is admissible, and commit the verdict.
 2. Run `python -m torchcell.candidates schema` to see the verdict shape, and
    `python -m torchcell.candidates gate --help` for the gate inputs.
    When the row's text does not name every host strain, do not stop at "the row
-   names 0 hosts" and do not edit the candidate table. Pass each strain name the
-   paper or its SI states, spelled exactly as printed, as `--host "<name>"`
-   (repeat the flag; for a panel of isolates pass every one, read from the SI
-   table, not typed from memory). The gate resolves each name through the host
-   tokens and then by exact isolate name against Peter 2018 Table S1, and a name
-   it cannot place blocks the row and is listed. Quote the sentence or table that
-   states the strains in `summary`. Never pass a lineage the paper does not state:
-   a lab strain such as DBY7286 or FY4 is passed under its own name, and whether
-   it stands for S288C is the owner's ruling.
+   names 0 hosts" and do not edit the candidate table. State the hosts with
+   `--host "<name>"` (repeat the flag), each backed by a quote in `summary`.
+   What a host is: the strain whose genome is the material, not every strain
+   identifier in the paper.
+   - A natural isolate, or a parent of a cross, is passed under its own full
+     name as the paper prints it (`YJM975`, `RM11-1a`, never an abbreviation the
+     paper defines such as `BY` or `RM`). For a panel pass every isolate, read
+     from the SI table, not typed from memory.
+   - A lab strain built in a background the paper STATES is passed as that
+     background, once: "YPW1139 was derived from S288c" gives `--host S288C`,
+     "in the BY4741 background" gives `--host BY4741`. Its engineered changes are
+     perturbations, recorded by the loader, not a different host. Quote the
+     sentence that states the background.
+   - A lab strain whose background the paper does not state (it gives only an
+     identifier, a genotype, or a citation to another paper) is passed under its
+     own identifier. Do not infer the background from a genotype or from the
+     cited paper; the gate will block and the owner rules. Say in the blocker
+     which sentence gives the identifier and what the cited source is.
+   The gate resolves each name through the host tokens (ignoring case) and then
+   by exact isolate name against Peter 2018 Table S1; a name it cannot place
+   blocks the row and is listed.
 3. Run the gate for this row and write the verdict:
    `python -m torchcell.candidates gate --table yeast --row "{row_name}" --write`
    adding `--host`, `--citation-key`, `--phenotype-class`, `--compound`, `--proposed-class`

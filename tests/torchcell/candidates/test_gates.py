@@ -385,6 +385,22 @@ def test_g2_stated_hosts_resolve_by_token_then_by_isolate_name(tier: Path) -> No
     )
 
 
+def test_g2_a_stated_background_matches_its_token_whatever_the_case(tier: Path) -> None:
+    """Papers write S288c; the stated background still resolves to the S288C set,
+    and stating it twice in two spellings names one host.
+    """
+    row = yeast_row(why="a lab strain", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("S288c", "S288c leu2-1", "by4741"),
+        isolates=ISOLATES,
+    )
+    assert (run.result.outcome, run.record.outcome) == ("pass", "resolvable_readable")
+    assert [h.name for h in run.record.hosts] == ["S288C"]
+
+
 def test_g2_a_stated_host_the_gate_cannot_place_blocks_and_is_named(tier: Path) -> None:
     """An unplaced strain is never skipped: one unknown isolate blocks the panel,
     and a near miss of an isolate name is not a match.

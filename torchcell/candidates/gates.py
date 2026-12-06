@@ -657,14 +657,19 @@ def probe_named(
 ) -> G2Host:
     """Resolve one strain name the paper gives, stated outside the row's text.
 
-    A name a host token matches resolves as that token does. A name that is exactly
+    A name a host token matches resolves as that token does; the match ignores
+    case, because papers write ``S288c`` and ``BY4741`` alike. A name that is exactly
     an isolate name of Peter 2018 Table S1 resolves to that member of the 1,011
     assemblies; the match is by name alone and the verdict records the member. Any
     other name has no assembly set in the tier, so the row is blocked until one is
     deposited: a strain the gate cannot place is never skipped.
     """
     token = next(
-        (h for h in HOSTS if h.organism == organism and re.search(h.pattern, name)),
+        (
+            h
+            for h in HOSTS
+            if h.organism == organism and re.search(h.pattern, name, re.IGNORECASE)
+        ),
         None,
     )
     if token is not None:

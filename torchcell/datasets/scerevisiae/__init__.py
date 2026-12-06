@@ -8,6 +8,7 @@ from .auesukaree2009 import (
     EnvChemgenAuesukaree2009Dataset as EnvChemgenAuesukaree2009Dataset,
 )
 from .baryshnikova2010 import SmfBaryshnikova2010Dataset as SmfBaryshnikova2010Dataset
+from .blank2005 import FluxBlank2005Dataset as FluxBlank2005Dataset
 from .bloom2019 import Bloom2019Dataset as Bloom2019Dataset
 from .boocock2025 import Boocock2025Dataset as Boocock2025Dataset
 from .cachera2023 import BetaxanthinCachera2023Dataset as BetaxanthinCachera2023Dataset
@@ -207,6 +208,8 @@ hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
+blank_datasets = ["FluxBlank2005Dataset"]
+
 __all__ = (
     costanzo_datasets
     + kuzmin_datasets
@@ -253,4 +256,5 @@ __all__ = (
     + dechiara_datasets
     + hale_datasets
     + yoshikawa_datasets
+    + blank_datasets
 )

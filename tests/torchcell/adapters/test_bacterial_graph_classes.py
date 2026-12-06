@@ -1557,6 +1557,10 @@ NEW_CLASSES: dict[str, tuple[str, type[Any] | None]] = {
         "fitness contrast phenotype (chunked)",
         s.FitnessContrastPhenotype,
     ),
+    "ribosome profiling translation phenotype": (
+        "ribosome profiling translation phenotype (chunked)",
+        s.RibosomeProfilingTranslationPhenotype,
+    ),
     "microarray expression score phenotype": (
         "microarray expression score phenotype (chunked)",
         s.MicroarrayExpressionScorePhenotype,
@@ -1687,6 +1691,12 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "fitness contrast phenotype reference": (
             "_get_fitness_contrast_phenotype_reference_nodes"
         ),
+        "ribosome profiling translation phenotype (chunked)": (
+            "_ribosome_profiling_translation_phenotype_node"
+        ),
+        "ribosome profiling translation phenotype reference": (
+            "_get_ribosome_profiling_translation_phenotype_reference_nodes"
+        ),
         "microarray expression score phenotype (chunked)": (
             "_microarray_expression_score_phenotype_node"
         ),
@@ -1719,11 +1729,13 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # 2019's genome architecture, joined after the bacterial ones. The pooled sort-seq
     # expression leaf (#991) and the biosensor fluorescence leaf (#990) sit directly
     # after the promoter-activity class they are siblings of; #921's phosphosite
-    # intensity phenotype sits beside the protein synthesis-rate leaf.
-    assert sources[-14:] == [
+    # intensity phenotype sits beside the protein synthesis-rate leaf, and so does
+    # #1318's ribosome profiling translation phenotype, its sibling.
+    assert sources[-15:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "protein synthesis rate phenotype",
+        "ribosome profiling translation phenotype",
         "phosphosite intensity phenotype",
         "flux phenotype",
         "promoter activity phenotype",

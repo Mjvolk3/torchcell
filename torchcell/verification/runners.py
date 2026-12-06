@@ -5238,6 +5238,102 @@ def run_phosphosite_intensity(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Ribosome-profiling translation datasets (#1318): one record per profiled sample,
+# the per-gene RPF read counts beside the matched mRNA read counts. The genes are
+# stored as released and never resolved, so there is no containment gate; the family
+# gate is ``torchcell.verification.ribosome_profiling`` and the runner adds the
+# release-fidelity rule after re-reading the released table from the store's ``raw/``.
+# --------------------------------------------------------------------------- #
+RIBOSOME_PROFILING_DATASETS: dict[str, dict[str, Any]] = {
+    "ribosome_profiling_mcmanus2014": {
+        "root": "data/torchcell/ribosome_profiling_mcmanus2014",
+        # The S. cerevisiae parent (GSY83), biological replicates A and B. Table S5
+        # carries six sample profiles (two parents and the F1 hybrid, two replicates
+        # each); the S. paradoxus parent and the hybrid are held out by the loader
+        # and counted in its build ledger.
+        "expected_count": 2,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/mcmanusRibosomeProfilingReveals2013/"
+                "TableS5.xlsx (raw mirror; Genome Research Supplemental Table S5)"
+            ),
+            citation_key="mcmanusRibosomeProfilingReveals2013",
+            sha256="1024c86d42d60fc1374d926a29b5ccf0141fb6975669a8a486fa084a46070ed3",
+            method=(
+                "ribosome profiling and matched poly(A) mRNA-seq of diploid S288C "
+                "(GSY83) in liquid YEP+D at 30 C; one record per biological "
+                "replicate, the downsampled per-ORF read counts of the 'Mixed "
+                "Parental' S. cerevisiae columns as released"
+            ),
+            page=(
+                "Genome Res 24:422-430 (doi:10.1101/gr.164996.113); Supplemental "
+                "Table S5, Sheet1"
+            ),
+        ),
+    }
+}
+
+
+def verify_ribosome_profiling_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One RIBOSOME_PROFILING_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built. Table S5 is re-read from the
+    store's own ``raw/`` directory, so L2 compares every stored count to the bytes the
+    build consumed. The paper quotes are audited against the library mirror when it
+    is mounted; the quotes anchored to raw-mirror files (the Word binary and the
+    workbook) are checked by the loader's tests, which know their encodings.
+    """
+    import torchcell.datasets.scerevisiae.mcmanus2014 as mcmanus
+    from torchcell.verification.ribosome_profiling import l2_released_counts
+    from torchcell.verification.ribosome_profiling import (
+        verify_ribosome_profiling_dataset as verify_family,
+    )
+    from torchcell.verification.sourced import library_available
+
+    spec = RIBOSOME_PROFILING_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    records = load_records(root)
+    report = verify_family(
+        records,
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+    )
+    rows = mcmanus.read_table_s5(osp.join(root, "raw", mcmanus.TABLE_S5_NAME))
+    released: dict[str | None, dict[str, dict[str, int]]] = {}
+    replicates: tuple[mcmanus.Replicate, ...] = ("A", "B")
+    for replicate in replicates:
+        rpf = mcmanus.column("parental", "rpf", "S. cerevisiae", replicate)
+        mrna = mcmanus.column("parental", "mrna", "S. cerevisiae", replicate)
+        released[replicate] = {
+            "ribosome_footprint_count": {row.gene: row.counts[rpf] for row in rows},
+            "mrna_count": {row.gene: row.counts[mrna] for row in rows},
+        }
+    report.add(l2_released_counts(records, released))
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in mcmanus.SOURCED.values():
+            if value.provenance.source_uri == mcmanus.PAPER_MD:
+                report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_ribosome_profiling(data_root: str) -> bool:
+    """Verify ribosome-profiling translation datasets (L0-L3). True if all pass."""
+    all_passed = True
+    for name, spec in RIBOSOME_PROFILING_DATASETS.items():
+        report = verify_ribosome_profiling_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Natural-isolate panels (De Chiara 2022): each record's genotype is one of the
 # 1,011 Peter 2018 isolates as a perturbation set off S288C, interned once per isolate
 # and shared by its records. The loader's own ``verify_build`` is the gate: it validates
@@ -5360,6 +5456,7 @@ def run_all(data_root: str) -> bool:
     phosphosite_ok = run_phosphosite_intensity(data_root)
     natural_isolate_panel_ok = run_natural_isolate(data_root)
     pooled_sort_seq_ok = run_pooled_sort_seq(data_root)
+    ribosome_profiling_ok = run_ribosome_profiling(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5389,6 +5486,7 @@ def run_all(data_root: str) -> bool:
         and phosphosite_ok
         and natural_isolate_panel_ok
         and pooled_sort_seq_ok
+        and ribosome_profiling_ok
     )
 
 

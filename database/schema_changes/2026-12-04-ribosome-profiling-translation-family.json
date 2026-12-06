@@ -1,0 +1,409 @@
+{
+  "record_version": 1,
+  "slug": "ribosome-profiling-translation-family",
+  "date": "2026-12-04",
+  "pr": 1389,
+  "author_kind": "agent",
+  "base_commit": "44b5a2ecab6ca59cd81a79c89760fe153d531a0b",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "36854540ae8eb883ed5504712826fa5608abf3785831a70188ecdd3a2b1bbb40",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'ribosome_profiling_translation': RibosomeProfilingTranslationExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "0d1274cebb3c8e25f5f5c5b6bd2a5b79b64af1429b93db8ecb8d2b4b1fb64532",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'ribosome_profiling_translation': RibosomeProfilingTranslationExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "65756a642c0663f1fa1cd1f0fb3e4ce6545f0fce447bf75abc0cc6e2331b2587",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['RibosomeProfilingTranslationExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "9cea31b588c7fe4607d191d5e9ce9f0d8e69f7eeb8a46a45006f9d3d437385de",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['RibosomeProfilingTranslationExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "b84f2f9f350aa22cd29f20d70c972255158541977dd97b127f4c8586f4e74255",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['RibosomeProfilingTranslationPhenotype']"
+      ]
+    },
+    {
+      "symbol": "RibosomeProfilingTranslationExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "d18a6987feedec948e2e733d5f2c50e4f91a39d10806618d3f164fa65d8a4746",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RibosomeProfilingTranslationExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "cafc98749aaca6f6be22d4ffc9b4784d64356a989ccb571e7b934f878b222934",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RibosomeProfilingTranslationPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "3a1a5a47534b0e14fbf2f7bad03585e3ae1d9298525b24c3f24e15fab06c74fe",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Issue #1318 (candidate gate G5 for McManus 2014): a new leaf, RibosomeProfilingTranslationPhenotype, with its experiment pair, for a ribosome-profiling sample released as per-gene read counts: ribosome-protected-fragment counts over each ORF beside the read counts of the matched mRNA library from the same lysate.\n\nWHY A NEW LEAF. No served class states this measurement. ProteinSynthesisRatePhenotype (Li 2014) is the same technology and a different released quantity: an absolute synthesis rate in molecules per generation or per hour, derived from footprint density with a total-protein calibration, and its rate_unit is a required closed vocabulary of amount over time. A read count has no time basis and no calibration, so storing it there would put a unitless number under a rate unit, which changes what the field means. RNASeqExpressionPhenotype requires expression_tpm as its label and has no slot for a footprint library. Under principle 9 (same parent, divergent specifics is a sibling leaf) the counts get their own leaf; a converter from counts to a rate needs a calibration the count release does not carry.\n\nWHAT THE LEAF STATES. ribosome_footprint_count and mrna_count are dict[str, int] keyed by the gene identifier the release prints (no genome consulted), ragged by key absence, a released 0 stored as 0. mrna_count is value-or-gap: None only beside a ProvenanceGap on it, for a profiling release with no matched mRNA library. Translation efficiency (footprint over mRNA) is derived from the pair and never stored. measurement_type names the assay and the count normalization, because McManus 2014 releases downsampled counts. replicate_id follows the per-replicate convention of #1178.\n\nADDITIVE. Three new symbols and one new member on each of the three unions and two type maps. No served class, field or validator changes; every existing store is stale only through the unions gaining a member. The BioCypher node class and the adapter projection for the new phenotype are written with the dataset registration, in the same pull request.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "Table S5 holds every read count",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "mcmanusRibosomeProfilingReveals2013",
+        "sha256": "4c05dced0a5d017d2b62670f01d4ef7502ad798c9848a7049aeb524037fb978f",
+        "method": "MinerU OCR of the paper PDF (literature mirror)",
+        "page": "Methods, 'Gene expression analyses'",
+        "retrieved": null
+      },
+      "quote": "Table S5 contains all read-count data, tAI calculations, expression ratios and results of significance test for divergent expression.",
+      "note": null
+    },
+    {
+      "value": "mRNA library from the same lysate as the footprints",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "mcmanusRibosomeProfilingReveals2013",
+        "sha256": "4c05dced0a5d017d2b62670f01d4ef7502ad798c9848a7049aeb524037fb978f",
+        "method": "MinerU OCR of the paper PDF (literature mirror)",
+        "page": "Methods, 'Ribosome profiling library preparation.'",
+        "retrieved": null
+      },
+      "quote": "RNA for matched RNA-seq was extracted from",
+      "note": null
+    },
+    {
+      "value": "normalized read counts",
+      "provenance": {
+        "source_uri": "TableS5.xlsx",
+        "citation_key": "mcmanusRibosomeProfilingReveals2013",
+        "sha256": "1024c86d42d60fc1374d926a29b5ccf0141fb6975669a8a486fa084a46070ed3",
+        "method": "published Supplemental Table S5 workbook (raw mirror)",
+        "page": "sheet Sheet1, cell A1",
+        "retrieved": null
+      },
+      "quote": "Table S5. Overview of normalized readcounts and results of statistical tests for divergent expression, and cis- and trans-regulatory divergence.",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the footprint counts in ProteinSynthesisRatePhenotype.synthesis_rate",
+      "why_rejected": "rate_unit is required and both of its members are an amount per time; a read count is neither, and McManus 2014 states no calibration to molecules. The field would change meaning for one source."
+    },
+    {
+      "alternative": "Store the mRNA counts as an RNASeqExpressionPhenotype record and the footprint counts as a second record",
+      "why_rejected": "expression_tpm is that leaf required label and the release prints no TPM, so the mRNA half would need a gap on the primary label; and it would split one sample, whose two libraries come from the same lysate, into two records with nothing typing the pairing that translation efficiency is read from."
+    },
+    {
+      "alternative": "Store translation efficiency (RPF / mRNA) as the label",
+      "why_rejected": "The release prints counts per replicate and efficiency only as ratios between species or alleles; a per-sample efficiency would be a derived value written by the loader, and the counts it derives from would be lost."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mcmanus2014.py",
+      "dataset_classes": [
+        "RibosomeProfilingMcManus2014Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RibosomeProfilingTranslationExperiment",
+        "RibosomeProfilingTranslationExperimentReference",
+        "RibosomeProfilingTranslationPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

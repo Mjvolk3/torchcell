@@ -146,6 +146,7 @@ from .fitness_browser_ecoli_adapter import (
 from .fitness_browser_putida_adapter import (
     RbTnseqFitnessBrowserPutidaAdapter as RbTnseqFitnessBrowserPutidaAdapter,
 )
+from .flynn2020_adapter import DmsHsp90Flynn2020Adapter as DmsHsp90Flynn2020Adapter
 from .foo2014_adapter import (
     IsopentenolTiterFoo2014Adapter as IsopentenolTiterFoo2014Adapter,
 )
@@ -550,6 +551,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+flynn2020_adapters = ["DmsHsp90Flynn2020Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +679,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + flynn2020_adapters
     + ecoli_adapters
     + pputida_adapters
 )

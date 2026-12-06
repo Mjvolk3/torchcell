@@ -657,6 +657,27 @@ def test_genotype_signature_keys_on_allele_guide_pool_and_donor() -> None:
     )
 
 
+def test_genotype_signature_keys_on_the_variant_of_an_addition() -> None:
+    """Two plasmid alleles of one gene that differ only in ``variant`` (a deep
+    mutational scan: ``A2W``, ``A2Y``) are two strains; a perturbation whose
+    ``variant`` is None keys exactly as one without the field.
+    """
+
+    def signature(variant: str | None) -> tuple[Any, ...]:
+        addition = {
+            "systematic_gene_name": "hsp82",
+            "perturbation_type": "gene_addition",
+            "perturbed_gene_name": "hsp82",
+            "variant": variant,
+        }
+        experiment = {"genotype": {"perturbations": [addition]}}
+        return _genotype_signature(experiment, frozenset())
+
+    assert signature("A2W") == (("hsp82", "gene_addition", "hsp82", "A2W"),)
+    assert signature("A2Y") == (("hsp82", "gene_addition", "hsp82", "A2Y"),)
+    assert signature(None) == (("hsp82", "gene_addition", "hsp82"),)
+
+
 def test_condition_signature_reads_compound_agent_dose_and_scalars() -> None:
     """A compound perturbation reads ``concentration``; a physical agent with no
     concentration reads ``magnitude``; ``None`` fields become ``""``, the perturbation

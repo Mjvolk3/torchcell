@@ -379,6 +379,13 @@ def _genotype_signature(
         constructed = p.get("constructed_orf")
         if isinstance(constructed, dict):
             ident = ident + (constructed.get("source_systematic_name"),)
+        # A deep mutational scan is an allelic series carried on an addition: every
+        # strain adds the same gene on the same plasmid and differs only in the
+        # released amino-acid statement (Flynn 2020 Hsp90: ``A2W`` and ``A2Y``), which
+        # the addition leaves hold in ``variant``. Absent or None on every other
+        # record, so their keys are unchanged; a field here can only split a group.
+        if p.get("variant") is not None:
+            ident = ident + (str(p["variant"]),)
         return ident
 
     return tuple(

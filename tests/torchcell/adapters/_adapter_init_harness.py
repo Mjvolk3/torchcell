@@ -104,6 +104,9 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.SingleCellExpressionPhenotype: "single cell expression phenotype",
     s.LifeCyclePhenotype: "life cycle phenotype",
     s.GenomeArchitecturePhenotype: "genome architecture phenotype",
+    s.SingleCellNormalizedExpressionPhenotype: (
+        "single cell normalized expression phenotype"
+    ),
 }
 
 PHENOTYPE_CHUNKED = "<phenotype> (chunked)"

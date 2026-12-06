@@ -283,6 +283,9 @@ from .mulleder2016_adapter import (
 from .mutalik2020_adapter import (
     PhageRbTnseqMutalik2020Adapter as PhageRbTnseqMutalik2020Adapter,
 )
+from .nadal_ribelles2019_adapter import (
+    SingleCellExpressionNadalRibelles2019Adapter as SingleCellExpressionNadalRibelles2019Adapter,
+)
 from .nadal_ribelles2025_adapter import (
     NadalRibellesPerturbSeq2025Adapter as NadalRibellesPerturbSeq2025Adapter,
 )
@@ -530,6 +533,10 @@ natural_isolate_adapters = [
 
 genome_architecture_adapters = ["GenomeArchitecturePuddu2019Adapter"]
 
+single_cell_normalized_expression_adapters = [
+    "SingleCellExpressionNadalRibelles2019Adapter"
+]
+
 environment_adapters = [
     "EnvChemgenCostanzo2021Adapter",
     "EnvChemgenAuesukaree2009Adapter",
@@ -674,6 +681,7 @@ __all__ = (
     + segregant_adapters
     + natural_isolate_adapters
     + genome_architecture_adapters
+    + single_cell_normalized_expression_adapters
     + environment_adapters
     + baryshnikova_adapters
     + ecoli_adapters

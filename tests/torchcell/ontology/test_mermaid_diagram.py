@@ -512,7 +512,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # variant perturbation` joined under `perturbation` (one node fewer, one source fewer
     # on `perturbation member of`, one target fewer on `crispr construct member of`), and
     # the new `perturbation of genome` edge carries two sources to one target.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (49, 15, 84)
+    # 50 and 86 since `single cell normalized expression phenotype` joined (issue
+    # #1292): the phenotype shape once more.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (50, 15, 86)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -526,8 +528,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # graded gene essentiality phenotype (#909).
     # 214 = 210 + 4 for #913's fitness contrast phenotype. 213 = 214 - 1 under the
     # ontology unification: one node fewer (two retired, one joined), the data lines
-    # unchanged in number.
-    assert len(lines) == 213
+    # unchanged in number. 217 = 213 + 4 for #1292's single cell normalized expression
+    # phenotype.
+    assert len(lines) == 217
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [

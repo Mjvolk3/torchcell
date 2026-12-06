@@ -1,0 +1,177 @@
+[
+ {
+  "row_name": "Kinsler 2020 (barcoded pleiotropy across environments)",
+  "doi": "10.7554/elife.61271",
+  "slug": "kinsler2020"
+ },
+ {
+  "row_name": "Pelechano 2013 (transcript isoform landscape)",
+  "doi": "10.1038/nature12121",
+  "slug": "pelechano2013"
+ },
+ {
+  "row_name": "Deutschbauer 2005 (haploinsufficiency, genome-wide)",
+  "doi": "10.1534/genetics.104.036871",
+  "slug": "deutschbauer2005"
+ },
+ {
+  "row_name": "Valenti 2025 (SWAT degron + GFP collection)",
+  "doi": "10.1083/jcb.202409050",
+  "slug": "valenti2025"
+ },
+ {
+  "row_name": "Sousa 2013 (acetate resistance overexpression screen)",
+  "doi": "10.1016/j.jbiotec.2012.12.005",
+  "slug": "sousa2013"
+ },
+ {
+  "row_name": "Sadhu 2016 (CRISPR-directed causal variant mapping)",
+  "doi": "10.1126/science.aaf5124",
+  "slug": "sadhu2016"
+ },
+ {
+  "row_name": "Weinberg 2016 (ribosome profiling, improved)",
+  "doi": "10.1016/j.celrep.2016.01.043",
+  "slug": "weinberg2016"
+ },
+ {
+  "row_name": "Ghaemmaghami 2003 (absolute protein abundance)",
+  "doi": "10.1038/nature02046",
+  "slug": "ghaemmaghami2003"
+ },
+ {
+  "row_name": "Huh 2003 (GFP localization atlas)",
+  "doi": "10.1038/nature02026",
+  "slug": "huh2003"
+ },
+ {
+  "row_name": "Michaelis 2023 (protein interactome)",
+  "doi": "10.1038/s41586-023-06739-5",
+  "slug": "michaelis2023"
+ },
+ {
+  "row_name": "Christiano 2014 (protein turnover)",
+  "doi": "10.1016/j.celrep.2014.10.065",
+  "slug": "christiano2014"
+ },
+ {
+  "row_name": "Kitzman 2015 (GAL4 DMS)",
+  "doi": "10.1038/nmeth.3223",
+  "slug": "kitzman2015"
+ },
+ {
+  "row_name": "Sharon 2012 (designed promoter library)",
+  "doi": "10.1038/nbt.2205",
+  "slug": "sharon2012"
+ },
+ {
+  "row_name": "Duveau 2021 (TDH3 promoter allele series)",
+  "doi": "10.7554/elife.67806",
+  "slug": "duveau2021"
+ },
+ {
+  "row_name": "Strope 2015 (100 clinical and natural genomes)",
+  "doi": "10.1101/gr.185538.114",
+  "slug": "strope2015"
+ },
+ {
+  "row_name": "Schulte 2023 (mitochondrial complexome)",
+  "doi": "10.1038/s41586-022-05641-w",
+  "slug": "schulte2023"
+ },
+ {
+  "row_name": "Venkataram 2016 (barcoded adaptive lineages, sequenced)",
+  "doi": "10.1016/j.cell.2016.08.002",
+  "slug": "venkataram2016"
+ },
+ {
+  "row_name": "Shen 2016 (SCRaMbLE genome minimization)",
+  "doi": "10.1101/gr.193433.115",
+  "slug": "shen2016"
+ },
+ {
+  "row_name": "Blount 2018 (SCRaMbLE for phenotype improvement)",
+  "doi": "10.1038/s41467-018-03143-w",
+  "slug": "blount2018"
+ },
+ {
+  "row_name": "Liti 2009 (population genomics of S. cerevisiae and S. paradoxus)",
+  "doi": "10.1038/nature07743",
+  "slug": "liti2009"
+ },
+ {
+  "row_name": "Yue 2017 (wild vs domesticated assemblies)",
+  "doi": "10.1038/ng.3847",
+  "slug": "yue2017"
+ },
+ {
+  "row_name": "Zackrisson 2016 (Scan-o-matic growth curves)",
+  "doi": "10.1534/g3.116.032342",
+  "slug": "zackrisson2016"
+ },
+ {
+  "row_name": "Spellman 1998 (cell-cycle transcriptome)",
+  "doi": "10.1091/mbc.9.12.3273",
+  "slug": "spellman1998"
+ },
+ {
+  "row_name": "Levy 2008 (morphology and phenotypic capacitance)",
+  "doi": "10.1371/journal.pbio.0060264",
+  "slug": "levy2008"
+ },
+ {
+  "row_name": "Causton 2001 (environmental change transcriptome)",
+  "doi": "10.1091/mbc.12.2.323",
+  "slug": "causton2001"
+ },
+ {
+  "row_name": "Gasch 2001 (DNA damage response transcriptome)",
+  "doi": "10.1091/mbc.12.10.2987",
+  "slug": "gasch2001"
+ },
+ {
+  "row_name": "Handfield 2013 (image-based localization change)",
+  "doi": "10.1371/journal.pcbi.1003085",
+  "slug": "handfield2013"
+ },
+ {
+  "row_name": "Kaplan 2009 (nucleosome sequence preferences)",
+  "doi": "10.1038/nature07667",
+  "slug": "kaplan2009"
+ },
+ {
+  "row_name": "Giaever 2004 (chemogenomic drug-target profiling)",
+  "doi": "10.1073/pnas.0307490100",
+  "slug": "giaever2004"
+ },
+ {
+  "row_name": "Gibney 2013 (osmotic and glucose stress fitness)",
+  "doi": "10.1073/pnas.1318100110",
+  "slug": "gibney2013"
+ },
+ {
+  "row_name": "Bennett 2001 (ionizing-radiation resistance)",
+  "doi": "10.1038/ng778",
+  "slug": "bennett2001"
+ },
+ {
+  "row_name": "Sousa 2013 (acetic-acid programmed cell death screen)",
+  "doi": "10.1186/1471-2164-14-838",
+  "slug": "sousa2013b"
+ },
+ {
+  "row_name": "Nagalakshmi 2008 (RNA-seq transcriptome annotation)",
+  "doi": "10.1126/science.1158441",
+  "slug": "nagalakshmi2008"
+ },
+ {
+  "row_name": "Yofe 2016 (SWAT N-terminal library)",
+  "doi": "10.1038/nmeth.3795",
+  "slug": "yofe2016"
+ },
+ {
+  "row_name": "Cubillos 2013 (F12 recombinant panel construction)",
+  "doi": "10.1534/genetics.113.155515",
+  "slug": "cubillos2013"
+ }
+]

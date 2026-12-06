@@ -138,6 +138,7 @@ from torchcell.adapters import (
     ProteinFoldChangeCaglar2017Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverGupta2024Adapter,
+    ProteinTurnoverMartinPerez2017Adapter,
     ProteinTurnoverMuenzner2024Adapter,
     ProteomeBanerjee2025Adapter,
     ProteomeBrunk2016Adapter,
@@ -147,6 +148,7 @@ from torchcell.adapters import (
     ProteomeIshii2007Adapter,
     ProteomeLim2025Adapter,
     ProteomeLog10PercentDeSiqueira2025Adapter,
+    ProteomeMartinPerez2017Adapter,
     ProteomeMenasalvas2025Adapter,
     ProteomeMessner2021Adapter,
     ProteomeMessner2023Adapter,
@@ -157,6 +159,7 @@ from torchcell.adapters import (
     ProteomeSchmidt2016Adapter,
     ProteomeSrmSet1Schmidt2016Adapter,
     ProteomeSrmSet2Schmidt2016Adapter,
+    ProteomeTimecourseMartinPerez2017Adapter,
     ProteomeTimecourseMuenzner2024Adapter,
     ProteomeZelezniak2018Adapter,
     PutidaPrecise321Lim2022Adapter,
@@ -433,6 +436,11 @@ from torchcell.datasets.scerevisiae.lopez2024 import (
     IsobutanolScreenLopez2024Dataset,
     IsobutanolValidatedLopez2024Dataset,
 )
+from torchcell.datasets.scerevisiae.martinperez2017 import (
+    ProteinTurnoverMartinPerez2017Dataset,
+    ProteomeMartinPerez2017Dataset,
+    ProteomeTimecourseMartinPerez2017Dataset,
+)
 from torchcell.datasets.scerevisiae.messner2021 import ProteomeMessner2021Dataset
 from torchcell.datasets.scerevisiae.messner2023 import ProteomeMessner2023Dataset
 from torchcell.datasets.scerevisiae.mormino2022 import CrispriMormino2022Dataset
@@ -530,6 +538,9 @@ dataset_adapter_map: dict[type, type] = {
     ProteomeMuenzner2024Dataset: ProteomeMuenzner2024Adapter,
     ProteinTurnoverMuenzner2024Dataset: ProteinTurnoverMuenzner2024Adapter,
     ProteomeTimecourseMuenzner2024Dataset: ProteomeTimecourseMuenzner2024Adapter,
+    ProteomeMartinPerez2017Dataset: ProteomeMartinPerez2017Adapter,
+    ProteinTurnoverMartinPerez2017Dataset: ProteinTurnoverMartinPerez2017Adapter,
+    ProteomeTimecourseMartinPerez2017Dataset: ProteomeTimecourseMartinPerez2017Adapter,
     ProteomeZelezniak2018Dataset: ProteomeZelezniak2018Adapter,
     AminoAcidMulleder2016Dataset: AminoAcidMulleder2016Adapter,
     AminoAcidCooper2010Dataset: AminoAcidCooper2010Adapter,

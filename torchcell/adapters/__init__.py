@@ -244,6 +244,15 @@ from .lopez2024_adapter import (
 from .lopez2024_adapter import (
     IsobutanolValidatedLopez2024Adapter as IsobutanolValidatedLopez2024Adapter,
 )
+from .martinperez2017_adapter import (
+    ProteinTurnoverMartinPerez2017Adapter as ProteinTurnoverMartinPerez2017Adapter,
+)
+from .martinperez2017_adapter import (
+    ProteomeMartinPerez2017Adapter as ProteomeMartinPerez2017Adapter,
+)
+from .martinperez2017_adapter import (
+    ProteomeTimecourseMartinPerez2017Adapter as ProteomeTimecourseMartinPerez2017Adapter,
+)
 from .menasalvas2025_adapter import (
     IsoprenolSelectionMenasalvas2025Adapter as IsoprenolSelectionMenasalvas2025Adapter,
 )
@@ -510,6 +519,9 @@ proteome_metabolome_adapters = [
     "ProteomeMuenzner2024Adapter",
     "ProteinTurnoverMuenzner2024Adapter",
     "ProteomeTimecourseMuenzner2024Adapter",
+    "ProteomeMartinPerez2017Adapter",
+    "ProteinTurnoverMartinPerez2017Adapter",
+    "ProteomeTimecourseMartinPerez2017Adapter",
     "AminoAcidMulleder2016Adapter",
     "AminoAcidCooper2010Adapter",
 ]

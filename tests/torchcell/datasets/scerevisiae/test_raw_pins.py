@@ -125,6 +125,18 @@ def _pins_from_constants(
             m.REPORT_FILENAME: m.REPORT_SHA256,
             m.INFO_FILENAME: m.INFO_SHA256,
         },
+        "ProteinTurnoverMartinPerez2017Dataset": lambda: {
+            name: m.RAW_PINS[name] for name in m.TURNOVER_FILES
+        },
+        "ProteomeTimecourseMartinPerez2017Dataset": lambda: {
+            m.DATA_S1_FILENAME: m.DATA_S1_SHA256
+        },
+        "ProteomeMartinPerez2017Dataset": lambda: {
+            m.DATA_S2_FILENAME: m.DATA_S2_SHA256,
+            m.DATA_S4_FILENAME: m.DATA_S4_SHA256,
+            m.DATA_S5_FILENAME: m.DATA_S5_SHA256,
+            m.DATA_S6_FILENAME: m.DATA_S6_SHA256,
+        },
         "ProteomeMessner2023Dataset": lambda: {
             m.MATRIX_FILENAME: m.MATRIX_SHA256,
             m.METADATA_FILENAME: m.METADATA_SHA256,

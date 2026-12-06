@@ -91,6 +91,7 @@ from .vaishnav2022 import (
 from .vanacloig2022 import (
     EnvChemgenVanacloig2022Dataset as EnvChemgenVanacloig2022Dataset,
 )
+from .wang2022 import AgingSingleCellWang2022Dataset as AgingSingleCellWang2022Dataset
 from .wildenhain2015 import (
     EnvChemgenWildenhain2015Dataset as EnvChemgenWildenhain2015Dataset,
 )
@@ -189,6 +190,8 @@ nguessan_datasets = ["Nguessan2025Dataset"]
 
 jackson2020_datasets = ["TfDeletionPseudobulkJackson2020Dataset"]
 
+wang2022_datasets = ["AgingSingleCellWang2022Dataset"]
+
 puddu2019_datasets = ["GenomeArchitecturePuddu2019Dataset"]
 
 piotrowski2017_datasets = ["EnvChemgenPiotrowski2017Dataset"]
@@ -246,6 +249,7 @@ __all__ = (
     + boocock_datasets
     + nguessan_datasets
     + jackson2020_datasets
+    + wang2022_datasets
     + puddu2019_datasets
     + piotrowski2017_datasets
     + smith2016_datasets

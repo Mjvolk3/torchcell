@@ -379,6 +379,10 @@ from .shiver2016_adapter import (
 )
 from .smith2006_adapter import Smith2006Adapter as Smith2006Adapter
 from .smith2016_adapter import Smith2016Adapter as Smith2016Adapter
+from .su2023_bulk_dilution_rnaseq_adapter import (
+    BulkDilutionRnaseqSu2023Adapter as BulkDilutionRnaseqSu2023Adapter,
+)
+from .su2023_scrnaseq_adapter import ScRnaseqSu2023Adapter as ScRnaseqSu2023Adapter
 from .synth_leth_db_adapter import (
     SynthLethalityYeastSynthLethDbAdapter as SynthLethalityYeastSynthLethDbAdapter,
 )
@@ -488,6 +492,8 @@ expression_adapters = [
     "TfDeletionPseudobulkJackson2020Adapter",
     "InductionTimecourseHackett2020Adapter",
     "PooledPromoterExpressionVaishnav2022Adapter",
+    "ScRnaseqSu2023Adapter",
+    "BulkDilutionRnaseqSu2023Adapter",
 ]
 
 morphology_adapters = ["ScmdOhnuki2018Adapter", "ScmdOhnuki2022Adapter"]

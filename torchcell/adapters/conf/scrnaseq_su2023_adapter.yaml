@@ -1,0 +1,51 @@
+# Su 2023 single-cell RNA-seq: 117 S288C single-cell libraries,
+# RNASeqExpressionExperiment, one record per released library.
+# Every genotype is the wild type (0 perturbations), so neither `perturbation` nor
+# `perturbation to genotype` is enabled. The treatments are whole media (the S medium
+# less one ingredient), not environment edits, so the environment-perturbation pair
+# is not enabled. The temperature is a typed gap on every record: the temperature
+# methods stay enabled and emit nothing for a record that states none.
+cell_adapter:
+  node_methods:
+  - method_name: experiment reference
+  - method_name: genome
+  - method_name: experiment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: genotype (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: environment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: environment reference
+  - method_name: media (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: media reference
+  - method_name: temperature (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: temperature reference
+  - method_name: rnaseq expression phenotype (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: rnaseq expression phenotype reference
+  - method_name: dataset
+  - method_name: publication (chunked)
+    memory_reduction_factor: 1.0
+  edge_methods:
+  - method_name: experiment reference to dataset
+  - method_name: experiment to dataset (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: experiment reference to experiment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: genotype to experiment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: environment to experiment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: environment to experiment reference
+  - method_name: phenotype to experiment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: media to environment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: temperature to environment (chunked)
+    memory_reduction_factor: 1.0
+  - method_name: genome to experiment reference
+  - method_name: phenotype to experiment reference
+  - method_name: publication to experiment (chunked)
+    memory_reduction_factor: 1.0

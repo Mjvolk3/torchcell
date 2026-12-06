@@ -27,6 +27,7 @@ from torchcell.adapters import (
     BiofuelTiterBrunk2016Adapter,
     Bloom2019Adapter,
     Boocock2025Adapter,
+    BulkDilutionRnaseqSu2023Adapter,
     CampaignProteomeCarruthers2025Adapter,
     CarbonSourceTong2020Adapter,
     CarotenoidOzaydin2013Adapter,
@@ -173,6 +174,7 @@ from torchcell.adapters import (
     RnaseqPublicK12Lamoureux2023Adapter,
     ScmdOhnuki2018Adapter,
     ScmdOhnuki2022Adapter,
+    ScRnaseqSu2023Adapter,
     SmfBaryshnikova2010Adapter,
     SmfCostanzo2016Adapter,
     SmfKuzmin2018Adapter,
@@ -465,6 +467,10 @@ from torchcell.datasets.scerevisiae.sameith2015 import (
 from torchcell.datasets.scerevisiae.sgd import GeneEssentialitySgdDataset
 from torchcell.datasets.scerevisiae.smith2006 import FattyAcidSmith2006Dataset
 from torchcell.datasets.scerevisiae.smith2016 import CrispriChemgenSmith2016Dataset
+from torchcell.datasets.scerevisiae.su2023 import (
+    BulkDilutionRnaseqSu2023Dataset,
+    ScRnaseqSu2023Dataset,
+)
 from torchcell.datasets.scerevisiae.synth_leth_db import (
     SynthLethalityYeastSynthLethDbDataset,
     SynthRescueYeastSynthLethDbDataset,
@@ -544,6 +550,8 @@ dataset_adapter_map: dict[type, type] = {
     # N'Guessan 2025: the Nguyen Ba 2022 batch-1 panel, each strain's cells summed
     Nguessan2025Dataset: Nguessan2025Adapter,
     TfDeletionPseudobulkJackson2020Dataset: TfDeletionPseudobulkJackson2020Adapter,
+    ScRnaseqSu2023Dataset: ScRnaseqSu2023Adapter,
+    BulkDilutionRnaseqSu2023Dataset: BulkDilutionRnaseqSu2023Adapter,
     GenomeArchitecturePuddu2019Dataset: GenomeArchitecturePuddu2019Adapter,
     CrispriSegregantHale2024Dataset: Hale2024Adapter,
     SmfBaryshnikova2010Dataset: SmfBaryshnikova2010Adapter,

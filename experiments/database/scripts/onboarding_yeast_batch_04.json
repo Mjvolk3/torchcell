@@ -1,0 +1,252 @@
+[
+ {
+  "row_name": "Chica 2026 (AutoDRY autophagy screen)",
+  "doi": "10.1038/s41556-025-01837-0",
+  "slug": "chica2026"
+ },
+ {
+  "row_name": "Sopko 2006 (genome-scale overexpression toxicity)",
+  "doi": "10.1016/j.molcel.2005.12.011",
+  "slug": "sopko2006"
+ },
+ {
+  "row_name": "Liu 2021 (tryptophan / isobutanol tolerance)",
+  "doi": "10.1186/s13068-021-02048-z",
+  "slug": "liu2021"
+ },
+ {
+  "row_name": "Kuroda 2019 (isobutanol-specific tolerance)",
+  "doi": "10.1016/j.cels.2019.10.006",
+  "slug": "kuroda2019"
+ },
+ {
+  "row_name": "Rossi 2021 (ChIP-exo protein architecture)",
+  "doi": "10.1038/s41586-021-03314-8",
+  "slug": "rossi2021"
+ },
+ {
+  "row_name": "Bloom 2025 (global epistasis in a yeast cross)",
+  "doi": "10.1093/genetics/iyaf136",
+  "slug": "bloom2025"
+ },
+ {
+  "row_name": "Gasch 2000 (environmental stress response)",
+  "doi": "10.1091/mbc.11.12.4241",
+  "slug": "gasch2000"
+ },
+ {
+  "row_name": "Decourty 2021 (RNA-metabolism genetic interactions)",
+  "doi": "10.1093/nar/gkab680",
+  "slug": "decourty2021"
+ },
+ {
+  "row_name": "Cuperus 2017 (random 5' UTR library)",
+  "doi": "10.1101/gr.224964.117",
+  "slug": "cuperus2017"
+ },
+ {
+  "row_name": "Faure 2022 (doubledeepPCA)",
+  "doi": "10.1038/s41586-022-04586-4",
+  "slug": "faure2022"
+ },
+ {
+  "row_name": "Chong 2015 / CYCLoPs (single-cell proteome dynamics)",
+  "doi": "10.1016/j.cell.2015.04.051",
+  "slug": "chong2015cyclops"
+ },
+ {
+  "row_name": "Teyssonniere 2024 (species-wide trait survey)",
+  "doi": "10.1371/journal.pgen.1011119",
+  "slug": "teyssonniere2024"
+ },
+ {
+  "row_name": "Diss 2018 (Fos-Jun interaction double mutants)",
+  "doi": "10.7554/elife.32472",
+  "slug": "diss2018"
+ },
+ {
+  "row_name": "Warringer 2011 (trait variation across the SGRP panel)",
+  "doi": "10.1371/journal.pgen.1002111",
+  "slug": "warringer2011"
+ },
+ {
+  "row_name": "Keren 2013 (promoter activity across conditions)",
+  "doi": "10.1038/msb.2013.59",
+  "slug": "keren2013"
+ },
+ {
+  "row_name": "Puchta 2016 (snoRNA U3 landscape)",
+  "doi": "10.1126/science.aaf0965",
+  "slug": "puchta2016"
+ },
+ {
+  "row_name": "Ho 2009 (MoBY-ORF barcoded overexpression)",
+  "doi": "10.1038/nbt.1534",
+  "slug": "ho2009"
+ },
+ {
+  "row_name": "Bloom 2013 (1,008 BYxRM segregants)",
+  "doi": "10.1038/nature11867",
+  "slug": "bloom2013"
+ },
+ {
+  "row_name": "Xiao 2014 (genome-wide RNAi furfural tolerance)",
+  "doi": "10.1186/1754-6834-7-78",
+  "slug": "xiao2014"
+ },
+ {
+  "row_name": "Douglas 2012 (barcoded overexpression fitness)",
+  "doi": "10.1534/g3.112.003400",
+  "slug": "douglas2012"
+ },
+ {
+  "row_name": "She 2018 (natural variant effects across a large isolate panel)",
+  "doi": "10.1016/j.cell.2017.12.015",
+  "slug": "she2018"
+ },
+ {
+  "row_name": "Costello 2020 (bioreactor Bar-seq)",
+  "doi": "10.1186/s12934-020-01423-z",
+  "slug": "costello2020"
+ },
+ {
+  "row_name": "Mira 2010 (acetic acid tolerance, full collection)",
+  "doi": "10.1186/1475-2859-9-79",
+  "slug": "mira2010"
+ },
+ {
+  "row_name": "Gameiro 2025 (AID2 degron libraries)",
+  "doi": "10.1083/jcb.202409007",
+  "slug": "gameiro2025"
+ },
+ {
+  "row_name": "Si 2017 (RAGE RNAi, isobutanol titer)",
+  "doi": "10.1038/ncomms15187",
+  "slug": "si2017"
+ },
+ {
+  "row_name": "HamediRad 2018 (RAGE xylose utilization)",
+  "doi": "10.1002/bit.26570",
+  "slug": "hamedirad2018"
+ },
+ {
+  "row_name": "Pereira 2014 (wheat-straw hydrolysate)",
+  "doi": "10.1007/s10295-014-1519-z",
+  "slug": "pereira2014"
+ },
+ {
+  "row_name": "Sharifpoor 2012 (kinome synthetic dosage lethality)",
+  "doi": "10.1101/gr.129213.111",
+  "slug": "sharifpoor2012"
+ },
+ {
+  "row_name": "Mavor 2016 (ubiquitin DMS across conditions)",
+  "doi": "10.7554/elife.15802",
+  "slug": "mavor2016"
+ },
+ {
+  "row_name": "Flynn 2020 (Hsp90 DMS across environments)",
+  "doi": "10.7554/elife.53810",
+  "slug": "flynn2020"
+ },
+ {
+  "row_name": "Ho 2018 (unified absolute protein abundance)",
+  "doi": "10.1016/j.cels.2017.12.004",
+  "slug": "ho2018"
+ },
+ {
+  "row_name": "Renganaath 2020 (natural promoter-variant MPRA)",
+  "doi": "10.7554/elife.62669",
+  "slug": "renganaath2020"
+ },
+ {
+  "row_name": "Trikka 2015 (carotenogenic heterozygous screen)",
+  "doi": "10.1186/s12934-015-0246-0",
+  "slug": "trikka2015"
+ },
+ {
+  "row_name": "Sardi 2018 (natural variation in hydrolysate tolerance)",
+  "doi": "10.1371/journal.pgen.1007217",
+  "slug": "sardi2018"
+ },
+ {
+  "row_name": "Breslow 2008 (DAmP hypomorphic collection)",
+  "doi": "10.1038/nmeth.1234",
+  "slug": "breslow2008"
+ },
+ {
+  "row_name": "Kofoed 2015 (barcoded ts alleles)",
+  "doi": "10.1534/g3.115.019174",
+  "slug": "kofoed2015"
+ },
+ {
+  "row_name": "Zhang 2022 (GCE-SCRaMbLE recombination outcomes)",
+  "doi": "10.1038/s41467-022-33606-0",
+  "slug": "zhang2022"
+ },
+ {
+  "row_name": "Cubillos 2017 (nitrogen-consumption QTL)",
+  "doi": "10.1534/g3.117.042127",
+  "slug": "cubillos2017"
+ },
+ {
+  "row_name": "Hillenmeyer 2010 (systematic fitness reanalysis)",
+  "doi": "10.1186/gb-2010-11-3-r30",
+  "slug": "hillenmeyer2010"
+ },
+ {
+  "row_name": "Braberg 2020 (point-mutant E-MAP)",
+  "doi": "10.1126/science.aaz4910",
+  "slug": "braberg2020"
+ },
+ {
+  "row_name": "Breker 2013 (GFP library under stress)",
+  "doi": "10.1083/jcb.201301120",
+  "slug": "breker2013"
+ },
+ {
+  "row_name": "Tkach 2012 (protein relocalization under DNA damage)",
+  "doi": "10.1038/ncb2549",
+  "slug": "tkach2012"
+ },
+ {
+  "row_name": "Ehrenreich 2010 (X-QTL bulk segregant mapping)",
+  "doi": "10.1038/nature08923",
+  "slug": "ehrenreich2010"
+ },
+ {
+  "row_name": "Denervaud 2013 (microfluidic GFP dynamics)",
+  "doi": "10.1073/pnas.1308265110",
+  "slug": "denervaud2013"
+ },
+ {
+  "row_name": "Brogaard 2012 (chemical nucleosome map)",
+  "doi": "10.1038/nature11142",
+  "slug": "brogaard2012"
+ },
+ {
+  "row_name": "Xia 2022 (proteome allocation across conditions)",
+  "doi": "10.1038/s41467-022-30513-2",
+  "slug": "xia2022"
+ },
+ {
+  "row_name": "Melamed 2013 (PAB1 RRM domain scan)",
+  "doi": "10.1261/rna.040709.113",
+  "slug": "melamed2013"
+ },
+ {
+  "row_name": "Yvert 2013 (single-cell trait variation across isolates)",
+  "doi": "10.1186/1752-0509-7-54",
+  "slug": "yvert2013"
+ },
+ {
+  "row_name": "Lahtvee 2017 (absolute proteome across conditions)",
+  "doi": "10.1016/j.cels.2017.03.003",
+  "slug": "lahtvee2017"
+ },
+ {
+  "row_name": "Weill 2018 (SWAT libraries)",
+  "doi": "10.1038/s41592-018-0044-9",
+  "slug": "weill2018"
+ }
+]

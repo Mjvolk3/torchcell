@@ -2779,6 +2779,51 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "env_chemgen_mira2010": {
+        "root": "data/torchcell/env_chemgen_mira2010",
+        # every gene row of Table S1, counted from the pinned bytes: 629 graded
+        # (311 '+', 318 '++') + 7 listed with an empty grade cell
+        "expected_count": 636,
+        # ten tokens are listed more than once (nine twice, MRPL49 three times) and
+        # every row is stored as released: 636 records over 625 distinct strains
+        "expected_duplicated_pairs": 11,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/miraGenomewideIdentificationSaccharomyces2010/"
+                "si/si1.xls (raw mirror; Additional file 1 = Table S1, from the PMC "
+                "open-data bucket PMC2972246.1/1475-2859-9-79-S1.XLS)"
+            ),
+            citation_key="miraGenomewideIdentificationSaccharomyces2010",
+            sha256="8588198e77fb2367e324bdf170fce214a9ed2d0270de8d0fb319a4ae1b0a88b1",
+            method=(
+                "Table S1 lists the BY4741 EUROSCARF haploid single-deletion mutants "
+                "found more susceptible to acetic acid than the parental strain on MM4 "
+                "agar at pH 4.5, 30 C, by 96-pin spotting at 70, 90 and 110 mM. ORDINAL "
+                "grade, measurement_type=ordinal, one record per gene row on the 70 mM "
+                "plate (the one dose where the two grades differ): '+' = growth reduced "
+                "against the parental strain (rank 1.0, category reduced), '++' = no "
+                "growth at any dose (rank 2.0, severely_reduced), category_label = the "
+                "source symbol. 7 listed genes have an empty grade cell and are stored "
+                "as the ungraded call 'sensitive' with a typed gap on "
+                "environment_response. Reference = the parental BY4741 on the same "
+                "plate, rank 0.0 / no_change. 70 mM acetic acid -> "
+                "SmallMoleculePerturbation plus a typed EnvironmentPhysicalPerturbation("
+                "factor=ph, magnitude=4.5 pH, agent=hydrochloric acid) on BOTH "
+                "environments. n_samples and sample_unit carry "
+                "ProvenanceGap(not_reported_by_primary); duration_hours is None ('2 or "
+                "3 days', no per-strain value). Every row is stored under its released "
+                "'Gene' token with no genome lookup: 82 upper-case systematic names on "
+                "KanMxDeletionPerturbation, 554 other tokens on "
+                "ReleasedIdentifierPerturbation. Nothing is dropped or deduplicated; "
+                "the bold control-plate flag (25 rows) is ledgered, not a record field"
+            ),
+            page=(
+                "Microb Cell Fact 2010 9:79 (doi:10.1186/1475-2859-9-79; PMC2972246); "
+                "paper.md sha256=a59bb1a2be83fa383bf90f2181b84d00ff9cf8f23d6071d15217028c96db973d"
+            ),
+        ),
+    },
 }
 
 

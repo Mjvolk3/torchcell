@@ -1,0 +1,92 @@
+{
+  "citation_key": "sadhuCRISPRdirectedMitoticRecombination2016a",
+  "table": "yeast",
+  "row_name": "Sadhu 2016 (CRISPR-directed causal variant mapping)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Natural variation', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "blocked",
+      "reason": "haplotype_mosaic: BY has no assembly set (genomes-tier deposit PR first); RM has no assembly set (genomes-tier deposit PR first)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": "provision"
+    },
+    {
+      "gate": "G3",
+      "outcome": "unmeasured",
+      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "FitnessPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "haplotype_mosaic",
+    "outcome": "absent_provisionable",
+    "hosts": [
+      {
+        "name": "BY",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "RM",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      }
+    ]
+  },
+  "g3": null,
+  "g4_key": {
+    "doi": "10.1126/science.aaf5124",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "FitnessPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-06",
+  "torchcell_commit": "cc27f9f36f8b2c76cc5679b77d7736a4a9a7844c"
+}

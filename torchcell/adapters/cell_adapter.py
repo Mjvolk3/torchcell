@@ -362,6 +362,7 @@ class CellAdapter:
                 self._protein_fold_change_phenotype_node,
             ),
             # --- end #770 ---
+            ("protein noise phenotype (chunked)", self._protein_noise_phenotype_node),
             (
                 "environment response phenotype (chunked)",
                 self._environment_response_phenotype_node,
@@ -491,6 +492,10 @@ class CellAdapter:
                 self._get_protein_fold_change_phenotype_reference_nodes,
             ),
             # --- end #770 ---
+            (
+                "protein noise phenotype reference",
+                self._get_protein_noise_phenotype_reference_nodes,
+            ),
             (
                 "environment response phenotype reference",
                 self._get_environment_response_phenotype_reference_nodes,
@@ -2930,6 +2935,69 @@ class CellAdapter:
         return nodes
 
     # --- end #770 ---
+
+    @staticmethod
+    def _protein_noise_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``ProteinNoisePhenotype`` (experiment or reference).
+
+        Every dict keyed by protein id is a JSON string, as for protein abundance. A
+        reference whose coefficient of variation was never measured carries the empty
+        mapping the schema allows beside its typed gap, served as ``"{}"``.
+        """
+        standard_errors = phenotype.protein_noise_cv_se
+        distances = phenotype.cv_distance_to_median
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "protein_noise_cv": json.dumps(phenotype.protein_noise_cv),
+            "cv_scale": str(phenotype.cv_scale),
+            "protein_noise_cv_se": (
+                json.dumps(standard_errors) if standard_errors is not None else None
+            ),
+            "cv_distance_to_median": (
+                json.dumps(distances) if distances is not None else None
+            ),
+            "n_replicates": json.dumps(phenotype.n_replicates),
+            "measurement_type": phenotype.measurement_type,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @data_chunker
+    def _protein_noise_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="protein noise phenotype",
+            properties=self._protein_noise_properties(phenotype),
+        )
+
+    def _get_protein_noise_phenotype_reference_nodes(self) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="protein noise phenotype",
+                    node_label="protein noise phenotype",
+                    properties=self._protein_noise_properties(phenotype),
+                )
+            )
+        return nodes
 
     @staticmethod
     def _protein_turnover_properties(phenotype: Any) -> dict[str, Any]:

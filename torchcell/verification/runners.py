@@ -1149,6 +1149,50 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="Nature 630:149; Supplementary Table 13",
         ),
     },
+    # Newman 2006 GFP-library flow cytometry: one record per (GFP-fusion strain,
+    # medium) cell of Table S1 that carries an abundance. The gate is the loader
+    # module's ``verify_build``, which re-reads the pinned table and compares every
+    # stored value with its released cell.
+    "protein_abundance_newman2006": {
+        "root": "data/torchcell/protein_abundance_newman2006",
+        "expected_count": 4978,
+        "verify_build_module": "torchcell.datasets.scerevisiae.newman2006",
+        "provenance": Provenance(
+            source_uri=(
+                "https://static-content.springer.com/esm/art%3A10.1038%2Fnature04785/"
+                "MediaObjects/41586_2006_BFnature04785_MOESM3_ESM.xls"
+            ),
+            citation_key="newmanSinglecellProteomicAnalysis2006",
+            sha256="8bbda9e9b7779273d6ad49c5e849f66fd3bfd6afce15aa530accd1e5713e14ab",
+            method=(
+                "flow cytometry of the GFP-fusion library, autofluorescence-corrected "
+                "median fluorescence; one record per (strain, medium) cell with an "
+                "abundance (2,528 YEPD + 2,450 SD) and its released error"
+            ),
+            page="Nature 441:840; Supplementary Table S1",
+        ),
+    },
+    # The spread sibling of the store above (ProteinNoisePhenotype): one record per
+    # (strain, medium) cell that carries a coefficient of variation, same gate module.
+    "protein_noise_newman2006": {
+        "root": "data/torchcell/protein_noise_newman2006",
+        "expected_count": 4271,
+        "verify_build_module": "torchcell.datasets.scerevisiae.newman2006",
+        "provenance": Provenance(
+            source_uri=(
+                "https://static-content.springer.com/esm/art%3A10.1038%2Fnature04785/"
+                "MediaObjects/41586_2006_BFnature04785_MOESM3_ESM.xls"
+            ),
+            citation_key="newmanSinglecellProteomicAnalysis2006",
+            sha256="8bbda9e9b7779273d6ad49c5e849f66fd3bfd6afce15aa530accd1e5713e14ab",
+            method=(
+                "flow cytometry of the GFP-fusion library, coefficient of variation "
+                "of scatter-gated cells in percent; one record per (strain, medium) "
+                "cell with a CV (2,213 YEPD + 2,058 SD) and its released DM"
+            ),
+            page="Nature 441:840; Supplementary Table S1",
+        ),
+    },
     # A wild-type drug screen: one record per drug-treated run and per DMSO run (one
     # well each, #1178) against the mean of the DMSO runs, no gene perturbation at all. The gate is the loader module's
     # ``verify_build`` (it re-reads the deposited report), named by

@@ -286,6 +286,12 @@ from .mutalik2020_adapter import (
 from .nadal_ribelles2025_adapter import (
     NadalRibellesPerturbSeq2025Adapter as NadalRibellesPerturbSeq2025Adapter,
 )
+from .newman2006_adapter import (
+    ProteinAbundanceNewman2006Adapter as ProteinAbundanceNewman2006Adapter,
+)
+from .newman2006_noise_adapter import (
+    ProteinNoiseNewman2006Adapter as ProteinNoiseNewman2006Adapter,
+)
 from .nguessan2025_adapter import Nguessan2025Adapter as Nguessan2025Adapter
 from .nichols2011_adapter import (
     EnvChemgenNichols2011Adapter as EnvChemgenNichols2011Adapter,
@@ -550,6 +556,11 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+newman2006_adapters = [
+    "ProteinAbundanceNewman2006Adapter",
+    "ProteinNoiseNewman2006Adapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +687,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + newman2006_adapters
     + ecoli_adapters
     + pputida_adapters
 )

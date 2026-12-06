@@ -63,6 +63,10 @@ from .mulleder2016 import AminoAcidMulleder2016Dataset as AminoAcidMulleder2016D
 from .nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset as NadalRibellesPerturbSeq2025Dataset,
 )
+from .newman2006 import (
+    ProteinAbundanceNewman2006Dataset as ProteinAbundanceNewman2006Dataset,
+)
+from .newman2006 import ProteinNoiseNewman2006Dataset as ProteinNoiseNewman2006Dataset
 from .nguessan2025 import Nguessan2025Dataset as Nguessan2025Dataset
 from .oduibhir2014 import SmfODuibhir2014Dataset as SmfODuibhir2014Dataset
 from .ohnuki2018 import ScmdOhnuki2018Dataset as ScmdOhnuki2018Dataset
@@ -205,6 +209,11 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+newman2006_datasets = [
+    "ProteinAbundanceNewman2006Dataset",
+    "ProteinNoiseNewman2006Dataset",
+]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -252,5 +261,6 @@ __all__ = (
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets
+    + newman2006_datasets
     + yoshikawa_datasets
 )

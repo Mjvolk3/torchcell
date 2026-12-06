@@ -164,6 +164,21 @@ from .goodall2018_adapter import (
 from .goodall2018_graded_adapter import (
     GradedGeneEssentialityGoodall2018Adapter as GradedGeneEssentialityGoodall2018Adapter,
 )
+from .grossbach2022_adapter import (
+    PhosphoproteomeGrossbach2022Adapter as PhosphoproteomeGrossbach2022Adapter,
+)
+from .grossbach2022_adapter import (
+    PhosphoResidualGrossbach2022Adapter as PhosphoResidualGrossbach2022Adapter,
+)
+from .grossbach2022_adapter import (
+    ProteinResidualGrossbach2022Adapter as ProteinResidualGrossbach2022Adapter,
+)
+from .grossbach2022_adapter import (
+    ProteomeGrossbach2022Adapter as ProteomeGrossbach2022Adapter,
+)
+from .grossbach2022_adapter import (
+    TranscriptomeGrossbach2022Adapter as TranscriptomeGrossbach2022Adapter,
+)
 from .gupta2024_adapter import (
     ProteinTurnoverGupta2024Adapter as ProteinTurnoverGupta2024Adapter,
 )
@@ -519,6 +534,11 @@ segregant_adapters = [
     "Boocock2025Adapter",
     "Nguessan2025Adapter",
     "Hale2024Adapter",
+    "TranscriptomeGrossbach2022Adapter",
+    "ProteomeGrossbach2022Adapter",
+    "PhosphoproteomeGrossbach2022Adapter",
+    "ProteinResidualGrossbach2022Adapter",
+    "PhosphoResidualGrossbach2022Adapter",
 ]
 
 natural_isolate_adapters = [

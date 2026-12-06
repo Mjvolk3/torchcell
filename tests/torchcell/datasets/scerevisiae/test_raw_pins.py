@@ -102,6 +102,13 @@ def _pins_from_constants(
             }
             for name in DECHIARA_CLASSES
         },
+        # Grossbach 2022: the trait, metadata and genotype workbooks, one set per sheet.
+        **{
+            name: lambda: {
+                released.name: released.sha256 for released in m.RELEASED_FILES.values()
+            }
+            for name in GROSSBACH_CLASSES
+        },
         "EnvChemgenCostanzo2021Dataset": lambda: {m._S1_FILENAME: m._S1_SHA256},
         "CrispriSegregantHale2024Dataset": lambda: {
             name: spec.sha256 for name, spec in m.RELEASED_FILES.items()
@@ -226,6 +233,15 @@ DECHIARA_CLASSES = (
     "LifeCycleDeChiara2022Dataset",
     "DoublingTimeDeChiara2022Dataset",
     "CellYieldDeChiara2022Dataset",
+)
+
+#: The five Grossbach 2022 stores, one per trait sheet, all pinned to the same three files.
+GROSSBACH_CLASSES = (
+    "TranscriptomeGrossbach2022Dataset",
+    "ProteomeGrossbach2022Dataset",
+    "PhosphoproteomeGrossbach2022Dataset",
+    "ProteinResidualGrossbach2022Dataset",
+    "PhosphoResidualGrossbach2022Dataset",
 )
 
 #: Classes whose pins are the raw-mirror manifest's records rather than constants.

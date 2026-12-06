@@ -24,7 +24,7 @@ Derived expectations: LMDB iterates keys in byte order, so eleven records writte
 ``"0"``..``"10"`` come back as 0, 1, 10, 2, ..., 9. An expression L4 with reference universe
 {A, B, C} and other universe {A, B, C, D} has ``n_overlap`` 4 and one disagreement,
 ``{"entity": "D", "a": 0.0, "b": 1.0, "diff": 1.0}``. A gene containment of {A, B, D} in
-Ohya's {A, B, C} is 2/3 = 0.667 against the 0.90 floor. ``run_all`` calls twenty-five family
+Ohya's {A, B, C} is 2/3 = 0.667 against the 0.90 floor. ``run_all`` calls twenty-nine family
 runners in a fixed order (``RUN_ALL_ORDER``, which is the list this module stubs) and
 evaluates every one before combining with ``and``.
 
@@ -181,6 +181,8 @@ RUN_ALL_ORDER = [
     "run_pseudobulk_umi_count",
     # Hale 2024: a CRISPRi guide on a segregant background.
     "run_segregant_perturbation",
+    # Grossbach 2022: per-culture multi-omics trait sheets of genotyped segregants.
+    "run_segregant_multiomics",
     "run_product_titer",
     "run_bacterial_protein_abundance",
     "run_bacterial_metabolite",

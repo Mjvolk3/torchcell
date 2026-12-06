@@ -1719,8 +1719,9 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # 2019's genome architecture, joined after the bacterial ones. The pooled sort-seq
     # expression leaf (#991) and the biosensor fluorescence leaf (#990) sit directly
     # after the promoter-activity class they are siblings of; #921's phosphosite
-    # intensity phenotype sits beside the protein synthesis-rate leaf.
-    assert sources[-14:] == [
+    # intensity phenotype sits beside the protein synthesis-rate leaf. Grossbach 2022's
+    # three segregant multi-omics leaves close the list.
+    assert sources[-17:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "protein synthesis rate phenotype",
@@ -1735,6 +1736,9 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "life cycle phenotype",
         "genome architecture phenotype",
         "fitness contrast phenotype",
+        "rnaseq log expression phenotype",
+        "phosphopeptide abundance phenotype",
+        "molecular trait residual phenotype",
     ]
 
 

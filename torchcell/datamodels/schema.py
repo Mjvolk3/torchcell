@@ -13145,6 +13145,192 @@ class BiosensorFluorescenceExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# begin ADDITIVE (#1516 Valenti 2025): a tagged PROTEIN's own fluorescence.
+#
+# Valenti 2025 fuses every ORF to AID*-eGFP and releases, per strain and per imaging
+# session, the summary of the single-cell GFP signal: a center, a spread over cells and
+# the number of cells. The fluorophore is part of the protein being read, so the number
+# is neither of the two reporter leaves above (a promoter's output, a sensor's response
+# to a metabolite) and it is not ``ProteinAbundancePhenotype`` either: that leaf holds a
+# proteomics quantity per protein with a standard error over replicate samples, while
+# this is an arbitrary-unit image intensity with a per-cell spread, and no calibration
+# to molecules per cell is released. A different technology is its own leaf.
+# --------------------------------------------------------------------------- #
+class ProteinFluorescenceQuantity(StrEnum):
+    """WHICH per-cell number a protein-fluorescence summary is taken over.
+
+    Image analysis reports two different per-cell intensities for one segmented cell,
+    and they do not convert into each other without the cell's area:
+
+    - ``mean_intensity_per_cell``: the mean pixel intensity inside the cell mask
+      (Valenti 2025: "Geometric mean of mean GFP intensity per cell").
+    - ``total_intensity_per_cell``: the pixel intensities summed over the cell mask
+      (Valenti 2025: "Geometric mean of total GFP intensity per cell").
+    """
+
+    mean_intensity_per_cell = "mean_intensity_per_cell"
+    total_intensity_per_cell = "total_intensity_per_cell"
+
+
+class ProteinFluorescencePhenotype(Phenotype, ModelStrict):
+    """The fluorescence of one protein fused to a fluorescent protein, per strain.
+
+    The strain expresses ``tagged_gene`` as a fusion to ``reporter_gene``, and the
+    released number summarizes that fusion's signal over the strain's imaged cells.
+    ``protein_fluorescence`` is the value AS RELEASED, in ``signal_units`` (arbitrary
+    units of one instrument at one exposure), with no background subtracted unless the
+    source subtracted it: the reference record carries the non-fluorescent control read
+    in the same session, so a consumer can correct for autofluorescence and the stored
+    number stays the released one. Nothing is converted to an abundance here.
+
+    ``quantity`` says which per-cell intensity was summarized and ``readout`` names the
+    instrument. ``tagged_gene`` is the released identifier of the ORF carrying the
+    fusion, verbatim, which is the node this ``graph_level = "node"`` label sits on;
+    it is None only on the non-fluorescent control, which carries no fusion.
+    The uncertainty follows the shared ontology: the source's own number in
+    ``protein_fluorescence_uncertainty`` with its type, ``n_samples`` with
+    ``sample_unit`` for the cells it is over, and ``protein_fluorescence_se`` derived.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "protein_fluorescence"
+    label_statistic_name: str | None = "protein_fluorescence_se"
+
+    protein_fluorescence: float = Field(
+        description="the fusion's fluorescence summary as released, in signal_units"
+    )
+    protein_fluorescence_se: float | None = Field(
+        default=None,
+        description="standard error of the summary (primary uncertainty statistic), "
+        "derived from the reported uncertainty when its type and n allow",
+    )
+    protein_fluorescence_uncertainty: float | None = Field(
+        default=None,
+        description="source-reported uncertainty number, verbatim (meaning given by "
+        "protein_fluorescence_uncertainty_type)",
+    )
+    protein_fluorescence_uncertainty_type: UncertaintyType | None = Field(
+        default=None,
+        description="what protein_fluorescence_uncertainty IS (sample_sd, ...)",
+    )
+    n_samples: int | None = Field(
+        default=None,
+        description="number of samples the summary is over (segmented cells when "
+        "sample_unit is cell)",
+    )
+    sample_unit: SampleUnit | None = Field(
+        default=None, description="what one sample in n_samples is (cell, ...)"
+    )
+    quantity: ProteinFluorescenceQuantity = Field(
+        description="which per-cell intensity the summary is taken over"
+    )
+    tagged_gene: str | None = Field(
+        description="released identifier of the ORF whose product carries the "
+        "fluorescent fusion, verbatim (e.g. 'YMR116C'). None ONLY on a record that "
+        "reads a strain carrying no fusion: the non-fluorescent control whose signal "
+        "in the reporter's channel is the autofluorescence floor of the session"
+    )
+    reporter_gene: str = Field(
+        description="the fluorescent protein fused to the product, verbatim (e.g. "
+        "'eGFP')"
+    )
+    readout: ReporterReadout = Field(
+        description="HOW the signal was read (microscopy, cytometer, ...)"
+    )
+    signal_units: str = Field(
+        description="human-readable definition and units of the signal: the summary "
+        "statistic, the outlier rule and whether a background was subtracted"
+    )
+
+    @field_validator("protein_fluorescence")
+    def validate_protein_fluorescence(cls, v: float) -> float:
+        """Reject a non-finite signal (NaN or infinity is not a measurement)."""
+        if not math.isfinite(v):
+            raise ValueError(f"protein_fluorescence must be finite, got {v}")
+        return v
+
+    @field_validator("n_samples")
+    def validate_n_samples(cls, v: int | None) -> int | None:
+        """n_samples is a positive integer or None."""
+        if v is not None and (not isinstance(v, int) or v < 1):
+            raise ValueError(f"n_samples must be a positive integer or None, got: {v}")
+        return v
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_fluorescence_se(cls, data: Any) -> Any:
+        """Derive the ML-facing SE from the reported uncertainty (frozen -> fill first)."""
+        if not isinstance(data, dict):
+            return data
+        unc = data.get("protein_fluorescence_uncertainty")
+        typ = data.get("protein_fluorescence_uncertainty_type")
+        if (
+            unc is None
+            or typ is None
+            or data.get("protein_fluorescence_se") is not None
+        ):
+            return data
+        typ = UncertaintyType(typ)
+        n = data.get("n_samples")
+        if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and n is None:
+            return data
+        data["protein_fluorescence_se"] = derive_se(unc, typ, n)
+        return data
+
+    @model_validator(mode="after")
+    def _check(self) -> "ProteinFluorescencePhenotype":
+        """Enforce the uncertainty invariant and non-empty identifiers."""
+        for name in ("reporter_gene", "signal_units"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} cannot be empty")
+        if self.tagged_gene is not None and not self.tagged_gene.strip():
+            raise ValueError("tagged_gene cannot be empty; None names the control")
+        unc, typ = (
+            self.protein_fluorescence_uncertainty,
+            self.protein_fluorescence_uncertainty_type,
+        )
+        if (unc is None) != (typ is None):
+            raise ValueError(
+                "protein_fluorescence_uncertainty and its type must both be set or "
+                "both be None (no unlabelled uncertainty)"
+            )
+        if unc is not None and (not math.isfinite(unc) or unc < 0):
+            raise ValueError(
+                f"protein_fluorescence_uncertainty must be finite and >= 0, got {unc}"
+            )
+        if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and (
+            self.n_samples is None or self.sample_unit is None
+        ):
+            raise ValueError(f"n_samples and sample_unit are required for {typ}")
+        return self
+
+
+class ProteinFluorescenceExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a protein-fluorescence experiment.
+
+    The reference is the non-fluorescent control strain read in the same imaging
+    session, which is the autofluorescence floor of that session and a real
+    measurement rather than a derived baseline.
+    """
+
+    experiment_reference_type: str = "protein_fluorescence"
+    phenotype_reference: ProteinFluorescencePhenotype
+
+
+class ProteinFluorescenceExperiment(Experiment, ModelStrict):
+    """Experiment reading a fluorescent-protein fusion's signal in one strain."""
+
+    experiment_type: str = "protein_fluorescence"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: ProteinFluorescencePhenotype
+
+
+# --------------------------------------------------------------------------- #
+# end ADDITIVE (#1516)
+# --------------------------------------------------------------------------- #
+
+
 # --- begin #909: the graded essentiality sibling ------------------------------ #
 class GradedGeneEssentialityExperimentReference(ExperimentReference, ModelStrict):
     """Reference context for a graded gene-essentiality experiment."""
@@ -14427,6 +14613,7 @@ PhenotypeType = (
     | PromoterActivityPhenotype
     | PooledSortSeqExpressionPhenotype  # Vaishnav 2022 (#991)
     | BiosensorFluorescencePhenotype  # Zhang 2020 (#990)
+    | ProteinFluorescencePhenotype  # Valenti 2025 (#1516)
     | MorphologyPhenotype  # issue #774
     | MrnaNumberFractionPhenotype  # issue #854
     | FitnessContrastPhenotype  # issue #913
@@ -14471,6 +14658,7 @@ ExperimentType = (
     | PromoterActivityExperiment
     | PooledSortSeqExpressionExperiment  # Vaishnav 2022 (#991)
     | BiosensorFluorescenceExperiment  # Zhang 2020 (#990)
+    | ProteinFluorescenceExperiment  # Valenti 2025 (#1516)
     | GradedGeneEssentialityExperiment  # #909
     | PhosphositeIntensityExperiment  # issue #921
     | MorphologyExperiment  # issue #774
@@ -14518,6 +14706,7 @@ ExperimentReferenceType = (
     | PromoterActivityExperimentReference
     | PooledSortSeqExpressionExperimentReference  # Vaishnav 2022 (#991)
     | BiosensorFluorescenceExperimentReference  # Zhang 2020 (#990)
+    | ProteinFluorescenceExperimentReference  # Valenti 2025 (#1516)
     | GradedGeneEssentialityExperimentReference  # #909
     | PhosphositeIntensityExperimentReference  # issue #921
     | MorphologyExperimentReference  # issue #774
@@ -14565,6 +14754,7 @@ EXPERIMENT_TYPE_MAP = {
     "promoter_activity": PromoterActivityExperiment,
     "pooled_sort_seq_expression": PooledSortSeqExpressionExperiment,  # #991
     "biosensor_fluorescence": BiosensorFluorescenceExperiment,  # #990
+    "protein_fluorescence": ProteinFluorescenceExperiment,  # #1516
     "graded_gene_essentiality": GradedGeneEssentialityExperiment,
     # --- begin #770: the protein fold-change family ---
     # --- end #770 ---
@@ -14625,6 +14815,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
         PooledSortSeqExpressionExperimentReference
     ),
     "biosensor_fluorescence": BiosensorFluorescenceExperimentReference,  # #990
+    "protein_fluorescence": ProteinFluorescenceExperimentReference,  # #1516
     "graded_gene_essentiality": (GradedGeneEssentialityExperimentReference),
     # --- begin #770: the protein fold-change family ---
     # --- end #770 ---

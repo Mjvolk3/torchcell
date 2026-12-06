@@ -1,0 +1,424 @@
+{
+  "record_version": 1,
+  "slug": "protein-fluorescence-phenotype-leaf",
+  "date": "2026-12-06",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "076d87958e5ec829131645ecc8f1fe20ac713a01",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "443ec6f72cf8c8ea0397f3e290b8598c3460333b0a2b1a068faaf9305679460c",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'protein_fluorescence': ProteinFluorescenceExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "cf69a2fd7ac08e2d2b8a80096d13a1303e295fb2e4b8cacc61e9ad3d9d793a07",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'protein_fluorescence': ProteinFluorescenceExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "fb90e96fdeec7efa587843e9cd4d855ccceb6094c46d481513752952055f7e01",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinFluorescenceExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "86c49cc632b12284ebab0cb52556afce24b90a79891fd8023fd7248e8f82558c",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinFluorescenceExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "0b94300cdd7bc60afd1d00f9a9e8feb84728f2699504fdf56c6713888ba3c574",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinFluorescencePhenotype']"
+      ]
+    },
+    {
+      "symbol": "ProteinFluorescenceExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "c7b69e7a900d8ab4822aa97ccd1d72acbe92ca556903b9a53cf851ceac5ca601",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinFluorescenceExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "6b4a2a73d02baa6e3628e038a413e215647ca968e21ad134ee81be6500de3f71",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinFluorescencePhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "7725752f209e70869f8297749a374bd67ac9c81b0cb825f4b4ffbba572abc72a",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinFluorescenceQuantity",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "edb3d812d94039cb14f6b88f611f9be241ab21fdc14014260a9278d31fbfe628",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Valenti 2025 (#1516) fuses every ORF of the C' SWAT library to AID*-eGFP and releases, per strain and imaging session, a summary of the single-cell GFP signal: a center, a standard deviation over cells and the number of cells, in arbitrary units of one microscope at one exposure. No served leaf holds that measurement. ProteinAbundancePhenotype is a proteomics quantity keyed by protein with a standard error over replicate samples; filing an uncalibrated image intensity there would let a consumer average it with a mass-spectrometry abundance, and its only uncertainty slot is a standard error the release does not state. BiosensorFluorescencePhenotype requires a sensed_metabolite, and the GFP here reports the tagged protein itself, not a metabolite. PromoterActivityPhenotype reads a promoter's output from a reporter, while here the fluorophore is part of the measured protein. The schema-change policy places a new measurement by the physical measurement, and a different technology is its own leaf, so the change is a new sibling leaf with its experiment and reference classes, a two-member enum naming which per-cell intensity is summarized (mean or total, which do not convert without the cell area), and one new member in each of the five type unions and maps. Every existing class, field and enum member is untouched: no served record serializes differently, and the five modified symbols only gain a member. tagged_gene is None only on the reference record, which reads the non-fluorescent control strain and so carries no fusion; that is a stated meaning of the field on a new class, not a loosened requirement on a served one.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "the released number is a per-strain summary (center, SD, n) of a per-cell image intensity, not an abundance",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "valentiProteomewideYeastDegron2024",
+        "sha256": "d570dbc6d089190985540e93d08ad4e5c3aa53802b1cad17ceae4c5249e8f56e",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "For each strain, cells with signals outside of a range of two standard deviations (SD) were removed and the geometric mean, SD, and number of cells (n) were reported, Table S1.",
+      "note": "Materials and methods, Fluorescence and responsiveness classification."
+    },
+    {
+      "value": "the signal is read by image segmentation on a confocal microscope, which is ReporterReadout.microscopy_fluorescence",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "valentiProteomewideYeastDegron2024",
+        "sha256": "d570dbc6d089190985540e93d08ad4e5c3aa53802b1cad17ceae4c5249e8f56e",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Images acquired in the long and short induction screen were processed with ScanR Analysis to segment individual cells and measure the mean green fluorescence per cell.",
+      "note": "Materials and methods, Fluorescence and responsiveness classification."
+    },
+    {
+      "value": "the reference is the non-fluorescent control strain of the same session",
+      "provenance": {
+        "source_uri": "si/table_s1_library.xlsx",
+        "citation_key": "valentiProteomewideYeastDegron2024",
+        "sha256": "c651d21870eedf830befb23ee36f7e2d1105bd2d9982c42b9a7cf867322f9abe",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Geometric mean of mean GFP intensity per cell before induction; after removing outliers (cels +/- 2 SD). Autofluorescent geometric mean = 146 +/- 8",
+      "note": "Table S1, sheet Legends, row 0min-Median, column Notes."
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the GFP signal in the served ProteinAbundancePhenotype with a measurement_type string.",
+      "why_rejected": "That leaf is a proteomics quantity with a standard error over replicate samples. The release states an SD over cells and a cell count, which the leaf has no field for, and an arbitrary-unit image intensity with no released calibration is not an abundance; the policy gives a different technology its own leaf."
+    },
+    {
+      "alternative": "Store it in BiosensorFluorescencePhenotype.",
+      "why_rejected": "sensed_metabolite is required there and is what the class means. The GFP here reports the protein it is fused to; naming a metabolite would assert a measurement nobody made, and making the field optional would weaken a served class for one source."
+    },
+    {
+      "alternative": "Make the leaf a general per-cell fluorescence class that also holds the MitoTracker columns.",
+      "why_rejected": "A dye's signal is a property of an organelle, not of a tagged protein, and the mitochondria count is not a fluorescence at all. Those 15,507 released triplets are held out and counted in the loader's ledger for an owner decision rather than widening this leaf's meaning before one."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/valenti2025.py",
+      "dataset_classes": [
+        "DegronGrowthValenti2025Dataset",
+        "ProteinFluorescenceValenti2025Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ProteinFluorescenceExperiment",
+        "ProteinFluorescenceExperimentReference",
+        "ProteinFluorescencePhenotype",
+        "ProteinFluorescenceQuantity"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

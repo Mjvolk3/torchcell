@@ -128,6 +128,10 @@ from .schema import (
     PromoterActivityPhenotype,
     PromoterDrivenGeneIntegrationPerturbation,
     PromoterReplacementPerturbation,
+    ProteinFluorescenceExperiment,
+    ProteinFluorescenceExperimentReference,
+    ProteinFluorescencePhenotype,
+    ProteinFluorescenceQuantity,
     ProteinFoldChangeExperiment,
     ProteinFoldChangeExperimentReference,
     ProteinFoldChangePhenotype,
@@ -353,6 +357,11 @@ __all__ = [
     "BiosensorFluorescenceExperiment",
     "BiosensorFluorescenceExperimentReference",
     "PromoterDrivenGeneIntegrationPerturbation",
+    # #1516 Valenti 2025: a tagged protein's own fluorescence
+    "ProteinFluorescencePhenotype",
+    "ProteinFluorescenceExperiment",
+    "ProteinFluorescenceExperimentReference",
+    "ProteinFluorescenceQuantity",
     # issue #1022: the error-model microarray score family
     "MicroarrayExpressionScorePhenotype",
     "MicroarrayExpressionScoreExperiment",

@@ -616,3 +616,14 @@ def test_register_check_fails_when_the_registry_is_not_the_registrar_output(
     monkeypatch.setattr(stages_module, "registry_drift", no_drift)
     monkeypatch.setattr(stages_module, "repo_gates", lambda run: gate)
     assert stages_module.check_register(_registered_run("ecoli")) == gate
+
+
+def test_a_pinned_prompt_ignores_a_later_edit_on_disk(tmp_path: Path) -> None:
+    prompt = tmp_path / "gate.md"
+    prompt.write_text("first {slug}")
+    assert stages_module.pinned(prompt) == "first {slug}"
+    prompt.write_text("second {slug} {field_the_running_code_lacks}")
+    assert stages_module.pinned(prompt) == "first {slug}"
+    assert (
+        stages_module.pin_prompts() == len(list(stages_module.PROMPTS.glob("*.md"))) + 1
+    )

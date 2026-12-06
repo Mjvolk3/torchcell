@@ -14,9 +14,19 @@ Decide whether this dataset is admissible, and commit the verdict.
    FASTA but no GFF is `needs-annotation`; neither is worked around.
 2. Run `python -m torchcell.candidates schema` to see the verdict shape, and
    `python -m torchcell.candidates gate --help` for the gate inputs.
+   When the row's text does not name every host strain, do not stop at "the row
+   names 0 hosts" and do not edit the candidate table. Pass each strain name the
+   paper or its SI states, spelled exactly as printed, as `--host "<name>"`
+   (repeat the flag; for a panel of isolates pass every one, read from the SI
+   table, not typed from memory). The gate resolves each name through the host
+   tokens and then by exact isolate name against Peter 2018 Table S1, and a name
+   it cannot place blocks the row and is listed. Quote the sentence or table that
+   states the strains in `summary`. Never pass a lineage the paper does not state:
+   a lab strain such as DBY7286 or FY4 is passed under its own name, and whether
+   it stands for S288C is the owner's ruling.
 3. Run the gate for this row and write the verdict:
    `python -m torchcell.candidates gate --table yeast --row "{row_name}" --write`
-   adding `--citation-key`, `--phenotype-class`, `--compound`, `--proposed-class`
+   adding `--host`, `--citation-key`, `--phenotype-class`, `--compound`, `--proposed-class`
    and `--issue` as the gates require. Open a GitHub issue for each gap the gate
    asks an issue for.
 4. If the release needs an inventory (gate G3), write it as a committed script

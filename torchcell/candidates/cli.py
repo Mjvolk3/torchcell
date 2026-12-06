@@ -276,7 +276,16 @@ def cmd_gate(args: argparse.Namespace) -> int:
     )
     runs: dict[GateName, gates.GateRun] = {
         "G2": gates.evaluate_g2(
-            row, root, source_kind=g1.source_kind, verify=not args.no_verify
+            row,
+            root,
+            source_kind=g1.source_kind,
+            verify=not args.no_verify,
+            stated_hosts=tuple(args.host),
+            isolates=(
+                gates.peter2018_isolates(root, verify=not args.no_verify)
+                if args.host and table == "yeast"
+                else None
+            ),
         ),
         "G3": gates.evaluate_g3(gates.inventory(key, root)),
         "G4": gates.evaluate_g4_key(
@@ -470,6 +479,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--table", choices=("bacteria", "yeast"), default="bacteria")
     p.add_argument("--data-root")
     p.add_argument("--phenotype-class")
+    p.add_argument(
+        "--host",
+        action="append",
+        default=[],
+        help="a host strain name exactly as the paper or its SI states it, when the "
+        "row's text does not name it; repeat for every strain. Each is resolved "
+        "through the host tokens, then by exact isolate name against Peter 2018 "
+        "Table S1; a name that resolves to nothing blocks the row",
+    )
     p.add_argument("--compound", action="append", default=[])
     p.add_argument("--issue", type=int)
     p.add_argument("--proposed-class")

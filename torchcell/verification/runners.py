@@ -5270,6 +5270,33 @@ def _dechiara_provenance(block: str) -> Provenance:
     )
 
 
+def _verify_tengolics(dataset_root: str, data_root: str) -> VerificationReport:
+    from torchcell.datasets.scerevisiae import tengolics2024
+
+    return tengolics2024.verify_build(dataset_root, data_root=data_root)
+
+
+def _tengolics_provenance(workbook: str, sha256: str, block: str) -> Provenance:
+    return Provenance(
+        source_uri=(
+            "$DATA_ROOT/torchcell-raw/tengolicsMetabolicDomesticationSyndrome2024/si/"
+            f"{workbook} (raw mirror; retrieved from the PMC open-access bucket, "
+            "PMC10945815.1)"
+        ),
+        citation_key="tengolicsMetabolicDomesticationSyndrome2024",
+        sha256=sha256,
+        method=(
+            f"{block}; one record per released profile (a strain-level aggregate or "
+            "one replicate culture, per released value column) of the strains Dataset "
+            "S6 gives a Peter 2018 isolate id for; reference = the population mean of "
+            "the stored profiles of the layer and measurement type; genotype per "
+            "isolate from Peter 2018's gene-keyed stores in the genomes tier, "
+            "interned once per isolate"
+        ),
+        page="PNAS 121:e2313354121 (doi:10.1073/pnas.2313354121), Datasets S1 to S3",
+    )
+
+
 NATURAL_ISOLATE_DATASETS: dict[str, dict[str, Any]] = {
     "life_cycle_dechiara2022": {
         "root": "data/torchcell/life_cycle_dechiara2022",
@@ -5288,12 +5315,46 @@ NATURAL_ISOLATE_DATASETS: dict[str, dict[str, Any]] = {
         "provenance": _dechiara_provenance("'Doubling time - absolute values' (h)"),
         "verify": _verify_dechiara,
     },
+    "amino_acid_tengolics2024": {
+        "root": "data/torchcell/amino_acid_tengolics2024",
+        # 652 of the 780 released Dataset S1 profiles: 54 of 71 strains have a Peter
+        # 2018 isolate id in Dataset S6 (counted on the pinned si2.xlsx and si7.xlsx).
+        "expected_count": 652,
+        "provenance": _tengolics_provenance(
+            "si2.xlsx",
+            "e7976ea81ed483e4afbc8655ebbe92f503cb9903f3021cea5b7ede7cfbe65ed0",
+            "Dataset S1, 19 amino acids by targeted LC-MS",
+        ),
+        "verify": _verify_tengolics,
+    },
     "cell_yield_dechiara2022": {
         "root": "data/torchcell/cell_yield_dechiara2022",
         # every non-missing 'Yield - absolute values' cell (9 fewer than doubling time)
         "expected_count": 36286,
         "provenance": _dechiara_provenance("'Yield - absolute values' (cells)"),
         "verify": _verify_dechiara,
+    },
+    "tca_metabolite_tengolics2024": {
+        "root": "data/torchcell/tca_metabolite_tengolics2024",
+        # 532 of the 822 released Dataset S3 profiles: 51 of 75 strains.
+        "expected_count": 532,
+        "provenance": _tengolics_provenance(
+            "si4.xlsx",
+            "1673054553a4aea8f08af0d2b25e5d7042e3f79d08e2e9899fbac99fd0987f58",
+            "Dataset S3, 7 TCA cycle intermediates and pyruvate by targeted LC-MS/MS",
+        ),
+        "verify": _verify_tengolics,
+    },
+    "untargeted_metabolome_tengolics2024": {
+        "root": "data/torchcell/untargeted_metabolome_tengolics2024",
+        # 890 of the 1,328 released Dataset S2 profiles: 50 of 70 strains.
+        "expected_count": 890,
+        "provenance": _tengolics_provenance(
+            "si3.xlsx",
+            "4e54000ff50000355e1c9907a84adef525c39165a1437e30f513f932dff939f3",
+            "Dataset S2, 78 putative metabolites by flow-injection high-resolution MS",
+        ),
+        "verify": _verify_tengolics,
     },
 }
 

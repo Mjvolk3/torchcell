@@ -296,6 +296,15 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
             "synth_rescue_yeast_synth_leth_db_adapter.yaml"
         ),
     },
+    "tengolics2024_adapter.py": {
+        "AminoAcidTengolics2024Dataset": "amino_acid_tengolics2024_adapter.yaml",
+        "TcaMetaboliteTengolics2024Dataset": (
+            "tca_metabolite_tengolics2024_adapter.yaml"
+        ),
+        "UntargetedMetabolomeTengolics2024Dataset": (
+            "untargeted_metabolome_tengolics2024_adapter.yaml"
+        ),
+    },
     "zelezniak2018_adapter.py": {
         "MetaboliteZelezniak2018Dataset": "metabolite_zelezniak2018_adapter.yaml",
         "ProteomeZelezniak2018Dataset": "proteome_zelezniak2018_adapter.yaml",

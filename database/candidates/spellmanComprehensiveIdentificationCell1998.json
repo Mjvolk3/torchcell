@@ -1,0 +1,137 @@
+{
+  "citation_key": "spellmanComprehensiveIdentificationCell1998",
+  "table": "yeast",
+  "row_name": "Spellman 1998 (cell-cycle transcriptome)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Expression / single cell', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "blocked",
+      "reason": "assembly_set: DBY7286 has no assembly set (genomes-tier deposit PR first); DBY8724 has no assembly set (genomes-tier deposit PR first); W303a has no assembly set (genomes-tier deposit PR first); DBY8728 has no assembly set (genomes-tier deposit PR first); DBY8725 has no assembly set (genomes-tier deposit PR first); DBY8726 has no assembly set (genomes-tier deposit PR first); DBY8727 has no assembly set (genomes-tier deposit PR first)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": "provision"
+    },
+    {
+      "gate": "G3",
+      "outcome": "unmeasured",
+      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "MicroarrayExpressionRatioPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "absent_provisionable",
+    "hosts": [
+      {
+        "name": "DBY7286",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY8724",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "W303a",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY8728",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY8725",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY8726",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY8727",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      }
+    ]
+  },
+  "g3": null,
+  "g4_key": {
+    "doi": "10.1091/mbc.9.12.3273",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "MicroarrayExpressionRatioPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-06",
+  "torchcell_commit": "f73fc140845187c11bdbd3265f7601a837ec90e5"
+}

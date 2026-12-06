@@ -1723,8 +1723,9 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # #1323's mrna turnover phenotype and its contrast leaf directly after its
     # protein counterpart. Gasch 2017's full length single cell expression phenotype
     # (#1294) is appended. The protein-fragment complementation leaf (#1457) follows
-    # the two reporter leaves, the other pooled-library readouts.
-    assert sources[-18:] == [
+    # the two reporter leaves, the other pooled-library readouts, and #1516's protein
+    # fluorescence phenotype follows it.
+    assert sources[-19:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "mrna turnover phenotype",
@@ -1736,6 +1737,7 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "pooled sort seq expression phenotype",
         "biosensor fluorescence phenotype",
         "protein fragment complementation phenotype",
+        "protein fluorescence phenotype",
         "bacterial morphology phenotype",
         "mrna number fraction phenotype",
         "single cell expression phenotype",

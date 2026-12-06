@@ -403,6 +403,12 @@ class CellAdapter:
                 "biosensor fluorescence phenotype (chunked)",
                 self._biosensor_fluorescence_phenotype_node,
             ),
+            # --- begin #1516: the protein fluorescence family ---
+            (
+                "protein fluorescence phenotype (chunked)",
+                self._protein_fluorescence_phenotype_node,
+            ),
+            # --- end #1516 ---
             (
                 "protein fragment complementation phenotype (chunked)",
                 self._protein_fragment_complementation_phenotype_node,
@@ -553,6 +559,12 @@ class CellAdapter:
                 "biosensor fluorescence phenotype reference",
                 self._get_biosensor_fluorescence_phenotype_reference_nodes,
             ),
+            # --- begin #1516: the protein fluorescence family ---
+            (
+                "protein fluorescence phenotype reference",
+                self._get_protein_fluorescence_phenotype_reference_nodes,
+            ),
+            # --- end #1516 ---
             (
                 "protein fragment complementation phenotype reference",
                 self._get_protein_fragment_complementation_phenotype_reference_nodes,
@@ -3740,6 +3752,78 @@ class CellAdapter:
         return nodes
 
     # --- end #1457 ---
+
+    # --- begin #1516: the protein fluorescence family ---
+    @staticmethod
+    def _protein_fluorescence_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``ProteinFluorescencePhenotype``.
+
+        Every value is a scalar and enums project as their value. ``tagged_gene`` is
+        the released identifier of the ORF carrying the fusion, verbatim, and is None
+        on the non-fluorescent control a reference record reads.
+        """
+        uncertainty_type = phenotype.protein_fluorescence_uncertainty_type
+        sample_unit = phenotype.sample_unit
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "protein_fluorescence": phenotype.protein_fluorescence,
+            "protein_fluorescence_se": phenotype.protein_fluorescence_se,
+            "protein_fluorescence_uncertainty": (
+                phenotype.protein_fluorescence_uncertainty
+            ),
+            "protein_fluorescence_uncertainty_type": (
+                uncertainty_type.value if uncertainty_type is not None else None
+            ),
+            "n_samples": phenotype.n_samples,
+            "sample_unit": sample_unit.value if sample_unit is not None else None,
+            "quantity": phenotype.quantity.value,
+            "tagged_gene": phenotype.tagged_gene,
+            "reporter_gene": phenotype.reporter_gene,
+            "readout": phenotype.readout.value,
+            "signal_units": phenotype.signal_units,
+        }
+
+    @data_chunker
+    def _protein_fluorescence_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="protein fluorescence phenotype",
+            properties=self._protein_fluorescence_properties(phenotype),
+        )
+
+    def _get_protein_fluorescence_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="protein fluorescence phenotype",
+                    node_label="protein fluorescence phenotype",
+                    properties=self._protein_fluorescence_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end #1516 ---
 
     @staticmethod
     def _bacterial_morphology_properties(phenotype: Any) -> dict[str, Any]:

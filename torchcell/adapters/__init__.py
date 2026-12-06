@@ -408,6 +408,12 @@ from .tong2020_adapter import CarbonSourceTong2020Adapter as CarbonSourceTong202
 from .vaishnav2022_adapter import (
     PooledPromoterExpressionVaishnav2022Adapter as PooledPromoterExpressionVaishnav2022Adapter,
 )
+from .valenti2025_fluorescence_adapter import (
+    ProteinFluorescenceValenti2025Adapter as ProteinFluorescenceValenti2025Adapter,
+)
+from .valenti2025_growth_adapter import (
+    DegronGrowthValenti2025Adapter as DegronGrowthValenti2025Adapter,
+)
 from .vanacloig2022_adapter import (
     EnvChemgenVanacloig2022Adapter as EnvChemgenVanacloig2022Adapter,
 )
@@ -566,6 +572,11 @@ gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
 sun2013_adapters = ["MrnaTurnoverContrastSun2013Adapter", "MrnaTurnoverSun2013Adapter"]
 
+valenti2025_adapters = [
+    "DegronGrowthValenti2025Adapter",
+    "ProteinFluorescenceValenti2025Adapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -695,6 +706,7 @@ __all__ = (
     + faure2022_adapters
     + gasch2017_adapters
     + sun2013_adapters
+    + valenti2025_adapters
     + ecoli_adapters
     + pputida_adapters
 )

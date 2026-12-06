@@ -2782,6 +2782,35 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "degron_growth_valenti2025": {
+        "root": "data/torchcell/degron_growth_valenti2025",
+        # Table S1's three growth-ratio columns: 5,161 (rich) + 5,151 (minimal) +
+        # 5,135 (respiration) released numbers; the other 63 cells read "N/A".
+        "expected_count": 15447,
+        # The ratio's denominator is the same strain on the plate without inducer, so
+        # the reference states 1.0, not 0.
+        "reference_unit_scaled": True,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/valentiProteomewideYeastDegron2024/si/"
+                "table_s1_library.xlsx (J Cell Biol Table S1, sheet SupTable1)"
+            ),
+            citation_key="valentiProteomewideYeastDegron2024",
+            sha256="c651d21870eedf830befb23ee36f7e2d1105bd2d9982c42b9a7cf867322f9abe",
+            method=(
+                "one record per released number in 'Growth ratio rich media', "
+                "'Growth ratio minimal media' and 'Growth ratio respiration media': "
+                "the AID*-eGFP strain's colony size on the 5-Ph-IAA plate over its "
+                "own colony size on the plate without it (condition_growth_ratio, "
+                "reference 1.0); 'N/A' cells are no measurement and make no record"
+            ),
+            page=(
+                "J Cell Biol 224:e202409050 (doi:10.1083/jcb.202409050); Table S1, "
+                "column group 'Essentiality'"
+            ),
+        ),
+    },
 }
 
 
@@ -2826,6 +2855,7 @@ def verify_environment_response_entry(
             min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
             resolve_gene_name=host.resolve_gene_name,
             reference_centered=spec.get("reference_centered", True),
+            reference_unit_scaled=spec.get("reference_unit_scaled", False),
             expected_unperturbed=spec.get("expected_unperturbed", 0),
             expected_duplicated_pairs=spec.get("expected_duplicated_pairs", 0),
         )
@@ -2849,6 +2879,7 @@ def verify_environment_response_entry(
             gene_universe_label=host.label,
             min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
             reference_centered=spec.get("reference_centered", True),
+            reference_unit_scaled=spec.get("reference_unit_scaled", False),
             expected_unperturbed=spec.get("expected_unperturbed", 0),
             expected_duplicated_pairs=spec.get("expected_duplicated_pairs", 0),
         )
@@ -3904,6 +3935,110 @@ def run_protein_fragment_complementation(data_root: str) -> bool:
     all_passed = True
     for name, spec in PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS.items():
         report = verify_protein_fragment_complementation_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
+# Protein-fluorescence datasets (#1516): a tagged protein's own signal, summarized
+# over a strain's imaged cells in one session.
+# --------------------------------------------------------------------------- #
+PROTEIN_FLUORESCENCE_DATASETS: dict[str, dict[str, Any]] = {
+    "protein_fluorescence_valenti2025": {
+        "root": "data/torchcell/protein_fluorescence_valenti2025",
+        # Eight (session, quantity) column triplets of Table S1: 4 x 5,168 +
+        # 2 x 5,166 + 2 x 5,169 released (center, SD, n); 18 triplets read "N/A".
+        "expected_count": 41342,
+        "expected_duplicated": 0,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/valentiProteomewideYeastDegron2024/si/"
+                "table_s1_library.xlsx (J Cell Biol Table S1, sheet SupTable1)"
+            ),
+            citation_key="valentiProteomewideYeastDegron2024",
+            sha256="c651d21870eedf830befb23ee36f7e2d1105bd2d9982c42b9a7cf867322f9abe",
+            method=(
+                "one record per released (center, SD, n) triplet of one AID*-eGFP "
+                "strain in one imaging session (before and after the 30 min "
+                "induction, before and after the 24 h induction) and one per-cell "
+                "quantity (mean or total GFP intensity); the center is stored as "
+                "released with no autofluorescence subtracted, and the reference is "
+                "the non-fluorescent control of the same session from the legend"
+            ),
+            page=(
+                "J Cell Biol 224:e202409050 (doi:10.1083/jcb.202409050); Table S1, "
+                "the four 'cell fluorescence quantification' column groups and the "
+                "sheet 'Legends'"
+            ),
+        ),
+    }
+}
+
+
+def verify_protein_fluorescence_dataset(
+    name: str,
+    data_root: str,
+    abs_root: str | None = None,
+    *,
+    hosts: dict[tuple[str, ...], _Host] | None = None,
+) -> VerificationReport:
+    """One PROTEIN_FLUORESCENCE_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    verification entry point passes the store it just built. The released table is
+    re-read from the store's own ``raw/`` directory, so L2 compares the stored triplets
+    with the bytes the build consumed, and the values sourced from the paper's text
+    are re-read in the library mirror. The host's gene universe feeds the genome-reference
+    rules, which are reported and never gate.
+    """
+    import torchcell.datasets.scerevisiae.valenti2025 as valenti
+    from torchcell.verification.protein_fluorescence import (
+        l2_released_values,
+        verify_protein_fluorescence_dataset_streaming,
+    )
+    from torchcell.verification.sourced import audit_sourced_value, library_available
+
+    spec = PROTEIN_FLUORESCENCE_DATASETS[name]
+    hosts = {} if hosts is None else hosts
+    root = abs_root or osp.join(data_root, spec["root"])
+    reference = _first_genome_reference(root)
+    host = _host_for_dataset(
+        name, (_reference_assembly_set(reference),), reference, data_root, hosts
+    )
+    report = verify_protein_fluorescence_dataset_streaming(
+        lambda: stream_records(root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        expected_duplicated=spec["expected_duplicated"],
+        resolve_gene_name=host.resolve_gene_name,
+        sgd_genes=host.universe,
+        gene_universe_label=host.label,
+        min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
+    )
+    table = valenti.read_library_table(osp.join(root, "raw", valenti.S1_FILENAME))
+    report.add(
+        l2_released_values(stream_records(root), valenti.released_triplets(table))
+    )
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        # The spreadsheet-cell quotes are pinned by the raw file's sha256, which the
+        # build verifies; the text audit covers the quotes read from the paper's OCR.
+        for value in valenti.SOURCED_VALUES.values():
+            if value.provenance.source_uri == valenti.PAPER_MD:
+                report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_protein_fluorescence(data_root: str) -> bool:
+    """Verify protein-fluorescence datasets (L0-L4). True if all pass."""
+    hosts: dict[tuple[str, ...], _Host] = {}
+    all_passed = True
+    for name, spec in PROTEIN_FLUORESCENCE_DATASETS.items():
+        report = verify_protein_fluorescence_dataset(name, data_root, hosts=hosts)
         out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
         print(report.summary())
         print(f"  -> wrote {out}\n")
@@ -5646,6 +5781,7 @@ def run_all(data_root: str) -> bool:
     protein_fragment_complementation_ok = run_protein_fragment_complementation(
         data_root
     )
+    protein_fluorescence_ok = run_protein_fluorescence(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5678,6 +5814,7 @@ def run_all(data_root: str) -> bool:
         and pooled_sort_seq_ok
         and mrna_turnover_ok
         and protein_fragment_complementation_ok
+        and protein_fluorescence_ok
     )
 
 

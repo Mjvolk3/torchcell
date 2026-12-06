@@ -687,6 +687,179 @@ def test_main_builds_both_datasets_under_data_root(
     assert "ProteinFluorescenceValenti2025Dataset: len = 20" in out
 
 
+# --------------------------------------------------------------------------- #
+# verification entry point: each store runs its own family's gate
+# --------------------------------------------------------------------------- #
+class _Resolution:
+    """What the stand-in genome says about a name: current, and its own name."""
+
+    def __init__(self, name: str) -> None:
+        self.status = "current"
+        self.systematic_name = name
+        self.standard_name = None
+
+
+def _stub_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every released systematic name is a gene of the stand-in host."""
+    from torchcell.verification import runners
+
+    host = runners._Host(
+        universe={name for name, _ in _STRAINS},
+        resolve_gene_name=_Resolution,
+        label="stand-in",
+    )
+    monkeypatch.setattr(runners, "_host_for_dataset", lambda *a, **k: host)
+
+
+def test_released_triplets_key_every_released_reading(tmp_path: Path) -> None:
+    table = m.read_library_table(str(_write_table(tmp_path / "raw")))
+    released = m.released_triplets(table)
+    # 8 short-induction readings of two strains and 12 long-induction ones of three
+    assert len(released) == 20
+    assert {len(triplets) for triplets in released.values()} == {1}
+    assert {key[0] for key in released} == {name for name, _ in _STRAINS}
+    from torchcell.verification.protein_fluorescence import environment_signature
+
+    session = m.FLUORESCENCE_SESSIONS[0]
+    key = (
+        "YAL001C",
+        session.quantity.value,
+        m.signal_units(session),
+        environment_signature(m.fluorescence_environment(session).model_dump()),
+    )
+    assert released[key] == [_triplet(0, 0)]
+    # the before and after sessions of one series share units and differ in environment
+    after = m.FLUORESCENCE_SESSIONS[1]
+    assert m.signal_units(after) == m.signal_units(session)
+    assert released[
+        (
+            *key[:3],
+            environment_signature(m.fluorescence_environment(after).model_dump()),
+        )
+    ] == [_triplet(0, 1)]
+
+
+def test_verify_build_runs_the_fluorescence_gate_on_the_built_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The 20 synthetic triplets pass every rule; with one stored value no longer in
+    the release the released-values rule fails and names the strain.
+    """
+    from torchcell.verification import runners
+
+    root = tmp_path / "data" / "torchcell" / m.FLUORESCENCE_ROOT_NAME
+    _write_table(root / "raw")
+    m.ProteinFluorescenceValenti2025Dataset(root=str(root))
+    _stub_host(monkeypatch)
+    spec = dict(runners.PROTEIN_FLUORESCENCE_DATASETS[m.FLUORESCENCE_ROOT_NAME])
+    monkeypatch.setitem(
+        runners.PROTEIN_FLUORESCENCE_DATASETS,
+        m.FLUORESCENCE_ROOT_NAME,
+        {**spec, "expected_count": 20},
+    )
+    report = m.verify_build(str(root), data_root=str(tmp_path))
+    by_name = {result.name: result for result in report.results}
+    assert report.dataset_name == m.FLUORESCENCE_ROOT_NAME
+    assert report.passed
+    assert by_name["count"].message == "observed 20, expected 20"
+    assert by_name["reading_uniqueness"].details["n_keys"] == 20
+    assert by_name["released_values"].details["n_released"] == 20
+    assert by_name["uncertainty_over_cells"].details["n_with_uncertainty"] == 20
+    assert by_name["units_declared"].details["readout_quantity"] == {
+        "microscopy_fluorescence / mean_intensity_per_cell": 10,
+        "microscopy_fluorescence / total_intensity_per_cell": 10,
+    }
+    assert by_name["reference_is_the_untagged_control"].passed
+    # no library mirror under this data root, so no quote is audited
+    assert "provenance_audit" not in by_name
+
+    rows = _rows()
+    session = m.FLUORESCENCE_SESSIONS[0]
+    _set(rows, 0, session.group, session.headers[0], 1.0)
+    _write_table(root / "raw", rows=rows)
+    drifted = m.verify_build(str(root), data_root=str(tmp_path))
+    released = {result.name: result for result in drifted.results}["released_values"]
+    assert not drifted.passed and not released.passed
+    assert [d["tagged_gene"] for d in released.details["drifted"]] == ["YAL001C"]
+    assert released.details["n_unconsumed"] == 1
+
+
+def test_verify_build_audits_the_paper_quotes_when_the_library_is_mounted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.verification import runners, sourced
+    from torchcell.verification.report import Level, LevelResult
+
+    root = tmp_path / "data" / "torchcell" / m.FLUORESCENCE_ROOT_NAME
+    _write_table(root / "raw")
+    m.ProteinFluorescenceValenti2025Dataset(root=str(root))
+    _stub_host(monkeypatch)
+    spec = dict(runners.PROTEIN_FLUORESCENCE_DATASETS[m.FLUORESCENCE_ROOT_NAME])
+    monkeypatch.setitem(
+        runners.PROTEIN_FLUORESCENCE_DATASETS,
+        m.FLUORESCENCE_ROOT_NAME,
+        {**spec, "expected_count": 20},
+    )
+    (tmp_path / "torchcell-library").mkdir()
+    audited: list[str] = []
+
+    def audit(value: Any, library_root: str) -> LevelResult:
+        audited.append(value.provenance.source_uri)
+        assert library_root == str(tmp_path / "torchcell-library")
+        return LevelResult(
+            level=Level.L3, name="provenance_audit", passed=True, message="stub"
+        )
+
+    monkeypatch.setattr(sourced, "audit_sourced_value", audit)
+    report = m.verify_build(str(root), data_root=str(tmp_path))
+    n_paper = sum(
+        value.provenance.source_uri == m.PAPER_MD for value in m.SOURCED_VALUES.values()
+    )
+    # only the quotes read from the paper's OCR; the spreadsheet cells are pinned by
+    # the raw file's sha256
+    assert n_paper > 0 and audited == [m.PAPER_MD] * n_paper
+    assert sum(r.name == "provenance_audit" for r in report.results) == n_paper
+
+
+def test_verify_build_runs_the_unit_scaled_growth_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The growth store goes through the environment-response entry, whose
+    ``reference_unit_scaled`` declaration selects the ratio rule (reference 1.0).
+    """
+    from torchcell.verification import runners
+
+    root = tmp_path / "data" / "torchcell" / m.GROWTH_ROOT_NAME
+    _write_table(root / "raw")
+    m.DegronGrowthValenti2025Dataset(root=str(root))
+    _stub_host(monkeypatch)
+    spec = dict(runners.ENVIRONMENT_RESPONSE_DATASETS[m.GROWTH_ROOT_NAME])
+    assert spec["reference_unit_scaled"] is True
+    monkeypatch.setitem(
+        runners.ENVIRONMENT_RESPONSE_DATASETS,
+        m.GROWTH_ROOT_NAME,
+        {**spec, "expected_count": 6},
+    )
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    report = m.verify_build(str(root))
+    by_name = {result.name: result for result in report.results}
+    assert report.passed
+    assert by_name["count"].message == "observed 6, expected 6"
+    assert by_name["reference_zero"].message.startswith(
+        "ratio rule: reference response == 1 for all 6 records"
+    )
+    assert by_name["pair_uniqueness"].passed
+
+
+def test_verify_build_refuses_a_root_that_is_neither_store(tmp_path: Path) -> None:
+    with pytest.raises(ValueError) as error:
+        m.verify_build(str(tmp_path / "other_store"), data_root=str(tmp_path))
+    assert str(error.value) == (
+        f"{tmp_path / 'other_store'}: not a Valenti 2025 store "
+        "(degron_growth_valenti2025 or protein_fluorescence_valenti2025)"
+    )
+
+
 def test_unused_base_hooks() -> None:
     dataset = m.DegronGrowthValenti2025Dataset.__new__(m.DegronGrowthValenti2025Dataset)
     assert dataset.preprocess_raw("frame") == "frame"

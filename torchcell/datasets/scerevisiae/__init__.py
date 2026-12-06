@@ -96,6 +96,12 @@ from .sun2013 import MrnaTurnoverSun2013Dataset as MrnaTurnoverSun2013Dataset
 from .vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset as PooledPromoterExpressionVaishnav2022Dataset,
 )
+from .valenti2025 import (
+    DegronGrowthValenti2025Dataset as DegronGrowthValenti2025Dataset,
+)
+from .valenti2025 import (
+    ProteinFluorescenceValenti2025Dataset as ProteinFluorescenceValenti2025Dataset,
+)
 from .vanacloig2022 import (
     EnvChemgenVanacloig2022Dataset as EnvChemgenVanacloig2022Dataset,
 )
@@ -219,6 +225,11 @@ hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
 sun2013_datasets = ["MrnaTurnoverSun2013Dataset", "MrnaTurnoverContrastSun2013Dataset"]
 
+valenti2025_datasets = [
+    "DegronGrowthValenti2025Dataset",
+    "ProteinFluorescenceValenti2025Dataset",
+]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -269,5 +280,6 @@ __all__ = (
     + gasch2017_datasets
     + hale_datasets
     + sun2013_datasets
+    + valenti2025_datasets
     + yoshikawa_datasets
 )

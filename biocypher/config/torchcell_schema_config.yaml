@@ -875,6 +875,37 @@ protein fragment complementation phenotype:
         replicate_id: str
 # --- end #1457 ---
 
+# --- begin #1516: the protein fluorescence family ---
+# The fluorescence of ONE protein fused to a fluorescent protein, summarized over a
+# strain's imaged cells (ProteinFluorescencePhenotype; Valenti 2025's AID*-eGFP
+# library). A SIBLING of `promoter activity phenotype` and `biosensor fluorescence
+# phenotype`: the fluorophore is part of the protein being read, not a promoter's
+# output or a sensor's response, and not `protein abundance phenotype` either, which
+# holds a proteomics quantity per protein. tagged_gene is the released identifier of
+# the ORF carrying the fusion and is null on the non-fluorescent control a reference
+# reads; quantity says which per-cell intensity was summarized. Every property is named
+# by its field so the phenotype <-> node class bijection
+# (torchcell/datamodels/ontology_checks.py) matches it without an alias table.
+protein fluorescence phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        protein_fluorescence: float
+        protein_fluorescence_se: float
+        protein_fluorescence_uncertainty: float
+        protein_fluorescence_uncertainty_type: str
+        n_samples: int
+        sample_unit: str
+        quantity: str
+        tagged_gene: str
+        reporter_gene: str
+        readout: str
+        signal_units: str
+# --- end #1516 ---
+
 # A bacterial strain's cell-morphology profile from one microscopy assay
 # (MorphologyPhenotype, issue #774). The dict-valued fields serialize to JSON
 # strings, the CalMorph convention; `assay` names the vocabulary the keys belong to, so a
@@ -1121,6 +1152,7 @@ phenotype member of:
             pooled sort seq expression phenotype,
             biosensor fluorescence phenotype,
             protein fragment complementation phenotype,
+            protein fluorescence phenotype,
             bacterial morphology phenotype,
             mrna number fraction phenotype,
             single cell expression phenotype,

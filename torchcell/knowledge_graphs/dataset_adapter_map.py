@@ -44,6 +44,7 @@ from torchcell.adapters import (
     CrispriPanelProteomeYunus2026Adapter,
     CrispriScreenRousset2018Adapter,
     CrisprPineneToleranceNiu2019Adapter,
+    DegronGrowthValenti2025Adapter,
     DmfCostanzo2016Adapter,
     DmfKuzmin2018Adapter,
     DmfKuzmin2020Adapter,
@@ -137,6 +138,7 @@ from torchcell.adapters import (
     PineneFoldChangeNiu2019Adapter,
     PooledPromoterExpressionVaishnav2022Adapter,
     PromoterReporterMohiuddin2022Adapter,
+    ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeCaglar2017Adapter,
     ProteinFragmentComplementationFaure2022Adapter,
     ProteinSynthesisRateLi2014Adapter,
@@ -484,6 +486,10 @@ from torchcell.datasets.scerevisiae.synth_leth_db import (
 from torchcell.datasets.scerevisiae.vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset,
 )
+from torchcell.datasets.scerevisiae.valenti2025 import (
+    DegronGrowthValenti2025Dataset,
+    ProteinFluorescenceValenti2025Dataset,
+)
 from torchcell.datasets.scerevisiae.vanacloig2022 import EnvChemgenVanacloig2022Dataset
 from torchcell.datasets.scerevisiae.wildenhain2015 import (
     EnvChemgenWildenhain2015Dataset,
@@ -572,10 +578,12 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenHoepfner2014Dataset: EnvChemgenHoepfner2014Adapter,
     HetHillenmeyer2008Dataset: HetHillenmeyer2008Adapter,
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
+    DegronGrowthValenti2025Dataset: DegronGrowthValenti2025Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
+    ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.

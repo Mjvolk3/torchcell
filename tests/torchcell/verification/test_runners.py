@@ -193,12 +193,14 @@ RUN_ALL_ORDER = [
     "run_phosphosite_intensity",
     # De Chiara 2022: the natural-isolate panel stores.
     "run_natural_isolate",
-    # #991: the pooled sort-seq expression family, called last in run_all.
+    # #991: the pooled sort-seq expression family.
     "run_pooled_sort_seq",
     # #1323: the mRNA turnover family, called after the pooled sort-seq one.
     "run_mrna_turnover",
     # #1457: the protein-fragment complementation family, called after it.
     "run_protein_fragment_complementation",
+    # #1516: the protein-fluorescence family.
+    "run_protein_fluorescence",
 ]
 
 
@@ -2171,6 +2173,49 @@ def test_run_all_calls_every_family_in_order_without_short_circuit(
         assert calls == [(name, "/root") for name in RUN_ALL_ORDER]
 
 
+def test_protein_fluorescence_family_pins_its_count_and_runs_every_entry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """#1516: the family holds Valenti 2025's 41,342 triplets with no declared repeat,
+    and ``run_protein_fluorescence`` verifies each entry once, sharing one host cache,
+    writes its report under the store's ``preprocess/`` and returns the conjunction.
+    """
+    assert _oracles(runners.PROTEIN_FLUORESCENCE_DATASETS) == {
+        "protein_fluorescence_valenti2025": 41342
+    }
+    spec = runners.PROTEIN_FLUORESCENCE_DATASETS["protein_fluorescence_valenti2025"]
+    assert spec["expected_duplicated"] == 0
+    monkeypatch.setattr(
+        runners,
+        "PROTEIN_FLUORESCENCE_DATASETS",
+        {"pf_a": _spec("pf_a"), "pf_b": _spec("pf_b")},
+    )
+    calls: list[tuple[str, str, int]] = []
+
+    def verify(
+        name: str, data_root: str, *, hosts: dict[Any, Any]
+    ) -> VerificationReport:
+        calls.append((name, data_root, id(hosts)))
+        report = VerificationReport(dataset_name=name, provenance=PROV)
+        report.add(
+            LevelResult(
+                level=Level.L1, name="count", passed=name == "pf_a", message="stub"
+            )
+        )
+        return report
+
+    monkeypatch.setattr(runners, "verify_protein_fluorescence_dataset", verify)
+    assert runners.run_protein_fluorescence(str(tmp_path)) is False
+    assert [(name, root) for name, root, _ in calls] == [
+        ("pf_a", str(tmp_path)),
+        ("pf_b", str(tmp_path)),
+    ]
+    assert calls[0][2] == calls[1][2]
+    for name, passed in (("pf_a", True), ("pf_b", False)):
+        assert _result(_read_report(_root(tmp_path, name)), "count")["passed"] is passed
+    assert capsys.readouterr().out.count("-> wrote") == 2
+
+
 def test_main_returns_the_shell_code_and_prints_the_banner(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -2364,6 +2409,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # 10,654 culture records, one per replicate culture Additional files 6 and 7
         # release (7,216 + 3,438)
         "crispri_chemgen_smith2016": 17707,
+        "degron_growth_valenti2025": 15447,
     }
     assert {
         name
@@ -2478,6 +2524,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.PHOSPHOSITE_INTENSITY_DATASETS,
         runners.MRNA_TURNOVER_DATASETS,
         runners.PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS,
+        runners.PROTEIN_FLUORESCENCE_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -2491,7 +2538,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 14  # METABOLITE_DATASETS
         + 5  # PROTEIN_DATASETS
         + 6  # RNASEQ_DATASETS
-        + 16  # ENVIRONMENT_RESPONSE_DATASETS
+        + 17  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS
@@ -2509,6 +2556,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 2  # MRNA_TURNOVER_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
+        + 1  # PROTEIN_FLUORESCENCE_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

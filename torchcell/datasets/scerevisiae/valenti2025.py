@@ -136,7 +136,7 @@ log = logging.getLogger(__name__)
 DOI = "10.1083/jcb.202409050"
 CITATION_KEY = "valentiProteomewideYeastDegron2024"
 
-_PAPER_MD = "paper.md"
+PAPER_MD = "paper.md"
 _PAPER_MD_SHA256 = "d570dbc6d089190985540e93d08ad4e5c3aa53802b1cad17ceae4c5249e8f56e"
 
 RAW_MIRROR_REL = f"torchcell-raw/{CITATION_KEY}"
@@ -181,7 +181,7 @@ def _sv(value: Any, quote: str, note: str | None = None) -> SourcedValue:
         quote=quote,
         note=note,
         provenance=Provenance(
-            source_uri=_PAPER_MD,
+            source_uri=PAPER_MD,
             citation_key=CITATION_KEY,
             sha256=_PAPER_MD_SHA256,
             method="MinerU OCR of the publisher PDF (library mirror)",
@@ -1385,6 +1385,65 @@ class ProteinFluorescenceValenti2025Dataset(_Valenti2025Base):
                 )
             )
         self._write(records, columns, table)
+
+
+def released_triplets(
+    table: LibraryTable,
+) -> dict[tuple[str, str, str, str], list[tuple[float, float | None, int | None]]]:
+    """Every released (center, SD, n) of Table S1, keyed the way the verifier keys.
+
+    The key is (systematic name, per-cell quantity, signal units, imaging-environment
+    signature), and the list holds one triplet per released row of that key, in sheet
+    order.
+    """
+    from torchcell.verification.protein_fluorescence import environment_signature
+
+    out: dict[
+        tuple[str, str, str, str], list[tuple[float, float | None, int | None]]
+    ] = {}
+    for session in FLUORESCENCE_SESSIONS:
+        positions = [table.index(session.group, h) for h in session.headers]
+        signature = environment_signature(
+            fluorescence_environment(session).model_dump()
+        )
+        label = f"{session.group} / {session.prefix}"
+        for row in table.rows:
+            systematic, _ = _strain_names(row)
+            value = measurement(row[positions[0]], strain=systematic, column=label)
+            if value is None:
+                continue
+            sd = measurement(row[positions[1]], strain=systematic, column=label)
+            n = cell_count(row[positions[2]], strain=systematic, column=label)
+            key = (systematic, session.quantity.value, signal_units(session), signature)
+            out.setdefault(key, []).append((value, sd, n))
+    return out
+
+
+GROWTH_ROOT_NAME = "degron_growth_valenti2025"
+FLUORESCENCE_ROOT_NAME = "protein_fluorescence_valenti2025"
+
+
+def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
+    """L0-L4 for one Valenti 2025 store; the store is named by its root's basename.
+
+    The growth store runs the environment-response family's registry entry (the
+    unit-scaled reference branch); the fluorescence store runs the protein-fluorescence
+    family's. A root that is neither store refuses.
+    """
+    from torchcell.verification import runners
+
+    base = data_root or os.environ["DATA_ROOT"]
+    name = osp.basename(osp.normpath(dataset_root))
+    if name == GROWTH_ROOT_NAME:
+        return runners.verify_environment_response_entry(name, base)
+    if name == FLUORESCENCE_ROOT_NAME:
+        return runners.verify_protein_fluorescence_dataset(
+            name, base, abs_root=dataset_root
+        )
+    raise ValueError(
+        f"{dataset_root}: not a Valenti 2025 store ({GROWTH_ROOT_NAME} or "
+        f"{FLUORESCENCE_ROOT_NAME})"
+    )
 
 
 def main() -> None:

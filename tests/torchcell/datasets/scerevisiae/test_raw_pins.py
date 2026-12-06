@@ -190,8 +190,6 @@ def _pins_from_constants(
             m.AID_FILENAME: m.AID_SHA256,
         },
         "FattyAcidXue2025Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
-        "DegronGrowthValenti2025Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
-        "ProteinFluorescenceValenti2025Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
         # Kuzmin 2018 (#894, #1054): Data S1 in every class; Smf and Dmf also read
         # Additional Data S4 from the raw mirror.
         "SmfKuzmin2018Dataset": lambda: {
@@ -216,6 +214,7 @@ def _pins_from_constants(
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "DegronGrowthValenti2025Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
@@ -229,6 +228,7 @@ def _pins_from_constants(
         "ProteinFragmentComplementationFaure2022Dataset": lambda: {
             m.TABLE_S6_NAME: m.TABLE_S6_SHA256
         },
+        "ProteinFluorescenceValenti2025Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
     }
     return by_class[cls.__name__]()
 

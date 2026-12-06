@@ -124,6 +124,10 @@ from .dechiara2022_adapter import (
 from .dechiara2022_adapter import (
     LifeCycleDeChiara2022Adapter as LifeCycleDeChiara2022Adapter,
 )
+from .decourty2021_adapter import DmiDecourty2021Adapter as DmiDecourty2021Adapter
+from .decourty2021_pleiotropy_corrected_adapter import (
+    DmiPleiotropyCorrectedDecourty2021Adapter as DmiPleiotropyCorrectedDecourty2021Adapter,
+)
 from .desiqueira2025_proteome_adapter import (
     ProteomeDeSiqueira2025Adapter as ProteomeDeSiqueira2025Adapter,
 )
@@ -550,6 +554,11 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+decourty2021_adapters = [
+    "DmiDecourty2021Adapter",
+    "DmiPleiotropyCorrectedDecourty2021Adapter",
+]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +685,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + decourty2021_adapters
     + ecoli_adapters
     + pputida_adapters
 )

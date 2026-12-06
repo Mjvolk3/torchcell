@@ -57,3 +57,18 @@ No served verification family or graph node class holds a coordinate pair with a
 - Adapter: `TranscriptIsoformPelechano2013Adapter` (`torchcell/adapters/pelechano2013_adapter.py`, conf `torchcell/adapters/conf/transcript_isoform_pelechano2013_adapter.yaml`): 14 node and 12 edge methods, no `perturbation` node since the genotype is empty.
 
 Open point for the build stage, not measured here: the `experiment` node's `serialized_data` and the phenotype node's `isoforms` are each one CSV field holding a whole list. For the 1,881,560-call records that is a single row of hundreds of MB; the import call sizes `--read-buffer-size` from the longest row (`torchcell/knowledge_graphs/generation_array.py`), and whether neo4j accepts a string property of that size has not been tried.
+
+## 2026.12.06 - Dev store build and L0-L4 verification
+
+Slurm job 8609, `TranscriptIsoformPelechano2013Dataset`, 4 records carrying 4,505,294 calls (4 released tables, 4 stored). Verification passed; genome-reference findings reported: 0.
+
+| Level | Rule | Result |
+| --- | --- | --- |
+| L0 | structural | 4 records validated |
+| L1 | count | observed 4, expected 4 |
+| L1 | one_record_per_list_and_medium | 4 pairs, 0 repeated |
+| L2 | calls_match_release | 4,505,294 calls, 0 records differ |
+| L3 | lists_agree_across_samples | 2 list kinds, 0 differ |
+| L3 | one_genome_build | SGD R64 |
+| L3 | provenance_audit | 17 values backed by verbatim quotes (paper.md, si1.md) |
+| L4 | isoforms_with_min_reads | 776,874 unique isoforms with at least 2 reads; the paper prints 776,874 |

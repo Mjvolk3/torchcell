@@ -1,0 +1,110 @@
+{
+  "citation_key": "gibneyYeastMetabolicSignaling2013",
+  "table": "yeast",
+  "row_name": "Gibney 2013 (osmotic and glucose stress fitness)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Tolerance / robustness', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "blocked",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; ACY742 has no assembly set (genomes-tier deposit PR first); DBY12000 has no assembly set (genomes-tier deposit PR first); DBY11092 has no assembly set (genomes-tier deposit PR first)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": "provision"
+    },
+    {
+      "gate": "G3",
+      "outcome": "unmeasured",
+      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "FitnessPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "absent_provisionable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "member": null,
+        "annotated": true
+      },
+      {
+        "name": "ACY742",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY12000",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      },
+      {
+        "name": "DBY11092",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "annotated": null
+      }
+    ]
+  },
+  "g3": null,
+  "g4_key": {
+    "doi": "10.1073/pnas.1318100110",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "FitnessPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-06",
+  "torchcell_commit": "fa3d174d792307c335307f16b683febb5504e5b2"
+}

@@ -179,6 +179,8 @@ RUN_ALL_ORDER = [
     "run_segregant_expression",
     # jackson2020: the pseudobulk UMI-count family, called after the isolates.
     "run_pseudobulk_umi_count",
+    # gasch2017 (#1294): the full-length single-cell family, after the UMI family.
+    "run_full_length_single_cell",
     # Hale 2024: a CRISPRi guide on a segregant background.
     "run_segregant_perturbation",
     "run_product_titer",
@@ -2068,6 +2070,60 @@ def test_run_pseudobulk_umi_count_wires_the_streaming_verifier(
     assert report.passed is True
 
 
+def test_run_full_length_single_cell_wires_the_streaming_verifier(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The runner streams the store and hands over the raw dir, the library mirror, the
+    genome, the SGD universe and the spec's floor; it writes the report into the store's
+    preprocess dir, and the per-dataset entry point reads a store passed by path.
+    """
+    abs_root = _root(tmp_path, "sc")
+    _write_lmdb(abs_root, [{"i": 0}, {"i": 1}])
+    sgd_calls = _stub_sgd(monkeypatch, {"YAL001C"})
+    genome_calls = _stub_genome(monkeypatch)
+    captured: dict[str, Any] = {}
+
+    def fake_verify(records: Iterable[Record], **kwargs: Any) -> VerificationReport:
+        captured.update(kwargs)
+        captured["records"] = list(records)
+        report = VerificationReport(
+            dataset_name=kwargs["dataset_name"], provenance=kwargs["provenance"]
+        )
+        return report.add(
+            LevelResult(
+                level=Level.L1, name="count", passed=True, message="m", details={}
+            )
+        )
+
+    monkeypatch.setattr(
+        runners, "verify_full_length_single_cell_streaming", fake_verify
+    )
+    monkeypatch.setattr(
+        runners,
+        "FULL_LENGTH_SINGLE_CELL_DATASETS",
+        {"sc": _spec("sc", expected_count=3, min_feature_containment=0.25)},
+    )
+    assert runners.run_full_length_single_cell(str(tmp_path)) is True
+    assert (sgd_calls, genome_calls) == ([str(tmp_path)], [str(tmp_path)])
+    assert captured["records"] == [{"i": 0}, {"i": 1}]
+    assert (captured["dataset_name"], captured["expected_count"]) == ("sc", 3)
+    assert captured["provenance"] is PROV
+    assert captured["raw_dir"] == str(abs_root / "raw")
+    assert captured["library_root"] == str(tmp_path / "torchcell-library")
+    assert isinstance(captured["genome"], _FakeGenome)
+    assert captured["sgd_genes"] == {"YAL001C"}
+    assert captured["min_feature_containment"] == 0.25
+    assert _names(_read_report(abs_root)) == ["count"]
+    other = tmp_path / "elsewhere"
+    _write_lmdb(other, [{"i": 9}])
+    report = runners.verify_full_length_single_cell_dataset(
+        "sc", str(tmp_path), str(other)
+    )
+    assert captured["records"] == [{"i": 9}]
+    assert captured["raw_dir"] == str(other / "raw")
+    assert report.passed is True
+
+
 # --------------------------------------------------------------------------- #
 # run_all + main
 # --------------------------------------------------------------------------- #
@@ -2373,6 +2429,10 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "tf_deletion_pseudobulk_jackson2020": 784
     }
     assert runners.MIN_JACKSON_FEATURE_CONTAINMENT == 0.999
+    assert _oracles(runners.FULL_LENGTH_SINGLE_CELL_DATASETS) == {
+        "single_cell_nacl_gasch2017": 163
+    }
+    assert runners.MIN_GASCH_FEATURE_CONTAINMENT == 0.99
     assert (runners.MIN_GENE_OVERLAP, runners.MIN_RNASEQ_GENE_CONTAINMENT) == (
         0.90,
         0.90,
@@ -2402,6 +2462,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.NATURAL_ISOLATE_RESPONSE_DATASETS,
         runners.NATURAL_ISOLATE_DATASETS,
         runners.PSEUDOBULK_UMI_COUNT_DATASETS,
+        runners.FULL_LENGTH_SINGLE_CELL_DATASETS,
         runners.GENOME_ARCHITECTURE_DATASETS,
         runners.INDUCTION_TIMECOURSE_DATASETS,
         runners.POOLED_SORT_SEQ_DATASETS,
@@ -2430,6 +2491,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # NATURAL_ISOLATE_RESPONSE_DATASETS
         + 3  # NATURAL_ISOLATE_DATASETS
         + 1  # PSEUDOBULK_UMI_COUNT_DATASETS
+        + 1  # FULL_LENGTH_SINGLE_CELL_DATASETS
         + 1  # GENOME_ARCHITECTURE_DATASETS
         + 1  # INDUCTION_TIMECOURSE_DATASETS
         + 1  # POOLED_SORT_SEQ_DATASETS

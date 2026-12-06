@@ -1,0 +1,102 @@
+{
+  "citation_key": "gaschSinglecellRNASequencing2017",
+  "table": "yeast",
+  "row_name": "Gasch 2017 (single-cell stress heterogeneity)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Expression / single cell', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "1 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "gap",
+      "reason": "no Phenotype subclass 'FullLengthSingleCellExpressionPhenotype' in schema.py",
+      "evidence": [],
+      "issue": 1294,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "gaschSinglecellRNASequencing2017",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/GSE102475_GASCH_NaCl-scRNAseq_NormData.txt.gz",
+        "role": "raw_data",
+        "bytes": 1336252,
+        "sha256_manifest": "7959f3fcebd73c2bc390a31f973891097e8273117d27082119a532891302c05d",
+        "sha256_disk": "7959f3fcebd73c2bc390a31f973891097e8273117d27082119a532891302c05d",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1371/journal.pbio.2004050",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "FullLengthSingleCellExpressionPhenotype",
+    "class_exists": false,
+    "unresolved_compounds": [],
+    "proposed_class": "FullLengthSingleCellExpressionPhenotype"
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-11-30",
+  "torchcell_commit": "3a77fc38bcf2823cb47336ed81c24e0e6e49b050"
+}

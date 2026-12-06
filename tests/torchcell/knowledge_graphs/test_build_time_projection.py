@@ -644,55 +644,15 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 1 (#913, Borchert 2023 two-arm fitness contrasts).
     # + 2 (#1175, Choe 2019's per-culture absolute growth rates and metabolites).
     # + 1 (#1176, Muenzner 2024 SI Table 13 time course, one record per culture).
-    assert (
-        len(dataset_adapter_map)
-        == 110
-        + 1
-        + 1
-        + 6
-        + 2
-        + 3
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 4
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 2
-        + 3
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 1
-        + 2
-        + 1
-        + 1
-        + 2
-        + 1  # #879 Wang 2018 Supplementary Data 5 gene-level calls
-        + 1
-        + 2  # #1175 Choe 2019 absolute growth rates and metabolites
-        + 1  # #1178 Schmidt 2016 Table S8 per-culture intensities
-        + 1  # #1176 Muenzner 2024 SI Table 13 time course
-        + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
-        + 1  # #1178 Fang 2025's per-replicate FFA titers
-    )
+    # + 1 (#879 Wang 2018 Supplementary Data 5 gene-level calls).
+    # + 2 (#1175 Choe 2019 absolute growth rates and metabolites).
+    # + 1 (#1178 Schmidt 2016 Table S8 per-culture intensities).
+    # + 1 (#1176 Muenzner 2024 SI Table 13 time course).
+    # + 1 (#1178 Lim 2025 TALE lineages' initial growth rates).
+    # + 1 (#1178 Fang 2025's per-replicate FFA titers).
+    # Re-derived from the merged tree on 2026-11-30 as one total (175 before, and
+    # Crook 2016's RNAi tolerance rows): the count of dataset_adapter_map entries.
+    assert len(dataset_adapter_map) == 176
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
         "AminoAcidCooper2010Dataset",
@@ -729,6 +689,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ProteomeMuenzner2024Dataset",
         "ProteinTurnoverMuenzner2024Dataset",
         "ProteomeTimecourseMuenzner2024Dataset",
+        "RnaiToleranceCrook2016Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",

@@ -102,6 +102,12 @@ _SYNONYMS: dict[str, str] = {
     "1-propanol": "1-propanol",
     "n-propanol": "1-propanol",
     "propan-1-ol": "1-propanol",
+    # The table's ``Butanol`` row is butan-1-ol (PubChem CID 263, CHEBI:28885,
+    # LRHPLDYGYMQRHN-UHFFFAOYSA-N), so the three spellings a biofuel-tolerance paper
+    # uses for that molecule fold onto it. Crook 2016 writes "1-butanol" throughout.
+    "1-butanol": "butanol",
+    "n-butanol": "butanol",
+    "butan-1-ol": "butanol",
     "etoh": "ethanol",
 }
 

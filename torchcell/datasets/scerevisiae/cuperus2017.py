@@ -198,7 +198,7 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         value=CONSTRUCT_NAME,
         provenance=_PAPER,
         quote=(
-            "pCYC1-HIS3 was cloned into the pRS series10 of yeast vectors with the LEU2 "
+            "pCYC1-HIS3 was cloned into the pRS series<sup>10</sup> of yeast vectors with the LEU2 "
             "nutrient marker (pRS415)."
         ),
         note="the reporter, its plasmid and the episomal localization of the addition",
@@ -208,7 +208,7 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         provenance=_PAPER,
         quote=(
             "Random 50 nt were introduced directly upstream of the HIS3 coding "
-            "sequence, replacing the 56 nt of the 5' UTR of the CYC1 promoter."
+            "sequence, replacing the 56 nt of the 5′ UTR of the CYC1 promoter."
         ),
         note="the variable element is the 5' UTR between a constant CYC1 promoter and HIS3",
     ),
@@ -284,7 +284,7 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         value=RANDOM_RECORDS,
         provenance=_PAPER,
         quote=(
-            "We constructed a library of more than half a million 5' UTR variants (of "
+            "We constructed a library of more than half a million 5′ UTR variants (of "
             "which 489,348 were detected)"
         ),
         note="the released random-library record count, matched against the file",

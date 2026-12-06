@@ -644,6 +644,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
     # + 1 (#913, Borchert 2023 two-arm fitness contrasts).
     # + 2 (#1175, Choe 2019's per-culture absolute growth rates and metabolites).
     # + 1 (#1176, Muenzner 2024 SI Table 13 time course, one record per culture).
+    # + 1 (Jariani 2020 per-cell UMI counts of the wild type through a carbon shift).
     assert (
         len(dataset_adapter_map)
         == 110
@@ -692,6 +693,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # #1176 Muenzner 2024 SI Table 13 time course
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
+        + 1  # Jariani 2020 per-cell UMI counts (GSE144820)
     )
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
@@ -730,6 +732,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ProteinTurnoverMuenzner2024Dataset",
         "ProteomeTimecourseMuenzner2024Dataset",
         "SmfBaryshnikova2010Dataset",
+        "ScRnaSeqLagPhaseJariani2020Dataset",
         "SmfODuibhir2014Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",
     }

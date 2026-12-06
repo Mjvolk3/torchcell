@@ -195,6 +195,9 @@ from .ishii2007_proteome_adapter import (
 from .jackson2020_adapter import (
     TfDeletionPseudobulkJackson2020Adapter as TfDeletionPseudobulkJackson2020Adapter,
 )
+from .jariani2020_adapter import (
+    ScRnaSeqLagPhaseJariani2020Adapter as ScRnaSeqLagPhaseJariani2020Adapter,
+)
 from .kang2026_adapter import (
     IsoprenylAcetateTiterKang2026Adapter as IsoprenylAcetateTiterKang2026Adapter,
 )
@@ -486,6 +489,7 @@ expression_adapters = [
     "CaudalPanTranscriptome2024Adapter",
     "NadalRibellesPerturbSeq2025Adapter",
     "TfDeletionPseudobulkJackson2020Adapter",
+    "ScRnaSeqLagPhaseJariani2020Adapter",
     "InductionTimecourseHackett2020Adapter",
     "PooledPromoterExpressionVaishnav2022Adapter",
 ]

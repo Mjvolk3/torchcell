@@ -173,6 +173,7 @@ from torchcell.adapters import (
     RnaseqPublicK12Lamoureux2023Adapter,
     ScmdOhnuki2018Adapter,
     ScmdOhnuki2022Adapter,
+    ScRnaSeqLagPhaseJariani2020Adapter,
     SmfBaryshnikova2010Adapter,
     SmfCostanzo2016Adapter,
     SmfKuzmin2018Adapter,
@@ -413,6 +414,9 @@ from torchcell.datasets.scerevisiae.hu2007 import MicroarrayScoreHu2007Dataset
 from torchcell.datasets.scerevisiae.jackson2020 import (
     TfDeletionPseudobulkJackson2020Dataset,
 )
+from torchcell.datasets.scerevisiae.jariani2020 import (
+    ScRnaSeqLagPhaseJariani2020Dataset,
+)
 from torchcell.datasets.scerevisiae.kemmeren2014 import MicroarrayKemmeren2014Dataset
 from torchcell.datasets.scerevisiae.kuzmin2018 import (
     DmfKuzmin2018Dataset,
@@ -544,6 +548,8 @@ dataset_adapter_map: dict[type, type] = {
     # N'Guessan 2025: the Nguyen Ba 2022 batch-1 panel, each strain's cells summed
     Nguessan2025Dataset: Nguessan2025Adapter,
     TfDeletionPseudobulkJackson2020Dataset: TfDeletionPseudobulkJackson2020Adapter,
+    # Jariani 2020: one record per released wild-type cell through a carbon shift
+    ScRnaSeqLagPhaseJariani2020Dataset: ScRnaSeqLagPhaseJariani2020Adapter,
     GenomeArchitecturePuddu2019Dataset: GenomeArchitecturePuddu2019Adapter,
     CrispriSegregantHale2024Dataset: Hale2024Adapter,
     SmfBaryshnikova2010Dataset: SmfBaryshnikova2010Adapter,

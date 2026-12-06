@@ -37,6 +37,9 @@ from .hu2007 import MicroarrayScoreHu2007Dataset as MicroarrayScoreHu2007Dataset
 from .jackson2020 import (
     TfDeletionPseudobulkJackson2020Dataset as TfDeletionPseudobulkJackson2020Dataset,
 )
+from .jariani2020 import (
+    ScRnaSeqLagPhaseJariani2020Dataset as ScRnaSeqLagPhaseJariani2020Dataset,
+)
 from .kemmeren2014 import MicroarrayKemmeren2014Dataset as MicroarrayKemmeren2014Dataset
 from .kuzmin2018 import DmfKuzmin2018Dataset as DmfKuzmin2018Dataset
 from .kuzmin2018 import SmfKuzmin2018Dataset as SmfKuzmin2018Dataset
@@ -189,6 +192,8 @@ nguessan_datasets = ["Nguessan2025Dataset"]
 
 jackson2020_datasets = ["TfDeletionPseudobulkJackson2020Dataset"]
 
+jariani2020_datasets = ["ScRnaSeqLagPhaseJariani2020Dataset"]
+
 puddu2019_datasets = ["GenomeArchitecturePuddu2019Dataset"]
 
 piotrowski2017_datasets = ["EnvChemgenPiotrowski2017Dataset"]
@@ -246,6 +251,7 @@ __all__ = (
     + boocock_datasets
     + nguessan_datasets
     + jackson2020_datasets
+    + jariani2020_datasets
     + puddu2019_datasets
     + piotrowski2017_datasets
     + smith2016_datasets

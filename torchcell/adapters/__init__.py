@@ -265,6 +265,9 @@ from .messner2023_adapter import (
 from .mohiuddin2022_adapter import (
     PromoterReporterMohiuddin2022Adapter as PromoterReporterMohiuddin2022Adapter,
 )
+from .momen_roknabadi2020_adapter import (
+    MomenRoknabadi2020Adapter as MomenRoknabadi2020Adapter,
+)
 from .mori2021_adapter import ProteomeMori2021Adapter as ProteomeMori2021Adapter
 from .mormino2022_adapter import Mormino2022Adapter as Mormino2022Adapter
 from .mota2024_adapter import EnvChemgenMota2024Adapter as EnvChemgenMota2024Adapter
@@ -536,6 +539,7 @@ environment_adapters = [
     "EnvChemgenMota2024Adapter",
     "Smith2006Adapter",
     "Smith2016Adapter",
+    "MomenRoknabadi2020Adapter",
     "Lian2019Adapter",
     "Mormino2022Adapter",
     "EnvChemgenVanacloig2022Adapter",

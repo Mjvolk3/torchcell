@@ -53,3 +53,10 @@
 # copies that are not kept, and the evidence the 4.2.3 port's tier choice cites.
 !mineru4_vs_276_comparison.json
 !mineru4_vs_276_comparison.csv
+# The SPELL paper links (2026-12-06, spell_paper_links.py): the SGD README bundle the
+# table is parsed from (365 KB, sha256-pinned in the script, so a rebuild does not depend
+# on SGD keeping the file), the per-paper table, the click list and their provenance.
+!all_spell_readmes.tar.gz
+!spell_papers.csv
+!spell_paper_links.md
+!spell_index_provenance.json

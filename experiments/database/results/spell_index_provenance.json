@@ -1,0 +1,48 @@
+{
+ "index": {
+  "description": "SGD's bundle of the per-paper SPELL README files, one per expression/microarray/<Author>_<Year>_PMID_<pmid>/ directory",
+  "source_url": "https://downloads.yeastgenome.org/expression/microarray/all_spell_readmes.tar.gz",
+  "mirrors": [
+   "https://s3-us-west-2.amazonaws.com/sgd-archive.yeastgenome.org/expression/microarray/all_spell_readmes.tar.gz",
+   "http://sgd-archive.yeastgenome.org/expression/microarray/all_spell_readmes.tar.gz"
+  ],
+  "retrieval_method": "direct_url",
+  "retrieval_command": "python experiments/database/scripts/spell_paper_links.py --fetch  # or: curl -sS -A torchcell-client -o all_spell_readmes.tar.gz https://downloads.yeastgenome.org/expression/microarray/all_spell_readmes.tar.gz",
+  "sha256": "758236c6dccd57ff5f1319dbdb486b35d93e127a5f52e09c3507d84986ebc75b",
+  "bytes": 364823,
+  "etag": "2cf85fc978280df31004a6ad4bc67694",
+  "last_modified": "Thu, 25 Apr 2024 19:52:59 GMT",
+  "retrieved_at": "2026-12-06",
+  "stored_at": "experiments/database/results/all_spell_readmes.tar.gz"
+ },
+ "pubmed": {
+  "endpoint": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  "method": "POST db=pubmed retmode=json, 200 PMIDs per request, no API key",
+  "retrieved_at": "2026-12-06"
+ },
+ "spell_front_page": {
+  "url": "https://spell.yeastgenome.org/",
+  "statement": "This instance of SPELL currently contains 752 datasets representing 15475 total arrays from 576 published studies.",
+  "retrieved_at": "2026-12-06"
+ },
+ "presence_checks": {
+  "loader": "DOI or PMID (next to 'PMID'/'PubMed') in a text file under torchcell/datasets/",
+  "candidate_table": "DOI or PMID in a CANDIDATES row of build_candidate_datasets_table.py (url, citation, accession, candidate_paper_dois.json entry) or in an onboarding_yeast_batch_*.json row",
+  "onboarding_issue": "DOI or PMID in the title or body of an issue labeled onboarding (gh issue list --state all)"
+ },
+ "counts": {
+  "spell_readmes": 603,
+  "spell_datasets": 778,
+  "spell_conditions": 16160,
+  "unique_papers": 603,
+  "papers_with_doi": 602,
+  "papers_without_doi": 1,
+  "in_loader": 5,
+  "in_candidate_table_or_batch": 9,
+  "with_onboarding_issue": 5,
+  "onboarding_issues_scanned": 100,
+  "present_by_any_check": 12,
+  "not_in_torchcell": 591,
+  "spell_tags": 69
+ }
+}

@@ -18,7 +18,7 @@ def main(scratch: str) -> None:
     for n, label in SERIES.items():
         path = osp.join(scratch, f"GSE{n}_family.soft.gz")
         if not osp.exists(path):
-            url = f"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE{n // 1000}nnn/GSE{n}/soft/GSE{n}_family.soft.gz"
+            url = f"https://ftp.ncbi.nlm.nih.gov/geo/series/GSE{str(n // 1000) if n >= 1000 else ''}nnn/GSE{n}/soft/GSE{n}_family.soft.gz"
             urllib.request.urlretrieve(url, path)
         samples = rows = 0
         in_table = False

@@ -1,0 +1,132 @@
+{
+  "citation_key": "mavorDeterminationUbiquitinFitness2016",
+  "table": "yeast",
+  "row_name": "Mavor 2016 (ubiquitin DMS across conditions)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Deep mutational scan', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "3 file(s) in library, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "gap",
+      "reason": "2 compound(s) unresolved: MG132, dithiothreitol",
+      "evidence": [],
+      "issue": 1422,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "annotated": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "mavorDeterminationUbiquitinFitness2016",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.docx",
+        "role": "si_data",
+        "bytes": 119622,
+        "sha256_manifest": "5b7a6a86c4768a7e169963c92a05c373e54269995abc353c7b3610e647730a17",
+        "sha256_disk": "5b7a6a86c4768a7e169963c92a05c373e54269995abc353c7b3610e647730a17",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.docx",
+        "role": "si_data",
+        "bytes": 81088,
+        "sha256_manifest": "d2d97d6ad9638eadee6364edc9403fdf2741242dfae05d031b84947ca8cbc3f7",
+        "sha256_disk": "d2d97d6ad9638eadee6364edc9403fdf2741242dfae05d031b84947ca8cbc3f7",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.docx",
+        "role": "si_data",
+        "bytes": 65670,
+        "sha256_manifest": "920de0809a6ba2efeabebe0d0837948233af02d4a7f94d80ffc6bbe0e5f6cfc5",
+        "sha256_disk": "920de0809a6ba2efeabebe0d0837948233af02d4a7f94d80ffc6bbe0e5f6cfc5",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.7554/eLife.15802",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "FitnessPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [
+      "MG132",
+      "dithiothreitol"
+    ],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-05",
+  "torchcell_commit": "2903bf6d1e172eb7130826437b1a6d9327588ae1"
+}

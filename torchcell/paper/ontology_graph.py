@@ -100,6 +100,8 @@ LANE_ROOTS: dict[str, tuple[str, ...]] = {
         # phosphosite-intensity phenotype keys its values on, with the evidence for the
         # call. It is part of what was measured, so it sits on the phenotype lane.
         "Phosphosite",
+        # One transcript isoform of a transcript-isoform phenotype (#1481).
+        "TranscriptIsoformCall",
         # The evidence behind a gene-essentiality call (#924): it qualifies what the
         # phenotype's boolean means, so it is drawn beside the phenotypes.
         "GeneEssentialityEvidence",

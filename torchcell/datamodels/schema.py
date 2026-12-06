@@ -13377,6 +13377,206 @@ class GenomeArchitectureExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# TRANSCRIPT ISOFORM BLOCK START (Pelechano 2013, issue #1481) -- ADDITIVE
+# --------------------------------------------------------------------------- #
+
+
+class TranscriptIsoformSetKind(StrEnum):
+    """Which list of transcript isoforms a released table is.
+
+    One isoform-sequencing data set yields more than one released list, and the lists
+    differ in the rule that admitted a row, not in the measurement:
+
+    - ``unique``: every distinct pair of a 5' end and a 3' end observed, at single
+      nucleotide resolution, each with the reads that support exactly that pair.
+    - ``major``: one representative per cluster of isoforms whose 5' ends and 3' ends
+      each co-occur within a stated window (Pelechano 2013: 5 nucleotides), with the
+      reads of the cluster.
+    """
+
+    unique = "unique"
+    major = "major"
+
+
+class TranscriptIsoformCall(ModelStrict):
+    """One transcript isoform: both ends of one RNA species, and its supporting reads.
+
+    ``chromosome``, ``strand``, ``five_prime_end`` and ``three_prime_end`` are the
+    release's columns verbatim, on the genome build the phenotype names in
+    ``genome_build``. They are deliberately not a :class:`GenomicSpan`: placing a
+    released coordinate on a deposited assembly set is the genome layer's act, made
+    downstream, never the loader's. ``five_prime_end`` is the cap site and
+    ``three_prime_end`` the polyadenylation site, so on the minus strand the first is
+    the larger coordinate. ``read_count`` is the number of sequenced molecules that
+    support the isoform in this record's sample; a row the release prints with 0 for
+    this sample is stored with 0, because the release states it.
+
+    ``annotation_class`` and ``annotated_feature`` are the source's own annotation of
+    the isoform against its feature file (the class label and the feature name it
+    prints), kept verbatim as released identifiers. ``None`` means the release prints
+    an empty field; a token the release prints for "none" (``NA``) is stored as that
+    token.
+    """
+
+    chromosome: str = Field(description="the chromosome name as the release writes it")
+    strand: Literal["+", "-"] = Field(description="the strand the release prints")
+    five_prime_end: int = Field(
+        description="the 5' end (cap site) coordinate, the release's column verbatim"
+    )
+    three_prime_end: int = Field(
+        description="the 3' end (polyadenylation site) coordinate, the release's "
+        "column verbatim"
+    )
+    read_count: int = Field(
+        description="sequencing reads supporting the isoform in this record's sample"
+    )
+    annotation_class: str | None = Field(
+        default=None,
+        description="the source's annotation class of the isoform, verbatim (e.g. "
+        "'Covering one intact ORF'); None when the release prints an empty field",
+    )
+    annotated_feature: str | None = Field(
+        default=None,
+        description="the feature name the source assigns the isoform, verbatim (an "
+        "ORF or transcript name, or the release's own 'NA'); None when the release "
+        "prints an empty field",
+    )
+
+    @model_validator(mode="after")
+    def _check_call(self) -> "TranscriptIsoformCall":
+        """A named chromosome, non-negative coordinates and count, verbatim labels."""
+        if not self.chromosome or self.chromosome != self.chromosome.strip():
+            raise ValueError(
+                f"TranscriptIsoformCall needs a verbatim chromosome name, got "
+                f"{self.chromosome!r}"
+            )
+        for name in ("five_prime_end", "three_prime_end", "read_count"):
+            value = getattr(self, name)
+            if value < 0:
+                raise ValueError(
+                    f"TranscriptIsoformCall.{name} must be non-negative, got {value}"
+                )
+        for name in ("annotation_class", "annotated_feature"):
+            label = getattr(self, name)
+            if label is not None and (not label or label != label.strip()):
+                raise ValueError(
+                    f"TranscriptIsoformCall.{name} must be a non-empty verbatim "
+                    f"string or None, got {label!r}"
+                )
+        return self
+
+
+class TranscriptIsoformPhenotype(Phenotype, ModelStrict):
+    """The transcript isoforms one paired-end isoform sequencing sample contains.
+
+    The quantity is which RNA molecules a culture holds, each identified by its own 5'
+    end and its own 3' end together, and how many sequenced molecules support each.
+    Pelechano et al. 2013 (Nature 497:127) read it by TIF-Seq: capped, polyadenylated
+    RNA is converted to full-length cDNA, circularized, and the junction of the two
+    ends is sequenced as a pair, so one read pair is one molecule's start and end.
+
+    Why its own class. ``RNASeqExpressionPhenotype`` and the microarray families hold
+    one number per gene, which is the collapse this measurement undoes: an isoform has
+    no gene key (16,824 of the released major isoforms are intergenic), and two
+    isoforms of one gene differ only in their coordinates. The value is a coordinate
+    pair with a count, so it fits no gene-keyed dict. A 5'-end-only or 3'-end-only map
+    measures one boundary without the pairing and is a sibling leaf, not a mode of
+    this one. This class is additive: no served record changes.
+
+    One record is one released list in one sample: every isoform of the list with its
+    read count in that culture condition. The isoforms are features of one measurement
+    and not separate experiments, since every row shares the genotype, the environment
+    and the pooled libraries. Two lists released from the same reads are two records,
+    kept apart by ``isoform_set_kind``, and neither is derived here from the other.
+
+    - ``isoforms`` are the calls in release order. ``None`` only beside a typed gap,
+      which is how a reference states that no separate reference profile exists.
+    - ``genome_build`` is the build the source names for its coordinates, as the
+      source names it; it is a released name, not an assembly-set id.
+    - ``n_samples`` counts the biological replicates whose reads were pooled into the
+      counts and ``n_libraries`` the sequencing libraries pooled.
+    - ``growth_phase`` is the phase the culture was harvested in, a property of the
+      sample (the ``MicroarrayExpressionScorePhenotype`` harvest precedent).
+    """
+
+    graph_level: str = "global"
+    label_name: str = "isoforms"
+    label_statistic_name: str | None = None
+    isoform_set_kind: TranscriptIsoformSetKind = Field(
+        description="which released list of isoforms this record is"
+    )
+    genome_build: str = Field(
+        description="the genome build the source names for its coordinates, as the "
+        "source names it (e.g. 'SGD R64'); the released name, not an assembly-set id"
+    )
+    isoforms: list[TranscriptIsoformCall] | None = Field(
+        description="the isoforms of this list with their read counts in this sample, "
+        "in release order; None only with a ProvenanceGap(field='isoforms')",
+        repr=False,
+    )
+    n_samples: int | None = Field(
+        default=None,
+        description="biological replicates whose reads were pooled into the counts",
+    )
+    n_libraries: int | None = Field(
+        default=None,
+        description="sequencing libraries whose reads were pooled into the counts",
+    )
+    growth_phase: CultureGrowthPhase | None = Field(
+        default=None,
+        description="the growth phase the sequenced culture was harvested in, as the "
+        "source names it; None when unstated",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the isoform list."""
+        n_calls = None if self.isoforms is None else len(self.isoforms)
+        return (
+            f"TranscriptIsoformPhenotype("
+            f"isoform_set_kind={self.isoform_set_kind.value!r}, "
+            f"genome_build={self.genome_build!r}, isoforms={n_calls})"
+        )
+
+    @model_validator(mode="after")
+    def _check_isoform_set(self) -> "TranscriptIsoformPhenotype":
+        """The build is named, the calls are stated or gapped, counts are positive."""
+        if not self.genome_build or self.genome_build != self.genome_build.strip():
+            raise ValueError("genome_build must be a non-empty verbatim string")
+        _require_value_or_gap(self, ("isoforms",))
+        for name in ("n_samples", "n_libraries"):
+            value = getattr(self, name)
+            if value is not None and value < 1:
+                raise ValueError(f"{name} must be at least 1, got {value}")
+        return self
+
+
+class TranscriptIsoformExperimentReference(ExperimentReference, ModelStrict):
+    """Reference for a transcript-isoform experiment.
+
+    ``genome_reference`` is a ``StrainReferenceGenome`` so the strain whose RNA was
+    sequenced is stated with its ploidy and background. The reference phenotype is the
+    isoform list of the unperturbed strain in the reference condition; a release that
+    carries no separate reference profile states that with a typed gap on ``isoforms``.
+    """
+
+    experiment_reference_type: str = "transcript_isoform"
+    genome_reference: StrainReferenceGenome
+    phenotype_reference: TranscriptIsoformPhenotype
+
+
+class TranscriptIsoformExperiment(Experiment, ModelStrict):
+    """One released isoform list of one strain in one culture condition."""
+
+    experiment_type: str = "transcript_isoform"
+    phenotype: TranscriptIsoformPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# TRANSCRIPT ISOFORM BLOCK END (Pelechano 2013, issue #1481)
+# --------------------------------------------------------------------------- #
+
+
 PhenotypeType = (
     Phenotype
     | FitnessPhenotype
@@ -13414,6 +13614,8 @@ PhenotypeType = (
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
+    # ADDITIVE (Pelechano 2013 transcript isoforms, #1481)
+    | TranscriptIsoformPhenotype
 )
 
 ExperimentType = (
@@ -13457,6 +13659,8 @@ ExperimentType = (
     | PseudobulkUmiCountExperiment  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
+    # ADDITIVE (Pelechano 2013 transcript isoforms, #1481)
+    | TranscriptIsoformExperiment
 )
 
 ExperimentReferenceType = (
@@ -13500,6 +13704,8 @@ ExperimentReferenceType = (
     | PseudobulkUmiCountExperimentReference  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
+    # ADDITIVE (Pelechano 2013 transcript isoforms, #1481)
+    | TranscriptIsoformExperimentReference
 )
 
 
@@ -13547,6 +13753,8 @@ EXPERIMENT_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
+    # ADDITIVE (Pelechano 2013 transcript isoforms, #1481)
+    "transcript_isoform": TranscriptIsoformExperiment,
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -13603,6 +13811,8 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
+    # ADDITIVE (Pelechano 2013 transcript isoforms, #1481)
+    "transcript_isoform": TranscriptIsoformExperimentReference,
 }
 
 

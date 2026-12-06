@@ -1017,6 +1017,30 @@ METABOLITE_DATASETS: dict[str, dict[str, Any]] = {
             page="Cell Syst 2026 Table S5 (mmc6.xlsx, sheet TableS5)",
         ),
     },
+    # Wild-type chemostat amino acids: one record per culture of sheet 1d, no gene
+    # perturbation, and a CEN.PK113-7D reference. The gate is the loader module's
+    # ``verify_build``; neither the Ohya nor an assembly gene-containment L4 has a
+    # perturbed gene to check.
+    "amino_acid_yu2021": {
+        "root": "data/torchcell/amino_acid_yu2021",
+        "expected_count": 27,
+        "reference_centered": False,
+        "environment_keyed": True,
+        "verify_build_module": "torchcell.datasets.scerevisiae.yu2021",
+        "provenance": Provenance(
+            source_uri=(
+                "https://cdn.elifesciences.org/articles/65722/elife-65722-supp1-v2.xlsx"
+            ),
+            citation_key="yuQuantifyingAbsoluteGene2021",
+            sha256="353b11a6b8d75df9ab59a541e45788006e5a75263f8335f7096e9b1db53c0413",
+            method=(
+                "aTRAQ LC-MS intracellular amino acids (umol/gDW); one record per "
+                "CEN.PK113-7D chemostat culture, an NA cell an absent key, vs the mean "
+                "of the three carbon-limited NH4 0.1 /h cultures"
+            ),
+            page="eLife 10:e65722; Supplementary File 1d",
+        ),
+    },
 }
 
 
@@ -1038,6 +1062,14 @@ def run_metabolite(data_root: str) -> bool:
     all_passed = True
     for name, spec in METABOLITE_DATASETS.items():
         abs_root = osp.join(data_root, spec["root"])
+        if spec.get("verify_build_module"):
+            module = importlib.import_module(spec["verify_build_module"])
+            report = module.verify_build(abs_root, data_root=data_root)
+            out = _write_report(report, osp.join(abs_root, "preprocess"))
+            print(report.summary())
+            print(f"  -> wrote {out}\n")
+            all_passed = all_passed and report.passed
+            continue
         records = load_records(abs_root)
         report = verify_metabolite_dataset(
             records,
@@ -1172,6 +1204,28 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
                 "SGD GFF"
             ),
             page="Nat Biotechnol 2021; PRIDE PXD023613 DIA-NN report",
+        ),
+    },
+    # Wild-type chemostat proteomes: one record per culture, no gene perturbation, 14
+    # environments. The gate is the loader module's ``verify_build`` (it re-reads the
+    # pinned workbook), so the Ohya deletion-set L4 does not apply.
+    "proteome_yu2021": {
+        "root": "data/torchcell/proteome_yu2021",
+        "expected_count": 42,
+        "verify_build_module": "torchcell.datasets.scerevisiae.yu2021",
+        "provenance": Provenance(
+            source_uri=(
+                "https://cdn.elifesciences.org/articles/65722/elife-65722-supp1-v2.xlsx"
+            ),
+            citation_key="yuQuantifyingAbsoluteGene2021",
+            sha256="353b11a6b8d75df9ab59a541e45788006e5a75263f8335f7096e9b1db53c0413",
+            method=(
+                "TMT-labeled MS scaled to absolute fmol/mgDW (iBAQ, UPS2-anchored); one "
+                "record per CEN.PK113-7D chemostat culture, keyed by the released "
+                "UniProt accessions, vs the mean of the three carbon-limited NH4 "
+                "0.1 /h cultures"
+            ),
+            page="eLife 10:e65722; Supplementary File 1b",
         ),
     },
 }

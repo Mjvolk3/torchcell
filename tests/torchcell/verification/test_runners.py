@@ -1375,6 +1375,56 @@ def test_run_metabolite_forwards_spec_flags_and_writes_every_report(
     )
 
 
+def test_a_verify_build_module_spec_is_handed_to_that_modules_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A ``verify_build_module`` entry is verified by that module's ``verify_build``.
+
+    Both family runners call it with the store root and the data root, write the report
+    it returns into the store's ``preprocess/`` and fold its verdict into the result;
+    the store itself is never read by the runner (none is built here).
+    """
+    from torchcell.datasets.scerevisiae import yu2021
+
+    calls: list[tuple[str, str]] = []
+
+    def gate(dataset_root: str, *, data_root: str | None = None) -> VerificationReport:
+        assert data_root is not None
+        calls.append((dataset_root, data_root))
+        report = VerificationReport(dataset_name="wt", provenance=PROV)
+        report.add(l1_count(2, 3))
+        return report
+
+    monkeypatch.setattr(yu2021, "verify_build", gate)
+    for name in ("wt_protein", "wt_metabolite"):
+        (tmp_path / "data/torchcell" / name / "preprocess").mkdir(parents=True)
+    monkeypatch.setattr(
+        runners,
+        "PROTEIN_DATASETS",
+        {"wt_protein": {**_spec("wt_protein"), "verify_build_module": yu2021.__name__}},
+    )
+    monkeypatch.setattr(
+        runners,
+        "METABOLITE_DATASETS",
+        {
+            "wt_metabolite": {
+                **_spec("wt_metabolite"),
+                "verify_build_module": yu2021.__name__,
+            }
+        },
+    )
+    assert runners.run_protein(str(tmp_path)) is False
+    assert runners.run_metabolite(str(tmp_path)) is False
+    assert calls == [
+        (str(tmp_path / "data/torchcell/wt_protein"), str(tmp_path)),
+        (str(tmp_path / "data/torchcell/wt_metabolite"), str(tmp_path)),
+    ]
+    for name in ("wt_protein", "wt_metabolite"):
+        written = _read_report(_root(tmp_path, name))
+        assert [r["name"] for r in written["results"]] == ["count"]
+        assert written["results"][0]["details"] == {"observed": 2, "expected": 3}
+
+
 def test_run_protein_hands_a_natural_isolate_spec_to_its_loader_gate(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -2190,12 +2240,20 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "metabolome_rapp2026": 3024,
         "targeted_metabolome_rapp2026": 482,
         "metabolite_intensity_rapp2026": 822,
+        # Yu 2021 sheet 1d: one record per chemostat culture with amino acid data.
+        "amino_acid_yu2021": 27,
     }
     assert {
         name
         for name, spec in runners.METABOLITE_DATASETS.items()
         if spec.get("reference_centered", True)
     } == set()
+    # The wild-type chemostat amino acids are gated by their loader's verify_build.
+    assert {
+        name: spec["verify_build_module"]
+        for name, spec in runners.METABOLITE_DATASETS.items()
+        if spec.get("verify_build_module")
+    } == {"amino_acid_yu2021": "torchcell.datasets.scerevisiae.yu2021"}
     # The two bacterial metabolomes: their L4 universe comes from their own assembly
     # pin (BW25113 for Fuhrer, MG1655 for Rapp), not the Ohya yeast deletion collection.
     assert {
@@ -2226,6 +2284,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "proteome_muenzner2024": 795,
         "proteome_timecourse_muenzner2024": 30,
         "proteome_messner2021": 94,
+        # Yu 2021 sheet 1b: one record per chemostat culture.
+        "proteome_yu2021": 42,
     }
     # The natural-isolate proteome is verified by its loader's own gate (one record per
     # isolate, a shared euploid reference, the Caudal overlap), not the ORF gate.
@@ -2240,7 +2300,10 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         name: spec["verify_build_module"]
         for name, spec in runners.PROTEIN_DATASETS.items()
         if spec.get("verify_build_module")
-    } == {"proteome_messner2021": "torchcell.datasets.scerevisiae.messner2021"}
+    } == {
+        "proteome_messner2021": "torchcell.datasets.scerevisiae.messner2021",
+        "proteome_yu2021": "torchcell.datasets.scerevisiae.yu2021",
+    }
     assert (
         runners.PROTEIN_DATASETS["proteome_messner2023"]["allow_duplicate_orfs"] is True
     )
@@ -2416,8 +2479,8 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         3  # EXPRESSION_DATASETS
         + 1  # EXPRESSION_SCORE_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
-        + 14  # METABOLITE_DATASETS
-        + 5  # PROTEIN_DATASETS
+        + 15  # METABOLITE_DATASETS
+        + 6  # PROTEIN_DATASETS
         + 6  # RNASEQ_DATASETS
         + 16  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS

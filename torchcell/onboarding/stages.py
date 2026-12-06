@@ -431,12 +431,26 @@ def audit_gate(run: CandidateRun, config: PipelineConfig) -> CheckResult:
     must clear, whatever the session reported. A verdict that is not admissible
     blocks the stage even when the session returned ``done``. Without a verdict there
     is nothing to add: ``check_gate`` refuses a ``done`` that wrote none.
+
+    One case is not a block: a verdict whose only open gate is an unmeasured G3.
+    The inventory reads the mirror, and a release that lives in a public deposit
+    (GEO, PRIDE, a repository) reaches the mirror in the raw stage, which comes
+    next and re-runs the gate. Blocking here would stop the very stage that makes
+    G3 measurable (Jakobson 2025 and Deutschbauer 2005, campaign of 2026-12-06).
     """
     path = verdict_path(run)
     if not path.exists():
         return CheckResult(ok=True, message=f"no verdict at {path}")
     verdict = CandidateVerdict.model_validate_json(path.read_text())
     outstanding = verdict.outstanding
+    if outstanding and all(
+        g.gate == "G3" and g.outcome == "unmeasured" for g in outstanding
+    ):
+        return CheckResult(
+            ok=True,
+            message=f"verdict {verdict.outcome}: G3 waits on the raw stage "
+            f"({outstanding[0].reason})",
+        )
     lines = []
     for g in outstanding:
         kind = f":{g.blocked_kind}" if g.blocked_kind else ""

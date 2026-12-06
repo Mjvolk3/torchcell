@@ -17,6 +17,10 @@ Fetch the raw files the loader will consume and record where each came from.
 3. Check each file opens and that its row counts match what the gate stage
    expected. Record any difference.
 
+   When the gate left G3 (the deposit inventory) unmeasured because the files
+   were not in the mirror yet, re-run the gate now that they are, with the same
+   arguments the gate stage used and `--write`, and commit the updated
+   `database/candidates/{citation_key}.json`: the verdict must not stay `pending`.
 4. If the per-record values the loader needs are in a PDF supplement, list that
    PDF in the result so the pipeline can OCR it; do not parse it yourself.
 

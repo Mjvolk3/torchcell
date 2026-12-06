@@ -477,6 +477,35 @@ def test_gate_audit_lists_every_outstanding_gate_one_line_each(tmp_path: Path) -
     assert result.message.splitlines()[0] == "verdict refused"
 
 
+def test_gate_audit_lets_a_verdict_through_when_only_the_inventory_is_open(
+    tmp_path: Path,
+) -> None:
+    """Jakobson 2025's shape: every gate passes and G3 is unmeasured because the
+    public deposit is fetched by the raw stage, which comes next.
+    """
+    pending = admissible_verdict(
+        citation_key="k",
+        gates=(
+            gate("G1"),
+            gate("G2"),
+            GateResult(
+                gate="G3",
+                outcome="unmeasured",
+                reason="the manifests in ('library',) list nothing under si/ or data/",
+            ),
+            gate("G4"),
+            gate("G5"),
+        ),
+        g3=None,
+    ).model_dump_json()
+    result = audit_gate(write_verdict(tmp_path, pending), CONFIG)
+    assert (result.ok, result.blockers, result.tags) == (True, [], [])
+    assert result.message == (
+        "verdict pending: G3 waits on the raw stage (the manifests in ('library',) "
+        "list nothing under si/ or data/)"
+    )
+
+
 def test_gate_audit_adds_nothing_for_an_admissible_verdict_or_no_verdict(
     tmp_path: Path,
 ) -> None:

@@ -412,6 +412,12 @@ class CellAdapter:
                 "single cell expression phenotype (chunked)",
                 self._single_cell_expression_phenotype_node,
             ),
+            # --- begin urbonaite2021: the Drop-seq sibling leaf ---
+            (
+                "dropseq expression phenotype (chunked)",
+                self._dropseq_expression_phenotype_node,
+            ),
+            # --- end urbonaite2021 ---
             # --- begin De Chiara 2022: the life-cycle family ---
             ("life cycle phenotype (chunked)", self._life_cycle_phenotype_node),
             # --- end De Chiara 2022 ---
@@ -544,6 +550,12 @@ class CellAdapter:
                 "single cell expression phenotype reference",
                 self._get_single_cell_expression_phenotype_reference_nodes,
             ),
+            # --- begin urbonaite2021: the Drop-seq sibling leaf ---
+            (
+                "dropseq expression phenotype reference",
+                self._get_dropseq_expression_phenotype_reference_nodes,
+            ),
+            # --- end urbonaite2021 ---
             # --- begin De Chiara 2022: the life-cycle family ---
             (
                 "life cycle phenotype reference",
@@ -3621,6 +3633,70 @@ class CellAdapter:
                 )
             )
         return nodes
+
+    # --- begin urbonaite2021: the Drop-seq sibling leaf ----------------------- #
+    @staticmethod
+    def _dropseq_expression_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``DropSeqExpressionPhenotype`` (experiment or reference).
+
+        The two dicts and the three per-cell lists serialize to JSON strings, the
+        multi-valued phenotype convention; the totals, the feature-universe pin and
+        ``n_cells`` stay typed, as on the 10x sibling's node, so a query can
+        size-normalize or tell a single cell from a pooled reference without parsing.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "dropseq_umi_count": json.dumps(phenotype.dropseq_umi_count),
+            "total_umis": phenotype.total_umis,
+            "n_features": phenotype.n_features,
+            "feature_universe_sha256": phenotype.feature_universe_sha256,
+            "n_cells": phenotype.n_cells,
+            "library_cell_counts": json.dumps(phenotype.library_cell_counts),
+            "cell_barcodes": json.dumps(phenotype.cell_barcodes),
+            "cell_libraries": json.dumps(phenotype.cell_libraries),
+            "cell_total_umis": json.dumps(phenotype.cell_total_umis),
+            "measurement_type": phenotype.measurement_type,
+        }
+
+    @data_chunker
+    def _dropseq_expression_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="dropseq expression phenotype",
+            properties=self._dropseq_expression_properties(phenotype),
+        )
+
+    def _get_dropseq_expression_phenotype_reference_nodes(self) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="dropseq expression phenotype",
+                    node_label="dropseq expression phenotype",
+                    properties=self._dropseq_expression_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end urbonaite2021 ----------------------------------------------------- #
 
     # --- begin De Chiara 2022: the life-cycle family -------------------------- #
     @staticmethod

@@ -37,6 +37,9 @@ from .schema import (
     DeletionPerturbation,
     DeletionStrainPerturbation,
     DoseBasis,
+    DropSeqExpressionExperiment,
+    DropSeqExpressionExperimentReference,
+    DropSeqExpressionPhenotype,
     Environment,
     EnvironmentPerturbation,
     EnvironmentPerturbationType,
@@ -314,6 +317,9 @@ __all__ = [
     "LifeCyclePhenotype",
     "LifeCycleTimeUnit",
     # jackson2020: the pseudobulk UMI-count family
+    "DropSeqExpressionPhenotype",
+    "DropSeqExpressionExperiment",
+    "DropSeqExpressionExperimentReference",
     "PseudobulkUmiCountExperiment",
     "PseudobulkUmiCountExperimentReference",
     # #991 Vaishnav 2022: the pooled sort-seq expression family and its genotype leaf

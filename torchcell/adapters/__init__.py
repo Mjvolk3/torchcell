@@ -395,6 +395,9 @@ from .thompson2019_valerolactam_titer_adapter import (
     ValerolactamTiterThompson2019Adapter as ValerolactamTiterThompson2019Adapter,
 )
 from .tong2020_adapter import CarbonSourceTong2020Adapter as CarbonSourceTong2020Adapter
+from .urbonaite2021_adapter import (
+    DrugTreatmentDropSeqUrbonaite2021Adapter as DrugTreatmentDropSeqUrbonaite2021Adapter,
+)
 from .vaishnav2022_adapter import (
     PooledPromoterExpressionVaishnav2022Adapter as PooledPromoterExpressionVaishnav2022Adapter,
 )
@@ -486,6 +489,7 @@ expression_adapters = [
     "CaudalPanTranscriptome2024Adapter",
     "NadalRibellesPerturbSeq2025Adapter",
     "TfDeletionPseudobulkJackson2020Adapter",
+    "DrugTreatmentDropSeqUrbonaite2021Adapter",
     "InductionTimecourseHackett2020Adapter",
     "PooledPromoterExpressionVaishnav2022Adapter",
 ]

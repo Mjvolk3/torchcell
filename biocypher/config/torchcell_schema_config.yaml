@@ -839,6 +839,28 @@ single cell expression phenotype:
         cell_libraries: str
         cell_total_umis: str
         measurement_type: str
+# Drop-seq single-cell UMI counts (DropSeqExpressionPhenotype: Urbonaite 2021
+# yeastDrop-Seq), the sibling of the 10x node class above: nonzero counts only, against
+# a pinned feature universe, with the cells' bead barcodes, libraries and totals. Each
+# dict and list serializes to a JSON string, the multi-valued phenotype convention;
+# every property is named by its field.
+dropseq expression phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        dropseq_umi_count: str
+        total_umis: int
+        n_features: int
+        feature_universe_sha256: str
+        n_cells: int
+        library_cell_counts: str
+        cell_barcodes: str
+        cell_libraries: str
+        cell_total_umis: str
+        measurement_type: str
 # A culture's life-cycle time course (LifeCyclePhenotype, De Chiara 2022): sporulation
 # efficiency, dyad fraction and stationary-phase viability as percentages keyed by
 # '<measurement type>@<time><h|d>'. The keyed dict serializes to a JSON string, the
@@ -1002,6 +1024,7 @@ phenotype member of:
             bacterial morphology phenotype,
             mrna number fraction phenotype,
             single cell expression phenotype,
+            dropseq expression phenotype,
             life cycle phenotype,
             genome architecture phenotype,
             fitness contrast phenotype,

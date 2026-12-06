@@ -47,3 +47,13 @@ Additive leaf (record `database/schema_changes/2026-12-06-transcript-isoform-phe
 ### Store size estimate
 
 `experiments/database/scripts/pelechano2013_store_size_estimate.py` builds a slice store and scales bytes per stored call: 45.86 bytes per call on a 100,000-call slice (processed directory 4,585,946 bytes by `du -sb`), which gives 0.21 GB for 4,505,294 calls. A 10,000-call slice gives 53.91 bytes per call (0.24 GB).
+
+## 2026.12.06 - Registration: verification family, adapter and graph class
+
+No served verification family or graph node class holds a coordinate pair with a count, so registration adds one of each.
+
+- Verification: family `TRANSCRIPT_ISOFORM_DATASETS` in `torchcell/verification/runners.py` (`expected_count` 4) and the gate `torchcell/verification/transcript_isoform.py`. Rules: L0 `structural`, L1 `count`, L1 `one_record_per_list_and_medium`, L2 `calls_match_release` (every stored call against the two zips re-read from the store's `raw/`), L3 `lists_agree_across_samples`, L3 `one_genome_build`, L4 `isoforms_with_min_reads` (unique isoforms with `ypd + gal >= 2` against the paper's 776,874), then the sourced-quote audits. No rule reads a genome annotation. The records are read as a stream, one at a time, because one record holds up to 1,881,560 calls. `pelechano2013.run_verification` is what `build_dataset_lmdb --verify` calls.
+- Graph: node class `transcript isoform phenotype` in `biocypher/config/torchcell_schema_config.yaml`, written by `CellAdapter._transcript_isoform_phenotype_node`. `isoforms` is one JSON string laid out by column (one equal-length list per `TranscriptIsoformCall` field, in release order); a gapped reference list is the JSON `null`. Every node property is a field of `TranscriptIsoformPhenotype`.
+- Adapter: `TranscriptIsoformPelechano2013Adapter` (`torchcell/adapters/pelechano2013_adapter.py`, conf `torchcell/adapters/conf/transcript_isoform_pelechano2013_adapter.yaml`): 14 node and 12 edge methods, no `perturbation` node since the genotype is empty.
+
+Open point for the build stage, not measured here: the `experiment` node's `serialized_data` and the phenotype node's `isoforms` are each one CSV field holding a whole list. For the 1,881,560-call records that is a single row of hundreds of MB; the import call sizes `--read-buffer-size` from the longest row (`torchcell/knowledge_graphs/generation_array.py`), and whether neo4j accepts a string property of that size has not been tried.

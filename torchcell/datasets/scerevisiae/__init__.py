@@ -204,6 +204,9 @@ from .ohnuki2022 import ScmdOhnuki2022Dataset as ScmdOhnuki2022Dataset
 from .ohya2005 import ScmdOhya2005Dataset as ScmdOhya2005Dataset
 from .ozaydin2013 import CarotenoidOzaydin2013Dataset as CarotenoidOzaydin2013Dataset
 from .parsons2006 import EnvChemgenParsons2006Dataset as EnvChemgenParsons2006Dataset
+from .pelechano2013 import (
+    TranscriptIsoformPelechano2013Dataset as TranscriptIsoformPelechano2013Dataset,
+)
 from .pereira2014 import EnvChemgenPereira2014Dataset as EnvChemgenPereira2014Dataset
 from .peter2018 import IsolateGrowthPeter2018Dataset as IsolateGrowthPeter2018Dataset
 from .piotrowski2017 import (
@@ -517,6 +520,8 @@ mukherjee_datasets = [
 
 mulleder2012_datasets = ["AuxotrophyGrowthRateMulleder2012Dataset"]
 
+pelechano2013_datasets = ["TranscriptIsoformPelechano2013Dataset"]
+
 pereira2014_datasets = ["EnvChemgenPereira2014Dataset"]
 
 roy2018_datasets = ["Sec14GrowthRoy2018Dataset"]
@@ -636,6 +641,7 @@ __all__ = (
     + momen_roknabadi_datasets
     + mukherjee_datasets
     + mulleder2012_datasets
+    + pelechano2013_datasets
     + pereira2014_datasets
     + roy2018_datasets
     + smith2008_datasets

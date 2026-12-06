@@ -1727,7 +1727,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # leaf, and the protein-fragment complementation leaf (#1457) follows the reporter
     # leaves, the other pooled-library readouts. Weinberg 2016's two RPKM leaves (#1519)
     # are appended last, then Urbonaite 2021's dropseq expression phenotype.
-    assert sources[-22:] == [
+    # Pelechano 2013's transcript isoform phenotype (#1481) joins the list.
+    assert sources[-23:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "mrna turnover phenotype",
@@ -1746,6 +1747,7 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "dropseq expression phenotype",
         "life cycle phenotype",
         "genome architecture phenotype",
+        "transcript isoform phenotype",
         "fitness contrast phenotype",
         "full length single cell expression phenotype",
         "ribosome footprint phenotype",

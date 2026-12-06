@@ -1,0 +1,53 @@
+# Pelechano 2013 TIF-Seq transcript isoforms: 4 records, TranscriptIsoformExperiment,
+# one per released isoform list (unique, major) and culture condition (YPD, YPGal) of
+# the unperturbed diploid SLS045. The genotype is empty, so no `perturbation` node or
+# edge is served, and each condition is one medium with no environment perturbation.
+# The paper states no temperature (a typed gap on the record), so the temperature
+# methods are enabled like every other conf and emit nothing here. The phenotype node
+# carries the whole list (up to 1,881,560 calls) as one column-laid JSON string beside
+# the list kind and the genome build the coordinates are on.
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "transcript isoform phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "transcript isoform phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

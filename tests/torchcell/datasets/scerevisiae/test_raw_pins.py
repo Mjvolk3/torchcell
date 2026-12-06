@@ -254,9 +254,6 @@ def _pins_from_constants(
         "EnvChemgenParsons2006Dataset": lambda: {
             table.filename: table.sha256 for table in m.RAW_TABLES
         },
-        "TranscriptIsoformPelechano2013Dataset": lambda: {
-            table.filename: table.sha256 for table in m.RELEASED_TABLES
-        },
         "EnvChemgenYoshikawa2009Dataset": lambda: {
             m.TABLE_S1.filename: m.TABLE_S1.sha256
         },
@@ -376,6 +373,9 @@ def _pins_from_constants(
         },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "TranscriptIsoformPelechano2013Dataset": lambda: {
+            table.filename: table.sha256 for table in m.RELEASED_TABLES
         },
         "MicroarrayRatioSmith2008Dataset": lambda: {
             **m.RAW_SHA256,

@@ -465,6 +465,9 @@ from .ozaydin2013_adapter import (
 from .parsons2006_adapter import (
     EnvChemgenParsons2006Adapter as EnvChemgenParsons2006Adapter,
 )
+from .pelechano2013_adapter import (
+    TranscriptIsoformPelechano2013Adapter as TranscriptIsoformPelechano2013Adapter,
+)
 from .pereira2014_adapter import (
     EnvChemgenPereira2014Adapter as EnvChemgenPereira2014Adapter,
 )
@@ -891,6 +894,8 @@ mira2010_adapters = ["EnvChemgenMira2010Adapter"]
 
 mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
 
+pelechano2013_adapters = ["TranscriptIsoformPelechano2013Adapter"]
+
 pereira2014_adapters = ["EnvChemgenPereira2014Adapter"]
 
 roy2018_adapters = ["Sec14GrowthRoy2018Adapter"]
@@ -1093,6 +1098,7 @@ __all__ = (
     + mavor2016_adapters
     + mira2010_adapters
     + mulleder2012_adapters
+    + pelechano2013_adapters
     + pereira2014_adapters
     + roy2018_adapters
     + smith2008_adapters

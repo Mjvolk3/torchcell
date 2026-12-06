@@ -769,6 +769,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # valencia2022
         + 1  # Urbonaite 2021 yeastDrop-Seq single cells
         + 1  # ling2022
+        + 1  # pelechano2013
         + 1  # reyes2011
         + 1  # roy2018
     )
@@ -891,6 +892,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "TcaMetaboliteTengolics2024Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",
         "ToleranceFactorKuroda2019Dataset",
+        "TranscriptIsoformPelechano2013Dataset",
         "TrnaFitnessDomingo2018Dataset",
         "UntargetedMetabolomeTengolics2024Dataset",
     }

@@ -6343,6 +6343,125 @@ def run_nucleosome_position(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Transcript-isoform datasets (Pelechano 2013 TIF-Seq, #1481): one record is one
+# released isoform list in one sample, carrying the whole list as calls. A record holds
+# up to 1,881,560 calls, so the verifier reads the store as a stream.
+# --------------------------------------------------------------------------- #
+TRANSCRIPT_ISOFORM_DATASETS: dict[str, dict[str, Any]] = {
+    "transcript_isoform_pelechano2013": {
+        "root": "data/torchcell/transcript_isoform_pelechano2013",
+        "raw_mirror": "torchcell-raw/pelechanoExtensiveTranscriptionalHeterogeneity2013",
+        # 2 released tables (Supplementary Data 1, 1,881,560 unique isoforms;
+        # Supplementary Data 2, 371,087 major isoforms) x 2 count columns (ypd, gal):
+        # 4 records carrying 4,505,294 calls, every released row in both conditions.
+        "expected_count": 4,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "pelechanoExtensiveTranscriptionalHeterogeneity2013/si/si6.zip "
+                "(Supplementary Data 1, S1_TIFs.txt; Supplementary Data 2 is "
+                "si/si7.zip, sha256 "
+                "e3dd8c2d939cbd6ac9104073feeefa08a0fe4005d3e57d402a1593b8de682eaa)"
+            ),
+            citation_key="pelechanoExtensiveTranscriptionalHeterogeneity2013",
+            sha256="1491ce605c10752710c689ab364c6a68f5191a5289eeafe9aa1c2f1db5199fa6",
+            method=(
+                "TIF-Seq paired 5' and 3' end sequencing of capped, polyadenylated "
+                "RNA from the diploid SLS045 in YPD and YPGal; one "
+                "TranscriptIsoformExperiment per released table and count column, "
+                "every row a call with its coordinates on SGD R64 as printed and a "
+                "printed 0 stored as 0"
+            ),
+            page=(
+                "Nature 497:127 (doi:10.1038/nature12121); Methods; Supplementary "
+                "Data 1 and 2"
+            ),
+        ),
+    }
+}
+
+
+def verify_transcript_isoform_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One TRANSCRIPT_ISOFORM_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``. Both released zips
+    are re-read from the store's own ``raw/`` directory, so L2 compares every stored
+    call to the bytes the build consumed; a record is matched to its table by its list
+    kind and to its count column by its medium. The paper's count of unique isoforms
+    with at least two reads is the L4 row, and the sourced quotes are re-read from the
+    library mirror when it is mounted.
+    """
+    import torchcell.datasets.scerevisiae.pelechano2013 as pelechano
+    from torchcell.verification.sourced import audit_sourced_value, library_available
+    from torchcell.verification.transcript_isoform import (
+        MinReadsStatistic,
+        ReleasedCall,
+        verify_transcript_isoform_records,
+    )
+
+    spec = TRANSCRIPT_ISOFORM_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    rows_of_kind = {
+        table.isoform_set_kind.value: pelechano.read_table(
+            osp.join(root, "raw", table.filename), table
+        )
+        for table in pelechano.RELEASED_TABLES
+    }
+    column_of_medium = {
+        pelechano.condition_environment(condition).media.name: condition.column
+        for condition in pelechano.CONDITIONS
+    }
+
+    def released_calls(record: dict[str, Any]) -> list[ReleasedCall]:
+        experiment = record["experiment"]
+        column = column_of_medium[experiment["environment"]["media"]["name"]]
+        return [
+            (
+                row.chromosome,
+                row.strand,
+                row.t5,
+                row.t3,
+                row.count(column),
+                row.annotation_class,
+                row.name,
+            )
+            for row in rows_of_kind[experiment["phenotype"]["isoform_set_kind"]]
+        ]
+
+    report = verify_transcript_isoform_records(
+        stream_records(root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        released_calls=released_calls,
+        min_reads_statistic=MinReadsStatistic(
+            isoform_set_kind=pelechano.TIF_TABLE.isoform_set_kind.value,
+            min_reads=2,
+            expected=pelechano.PAPER_TIFS_WITH_TWO_READS,
+        ),
+    )
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in pelechano.SOURCED_VALUES.values():
+            report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_transcript_isoform(data_root: str) -> bool:
+    """Verify transcript-isoform datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in TRANSCRIPT_ISOFORM_DATASETS.items():
+        report = verify_transcript_isoform_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Pooled sort-seq expression datasets (#991): a massively parallel reporter assay,
 # where the identity of a record is the SEQUENCE rather than a well.
 # --------------------------------------------------------------------------- #
@@ -8933,6 +9052,7 @@ def run_all(data_root: str) -> bool:
     promoter_activity_ok = run_promoter_activity(data_root)
     morphology_assay_ok = run_morphology_assay(data_root)
     nucleosome_position_ok = run_nucleosome_position(data_root)
+    transcript_isoform_ok = run_transcript_isoform(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -8973,6 +9093,7 @@ def run_all(data_root: str) -> bool:
         and promoter_activity_ok
         and morphology_assay_ok
         and nucleosome_position_ok
+        and transcript_isoform_ok
     )
 
 

@@ -218,6 +218,8 @@ RUN_ALL_ORDER = [
     "run_morphology_assay",
     # Brogaard 2012: the nucleosome-position family, after the pooled sort-seq one.
     "run_nucleosome_position",
+    # #1481: the transcript-isoform family, called last in run_all.
+    "run_transcript_isoform",
 ]
 
 
@@ -3026,6 +3028,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.PROMOTER_ACTIVITY_DATASETS,
         runners.MORPHOLOGY_ASSAY_DATASETS,
         runners.NUCLEOSOME_POSITION_DATASETS,
+        runners.TRANSCRIPT_ISOFORM_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -3063,6 +3066,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
         + 3  # PROMOTER_ACTIVITY_DATASETS
+        + 1  # TRANSCRIPT_ISOFORM_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

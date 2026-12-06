@@ -280,6 +280,7 @@ from torchcell.adapters import (
     TmiKuzmin2020Adapter,
     ToleranceFactorKuroda2019Adapter,
     TranscriptionFactorKnockoutChoe2019Adapter,
+    TranscriptIsoformPelechano2013Adapter,
     TrnaFitnessDomingo2018Adapter,
     UntargetedMetabolomeTengolics2024Adapter,
     ValerolactamTiterThompson2019Adapter,
@@ -657,6 +658,9 @@ from torchcell.datasets.scerevisiae.ohnuki2022 import ScmdOhnuki2022Dataset
 from torchcell.datasets.scerevisiae.ohya2005 import ScmdOhya2005Dataset
 from torchcell.datasets.scerevisiae.ozaydin2013 import CarotenoidOzaydin2013Dataset
 from torchcell.datasets.scerevisiae.parsons2006 import EnvChemgenParsons2006Dataset
+from torchcell.datasets.scerevisiae.pelechano2013 import (
+    TranscriptIsoformPelechano2013Dataset,
+)
 from torchcell.datasets.scerevisiae.pereira2014 import EnvChemgenPereira2014Dataset
 from torchcell.datasets.scerevisiae.peter2018 import IsolateGrowthPeter2018Dataset
 from torchcell.datasets.scerevisiae.piotrowski2017 import (
@@ -901,6 +905,7 @@ dataset_adapter_map: dict[type, type] = {
     TagFitnessDeutschbauer2005Dataset: TagFitnessDeutschbauer2005Adapter,
     TcaMetaboliteTengolics2024Dataset: TcaMetaboliteTengolics2024Adapter,
     ToleranceFactorKuroda2019Dataset: ToleranceFactorKuroda2019Adapter,
+    TranscriptIsoformPelechano2013Dataset: TranscriptIsoformPelechano2013Adapter,
     TrnaFitnessDomingo2018Dataset: TrnaFitnessDomingo2018Adapter,
     UntargetedMetabolomeTengolics2024Dataset: UntargetedMetabolomeTengolics2024Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.

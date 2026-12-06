@@ -295,6 +295,9 @@ TIF_QUOTE = (
     "defined by a unique combination of 59 and 39 end sites at single-nucleotide "
     "resolution."
 )
+#: The count ``TIF_QUOTE`` prints for the unique isoforms with at least two reads; the
+#: verification runner recomputes it from the stored ``ypd`` and ``gal`` records.
+PAPER_TIFS_WITH_TWO_READS = 776874
 MTIF_QUOTE = (
     "we clustered the transcripts with each of their 59 and 39 end sites "
     "co-occurring within 5 nucleotides, and selected the highest expressed TIF per "
@@ -986,6 +989,22 @@ class TranscriptIsoformPelechano2013Dataset(ExperimentDataset):
         raise NotImplementedError(
             "TranscriptIsoformPelechano2013Dataset builds its records in process()"
         )
+
+
+def run_verification(data_root: str | None = None) -> Any:
+    """Run the transcript-isoform verifier (L0-L4) on the built dev LMDB."""
+    from torchcell.verification.runners import (
+        TRANSCRIPT_ISOFORM_DATASETS,
+        _write_report,
+        verify_transcript_isoform_dataset,
+    )
+
+    base = data_root or _data_root()
+    name = "transcript_isoform_pelechano2013"
+    root = osp.join(base, TRANSCRIPT_ISOFORM_DATASETS[name]["root"])
+    report = verify_transcript_isoform_dataset(name, base, abs_root=root)
+    _write_report(report, osp.join(root, "preprocess"))
+    return report
 
 
 def main() -> None:

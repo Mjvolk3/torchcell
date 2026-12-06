@@ -420,6 +420,10 @@ class CellAdapter:
                 self._genome_architecture_phenotype_node,
             ),
             (
+                "transcript isoform phenotype (chunked)",
+                self._transcript_isoform_phenotype_node,
+            ),
+            (
                 "fitness phenotype reference",
                 self._get_fitness_phenotype_reference_nodes,
             ),
@@ -553,6 +557,10 @@ class CellAdapter:
             (
                 "genome architecture phenotype reference",
                 self._get_genome_architecture_phenotype_reference_nodes,
+            ),
+            (
+                "transcript isoform phenotype reference",
+                self._get_transcript_isoform_phenotype_reference_nodes,
             ),
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
@@ -3747,6 +3755,95 @@ class CellAdapter:
                 )
             )
         return nodes
+
+    # --- begin Pelechano 2013: the transcript-isoform family (#1481) ---------- #
+
+    #: The ``TranscriptIsoformCall`` fields, in the order the node's ``isoforms``
+    #: object lists its columns.
+    TRANSCRIPT_ISOFORM_COLUMNS: tuple[str, ...] = (
+        "chromosome",
+        "strand",
+        "five_prime_end",
+        "three_prime_end",
+        "read_count",
+        "annotation_class",
+        "annotated_feature",
+    )
+
+    @staticmethod
+    def _transcript_isoform_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``TranscriptIsoformPhenotype`` (experiment or reference).
+
+        ``isoforms`` serializes to one JSON string, the multi-valued phenotype
+        convention, laid out by column: an object with one equal-length list per
+        ``TranscriptIsoformCall`` field, in release order, so row ``i`` of every list
+        is call ``i``. One released list holds up to 1,881,560 calls, and a list of
+        per-call objects would repeat the seven field names on every row. A reference
+        that gaps its isoforms serializes to the JSON ``null``. The list kind, the
+        genome build the coordinates are on and the pooling counts ride beside it,
+        typed, because a coordinate is only interpretable against them. Every property
+        is a field of the phenotype class, which is what keeps the node class and the
+        class in bijection (``torchcell/datamodels/ontology_checks.py``).
+        """
+        calls = phenotype.isoforms
+        columns = (
+            None
+            if calls is None
+            else {
+                name: [getattr(call, name) for call in calls]
+                for name in CellAdapter.TRANSCRIPT_ISOFORM_COLUMNS
+            }
+        )
+        growth_phase = phenotype.growth_phase
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "isoform_set_kind": phenotype.isoform_set_kind.value,
+            "genome_build": phenotype.genome_build,
+            "isoforms": json.dumps(columns),
+            "n_samples": phenotype.n_samples,
+            "n_libraries": phenotype.n_libraries,
+            "growth_phase": growth_phase.value if growth_phase is not None else None,
+        }
+
+    @data_chunker
+    def _transcript_isoform_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="transcript isoform phenotype",
+            properties=self._transcript_isoform_properties(phenotype),
+        )
+
+    def _get_transcript_isoform_phenotype_reference_nodes(self) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="transcript isoform phenotype",
+                    node_label="transcript isoform phenotype",
+                    properties=self._transcript_isoform_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end Pelechano 2013 --------------------------------------------------- #
 
     # --- begin #913: the fitness-contrast phenotype --------------------------- #
     @staticmethod

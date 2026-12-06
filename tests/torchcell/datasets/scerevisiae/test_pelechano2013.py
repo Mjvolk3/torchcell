@@ -591,6 +591,37 @@ def test_a_slice_build_stores_one_record_per_table_and_condition(
     assert "isoforms=5)" in printed
 
 
+def test_the_family_runner_verifies_a_slice_store_against_its_own_raw_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``run_verification`` is what the slurm build's ``--verify`` calls.
+
+    The runner re-reads both zips from the store's ``raw/`` and compares every stored
+    call with them. Of the five unique isoforms of the slice, three have at least two
+    reads over YPD and YPGal (rows 2, 3 and 4), which stands in for the paper's count.
+    """
+    from torchcell.verification import runners
+
+    _stage_slice(tmp_path, monkeypatch, manifest_digest=None)
+    monkeypatch.setattr(p, "PAPER_TIFS_WITH_TWO_READS", 3)
+    root = tmp_path / "data/torchcell/transcript_isoform_pelechano2013"
+    p.TranscriptIsoformPelechano2013Dataset(root=str(root))
+    report = p.run_verification()
+    assert report.passed, [r.message for r in report.results if not r.passed]
+    assert report.dataset_name == "transcript_isoform_pelechano2013"
+    by_name = {r.name: r for r in report.results}
+    assert by_name["count"].details == {"observed": 4, "expected": 4}
+    assert by_name["calls_match_release"].details == {"n_calls": 20, "mismatched": []}
+    assert by_name["isoforms_with_min_reads"].details["observed"] == 3
+    assert (root / "preprocess" / "verification_report.json").is_file()
+
+    monkeypatch.setattr(p, "PAPER_TIFS_WITH_TWO_READS", p.TIF_TABLE.n_rows)
+    monkeypatch.setattr(
+        runners, "_write_report", lambda report, report_dir: "unwritten"
+    )
+    assert runners.run_transcript_isoform(str(tmp_path)) is False
+
+
 def test_download_refuses_a_manifest_that_records_another_digest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

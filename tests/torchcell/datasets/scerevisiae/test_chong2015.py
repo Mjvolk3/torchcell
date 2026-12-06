@@ -23,7 +23,7 @@ import math
 import os
 import pickle
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import lmdb
 import openpyxl
@@ -146,7 +146,7 @@ def _records(root: Path) -> list[dict[str, Any]]:
     env = lmdb.open(str(root / "processed" / "lmdb"), readonly=True, lock=False)
     with env.begin() as txn:
         n = txn.stat()["entries"]
-        out = [pickle.loads(txn.get(f"{i}".encode())) for i in range(n)]
+        out = [pickle.loads(cast(bytes, txn.get(f"{i}".encode()))) for i in range(n)]
     env.close()
     return out
 

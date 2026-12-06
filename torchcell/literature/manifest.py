@@ -45,6 +45,16 @@ ROLE_OCR_LAYOUT = "ocr_layout"
 # as ``<stem>_ocr_provenance.json`` and attached to that markdown's record.
 ROLE_OCR_PROVENANCE = "ocr_provenance"
 OCR_PROVENANCE_SUFFIX = "_ocr_provenance.json"
+# A re-OCR at another MinerU version, written side by side under
+# ``ocr/<variant>/`` (``ocr/mineru-4.2.3-standard/paper.md``, ``.../si/si1.md``) by
+# ``ocr_backfill`` so the markdown loaders pin quotes against keeps its bytes. Its
+# markdown has this role; its figures, layout JSON and provenance keep the
+# ``ocr_image`` / ``ocr_layout`` / ``ocr_provenance`` roles. Every role under
+# ``ocr/`` starts with ``ocr_``, so tc-data withholds it as paper content.
+ROLE_OCR_VERSIONED = "ocr_versioned"
+OCR_VERSIONS_DIR = "ocr"
+# The backfill's per-variant record (``ocr_backfill.VersionedOcrLedger``).
+VERSIONED_OCR_LEDGER = "versioned_ocr.json"
 # Our own reading notes pulled from Zotero -- the only role not derived from the
 # paper's own bytes, so it is sourced to Zotero rather than to a retrieval URL.
 ROLE_ANNOTATIONS = "annotations"
@@ -66,7 +76,7 @@ class FileRecord(BaseModel):
     role: str = Field(
         description="paper_pdf | paper_ocr | paper_text | si_pdf | si_ocr | "
         "si_text | si_data | raw_data | ocr_image | ocr_layout | ocr_provenance | "
-        "annotations"
+        "ocr_versioned | annotations"
     )
     bytes: int
     sha256: str
@@ -232,8 +242,30 @@ _MINERU_LAYOUT = re.compile(r"(paper|si/si[^/]*)_(content_list|middle)\.json")
 _MINERU_PROVENANCE = re.compile(r"(paper|si/si[^/]*)_ocr_provenance\.json")
 
 
+def _versioned_role(inner: str) -> str:
+    """Role of a file at ``inner`` inside an ``ocr/<variant>/`` tree; always ``ocr_*``."""
+    if inner == VERSIONED_OCR_LEDGER or _MINERU_PROVENANCE.fullmatch(inner):
+        return ROLE_OCR_PROVENANCE
+    if _MINERU_IMAGE.fullmatch(inner):
+        return ROLE_OCR_IMAGE
+    if _MINERU_LAYOUT.fullmatch(inner):
+        return ROLE_OCR_LAYOUT
+    return ROLE_OCR_VERSIONED
+
+
+def _versioned_inner(rel_path: str) -> str | None:
+    """``paper.md`` for ``ocr/<variant>/paper.md``; None outside an ``ocr/`` tree."""
+    parts = rel_path.split("/", 2)
+    if len(parts) == 3 and parts[0] == OCR_VERSIONS_DIR:
+        return parts[2]
+    return None
+
+
 def _role_for(rel_path: str) -> str:
     """Infer a file's role from its relative path within the artifact dir."""
+    inner = _versioned_inner(rel_path)
+    if inner is not None:
+        return _versioned_role(inner)
     if rel_path == "paper.pdf":
         return ROLE_PAPER_PDF
     if rel_path == "paper.md":
@@ -283,7 +315,12 @@ def _is_mineru_output(rel_path: str) -> bool:
     the markdown beside its PDF, so its outputs are exactly ``paper.md`` and the
     ``.md`` files directly under ``si/``. Any other text file (a top-level born-digital
     ``thesis.txt``, say) carries the ``paper_ocr`` role but no OCR step ran on it.
+    The same two shapes inside an ``ocr/<variant>/`` tree are the versioned re-OCR's
+    markdown.
     """
+    inner = _versioned_inner(rel_path)
+    if inner is not None:
+        rel_path = inner
     if rel_path == "paper.md":
         return True
     parts = rel_path.split("/")
@@ -332,31 +369,16 @@ def build_manifest(
     """
     sources = sources or {}
     zotero_md5 = zotero_md5 or {}
-    files: list[ArtifactRecord] = []
-    for path in sorted(artifact_dir.rglob("*")):
-        if not path.is_file() or path.name == MANIFEST_FILENAME:
-            continue
-        rel = str(path.relative_to(artifact_dir))
-        role = _role_for(rel)
-        mineru_output = _is_mineru_output(rel)
-        default_source = "mineru-ocr" if mineru_output else None
-        record_path = path.with_name(f"{path.stem}{OCR_PROVENANCE_SUFFIX}")
-        processing = (
-            ProcessingRecord.model_validate_json(record_path.read_text())
-            if mineru_output and record_path.is_file()
-            else None
+    files = [
+        file_record(
+            artifact_dir,
+            path,
+            source=sources.get(str(path.relative_to(artifact_dir))),
+            zotero_md5=zotero_md5.get(str(path.relative_to(artifact_dir))),
         )
-        files.append(
-            ArtifactRecord(
-                path=rel,
-                role=role,
-                bytes=path.stat().st_size,
-                sha256=sha256_file(path),
-                source=sources.get(rel, default_source),
-                zotero_md5=zotero_md5.get(rel),
-                processing=processing,
-            )
-        )
+        for path in sorted(artifact_dir.rglob("*"))
+        if path.is_file() and path.name != MANIFEST_FILENAME
+    ]
     return Manifest(
         citation_key=citation_key,
         doi=doi,
@@ -369,6 +391,40 @@ def build_manifest(
         si_expected=si_expected or [],
         provenance_complete=provenance_complete,
         created_at=created_at or datetime.now(UTC).isoformat(),
+    )
+
+
+def file_record(
+    artifact_dir: Path,
+    path: Path,
+    *,
+    source: str | None = None,
+    zotero_md5: str | None = None,
+) -> ArtifactRecord:
+    """The record :func:`build_manifest` writes for one file of an artifact directory.
+
+    Role from the relative path; size and sha256 from the bytes. A MinerU markdown
+    gets source ``mineru-ocr`` unless ``source`` is given and, when its
+    ``<stem>_ocr_provenance.json`` sits beside it, that ProcessingRecord.
+    """
+    rel = str(path.relative_to(artifact_dir))
+    mineru_output = _is_mineru_output(rel)
+    record_path = path.with_name(f"{path.stem}{OCR_PROVENANCE_SUFFIX}")
+    processing = (
+        ProcessingRecord.model_validate_json(record_path.read_text())
+        if mineru_output and record_path.is_file()
+        else None
+    )
+    if source is None and mineru_output:
+        source = "mineru-ocr"
+    return ArtifactRecord(
+        path=rel,
+        role=_role_for(rel),
+        bytes=path.stat().st_size,
+        sha256=sha256_file(path),
+        source=source,
+        zotero_md5=zotero_md5,
+        processing=processing,
     )
 
 

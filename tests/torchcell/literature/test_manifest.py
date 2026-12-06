@@ -8,9 +8,13 @@ import pytest
 
 from torchcell.literature.manifest import (
     MIRROR_TREES,
+    ArtifactRecord,
     Manifest,
     ManifestFailure,
+    ProcessingRecord,
+    _role_for,
     build_manifest,
+    file_record,
     main,
     scan_mirror,
     write_manifest,
@@ -121,3 +125,63 @@ def test_every_real_mirror_manifest_validates(tree: str) -> None:
     assert scan.manifests, f"{tree}: no manifests read"
     bad = [f"{f.citation_key} ({f.n_errors} errors)" for f in scan.failures]
     assert bad == [], f"{tree}: manifests failing validation: {bad}"
+
+
+# 2026.11.30: the versioned re-OCR tree ``ocr/<variant>/`` (``ocr_backfill``).
+
+
+@pytest.mark.parametrize(
+    ("rel_path", "role"),
+    [
+        ("ocr/mineru-4.2.3-standard/paper.md", "ocr_versioned"),
+        ("ocr/mineru-4.2.3-standard/si/si1.md", "ocr_versioned"),
+        ("ocr/mineru-4.2.3-standard/images/f.jpg", "ocr_image"),
+        ("ocr/mineru-4.2.3-standard/si/images/si1/f.png", "ocr_image"),
+        ("ocr/mineru-4.2.3-standard/paper_middle.json", "ocr_layout"),
+        ("ocr/mineru-4.2.3-standard/si/si1_content_list.json", "ocr_layout"),
+        ("ocr/mineru-4.2.3-standard/paper_ocr_provenance.json", "ocr_provenance"),
+        ("ocr/mineru-4.2.3-standard/versioned_ocr.json", "ocr_provenance"),
+        ("ocr/mineru-4.2.3-standard/notes.txt", "ocr_versioned"),
+        ("ocr/readme.txt", "other"),
+        ("paper.md", "paper_ocr"),
+        ("images/f.jpg", "ocr_image"),
+    ],
+)
+def test_role_of_a_file_in_a_versioned_ocr_tree(rel_path: str, role: str) -> None:
+    """Every file two levels under ``ocr/`` has an ``ocr_`` role (so tc-data withholds
+    it); ``ocr/readme.txt`` is not in a variant tree and falls to the old rules.
+    """
+    assert _role_for(rel_path) == role
+
+
+def test_file_record_of_a_versioned_markdown_carries_its_processing(
+    tmp_path: Path,
+) -> None:
+    """``ocr/v/paper.md`` with ``paper_ocr_provenance.json`` beside it: role
+    ``ocr_versioned``, source ``mineru-ocr``, the record attached; the same record
+    ``build_manifest`` writes for it in a full scan.
+    """
+    out = tmp_path / "ck" / "ocr" / "v"
+    out.mkdir(parents=True)
+    (out / "paper.md").write_text("# new")
+    processing = ProcessingRecord(
+        processor="torchcell.literature.ocr.ocr_pdfs_into",
+        tool="mineru",
+        version="4.2.3",
+        params={"tier": "standard"},
+        input_sha256=["ab"],
+    )
+    (out / "paper_ocr_provenance.json").write_text(processing.model_dump_json())
+
+    record = file_record(tmp_path / "ck", out / "paper.md")
+
+    assert record == ArtifactRecord(
+        path="ocr/v/paper.md",
+        role="ocr_versioned",
+        bytes=5,
+        sha256="0b4b698c7a19e1f4ca160277bd3a9a555578fb0f7cd553bf286984e473848eb3",
+        source="mineru-ocr",
+        processing=processing,
+    )
+    scan = build_manifest(tmp_path / "ck", citation_key="ck", created_at="t")
+    assert scan.files[0] == record

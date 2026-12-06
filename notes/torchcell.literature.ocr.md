@@ -36,3 +36,8 @@ Evidence: [[tests.torchcell.literature.test_ocr]].
 - The `ProcessingRecord` now carries tier, effort, resolved parse mode, the model repos with their HuggingFace commits, the package versions (mineru, docvortex, mineru_vl_utils, vllm, torch, transformers), DPI default, effective DPI and edge cap, and the exact command (which lists every PDF of its batch).
 
 Existing mirror markdown (2.7.6) is not re-OCR'd: loaders pin quotes against its bytes.
+
+## 2026.11.30 - ocr_pdfs_into and installed_mineru_version (versioned backfill)
+
+- `ocr_pdfs_into([(pdf, out_dir), ...])`: the same one-process batch as `ocr_pdfs`, but each PDF's markdown, layout JSON, figures and `ProcessingRecord` (processor `torchcell.literature.ocr.ocr_pdfs_into`) go into `out_dir`; nothing is written beside the PDF. Used by [[torchcell.literature.ocr_backfill]] to write `ocr/mineru-<version>-<tier>/` without replacing the pinned `paper.md`.
+- `installed_mineru_version()`: reads the `mineru` package version in the MinerU env through `importlib.metadata` (MinerU is not imported), so the backfill can name its directory before any OCR starts.

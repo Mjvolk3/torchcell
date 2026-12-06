@@ -319,6 +319,46 @@ def test_two_si_pdfs_in_one_batch_both_keep_their_figures(
     ]
 
 
+def test_pdf_out_writes_into_its_directory_and_nothing_beside_the_pdf(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``--pdf-out si/si1.pdf ocr/v/si images/si1``: the markdown, content list,
+    middle JSON and figures land under ``ocr/v/si/`` (the directory is created), the
+    references point at ``images/si1/``, the existing ``si1.md`` beside the PDF keeps
+    its bytes, no scratch is left, and the job line names the PDF.
+    """
+    _install(monkeypatch, {"si1": ["a1.jpg"]})
+    key = tmp_path / "ck"
+    si1 = _pdf(key / "si", "si1.pdf")
+    (key / "si" / "si1.md").write_text("old ocr")
+    out = key / "ocr" / "v" / "si"
+    argv = ["_run_mineru.py", "--pdf-out", str(si1), str(out), "images/si1"]
+    monkeypatch.setattr(sys, "argv", [*argv, "--tier", "standard"])
+
+    assert runner.main() == 0
+
+    assert _tree(key / "si") == ["si1.md", "si1.pdf"]
+    assert (key / "si" / "si1.md").read_text() == "old ocr"
+    assert _tree(out) == [
+        "images/si1/a1.jpg",
+        "si1.md",
+        "si1_content_list.json",
+        "si1_middle.json",
+    ]
+    assert (out / "si1.md").read_text() == "# si1\n![](images/si1/a1.jpg)\n"
+    assert json.loads((out / "si1_content_list.json").read_text()) == [
+        {"type": "image", "img_path": "images/si1/a1.jpg"}
+    ]
+    captured = capsys.readouterr().out
+    (job,) = _jobs(captured)
+    assert (job["pdf"], job["images_dir"], job["status"]) == (
+        str(si1),
+        "images/si1",
+        "ok",
+    )
+    assert f"OK: si1.pdf -> {out}/si1.md" in captured.splitlines()
+
+
 def test_each_pdf_reports_one_job_line_with_the_facts(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -444,6 +484,7 @@ def test_fetch_models_downloads_the_tier_online_and_parses_nothing(
     [
         ["--tier", "advanced"],
         ["--tier", "advanced", "--fetch-models", "--pdf", "x.pdf", "images"],
+        ["--tier", "advanced", "--fetch-models", "--pdf-out", "x.pdf", "o", "images"],
     ],
 )
 def test_pdfs_and_fetch_models_are_exclusive(
@@ -453,7 +494,10 @@ def test_pdfs_and_fetch_models_are_exclusive(
     with pytest.raises(SystemExit) as exited:
         runner.main()
     assert exited.value.code == 2
-    assert "give one or more --pdf, or --fetch-models alone" in capsys.readouterr().err
+    assert (
+        "give one or more --pdf or --pdf-out, or --fetch-models alone"
+        in capsys.readouterr().err
+    )
 
 
 @pytest.mark.parametrize("remote", ["server_url", "title_leveling"])

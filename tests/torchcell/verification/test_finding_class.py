@@ -78,6 +78,7 @@ def test_the_registry_is_exactly_the_reclassified_rules() -> None:
         "promoter_gene_is_a_locus",
         "promoter_genes_in_the_host_gene_universe",
         "released_b_numbers_on_mg1655_annotation",
+        "released_name_containment_sgd",
         "released_tags_on_kt2440_annotation",
         "s288c_gene_containment",
         "spacer_matches_the_released_window_on_the_pinned_sequence",

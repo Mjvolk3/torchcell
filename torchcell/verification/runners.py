@@ -239,6 +239,50 @@ def run_expression_score(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Environment-series microarray log-ratio datasets (Brauer 2008): two-colour arrays of
+# a strain grown across conditions, each against one reference culture. The phenotype
+# is the log-ratio leaf EXPRESSION_DATASETS verifies, but that family's gate orients
+# every record against a deleted gene and compares one platform's gene universe, and
+# these records have neither. Each loader owns its released-value re-read, so the
+# registry dispatches to the loader's verify_build, as the score family does.
+# --------------------------------------------------------------------------- #
+def _verify_brauer_expression(dataset_root: str, data_root: str) -> VerificationReport:
+    """Brauer 2008 GSE8825: every stored record re-read against the pinned SOFT file."""
+    from torchcell.datasets.scerevisiae import brauer2008
+
+    return brauer2008.verify_build(dataset_root, data_root)
+
+
+ENVIRONMENT_EXPRESSION_DATASETS: dict[str, dict[str, Any]] = {
+    "microarray_brauer2008": {
+        "root": "data/torchcell/microarray_brauer2008",
+        "verify": _verify_brauer_expression,
+        "provenance": Provenance(
+            source_uri="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE8825",
+            citation_key="brauerCoordinationGrowthRate2008",
+            method="GSE8825 family SOFT (GPL884): log2(chemostat/reference) and the "
+            "processed channel signals per released feature name, one record per "
+            "array of a nutrient-limited chemostat at a set dilution rate",
+            page="Mol Biol Cell 19:352, Materials and Methods",
+        ),
+    }
+}
+
+
+def run_environment_expression(data_root: str) -> bool:
+    """Verify every environment-series microarray dataset (L0-L4). True if all pass."""
+    all_passed = True
+    for spec in ENVIRONMENT_EXPRESSION_DATASETS.values():
+        abs_root = osp.join(data_root, spec["root"])
+        report = cast("VerificationReport", spec["verify"](abs_root, data_root))
+        out = _write_report(report, osp.join(abs_root, "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Morphology dataset (WS6). The Ohya LMDB lives under the KG-build tree
 # (`database/data/...`), which may be owned by the KG-build user and read-only; we READ
 # it there and WRITE the report to the writable `data/torchcell/...` tree.
@@ -5334,6 +5378,7 @@ def run_all(data_root: str) -> bool:
     """Run every dataset-family verification. True only if all pass."""
     expression_ok = run_expression(data_root)
     expression_score_ok = run_expression_score(data_root)
+    environment_expression_ok = run_environment_expression(data_root)
     induction_ok = run_induction_timecourse(data_root)
     morphology_ok = run_morphology(data_root)
     morphology_ohnuki_ok = run_morphology_ohnuki(data_root)
@@ -5363,6 +5408,7 @@ def run_all(data_root: str) -> bool:
     return (
         expression_ok
         and expression_score_ok
+        and environment_expression_ok
         and induction_ok
         and morphology_ok
         and morphology_ohnuki_ok

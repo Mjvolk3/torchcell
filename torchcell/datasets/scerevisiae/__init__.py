@@ -10,6 +10,7 @@ from .auesukaree2009 import (
 from .baryshnikova2010 import SmfBaryshnikova2010Dataset as SmfBaryshnikova2010Dataset
 from .bloom2019 import Bloom2019Dataset as Bloom2019Dataset
 from .boocock2025 import Boocock2025Dataset as Boocock2025Dataset
+from .brauer2008 import MicroarrayBrauer2008Dataset as MicroarrayBrauer2008Dataset
 from .cachera2023 import BetaxanthinCachera2023Dataset as BetaxanthinCachera2023Dataset
 from .caudal2024 import (
     CaudalPanTranscriptome2024Dataset as CaudalPanTranscriptome2024Dataset,
@@ -174,6 +175,8 @@ kemmeren_datasets = ["MicroarrayKemmeren2014Dataset"]
 
 hu2007_datasets = ["MicroarrayScoreHu2007Dataset"]
 
+brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
+
 hackett2020_datasets = ["InductionTimecourseHackett2020Dataset"]
 
 vaishnav2022_datasets = ["PooledPromoterExpressionVaishnav2022Dataset"]
@@ -238,6 +241,7 @@ __all__ = (
     + nadal_ribelles_datasets
     + kemmeren_datasets
     + hu2007_datasets
+    + brauer2008_datasets
     + hackett2020_datasets
     + vaishnav2022_datasets
     + yeastphenome_datasets

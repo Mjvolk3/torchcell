@@ -104,6 +104,10 @@ LANE_ROOTS: dict[str, tuple[str, ...]] = {
         # phenotype's boolean means, so it is drawn beside the phenotypes.
         "GeneEssentialityEvidence",
         "EssentialityStatement",
+        # The released contrast columns and the per-condition fold row an mRNA-turnover
+        # phenotype carries (#1323): both are measured values, so the phenotype lane.
+        "MRNAContrastStatistics",
+        "MRNAGlobalFoldSummary",
     ),
     "experiment": ("Experiment", "ExperimentReference"),
     # ArtifactRef: the sha256-pinned pointer from a record to off-graph bytes.

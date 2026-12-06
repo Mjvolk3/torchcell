@@ -2779,6 +2779,148 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    # Guo 2018 (doi:10.1038/nbt.4147): three pooled guide+donor libraries, one dataset
+    # per released supplementary table. Each record is one released (library member,
+    # screen) cell: the average log2 fold change of that guide+donor's abundance in the
+    # screen arm over its control arm, with the source's two-tailed Z-test p-value. The
+    # Cas9 cassette at HO is in every screened strain and in the control arm, so "cas9"
+    # is a constant background gene for the L1 identity and the L4 gene rules.
+    "crispr_sgs1_tiling_guo2018": {
+        "root": "data/torchcell/crispr_sgs1_tiling_guo2018",
+        # 237 targeting members of Supplementary Data 1's 381 released rows; the 144
+        # non-targeting control rows are held out by name in dropped_records.json (a
+        # guide+donor that edits no locus has no identified perturbation to state).
+        "expected_count": 237,
+        "background_genes": frozenset({"cas9"}),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/guoHighthroughputCreationFunctional2018/"
+                "si/si4.xlsx (Supplementary Data 1, the SGS1 tiling deletion library)"
+            ),
+            citation_key="guoHighthroughputCreationFunctional2018",
+            sha256="53c6a638d502fe19193a0d649d7bcd6bd1819b7bce4518b4267f6ced5b8af480",
+            method=(
+                "One EnvironmentResponseExperiment per released targeting row. "
+                "measurement_type=log2_ratio, assay_type="
+                "pooled_competitive_growth_barcode, environment_response = the released "
+                "average log2 fold change over 2 independent library transformations, "
+                "environment_response_p_value = the released two-tailed Z-test p-value. "
+                "The release states no per-replicate log2 FC and no dispersion (only "
+                "per-replicate READ COUNTS), so the two uncertainty fields and the "
+                "derived SE are typed not_reported_by_primary gaps and nothing is "
+                "recomputed. Genotype = the released allele label (sgs1delta1_20 style) "
+                "as a ReleasedIdentifierPerturbation (released_kind=sequence_allele, "
+                "systematic_gene_name='SGS1', the only name the table gives, so no "
+                "synonym table keys the record) PLUS the constant Cas9 + NatMX cassette "
+                "at HO as a GeneAdditionPerturbation with a typed placement gap (the "
+                "AC6218 map is not released). That leaf carries no construct field, so "
+                "the released 235 nt guide+donor contig stays in the pinned mirror. "
+                "Environment = the shared media.SC_URA object (the URA3 guide+donor "
+                "plasmid's dropout) at 30 C with hydroxyurea 40 mM, duration_hours=48, "
+                "aerobicity a typed gap (the Methods state no oxygen regime). The reference "
+                "genome is the PARENT YAC2370, the strain the Cas9 cassette was "
+                "integrated into, never YAC2563, which already carries it. Reference "
+                "= the untreated arm, log2 FC 0 by the definition of "
+                "the released ratio."
+            ),
+            page=(
+                "Nat Biotechnol 2018 36:540 (doi:10.1038/nbt.4147); Supplementary Data 1 "
+                "sha256=53c6a638d502fe19193a0d649d7bcd6bd1819b7bce4518b4267f6ced5b8af480; "
+                "paper.md "
+                "sha256=d64d85ccc3e8a1ad9b30ac0366b73cea5f25356eedcbcce8f5eff962b9709657"
+            ),
+        ),
+    },
+    "crispr_sgs1_substitution_guo2018": {
+        "root": "data/torchcell/crispr_sgs1_substitution_guo2018",
+        # 114 targeting members x 4 hydroxyurea doses (5 / 10 / 20 / 40 mM) of
+        # Supplementary Data 2's 132 released rows; the 18 non-targeting control rows x
+        # 4 doses (72 cells) are held out by name in dropped_records.json.
+        "expected_count": 456,
+        "background_genes": frozenset({"cas9"}),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/guoHighthroughputCreationFunctional2018/"
+                "si/si5.xlsx (Supplementary Data 2, the Sgs1 amino-acid substitution "
+                "library at four hydroxyurea doses)"
+            ),
+            citation_key="guoHighthroughputCreationFunctional2018",
+            sha256="ce51e83d500cdaa0cab65a15499c55526919a632fb6844664811935199955cda",
+            method=(
+                "One EnvironmentResponseExperiment per released (targeting member, "
+                "hydroxyurea dose) cell: the table releases four screen blocks (5, 10, "
+                "20 and 40 mM HU) over the same 132 members, and each block's cell is "
+                "its own record rather than collapsed. measurement_type=log2_ratio, "
+                "assay_type=pooled_competitive_growth_barcode, environment_response = "
+                "the released average log2 fold change over 2 independent library "
+                "transformations, environment_response_p_value = the released two-tailed "
+                "Z-test p-value; the two uncertainty fields and the derived SE are typed "
+                "not_reported_by_primary gaps (no per-replicate log2 FC, no dispersion). "
+                "Genotype = the released residue-substitution label (Ala_H908 style) as a "
+                "ReleasedIdentifierPerturbation (released_kind=sequence_allele, "
+                "systematic_gene_name='SGS1') PLUS the constant Cas9 + NatMX cassette at "
+                "HO (typed placement gap). Environment = media.SC_URA at 30 C with "
+                "hydroxyurea at that block's dose, duration_hours=48, aerobicity a typed "
+                "gap. The reference genome is the parent YAC2370 (the Cas9 cassette is an "
+                "edit in the genotype). Reference = the untreated arm, log2 FC 0."
+            ),
+            page=(
+                "Nat Biotechnol 2018 36:540 (doi:10.1038/nbt.4147); Supplementary Data 2 "
+                "sha256=ce51e83d500cdaa0cab65a15499c55526919a632fb6844664811935199955cda; "
+                "paper.md "
+                "sha256=d64d85ccc3e8a1ad9b30ac0366b73cea5f25356eedcbcce8f5eff962b9709657"
+            ),
+        ),
+    },
+    "crispr_orf_smorf_guo2018": {
+        "root": "data/torchcell/crispr_orf_smorf_guo2018",
+        # 622 targeting members x 4 screens (essentiality, heat, HU, fluconazole) of
+        # Supplementary Data 3's 660 released rows; the 38 non-targeting rows x 4 screens
+        # (152 cells) are held out by name in dropped_records.json.
+        "expected_count": 2488,
+        "background_genes": frozenset({"cas9"}),
+        # The essentiality screen's control arm is a strain LACKING Cas9 in the same
+        # medium at the same temperature, so its 622 records carry no environmental edit
+        # (the loader's UNPERTURBED_RECORDS declares exactly that count).
+        "expected_unperturbed": 622,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/guoHighthroughputCreationFunctional2018/"
+                "si/si6.xlsx (Supplementary Data 3, the ORF/smORF 5' deletion library in "
+                "four screens)"
+            ),
+            citation_key="guoHighthroughputCreationFunctional2018",
+            sha256="ec8d0041a396992124c77f08ab8cf194fcfd0ac85d1a97013276f9fa813fc5d9",
+            method=(
+                "One EnvironmentResponseExperiment per released (targeting member, "
+                "screen) cell of the four blocks the table releases (Essentiality, Heat, "
+                "HU, FLU). measurement_type=log2_ratio, assay_type="
+                "pooled_competitive_growth_barcode, environment_response = the released "
+                "average log2 fold change over 2 independent library transformations, "
+                "environment_response_p_value = the released two-tailed Z-test p-value; "
+                "the uncertainty fields and the derived SE are typed "
+                "not_reported_by_primary gaps. Genotype = the released SYSTEMATIC name "
+                "as a CrisprDeletionPerturbation carrying the SpCas9 construct, the 20 nt "
+                "N20 spacer and the 80 nt donor split out of the released 235 nt "
+                "guide+donor contig at the Methods' own constant blocks (head 18 + N20 20 "
+                "+ sgtail 99 + donor 80 + tail 18, each constant checked on every "
+                "contig), PLUS the constant Cas9 + NatMX cassette at HO (typed placement "
+                "gap). Environment = media.SC_URA, duration_hours=48, aerobicity a typed "
+                "gap: 30 C with no edit for the essentiality screen (its control arm is a "
+                "strain lacking Cas9), 37 C for the heat screen, 30 C + hydroxyurea for "
+                "the HU screen and 30 C + fluconazole for the FLU screen. The reference "
+                "genome is the parent YAC2370, which IS the essentiality screen's "
+                "control arm (a strain lacking Cas9). Reference = the "
+                "screen's control arm, log2 FC 0."
+            ),
+            page=(
+                "Nat Biotechnol 2018 36:540 (doi:10.1038/nbt.4147); Supplementary Data 3 "
+                "sha256=ec8d0041a396992124c77f08ab8cf194fcfd0ac85d1a97013276f9fa813fc5d9; "
+                "paper.md "
+                "sha256=d64d85ccc3e8a1ad9b30ac0366b73cea5f25356eedcbcce8f5eff962b9709657"
+            ),
+        ),
+    },
 }
 
 

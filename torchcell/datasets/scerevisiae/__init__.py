@@ -26,6 +26,13 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .guo2018 import (
+    CrisprOrfSmorfDeletionGuo2018Dataset as CrisprOrfSmorfDeletionGuo2018Dataset,
+)
+from .guo2018 import (
+    CrisprSgs1SubstitutionGuo2018Dataset as CrisprSgs1SubstitutionGuo2018Dataset,
+)
+from .guo2018 import CrisprSgs1TilingGuo2018Dataset as CrisprSgs1TilingGuo2018Dataset
 from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
 )
@@ -172,6 +179,12 @@ nadal_ribelles_datasets = ["NadalRibellesPerturbSeq2025Dataset"]
 
 kemmeren_datasets = ["MicroarrayKemmeren2014Dataset"]
 
+guo2018_datasets = [
+    "CrisprSgs1TilingGuo2018Dataset",
+    "CrisprSgs1SubstitutionGuo2018Dataset",
+    "CrisprOrfSmorfDeletionGuo2018Dataset",
+]
+
 hu2007_datasets = ["MicroarrayScoreHu2007Dataset"]
 
 hackett2020_datasets = ["InductionTimecourseHackett2020Dataset"]
@@ -238,6 +251,7 @@ __all__ = (
     + nadal_ribelles_datasets
     + kemmeren_datasets
     + hu2007_datasets
+    + guo2018_datasets
     + hackett2020_datasets
     + vaishnav2022_datasets
     + yeastphenome_datasets

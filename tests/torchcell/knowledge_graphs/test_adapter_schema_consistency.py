@@ -9,7 +9,7 @@ method table and that every experiment type in the schema's registry that a mapp
 dataset produces has a phenotype node class.
 
 Also here, because both are properties of the conf enable-lists read as a whole:
-``MULTI_CLASS_MODULE_CONFS``, the literal class-to-conf table of the nine adapter modules
+``MULTI_CLASS_MODULE_CONFS``, the literal class-to-conf table of the ten adapter modules
 that serve more than one dataset class (issue #743), and the dangling-edge rule that
 replaced the environment-perturbation exclusivity rule once the two node lanes became a
 partition (issue #756).
@@ -200,7 +200,7 @@ def test_every_mapped_dataset_fingerprints_the_conf_its_adapter_loads(
     builtin ``open`` shadowed in its module, so construction stops at the first file it
     opens, which is its conf (every adapter opens the conf before touching the dataset).
     That runtime path is compared with what ``dataset_adapter_files`` resolves from the
-    class source. Eight modules serve several dataset classes each, so a module-level
+    class source. Nine modules serve several dataset classes each, so a module-level
     resolution fails here for every class after the first.
     """
     resolved: dict[str, str] = {}
@@ -227,7 +227,7 @@ def test_every_mapped_dataset_fingerprints_the_conf_its_adapter_loads(
     assert resolved == opened
 
 
-#: The nine adapter modules that serve more than one dataset class, and the conf each
+#: The ten adapter modules that serve more than one dataset class, and the conf each
 #: class binds (issue #743). Pinned as a literal table rather than derived, because the
 #: defect was a resolution that silently handed every class the module's FIRST conf: a
 #: derived expectation would have agreed with it. Measured 2026-10-09 by
@@ -246,6 +246,14 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
         "CellYieldDeChiara2022Dataset": "cell_yield_dechiara2022_adapter.yaml",
         "DoublingTimeDeChiara2022Dataset": "doubling_time_dechiara2022_adapter.yaml",
         "LifeCycleDeChiara2022Dataset": "life_cycle_dechiara2022_adapter.yaml",
+    },
+    # Guo 2018 (added 2026-11-30): three guide+donor libraries, one module.
+    "guo2018_adapter.py": {
+        "CrisprOrfSmorfDeletionGuo2018Dataset": "crispr_orf_smorf_guo2018_adapter.yaml",
+        "CrisprSgs1SubstitutionGuo2018Dataset": (
+            "crispr_sgs1_substitution_guo2018_adapter.yaml"
+        ),
+        "CrisprSgs1TilingGuo2018Dataset": "crispr_sgs1_tiling_guo2018_adapter.yaml",
     },
     "hillenmeyer2008_adapter.py": {
         "HetHillenmeyer2008Dataset": "het_hillenmeyer2008_adapter.yaml",
@@ -303,8 +311,8 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
 }
 
 
-def test_the_multi_class_modules_are_exactly_these_nine() -> None:
-    """A tenth multi-class module, or a class added to one of the nine, lands here.
+def test_the_multi_class_modules_are_exactly_these_ten() -> None:
+    """An eleventh multi-class module, or a class added to one of the nine, lands here.
 
     Both directions: every class the table names resolves to the files the table states,
     AND the classes that SHARE an adapter module are exactly the ones it names. So a new

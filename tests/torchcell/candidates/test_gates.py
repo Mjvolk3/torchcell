@@ -358,6 +358,85 @@ def test_every_set_a_host_resolves_to_is_declared_annotated() -> None:
     assert sets <= gates.ANNOTATED_ASSEMBLY_SETS
 
 
+ISOLATES = {"YJM975": "YBA", "YPS128": "AKN"}
+
+
+def test_g2_stated_hosts_resolve_by_token_then_by_isolate_name(tier: Path) -> None:
+    """A row that names no host takes the strains the paper states: a token match
+    resolves as the token, an exact Peter 2018 isolate name resolves to that member.
+    """
+    row = yeast_row(why="a panel of isolates", seq_basis="reference-only")
+    assert gates.hosts_named(row) == ()
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("BY4743 (S288C)", "YJM975", "YJM975"),
+        isolates=ISOLATES,
+    )
+    assert (run.result.outcome, run.record.outcome) == ("pass", "resolvable_readable")
+    assert [(h.name, h.assembly_set, h.member) for h in run.record.hosts] == [
+        ("S288C", SGD_S288C_R64, None),
+        ("YJM975", PETER2018_1011, "YBA"),
+    ]
+    assert run.result.reason.endswith(
+        "YJM975 -> peter2018_1011_assemblies member YBA (matched by isolate name) "
+        "resolves and reads"
+    )
+
+
+def test_g2_a_stated_host_the_gate_cannot_place_blocks_and_is_named(tier: Path) -> None:
+    """An unplaced strain is never skipped: one unknown isolate blocks the panel,
+    and a near miss of an isolate name is not a match.
+    """
+    row = yeast_row(why="a panel of isolates", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("YPS128", "YJM975_1b", "DBY7286"),
+        isolates=ISOLATES,
+    )
+    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "provision")
+    assert [(h.name, h.assembly_set) for h in run.record.hosts] == [
+        ("YPS128", PETER2018_1011),
+        ("YJM975_1b", None),
+        ("DBY7286", None),
+    ]
+    assert "DBY7286 has no assembly set" in run.result.reason
+
+
+def test_g2_a_mosaic_with_more_than_two_stated_parents_is_refused(tier: Path) -> None:
+    row = yeast_row(why="four-founder cross", genotypes="g")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("YPS128", "YJM975", "RM11-1a"),
+        isolates=ISOLATES,
+    )
+    assert (run.result.outcome, run.record.outcome) == ("fail", "absent_unnamed")
+    assert run.result.reason == (
+        "haplotype_mosaic: 3 parent(s) named (YPS128, YJM975, RM11-1a); "
+        "a mosaic needs exactly two"
+    )
+
+
+def test_g2_a_stated_host_without_a_public_genome_refuses_the_row(tier: Path) -> None:
+    row = yeast_row(why="a cross", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("YPS128", "4CAR1"),
+        isolates=ISOLATES,
+    )
+    assert (run.result.outcome, run.record.outcome) == (
+        "fail",
+        "absent_no_public_genome",
+    )
+
+
 def test_g2_unnamed_aggregation_is_unmeasured(tier: Path) -> None:
     """An aggregation with no host is resolved per source study, not refused."""
     row = bacteria_row(why="many studies", seq_basis="reference-only", citation="c")

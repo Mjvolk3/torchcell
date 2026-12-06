@@ -91,6 +91,7 @@ class Context:
         root_free_gb: Callable[[], float] | None = None,
     ):
         """Stamp the invocation with a run id and the pipeline's git state."""
+        stage_defs.pin_prompts()
         self.config = config
         self.runner = runner
         self.sleep = sleep

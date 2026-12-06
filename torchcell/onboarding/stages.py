@@ -11,6 +11,7 @@ because the model said it finished. Prompts live in ``prompts/<stage>.md`` and a
 the place to improve a stage.
 """
 
+import functools
 import json
 import os
 import re
@@ -34,6 +35,29 @@ from torchcell.onboarding.supplements import check_supplements, key_dir_for_doi
 PROMPTS = Path(__file__).parent / "prompts"
 REPO = Path(__file__).parents[2]
 PR_TEMPLATE = PROMPTS / "pr_template.md"
+SKILL = REPO / ".claude/skills/add-dataset/SKILL.md"
+
+
+@functools.cache
+def pinned(path: Path) -> str:
+    """A prompt file's text as it stood when this process first read it."""
+    return path.read_text()
+
+
+def pin_prompts() -> int:
+    """Read every prompt file now, so a later edit on disk cannot reach this run.
+
+    A batch runs for hours from a checkout that changes whenever a branch lands.
+    A prompt read after such a change can name a field the running code does not
+    supply (the batch of 2026-12-04 ended on ``KeyError: 'scratch_dir'``), so a
+    batch pins the prompts beside the code it loaded.
+    """
+    paths = [*sorted(PROMPTS.glob("*.md")), SKILL]
+    for path in paths:
+        pinned(path)
+    return len(paths)
+
+
 LIBRARY_DIRNAME = "torchcell-library"
 RAW_DIRNAME = "torchcell-raw"
 
@@ -106,11 +130,11 @@ class Stage(BaseModel):
             "register_step": register_step(run),
             "scratch_dir": str(scratch_dir(c.slug)),
         }
-        text = (PROMPTS / "candidate.md").read_text() + "\n"
-        text += (PROMPTS / f"{self.name}.md").read_text()
+        text = pinned(PROMPTS / "candidate.md") + "\n"
+        text += pinned(PROMPTS / f"{self.name}.md")
         text = text.format(**fields)
         if self.name is StageName.pr:
-            text += PR_TEMPLATE.read_text()
+            text += pinned(PR_TEMPLATE)
         return text
 
 
@@ -162,7 +186,7 @@ def system_prompt(*, lean: bool = False) -> str:
     brief that stands in for it.
     """
     parts = ["rules.md", "lessons.md"] + (["project.md"] if lean else [])
-    text = "\n".join((PROMPTS / name).read_text() for name in parts)
+    text = "\n".join(pinned(PROMPTS / name) for name in parts)
     return text + "\n" + skill_text()
 
 
@@ -173,7 +197,7 @@ def skill_text() -> str:
     here means the pipeline follows the same text, and an edit to the skill
     reaches the next run.
     """
-    body = (REPO / ".claude/skills/add-dataset/SKILL.md").read_text()
+    body = pinned(SKILL)
     return body.split("---", 2)[2].lstrip()
 
 
@@ -693,9 +717,7 @@ def check_build(run: CandidateRun) -> CheckResult:
 
 def pr_headings() -> list[str]:
     """The section headings every dataset pull request body must carry."""
-    return [
-        line for line in PR_TEMPLATE.read_text().splitlines() if line.startswith("## ")
-    ]
+    return [line for line in pinned(PR_TEMPLATE).splitlines() if line.startswith("## ")]
 
 
 def check_pr(run: CandidateRun) -> CheckResult:

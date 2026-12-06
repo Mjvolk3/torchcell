@@ -581,6 +581,28 @@ ANNOTATED_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
 )
 
 
+#: Peter 2018 Table S1 in the tier: every isolate's name and its standardized name,
+#: which is also its assembly's member name in the tarball.
+PETER2018_STRAIN_TABLE: Final = "41586_2018_30_MOESM3_ESM.xls"
+
+Isolates = Mapping[str, str]
+
+
+def peter2018_isolates(data_root: str, *, verify: bool = True) -> dict[str, str]:
+    """Isolate name to standardized name for the 1,011 isolates (Peter 2018 Table S1)."""
+    import pandas as pd
+
+    path = resolve(
+        PETER2018_1011, PETER2018_STRAIN_TABLE, verify=verify, data_root=data_root
+    )
+    table = pd.read_excel(path, sheet_name="Table S1", header=3)
+    pairs = table[["Isolate name", "Standardized name"]].dropna()
+    return {
+        str(name).strip(): str(member).strip()
+        for name, member in pairs.itertuples(index=False)
+    }
+
+
 def hosts_named(row: CandidateRow) -> tuple[str, ...]:
     """Host names the row's text names, in :data:`HOSTS` order, for the row's organism."""
     if row.organism not in _ORGANISM_OF_TABLE_ROW:
@@ -630,12 +652,37 @@ def probe_host(name: str, data_root: str, *, verify: bool = True) -> G2Host:
     )
 
 
+def probe_named(
+    name: str, organism: str, data_root: str, isolates: Isolates, *, verify: bool = True
+) -> G2Host:
+    """Resolve one strain name the paper gives, stated outside the row's text.
+
+    A name a host token matches resolves as that token does. A name that is exactly
+    an isolate name of Peter 2018 Table S1 resolves to that member of the 1,011
+    assemblies; the match is by name alone and the verdict records the member. Any
+    other name has no assembly set in the tier, so the row is blocked until one is
+    deposited: a strain the gate cannot place is never skipped.
+    """
+    token = next(
+        (h for h in HOSTS if h.organism == organism and re.search(h.pattern, name)),
+        None,
+    )
+    if token is not None:
+        return probe_host(token.name, data_root, verify=verify)
+    if organism == "S. cerevisiae" and name in isolates:
+        panel = probe_host("RM11-1a", data_root, verify=verify)
+        return panel.model_copy(update={"name": name, "member": isolates[name]})
+    return G2Host(name=name, assembly_set=None, resolvable=False, readable=False)
+
+
 def evaluate_g2(
     row: CandidateRow,
     data_root: str,
     *,
     source_kind: SourceKind | None,
     verify: bool = True,
+    stated_hosts: tuple[str, ...] = (),
+    isolates: Isolates | None = None,
 ) -> GateRun:
     """Resolve every host the row names; the worst host decides (plan decision 5).
 
@@ -649,6 +696,10 @@ def evaluate_g2(
     """
     branch = g2_branch(row)
     names = hosts_named(row)
+    if stated_hosts:
+        return _g2_with_stated_hosts(
+            row, names, stated_hosts, data_root, isolates, verify=verify
+        )
     if not names and source_kind == "aggregation":
         return GateRun(
             result=unmeasured(
@@ -678,6 +729,47 @@ def evaluate_g2(
     )
 
 
+def _g2_with_stated_hosts(
+    row: CandidateRow,
+    row_names: tuple[str, ...],
+    stated: tuple[str, ...],
+    data_root: str,
+    isolates: Isolates | None,
+    *,
+    verify: bool,
+) -> GateRun:
+    """G2 over the row's hosts plus the strain names the paper states.
+
+    A mosaic still needs exactly two parents; any other count is refused with the
+    count, since a panel with more founders has no declared representation.
+    """
+    branch = g2_branch(row)
+    table = isolates if isolates is not None else {}
+    hosts = [probe_host(n, data_root, verify=verify) for n in row_names]
+    seen = {h.name for h in hosts}
+    for name in stated:
+        host = probe_named(name, row.organism, data_root, table, verify=verify)
+        if host.name not in seen:
+            hosts.append(host)
+            seen.add(host.name)
+    if branch == "haplotype_mosaic" and len(hosts) != 2:
+        record = G2Record(branch=branch, outcome="absent_unnamed", hosts=tuple(hosts))
+        reason = (
+            f"{branch}: {len(hosts)} parent(s) named "
+            f"({', '.join(h.name for h in hosts)}); a mosaic needs exactly two"
+        )
+    else:
+        record = G2Record(
+            branch=branch, outcome=worst_g2_outcome(tuple(hosts)), hosts=tuple(hosts)
+        )
+        reason = f"{branch}: " + "; ".join(_host_phrase(h) for h in hosts)
+    outcome, kind = G2_GATE[record.outcome]
+    return GateRun(
+        result=GateResult(gate="G2", outcome=outcome, reason=reason, blocked_kind=kind),
+        record=record,
+    )
+
+
 def _host_phrase(host: G2Host) -> str:
     if not host.public:
         return f"{host.name} has no public genome (refused: FASTA and GFF required)"
@@ -693,6 +785,11 @@ def _host_phrase(host: G2Host) -> str:
     if not host.readable:
         return (
             f"{host.name} -> {host.assembly_set} resolves but no genome class reads it"
+        )
+    if host.member is not None:
+        return (
+            f"{host.name} -> {host.assembly_set} member {host.member} "
+            "(matched by isolate name) resolves and reads"
         )
     return f"{host.name} -> {host.assembly_set} resolves and reads"
 

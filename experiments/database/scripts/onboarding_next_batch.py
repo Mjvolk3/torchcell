@@ -50,17 +50,23 @@ def ready_rows() -> list[dict[str, str]]:
             if tree & set(v["collections"]) and v["key"] in group_pdf  # type: ignore[call-overload]
         ]
     )
-    batched = {
-        norm(r["doi"])
+    earlier = [
+        r
         for path in HERE.glob("onboarding_yeast_batch_*.json")
         for r in json.loads(path.read_text())
-    }
+    ]
+    batched = {norm(r["doi"]) for r in earlier}
+    # The table's DOI for a row can differ from the one an earlier batch ran it
+    # under (Teyssonniere 2024 was drawn twice that way), so the row name counts too.
+    batched_slugs = {r.get("slug") or slugify(r["row_name"]) for r in earlier}
     out = []
     for rank, c in enumerate(rows, start=1):
         url = c.url
         doi = norm(
             url.split("doi.org/", 1)[1] if "doi.org/" in url else fixed[url]["doi"]
         )
+        if slugify(c.name) in batched_slugs:
+            continue
         if doi and doi in filed and doi not in served and doi not in batched:
             out.append(
                 {

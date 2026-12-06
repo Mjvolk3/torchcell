@@ -378,6 +378,11 @@ class G2Host(_Frozen):
         description="a public genome exists for the strain, in the tier or not; "
         "False refuses the candidate",
     )
+    member: str | None = Field(
+        default=None,
+        description="the member of the set the host was matched to by name (a "
+        "Peter 2018 standardized name), when the host is one member of a panel",
+    )
     annotated: bool | None = Field(
         default=None,
         description="the set holds a gene annotation (GFF) on its sequence (FASTA); "

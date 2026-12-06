@@ -388,6 +388,12 @@ from .synth_leth_db_adapter import (
 from .teteneva2024_adapter import (
     RbTnseqTeteneva2024Adapter as RbTnseqTeteneva2024Adapter,
 )
+from .teyssonniere2024_proteome_adapter import (
+    ProteomeTeyssonniere2024Adapter as ProteomeTeyssonniere2024Adapter,
+)
+from .teyssonniere2024_proteome_detection30_adapter import (
+    ProteomeDetection30Teyssonniere2024Adapter as ProteomeDetection30Teyssonniere2024Adapter,
+)
 from .thompson2019_valerolactam_growth_adapter import (
     LactamGrowthRateThompson2019Adapter as LactamGrowthRateThompson2019Adapter,
 )
@@ -510,6 +516,8 @@ proteome_metabolome_adapters = [
     "ProteomeMuenzner2024Adapter",
     "ProteinTurnoverMuenzner2024Adapter",
     "ProteomeTimecourseMuenzner2024Adapter",
+    "ProteomeTeyssonniere2024Adapter",
+    "ProteomeDetection30Teyssonniere2024Adapter",
     "AminoAcidMulleder2016Adapter",
     "AminoAcidCooper2010Adapter",
 ]

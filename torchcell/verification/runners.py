@@ -1149,6 +1149,49 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="Nature 630:149; Supplementary Table 13",
         ),
     },
+    # Teyssonniere 2024: 940 Peter isolates plus the release's own Reference (FY4)
+    # column, in two released matrices (80% and 30% detection). The reference is that
+    # one measured strain, so the gate (the loader module's ``verify_build``) holds the
+    # cells without a reference key to the build ledger's count; the L4 is the isolate
+    # overlap and genotype agreement with the built Caudal 2024 store.
+    "proteome_teyssonniere2024": {
+        "root": "data/torchcell/proteome_teyssonniere2024",
+        "expected_count": 941,
+        "verify_build_module": "torchcell.datasets.scerevisiae.teyssonniere2024",
+        "provenance": Provenance(
+            source_uri=(
+                "https://zenodo.org/api/records/10567083/files/data_upload.zip/content"
+            ),
+            citation_key="teyssonniereSpecieswideQuantitativeTranscriptomes2024",
+            sha256="a44335e5d9174a14bd67687df4f4e86c535d0eb52132b61201b539c0ab6fea38",
+            method=(
+                "Scanning SWATH-MS (DIA-NN 1.8 MaxLFQ, precursor batch corrected), the "
+                "630-protein matrix (80% detection); one sample per strain column vs "
+                "the release's own Reference (FY4) column; genotype vs S288C from "
+                "Peter 2018"
+            ),
+            page="doi:10.1073/pnas.2319211121; Zenodo record 10567083 data_upload.zip",
+        ),
+    },
+    "proteome_detection30_teyssonniere2024": {
+        "root": "data/torchcell/proteome_detection30_teyssonniere2024",
+        "expected_count": 941,
+        "verify_build_module": "torchcell.datasets.scerevisiae.teyssonniere2024",
+        "provenance": Provenance(
+            source_uri=(
+                "https://zenodo.org/api/records/10567083/files/data_upload.zip/content"
+            ),
+            citation_key="teyssonniereSpecieswideQuantitativeTranscriptomes2024",
+            sha256="a44335e5d9174a14bd67687df4f4e86c535d0eb52132b61201b539c0ab6fea38",
+            method=(
+                "Scanning SWATH-MS (DIA-NN 1.8 MaxLFQ, precursor batch corrected), the "
+                "887-protein matrix (30% detection); one sample per strain column vs "
+                "the release's own Reference (FY4) column; genotype vs S288C from "
+                "Peter 2018"
+            ),
+            page="doi:10.1073/pnas.2319211121; Zenodo record 10567083 data_upload.zip",
+        ),
+    },
     # A wild-type drug screen: one record per drug-treated run and per DMSO run (one
     # well each, #1178) against the mean of the DMSO runs, no gene perturbation at all. The gate is the loader module's
     # ``verify_build`` (it re-reads the deposited report), named by

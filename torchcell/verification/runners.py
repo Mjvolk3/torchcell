@@ -1264,6 +1264,34 @@ RNASEQ_DATASETS: dict[str, dict[str, Any]] = {
             page="Nat. Commun. 16 (2025), doi:10.1038/s41467-025-57600-4; FC_genotype.Rdata",
         ),
     },
+    # Dong 2021: the four MAGIC SAM-biosensor strains (WT, R1, R2, R3), three biological
+    # replicates each. One record per sequenced LIBRARY, so L1 is `replicate_groups`
+    # (the three WT libraries carry no perturbation, hence no strain id to key on), and
+    # every record names its library by the release's own column label (WT-1 ... R3-3).
+    # Released: 12 library columns x 7,127 gene rows; stored: 12 records, no drop.
+    "rnaseq_dong2021": {
+        "root": "data/torchcell/rnaseq_dong2021",
+        "expected_count": 12,
+        "replicate_aware": True,
+        "replicate_id_per_library": True,
+        "provenance": Provenance(
+            source_uri="https://doi.org/10.1016/j.ymben.2021.03.005",
+            citation_key="dongIdentificationNovelMetabolic2021",
+            sha256="ab1566b84cfde8ed23d640a66d372ea38bf6f206d9bcdf0dafb726982b69aa80",
+            method=(
+                "Dong 2021 Supplementary Data File 1: one record per RNA-seq library "
+                "of the bAID6-SAM-VP16 biosensor strain and its three rounds of "
+                "integrated MAGIC CRISPRa cassettes (SNZ3, RFC4, RPS18B); "
+                "expression_count is the library's 'Read counts' column verbatim over "
+                "all 7,127 released rows, expression_tpm is computed here from it and "
+                "the release's own Length column, n_mapped_reads is the 'Total reads' "
+                "sheet's 'Mapped reads' cell"
+            ),
+            page=(
+                "Metab. Eng. 66:319; si/si2.xlsx sheets 'Read counts' and 'Total reads'"
+            ),
+        ),
+    },
     # The two bacterial compendia. Both release one row per sequenced LIBRARY, so L1 is
     # `replicate_groups` (`replicate_aware`), and L4 is the pinned strain's locus-tag
     # universe. `min_containment` is 1.0 where every measured id must be a locus of the

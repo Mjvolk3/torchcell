@@ -1653,3 +1653,321 @@ def test_an_archived_page_whose_files_were_never_captured_names_them(
     ]
     assert result.manual_url == page
     assert result.unretrieved == [f"yea3927-sup-0002-tables2.xlsx ({f1}; not archived)"]
+
+
+# -- archive index by DOI suffix (HighWire supplement folders) ---------------------
+
+GR_DOI = "10.1101/gr.129213.111"
+GR_PREFIX = "genome.cshlp.org/content/suppl/"
+GR_FOLDER = "https://genome.cshlp.org/content/suppl/2012/01/26/gr.129213.111.DC1"
+GR_XLSX = f"{GR_FOLDER}/Supplementary_Tables.xlsx"
+GR_PDF = "http://genome.cshlp.org:80/content/suppl/2012/01/26/gr.129213.111.DC1/Sup.pdf"
+#: The token inside another paper's folder and file names, and a longer token.
+GR_DECOYS = (
+    "https://genome.cshlp.org/content/suppl/2015/03/03/gr.200001.115.DC1/"
+    "cites_gr.129213.111.pdf",
+    "https://genome.cshlp.org/content/suppl/2013/05/05/gr.129213.1112.DC1/x.pdf",
+    "https://genome.cshlp.org/content/suppl/2013/05/05/xgr.129213.111.DC1/x.pdf",
+)
+
+
+def _index_cdx(
+    prefix: str, token: str, rows: list[tuple[str, str, str]]
+) -> tuple[tuple[str, str], httpx.Response]:
+    """The prefix-query answer: ``(timestamp, original, mimetype)`` rows."""
+    body: list[list[str]] = []
+    if rows:
+        body = [list(wb.CDX_FIELDS)] + [
+            [ts, orig, mime, "200", "DIGEST", "1"] for ts, orig, mime in rows
+        ]
+    return ("GET", wb.cdx_prefix_query_url(prefix, token)), httpx.Response(
+        200, json=body
+    )
+
+
+def _cshl_routes(
+    rows: list[tuple[str, str, str]],
+) -> dict[tuple[str, str], httpx.Response]:
+    routes = _no_pmc("10.1101%2Fgr.129213.111")
+    routes.update(
+        [
+            _crossref(
+                GR_DOI,
+                {
+                    "member": "246",
+                    "publisher": "Cold Spring Harbor Laboratory",
+                    "type": "journal-article",
+                },
+            ),
+            _index_cdx(GR_PREFIX, "gr.129213.111", rows),
+        ]
+    )
+    return routes
+
+
+def test_archive_index_host_table_lookup_and_token() -> None:
+    gr = cs.archive_index_host("10.1101/GR.129213.111")
+    assert gr is not None
+    assert (gr.host, gr.token(GR_DOI)) == ("genome.cshlp.org", "gr.129213.111")
+    assert cs.archive_index_host("10.1093/nar/x") is None
+    assert cs.archive_index_host("10.1101/2020.01.01.123456") is None  # bioRxiv
+    for entry in cs.ARCHIVE_INDEX_HOSTS:
+        assert cs.archive_index_host(entry.tested_doi) is entry
+        assert not entry.host.startswith("www.")
+    pnas = cs.archive_index_host("10.1073/pnas.1318100110")
+    assert pnas is not None
+    assert (pnas.token("10.1073/pnas.1318100110"), pnas.prefix) == (
+        "1318100110",
+        "pnas.org/content/pnas/suppl/",
+    )
+    assert gr.prefix == "genome.cshlp.org/content/suppl/"
+    odd = pnas.model_copy(update={"doi_prefix": "10.1073/"})
+    with pytest.raises(ValueError, match="does not start with 'pnas.'"):
+        odd.token("10.1073/other.1")
+
+
+#: (DOI, a URL the live index listed on 2026-12-07, the file name taken from it)
+LIVE_FOLDER_URLS = [
+    (
+        "10.1101/gad.1241204",
+        "https://genesdev.cshlp.org/content/suppl/2004/10/15/gad.1241204.DC1/"
+        "HieronymousSuppData1.xls",
+        "HieronymousSuppData1.xls",
+    ),
+    (
+        "10.1261/rna.720308",
+        "https://rnajournal.cshlp.org/content/suppl/2007/12/19/rna.720308.DC1/"
+        "TABLE_S7r.pdf",
+        "TABLE_S7r.pdf",
+    ),
+    (
+        "10.1073/pnas.1318100110",
+        "https://www.pnas.org/content/pnas/suppl/2013/10/23/1318100110.DCSupplemental/"
+        "sd03.xlsx",
+        "sd03.xlsx",
+    ),
+    (
+        "10.1534/genetics.113.155515",
+        "https://www.genetics.org/content/suppl/2013/09/11/genetics.113.155515.DC1/"
+        "TableS1.pdf",
+        "TableS1.pdf",
+    ),
+    (
+        "10.1534/g3.115.019174",
+        "https://www.g3journal.org/content/suppl/2015/07/14/g3.115.019174.DC1/"
+        "019174SI.pdf",
+        "019174SI.pdf",
+    ),
+    (
+        "10.1091/mbc.e13-05-0264",  # a lower-cased DOI still names the folder
+        "http://www.molbiolcell.org:80/content/suppl/2013/10/07/mbc.E13-05-0264v1.DC1/"
+        "mc-E13-05-0264-s03.xlsx",
+        "mc-E13-05-0264-s03.xlsx",
+    ),
+]
+
+
+@pytest.mark.parametrize(("doi", "url", "name"), LIVE_FOLDER_URLS)
+def test_every_host_entry_takes_the_folder_shape_its_index_listed(
+    doi: str, url: str, name: str
+) -> None:
+    entry = cs.archive_index_host(doi)
+    assert entry is not None
+    assert entry.folder_file(url, entry.token(doi)) == name
+
+
+def test_host_entries_refuse_neighboring_folders() -> None:
+    mbc = cs.archive_index_host("10.1091/mbc.E13-05-0264")
+    pnas = cs.archive_index_host("10.1073/pnas.1318100110")
+    assert mbc is not None and pnas is not None
+    root = "http://www.molbiolcell.org/content/suppl/2013/10/07"
+    for folder in (
+        "mbc.E13-05-02640v1.DC1",
+        "mbc.E13-05-0264v1",
+        "mbc.E13-05-0264x.DC1",
+    ):
+        assert mbc.folder_file(f"{root}/{folder}/s1.xlsx", "mbc.E13-05-0264") is None
+    old_root = (
+        "https://www.pnas.org/content/suppl/2013/10/23/1318100110.DCSupplemental/s.pdf"
+    )
+    assert pnas.folder_file(old_root, "1318100110") is None  # untested root
+
+
+def test_folder_file_takes_only_files_directly_in_the_dois_folder() -> None:
+    gr = cs.archive_index_host(GR_DOI)
+    assert gr is not None
+    token = gr.token(GR_DOI)
+    assert gr.folder_file(GR_XLSX, token) == "Supplementary_Tables.xlsx"
+    assert gr.folder_file(GR_PDF, token) == "Sup.pdf"  # http, port 80
+    assert gr.folder_file(f"{GR_FOLDER}/Table%20S1.xls", token) == "Table S1.xls"
+    for url in (
+        GR_FOLDER,  # the folder page
+        f"{GR_FOLDER}/",
+        f"{GR_FOLDER}/sub/x.pdf",  # nested below the folder
+        f"{GR_XLSX}?download=true",
+        "https://genesdev.cshlp.org/content/suppl/2012/01/26/gr.129213.111.DC1/x.pdf",
+        *GR_DECOYS,
+    ):
+        assert gr.folder_file(url, token) is None, url
+
+
+def test_archive_index_captures_the_folder_files_and_skips_page_and_decoys(
+    server: Any, tmp_path: Path
+) -> None:
+    key_dir = _key(tmp_path, "sharifpoor2012", GR_DOI)
+    xlsx = b"PK\x03\x04 the tables"
+    pdf = b"%PDF figures"
+    rows = [
+        ("20220122015345", GR_FOLDER, "text/html"),
+        ("20220122015451", GR_PDF, "application/pdf"),
+        ("20231123121452", GR_XLSX, "application/vnd.ms-excel"),
+        ("20220122015500", f"{GR_FOLDER}/index.html", "text/html"),
+        *(("20200101000000", url, "application/pdf") for url in GR_DECOYS),
+    ]
+    routes = _cshl_routes(rows)
+    routes.update(
+        [
+            _capture("20220122015451", GR_PDF, pdf, "application/pdf"),
+            _capture("20231123121452", GR_XLSX, xlsx),
+        ]
+    )
+    srv = server(routes)
+    request = cs.KeyRequest(citation_key="sharifpoor2012")
+    result = cs.capture_key(cs.make_client(), tmp_path, request, now=NOW)
+    assert result.outcome == cs.SiOutcome.CAPTURED
+    assert result.routes_tried == [
+        "pmc_cloud:not_found",
+        "publisher:manual",
+        "archive_index:files",
+    ]
+    assert result.route == "archive_index"
+    assert [
+        (f.path, f.original_filename, f.archive_snapshot, f.sha256)
+        for f in result.files
+    ] == [
+        ("si/si1.pdf", "Sup.pdf", "20220122015451", _sha(pdf)),
+        ("si/si2.xlsx", "Supplementary_Tables.xlsx", "20231123121452", _sha(xlsx)),
+    ]
+    assert result.detail == (
+        "the archive index lists 2 Genome Research supplement files for "
+        "gr.129213.111 under genome.cshlp.org/content/suppl/ (5 other captures "
+        "skipped); stored 2 of the 2 listed"
+    )
+    assert (key_dir / "si" / "si2.xlsx").read_bytes() == xlsx
+    record = json.loads((key_dir / "manifest.json").read_text())["files"][-1]
+    assert record["original_filename"] == "Supplementary_Tables.xlsx"
+    assert record["retrieval"] == {
+        "method": "internet_archive",
+        "source_url": f"https://web.archive.org/web/20231123121452id_/{GR_XLSX}",
+        "retriever": "torchcell.literature.retrieve.internet_archive",
+        "params": {"url": GR_XLSX, "timestamp": "20231123121452"},
+        "sha256": _sha(xlsx),
+        "retrieved_at": NOW,
+        "last_check": None,
+    }
+    # no decoy and no page was ever read from the archive
+    assert [u for _, u in srv.seen if "id_/" in u] == [
+        wb.id_url("20220122015451", GR_PDF),
+        wb.id_url("20231123121452", GR_XLSX),
+    ]
+    # a rerun resolves the same files, reads no capture and rewrites nothing
+    before = (key_dir / "manifest.json").read_bytes()
+    srv.seen.clear()
+    again = cs.capture_key(cs.make_client(), tmp_path, request, now=NOW)
+    assert again.outcome == cs.SiOutcome.PRESENT
+    assert again.already_recorded == 2
+    assert [u for _, u in srv.seen if "id_/" in u] == []
+    assert (key_dir / "manifest.json").read_bytes() == before
+
+
+def test_archive_index_never_overwrites_an_unrecorded_file(
+    server: Any, tmp_path: Path
+) -> None:
+    key_dir = _key(tmp_path, "sharifpoor2012", GR_DOI)
+    (key_dir / "si").mkdir()
+    (key_dir / "si" / "si1.xlsx").write_bytes(b"a hand deposit")
+    xlsx = b"PK\x03\x04 the tables"
+    routes = _cshl_routes([("20231123121452", GR_XLSX, "application/octet-stream")])
+    routes.update([_capture("20231123121452", GR_XLSX, xlsx)])
+    server(routes)
+    result = cs.capture_key(
+        cs.make_client(),
+        tmp_path,
+        cs.KeyRequest(citation_key="sharifpoor2012"),
+        now=NOW,
+    )
+    assert result.outcome == cs.SiOutcome.CAPTURED
+    assert [f.path for f in result.files] == ["si/si2.xlsx"]
+    assert (key_dir / "si" / "si1.xlsx").read_bytes() == b"a hand deposit"
+    assert (key_dir / "si" / "si2.xlsx").read_bytes() == xlsx
+
+
+def test_an_archive_index_stub_capture_is_named_not_stored(
+    server: Any, tmp_path: Path
+) -> None:
+    key_dir = _key(tmp_path, "sharifpoor2012", GR_DOI)
+    routes = _cshl_routes(
+        [
+            ("20220122015451", GR_PDF, "application/pdf"),
+            ("20231123121452", GR_XLSX, "application/octet-stream"),
+        ]
+    )
+    routes.update(
+        [
+            _capture("20220122015451", GR_PDF, b"%PDF figures", "application/pdf"),
+            _capture("20231123121452", GR_XLSX, b"<html>Not Found</html>", "text/html"),
+        ]
+    )
+    server(routes)
+    result = cs.capture_key(
+        cs.make_client(),
+        tmp_path,
+        cs.KeyRequest(citation_key="sharifpoor2012"),
+        now=NOW,
+    )
+    assert result.outcome == cs.SiOutcome.PARTIAL
+    assert [f.path for f in result.files] == ["si/si1.pdf"]
+    assert len(result.unretrieved) == 1
+    assert result.unretrieved[0].startswith(
+        "Supplementary_Tables.xlsx (https://web.archive.org/web/20231123121452id_/"
+        f"{GR_XLSX}; archived copy rejected: capture of {GR_XLSX} is an HTML page"
+    )
+    assert result.detail is not None
+    assert result.detail.endswith("stored 1 of the 2 listed")
+    assert not (key_dir / "si" / "si2.xlsx").exists()
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [],
+        [("20220122015345", GR_FOLDER, "text/html")]
+        + [("20200101000000", url, "application/pdf") for url in GR_DECOYS],
+    ],
+    ids=["empty_index", "only_page_and_decoys"],
+)
+def test_an_archive_index_miss_leaves_the_key_manual(
+    server: Any, tmp_path: Path, rows: list[tuple[str, str, str]]
+) -> None:
+    key_dir = _key(tmp_path, "sharifpoor2012", GR_DOI)
+    before = (key_dir / "manifest.json").read_bytes()
+    srv = server(_cshl_routes(rows))
+    result = cs.capture_key(
+        cs.make_client(), tmp_path, cs.KeyRequest(citation_key="sharifpoor2012")
+    )
+    assert result.outcome == cs.SiOutcome.MANUAL
+    assert result.route == "publisher"
+    assert result.manual_url == f"https://doi.org/{GR_DOI}"
+    assert result.routes_tried == [
+        "pmc_cloud:not_found",
+        "publisher:manual",
+        "archive_index:not_found",
+    ]
+    assert result.detail == (
+        "DOI has no PMCID; no scripted route for Cold Spring Harbor Laboratory; the "
+        "archive index lists 0 Genome Research supplement files for gr.129213.111 "
+        f"under genome.cshlp.org/content/suppl/ ({len(rows)} other captures skipped)"
+    )
+    assert result.unretrieved == []
+    assert [u for _, u in srv.seen if "id_/" in u] == []
+    assert (key_dir / "manifest.json").read_bytes() == before

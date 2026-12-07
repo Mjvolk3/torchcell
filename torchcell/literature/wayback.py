@@ -45,6 +45,11 @@ Offline" that carries no ``Memento-Datetime``) a bounded number of times with do
 waits, then raises :class:`ArchiveUnavailableError`. It is the same request again,
 later; it never turns to another source.
 
+:func:`list_prefix` lists, instead of one URL's captures, every URL under a prefix
+whose original contains a literal string (``matchType=prefix``, ``collapse=urlkey``,
+the earliest HTTP 200 capture of each): a HighWire supplement folder found from the
+DOI alone (:func:`torchcell.literature.capture_si.route_archive_index`).
+
 Command line, for a raw-stage session (writes the file and prints the provenance)::
 
     python -m torchcell.literature.wayback lookup <original-url>
@@ -57,6 +62,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import re
 import shlex
 import threading
 import time
@@ -204,6 +210,40 @@ def cdx_query_url(original: str) -> str:
     return f"{CDX_API}?{urlencode(params)}"
 
 
+def caseless_pattern(literal: str) -> str:
+    """A regex matching ``literal`` in any letter case, for the CDX ``filter``.
+
+    The index refuses an inline ``(?i)`` flag (HTTP 500, measured 2026-12-07), so each
+    letter becomes a two-letter class (``gr`` -> ``[gG][rR]``) and everything else is
+    escaped.
+    """
+    return "".join(
+        f"[{c.lower()}{c.upper()}]" if c.lower() != c.upper() else re.escape(c)
+        for c in literal
+    )
+
+
+def cdx_prefix_query_url(prefix: str, contains: str) -> str:
+    """The CDX query listing URLs under ``prefix`` whose original contains ``contains``.
+
+    One row per URL (``collapse=urlkey`` keeps the earliest HTTP 200 capture), so a
+    supplement folder is listed from an identifier alone, without its listing page.
+    ``contains`` is matched literally and ignoring case (:func:`caseless_pattern`; a
+    DOI is case-insensitive while the index filter is not); the caller still checks
+    where in the URL it sits.
+    """
+    params = [
+        ("url", prefix),
+        ("matchType", "prefix"),
+        ("filter", f"original:.*{caseless_pattern(contains)}.*"),
+        ("filter", "statuscode:200"),
+        ("collapse", "urlkey"),
+        ("output", "json"),
+        ("fl", ",".join(CDX_FIELDS)),
+    ]
+    return f"{CDX_API}?{urlencode(params)}"
+
+
 def curl_command(timestamp: str, original: str) -> str:
     """The ``curl`` command that reads the capture's bytes (no redirect followed)."""
     name = PurePosixPath(unquote(urlsplit(original).path)).name or "index.html"
@@ -320,6 +360,15 @@ def parse_cdx(rows: list[list[str]]) -> list[Snapshot]:
 def list_snapshots(client: httpx.Client, original: str) -> list[Snapshot]:
     """Every HTTP 200 capture of ``original`` in the CDX index, oldest first."""
     resp = ARCHIVE.get(client, cdx_query_url(original))
+    resp.raise_for_status()
+    if not resp.content.strip():
+        return []
+    return parse_cdx(resp.json())
+
+
+def list_prefix(client: httpx.Client, prefix: str, contains: str) -> list[Snapshot]:
+    """The earliest HTTP 200 capture of each URL :func:`cdx_prefix_query_url` lists."""
+    resp = ARCHIVE.get(client, cdx_prefix_query_url(prefix, contains))
     resp.raise_for_status()
     if not resp.content.strip():
         return []

@@ -25,3 +25,7 @@ Live checks, 2026-12-07 (written under `/scratch/projects/torchcell-scratch/tmp/
 | Sharifpoor 2012 supplementary tables `.xlsx` (earliest capture chosen) | 20231123121452 | 4,326,182 | `c80d9f8a...a327` | yes | yes |
 
 The registered retriever re-read the Denervaud capture without the index and gave the same sha256.
+
+## 2026.12.07 - Prefix listing for supplement folders
+
+`list_prefix(client, prefix, contains)` asks the CDX index for every URL under `prefix` whose original contains `contains` (`matchType=prefix`, `filter=statuscode:200`, `collapse=urlkey`: the earliest HTTP 200 capture of each URL). `contains` is matched ignoring case through letter classes (`caseless_pattern`), since the index answers an inline `(?i)` with HTTP 500. Used by the `archive_index` route of [[torchcell.literature.capture_si]] to find a HighWire supplement folder from the DOI.

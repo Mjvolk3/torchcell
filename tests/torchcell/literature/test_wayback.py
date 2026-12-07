@@ -168,6 +168,55 @@ def test_an_empty_index_answer_lists_no_snapshot(archive: Any) -> None:
         assert wb.list_snapshots(client, ORIG) == []
 
 
+PREFIX_CDX_URL = (
+    "https://web.archive.org/cdx/search/cdx?url=genome.cshlp.org%2Fcontent%2Fsuppl%2F"
+    "&matchType=prefix&filter=original%3A.%2A%5BgG%5D%5BrR%5D%5C.129213%5C.111.%2A"
+    "&filter=statuscode%3A200&collapse=urlkey&output=json"
+    "&fl=timestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength"
+)
+
+
+def test_prefix_query_escapes_the_token_and_collapses_by_url() -> None:
+    assert (
+        wb.cdx_prefix_query_url("genome.cshlp.org/content/suppl/", "gr.129213.111")
+        == PREFIX_CDX_URL
+    )
+
+
+def test_caseless_pattern_classes_letters_and_escapes_the_rest() -> None:
+    assert wb.caseless_pattern("mbc.E13-05-0264") == r"[mM][bB][cC]\.[eE]13\-05\-0264"
+    assert wb.caseless_pattern("1318100110") == "1318100110"
+
+
+def test_list_prefix_parses_one_row_per_url(archive: Any) -> None:
+    folder = "https://genome.cshlp.org/content/suppl/2012/01/26/gr.129213.111.DC1"
+    xlsx = f"{folder}/Tables.xlsx"
+    srv = archive(
+        {
+            PREFIX_CDX_URL: _cdx(
+                [
+                    ["20220122015345", folder, "text/html", "200", "F", "4992"],
+                    ["20231123121452", xlsx, "application/zip", "200", "X", "305"],
+                ]
+            ),
+            "https://web.archive.org/cdx/search/cdx?url=x%2F&matchType=prefix"
+            "&filter=original%3A.%2A%5ByY%5D.%2A&filter=statuscode%3A200&collapse=urlkey"
+            "&output=json&fl=timestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest"
+            "%2Clength": httpx.Response(200, content=b"\n"),
+        }
+    )
+    with httpx.Client() as client:
+        snaps = wb.list_prefix(
+            client, "genome.cshlp.org/content/suppl/", "gr.129213.111"
+        )
+        assert wb.list_prefix(client, "x/", "y") == []
+    assert [(s.timestamp, s.original, s.mimetype) for s in snaps] == [
+        ("20220122015345", folder, "text/html"),
+        ("20231123121452", xlsx, "application/zip"),
+    ]
+    assert [ua for _, ua in srv.seen] == ["torchcell-literature"] * 2
+
+
 # -- transient answers ---------------------------------------------------------------
 
 

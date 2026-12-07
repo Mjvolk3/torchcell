@@ -51,6 +51,14 @@ Routes, tried in order; the first one that yields files is used:
    parsed as the live page would be and each listed file is read from its earliest
    capture (:mod:`torchcell.literature.wayback`, retrieval method
    ``internet_archive``, the capture timestamp in the record's params).
+4. ``archive_index``: when that yields nothing and the DOI prefix is a HighWire-style
+   journal in :data:`ARCHIVE_INDEX_HOSTS` (Cold Spring Harbor journals and others,
+   each verified live), the CDX index lists every capture under
+   ``<host>/content/suppl/`` whose URL contains the DOI's token; the files directly in
+   the folder the token names (``.../gr.129213.111.DC1/<file>``) are read from their
+   earliest capture as in ``archive``. The folder page and any URL that holds the
+   token elsewhere in its path are skipped; the detail says how many files the index
+   listed and, after a capture, how many were stored.
 
 A listed file whose URL is dead (HTTP 404 or 410, or no connection: DNS failure) is
 read from its earliest Wayback capture instead, recorded with method
@@ -1098,6 +1106,193 @@ def route_archive(
     )
 
 
+class ArchiveIndexHost(BaseModel):
+    """A journal whose supplements live in HighWire folders named by the DOI.
+
+    Supplement files sit at ``<host><suppl_root><yyyy>/<mm>/<dd>/<folder>/<file>``,
+    where the folder name is built from the DOI suffix (Genome Research:
+    ``/content/suppl/2012/01/26/gr.129213.111.DC1/``; PNAS:
+    ``/content/pnas/suppl/2013/10/23/1318100110.DCSupplemental/``), so the archive
+    index finds them from the DOI alone.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    journal: str
+    doi_prefix: str = Field(description="Lower-case DOI start, e.g. ``10.1101/gr.``.")
+    host: str = Field(description="Journal host, without a leading ``www.``.")
+    suppl_root: str = Field(
+        default="/content/suppl/",
+        description="Path the dated supplement folders sit under.",
+    )
+    token_prefix: str = Field(
+        default="",
+        description="Leading part of the DOI suffix the folder name omits "
+        "(PNAS: ``pnas.``); the rest of the suffix is the token.",
+    )
+    folder: str = Field(
+        description="Regex the folder segment must fullmatch; ``{token}`` stands for "
+        "the escaped token."
+    )
+    tested_doi: str = Field(
+        description="The DOI whose live index query verified this entry."
+    )
+
+    def token(self, doi: str) -> str:
+        """The part of the DOI suffix that names the supplement folder."""
+        suffix = doi.split("/", 1)[1]
+        if not suffix.lower().startswith(self.token_prefix):
+            raise ValueError(f"{doi} suffix does not start with {self.token_prefix!r}")
+        return suffix[len(self.token_prefix) :]
+
+    @property
+    def prefix(self) -> str:
+        """The CDX ``matchType=prefix`` URL: ``<host><suppl_root>``."""
+        return f"{self.host}{self.suppl_root}"
+
+    def folder_file(self, original: str, token: str) -> str | None:
+        """The file name when ``original`` is a file directly in the DOI's folder.
+
+        The host must be this journal's (``www.`` and port aside), the URL must have no
+        query, and the path must be ``<suppl_root><date>/<folder>/<file>`` with the
+        folder fullmatching :attr:`folder`; a URL that merely contains the token
+        elsewhere, the folder page itself, and anything nested deeper are None.
+        """
+        parts = urlsplit(original)
+        if (parts.hostname or "").removeprefix("www.") != self.host or parts.query:
+            return None
+        folder = self.folder.replace("{token}", re.escape(token))
+        match = re.fullmatch(
+            rf"{re.escape(self.suppl_root)}\d{{4}}/\d{{2}}/\d{{2}}/{folder}/([^/]+)",
+            parts.path,
+            flags=re.IGNORECASE,
+        )
+        return unquote(match.group(1)) if match else None
+
+
+#: Journals whose supplement folders the archive index finds by DOI. Each entry was
+#: checked with a live CDX query on 2026-12-07 against ``tested_doi`` before it went
+#: in; the comment gives what the index listed. Not added because no tested paper's
+#: files were listed: Science (``science.sciencemag.org``, ``/content/suppl/`` and
+#: ``/content/sci/suppl/``: Li 2016 and Braberg 2020 nothing, Puchta 2016 the folder
+#: page only).
+ARCHIVE_INDEX_HOSTS: tuple[ArchiveIndexHost, ...] = (
+    # Sharifpoor 2012: the folder page, two PDFs and the tables xlsx
+    ArchiveIndexHost(
+        journal="Genome Research",
+        doi_prefix="10.1101/gr.",
+        host="genome.cshlp.org",
+        folder=r"{token}\.DC\d+",
+        tested_doi="10.1101/gr.129213.111",
+    ),
+    # Hieronymus 2004: the folder page, three xls and one PDF
+    ArchiveIndexHost(
+        journal="Genes & Development",
+        doi_prefix="10.1101/gad.",
+        host="genesdev.cshlp.org",
+        folder=r"{token}\.DC\d+",
+        tested_doi="10.1101/gad.1241204",
+    ),
+    # Furic 2007: the folder page and seven PDFs (Melamed 2013, rna.040709.113: none)
+    ArchiveIndexHost(
+        journal="RNA",
+        doi_prefix="10.1261/rna.",
+        host="rnajournal.cshlp.org",
+        folder=r"{token}\.DC\d+",
+        tested_doi="10.1261/rna.720308",
+    ),
+    # Gibney 2013: sapp.pdf, sd01.txt, sd02.txt, sd03.xlsx; Denervaud 2013
+    # (pnas.1308265110): two PDFs and four movies. /content/suppl/ holds only the
+    # folder pages (and Giaever 2004's HTML page), so it is not queried.
+    ArchiveIndexHost(
+        journal="PNAS",
+        doi_prefix="10.1073/pnas.",
+        host="pnas.org",
+        suppl_root="/content/pnas/suppl/",
+        token_prefix="pnas.",
+        folder=r"{token}\.DCSupplemental",
+        tested_doi="10.1073/pnas.1318100110",
+    ),
+    # Cubillos 2013: 19 PDFs (155515SI, FigureS1-S11, TableS1 and S3-S8)
+    ArchiveIndexHost(
+        journal="GENETICS",
+        doi_prefix="10.1534/genetics.",
+        host="genetics.org",
+        folder=r"{token}\.DC\d+",
+        tested_doi="10.1534/genetics.113.155515",
+    ),
+    # Kofoed 2015: the folder page and two PDFs
+    ArchiveIndexHost(
+        journal="G3",
+        doi_prefix="10.1534/g3.",
+        host="g3journal.org",
+        folder=r"{token}\.DC\d+",
+        tested_doi="10.1534/g3.115.019174",
+    ),
+    # Grant 2013: two xlsx in mbc.E13-05-0264v1.DC1 (the folder carries the article
+    # version). Causton 2001 (mbc.12.2.323) has no folder: only cgi/content pages.
+    ArchiveIndexHost(
+        journal="Molecular Biology of the Cell",
+        doi_prefix="10.1091/mbc.",
+        host="molbiolcell.org",
+        folder=r"{token}(?:v\d+)?\.DC\d+",
+        tested_doi="10.1091/mbc.E13-05-0264",
+    ),
+)
+
+
+def archive_index_host(doi: str) -> ArchiveIndexHost | None:
+    """The :data:`ARCHIVE_INDEX_HOSTS` entry whose DOI prefix the DOI starts with."""
+    lower = doi.lower()
+    return next(
+        (h for h in ARCHIVE_INDEX_HOSTS if lower.startswith(h.doi_prefix)), None
+    )
+
+
+def is_supplement_file(snap: wayback.Snapshot, name: str) -> bool:
+    """A file, not a page: a non-HTML extension and a non-HTML archived type."""
+    suffix = Path(name).suffix.lower()
+    return (
+        suffix != ""
+        and suffix not in wayback.HTML_SUFFIXES
+        and not snap.mimetype.lower().startswith("text/html")
+    )
+
+
+def route_archive_index(client: httpx.Client, doi: str) -> RouteResult | None:
+    """Supplement files the archive index lists under the DOI's HighWire folder.
+
+    Runs for a DOI whose prefix is in :data:`ARCHIVE_INDEX_HOSTS` (None otherwise).
+    The CDX index is asked for every URL under ``<host><suppl_root>`` containing
+    the token, earliest HTTP 200 capture each; only files directly in a folder the
+    entry's pattern fullmatches are kept (:meth:`ArchiveIndexHost.folder_file`,
+    :func:`is_supplement_file`), and each becomes an ``internet_archive`` candidate.
+    """
+    entry = archive_index_host(doi)
+    if entry is None:
+        return None
+    route = "archive_index"
+    token = entry.token(doi)
+    prefix = entry.prefix
+    rows = wayback.list_prefix(client, prefix, token)
+    candidates: list[SiCandidate] = []
+    for snap in rows:
+        name = entry.folder_file(snap.original, token)
+        if name is not None and is_supplement_file(snap, name):
+            candidates.append(_archive_candidate(name, snap))
+    detail = (
+        f"the archive index lists {len(candidates)} {entry.journal} supplement files "
+        f"for {token} under {prefix} ({len(rows) - len(candidates)} other captures "
+        "skipped)"
+    )
+    return RouteResult(
+        route=route,
+        status=RouteStatus.FILES if candidates else RouteStatus.NOT_FOUND,
+        candidates=candidates,
+        detail=detail,
+    )
+
+
 def resolve_si(client: httpx.Client, doi: str) -> Resolution:
     """Try PMC, then the publisher, then the publisher page's archived copy.
 
@@ -1106,8 +1301,10 @@ def resolve_si(client: httpx.Client, doi: str) -> Resolution:
     from the publisher's (Kitzman 2015: three NIHMS files in PMC, an ESM xlsx on the
     Springer page only). Otherwise the publisher route runs and its files win. When
     the publisher route is ``manual`` on a page that lists the files and PMC has none,
-    :func:`route_archive` reads the page's Wayback capture. A partial or
-    author-manuscript PMC answer is used only when neither yields files.
+    :func:`route_archive` reads the page's Wayback capture, and when that yields no
+    files either, :func:`route_archive_index` asks the archive index for the DOI's
+    HighWire supplement folder. A partial or author-manuscript PMC answer is used only
+    when none yields files.
     """
     pmcid = pmcid_for_doi(client, doi)
     pmc = route_pmc_cloud(client, pmcid)
@@ -1132,6 +1329,12 @@ def resolve_si(client: httpx.Client, doi: str) -> Resolution:
             resolution.routes.append(archive)
             if archive.status == RouteStatus.FILES:
                 resolution.chosen = archive
+                return resolution
+        index = route_archive_index(client, doi)
+        if index is not None:
+            resolution.routes.append(index)
+            if index.status == RouteStatus.FILES:
+                resolution.chosen = index
                 return resolution
     if pmc.status == RouteStatus.FILES:
         resolution.chosen = pmc
@@ -1492,10 +1695,15 @@ def _download(
     (:data:`BLOCKED_STATUS`), otherwise why neither the URL nor an archived copy
     served the file. A dead URL (:data:`DEAD_STATUS`, or no connection: DNS failure)
     is looked up in the archive's index, and its earliest HTTP 200 capture is read
-    and checked by :func:`wayback.fetch_snapshot`. Any other failure raises.
+    and checked by :func:`wayback.fetch_snapshot`. An archive candidate whose capture
+    :func:`wayback.read_capture` rejects (an HTML stub or a redirect in place of the
+    file) is not stored either, with the reason. Any other failure raises.
     """
     try:
         return RETRIEVERS[cand.retriever](**cand.params), cand, None
+    except wayback.ArchivedStubError as exc:
+        # an archive candidate whose capture is not the file (an HTML stub, a redirect)
+        return None, cand, f"archived copy rejected: {exc}"
     except httpx.HTTPStatusError as exc:
         status = exc.response.status_code
         if status in BLOCKED_STATUS:
@@ -1582,8 +1790,9 @@ def capture_key(
         if last.status == RouteStatus.NONE_LISTED:
             details.append("PMC lists files the publisher page does not")
         result.detail = "; ".join(details)
-        # PMC's unretrieved files, then those the archived page lists uncaptured
-        result.unretrieved = [u for r in resolution.routes[::2] for u in r.unretrieved]
+        # PMC's unretrieved files, then those the archived page lists uncaptured (an
+        # unchosen publisher route lists none)
+        result.unretrieved = [u for r in resolution.routes for u in r.unretrieved]
         return result
 
     result.route = chosen.route
@@ -1653,6 +1862,11 @@ def capture_key(
                 captured_pdfs.append(key_dir / rel)
         if archived:
             result.detail = "; ".join([*filter(None, [result.detail]), *archived])
+        if chosen.route == "archive_index":
+            result.detail = (
+                f"{result.detail}; stored {len(result.files)} of the "
+                f"{len(chosen.candidates)} listed"
+            )
         if do_ocr and captured_pdfs:
             result.ocr.extend(
                 ocr_stored_pdfs(

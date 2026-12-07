@@ -585,6 +585,7 @@ from .wildenhain2015_adapter import (
 )
 from .xia2022_adapter import ProteomeXia2022Adapter as ProteomeXia2022Adapter
 from .xue2025_adapter import FattyAcidXue2025Adapter as FattyAcidXue2025Adapter
+from .yofe2016_adapter import GfpAbundanceYofe2016Adapter as GfpAbundanceYofe2016Adapter
 from .yoshida2012_adapter import (
     OrganicAcidYoshida2012Adapter as OrganicAcidYoshida2012Adapter,
 )
@@ -828,6 +829,8 @@ weinberg2016_adapters = [
 
 xia2022_adapters = ["ProteomeXia2022Adapter"]
 
+yofe2016_adapters = ["GfpAbundanceYofe2016Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -982,6 +985,7 @@ __all__ = (
     + weill2018_adapters
     + weinberg2016_adapters
     + xia2022_adapters
+    + yofe2016_adapters
     + ecoli_adapters
     + pputida_adapters
 )

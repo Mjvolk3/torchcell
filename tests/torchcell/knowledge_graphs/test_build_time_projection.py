@@ -739,6 +739,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 3  # weill2018
         + 2  # weinberg2016
         + 1  # xia2022
+        + 1  # yofe2016
     )
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {
@@ -815,6 +816,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "EnvMetalDepletionEffectAulakh2025Dataset",
         "EnvMetalDepletionFitnessAulakh2025Dataset",
         "FluxBlank2005Dataset",
+        "GfpAbundanceYofe2016Dataset",
         "IsolateBarseqDutta2026Dataset",
         "MicroarrayBrauer2008Dataset",
         "MicroarrayRatioAiroldi2016Dataset",

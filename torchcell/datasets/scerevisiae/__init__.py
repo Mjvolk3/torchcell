@@ -246,6 +246,7 @@ from .wildenhain2015 import (
 from .xia2022 import ProteomeXia2022Dataset as ProteomeXia2022Dataset
 from .xue2025 import FattyAcidXue2025Dataset as FattyAcidXue2025Dataset
 from .yeastphenome import YeastPhenomeDataset as YeastPhenomeDataset
+from .yofe2016 import GfpAbundanceYofe2016Dataset as GfpAbundanceYofe2016Dataset
 from .yoshida2012 import OrganicAcidYoshida2012Dataset as OrganicAcidYoshida2012Dataset
 from .yoshikawa2009 import (
     EnvChemgenYoshikawa2009Dataset as EnvChemgenYoshikawa2009Dataset,
@@ -475,6 +476,8 @@ weill2018_datasets = [
 
 xia2022_datasets = ["ProteomeXia2022Dataset"]
 
+yofe2016_datasets = ["GfpAbundanceYofe2016Dataset"]
+
 __all__ = (
     costanzo_datasets
     + kuzmin_datasets
@@ -560,4 +563,5 @@ __all__ = (
     + tkach2012_datasets
     + weill2018_datasets
     + xia2022_datasets
+    + yofe2016_datasets
 )

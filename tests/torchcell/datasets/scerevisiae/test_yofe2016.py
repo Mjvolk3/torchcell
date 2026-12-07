@@ -348,3 +348,147 @@ def test_raw_table_s4_builds_the_whole_release(tmp_path: Path) -> None:
     assert records["YAL005C:" + m.NATIVE_MEASUREMENT_TYPE]["experiment"]["phenotype"][
         "protein_abundance"
     ]["YAL005C"] == pytest.approx(257.07407)
+
+
+# --------------------------------------------------------------------------- #
+# The gate (verify_build)
+# --------------------------------------------------------------------------- #
+SGD = {"YAL002W", "YAL007C", "YAL005C"}
+
+
+def _verify(
+    store: m.GfpAbundanceYofe2016Dataset,
+    monkeypatch: pytest.MonkeyPatch,
+    sgd: set[str] = SGD,
+    expected_count: int = 5,
+) -> dict[str, Any]:
+    """Run the gate on the synthetic store; results keyed by rule name."""
+    import torchcell.verification.runners as runners
+
+    monkeypatch.setattr(runners, "_sgd_gene_set", lambda data_root: sgd)
+    report = m.verify_build(
+        store.root, data_root="unused", expected_count=expected_count
+    )
+    return {result.name: result for result in report.results}
+
+
+def test_expected_records_is_the_released_numeric_cell_count() -> None:
+    assert m.EXPECTED_RECORDS == 3197
+
+
+def test_release_cells_are_the_numeric_cells_in_store_order(
+    store: m.GfpAbundanceYofe2016Dataset,
+) -> None:
+    rows = m.read_table_s4(osp.join(store.root, "raw", m.SI4_FILENAME))
+    cells = m.release_cells(rows)
+    assert [(c[0], c[3]) for c in cells] == [
+        ("YAL002W", m.GENERIC_MEASUREMENT_TYPE),
+        ("YAL002W", m.NATIVE_MEASUREMENT_TYPE),
+        ("YAL007C", m.GENERIC_MEASUREMENT_TYPE),
+        ("YAL007C", m.NATIVE_MEASUREMENT_TYPE),
+        ("YAL005C", m.GENERIC_MEASUREMENT_TYPE),
+    ]
+    assert cells == m.stored_cells(m.read_store(store.root))
+    assert cells[4][:4] == ("YAL005C", "SSA1", "SWAT-GFP", m.GENERIC_MEASUREMENT_TYPE)
+    assert cells[4][4] == pytest.approx(202.998645)
+
+
+def test_verify_build_passes_every_rule_on_a_faithful_store(
+    store: m.GfpAbundanceYofe2016Dataset, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    results = _verify(store, monkeypatch)
+    assert list(results) == [
+        "structural",
+        "count",
+        "release_cells_accounted",
+        "value_fidelity",
+        "values_match_table_s4",
+        "one_tagged_orf_one_measurement",
+        "reference_is_released_native_profile",
+        "gene_containment_sgd",
+    ]
+    assert all(result.passed for result in results.values())
+    assert results["values_match_table_s4"].details == {
+        "n_stored": 5,
+        "n_released": 5,
+        "n_differing": 0,
+    }
+    assert results["reference_is_released_native_profile"].details == {
+        "n_reference_proteins": 2,
+        "n_bad": 0,
+    }
+    assert results["gene_containment_sgd"].details == {"n_orfs": 3, "outside": []}
+
+
+def test_verify_build_count_rule_fails_on_another_count(
+    store: m.GfpAbundanceYofe2016Dataset, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    results = _verify(store, monkeypatch, expected_count=6)
+    assert results["count"].passed is False
+    assert results["count"].details == {"observed": 5, "expected": 6}
+
+
+def test_sgd_containment_is_a_finding_that_never_gates(
+    store: m.GfpAbundanceYofe2016Dataset, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.verification.report import FindingClass, finding_class_of
+
+    results = _verify(store, monkeypatch, sgd={"YAL002W"})
+    finding = results["gene_containment_sgd"]
+    assert finding.passed is False
+    assert finding.details == {"n_orfs": 3, "outside": ["YAL005C", "YAL007C"]}
+    assert finding_class_of(finding.name) is FindingClass.report
+
+
+def _tampered(store: m.GfpAbundanceYofe2016Dataset) -> list[dict[str, Any]]:
+    return m.read_store(store.root)
+
+
+def test_value_rule_counts_a_changed_value_and_a_missing_record(
+    store: m.GfpAbundanceYofe2016Dataset,
+) -> None:
+    rows = m.read_table_s4(osp.join(store.root, "raw", m.SI4_FILENAME))
+    records = _tampered(store)
+    records[0]["experiment"]["phenotype"]["protein_abundance"]["YAL002W"] += 1.0
+    result = m.check_values_match_release(records[:-1], rows)
+    assert result.passed is False
+    assert result.details == {"n_stored": 4, "n_released": 5, "n_differing": 2}
+
+
+def test_ledger_rule_fails_when_a_record_is_missing(
+    store: m.GfpAbundanceYofe2016Dataset,
+) -> None:
+    ledger = m.YofeLedger.model_validate_json(
+        (Path(store.root) / "preprocess" / "yofe2016_ledger.json").read_text()
+    )
+    records = _tampered(store)
+    assert m.check_ledger(records, ledger).passed is True
+    assert m.check_ledger(records[:-1], ledger).passed is False
+
+
+def test_shape_rule_counts_a_native_record_that_keeps_a_cassette(
+    store: m.GfpAbundanceYofe2016Dataset,
+) -> None:
+    records = _tampered(store)
+    native = next(
+        r
+        for r in records
+        if r["experiment"]["phenotype"]["measurement_type"] == m.NATIVE_MEASUREMENT_TYPE
+    )
+    native["experiment"]["genotype"]["perturbations"][0]["cassette"] = "URA3"
+    result = m.check_record_shape(records)
+    assert result.passed is False
+    assert result.details == {"n_records": 5, "n_bad": 1}
+
+
+def test_reference_rule_counts_a_record_with_another_profile(
+    store: m.GfpAbundanceYofe2016Dataset,
+) -> None:
+    rows = m.read_table_s4(osp.join(store.root, "raw", m.SI4_FILENAME))
+    records = _tampered(store)
+    records[2]["reference"]["phenotype_reference"]["protein_abundance"] = {
+        "YAL002W": 1.0
+    }
+    result = m.check_reference(records, rows)
+    assert result.passed is False
+    assert result.details == {"n_reference_proteins": 2, "n_bad": 1}

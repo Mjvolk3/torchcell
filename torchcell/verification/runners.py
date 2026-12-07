@@ -1303,6 +1303,30 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="doi:10.1073/pnas.2319211121; Zenodo record 10567083 data_upload.zip",
         ),
     },
+    # N' SWAT-GFP library: one record per released numeric GFP-intensity cell, two
+    # measurement types (generic SpNOP1 promoter, native promoter after the seamless
+    # swap) against one shared native profile, so the gate is the loader module's
+    # ``verify_build``, which re-reads Table S4 cell by cell.
+    "gfp_abundance_yofe2016": {
+        "root": "data/torchcell/gfp_abundance_yofe2016",
+        # 1,629 generic + 1,568 native numeric cells of 1,759 strains; 321 N/D held out
+        "expected_count": 3197,
+        "verify_build_module": "torchcell.datasets.scerevisiae.yofe2016",
+        "provenance": Provenance(
+            source_uri=(
+                "https://pmc-oa-opendata.s3.amazonaws.com/PMC4869835.1/"
+                "NIHMS67076-supplement-Table_S4.xlsx"
+            ),
+            citation_key="yofeOneLibraryMake2016",
+            sha256="fb6f8ac7788ba4a73b102bcac35c3e032c644563f68a422b4a1dff5615903be4",
+            method=(
+                "median single-cell GFP intensity (a.u.) of N' SWAT-GFP strains under "
+                "the generic SpNOP1 promoter and under native regulation; one record "
+                "per released numeric cell"
+            ),
+            page="Nat Methods 13:371; Supplementary Table 4",
+        ),
+    },
     # Weill 2018 SWAT libraries: one record per tagged strain with a numeric cell in
     # Table S1's "NATIVEpr-GFP intensity" column.
     "protein_abundance_nativepr_gfp_weill2018": {

@@ -103,6 +103,7 @@ from torchcell.adapters import (
     GeneInteractionBabu2014Adapter,
     GeneInteractionButland2008Adapter,
     GenomeArchitecturePuddu2019Adapter,
+    GfpAbundanceYofe2016Adapter,
     GradedGeneEssentialityGoodall2018Adapter,
     GradedGeneEssentialityRoyet2025Adapter,
     GrowthAucRapp2026Adapter,
@@ -655,6 +656,7 @@ from torchcell.datasets.scerevisiae.wildenhain2015 import (
 )
 from torchcell.datasets.scerevisiae.xia2022 import ProteomeXia2022Dataset
 from torchcell.datasets.scerevisiae.xue2025 import FattyAcidXue2025Dataset
+from torchcell.datasets.scerevisiae.yofe2016 import GfpAbundanceYofe2016Dataset
 from torchcell.datasets.scerevisiae.yoshida2012 import OrganicAcidYoshida2012Dataset
 from torchcell.datasets.scerevisiae.yoshikawa2009 import EnvChemgenYoshikawa2009Dataset
 from torchcell.datasets.scerevisiae.yu2021 import (
@@ -771,6 +773,7 @@ dataset_adapter_map: dict[type, type] = {
     EnvMetalDepletionEffectAulakh2025Dataset: EnvMetalDepletionEffectAulakh2025Adapter,
     EnvMetalDepletionFitnessAulakh2025Dataset: EnvMetalDepletionFitnessAulakh2025Adapter,
     FluxBlank2005Dataset: FluxBlank2005Adapter,
+    GfpAbundanceYofe2016Dataset: GfpAbundanceYofe2016Adapter,
     HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
     IsolateBarseqDutta2026Dataset: IsolateBarseqDutta2026Adapter,
     MicroarrayBrauer2008Dataset: MicroarrayBrauer2008Adapter,

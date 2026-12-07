@@ -49,7 +49,7 @@ import logging
 import os
 import os.path as osp
 import pickle
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -93,7 +93,12 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -129,6 +134,10 @@ PMC_RETRIEVER = "torchcell.literature.retrieve.pmc_cloud_object"
 ROLE_RAW_DATA = "si_data"
 
 RAW_FILES = [SI4_FILENAME]
+
+#: Stored records: the 1,629 generic + 1,568 native numeric cells of Table S4's 1,759
+#: strains (3,518 cells, 321 of them ``N/D`` and held out), counted from the file.
+EXPECTED_RECORDS = 3197
 
 # The released columns of Table S4 that this loader consumes (0-indexed).
 COL_ORF = 0
@@ -683,3 +692,239 @@ def read_store(root: str) -> list[dict[str, Any]]:
             out.append(pickle.loads(value))
     env.close()
     return out
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4)
+# --------------------------------------------------------------------------- #
+#: (orf, gene, library type, measurement type, value): one stored record's identity.
+Cell = tuple[str, str, str, str, float]
+
+
+def release_cells(rows: list[ReleaseRow]) -> list[Cell]:
+    """The numeric cells of Table S4 in the order the loader stores them."""
+    out: list[Cell] = []
+    for row in rows:
+        if row.generic_intensity is not None:
+            out.append(
+                (
+                    row.orf,
+                    row.gene,
+                    row.library_type,
+                    GENERIC_MEASUREMENT_TYPE,
+                    row.generic_intensity,
+                )
+            )
+        if row.native_intensity is not None:
+            out.append(
+                (
+                    row.orf,
+                    row.gene,
+                    row.library_type,
+                    NATIVE_MEASUREMENT_TYPE,
+                    row.native_intensity,
+                )
+            )
+    return out
+
+
+def stored_cells(records: list[dict[str, Any]]) -> list[Cell]:
+    """Each stored record as the released cell it claims to be."""
+    out: list[Cell] = []
+    for record in records:
+        experiment = record["experiment"]
+        phenotype = experiment["phenotype"]
+        perturbation = experiment["genotype"]["perturbations"][0]
+        out.append(
+            (
+                perturbation["systematic_gene_name"],
+                perturbation["perturbed_gene_name"],
+                perturbation["collection"],
+                phenotype["measurement_type"],
+                float(
+                    phenotype["protein_abundance"][perturbation["systematic_gene_name"]]
+                ),
+            )
+        )
+    return out
+
+
+def check_values_match_release(
+    records: list[dict[str, Any]], rows: list[ReleaseRow]
+) -> LevelResult:
+    """L2: the store is exactly the numeric cells of Table S4, names and values."""
+    released = release_cells(rows)
+    stored = stored_cells(records)
+    differing = sum(1 for a, b in zip(released, stored, strict=False) if a != b) + abs(
+        len(released) - len(stored)
+    )
+    return LevelResult(
+        level=Level.L2,
+        name="values_match_table_s4",
+        passed=differing == 0,
+        message=(
+            f"{len(stored)} stored records vs {len(released)} released numeric cells, "
+            f"{differing} differing"
+        ),
+        details={
+            "n_stored": len(stored),
+            "n_released": len(released),
+            "n_differing": differing,
+        },
+    )
+
+
+def check_ledger(records: list[dict[str, Any]], ledger: YofeLedger) -> LevelResult:
+    """L1: every released cell is either stored or counted as ``N/D`` held out."""
+    holds = (
+        ledger.n_stored_records == len(records)
+        and ledger.n_release_cells == 2 * ledger.n_release_strains
+        and ledger.n_generic_measured + ledger.n_native_measured == len(records)
+        and ledger.n_release_cells - ledger.n_held_out_not_determined == len(records)
+        and sum(ledger.library_counts.values()) == ledger.n_release_strains
+    )
+    return LevelResult(
+        level=Level.L1,
+        name="release_cells_accounted",
+        passed=holds,
+        message=(
+            f"{ledger.n_release_strains} strains, {ledger.n_release_cells} cells = "
+            f"{len(records)} stored + {ledger.n_held_out_not_determined} N/D held out"
+        ),
+        details=ledger.model_dump(),
+    )
+
+
+def check_record_shape(records: list[dict[str, Any]]) -> LevelResult:
+    """L3: one N' GFP-tagged ORF, one protein key, one measurement, per record.
+
+    The generic (SpNOP1) record carries the acceptor cassette and the native (seamless)
+    record carries none; the single protein key is the tagged ORF itself.
+    """
+    bad = 0
+    for record in records:
+        experiment = record["experiment"]
+        phenotype = experiment["phenotype"]
+        perturbations = experiment["genotype"]["perturbations"]
+        measurement_type = phenotype["measurement_type"]
+        ok = (
+            len(perturbations) == 1
+            and perturbations[0]["tag"] == "GFP"
+            and perturbations[0]["terminus"] == "N"
+            and list(phenotype["protein_abundance"])
+            == [perturbations[0]["systematic_gene_name"]]
+            and list(phenotype["n_replicates"].values()) == [1]
+            and phenotype["protein_abundance_se"] is None
+            and measurement_type in (GENERIC_MEASUREMENT_TYPE, NATIVE_MEASUREMENT_TYPE)
+            and (perturbations[0]["cassette"] is None)
+            == (measurement_type == NATIVE_MEASUREMENT_TYPE)
+        )
+        bad += 0 if ok else 1
+    return LevelResult(
+        level=Level.L3,
+        name="one_tagged_orf_one_measurement",
+        passed=bad == 0,
+        message=f"{len(records) - bad} of {len(records)} records hold the shape",
+        details={"n_records": len(records), "n_bad": bad},
+    )
+
+
+def check_reference(
+    records: list[dict[str, Any]], rows: list[ReleaseRow]
+) -> LevelResult:
+    """L3: every record's reference is the released native (seamless) profile."""
+    native = {
+        row.orf: row.native_intensity
+        for row in rows
+        if row.native_intensity is not None
+    }
+    bad = sum(
+        1
+        for record in records
+        if record["reference"]["phenotype_reference"]["protein_abundance"] != native
+        or record["reference"]["phenotype_reference"]["measurement_type"]
+        != NATIVE_MEASUREMENT_TYPE
+    )
+    return LevelResult(
+        level=Level.L3,
+        name="reference_is_released_native_profile",
+        passed=bad == 0,
+        message=(
+            f"{len(records) - bad} of {len(records)} records reference the "
+            f"{len(native)}-protein native profile"
+        ),
+        details={"n_reference_proteins": len(native), "n_bad": bad},
+    )
+
+
+def check_sgd_containment(
+    records: list[dict[str, Any]], sgd_genes: set[str]
+) -> LevelResult:
+    """L4 (a finding, never a gate): released ORF names that are S288C loci."""
+    orfs = {cell[0] for cell in stored_cells(records)}
+    outside = sorted(orfs - sgd_genes)
+    return LevelResult(
+        level=Level.L4,
+        name="gene_containment_sgd",
+        passed=not outside,
+        message=(
+            f"{len(orfs) - len(outside)} of {len(orfs)} tagged ORFs are S288C "
+            f"systematic names; outside: {outside[:10]}"
+        ),
+        details={"n_orfs": len(orfs), "outside": outside},
+    )
+
+
+def verify_build(
+    dataset_root: str,
+    *,
+    data_root: str | None = None,
+    expected_count: int = EXPECTED_RECORDS,
+) -> VerificationReport:
+    """L0-L4 report for a built ``gfp_abundance_yofe2016`` store.
+
+    The protein family's shared gate does not fit this store: it holds two measurement
+    types (generic and native promoter) and every record shares one reference profile,
+    so the rules here re-read Table S4 from ``raw/`` and compare cell by cell.
+    """
+    from pydantic import TypeAdapter
+
+    from torchcell.datamodels.schema import ExperimentType
+    from torchcell.verification.levels import l0_structural, l1_count, l2_value_fidelity
+    from torchcell.verification.runners import _sgd_gene_set
+
+    root = data_root or _env_data_root()
+    records = read_store(dataset_root)
+    rows = read_table_s4(osp.join(dataset_root, "raw", SI4_FILENAME))
+    ledger = YofeLedger.model_validate_json(
+        Path(dataset_root, "preprocess", "yofe2016_ledger.json").read_text()
+    )
+    report = VerificationReport(
+        dataset_name="gfp_abundance_yofe2016",
+        provenance=Provenance(
+            source_uri=pmc_cloud_url(SI4_ORIGINAL_FILENAME),
+            citation_key=CITATION_KEY,
+            sha256=SI4_SHA256,
+            method=(
+                "median single-cell GFP intensity (a.u.) of N' SWAT-GFP strains under "
+                "the generic SpNOP1 promoter and under native regulation after the "
+                "seamless swap; one record per released numeric cell, N/D held out"
+            ),
+            page="Nat Methods 13:371; Supplementary Table 4",
+            retrieved=RAW_RETRIEVED_AT,
+        ),
+    )
+    validate: Callable[[Any], object] = TypeAdapter(ExperimentType).validate_python
+    report.add(l0_structural((r["experiment"] for r in records), validate))
+    report.add(l1_count(len(records), expected_count))
+    report.add(check_ledger(records, ledger))
+    report.add(
+        l2_value_fidelity(
+            (cell[4] for cell in stored_cells(records)), allow_nan=False, minimum=0.0
+        )
+    )
+    report.add(check_values_match_release(records, rows))
+    report.add(check_record_shape(records))
+    report.add(check_reference(records, rows))
+    report.add(check_sgd_containment(records, _sgd_gene_set(root)))
+    return report

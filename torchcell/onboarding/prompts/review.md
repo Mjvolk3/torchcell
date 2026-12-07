@@ -20,4 +20,6 @@ what you find. Dataset classes: {dataset_classes}.
 
 Return `done` when no violation remains, listing in `summary` what you checked,
 what you fixed, and the released and stored counts you measured. Return `blocked`
-when a violation needs an owner decision.
+when a violation needs an owner decision. An additive schema change with its record,
+or held-out rows with their count, quote and named reason, are not violations and
+not owner decisions (rules, rule 3; lessons).

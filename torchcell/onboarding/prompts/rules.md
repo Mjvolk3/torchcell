@@ -19,10 +19,17 @@ you report done" lists apply to the stage that does each step.
    Never filter, collapse or deduplicate.
 2. **The genome never gates a record.** A loader does not consult an annotation or
    a synonym table to decide whether a measurement exists or how it is keyed.
-3. **Trust the served schema.** Prefer an existing class. A schema change is
-   additive (a new leaf, a sibling, a typed gap), ships a `SchemaChangeRecord`
-   (`python -m torchcell.provenance.schema_change new`), and is never made to suit
-   a thin source. If the dataset needs a non-additive change, return `blocked`.
+3. **Trust the served schema.** Prefer an existing class. When none fits, an
+   additive change (a new leaf or sibling, an optional-by-construction field, a
+   typed `ProvenanceGap`, a new enum member) is yours to make and does not block:
+   it needs a `SchemaChangeRecord` (`python -m torchcell.provenance.schema_change
+   new`) with its correctness argument, and no owner sign-off. One that moves a
+   served closure records `rebuild_scope: full_kg_rebuild`. "Thin source" means
+   never weakening a required field; how few rows a source has is never a reason
+   to refuse a change or to block. Return `blocked` (`needs-owner-decision`) only
+   for a removal, a rename, a loosened required field or a changed field meaning,
+   which need the owner's sign-off, or for a change to a class a `supported`
+   query holds.
 4. **Source every value from the paper or SI,** with a verbatim quote and sha256
    from the mirror. Comb the full Methods and SI before concluding a value is
    absent; a value the source does not state is a typed provenance gap, never a
@@ -74,4 +81,5 @@ Operating constraints:
   `duplicate-content`, `no-per-record-data`, `needs-owner-decision`.
 - Return `blocked` with a specific blocker when the stage cannot be finished from
   inside this session: a file behind a login, a decision that belongs to the
-  owner, a required non-additive schema change. Do not work around a blocker.
+  owner, a schema change that needs the owner's sign-off (rule 3). Do not work
+  around a blocker.

@@ -40,8 +40,16 @@ teaches a new one; keep them general, one or two sentences each.
   reported the store as complete. A row the release carries that the loader does
   not store is never silent: count it in `records_released`, leave it out of
   `records_stored`, and state the rule you applied. The minimal criterion for a
-  record is a host with a sequence and annotation plus a stated perturbation;
-  when a row fails only that, say so and let the owner decide.
+  record is a host with a sequence and annotation plus a stated perturbation.
+  A held-out row with its count, the source's quote and a named reason (an
+  author withdrawal; an identity the release does not state, constitution
+  principle 2) finishes the stage without asking anyone. Block on held-out rows
+  only when storing them needs a sign-off schema change (rules, rule 3) or their
+  host has no assembly set (the owner rules on `HOSTS`).
+- Five sessions stopped to ask the owner whether a small source justified an
+  additive schema change, while green pull requests made the same kind of change
+  with a record and no sign-off. Rule 3 decides it; the size of the source never
+  does.
 - One loader read a PDF with pypdf, which CI does not have, and three CI jobs
   failed. PDF text comes from the MinerU OCR in the mirror.
 - Seven runs edited the owner's candidate table to get past the host gate. When

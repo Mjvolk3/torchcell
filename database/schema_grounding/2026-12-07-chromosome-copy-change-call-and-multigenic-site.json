@@ -1,0 +1,2001 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-duveau2021",
+  "schema_change_records": [
+    "2026-12-07-chromosome-copy-change-call-and-multigenic-site.json"
+  ],
+  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "main_commit": "0476be4f04da41af4fd3543b5a61ee13b8bb7220",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "81a121e6-74c7-446a-8699-770004941571"
+  ],
+  "written_at": "2026-12-07T23:34:35+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "AminoAcidCooper2010Dataset",
+    "AminoAcidMulleder2016Dataset",
+    "BetaxanthinCachera2023Dataset",
+    "BiofuelTiterBrunk2016Dataset",
+    "Bloom2019Dataset",
+    "Boocock2025Dataset",
+    "CampaignProteomeCarruthers2025Dataset",
+    "CarbonSourceTong2020Dataset",
+    "CarotenoidOzaydin2013Dataset",
+    "CaudalPanTranscriptome2024Dataset",
+    "CellYieldDeChiara2022Dataset",
+    "CrisprMagicLian2019Dataset",
+    "CrisprPineneToleranceNiu2019Dataset",
+    "CrispriArrayYunus2026Dataset",
+    "CrispriChemgenChoe2025Dataset",
+    "CrispriChemgenSmith2016Dataset",
+    "CrispriCrossRachwalski2024Dataset",
+    "CrispriDifferentialProteomeYunus2026Dataset",
+    "CrispriGeneFitnessWang2018Dataset",
+    "CrispriGuideFfaEnrichmentFang2025Dataset",
+    "CrispriGuideFitnessWang2018Dataset",
+    "CrispriKnockdownCui2018Dataset",
+    "CrispriKnockdownYunus2026Dataset",
+    "CrispriMormino2022Dataset",
+    "CrispriPanelProteomeYunus2026Dataset",
+    "CrispriScreenRousset2018Dataset",
+    "CrispriSegregantHale2024Dataset",
+    "DmMicroarraySameith2015Dataset",
+    "DmfCostanzo2016Dataset",
+    "DmfKuzmin2018Dataset",
+    "DmfKuzmin2020Dataset",
+    "DmiCostanzo2016Dataset",
+    "DmiKuzmin2018Dataset",
+    "DmiKuzmin2020Dataset",
+    "DoublingTimeCaglar2017Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenAuesukaree2009Dataset",
+    "EnvChemgenCostanzo2021Dataset",
+    "EnvChemgenGirgis2009Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenMota2024Dataset",
+    "EnvChemgenNichols2011Dataset",
+    "EnvChemgenParsons2006Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "EnvChemgenShiver2016Dataset",
+    "EnvChemgenVanacloig2022Dataset",
+    "EnvChemgenWang2015Dataset",
+    "EnvChemgenWang2024Dataset",
+    "EnvChemgenWildenhain2015Dataset",
+    "EnvChemgenYoshikawa2009Dataset",
+    "EnvMetalTnseqRoyet2025Dataset",
+    "ExometaboliteBrunk2016Dataset",
+    "FattyAcidSmith2006Dataset",
+    "FattyAcidXue2025Dataset",
+    "FitnessBrowserEcoliDataset",
+    "FitnessBrowserPutidaDataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "GeneEssentialityBaba2006Dataset",
+    "GeneEssentialityGerdes2003Dataset",
+    "GeneEssentialityGoodall2018Dataset",
+    "GeneEssentialityPrice2018EcoliDataset",
+    "GeneEssentialitySgdDataset",
+    "GeneInteractionBabu2014Dataset",
+    "GeneInteractionButland2008Dataset",
+    "GenomeArchitecturePuddu2019Dataset",
+    "GradedGeneEssentialityGoodall2018Dataset",
+    "GradedGeneEssentialityRoyet2025Dataset",
+    "GrowthAucRapp2026Dataset",
+    "GrowthRateCampos2018Dataset",
+    "GrowthRateChoe2019Dataset",
+    "GrowthRateLamoureux2023Dataset",
+    "GrowthRateS23Schmidt2016Dataset",
+    "GrowthRateSchmidt2016Dataset",
+    "GrowthWang2015Dataset",
+    "GrowthYieldBaba2006Dataset",
+    "HetHillenmeyer2008Dataset",
+    "HomHillenmeyer2008Dataset",
+    "InductionTimecourseHackett2020Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsobutanolScreenLopez2024Dataset",
+    "IsobutanolValidatedLopez2024Dataset",
+    "IsolateGrowthPeter2018Dataset",
+    "IsopentenolTiterFoo2014Dataset",
+    "IsoprenolSelectionMenasalvas2025Dataset",
+    "IsoprenolTiterBanerjee2024Dataset",
+    "IsoprenolTiterCarruthers2025Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "IsoprenolTiterYunus2026Dataset",
+    "IsoprenolToleranceLim2025Dataset",
+    "IsoprenylAcetateTiterKang2026Dataset",
+    "LactamGrowthRateThompson2019Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetaboliteDaSilveira2014Dataset",
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+    "MetaboliteIntensityRapp2026Dataset",
+    "MetaboliteProductionPhaseMenasalvas2025Dataset",
+    "MetaboliteZelezniak2018Dataset",
+    "MetabolomeBrunk2016Dataset",
+    "MetabolomeFuhrer2017Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeRapp2026Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "MicroarrayKemmeren2014Dataset",
+    "MicroarrayScoreHu2007Dataset",
+    "MismatchCrispriFitnessHawkins2020Dataset",
+    "MorphologyCampos2018Dataset",
+    "MrnaFractionBalakrishnan2022Dataset",
+    "NadalRibellesPerturbSeq2025Dataset",
+    "Nguessan2025Dataset",
+    "OrganicAcidYoshida2012Dataset",
+    "PhageRbTnseqMutalik2020Dataset",
+    "PhosphositeIntensityPotel2018Dataset",
+    "PineneFoldChangeNiu2019Dataset",
+    "PooledPromoterExpressionVaishnav2022Dataset",
+    "PromoterReporterMohiuddin2022Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteinTurnoverMuenzner2024Dataset",
+    "ProteomeBanerjee2025Dataset",
+    "ProteomeBrunk2016Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeCarruthers2025Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeFoldChangeCarruthers2025Dataset",
+    "ProteomeFoldChangeLim2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLim2025Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomeMenasalvas2025Dataset",
+    "ProteomeMessner2021Dataset",
+    "ProteomeMessner2023Dataset",
+    "ProteomeMori2021Dataset",
+    "ProteomeMuenzner2024Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "ProteomeSchmidt2016Dataset",
+    "ProteomeSrmSet1Schmidt2016Dataset",
+    "ProteomeSrmSet2Schmidt2016Dataset",
+    "ProteomeZelezniak2018Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RbTnseqBorchert2023Dataset",
+    "RbTnseqBorchert2024Dataset",
+    "RbTnseqPrice2018EcoliDataset",
+    "RbTnseqTeteneva2024Dataset",
+    "RbTnseqWetmore2015Dataset",
+    "RnaseqCaglar2017Dataset",
+    "RnaseqGuzman2018Dataset",
+    "RnaseqLamoureux2023Dataset",
+    "RnaseqPublicK12Lamoureux2023Dataset",
+    "ScmdOhnuki2018Dataset",
+    "ScmdOhnuki2022Dataset",
+    "ScmdOhya2005Dataset",
+    "SmMicroarraySameith2015Dataset",
+    "SmfBaryshnikova2010Dataset",
+    "SmfCostanzo2016Dataset",
+    "SmfKuzmin2018Dataset",
+    "SmfKuzmin2020Dataset",
+    "SmfODuibhir2014Dataset",
+    "SynthLethalityYeastSynthLethDbDataset",
+    "SynthRescueYeastSynthLethDbDataset",
+    "TargetedMetabolomeRapp2026Dataset",
+    "TfDeletionPseudobulkJackson2020Dataset",
+    "TmfKuzmin2018Dataset",
+    "TmfKuzmin2020Dataset",
+    "TmiKuzmin2018Dataset",
+    "TmiKuzmin2020Dataset",
+    "TranscriptionFactorKnockoutChoe2019Dataset",
+    "ValerolactamTiterThompson2019Dataset"
+  ],
+  "other_changes": [
+    "binding GenePerturbationType changed; gains ChromosomeCopyChangeCallPerturbation"
+  ],
+  "symbols": [
+    {
+      "symbol": "ChromosomeCopyChangeCallPerturbation",
+      "kind": "class",
+      "definition_sha256": "ec5e7c74faf4ebe60d615f7d30ee12e39797cef36d55111f2708fc73723284d6",
+      "present": true,
+      "family": [
+        "GenePerturbation"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "EngineeredCopyNumberPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3186,
+            "fields": 0.3034,
+            "names": 0.1648,
+            "bases": 1.0,
+            "doc": 0.085
+          },
+          "rows": [
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|same|systematic_gene_name",
+              "category": "same",
+              "name": "systematic_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|same|perturbed_gene_name",
+              "category": "same",
+              "name": "perturbed_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|same|gene_namespace",
+              "category": "same",
+              "name": "gene_namespace",
+              "new": "GeneIdNamespace",
+              "neighbor": "GeneIdNamespace = SGD_S288C_NAMESPACE",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|same|identifier_mapping",
+              "category": "same",
+              "name": "identifier_mapping",
+              "new": "DerivedIdentifierMapping | None = None",
+              "neighbor": "DerivedIdentifierMapping | None = None",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|same|provenance",
+              "category": "same",
+              "name": "provenance",
+              "new": "str = 'natural'",
+              "neighbor": "str = 'engineered'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|same|description",
+              "category": "same",
+              "name": "description",
+              "new": "str = 'Called whole-chromosome copy change (aneuploidy) of a strain'",
+              "neighbor": "str = 'Engineered copy-number/dosage change of a present native gene'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|different|perturbation_type",
+              "category": "different",
+              "name": "perturbation_type",
+              "new": "Literal['chromosome_copy_change_call'] = 'chromosome_copy_change_call'",
+              "neighbor": "Literal['engineered_copy_number'] = 'engineered_copy_number'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|same|mechanism_so_id",
+              "category": "same",
+              "name": "mechanism_so_id",
+              "new": "str = 'SO:0000550'",
+              "neighbor": "str = 'SO:0001019'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|same|mechanism_so_name",
+              "category": "same",
+              "name": "mechanism_so_name",
+              "new": "str = 'aneuploid_chromosome'",
+              "neighbor": "str = 'copy_number_variation'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_new|reference_sequence",
+              "category": "only_new",
+              "name": "reference_sequence",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome as the release names it, verbatim (e.g. 'chr01')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_new|copy_change",
+              "category": "only_new",
+              "name": "copy_change",
+              "new": "ChromosomeCopyChange",
+              "neighbor": "",
+              "note": "the chromosome number and the signed copies gained or lost"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_new|type_statement",
+              "category": "only_new",
+              "name": "type_statement",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's own class / type cells, verbatim (e.g. 'ANEUPLOIDY; DUPLICATION')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_new|released_designation",
+              "category": "only_new",
+              "name": "released_designation",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's identifier cell for the event, verbatim (e.g. 'chr01_1_230218')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_neighbor|state",
+              "category": "only_neighbor",
+              "name": "state",
+              "new": "",
+              "neighbor": "str = 'present'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_neighbor|copy_number",
+              "category": "only_neighbor",
+              "name": "copy_number",
+              "new": "",
+              "neighbor": "float",
+              "note": "engineered target copies of the gene, e.g. 1 for a heterozygous deletion"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_neighbor|reference_copy_number",
+              "category": "only_neighbor",
+              "name": "reference_copy_number",
+              "new": "",
+              "neighbor": "float",
+              "note": "copies in the reference (= ploidy for an autosomal gene, e.g. 2 in a diploid)"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_neighbor|marker",
+              "category": "only_neighbor",
+              "name": "marker",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "selection marker on the affected allele, e.g. 'KanMX' (None if unmarked)"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_sys_gene_name, validate_mechanism_so_id, _keyed_on_its_event",
+              "neighbor": "validate_mechanism_so_id, validate_copy_number_positive",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "CopyNumberVariantPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3121,
+            "fields": 0.2847,
+            "names": 0.1755,
+            "bases": 1.0,
+            "doc": 0.0742
+          },
+          "rows": [
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|same|systematic_gene_name",
+              "category": "same",
+              "name": "systematic_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|same|perturbed_gene_name",
+              "category": "same",
+              "name": "perturbed_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|same|gene_namespace",
+              "category": "same",
+              "name": "gene_namespace",
+              "new": "GeneIdNamespace",
+              "neighbor": "GeneIdNamespace",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|same|identifier_mapping",
+              "category": "same",
+              "name": "identifier_mapping",
+              "new": "DerivedIdentifierMapping | None = None",
+              "neighbor": "DerivedIdentifierMapping | None = None",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|same|provenance",
+              "category": "same",
+              "name": "provenance",
+              "new": "str = 'natural'",
+              "neighbor": "str = 'natural'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|same|description",
+              "category": "same",
+              "name": "description",
+              "new": "str = 'Called whole-chromosome copy change (aneuploidy) of a strain'",
+              "neighbor": "str = 'Copy-number variation (incl. presence/absence) of a pangenome ORF vs S288C'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|different|perturbation_type",
+              "category": "different",
+              "name": "perturbation_type",
+              "new": "Literal['chromosome_copy_change_call'] = 'chromosome_copy_change_call'",
+              "neighbor": "Literal['copy_number_variant'] = 'copy_number_variant'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|same|mechanism_so_id",
+              "category": "same",
+              "name": "mechanism_so_id",
+              "new": "str = 'SO:0000550'",
+              "neighbor": "str = 'SO:0001019'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|same|mechanism_so_name",
+              "category": "same",
+              "name": "mechanism_so_name",
+              "new": "str = 'aneuploid_chromosome'",
+              "neighbor": "str = 'copy_number_variation'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_new|reference_sequence",
+              "category": "only_new",
+              "name": "reference_sequence",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome as the release names it, verbatim (e.g. 'chr01')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_new|copy_change",
+              "category": "only_new",
+              "name": "copy_change",
+              "new": "ChromosomeCopyChange",
+              "neighbor": "",
+              "note": "the chromosome number and the signed copies gained or lost"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_new|type_statement",
+              "category": "only_new",
+              "name": "type_statement",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's own class / type cells, verbatim (e.g. 'ANEUPLOIDY; DUPLICATION')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_new|released_designation",
+              "category": "only_new",
+              "name": "released_designation",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's identifier cell for the event, verbatim (e.g. 'chr01_1_230218')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_neighbor|copy_number",
+              "category": "only_neighbor",
+              "name": "copy_number",
+              "new": "",
+              "neighbor": "float",
+              "note": "ORF copy number in this isolate (haploid basis; non-integer allowed; strictly > 0)"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_neighbor|reference_copy_number",
+              "category": "only_neighbor",
+              "name": "reference_copy_number",
+              "new": "",
+              "neighbor": "float = 1.0",
+              "note": "copy number in S288C R64 (1 for a core ORF; 0 for a non-reference/accessory ORF)"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_neighbor|strain_id",
+              "category": "only_neighbor",
+              "name": "strain_id",
+              "new": "",
+              "neighbor": "str",
+              "note": "isolate id, e.g. 'AAB'"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_neighbor|pangenome_orf_id",
+              "category": "only_neighbor",
+              "name": "pangenome_orf_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "pangenome ORF id for a non-reference ORF, e.g. 'EC1118_1F14_0012g'"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_neighbor|origin",
+              "category": "only_neighbor",
+              "name": "origin",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "accessory-ORF provenance: 'ancestral' | 'introgression' | 'hgt' (None if core/unknown)"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_neighbor|sequence_source",
+              "category": "only_neighbor",
+              "name": "sequence_source",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "off-graph store key / citation for the ORF sequence"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_neighbor|sequence_ref",
+              "category": "only_neighbor",
+              "name": "sequence_ref",
+              "new": "",
+              "neighbor": "ArtifactRef | None = None",
+              "note": "sha256-pinned ArtifactRef to the ORF sequence in an artifact tier (file + member); None when no store holds it"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_sys_gene_name, validate_mechanism_so_id, _keyed_on_its_event",
+              "neighbor": "validate_copy_number_positive, validate_sys_gene_name, validate_mechanism_so_id",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ExpressionModulationPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2462,
+            "fields": 0.2336,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0578
+          },
+          "rows": [
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|same|systematic_gene_name",
+              "category": "same",
+              "name": "systematic_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|same|perturbed_gene_name",
+              "category": "same",
+              "name": "perturbed_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|same|gene_namespace",
+              "category": "same",
+              "name": "gene_namespace",
+              "new": "GeneIdNamespace",
+              "neighbor": "GeneIdNamespace",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|same|identifier_mapping",
+              "category": "same",
+              "name": "identifier_mapping",
+              "new": "DerivedIdentifierMapping | None = None",
+              "neighbor": "DerivedIdentifierMapping | None = None",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|same|provenance",
+              "category": "same",
+              "name": "provenance",
+              "new": "str = 'natural'",
+              "neighbor": "str = 'engineered'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|only_new|description",
+              "category": "only_new",
+              "name": "description",
+              "new": "str = 'Called whole-chromosome copy change (aneuploidy) of a strain'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|only_new|perturbation_type",
+              "category": "only_new",
+              "name": "perturbation_type",
+              "new": "Literal['chromosome_copy_change_call'] = 'chromosome_copy_change_call'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|same|mechanism_so_id",
+              "category": "same",
+              "name": "mechanism_so_id",
+              "new": "str = 'SO:0000550'",
+              "neighbor": "str = 'SO:0001998'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|same|mechanism_so_name",
+              "category": "same",
+              "name": "mechanism_so_name",
+              "new": "str = 'aneuploid_chromosome'",
+              "neighbor": "str = 'sgRNA'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|only_new|reference_sequence",
+              "category": "only_new",
+              "name": "reference_sequence",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome as the release names it, verbatim (e.g. 'chr01')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|only_new|copy_change",
+              "category": "only_new",
+              "name": "copy_change",
+              "new": "ChromosomeCopyChange",
+              "neighbor": "",
+              "note": "the chromosome number and the signed copies gained or lost"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|only_new|type_statement",
+              "category": "only_new",
+              "name": "type_statement",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's own class / type cells, verbatim (e.g. 'ANEUPLOIDY; DUPLICATION')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|only_new|released_designation",
+              "category": "only_new",
+              "name": "released_designation",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's identifier cell for the event, verbatim (e.g. 'chr01_1_230218')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|only_neighbor|state",
+              "category": "only_neighbor",
+              "name": "state",
+              "new": "",
+              "neighbor": "str = 'present'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|only_neighbor|expression_direction",
+              "category": "only_neighbor",
+              "name": "expression_direction",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|only_neighbor|crispr",
+              "category": "only_neighbor",
+              "name": "crispr",
+              "new": "",
+              "neighbor": "CrisprConstruct",
+              "note": "the guide + dead-Cas effector introduced to modulate expression"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ExpressionModulationPerturbation|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_sys_gene_name, validate_mechanism_so_id, _keyed_on_its_event",
+              "neighbor": "validate_mechanism_so_id, validate_expression_direction",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PresenceAbsencePerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2382,
+            "fields": 0.2119,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.056
+          },
+          "rows": [
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|same|systematic_gene_name",
+              "category": "same",
+              "name": "systematic_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|same|perturbed_gene_name",
+              "category": "same",
+              "name": "perturbed_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|same|gene_namespace",
+              "category": "same",
+              "name": "gene_namespace",
+              "new": "GeneIdNamespace",
+              "neighbor": "GeneIdNamespace",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|same|identifier_mapping",
+              "category": "same",
+              "name": "identifier_mapping",
+              "new": "DerivedIdentifierMapping | None = None",
+              "neighbor": "DerivedIdentifierMapping | None = None",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|same|provenance",
+              "category": "same",
+              "name": "provenance",
+              "new": "str = 'natural'",
+              "neighbor": "str = 'engineered'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|only_new|description",
+              "category": "only_new",
+              "name": "description",
+              "new": "str = 'Called whole-chromosome copy change (aneuploidy) of a strain'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|only_new|perturbation_type",
+              "category": "only_new",
+              "name": "perturbation_type",
+              "new": "Literal['chromosome_copy_change_call'] = 'chromosome_copy_change_call'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|same|mechanism_so_id",
+              "category": "same",
+              "name": "mechanism_so_id",
+              "new": "str = 'SO:0000550'",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|same|mechanism_so_name",
+              "category": "same",
+              "name": "mechanism_so_name",
+              "new": "str = 'aneuploid_chromosome'",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|only_new|reference_sequence",
+              "category": "only_new",
+              "name": "reference_sequence",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome as the release names it, verbatim (e.g. 'chr01')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|only_new|copy_change",
+              "category": "only_new",
+              "name": "copy_change",
+              "new": "ChromosomeCopyChange",
+              "neighbor": "",
+              "note": "the chromosome number and the signed copies gained or lost"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|only_new|type_statement",
+              "category": "only_new",
+              "name": "type_statement",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's own class / type cells, verbatim (e.g. 'ANEUPLOIDY; DUPLICATION')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|only_new|released_designation",
+              "category": "only_new",
+              "name": "released_designation",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's identifier cell for the event, verbatim (e.g. 'chr01_1_230218')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|only_neighbor|state",
+              "category": "only_neighbor",
+              "name": "state",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|PresenceAbsencePerturbation|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_sys_gene_name, validate_mechanism_so_id, _keyed_on_its_event",
+              "neighbor": "validate_state, validate_mechanism_so_id",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SequencePerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2352,
+            "fields": 0.2321,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.016
+          },
+          "rows": [
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|same|systematic_gene_name",
+              "category": "same",
+              "name": "systematic_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|same|perturbed_gene_name",
+              "category": "same",
+              "name": "perturbed_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|same|gene_namespace",
+              "category": "same",
+              "name": "gene_namespace",
+              "new": "GeneIdNamespace",
+              "neighbor": "GeneIdNamespace",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|same|identifier_mapping",
+              "category": "same",
+              "name": "identifier_mapping",
+              "new": "DerivedIdentifierMapping | None = None",
+              "neighbor": "DerivedIdentifierMapping | None = None",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|same|provenance",
+              "category": "same",
+              "name": "provenance",
+              "new": "str = 'natural'",
+              "neighbor": "str = 'engineered'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|only_new|description",
+              "category": "only_new",
+              "name": "description",
+              "new": "str = 'Called whole-chromosome copy change (aneuploidy) of a strain'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|only_new|perturbation_type",
+              "category": "only_new",
+              "name": "perturbation_type",
+              "new": "Literal['chromosome_copy_change_call'] = 'chromosome_copy_change_call'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|same|mechanism_so_id",
+              "category": "same",
+              "name": "mechanism_so_id",
+              "new": "str = 'SO:0000550'",
+              "neighbor": "str = 'SO:0001060'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|same|mechanism_so_name",
+              "category": "same",
+              "name": "mechanism_so_name",
+              "new": "str = 'aneuploid_chromosome'",
+              "neighbor": "str = 'sequence_variant'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|only_new|reference_sequence",
+              "category": "only_new",
+              "name": "reference_sequence",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome as the release names it, verbatim (e.g. 'chr01')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|only_new|copy_change",
+              "category": "only_new",
+              "name": "copy_change",
+              "new": "ChromosomeCopyChange",
+              "neighbor": "",
+              "note": "the chromosome number and the signed copies gained or lost"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|only_new|type_statement",
+              "category": "only_new",
+              "name": "type_statement",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's own class / type cells, verbatim (e.g. 'ANEUPLOIDY; DUPLICATION')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|only_new|released_designation",
+              "category": "only_new",
+              "name": "released_designation",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's identifier cell for the event, verbatim (e.g. 'chr01_1_230218')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|SequencePerturbation|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_sys_gene_name, validate_mechanism_so_id, _keyed_on_its_event",
+              "neighbor": "validate_mechanism_so_id",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "VariableUtrReporterPerturbation",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.103,
+            "fields": 0.11,
+            "names": 0.0,
+            "bases": 0.3333,
+            "doc": 0.0578
+          },
+          "rows": [
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|same|systematic_gene_name",
+              "category": "same",
+              "name": "systematic_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|same|perturbed_gene_name",
+              "category": "same",
+              "name": "perturbed_gene_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|same|gene_namespace",
+              "category": "same",
+              "name": "gene_namespace",
+              "new": "GeneIdNamespace",
+              "neighbor": "GeneIdNamespace",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|same|identifier_mapping",
+              "category": "same",
+              "name": "identifier_mapping",
+              "new": "DerivedIdentifierMapping | None = None",
+              "neighbor": "DerivedIdentifierMapping | None = None",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|same|provenance",
+              "category": "same",
+              "name": "provenance",
+              "new": "str = 'natural'",
+              "neighbor": "str = 'engineered'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|same|description",
+              "category": "same",
+              "name": "description",
+              "new": "str = 'Called whole-chromosome copy change (aneuploidy) of a strain'",
+              "neighbor": "str = \"Reporter gene whose 5' UTR carries a variable released sequence\"",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|different|perturbation_type",
+              "category": "different",
+              "name": "perturbation_type",
+              "new": "Literal['chromosome_copy_change_call'] = 'chromosome_copy_change_call'",
+              "neighbor": "Literal['variable_utr_reporter'] = 'variable_utr_reporter'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|same|mechanism_so_id",
+              "category": "same",
+              "name": "mechanism_so_id",
+              "new": "str = 'SO:0000550'",
+              "neighbor": "str = 'SO:0000667'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|same|mechanism_so_name",
+              "category": "same",
+              "name": "mechanism_so_name",
+              "new": "str = 'aneuploid_chromosome'",
+              "neighbor": "str = 'insertion'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_new|reference_sequence",
+              "category": "only_new",
+              "name": "reference_sequence",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome as the release names it, verbatim (e.g. 'chr01')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_new|copy_change",
+              "category": "only_new",
+              "name": "copy_change",
+              "new": "ChromosomeCopyChange",
+              "neighbor": "",
+              "note": "the chromosome number and the signed copies gained or lost"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_new|type_statement",
+              "category": "only_new",
+              "name": "type_statement",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's own class / type cells, verbatim (e.g. 'ANEUPLOIDY; DUPLICATION')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_new|released_designation",
+              "category": "only_new",
+              "name": "released_designation",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's identifier cell for the event, verbatim (e.g. 'chr01_1_230218')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|state",
+              "category": "only_neighbor",
+              "name": "state",
+              "new": "",
+              "neighbor": "str = 'present'",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|source_organism",
+              "category": "only_neighbor",
+              "name": "source_organism",
+              "new": "",
+              "neighbor": "str",
+              "note": "organism the added gene is from, e.g. 'Xanthophyllomyces dendrorhous'"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|is_heterologous",
+              "category": "only_neighbor",
+              "name": "is_heterologous",
+              "new": "",
+              "neighbor": "bool",
+              "note": "True if the gene is non-native to S. cerevisiae"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|localization",
+              "category": "only_neighbor",
+              "name": "localization",
+              "new": "",
+              "neighbor": "Localization",
+              "note": "whether the added DNA sits in a chromosome or on its own replicon"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|replicon_statement",
+              "category": "only_neighbor",
+              "name": "replicon_statement",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the source's own words for the replicon, verbatim (e.g. 'episomal 2 micron plasmid', 'low-copy-number plasmid'), kept for the records wit..."
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|construct_name",
+              "category": "only_neighbor",
+              "name": "construct_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "plasmid/cassette name, e.g. 'YB/I/BTS1', 'Btx-cassette'"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|integration_locus",
+              "category": "only_neighbor",
+              "name": "integration_locus",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "chromosomal integration site (integration only), e.g. 'XII-5'"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|placement",
+              "category": "only_neighbor",
+              "name": "placement",
+              "new": "",
+              "neighbor": "ConstructPlacement | None",
+              "note": "the construct contig, the feature on it, the host site and the contig-relative variants; None ONLY with a ProvenanceGap(field='placement'..."
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|variant",
+              "category": "only_neighbor",
+              "name": "variant",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "expressed variant, e.g. 'K229L' for a feedback-resistant allele, verbatim as the source writes it; the same allele as a contig coordinate..."
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|utr_variant_id",
+              "category": "only_neighbor",
+              "name": "utr_variant_id",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's own identifier of this 5' UTR variant, verbatim (Cuperus 2017 native id 'YAL001C:38:0', or the 50 bp sequence for the random..."
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|utr_sequence",
+              "category": "only_neighbor",
+              "name": "utr_sequence",
+              "new": "",
+              "neighbor": "str",
+              "note": "the released 5' UTR sequence of this construct, verbatim (the whole variable element, as the release writes it)"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|only_neighbor|reporter_context",
+              "category": "only_neighbor",
+              "name": "reporter_context",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's name for the constant promoter-plus-reporter context the variable 5' UTR sits in (e.g. 'p415-pCYC1-HIS3')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "GenePerturbation, ModelStrict",
+              "neighbor": "GeneAdditionPerturbation, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|VariableUtrReporterPerturbation@#1458|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_sys_gene_name, validate_mechanism_so_id, _keyed_on_its_event",
+              "neighbor": "_check_utr_variant",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ChromosomeCopyChange",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2396,
+            "fields": 0.0397,
+            "names": 0.7797,
+            "bases": 0.0,
+            "doc": 0.123
+          },
+          "rows": [
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|systematic_gene_name",
+              "category": "only_new",
+              "name": "systematic_gene_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|perturbed_gene_name",
+              "category": "only_new",
+              "name": "perturbed_gene_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|gene_namespace",
+              "category": "only_new",
+              "name": "gene_namespace",
+              "new": "GeneIdNamespace",
+              "neighbor": "",
+              "note": "the HOST genome this record's identifiers are written against; when systematic_gene_name has the form of a namespace it must be this one"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|identifier_mapping",
+              "category": "only_new",
+              "name": "identifier_mapping",
+              "new": "DerivedIdentifierMapping | None = None",
+              "neighbor": "",
+              "note": "how systematic_gene_name was derived from the identifier the source released; None when the source released it as stored"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|provenance",
+              "category": "only_new",
+              "name": "provenance",
+              "new": "str = 'natural'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|description",
+              "category": "only_new",
+              "name": "description",
+              "new": "str = 'Called whole-chromosome copy change (aneuploidy) of a strain'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|perturbation_type",
+              "category": "only_new",
+              "name": "perturbation_type",
+              "new": "Literal['chromosome_copy_change_call'] = 'chromosome_copy_change_call'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|mechanism_so_id",
+              "category": "only_new",
+              "name": "mechanism_so_id",
+              "new": "str = 'SO:0000550'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|mechanism_so_name",
+              "category": "only_new",
+              "name": "mechanism_so_name",
+              "new": "str = 'aneuploid_chromosome'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|reference_sequence",
+              "category": "only_new",
+              "name": "reference_sequence",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome as the release names it, verbatim (e.g. 'chr01')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|copy_change",
+              "category": "only_new",
+              "name": "copy_change",
+              "new": "ChromosomeCopyChange",
+              "neighbor": "",
+              "note": "the chromosome number and the signed copies gained or lost"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|type_statement",
+              "category": "only_new",
+              "name": "type_statement",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's own class / type cells, verbatim (e.g. 'ANEUPLOIDY; DUPLICATION')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|released_designation",
+              "category": "only_new",
+              "name": "released_designation",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's identifier cell for the event, verbatim (e.g. 'chr01_1_230218')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_neighbor|chromosome",
+              "category": "only_neighbor",
+              "name": "chromosome",
+              "new": "",
+              "neighbor": "int",
+              "note": "chromosome number, 1 to 16"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_neighbor|change",
+              "category": "only_neighbor",
+              "name": "change",
+              "new": "",
+              "neighbor": "int",
+              "note": "signed copies gained (+) or lost (-) relative to the basal ploidy"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "GenePerturbation, ModelStrict",
+              "neighbor": "ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_sys_gene_name, validate_mechanism_so_id, _keyed_on_its_event",
+              "neighbor": "_nonzero",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GenomeVariantCall",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0959,
+            "fields": 0.0939,
+            "names": 0.1493,
+            "bases": 0.0,
+            "doc": 0.1027
+          },
+          "rows": [
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|systematic_gene_name",
+              "category": "only_new",
+              "name": "systematic_gene_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|perturbed_gene_name",
+              "category": "only_new",
+              "name": "perturbed_gene_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|gene_namespace",
+              "category": "only_new",
+              "name": "gene_namespace",
+              "new": "GeneIdNamespace",
+              "neighbor": "",
+              "note": "the HOST genome this record's identifiers are written against; when systematic_gene_name has the form of a namespace it must be this one"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|identifier_mapping",
+              "category": "only_new",
+              "name": "identifier_mapping",
+              "new": "DerivedIdentifierMapping | None = None",
+              "neighbor": "",
+              "note": "how systematic_gene_name was derived from the identifier the source released; None when the source released it as stored"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|provenance",
+              "category": "only_new",
+              "name": "provenance",
+              "new": "str = 'natural'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|description",
+              "category": "only_new",
+              "name": "description",
+              "new": "str = 'Called whole-chromosome copy change (aneuploidy) of a strain'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|perturbation_type",
+              "category": "only_new",
+              "name": "perturbation_type",
+              "new": "Literal['chromosome_copy_change_call'] = 'chromosome_copy_change_call'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|mechanism_so_id",
+              "category": "only_new",
+              "name": "mechanism_so_id",
+              "new": "str = 'SO:0000550'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|mechanism_so_name",
+              "category": "only_new",
+              "name": "mechanism_so_name",
+              "new": "str = 'aneuploid_chromosome'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|same|reference_sequence",
+              "category": "same",
+              "name": "reference_sequence",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|copy_change",
+              "category": "only_new",
+              "name": "copy_change",
+              "new": "ChromosomeCopyChange",
+              "neighbor": "",
+              "note": "the chromosome number and the signed copies gained or lost"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|same|type_statement",
+              "category": "same",
+              "name": "type_statement",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|released_designation",
+              "category": "only_new",
+              "name": "released_designation",
+              "new": "str",
+              "neighbor": "",
+              "note": "the release's identifier cell for the event, verbatim (e.g. 'chr01_1_230218')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|variant_type",
+              "category": "only_neighbor",
+              "name": "variant_type",
+              "new": "",
+              "neighbor": "VariantType",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|position_start",
+              "category": "only_neighbor",
+              "name": "position_start",
+              "new": "",
+              "neighbor": "int",
+              "note": "1-based start of the change"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|position_end",
+              "category": "only_neighbor",
+              "name": "position_end",
+              "new": "",
+              "neighbor": "int",
+              "note": "1-based, end-INCLUSIVE end of the change; equals position_start for a point change, and for an INSERTION may be position_start - 1, which..."
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|sequence_change",
+              "category": "only_neighbor",
+              "name": "sequence_change",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the released change cell, verbatim (e.g. 'G->A', 'A -> G', '+C', '2 bp->CG', the delta-bp form of a deletion); None when the release give..."
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|reference_allele",
+              "category": "only_neighbor",
+              "name": "reference_allele",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the reference base(s), verbatim, when the release gives them in their own column (de Siqueira writes '--' for an insertion site)"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|alternate_allele",
+              "category": "only_neighbor",
+              "name": "alternate_allele",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the alternate base(s), on the same condition"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|annotation",
+              "category": "only_neighbor",
+              "name": "annotation",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the release's effect / detail cell, verbatim (e.g. 'L784Q (CTG->CAG)', 'coding (539/1299 nt)', 'intergenic (+140/-75)')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|amino_acid_change",
+              "category": "only_neighbor",
+              "name": "amino_acid_change",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the protein-level change, verbatim, when released in its own column (e.g. 'Y -> H')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|codon_change",
+              "category": "only_neighbor",
+              "name": "codon_change",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the codon-level change, verbatim (e.g. 'GGT -> GGC')"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|codon_number",
+              "category": "only_neighbor",
+              "name": "codon_number",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the 1-based codon of the CDS the change sits in"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|call_mode",
+              "category": "only_neighbor",
+              "name": "call_mode",
+              "new": "",
+              "neighbor": "VariantCallMode",
+              "note": "whether the frequency is a clone's within-isolate fraction or a population allele frequency"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|frequency_statement",
+              "category": "only_neighbor",
+              "name": "frequency_statement",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the released frequency cell, verbatim; None only with a typed gap (Niu 2019 leaves one of its 374 rows blank)"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|frequency",
+              "category": "only_neighbor",
+              "name": "frequency",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "the frequency as a number, when the release gives ONE value; None when it gives a range or nothing"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|frequency_basis",
+              "category": "only_neighbor",
+              "name": "frequency_basis",
+              "new": "",
+              "neighbor": "VariantFrequencyBasis | None = None",
+              "note": "the scale `frequency` is on; required whenever frequency is set"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|caller",
+              "category": "only_neighbor",
+              "name": "caller",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the variant caller and version, verbatim (e.g. 'breseq 0.33.1', 'Geneious Prime'), when the release names it"
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "GenePerturbation, ModelStrict",
+              "neighbor": "ProvenanceGapMixin",
+              "note": ""
+            },
+            {
+              "id": "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_sys_gene_name, validate_mechanism_so_id, _keyed_on_its_event",
+              "neighbor": "_check_call",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "ChromosomeCopyChangeCallPerturbation",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "A whole-chromosome gain or loss called in a lab strain's mutation list is one event keyed on a chromosome, with a signed copy change and the release's own row cells; the existing dosage leaves each state an absolute copy number of ONE named gene (and CopyNumberVariantPerturbation needs an isolate strain_id), so using them would require the annotation to enumerate genes. The only existing carrier of the same quantity, NaturalIsolateDescriptor.chromosome_copy_changes, is a natural isolate's annotation block with required ploidy, zygosity and manipulation, which an EMS mutant does not have; its value type ChromosomeCopyChange is composed here, not duplicated.",
+        "difference_rows": [
+          "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_new|copy_change",
+          "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_new|reference_sequence",
+          "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_neighbor|copy_number",
+          "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|only_neighbor|strain_id",
+          "ChromosomeCopyChangeCallPerturbation|CopyNumberVariantPerturbation|validators|validators",
+          "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_new|copy_change",
+          "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_neighbor|copy_number",
+          "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|only_neighbor|reference_copy_number",
+          "ChromosomeCopyChangeCallPerturbation|EngineeredCopyNumberPerturbation|validators|validators",
+          "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|bases|bases",
+          "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|systematic_gene_name",
+          "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|released_designation",
+          "ChromosomeCopyChangeCallPerturbation|ChromosomeCopyChange|only_new|type_statement",
+          "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|position_start",
+          "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_neighbor|variant_type",
+          "ChromosomeCopyChangeCallPerturbation|GenomeVariantCall|only_new|copy_change"
+        ],
+        "also_read": [
+          "GenePerturbation",
+          "NaturalIsolateDescriptor",
+          "Genotype",
+          "SpanDeletionCallPerturbation",
+          "VariantCallPerturbation",
+          "SiteVariantCallPerturbation",
+          "LocusVariantCallPerturbation",
+          "VariantType",
+          "GenomeArchitecturePhenotype",
+          "PresenceAbsencePerturbation",
+          "SequencePerturbation"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "VariantSiteKind.multigenic",
+      "kind": "enum_member",
+      "definition_sha256": "cabe2acc998765c16976152540c4e575d0aebe10d7868abc5ffa21412442d3aa",
+      "present": true,
+      "family": [
+        "VariantSiteKind"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "VariantSiteKind",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "VariantSiteKind.multigenic|VariantSiteKind|member|intergenic",
+              "category": "member",
+              "name": "intergenic",
+              "new": "",
+              "neighbor": "'intergenic'",
+              "note": "the caller placed the variant between loci and the release says so (105 of de Siqueira 2025's 173 calls carry no locus, and 17 of Lim 202..."
+            },
+            {
+              "id": "VariantSiteKind.multigenic|VariantSiteKind|member|locus_not_in_assembly",
+              "category": "member",
+              "name": "locus_not_in_assembly",
+              "new": "",
+              "neighbor": "'locus_not_in_assembly'",
+              "note": "the release DID name a locus, but in an identifier space the pinned assembly does not carry, so no locus tag of it holds the call. Measur..."
+            },
+            {
+              "id": "VariantSiteKind.multigenic|VariantSiteKind|only_new|multigenic",
+              "category": "only_new",
+              "name": "multigenic",
+              "new": "'multigenic'",
+              "neighbor": "",
+              "note": "the release classes the site ``MULTIGENIC`` and names no locus and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary Fil..."
+            }
+          ]
+        },
+        {
+          "neighbor": "VariantSiteKind.intergenic",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1839,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1357
+          },
+          "rows": [
+            {
+              "id": "VariantSiteKind.multigenic|VariantSiteKind.intergenic|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "VariantSiteKind.multigenic",
+              "neighbor": "VariantSiteKind.intergenic",
+              "note": ""
+            },
+            {
+              "id": "VariantSiteKind.multigenic|VariantSiteKind.intergenic|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "multigenic = 'multigenic' -- the release classes the site ``MULTIGENIC`` and names no locus and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's 1,844 rows (``YPW2100``, ...",
+              "neighbor": "intergenic = 'intergenic' -- the caller placed the variant between loci and the release says so (105 of de Siqueira 2025's 173 calls carry no locus, and 17 of Lim 2025's 159 read ``intergenic`` wit...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "VariantSiteKind.locus_not_in_assembly",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1768,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1072
+          },
+          "rows": [
+            {
+              "id": "VariantSiteKind.multigenic|VariantSiteKind.locus_not_in_assembly|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "VariantSiteKind.multigenic",
+              "neighbor": "VariantSiteKind.locus_not_in_assembly",
+              "note": ""
+            },
+            {
+              "id": "VariantSiteKind.multigenic|VariantSiteKind.locus_not_in_assembly|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "multigenic = 'multigenic' -- the release classes the site ``MULTIGENIC`` and names no locus and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's 1,844 rows (``YPW2100``, ...",
+              "neighbor": "locus_not_in_assembly = 'locus_not_in_assembly' -- the release DID name a locus, but in an identifier space the pinned assembly does not carry, so no locus tag of it holds the call. Measured: de Si...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SiteVariantCallPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0526,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.1053
+          },
+          "rows": [
+            {
+              "id": "VariantSiteKind.multigenic|SiteVariantCallPerturbation|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "VariantSiteKind.multigenic",
+              "neighbor": "SiteVariantCallPerturbation",
+              "note": ""
+            },
+            {
+              "id": "VariantSiteKind.multigenic|SiteVariantCallPerturbation|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "multigenic = 'multigenic' -- the release classes the site ``MULTIGENIC`` and names no locus and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's 1,844 rows (``YPW2100``, ...",
+              "neighbor": "class SiteVariantCallPerturbation(HashableProvenanceGapMixin, VariantCallPerturbation, ModelStrict)\n  description: str = 'Called sequence variant keyed on its genomic site, because no locus tag of ...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MrnaNumberFractionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0348,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0697
+          },
+          "rows": [
+            {
+              "id": "VariantSiteKind.multigenic|MrnaNumberFractionPhenotype|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "VariantSiteKind.multigenic",
+              "neighbor": "MrnaNumberFractionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "VariantSiteKind.multigenic|MrnaNumberFractionPhenotype|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "multigenic = 'multigenic' -- the release classes the site ``MULTIGENIC`` and names no locus and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's 1,844 rows (``YPW2100``, ...",
+              "neighbor": "class MrnaNumberFractionPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'mrna_number_fraction'\n  label_statistic_name: str | None = None\n  mrna_number_fraction: di...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "LocusVariantCallPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0331,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0663
+          },
+          "rows": [
+            {
+              "id": "VariantSiteKind.multigenic|LocusVariantCallPerturbation|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "VariantSiteKind.multigenic",
+              "neighbor": "LocusVariantCallPerturbation",
+              "note": ""
+            },
+            {
+              "id": "VariantSiteKind.multigenic|LocusVariantCallPerturbation|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "multigenic = 'multigenic' -- the release classes the site ``MULTIGENIC`` and names no locus and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's 1,844 rows (``YPW2100``, ...",
+              "neighbor": "class LocusVariantCallPerturbation(HashableProvenanceGapMixin, VariantCallPerturbation, ModelStrict)\n  description: str = 'Called sequence variant inside a locus, with its replicon, position, chang...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TranscriptIsoformCall",
+          "origin": "#1515",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.031,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0621
+          },
+          "rows": [
+            {
+              "id": "VariantSiteKind.multigenic|TranscriptIsoformCall@#1515|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "VariantSiteKind.multigenic",
+              "neighbor": "TranscriptIsoformCall",
+              "note": ""
+            },
+            {
+              "id": "VariantSiteKind.multigenic|TranscriptIsoformCall@#1515|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "multigenic = 'multigenic' -- the release classes the site ``MULTIGENIC`` and names no locus and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's 1,844 rows (``YPW2100``, ...",
+              "neighbor": "class TranscriptIsoformCall(ModelStrict)\n  chromosome: str\n  strand: Literal['+', '-']\n  five_prime_end: int\n  three_prime_end: int\n  read_count: int\n  annotation_class: str | None = None\n  annotat...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "DerivedIdentifierMapping",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0294,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0589
+          },
+          "rows": [
+            {
+              "id": "VariantSiteKind.multigenic|DerivedIdentifierMapping|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "VariantSiteKind.multigenic",
+              "neighbor": "DerivedIdentifierMapping",
+              "note": ""
+            },
+            {
+              "id": "VariantSiteKind.multigenic|DerivedIdentifierMapping|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "multigenic = 'multigenic' -- the release classes the site ``MULTIGENIC`` and names no locus and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's 1,844 rows (``YPW2100``, ...",
+              "neighbor": "class DerivedIdentifierMapping(ModelStrict)\n  source_identifier: str\n  route: DerivedIdentifierRoute",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "VariablePromoterReporterPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0282,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0564
+          },
+          "rows": [
+            {
+              "id": "VariantSiteKind.multigenic|VariablePromoterReporterPerturbation|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "VariantSiteKind.multigenic",
+              "neighbor": "VariablePromoterReporterPerturbation",
+              "note": ""
+            },
+            {
+              "id": "VariantSiteKind.multigenic|VariablePromoterReporterPerturbation|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "multigenic = 'multigenic' -- the release classes the site ``MULTIGENIC`` and names no locus and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's 1,844 rows (``YPW2100``, ...",
+              "neighbor": "class VariablePromoterReporterPerturbation(GeneAdditionPerturbation, ModelStrict)\n  description: str = 'Reporter gene driven by a promoter carrying a variable released sequence'\n  perturbation_type...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinDnaBindingPhenotype",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0277,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0555
+          },
+          "rows": [
+            {
+              "id": "VariantSiteKind.multigenic|ProteinDnaBindingPhenotype@#1455|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "VariantSiteKind.multigenic",
+              "neighbor": "ProteinDnaBindingPhenotype",
+              "note": ""
+            },
+            {
+              "id": "VariantSiteKind.multigenic|ProteinDnaBindingPhenotype@#1455|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "multigenic = 'multigenic' -- the release classes the site ``MULTIGENIC`` and names no locus and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's 1,844 rows (``YPW2100``, ...",
+              "neighbor": "class ProteinDnaBindingPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'global'\n  label_name: str = 'peaks'\n  label_statistic_name: str | None = None\n  target: str\n  assay: ProteinDnaBinding...",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "VariantSiteKind.multigenic",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The release's CLASS column has MULTIGENIC as a value distinct from INTERGENIC, and the row names no focal and no flanking locus. intergenic would assert a between-loci placement the release does not make, and locus_not_in_assembly requires a released locus identifier that does not exist, so a third member of the same closed vocabulary is the one-fact, one-field placement (SiteVariantCallPerturbation.site_kind already carries this fact; no class states it elsewhere).",
+        "difference_rows": [
+          "VariantSiteKind.multigenic|VariantSiteKind|only_new|multigenic",
+          "VariantSiteKind.multigenic|VariantSiteKind.intergenic|different|definition",
+          "VariantSiteKind.multigenic|VariantSiteKind.locus_not_in_assembly|different|definition"
+        ],
+        "also_read": [
+          "SiteVariantCallPerturbation",
+          "LocusVariantCallPerturbation",
+          "GenomeVariantCall",
+          "VariantCallPerturbation",
+          "SpanDeletionCallPerturbation",
+          "VariantType"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

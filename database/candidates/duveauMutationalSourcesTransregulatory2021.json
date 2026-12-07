@@ -13,11 +13,11 @@
     },
     {
       "gate": "G2",
-      "outcome": "blocked",
-      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; YPW1139 has no assembly set (genomes-tier deposit PR first); YPW1 has no assembly set (genomes-tier deposit PR first)",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
       "evidence": [],
       "issue": null,
-      "blocked_kind": "provision"
+      "blocked_kind": null
     },
     {
       "gate": "G3",
@@ -49,7 +49,7 @@
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
-    "outcome": "absent_provisionable",
+    "outcome": "resolvable_readable",
     "hosts": [
       {
         "name": "S288C",
@@ -59,24 +59,6 @@
         "public": true,
         "member": null,
         "annotated": true
-      },
-      {
-        "name": "YPW1139",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
-      },
-      {
-        "name": "YPW1",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
       }
     ]
   },
@@ -391,5 +373,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-06",
-  "torchcell_commit": "a6d59da247b777447bafc15b7615007ab0c30fa2"
+  "torchcell_commit": "af9e324ba0850a653ba2079a8aee30864f04ce6d"
 }

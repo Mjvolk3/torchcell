@@ -163,7 +163,17 @@ def test_every_deletion_strain_is_bound_to_its_table_s1_row() -> None:
     assert m.STRAIN_ORFS["xrn1"].quote == (
         "|  |  | met15Δ0; ura3Δ0; ygl173c::kanMX4 |  |"
     )
-    assert len(m.SOURCED_VALUES) == 10 + 46
+    # 10 method values, 46 deletion strains, 5 quotes behind the held-out reasons
+    assert len(m.SOURCED_VALUES) == 10 + 46 + 5
+    assert {
+        i: [s.value for s in c.held_out_source]
+        for i, c in enumerate(m.DESIGN)
+        if c.held_out_source
+    } == {
+        45: ["xrn1pm", "XRN1-WT"],
+        47: ["Y40343", "XRN1AA"],
+        48: ["xrn1pm is made from the xrn1 deletion strain", "xrn1pm"],
+    }
     assert m.N_REPLICATES.value == 2
 
 
@@ -402,6 +412,15 @@ def test_process_stores_fifty_records_and_writes_both_ledgers(
         held["orf_rows_per_table"],
     ) == (53, 50, 3, 3)
     assert [h["index"] for h in held["held_out"]] == [45, 47, 48]
+    # every held-out reason carries the verbatim quotes it rests on
+    assert [[s["value"] for s in h["held_out_source"]] for h in held["held_out"]] == [
+        ["xrn1pm", "XRN1-WT"],
+        ["Y40343", "XRN1AA"],
+        ["xrn1pm is made from the xrn1 deletion strain", "xrn1pm"],
+    ]
+    assert held["held_out"][1]["held_out_source"][0]["quote"] == (
+        "| 49 | Y40343 | W303 MATalpha tor1-1fpr1::NAT RPL13A-2×FKBP12::TRP1 |"
+    )
     census = json.loads((root / "preprocess" / "cell_census.json").read_text())
     assert sorted(census) == ["labeled_level", "mrna_degradation_rate", "total_level"]
     rate0 = census["mrna_degradation_rate"][0]
@@ -1208,7 +1227,7 @@ def test_the_release_is_the_pinned_supplement() -> None:
 )
 def test_every_quote_reads_from_the_library_mirror() -> None:
     results = m.audit_quotes(_LIBRARY)
-    assert len(results) == 56
+    assert len(results) == 61
     assert [r.details for r in results if not r.passed] == []
 
 

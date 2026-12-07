@@ -164,6 +164,10 @@ def _pins_from_constants(
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
         },
+        "MicroarrayRatioSmith2008Dataset": lambda: {
+            **m.RAW_SHA256,
+            **{name: genome(name) for name in m.GENOTYPE_FILES},
+        },
         "ProteinTurnoverMuenzner2024Dataset": lambda: {
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
@@ -409,6 +413,7 @@ MANIFEST_PINNED = {
 
 #: Classes that pin some raw files to the genomes tier's manifest records.
 GENOME_TIER_PINNED = {
+    "MicroarrayRatioSmith2008Dataset",
     "CaudalPanTranscriptome2024Dataset",
     "IsolateGrowthPeter2018Dataset",
     "IsolateBarseqDutta2026Dataset",
@@ -424,6 +429,7 @@ GENOME_TIER_PINNED = {
 #: The genome-tier-pinned classes whose ``_data_root`` is a method (the rest read a
 #: module-level ``_data_root``).
 DATA_ROOT_METHOD = {
+    "MicroarrayRatioSmith2008Dataset",
     "CaudalPanTranscriptome2024Dataset",
     "ProteomeMuenzner2024Dataset",
     "ProteinTurnoverMuenzner2024Dataset",

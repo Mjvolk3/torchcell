@@ -13,11 +13,11 @@
     },
     {
       "gate": "G2",
-      "outcome": "blocked",
-      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; ACY742 has no assembly set (genomes-tier deposit PR first); DBY12000 has no assembly set (genomes-tier deposit PR first); DBY11092 has no assembly set (genomes-tier deposit PR first)",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
       "evidence": [],
       "issue": null,
-      "blocked_kind": "provision"
+      "blocked_kind": null
     },
     {
       "gate": "G3",
@@ -49,7 +49,7 @@
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
-    "outcome": "absent_provisionable",
+    "outcome": "resolvable_readable",
     "hosts": [
       {
         "name": "S288C",
@@ -59,33 +59,6 @@
         "public": true,
         "member": null,
         "annotated": true
-      },
-      {
-        "name": "ACY742",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
-      },
-      {
-        "name": "DBY12000",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
-      },
-      {
-        "name": "DBY11092",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
       }
     ]
   },
@@ -106,5 +79,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-06",
-  "torchcell_commit": "fa3d174d792307c335307f16b683febb5504e5b2"
+  "torchcell_commit": "1221ae9af947ca0d11b27b6caf0cd847be086556"
 }

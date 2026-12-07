@@ -2943,6 +2943,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "tmi_kuzmin2018": 91111,
         "degron_cgi_gameiro2025": 16860,
         "dmi_kuzmin2020": 632797,
+        "dmi_sharifpoor2012": 7427,
+        "sdl_sharifpoor2012": 934,
+        "sdl_spot_assay_sharifpoor2012": 626,
         "tmi_kuzmin2020": 301798,
     }
     assert _oracles(runners.GENE_ESSENTIALITY_DATASETS) == {
@@ -3065,7 +3068,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS
         + 2  # SEGREGANT_PERTURBATION_DATASETS
-        + 6  # GENE_INTERACTION_DATASETS
+        + 9  # GENE_INTERACTION_DATASETS
         + 1  # GENE_ESSENTIALITY_DATASETS
         + 2  # SYNTHETIC_PAIR_DATASETS
         + 1  # NATURAL_ISOLATE_RESPONSE_DATASETS
@@ -4048,6 +4051,10 @@ def test_interaction_spec_picks_the_p_value_column_of_its_release() -> None:
         "tmi_kuzmin2020": (3, "tmf_kuzmin2020"),
         # a chemical-genetic interaction: one gene against a compound, no companion
         "degron_cgi_gameiro2025": (1, None),
+        # Sharifpoor 2012: the release prints interaction scores only, no companion
+        "dmi_sharifpoor2012": (2, None),
+        "sdl_sharifpoor2012": (2, None),
+        "sdl_spot_assay_sharifpoor2012": (2, None),
     }
     gameiro = runners.GENE_INTERACTION_DATASETS["degron_cgi_gameiro2025"]
     assert gameiro["graph_level"] == "hyperedge"

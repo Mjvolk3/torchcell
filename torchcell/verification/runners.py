@@ -127,6 +127,7 @@ from torchcell.verification.released import (
     ReleasedFile,
     WorkbookInteractionColumns,
     drifted_files,
+    interaction_values_from_sheet,
     interaction_values_from_table,
     interaction_values_from_workbook,
     sgd_inviable_null_annotations,
@@ -7354,6 +7355,67 @@ _KUZMIN2020_QUOTES: list[SourcedValue] = [
 ]
 
 
+_SHARIFPOOR2012_KEY = "sharifpoorFunctionalWiringYeast2012"
+_SHARIFPOOR2012_PAPER = Provenance(
+    source_uri="paper.md",
+    citation_key=_SHARIFPOOR2012_KEY,
+    sha256="9f86112fa64eee41e9c88b418399de7d707fbee7d02de0d38a6bc20c9b55a245",
+)
+#: The supplementary workbook all three Sharifpoor 2012 stores read (their raw/ copy).
+SHARIFPOOR2012_WORKBOOK = [
+    ReleasedFile(
+        name="si3.xlsx",
+        sha256="c80d9f8a82e6fdf0db1440da7a78dcf03890d7f26d57f89791b834a0c58ea327",
+    )
+]
+_SHARIFPOOR2012_SDL_QUOTES: list[SourcedValue] = [
+    SourcedValue(
+        value="Table S3 holds the pairs past |epsilon| >= 0.2, P < 0.05",
+        provenance=_SHARIFPOOR2012_PAPER,
+        quote=(
+            "SDL and SDS interactions were defined as gene pairs that satisfy the "
+            "following SGA score cut off: |ε|≥ 0.2, P<0.05 (Table S3)."
+        ),
+        note="why the count is every Table S3 row; every released score is negative, "
+        "so the sign rule is one-sided",
+    ),
+    SourcedValue(
+        value=8,
+        provenance=_SHARIFPOOR2012_PAPER,
+        quote=(
+            "Screens were performed in a 1536 colony format, where each colony is "
+            "represented 4 times on the array, producing 8 replicates per gene."
+        ),
+        note="the stored n_samples",
+    ),
+]
+_SHARIFPOOR2012_SPOT_QUOTES: list[SourcedValue] = [
+    SourcedValue(
+        value="Table S4 is the quantified spot assay",
+        provenance=_SHARIFPOOR2012_PAPER,
+        quote=(
+            "Spot assays were quantified and assigned confidence scores according to "
+            "the calculated standard deviation (Table S4)."
+        ),
+        note="why the count is every Table S4 row that prints a value; the release "
+        "prints confirmed lethal pairs only, so the sign rule is one-sided",
+    )
+]
+_SHARIFPOOR2012_SGA_QUOTES: list[SourcedValue] = [
+    SourcedValue(
+        value="Table S7 is the kinome double-mutant SGA dataset",
+        provenance=_SHARIFPOOR2012_PAPER,
+        quote=(
+            "We included genetic interaction data for 45 kinases from Costanzo et al, "
+            "2010 (Costanzo et al., 2010) (37 of which provided SDL interactions) and "
+            "performed genome-wide SGA screens for an additional 30 kinase queries "
+            "(Table S7, Fig S5)."
+        ),
+        note="why the count is every Table S7 row",
+    )
+]
+
+
 def _interaction_spec(
     name: str,
     *,
@@ -7524,6 +7586,121 @@ GENE_INTERACTION_DATASETS: dict[str, dict[str, Any]] = {
             page="Science 368:eaaz5667, Tables S1 and S3",
         ),
     ),
+    "dmi_sharifpoor2012": {
+        "root": "data/torchcell/dmi_sharifpoor2012",
+        # every row of Table S7: 7,427 (query, array) rows over 7,380 distinct pairs
+        "expected_count": 7427,
+        "order": 2,
+        "released_files": SHARIFPOOR2012_WORKBOOK,
+        "sheet": {
+            "sheet": "Table S7-SGA dataset",
+            "header": (
+                "Query ORF",
+                "Query gene name",
+                "Array ORF",
+                "Array gene name",
+                "SGA score",
+                "p-value",
+            ),
+            "score_column": "SGA score",
+            "p_value_column": "p-value",
+        },
+        "selection": "every row of Table S7",
+        "companion": None,
+        # 47 pairs are printed on two rows each; both rows are stored
+        "released_repeated_rows": 47,
+        "quotes": _SHARIFPOOR2012_SGA_QUOTES,
+        "provenance": Provenance(
+            source_uri="$DATA_ROOT/data/torchcell/dmi_sharifpoor2012/raw/si3.xlsx",
+            citation_key=_SHARIFPOOR2012_KEY,
+            method=(
+                "one record per Table S7 row: the SGA score (epsilon) and its p-value "
+                "for the (query strain, deletion array strain) pair, thresholded by "
+                "the authors; reference score 0"
+            ),
+            page="Genome Res 22:791, Supplementary Table S7",
+            sha256="c80d9f8a82e6fdf0db1440da7a78dcf03890d7f26d57f89791b834a0c58ea327",
+        ),
+    },
+    "sdl_sharifpoor2012": {
+        "root": "data/torchcell/sdl_sharifpoor2012",
+        # every row of Table S3: 934 (kinase deletion, GST-ORF overexpression) pairs,
+        # no pair printed twice
+        "expected_count": 934,
+        "order": 2,
+        "released_files": SHARIFPOOR2012_WORKBOOK,
+        "sheet": {
+            "sheet": "Table S3-SDL dataset",
+            "header": (
+                "Kinase (ORF)",
+                "Kinase (Gene)",
+                "SDL (ORF)",
+                "SDL (Gene)",
+                "ε-Score",
+                "P-Value",
+            ),
+            "score_column": "ε-Score",
+            "p_value_column": "P-Value",
+        },
+        "selection": "every row of Table S3",
+        # the release prints interaction scores only: no fitness store beside it
+        "companion": None,
+        "one_sided": True,
+        "quotes": _SHARIFPOOR2012_SDL_QUOTES,
+        "provenance": Provenance(
+            source_uri="$DATA_ROOT/data/torchcell/sdl_sharifpoor2012/raw/si3.xlsx",
+            citation_key=_SHARIFPOOR2012_KEY,
+            method=(
+                "one record per Table S3 row: the SGA score (epsilon) and its P-value "
+                "for a NatR kinase deletion carrying a GAL1/10-GST-ORF overexpression "
+                "plasmid, on galactose at 30 C; reference score 0"
+            ),
+            page="Genome Res 22:791, Supplementary Table S3",
+            sha256="c80d9f8a82e6fdf0db1440da7a78dcf03890d7f26d57f89791b834a0c58ea327",
+        ),
+    },
+    "sdl_spot_assay_sharifpoor2012": {
+        "root": "data/torchcell/sdl_spot_assay_sharifpoor2012",
+        # 626 of the 691 Table S4 rows print a value; the 65 PHO85 rows print the
+        # citation 'Sopko et al, 2006' in its place and are held out (ledgered)
+        "expected_count": 626,
+        "order": 2,
+        "released_files": SHARIFPOOR2012_WORKBOOK,
+        "sheet": {
+            "sheet": "Table S4-SDL confirmed",
+            "header": (
+                "Kinase (ORF)",
+                "Kinase (Gene)",
+                "SDL (ORF)",
+                "SDL (Gene)",
+                "Raw difference -spot dilution score (Obs-Exp)",
+                "Confidence  Bin (Based on Z-score)",
+            ),
+            "score_column": "Raw difference -spot dilution score (Obs-Exp)",
+            "p_value_column": None,
+            "no_value_cells": ("Sopko et al, 2006",),
+        },
+        "selection": "the Table S4 rows whose value cell is a number",
+        "companion": None,
+        # two pairs are printed on two rows each; both rows are stored
+        "released_repeated_rows": 2,
+        "one_sided": True,
+        "quotes": _SHARIFPOOR2012_SPOT_QUOTES,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/data/torchcell/sdl_spot_assay_sharifpoor2012/raw/si3.xlsx"
+            ),
+            citation_key=_SHARIFPOOR2012_KEY,
+            method=(
+                "one record per Table S4 row with a value: the raw spot-dilution "
+                "difference (observed minus expected) for a kinase deletion carrying a "
+                "GAL1/10-GST-ORF overexpression plasmid, on galactose at 30 C for 3 "
+                "days; no p-value is released; reference score 0"
+            ),
+            page="Genome Res 22:791, Supplementary Table S4",
+            sha256="c80d9f8a82e6fdf0db1440da7a78dcf03890d7f26d57f89791b834a0c58ea327",
+        ),
+    },
     "tmi_kuzmin2020": _interaction_spec(
         "tmi_kuzmin2020",
         expected_count=301798,
@@ -7574,11 +7751,17 @@ def verify_gene_interaction_entry(
     The SGA entries (``_interaction_spec``) read their released table as tab-delimited
     or Excel columns by name and name a companion fitness store. An entry may instead
     declare ``workbook_columns`` (the released values are the (score, p-value) column
-    pairs of a workbook sheet), ``companion: None`` (the release has no fitness store
-    built from the same table, so the L4 companion row is omitted), ``graph_level``
+    pairs of a workbook sheet), ``sheet`` (the released values are the score and
+    p-value columns of one named sheet under a title block, read by
+    ``interaction_values_from_sheet``), ``companion: None`` (the release has no
+    fitness store built from the same table, so the L4 companion row is omitted),
+    ``graph_level``
     (the level its records carry when the order is not an SGA one) and
     ``sourced_values_module`` (the loader module whose ``SOURCED_VALUES`` are the
     quotes to audit, imported here so this module does not import a loader at load).
+    ``released_repeated_rows`` (the rows the release prints beyond the first of a
+    pair, stored row for row) and ``one_sided`` (a release of aggravating scores only)
+    pass through to the uniqueness and sign rules.
     """
     spec = GENE_INTERACTION_DATASETS[name]
     hosts = {} if hosts is None else hosts
@@ -7597,6 +7780,9 @@ def verify_gene_interaction_entry(
         values = interaction_values_from_workbook(
             raw_dir, workbook, spec["workbook_columns"]
         )
+    elif "sheet" in spec:
+        (workbook,) = spec["released_files"]
+        values = interaction_values_from_sheet(raw_dir, workbook, **spec["sheet"])
     else:
         values = interaction_values_from_table(
             raw_dir,
@@ -7631,6 +7817,8 @@ def verify_gene_interaction_entry(
             else companion_pair_keys(osp.join(data_root, "data/torchcell", companion))
         ),
         companion_name=companion,
+        released_repeated_rows=spec.get("released_repeated_rows", 0),
+        one_sided=spec.get("one_sided", False),
         extra_results=_audit_quotes(quotes, data_root),
         resolve_gene_name=host.resolve_gene_name,
         sgd_genes=host.universe,
@@ -7643,7 +7831,10 @@ def run_gene_interaction(data_root: str) -> bool:
     """Verify the gene-interaction stores (L0-L4) and write reports. True if all pass.
 
     Each store streams once; its released table and its companion fitness store's keys
-    are read first, the companion by a second stream that validates nothing.
+    are read first, the companion by a second stream that validates nothing. An entry
+    with a ``sheet`` reads its release from one named sheet of a supplementary workbook;
+    one with ``companion`` None has no fitness store beside it (the release prints
+    interaction scores only) and gets no companion row.
     """
     hosts: dict[tuple[str, ...], _Host] = {}
     all_passed = True

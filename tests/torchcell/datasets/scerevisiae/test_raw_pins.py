@@ -104,7 +104,6 @@ def _pins_from_constants(
             raw.name: raw.sha256 for raw in m.RAW_FILES
         },
         "AminoAcidCooper2010Dataset": lambda: {m.TABLE4_NAME: m.TABLE4_SHA256},
-        **{name: lambda: {m.XLSX_NAME: m.XLSX_SHA256} for name in SHARIFPOOR_CLASSES},
         **{
             name: lambda: {
                 m.TABLES_FILENAME: m.TABLES_SHA256,
@@ -379,6 +378,7 @@ def _pins_from_constants(
         "EnvChemgenPereira2014Dataset": lambda: {
             spec["filename"]: spec["sha256"] for spec in m._TABLE_SPECS
         },
+        **{name: lambda: {m.XLSX_NAME: m.XLSX_SHA256} for name in SHARIFPOOR_CLASSES},
         "LocalizationChong2015Dataset": lambda: {m.S2_NAME: m.S2_SHA256},
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256

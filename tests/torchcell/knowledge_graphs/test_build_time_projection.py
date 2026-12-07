@@ -776,6 +776,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # renganaath2020
         + 1  # reyes2011
         + 1  # roy2018
+        + 3  # sharifpoor2012
         + 1  # xiao2014
     )
     served = {d.__name__ for d in dataset_adapter_map}
@@ -889,6 +890,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ScRnaseqSu2023Dataset",
         "Sec14GrowthRoy2018Dataset",
         "SegregantGrowthBloom2013Dataset",
+        "DmiSharifpoor2012Dataset",
         "DrugTreatmentDropSeqUrbonaite2021Dataset",
         "FurfuralToleranceXiao2014Dataset",
         "LocalizationChong2015Dataset",
@@ -898,6 +900,8 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ProteinFoldChangeChong2015Dataset",
         "ProteinMoleculesChong2015Dataset",
         "RnaiToleranceCrook2016Dataset",
+        "SdlSharifpoor2012Dataset",
+        "SdlSpotAssaySharifpoor2012Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",
         "TagFitnessDeutschbauer2005Dataset",

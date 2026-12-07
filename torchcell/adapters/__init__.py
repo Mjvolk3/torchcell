@@ -567,6 +567,11 @@ from .segregant_growth_bloom2013_adapter import (
     SegregantGrowthBloom2013Adapter as SegregantGrowthBloom2013Adapter,
 )
 from .sgd_adapter import GeneEssentialitySgdAdapter as GeneEssentialitySgdAdapter
+from .sharifpoor2012_adapter import DmiSharifpoor2012Adapter as DmiSharifpoor2012Adapter
+from .sharifpoor2012_adapter import SdlSharifpoor2012Adapter as SdlSharifpoor2012Adapter
+from .sharifpoor2012_adapter import (
+    SdlSpotAssaySharifpoor2012Adapter as SdlSpotAssaySharifpoor2012Adapter,
+)
 from .shiver2016_adapter import (
     EnvChemgenShiver2016Adapter as EnvChemgenShiver2016Adapter,
 )
@@ -930,6 +935,12 @@ renganaath2020_adapters = ["PooledBarcodeMpraRenganaath2020Adapter"]
 
 roy2018_adapters = ["Sec14GrowthRoy2018Adapter"]
 
+sharifpoor2012_adapters = [
+    "SdlSharifpoor2012Adapter",
+    "SdlSpotAssaySharifpoor2012Adapter",
+    "DmiSharifpoor2012Adapter",
+]
+
 smith2008_adapters = ["MicroarrayRatioSmith2008Adapter"]
 
 sopko2006_adapters = ["OverexpressionToxicitySopko2006Adapter"]
@@ -1136,6 +1147,7 @@ __all__ = (
     + pereira2014_adapters
     + renganaath2020_adapters
     + roy2018_adapters
+    + sharifpoor2012_adapters
     + smith2008_adapters
     + sopko2006_adapters
     + sousa2013b_adapters

@@ -211,6 +211,56 @@ def interaction_values_from_workbook(
     )
 
 
+def interaction_values_from_sheet(
+    raw_dir: str,
+    released: ReleasedFile,
+    *,
+    sheet: str,
+    header: Sequence[str],
+    score_column: str,
+    p_value_column: str | None,
+    no_value_cells: Sequence[str] = (),
+) -> InteractionValues:
+    """Read the score and p-value cells of one named sheet of a pinned workbook.
+
+    The table starts under the one row whose leading cells equal ``header`` and runs
+    over every later row with a first cell, which is how a supplement that prints a
+    title block above its table lays it out. A row whose score cell is one of
+    ``no_value_cells`` (text the release prints where a value would be) states no
+    measurement and is left out; any other non-numeric score cell raises. With
+    ``p_value_column`` None the release has no p-value column and every p-value is NaN.
+    """
+    import openpyxl
+
+    workbook = openpyxl.load_workbook(
+        osp.join(raw_dir, released.name), read_only=True, data_only=True
+    )
+    rows = [tuple(row) for row in workbook[sheet].iter_rows(values_only=True)]
+    workbook.close()
+    head = tuple(header)
+    at = [i for i, row in enumerate(rows) if tuple(row[: len(head)]) == head]
+    if len(at) != 1:
+        raise ValueError(f"{sheet!r}: expected one header row {head}, found {len(at)}")
+    score_at = head.index(score_column)
+    p_at = None if p_value_column is None else head.index(p_value_column)
+    scores: list[float] = []
+    p_values: list[float] = []
+    for row in rows[at[0] + 1 :]:
+        if row[0] in (None, ""):
+            continue
+        cell = row[score_at]
+        if isinstance(cell, str) and cell in no_value_cells:
+            continue
+        if isinstance(cell, bool) or not isinstance(cell, int | float):
+            raise ValueError(f"{sheet!r}: score cell is not a number: {cell!r}")
+        scores.append(float(cell))
+        p_values.append(math.nan if p_at is None else float(row[p_at]))
+    return InteractionValues(
+        scores=np.asarray(scores, dtype=np.float64),
+        p_values=np.asarray(p_values, dtype=np.float64),
+    )
+
+
 def sorted_value_mismatches(
     stored: InteractionValues, released: InteractionValues
 ) -> tuple[int, list[dict[str, float | None]]]:

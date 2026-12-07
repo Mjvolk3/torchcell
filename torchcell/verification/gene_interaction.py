@@ -176,6 +176,8 @@ def verify_gene_interaction_dataset(
     companion_keys: set[bytes] | None,
     companion_name: str | None,
     graph_level: str | None = None,
+    released_repeated_rows: int = 0,
+    one_sided: bool = False,
     extra_results: Sequence[LevelResult] = (),
     resolve_gene_name: GeneNameResolver | None = None,
     sgd_genes: set[str] | None = None,
@@ -194,6 +196,14 @@ def verify_gene_interaction_dataset(
     the environment, so its registry entry states ``order=1`` and the graph level its
     records carry. Left None, the level is the one ``GRAPH_LEVEL_OF_ORDER`` gives the
     order, and an order it does not hold raises ``ValueError``.
+
+    ``released_repeated_rows`` is the number of rows the release itself prints beyond
+    the first for a (strain, environment) pair with no replicate identity; the
+    uniqueness rule passes only when the store holds exactly that many, so a release
+    that repeats pairs is stored row for row and any other repeat still fails.
+    ``one_sided`` is for a release that holds only aggravating scores by construction
+    (a synthetic dosage lethality table): the sign rule then requires negative scores
+    and no positive one instead of both signs.
     """
     if graph_level is None:
         if order not in GRAPH_LEVEL_OF_ORDER:
@@ -322,21 +332,28 @@ def verify_gene_interaction_dataset(
     )
     report.add(l1_count(n_records, expected_count))
     n_duplicated = sum(1 for n in pair_counts.values() if n > 1)
+    n_extra = sum(n - 1 for n in pair_counts.values() if n > 1)
     report.add(
         LevelResult(
             level=Level.L1,
             name="pair_uniqueness",
-            passed=n_records > 0 and not n_duplicated,
+            passed=n_records > 0 and n_extra == released_repeated_rows,
             message=(
                 f"{len(pair_counts)} unique (strain, environment) records, one each"
-                if not n_duplicated
+                if not n_duplicated and not released_repeated_rows
                 else f"{n_duplicated} (strain, environment) pairs appear in multiple "
-                "records"
+                f"records, {n_extra} records beyond the first of a pair against "
+                f"{released_repeated_rows} repeated rows in the release"
             ),
             details={
                 "n_pairs": len(pair_counts),
                 "n_duplicated": n_duplicated,
-                "n_extra_records": sum(n - 1 for n in pair_counts.values() if n > 1),
+                "n_extra_records": n_extra,
+                **(
+                    {"n_released_repeated_rows": released_repeated_rows}
+                    if released_repeated_rows
+                    else {}
+                ),
             },
         )
     )
@@ -452,13 +469,16 @@ def verify_gene_interaction_dataset(
         LevelResult(
             level=Level.L3,
             name="signed_unclamped",
-            passed=n_negative > 0 and n_positive > 0,
+            passed=n_negative > 0
+            and (n_positive == 0 if one_sided else n_positive > 0),
             message=f"{n_negative} aggravating and {n_positive} alleviating scores, "
-            f"{n_zero} at exactly zero",
+            f"{n_zero} at exactly zero"
+            + (" (the release holds aggravating scores only)" if one_sided else ""),
             details={
                 "n_negative": n_negative,
                 "n_positive": n_positive,
                 "n_zero": n_zero,
+                **({"one_sided": True} if one_sided else {}),
             },
         )
     )

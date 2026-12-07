@@ -68,6 +68,7 @@ from torchcell.adapters import (
     DmiCostanzo2016Adapter,
     DmiKuzmin2018Adapter,
     DmiKuzmin2020Adapter,
+    DmiSharifpoor2012Adapter,
     DmMicroarraySameith2015Adapter,
     DmsHsp90Flynn2020Adapter,
     DmsUbiquitinMavor2016Adapter,
@@ -263,6 +264,8 @@ from torchcell.adapters import (
     ScmdOhnuki2022Adapter,
     ScRnaSeqLagPhaseJariani2020Adapter,
     ScRnaseqSu2023Adapter,
+    SdlSharifpoor2012Adapter,
+    SdlSpotAssaySharifpoor2012Adapter,
     Sec14GrowthRoy2018Adapter,
     SegregantGrowthBloom2013Adapter,
     SingleCellNaClGasch2017Adapter,
@@ -690,6 +693,11 @@ from torchcell.datasets.scerevisiae.sameith2015 import (
     SmMicroarraySameith2015Dataset,
 )
 from torchcell.datasets.scerevisiae.sgd import GeneEssentialitySgdDataset
+from torchcell.datasets.scerevisiae.sharifpoor2012 import (
+    DmiSharifpoor2012Dataset,
+    SdlSharifpoor2012Dataset,
+    SdlSpotAssaySharifpoor2012Dataset,
+)
 from torchcell.datasets.scerevisiae.smith2006 import FattyAcidSmith2006Dataset
 from torchcell.datasets.scerevisiae.smith2008 import MicroarrayRatioSmith2008Dataset
 from torchcell.datasets.scerevisiae.smith2016 import CrispriChemgenSmith2016Dataset
@@ -858,6 +866,7 @@ dataset_adapter_map: dict[type, type] = {
     CrispriSegregantGoldstein2025Dataset: CrispriSegregantGoldstein2025Adapter,
     DegronChemicalInteractionGameiro2025Dataset: DegronChemicalInteractionGameiro2025Adapter,
     DegronGrowthValenti2025Dataset: DegronGrowthValenti2025Adapter,
+    DmiSharifpoor2012Dataset: DmiSharifpoor2012Adapter,
     DmsHsp90Flynn2020Dataset: DmsHsp90Flynn2020Adapter,
     DmsUbiquitinMavor2016Dataset: DmsUbiquitinMavor2016Adapter,
     DnaDamageSensitivityBennett2001Dataset: DnaDamageSensitivityBennett2001Adapter,
@@ -924,6 +933,8 @@ dataset_adapter_map: dict[type, type] = {
     # Jariani 2020: one record per released wild-type cell through a carbon shift
     ScRnaSeqLagPhaseJariani2020Dataset: ScRnaSeqLagPhaseJariani2020Adapter,
     ScRnaseqSu2023Dataset: ScRnaseqSu2023Adapter,
+    SdlSharifpoor2012Dataset: SdlSharifpoor2012Adapter,
+    SdlSpotAssaySharifpoor2012Dataset: SdlSpotAssaySharifpoor2012Adapter,
     Sec14GrowthRoy2018Dataset: Sec14GrowthRoy2018Adapter,
     SegregantGrowthBloom2013Dataset: SegregantGrowthBloom2013Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,

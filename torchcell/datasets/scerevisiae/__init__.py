@@ -235,6 +235,11 @@ from .sameith2015 import (
 from .sameith2015 import (
     SmMicroarraySameith2015Dataset as SmMicroarraySameith2015Dataset,
 )
+from .sharifpoor2012 import DmiSharifpoor2012Dataset as DmiSharifpoor2012Dataset
+from .sharifpoor2012 import SdlSharifpoor2012Dataset as SdlSharifpoor2012Dataset
+from .sharifpoor2012 import (
+    SdlSpotAssaySharifpoor2012Dataset as SdlSpotAssaySharifpoor2012Dataset,
+)
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
 from .smith2008 import (
     MicroarrayRatioSmith2008Dataset as MicroarrayRatioSmith2008Dataset,
@@ -551,6 +556,12 @@ renganaath2020_datasets = ["PooledBarcodeMpraRenganaath2020Dataset"]
 
 roy2018_datasets = ["Sec14GrowthRoy2018Dataset"]
 
+sharifpoor2012_datasets = [
+    "SdlSharifpoor2012Dataset",
+    "SdlSpotAssaySharifpoor2012Dataset",
+    "DmiSharifpoor2012Dataset",
+]
+
 smith2008_datasets = ["MicroarrayRatioSmith2008Dataset"]
 
 sopko2006_datasets = ["OverexpressionToxicitySopko2006Dataset"]
@@ -673,6 +684,7 @@ __all__ = (
     + pereira2014_datasets
     + renganaath2020_datasets
     + roy2018_datasets
+    + sharifpoor2012_datasets
     + smith2008_datasets
     + sopko2006_datasets
     + sousa2013b_datasets

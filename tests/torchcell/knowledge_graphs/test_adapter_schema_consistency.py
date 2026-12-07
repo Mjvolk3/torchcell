@@ -348,6 +348,13 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
         "DmMicroarraySameith2015Dataset": "dm_microarray_sameith2015_adapter.yaml",
         "SmMicroarraySameith2015Dataset": "sm_microarray_sameith2015_adapter.yaml",
     },
+    "sharifpoor2012_adapter.py": {
+        "DmiSharifpoor2012Dataset": "dmi_sharifpoor2012_adapter.yaml",
+        "SdlSharifpoor2012Dataset": "sdl_sharifpoor2012_adapter.yaml",
+        "SdlSpotAssaySharifpoor2012Dataset": (
+            "sdl_spot_assay_sharifpoor2012_adapter.yaml"
+        ),
+    },
     "synth_leth_db_adapter.py": {
         "SynthLethalityYeastSynthLethDbDataset": (
             "synth_lethality_yeast_synth_leth_db_adapter.yaml"

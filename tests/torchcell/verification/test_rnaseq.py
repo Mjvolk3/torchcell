@@ -37,9 +37,15 @@ from torchcell.datamodels.schema import (
     PseudobulkExpressionExperimentReference,
     PseudobulkExpressionPhenotype,
     ReferenceGenome,
+    RibosomeFootprintExperiment,
+    RibosomeFootprintExperimentReference,
+    RibosomeFootprintPhenotype,
     RNASeqExpressionExperiment,
     RNASeqExpressionExperimentReference,
     RNASeqExpressionPhenotype,
+    RNASeqRPKMExpressionExperiment,
+    RNASeqRPKMExpressionExperimentReference,
+    RNASeqRPKMExpressionPhenotype,
     SequenceVariantPerturbation,
     SgaKanMxDeletionPerturbation,
     Temperature,
@@ -679,3 +685,110 @@ def test_number_fraction_fidelity_refuses_a_value_above_one() -> None:
         _verify_replicate_aware([record]), "number_fraction_value_fidelity"
     )
     assert result.passed is False
+
+
+# --------------------------------------------------------------------------- #
+# The RPKM kind (#1519, Weinberg 2016): count-less, non-negative, replicate-aware
+# --------------------------------------------------------------------------- #
+def _yeast_reference() -> ReferenceGenome:
+    return ReferenceGenome(
+        species="Saccharomyces cerevisiae",
+        strain="BY4741",
+        assembly_set=SGD_S288C_R64,
+        assembly_accession=SGD_S288C_R64_GENBANK_ACCESSION,
+    )
+
+
+def _rpkm_library(rpkm: dict[str, float], selection: str) -> dict[str, Any]:
+    """One RNA-seq RPKM library of the unperturbed strain."""
+    env = _environment()
+    experiment = RNASeqRPKMExpressionExperiment(
+        dataset_name="test",
+        genotype=Genotype(perturbations=[]),
+        environment=env,
+        phenotype=RNASeqRPKMExpressionPhenotype(
+            expression_rpkm=rpkm, rna_selection=selection
+        ),
+    )
+    reference = RNASeqRPKMExpressionExperimentReference(
+        dataset_name="test",
+        genome_reference=_yeast_reference(),
+        environment_reference=env.model_copy(),
+        phenotype_reference=RNASeqRPKMExpressionPhenotype(
+            expression_rpkm={g: 1.0 for g in rpkm}, rna_selection="rrna_depleted"
+        ),
+    )
+    return {"experiment": experiment.model_dump(), "reference": reference.model_dump()}
+
+
+def _footprint_library(rpkm: dict[str, float]) -> dict[str, Any]:
+    """The one ribosome-footprint library, which is its own reference."""
+    env = _environment()
+    experiment = RibosomeFootprintExperiment(
+        dataset_name="test",
+        genotype=Genotype(perturbations=[]),
+        environment=env,
+        phenotype=RibosomeFootprintPhenotype(footprint_rpkm=rpkm),
+    )
+    reference = RibosomeFootprintExperimentReference(
+        dataset_name="test",
+        genome_reference=_yeast_reference(),
+        environment_reference=env.model_copy(),
+        phenotype_reference=RibosomeFootprintPhenotype(footprint_rpkm=rpkm),
+    )
+    return {"experiment": experiment.model_dump(), "reference": reference.model_dump()}
+
+
+RPKM_NAMES = [
+    "structural",
+    "count",
+    "replicate_groups",
+    "rpkm_value_fidelity",
+    "measurement_type_consistent",
+    "reference_finite",
+]
+
+
+def test_rnaseq_rpkm_libraries_skip_the_count_check_and_keep_a_released_zero() -> None:
+    """Two enrichments of one culture: one group of two distinct profiles over one gene
+    set, four RPKM values of which the released 0 is in range, and no count rule.
+    """
+    records = [
+        _rpkm_library({"YAL001C": 7.5, "YAL034WA": 0.0}, "rrna_depleted"),
+        _rpkm_library({"YAL001C": 6.25, "YAL034WA": 1.5}, "poly_a_selected"),
+    ]
+    report = _verify_replicate_aware(records)
+    assert [r.name for r in report.results] == RPKM_NAMES
+    assert report.passed is True
+    assert _result(report, "replicate_groups").details["group_size_histogram"] == {
+        "2": 1
+    }
+    fidelity = _result(report, "rpkm_value_fidelity")
+    assert fidelity.level is Level.L2
+    assert fidelity.details["n_values"] == 4
+    assert _result(report, "measurement_type_consistent").details == {
+        "measurement_types": ["rnaseq_rpkm"]
+    }
+    assert _result(report, "reference_finite").details == {"n_values": 4, "n_bad": 0}
+    assert rnaseq_gene_set(records) == {"YAL001C", "YAL034WA"}
+
+
+def test_ribosome_footprint_library_is_read_through_its_own_field() -> None:
+    """A single footprint record passes the same six rules on ``footprint_rpkm``."""
+    records = [_footprint_library({"YAL001C": 12.34, "YAL034W-A": 0.0})]
+    report = _verify_replicate_aware(records)
+    assert [r.name for r in report.results] == RPKM_NAMES
+    assert report.passed is True
+    assert _result(report, "rpkm_value_fidelity").details["n_values"] == 2
+    assert _result(report, "measurement_type_consistent").details == {
+        "measurement_types": ["ribosome_profiling_rpf_rpkm"]
+    }
+    assert rnaseq_gene_set(records) == {"YAL001C", "YAL034W-A"}
+
+
+def test_rpkm_value_fidelity_refuses_a_negative_value() -> None:
+    """A stored dict is checked as stored: a negative RPKM fails L2."""
+    record = _footprint_library({"YAL001C": 12.34})
+    record["experiment"]["phenotype"]["footprint_rpkm"]["YAL001C"] = -1.0
+    report = _verify_replicate_aware([record])
+    assert _result(report, "rpkm_value_fidelity").passed is False

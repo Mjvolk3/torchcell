@@ -1070,6 +1070,34 @@ fitness contrast phenotype:
         q_value_adjustment_method: str
         n_replicates_condition: int
         n_replicates_reference: int
+# ADDITIVE (#1519, Weinberg 2016): the two RPKM leaves. `ribosome footprint phenotype`
+# is the ribosome-protected-fragment density of a ribosome-profiling library;
+# `rnaseq rpkm expression phenotype` is an RNA-seq mRNA abundance released as RPKM with
+# no TPM and no counts, with the mRNA enrichment (`rna_selection`) typed beside it
+# because the enrichment biases the abundance. Each per-gene dict serializes to a JSON
+# string, the multi-valued phenotype convention; every property is named by its field.
+ribosome footprint phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        footprint_rpkm: str
+        measurement_type: str
+        replicate_id: str
+
+rnaseq rpkm expression phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        expression_rpkm: str
+        rna_selection: str
+        measurement_type: str
+        replicate_id: str
 # PHENOTYPES END
 
 # RELATIONSHIPS
@@ -1184,6 +1212,8 @@ phenotype member of:
             genome architecture phenotype,
             fitness contrast phenotype,
             full length single cell expression phenotype,
+            ribosome footprint phenotype,
+            rnaseq rpkm expression phenotype,
         ]
     target: [experiment, experiment reference]
 

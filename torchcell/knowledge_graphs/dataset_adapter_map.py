@@ -180,10 +180,12 @@ from torchcell.adapters import (
     RbTnseqPrice2018EcoliAdapter,
     RbTnseqTeteneva2024Adapter,
     RbTnseqWetmore2015Adapter,
+    RibosomeFootprintWeinberg2016Adapter,
     RnaseqCaglar2017Adapter,
     RnaseqGuzman2018Adapter,
     RnaseqLamoureux2023Adapter,
     RnaseqPublicK12Lamoureux2023Adapter,
+    RnaSeqRpkmWeinberg2016Adapter,
     ScmdOhnuki2018Adapter,
     ScmdOhnuki2022Adapter,
     ScRnaSeqLagPhaseJariani2020Adapter,
@@ -519,6 +521,10 @@ from torchcell.datasets.scerevisiae.valenti2025 import (
     ProteinFluorescenceValenti2025Dataset,
 )
 from torchcell.datasets.scerevisiae.vanacloig2022 import EnvChemgenVanacloig2022Dataset
+from torchcell.datasets.scerevisiae.weinberg2016 import (
+    RibosomeFootprintWeinberg2016Dataset,
+    RnaSeqRpkmWeinberg2016Dataset,
+)
 from torchcell.datasets.scerevisiae.wildenhain2015 import (
     EnvChemgenWildenhain2015Dataset,
 )
@@ -621,6 +627,8 @@ dataset_adapter_map: dict[type, type] = {
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
     ProteomeSegregantJakobson2025Dataset: ProteomeSegregantJakobson2025Adapter,
+    RibosomeFootprintWeinberg2016Dataset: RibosomeFootprintWeinberg2016Adapter,
+    RnaSeqRpkmWeinberg2016Dataset: RnaSeqRpkmWeinberg2016Adapter,
     # Jariani 2020: one record per released wild-type cell through a carbon shift
     ScRnaSeqLagPhaseJariani2020Dataset: ScRnaSeqLagPhaseJariani2020Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,

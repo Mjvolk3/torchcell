@@ -1,0 +1,58 @@
+# torchcell/adapters/conf/ribosome_footprint_weinberg2016_adapter.yaml
+# [[torchcell.adapters.conf.ribosome_footprint_weinberg2016_adapter.yaml]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/conf/ribosome_footprint_weinberg2016_adapter.yaml
+# Test file: tests/torchcell/adapters/test_weinberg2016_adapter.py
+#
+# Weinberg 2016 ribosome-footprint RPKM (GEO GSE75897): 1 RibosomeFootprintExperiment
+# record, the one ribosome-profiling library of log-phase BY4741 in liquid YPD at 30 C.
+# The genotype is the unperturbed strain (0 perturbations), so neither `perturbation`
+# nor `perturbation to genotype` is enabled, and the environment carries no
+# perturbation, so the environment-perturbation pair is off too. The phenotype node
+# carries the 5,295 released per-gene densities as one JSON string keyed by the gene
+# names the release prints.
+
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "ribosome footprint phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "ribosome footprint phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

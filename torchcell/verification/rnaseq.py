@@ -54,9 +54,15 @@ def _expr_map(phenotype: dict[str, Any]) -> tuple[dict[str, Any], str]:
     ``RNASeqExpressionPhenotype`` (Caudal) stores absolute ``expression_tpm``;
     ``PseudobulkExpressionPhenotype`` (Nadal-Ribelles) stores per-gene log2 fold-change vs
     WT in ``expression_log2_ratio``; ``MrnaNumberFractionPhenotype`` (Balakrishnan 2022,
-    issue #854) stores a count-less per-gene ``mrna_number_fraction``. One verifier
-    serves all three families.
+    issue #854) stores a count-less per-gene ``mrna_number_fraction``. The two RPKM
+    leaves of #1519 (Weinberg 2016) are the ``rpkm`` kind: ``RNASeqRPKMExpressionPhenotype``
+    stores ``expression_rpkm`` and ``RibosomeFootprintPhenotype`` stores
+    ``footprint_rpkm``, both count-less and non-negative. One verifier serves all of them.
     """
+    if "expression_rpkm" in phenotype:
+        return phenotype["expression_rpkm"], "rpkm"
+    if "footprint_rpkm" in phenotype:
+        return phenotype["footprint_rpkm"], "rpkm"
     if "expression_log2_ratio" in phenotype:
         return phenotype["expression_log2_ratio"], "log2_ratio"
     if "mrna_number_fraction" in phenotype:
@@ -355,6 +361,10 @@ def verify_rnaseq_dataset(
         # Absolute TPM: finite and non-negative.
         fidelity = l2_value_fidelity(expr_values, allow_nan=False, minimum=0.0)
         fidelity_name = "tpm_value_fidelity"
+    elif kind == "rpkm":
+        # Released RPKM (#1519): finite and non-negative, a released 0 included.
+        fidelity = l2_value_fidelity(expr_values, allow_nan=False, minimum=0.0)
+        fidelity_name = "rpkm_value_fidelity"
     elif kind == "number_fraction":
         # A fraction of one transcriptome's mRNA molecules: finite and in [0, 1].
         fidelity = l2_value_fidelity(

@@ -444,6 +444,16 @@ class CellAdapter:
                 "nucleosome position phenotype (chunked)",
                 self._nucleosome_position_phenotype_node,
             ),
+            # --- begin #1519: the two RPKM leaves (Weinberg 2016) ---
+            (
+                "ribosome footprint phenotype (chunked)",
+                self._ribosome_footprint_phenotype_node,
+            ),
+            (
+                "rnaseq rpkm expression phenotype (chunked)",
+                self._rnaseq_rpkm_expression_phenotype_node,
+            ),
+            # --- end #1519 ---
             (
                 "fitness phenotype reference",
                 self._get_fitness_phenotype_reference_nodes,
@@ -607,6 +617,16 @@ class CellAdapter:
                 "nucleosome position phenotype reference",
                 self._get_nucleosome_position_phenotype_reference_nodes,
             ),
+            # --- begin #1519: the two RPKM leaves (Weinberg 2016) ---
+            (
+                "ribosome footprint phenotype reference",
+                self._get_ribosome_footprint_phenotype_reference_nodes,
+            ),
+            (
+                "rnaseq rpkm expression phenotype reference",
+                self._get_rnaseq_rpkm_expression_phenotype_reference_nodes,
+            ),
+            # --- end #1519 ---
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
         ]
@@ -4372,6 +4392,120 @@ class CellAdapter:
         return nodes
 
     # --- end #913 ---------------------------------------------------------------- #
+
+    # --- begin #1519: the two RPKM leaves (Weinberg 2016) ------------------------- #
+
+    @staticmethod
+    def _ribosome_footprint_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``RibosomeFootprintPhenotype`` (experiment or reference).
+
+        The per-gene density dict serializes to a JSON string, the multi-valued
+        phenotype convention, keyed by the gene names the release prints; a released 0
+        stays a 0 inside it.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "footprint_rpkm": json.dumps(phenotype.footprint_rpkm),
+            "measurement_type": phenotype.measurement_type,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @data_chunker
+    def _ribosome_footprint_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="ribosome footprint phenotype",
+            properties=self._ribosome_footprint_properties(phenotype),
+        )
+
+    def _get_ribosome_footprint_phenotype_reference_nodes(self) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="ribosome footprint phenotype",
+                    node_label="ribosome footprint phenotype",
+                    properties=self._ribosome_footprint_properties(phenotype),
+                )
+            )
+        return nodes
+
+    @staticmethod
+    def _rnaseq_rpkm_expression_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``RNASeqRPKMExpressionPhenotype`` (experiment or reference).
+
+        The per-gene abundance dict serializes to a JSON string, the multi-valued
+        phenotype convention. ``rna_selection`` stays typed beside it: two libraries of
+        one culture that differ only in the mRNA enrichment are different measurements,
+        and it is the property a query tells them apart by.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "expression_rpkm": json.dumps(phenotype.expression_rpkm),
+            "rna_selection": phenotype.rna_selection,
+            "measurement_type": phenotype.measurement_type,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @data_chunker
+    def _rnaseq_rpkm_expression_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="rnaseq rpkm expression phenotype",
+            properties=self._rnaseq_rpkm_expression_properties(phenotype),
+        )
+
+    def _get_rnaseq_rpkm_expression_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="rnaseq rpkm expression phenotype",
+                    node_label="rnaseq rpkm expression phenotype",
+                    properties=self._rnaseq_rpkm_expression_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end #1519 --------------------------------------------------------------- #
 
     def _get_dataset_nodes(self) -> list[BioCypherNode]:
         nodes = [

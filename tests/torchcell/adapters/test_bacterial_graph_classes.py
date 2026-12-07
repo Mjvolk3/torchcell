@@ -1724,8 +1724,9 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # protein counterpart. Gasch 2017's full length single cell expression phenotype
     # (#1294) is appended. #1516's protein fluorescence phenotype follows the biosensor
     # leaf, and the protein-fragment complementation leaf (#1457) follows the reporter
-    # leaves, the other pooled-library readouts.
-    assert sources[-19:] == [
+    # leaves, the other pooled-library readouts. Weinberg 2016's two RPKM leaves (#1519)
+    # are appended last.
+    assert sources[-21:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "mrna turnover phenotype",
@@ -1745,6 +1746,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "genome architecture phenotype",
         "fitness contrast phenotype",
         "full length single cell expression phenotype",
+        "ribosome footprint phenotype",
+        "rnaseq rpkm expression phenotype",
     ]
 
 

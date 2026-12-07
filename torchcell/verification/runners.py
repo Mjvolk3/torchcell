@@ -1418,6 +1418,58 @@ RNASEQ_DATASETS: dict[str, dict[str, Any]] = {
             page="Metab. Eng. 72:297; si/si2.xlsx sheets 1-Sample_list and X",
         ),
     },
+    # Weinberg 2016 (GEO GSE75897, #1519): five per-gene RPKM tables of ONE flash-frozen
+    # BY4741 culture, one record per library. Every record is the unperturbed strain in
+    # one environment, so there is no strain id to key on and L1 is `replicate_groups`
+    # (distinct profiles, one gene set per group). The four RNA-seq tables print
+    # suffixed ORFs without the hyphen (`YAL034WA`, 203 names), stored as released, so
+    # L4 containment is a reported finding.
+    "ribosome_footprint_weinberg2016": {
+        "root": "data/torchcell/ribosome_footprint_weinberg2016",
+        # the one ribosome-profiling library (5,295 genes)
+        "expected_count": 1,
+        "replicate_aware": True,
+        "provenance": Provenance(
+            source_uri=(
+                "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE75nnn/GSE75897/suppl/"
+                "GSE75897_RPF_RPKMs.txt.gz"
+            ),
+            citation_key="weinbergImprovedRibosomeFootprintMRNA2016",
+            sha256="b677b54f22cb3856ea3583cf63a1acf075eda7b36bf4cec85d523eecd1a5e19f",
+            method=(
+                "GSE75897_RPF_RPKMs: one RibosomeFootprintExperiment for the "
+                "ribosome-protected-fragment library of log-phase BY4741 in YPD, the "
+                "released per-gene RPKM verbatim over all 5,295 rows, zeros included; "
+                "the record is its own reference"
+            ),
+            page="Cell Rep. 14:1787; GEO GSE75897_RPF_RPKMs.txt.gz",
+        ),
+    },
+    "rnaseq_rpkm_weinberg2016": {
+        "root": "data/torchcell/rnaseq_rpkm_weinberg2016",
+        # one record per mRNA enrichment: Ribo-Zero, unselected, Dynabeads, RiboMinus
+        "expected_count": 4,
+        "replicate_aware": True,
+        "provenance": Provenance(
+            source_uri=(
+                "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE75nnn/GSE75897/suppl/"
+                "GSE75897_RAW.tar"
+            ),
+            citation_key="weinbergImprovedRibosomeFootprintMRNA2016",
+            sha256="3bc40f4984347468ffcbe34ba737a960bb78b4aeb4985eae53671b947bbdd756",
+            method=(
+                "GSE75897_RiboZero_RPKMs plus the three GSM tables of GSE75897_RAW.tar: "
+                "one RNASeqRPKMExpressionExperiment per mRNA enrichment of the same "
+                "BY4741 culture, the released per-gene RPKM verbatim over all 5,293 "
+                "rows of each table, told apart by rna_selection; the Ribo-Zero "
+                "library is the reference"
+            ),
+            page=(
+                "Cell Rep. 14:1787; GEO GSE75897_RiboZero_RPKMs.txt.gz and "
+                "GSE75897_RAW.tar"
+            ),
+        ),
+    },
 }
 
 # S288C reference gene universe (ORF + RNA-coding systematic names) for L4 containment.

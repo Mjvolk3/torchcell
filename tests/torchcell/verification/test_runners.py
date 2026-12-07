@@ -2552,9 +2552,13 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "rnaseq_public_k12_lamoureux2023": 1675,
         "mrna_fraction_balakrishnan2022": 28,
         "putida_precise321_lim2022": 321,
+        "ribosome_footprint_weinberg2016": 1,
+        "rnaseq_rpkm_weinberg2016": 4,
     }
     # The three bacterial compendia release one row per LIBRARY, so their L1 is the
-    # replicate-group rule; the yeast rows keep one record per (strain, condition).
+    # replicate-group rule; the yeast rows keep one record per (strain, condition),
+    # except Weinberg 2016's two stores (#1519), whose records are libraries of one
+    # unperturbed culture and so carry no strain id to key on.
     assert {
         name
         for name, spec in runners.RNASEQ_DATASETS.items()
@@ -2564,6 +2568,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "rnaseq_public_k12_lamoureux2023",
         "mrna_fraction_balakrishnan2022",
         "putida_precise321_lim2022",
+        "ribosome_footprint_weinberg2016",
+        "rnaseq_rpkm_weinberg2016",
     }
     # #1171: the PRECISE-1K arms name each library by the release's sample_id
     assert {
@@ -2759,7 +2765,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # VISUAL_SCORE_DATASETS
         + 14  # METABOLITE_DATASETS
         + 6  # PROTEIN_DATASETS
-        + 6  # RNASEQ_DATASETS
+        + 8  # RNASEQ_DATASETS
         + 19  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS

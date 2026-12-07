@@ -130,6 +130,10 @@ from .valenti2025 import (
 from .vanacloig2022 import (
     EnvChemgenVanacloig2022Dataset as EnvChemgenVanacloig2022Dataset,
 )
+from .weinberg2016 import (
+    RibosomeFootprintWeinberg2016Dataset as RibosomeFootprintWeinberg2016Dataset,
+)
+from .weinberg2016 import RnaSeqRpkmWeinberg2016Dataset as RnaSeqRpkmWeinberg2016Dataset
 from .wildenhain2015 import (
     EnvChemgenWildenhain2015Dataset as EnvChemgenWildenhain2015Dataset,
 )
@@ -271,6 +275,11 @@ valenti2025_datasets = [
     "ProteinFluorescenceValenti2025Dataset",
 ]
 
+weinberg2016_datasets = [
+    "RibosomeFootprintWeinberg2016Dataset",
+    "RnaSeqRpkmWeinberg2016Dataset",
+]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -328,5 +337,6 @@ __all__ = (
     + kofoed2015_datasets
     + sun2013_datasets
     + valenti2025_datasets
+    + weinberg2016_datasets
     + yoshikawa_datasets
 )

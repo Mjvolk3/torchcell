@@ -422,6 +422,8 @@ NODE_METHODS = [
     "genome architecture phenotype (chunked)",
     "full length single cell expression phenotype (chunked)",
     "nucleosome position phenotype (chunked)",
+    "ribosome footprint phenotype (chunked)",  # #1519
+    "rnaseq rpkm expression phenotype (chunked)",  # #1519
     "fitness phenotype reference",
     "gene interaction phenotype reference",
     "gene essentiality phenotype reference",
@@ -460,6 +462,8 @@ NODE_METHODS = [
     "genome architecture phenotype reference",
     "full length single cell expression phenotype reference",
     "nucleosome position phenotype reference",
+    "ribosome footprint phenotype reference",  # #1519
+    "rnaseq rpkm expression phenotype reference",  # #1519
     "dataset",
     "publication (chunked)",
 ]
@@ -488,7 +492,7 @@ EDGE_METHODS = [
 def test_supported_method_names_are_the_registration_tables_in_order(
     recorder: _WandbRecorder,
 ) -> None:
-    """93 node methods and 17 edge methods, in the order ``__init__`` registers them;
+    """99 node methods and 17 edge methods, in the order ``__init__`` registers them;
     every "(chunked)" name maps to a decorated handler and every other name to a
     ``_get_`` collector, which is how ``get_nodes`` routes them.
     """

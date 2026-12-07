@@ -4,6 +4,9 @@
 """Stage definitions: order, prompt filling, and the file-based checks."""
 
 import json
+import os
+import subprocess
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -16,9 +19,11 @@ from torchcell.onboarding import stages as stages_module
 from torchcell.onboarding.config import PipelineConfig
 from torchcell.onboarding.stages import (
     STAGES,
+    CheckResult,
     audit_gate,
     check_build,
     check_ci,
+    check_gate,
     check_loader_estimated,
     check_mirror,
     check_raw,
@@ -675,4 +680,219 @@ def test_a_pinned_prompt_ignores_a_later_edit_on_disk(tmp_path: Path) -> None:
     assert stages_module.pinned(prompt) == "first {slug}"
     assert (
         stages_module.pin_prompts() == len(list(stages_module.PROMPTS.glob("*.md"))) + 1
+    )
+
+
+def git(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(repo), *args], capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def commit(repo: Path, path: str, text: str, message: str) -> str:
+    (repo / path).parent.mkdir(parents=True, exist_ok=True)
+    (repo / path).write_text(text)
+    git(repo, "add", path)
+    git(repo, "commit", "-q", "--no-verify", "-m", message)
+    return git(repo, "rev-parse", "HEAD")
+
+
+@pytest.fixture
+def gate_repo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Path, dict[str, str]]:
+    """A worktree whose ``origin/main`` changed the gate after an earlier commit.
+
+    ``old`` predates the gate fix; ``fix`` is the latest commit touching
+    ``torchcell/candidates``; ``notes`` comes after it on main without touching the
+    gate; ``rebased`` is a commit off ``fix`` that HEAD does not contain, as a
+    verdict's commit is once its branch is rebased. ``validate`` is faked; every git
+    call is real.
+    """
+    repo = tmp_path / "wt"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    git(repo, "config", "user.email", "t@t")
+    git(repo, "config", "user.name", "t")
+    shas = {"old": commit(repo, "torchcell/candidates/gates.py", "v1", "old gate")}
+    shas["fix"] = commit(repo, "torchcell/candidates/gates.py", "v2", "host fix")
+    shas["notes"] = commit(repo, "notes/n.md", "n", "a note")
+    git(repo, "update-ref", "refs/remotes/origin/main", shas["notes"])
+    git(repo, "checkout", "-q", "-b", "pre-rebase", shas["fix"])
+    shas["rebased"] = commit(repo, "x.txt", "x", "verdict before the rebase")
+    git(repo, "checkout", "-q", "-b", "feat/scerevisiae-albert2018", shas["notes"])
+    real = stages_module.in_worktree
+
+    def fake(run: CandidateRun, cmd: list[str]) -> object:
+        if cmd[1:4] == ["-m", "torchcell.candidates", "validate"]:
+            return Done("validated")
+        return real(run, cmd)
+
+    monkeypatch.setattr(stages_module, "in_worktree", fake)
+    return repo, shas
+
+
+def gate_run(repo: Path, made_at: str) -> CandidateRun:
+    run = make_run(str(repo))
+    run.citation_key = "k"
+    path = repo / "database" / "candidates" / "k.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        admissible_verdict(citation_key="k", torchcell_commit=made_at).model_dump_json()
+    )
+    return run
+
+
+def test_gate_check_refuses_a_verdict_made_before_the_latest_gate_change(
+    gate_repo: tuple[Path, dict[str, str]],
+) -> None:
+    repo, shas = gate_repo
+    result = check_gate(gate_run(repo, shas["old"]))
+    assert result.ok is False
+    assert result.message.startswith(
+        f"the verdict was made at {shas['old'][:9]} (2026-10-10), before "
+        f"{shas['fix'][:9]} changed the gate: run `python -m torchcell.candidates "
+        "gate ... --write` again"
+    )
+    assert "whether it returns done or blocked" in result.message
+
+
+def test_gate_check_passes_a_current_verdict_and_one_whose_commit_was_rebased(
+    gate_repo: tuple[Path, dict[str, str]],
+) -> None:
+    repo, shas = gate_repo
+    assert check_gate(gate_run(repo, shas["fix"])) == CheckResult(
+        ok=True, message="validated"
+    )
+    # a rebase rewrites the verdict's commit out of HEAD's history; the code that
+    # made it still had the fix, so the verdict is current
+    outside = subprocess.run(
+        ["git", "-C", str(repo), "merge-base", "--is-ancestor", shas["rebased"], "HEAD"]
+    )
+    assert outside.returncode == 1
+    assert check_gate(gate_run(repo, shas["rebased"])).ok is True
+
+
+def test_gate_check_asks_for_a_rebase_when_the_worktree_lacks_the_gate_change(
+    gate_repo: tuple[Path, dict[str, str]],
+) -> None:
+    repo, shas = gate_repo
+    git(repo, "checkout", "-q", "-b", "stale", shas["old"])
+    result = check_gate(gate_run(repo, shas["old"]))
+    assert result.message.startswith(
+        f"the worktree lacks {shas['fix'][:9]}, the latest change to the gate on "
+        "origin/main: rebase the branch onto origin/main, then run"
+    )
+
+
+def test_a_reopened_gate_needs_a_verdict_written_after_the_reopening(
+    gate_repo: tuple[Path, dict[str, str]],
+) -> None:
+    repo, shas = gate_repo
+    run = gate_run(repo, shas["fix"])
+    path = repo / "database" / "candidates" / "k.json"
+    reopened = datetime.fromisoformat("2026-12-07T21:47:02+00:00").timestamp()
+    os.utime(path, (reopened - 60, reopened - 60))
+    run.stages[StageName.gate].reopened_at = "2026-12-07T21:47:02+00:00"
+    result = check_gate(run)
+    assert result.message.startswith(
+        "the gate stage was reopened at 2026-12-07T21:47:02+00:00 and the verdict "
+        "file was not written since: run"
+    )
+    os.utime(path, (reopened + 60, reopened + 60))
+    assert check_gate(run).ok is True
+
+
+def test_gate_check_without_a_verdict_says_a_blocked_session_writes_one(
+    tmp_path: Path,
+) -> None:
+    run = make_run(str(tmp_path))
+    run.citation_key = "k"
+    result = check_gate(run)
+    assert result.ok is False
+    assert result.message.startswith(
+        f"no verdict at {tmp_path}/database/candidates/k.json; run"
+    )
+    assert "whether it returns done or blocked" in result.message
+    gate = next(s for s in STAGES if s.name is StageName.gate)
+    assert gate.check_blocked is True
+    assert [s.name for s in STAGES if s.check_blocked] == [StageName.gate]
+
+
+def test_loader_prompt_lists_the_open_schema_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    loader = next(s for s in STAGES if s.name is StageName.loader)
+    line = "- ReleasedKind +rnai_knockdown (enum_member_added): #1309"
+    text = loader.prompt(make_run(), CONFIG, open_schema=line)
+    assert f"\n   {line}\n" in text
+    assert "`depends on #N`" in text
+    assert "\n   none\n" in loader.prompt(make_run(), CONFIG)
+
+
+def test_pytest_message_leads_with_the_failing_tests() -> None:
+    warnings = [f"  PydanticDeprecatedSince20: line {i}" for i in range(40)]
+    output = "\n".join(
+        [
+            "F",
+            *warnings,
+            "FAILED tests/t.py::test_a - AssertionError: 1 != 2",
+            "ERROR tests/u.py - ImportError: no module x",
+            "1 failed, 1 error in 0.1s",
+        ]
+    )
+    message = stages_module.pytest_message(output, lines=3)
+    assert message.splitlines() == [
+        "FAILED tests/t.py::test_a - AssertionError: 1 != 2",
+        "ERROR tests/u.py - ImportError: no module x",
+        "  PydanticDeprecatedSince20: line 38",
+        "  PydanticDeprecatedSince20: line 39",
+        "1 failed, 1 error in 0.1s",
+    ]
+    assert stages_module.pytest_message("3 passed") == "3 passed"
+
+
+def test_loader_check_runs_the_registry_tests_with_the_loader_imported(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run = _registered_run()
+    calls: list[list[str]] = []
+    registry = Done("FAILED tests/torchcell/datasets/test_dataset_organism.py::x", 1)
+
+    def fake(run: CandidateRun, cmd: list[str]) -> Done:
+        calls.append(cmd)
+        return registry if "-c" in cmd else Done("2 passed")
+
+    monkeypatch.setattr(
+        stages_module,
+        "added_files",
+        lambda run: [
+            "torchcell/datasets/scerevisiae/albert2018.py",
+            "torchcell/datasets/scerevisiae/__init__.py",
+            "tests/torchcell/datasets/scerevisiae/test_albert2018.py",
+        ],
+    )
+    monkeypatch.setattr(stages_module, "name_schema_record_pr", lambda run: "")
+    monkeypatch.setattr(stages_module, "in_worktree", fake)
+    result = stages_module.check_loader(run)
+    assert result == CheckResult(
+        ok=False,
+        message="registry tests fail:\n"
+        "FAILED tests/torchcell/datasets/test_dataset_organism.py::x",
+    )
+    own, gates = calls
+    assert own[1:] == [
+        *stages_module.PYTEST,
+        "tests/torchcell/datasets/scerevisiae/test_albert2018.py",
+    ]
+    assert gates[1:4] == [
+        "-c",
+        stages_module.IMPORT_THEN_PYTEST,
+        "torchcell.datasets.scerevisiae.albert2018",
+    ]
+    assert gates[-2:] == list(stages_module.LOADER_REGISTRY_TESTS)
+    registry = Done("3 passed")
+    assert stages_module.check_loader(run) == CheckResult(
+        ok=True, message="loader and registry tests pass"
     )

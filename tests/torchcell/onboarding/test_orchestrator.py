@@ -15,6 +15,7 @@ from torchcell.onboarding.accounts import AccountBudget, AccountPool
 from torchcell.onboarding.claude import ClaudeResult
 from torchcell.onboarding.config import PipelineConfig
 from torchcell.onboarding.run_ledger import read_events
+from torchcell.onboarding.schema_digest import OpenRecord, OpenSymbol
 from torchcell.onboarding.stages import CheckResult, Stage
 from torchcell.onboarding.state import (
     Candidate,
@@ -94,6 +95,7 @@ def context(
         supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
         root_free_gb=lambda: 100.0,
+        schema_records=lambda: [],
     )
 
 
@@ -321,6 +323,7 @@ def test_run_batch_starts_a_candidate_once_it_becomes_resumable_and_then_returns
         supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
         root_free_gb=lambda: 100.0,
+        schema_records=lambda: [],
     )
     reported: list[str] = []
     orchestrator.run_batch(
@@ -401,6 +404,7 @@ def rotation(runner: FakeRunner, used: dict[str, float]) -> orchestrator.Context
         supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
         root_free_gb=lambda: 100.0,
+        schema_records=lambda: [],
         accounts=AccountPool(
             budgets,
             lambda name: {
@@ -691,3 +695,80 @@ def test_an_audit_that_raises_adds_nothing_and_the_check_decides(
     assert run.stages[StageName.gate].status is StageStatus.passed
     audit_event = next(e for e in read_events() if e.status == "audit")
     assert audit_event.message == "the audit raised ValueError: verdict is not JSON"
+
+
+def test_a_blocked_gate_without_a_current_verdict_is_sent_back_to_write_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Strope 2015 returned blocked with no verdict; a check_blocked stage runs its
+    check on a blocked outcome and sends a failure back into the session. Once the
+    check holds, the stage still ends blocked on the session's blockers.
+    """
+    answers = iter(
+        [
+            CheckResult(ok=False, message="no verdict at k.json; run the gate"),
+            CheckResult(ok=True, message="validated"),
+        ]
+    )
+    gate = Stage(
+        name=StageName.gate,
+        kind="model",
+        max_turns=5,
+        check=lambda run: next(answers),
+        check_blocked=True,
+    )
+    monkeypatch.setattr(
+        stages, "STAGES", (fake_stages({StageName.mirror: [True]})[0], gate)
+    )
+    blocked = {"status": "blocked", "summary": "s", "blockers": ["15 hosts unplaced"]}
+    runner = FakeRunner([result(blocked), result(blocked)])
+    run = orchestrator.advance(make_run(), context(runner))
+    record = run.stages[StageName.gate]
+    assert record.status is StageStatus.blocked and record.attempts == 2
+    assert record.check_message == "15 hosts unplaced"
+    assert "no verdict at k.json; run the gate" in runner.calls[1]["prompt"]
+    assert runner.calls[1]["resume"] == "s1"
+    assert [(e.kind, e.status) for e in read_events() if e.stage == "gate"] == [
+        ("session", "success"),
+        ("check", "failed"),
+        ("session", "success"),
+        ("check", "passed"),
+        ("stage_end", "blocked"),
+    ]
+
+
+def test_the_loader_prompt_carries_the_digest_without_the_own_branch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        fake_stages({StageName.mirror: [True], StageName.loader: [True]}),
+    )
+    records = [
+        OpenRecord(
+            pr=pr,
+            branch=branch,
+            slug="s",
+            symbols=[
+                OpenSymbol(
+                    symbol="ReleasedKind",
+                    status="modified",
+                    kinds=["enum_member_added"],
+                    reasons=[f"added member/const '{member}'"],
+                )
+            ],
+        )
+        for pr, branch, member in [
+            (1309, "feat/scerevisiae-crook2016", "rnai_knockdown"),
+            (1500, "feat/scerevisiae-albert2018", "own_member"),
+        ]
+    ]
+    runner = FakeRunner([result(DONE)])
+    ctx = context(runner)
+    ctx.open_schema = records
+    run = orchestrator.advance(make_run(), ctx)
+    assert run.stages[StageName.loader].status is StageStatus.passed
+    prompt = runner.calls[0]["prompt"]
+    assert "   - ReleasedKind +rnai_knockdown (enum_member_added): #1309\n" in prompt
+    assert "own_member" not in prompt

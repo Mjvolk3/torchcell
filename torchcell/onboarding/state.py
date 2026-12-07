@@ -147,6 +147,11 @@ class StageRecord(BaseModel):
     check_message: str = ""
     transcripts: list[str] = Field(default_factory=list)
     rate_limit_waits: int = 0
+    reopened_at: str | None = Field(
+        default=None,
+        description="When a person last reopened the stage (``retry``); a check can "
+        "require that the stage's output was rewritten after it.",
+    )
 
 
 #: Capture outcomes that leave a file only a person can download.

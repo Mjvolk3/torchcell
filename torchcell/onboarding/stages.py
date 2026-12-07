@@ -17,8 +17,10 @@ import os
 import re
 import subprocess
 import sys
+import textwrap
 import time
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
@@ -94,6 +96,11 @@ class Stage(BaseModel):
     max_turns: int
     check: Check
     check_first: bool = False
+    check_blocked: bool = Field(
+        default=False,
+        description="Run the check on a blocked outcome too; a failing check sends "
+        "its message back into the session instead of ending the stage blocked.",
+    )
     precondition: Audit | None = Field(
         default=None,
         description="Runs before any session; its blockers block the stage unstarted.",
@@ -104,8 +111,15 @@ class Stage(BaseModel):
         "merged into that outcome and block the stage.",
     )
 
-    def prompt(self, run: CandidateRun, config: PipelineConfig) -> str:
-        """The candidate header, then this stage's instructions, both filled in."""
+    def prompt(
+        self, run: CandidateRun, config: PipelineConfig, *, open_schema: str = ""
+    ) -> str:
+        """The candidate header, then this stage's instructions, both filled in.
+
+        ``open_schema`` is the digest of schema symbols other open dataset pull
+        requests add (:func:`torchcell.onboarding.schema_digest.digest`), which the
+        loader prompt lists.
+        """
         c = run.candidate
         sizes = run.store_size_gb()
         fields = {
@@ -129,6 +143,7 @@ class Stage(BaseModel):
             or "no class named yet",
             "register_step": register_step(run),
             "scratch_dir": str(scratch_dir(c.slug)),
+            "open_schema_changes": textwrap.indent(open_schema or "none", "   "),
         }
         text = pinned(PROMPTS / "candidate.md") + "\n"
         text += pinned(PROMPTS / f"{self.name}.md")
@@ -314,6 +329,21 @@ def tail(text: str, lines: int = 25) -> str:
     return "\n".join(text.strip().splitlines()[-lines:])
 
 
+#: How a check runs pytest. The warnings summary is off: ``PydanticDeprecatedSince20``
+#: lines filled the last 25 lines of every register failure and pushed the failing
+#: test's name out of the message. ``-rfE`` prints one summary line per failure and
+#: error, which :func:`pytest_message` puts first.
+PYTEST = ("-m", "pytest", "-x", "-q", "--disable-warnings", "-rfE")
+
+
+def pytest_message(output: str, lines: int = 25) -> str:
+    """A pytest run's ``FAILED`` and ``ERROR`` lines first, then its last lines."""
+    rows = output.strip().splitlines()
+    failed = [r for r in rows if r.startswith(("FAILED ", "ERROR "))]
+    rest = [r for r in rows if r not in failed]
+    return "\n".join([*failed, *rest[-lines:]])
+
+
 def check_mirror(run: CandidateRun) -> CheckResult:
     """The paper and its supplements are in the mirror with their OCR text.
 
@@ -377,17 +407,92 @@ def capture_missing(
     return outcomes
 
 
+#: The code and the prompt that decide a verdict. A verdict made by a tree without the
+#: latest change to them on ``origin/main`` was made by a gate that no longer runs:
+#: 18 of 27 host-gate verdicts predated a host fix, and two reopened sessions
+#: returned their old verdict without running the gate (investigation 2026-12-07).
+GATE_CODE = ("torchcell/candidates", "torchcell/onboarding/prompts/gate.md")
+RERUN_GATE = (
+    "run `python -m torchcell.candidates gate ... --write` again (every flag the "
+    "gates need) and commit the verdict. A gate session writes its verdict this way "
+    "whether it returns done or blocked, and never returns an earlier verdict."
+)
+
+
+def latest_gate_change(run: CandidateRun) -> str:
+    """The newest commit on ``origin/main`` that touched :data:`GATE_CODE`."""
+    proc = in_worktree(
+        run, ["git", "log", "-1", "--format=%H", "origin/main", "--", *GATE_CODE]
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        raise RuntimeError(f"git log origin/main failed: {tail(proc.stderr, 5)}")
+    return proc.stdout.strip()
+
+
+def contains(run: CandidateRun, ancestor: str, commit: str) -> bool:
+    """Whether ``commit`` has ``ancestor`` in its history (or is it)."""
+    proc = in_worktree(run, ["git", "merge-base", "--is-ancestor", ancestor, commit])
+    if proc.returncode not in (0, 1):
+        raise RuntimeError(
+            f"git merge-base {ancestor[:9]} {commit[:9]}: {tail(proc.stderr, 5)}"
+        )
+    return proc.returncode == 0
+
+
+def stale_verdict(run: CandidateRun, verdict: CandidateVerdict) -> str:
+    """Why the committed verdict is not the current gate's output; empty when it is.
+
+    The freshness rule: the verdict's ``torchcell_commit`` (the tree the gates read)
+    must contain the latest commit on ``origin/main`` that changed the gate code or
+    the gate prompt, and so must the worktree. Ancestry of the worktree's HEAD is
+    not asked: a rebase rewrites the commit a verdict names without changing the
+    code that made it. ``decided_at`` is a date, too coarse to order a verdict and
+    a fix made the same day (Sadhu 2016: verdict at 14:52, host fix at 17:11).
+    A stage reopened by a person also needs a verdict file written after the
+    reopening, since what changed may be outside the code (a deposited file).
+    """
+    latest = latest_gate_change(run)
+    if not contains(run, latest, "HEAD"):
+        return (
+            f"the worktree lacks {latest[:9]}, the latest change to the gate on "
+            "origin/main: rebase the branch onto origin/main, then " + RERUN_GATE
+        )
+    if not contains(run, latest, verdict.torchcell_commit):
+        return (
+            f"the verdict was made at {verdict.torchcell_commit[:9]} "
+            f"({verdict.decided_at}), before {latest[:9]} changed the gate: "
+            + RERUN_GATE
+        )
+    reopened = run.stages[StageName.gate].reopened_at
+    written = verdict_path(run).stat().st_mtime
+    if reopened and written < datetime.fromisoformat(reopened).timestamp():
+        return (
+            f"the gate stage was reopened at {reopened} and the verdict file was not "
+            "written since: " + RERUN_GATE
+        )
+    return ""
+
+
 def check_gate(run: CandidateRun) -> CheckResult:
-    """A verdict for the citation key is committed and validates."""
+    """A verdict for the citation key is committed, validates and is current.
+
+    Runs on a ``blocked`` outcome as well as on ``done`` (``check_blocked``), so a
+    gate session cannot return without a verdict the current gate wrote.
+    """
     verdict = verdict_path(run)
     if not verdict.exists():
-        return CheckResult(ok=False, message=f"no verdict at {verdict}")
+        return CheckResult(ok=False, message=f"no verdict at {verdict}; " + RERUN_GATE)
     proc = in_worktree(
         run, [sys.executable, "-m", "torchcell.candidates", "validate", str(verdict)]
     )
-    return CheckResult(
-        ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr) or "validated"
+    if proc.returncode != 0:
+        return CheckResult(ok=False, message=tail(proc.stdout + proc.stderr))
+    stale = stale_verdict(
+        run, CandidateVerdict.model_validate_json(verdict.read_text())
     )
+    if stale:
+        return CheckResult(ok=False, message=stale)
+    return CheckResult(ok=True, message=tail(proc.stdout) or "validated")
 
 
 #: The tag a blocked gate carries, by why it is blocked.
@@ -512,7 +617,9 @@ def added_files(run: CandidateRun) -> list[str]:
 
 
 def check_loader(run: CandidateRun) -> CheckResult:
-    """A loader and its tests are committed, the classes are named, the tests pass."""
+    """A loader and its tests are committed, the classes are named, the tests pass,
+    and so do the registry tests a loader can already break (:func:`loader_gates`).
+    """
     organism = run.candidate.organism
     added = added_files(run)
     loaders = [f for f in added if f.startswith(f"torchcell/datasets/{organism}/")]
@@ -524,8 +631,10 @@ def check_loader(run: CandidateRun) -> CheckResult:
         )
     if not run.dataset_classes():
         return CheckResult(ok=False, message="the stage named no dataset class")
-    proc = in_worktree(run, [sys.executable, "-m", "pytest", "-x", "-q", *tests])
-    return CheckResult(ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr))
+    proc = in_worktree(run, [sys.executable, *PYTEST, *tests])
+    if proc.returncode != 0:
+        return CheckResult(ok=False, message=pytest_message(proc.stdout + proc.stderr))
+    return loader_gates(run, loaders)
 
 
 def check_loader_estimated(run: CandidateRun) -> CheckResult:
@@ -547,6 +656,54 @@ REGISTRY_TESTS = (
     "tests/torchcell/datamodels/test_schema_change_records.py",
     "tests/torchcell/datasets/test_candidate_verdicts.py",
 )
+#: The registry tests a loader can fail before it is registered. They failed at the
+#: register stage 12 times (the organism test 8, the record test 4) and cost 13 retry
+#: sessions ($82.8, investigation 2026-12-07), though the loader stage made the error.
+#: The organism test is the one over the registry: the loader modules are imported
+#: first, since the package export that would import them is the register stage's.
+LOADER_REGISTRY_TESTS = (
+    "tests/torchcell/datasets/test_dataset_organism.py"
+    "::test_every_registered_experiment_dataset_declares_one",
+    "tests/torchcell/datamodels/test_schema_change_records.py",
+)
+IMPORT_THEN_PYTEST = (
+    "import importlib, sys, pytest; "
+    "[importlib.import_module(m) for m in sys.argv[1].split(',') if m]; "
+    "sys.exit(pytest.main(sys.argv[2:]))"
+)
+
+
+def loader_gates(run: CandidateRun, loaders: list[str]) -> CheckResult:
+    """:data:`LOADER_REGISTRY_TESTS` with the branch's loader modules imported.
+
+    A new schema-change record first gets its pull request number
+    (:func:`name_schema_record_pr`), which the record test requires.
+    """
+    named = name_schema_record_pr(run)
+    modules = [
+        f.removesuffix(".py").replace("/", ".")
+        for f in loaders
+        if f.endswith(".py") and not f.endswith("__init__.py")
+    ]
+    proc = in_worktree(
+        run,
+        [
+            sys.executable, "-c", IMPORT_THEN_PYTEST, ",".join(modules),
+            *PYTEST[2:], *LOADER_REGISTRY_TESTS,
+        ],
+    )  # fmt: skip
+    if proc.returncode != 0:
+        return CheckResult(
+            ok=False,
+            message="registry tests fail:\n"
+            + pytest_message(proc.stdout + proc.stderr),
+        )
+    return CheckResult(
+        ok=True,
+        message="; ".join(m for m in ("loader and registry tests pass", named) if m),
+    )
+
+
 CI_POLL_S = 60.0
 CI_TIMEOUT_S = 5400.0
 CI_LOG_PATTERN = r"FAILED |ERROR |error:|Coverage|coverage is below|##\[error\]|drift"
@@ -569,13 +726,12 @@ def changed_python(run: CandidateRun) -> list[str]:
 
 def repo_gates(run: CandidateRun) -> CheckResult:
     """The CI gates that can be run locally in seconds: registry tests and mypy."""
-    tests = in_worktree(
-        run, [sys.executable, "-m", "pytest", "-x", "-q", *REGISTRY_TESTS]
-    )
+    tests = in_worktree(run, [sys.executable, *PYTEST, *REGISTRY_TESTS])
     if tests.returncode != 0:
         return CheckResult(
             ok=False,
-            message="registry tests fail:\n" + tail(tests.stdout + tests.stderr),
+            message="registry tests fail:\n"
+            + pytest_message(tests.stdout + tests.stderr),
         )
     files = changed_python(run)
     mypy = in_worktree(
@@ -681,8 +837,10 @@ def check_register(run: CandidateRun) -> CheckResult:
     gates = repo_gates(run)
     if not gates.ok:
         return gates
-    proc = in_worktree(run, [sys.executable, "-m", "pytest", "-x", "-q", *tests])
-    return CheckResult(ok=proc.returncode == 0, message=tail(proc.stdout + proc.stderr))
+    proc = in_worktree(run, [sys.executable, *PYTEST, *tests])
+    return CheckResult(
+        ok=proc.returncode == 0, message=pytest_message(proc.stdout + proc.stderr)
+    )
 
 
 REPORT_VERDICT = (
@@ -773,6 +931,7 @@ STAGES: tuple[Stage, ...] = (
         kind="model",
         max_turns=80,
         check=check_gate,
+        check_blocked=True,
         audit=audit_gate,
     ),
     Stage(name=StageName.raw, kind="model", max_turns=80, check=check_raw),

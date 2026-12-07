@@ -40,7 +40,10 @@ Decide whether this dataset is admissible, and commit the verdict.
    `python -m torchcell.candidates gate --table yeast --row "{row_name}" --write`
    adding `--host`, `--citation-key`, `--phenotype-class`, `--compound`, `--proposed-class`
    and `--issue` as the gates require. Open a GitHub issue for each gap the gate
-   asks an issue for.
+   asks an issue for. Run it in this session even when a verdict is already
+   committed (a reopened stage, a resumed run): the check refuses a verdict made
+   before the latest gate change on `origin/main` or before the stage was
+   reopened, and a session that returns `blocked` must have written one too.
 4. If the release needs an inventory (gate G3), write it as a committed script
    under `experiments/database/scripts/` and run it.
 5. Commit `database/candidates/{citation_key}.json` and anything else you wrote.

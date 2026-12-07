@@ -37,6 +37,7 @@ from torchcell.onboarding.run_ledger import (
     new_event,
     sha256_text,
 )
+from torchcell.onboarding.schema_digest import OpenRecord, digest, open_schema_records
 from torchcell.onboarding.stages import Stage
 from torchcell.onboarding.state import (
     Candidate,
@@ -89,9 +90,15 @@ class Context:
         accounts: AccountPool | None = None,
         free_gb: Callable[[], float] | None = None,
         root_free_gb: Callable[[], float] | None = None,
+        schema_records: Callable[[], list[OpenRecord]] = open_schema_records,
     ):
-        """Stamp the invocation with a run id and the pipeline's git state."""
+        """Stamp the invocation with a run id and the pipeline's git state.
+
+        The open pull requests' schema-change records are read once here, like the
+        prompts, so every loader session of the batch sees the same digest.
+        """
         stage_defs.pin_prompts()
+        self.open_schema = schema_records()
         self.config = config
         self.runner = runner
         self.sleep = sleep
@@ -271,7 +278,11 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
     prompt = (
         retry_prompt(record.check_message)
         if record.session_id
-        else stage.prompt(run, ctx.config)
+        else stage.prompt(
+            run,
+            ctx.config,
+            open_schema=digest(ctx.open_schema, exclude_branch=run.candidate.branch),
+        )
     )
     if stage.check_first and not record.session_id:
         prompt += "\n\nThe check's output:\n\n" + record.check_message
@@ -382,10 +393,22 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
                 record.outcome = record.outcome.with_blockers(
                     found.blockers, found.tags
                 )
-        if record.outcome.status == "blocked":
+        blocked = record.outcome.status == "blocked"
+        if blocked and not stage.check_blocked:
             record.check_message = "; ".join(record.outcome.blockers)
             return finish(StageStatus.blocked)
         result = checked(stage, run)
+        if blocked and result.ok:
+            # The check holds (the gate wrote a current verdict); the stage still
+            # ends blocked on the session's and the audit's blockers.
+            log(
+                "check",
+                status="passed",
+                attempt=record.attempts,
+                message=result.message,
+            )
+            record.check_message = "; ".join(record.outcome.blockers)
+            return finish(StageStatus.blocked)
         record.check_message = result.message
         log(
             "check",

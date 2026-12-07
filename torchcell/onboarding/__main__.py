@@ -75,6 +75,7 @@ from torchcell.onboarding.state import (
     StageStatus,
     all_runs,
     load_run,
+    now,
     run_dir,
     save_run,
     slugify,
@@ -111,12 +112,15 @@ def reopen(run: CandidateRun, stage: StageName) -> None:
     """Set a blocked or failed stage back to pending, with a fresh session.
 
     The old transcripts stay listed, so the earlier attempt remains in the run
-    database; the outcome is kept until the new session replaces it.
+    database; the outcome is kept until the new session replaces it. The time is
+    recorded: a reopened gate passes only on a verdict written after it, so the
+    new session reruns the gate instead of returning the old verdict.
     """
     record = run.stages[stage]
     record.status = StageStatus.pending
     record.attempts = 0
     record.session_id = None
+    record.reopened_at = now()
     save_run(run)
 
 

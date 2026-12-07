@@ -15,6 +15,7 @@ from torchcell.onboarding.state import (
     StageName,
     StageStatus,
     load_run,
+    now,
 )
 
 
@@ -77,3 +78,12 @@ def test_reopen_resets_the_session_and_keeps_the_earlier_transcripts() -> None:
     assert saved.transcripts == ["loader_1.jsonl", "loader_2.jsonl"]
     assert saved.cost_usd == 3.5
     assert load_run("boer2010").stages[StageName.mirror].status is StageStatus.passed
+
+
+def test_reopen_records_when_so_the_gate_check_can_ask_for_a_new_verdict() -> None:
+    run = blocked_run()
+    assert run.stages[StageName.loader].reopened_at is None
+    before = now()
+    reopen(run, StageName.loader)
+    stamp = load_run("boer2010").stages[StageName.loader].reopened_at
+    assert stamp is not None and before <= stamp <= now()

@@ -81,6 +81,9 @@ from .gasch2017 import SingleCellNaClGasch2017Dataset as SingleCellNaClGasch2017
 from .gibney2013 import (
     HeatShockSurvivalGibney2013Dataset as HeatShockSurvivalGibney2013Dataset,
 )
+from .goldstein2025 import (
+    CrispriSegregantGoldstein2025Dataset as CrispriSegregantGoldstein2025Dataset,
+)
 from .guo2018 import (
     CrisprOrfSmorfDeletionGuo2018Dataset as CrisprOrfSmorfDeletionGuo2018Dataset,
 )
@@ -409,6 +412,8 @@ blank_datasets = ["FluxBlank2005Dataset"]
 
 bloom2013_datasets = ["SegregantGrowthBloom2013Dataset"]
 
+bloom2025_datasets = ["CrispriSegregantGoldstein2025Dataset"]
+
 brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
 christiano2014_datasets = ["ProteinTurnoverChristiano2014Dataset"]
@@ -542,6 +547,7 @@ __all__ = (
     + bennett2001_datasets
     + blank_datasets
     + bloom2013_datasets
+    + bloom2025_datasets
     + brauer2008_datasets
     + christiano2014_datasets
     + dong_datasets

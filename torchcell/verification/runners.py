@@ -6088,6 +6088,36 @@ def run_promoter_activity(data_root: str) -> bool:
 # Perturbation-on-segregant datasets (a CRISPRi guide on a haplotype mosaic)
 # --------------------------------------------------------------------------- #
 SEGREGANT_PERTURBATION_DATASETS: dict[str, dict[str, Any]] = {
+    "crispri_segregant_goldstein2025": {
+        "root": "data/torchcell/crispri_segregant_goldstein2025",
+        # 3,063,933 R_ATC + 3,003,157 R_CON gene-targeting lineages of Supplemental
+        # Information 10 and 11; the 74,658 control-gRNA lineages (37,912 + 36,746) are
+        # the normalization reference and are ledgered, as Hale 2024's are (#1171).
+        "expected_count": 6067090,
+        "release": "goldstein2025",
+        "provenance": Provenance(
+            source_uri="https://doi.org/10.1093/genetics/iyaf136",
+            citation_key="goldsteinGlobalEpistasisBudding2025",
+            method=(
+                "the Hale 2024 double-barcoded pool (BY4716 x 322134S segregants and "
+                "the BY parent, each carrying one integrated dCas9-Mxi1 CRISPRi guide) "
+                "re-assayed in SC-Ura with 2% glycerol and 2% ethanol at 30 C; one "
+                "record per double-barcode lineage per assay (R_ATC induced with 250 "
+                "ng/mL aTc, R_CON uninduced); phenotype = released PyFitSeq relative "
+                "fitness over 0, 2, 4, 6 generations after the control-gRNA median and "
+                "R_CON-mean normalization, uncertainty = PyFitSeq estimation error; "
+                "background = run-length-encoded HMM hard calls of the deposit's "
+                "5,717-marker matrix (byte-identical to Hale 2024 Supplemental Data 2) "
+                "against BY (S288C R64-4-1) and 3S (genomes tier "
+                "hale2024_322134S_variants); raw mirror "
+                "torchcell-raw/goldsteinGlobalEpistasisBudding2025 (figshare "
+                "10.25386/genetics.29150642)"
+            ),
+            page="Genetics iyaf136; Materials and methods; Supplemental Information "
+            "10, 11; source_data.zip; READ_ME.txt",
+            sha256="e1b9c18c1b53cff085ba156f8369dda23e81590774cd87a1f7d3f132791fcbc4",
+        ),
+    },
     "crispri_segregant_hale2024": {
         "root": "data/torchcell/crispri_segregant_hale2024",
         # 2,923,436 ATC1 + 2,857,376 ATC2 + 2,911,823 CON gene-targeting lineages; the
@@ -6113,7 +6143,7 @@ SEGREGANT_PERTURBATION_DATASETS: dict[str, dict[str, Any]] = {
             "Supplemental Data 1, 2, 3, 6, 7, 8, 12, 13",
             sha256="8e60ce440713273e6845874fc7eaf4d386174f4f12cbc6e622d76c83e1172a67",
         ),
-    }
+    },
 }
 
 
@@ -6124,10 +6154,21 @@ def verify_segregant_perturbation_dataset(
     from torchcell.datasets.scerevisiae import hale2024
     from torchcell.sequence.genome.registry import HALE2024_3S_VARIANTS
     from torchcell.verification.segregant_perturbation import (
+        goldstein_release,
+        hale_release,
         verify_segregant_perturbation_streaming,
     )
 
     spec = SEGREGANT_PERTURBATION_DATASETS[name]
+    # Goldstein 2025 releases no guide table: its guides are Hale 2024's, so the L4
+    # guide rule reads Supplemental Data 3 from the Hale 2024 raw mirror.
+    goldstein = spec.get("release") == "goldstein2025"
+    release = goldstein_release() if goldstein else hale_release()
+    guide_library = (
+        osp.join(data_root, hale2024.RAW_DIR_REL, hale2024.raw_relpath(hale2024.SD3))
+        if goldstein
+        else None
+    )
     abs_root = osp.join(data_root, spec["root"])
     genome = _genome(data_root)
     s288c = resolve(SGD_S288C_R64, hale2024.S288C_ASSEMBLY_FSA, data_root=data_root)
@@ -6146,6 +6187,8 @@ def verify_segregant_perturbation_dataset(
         raw_root=osp.join(data_root, "torchcell-raw"),
         resolve_gene_name=genome.resolve_gene_name,
         sgd_genes=_sgd_gene_set(data_root),
+        release=release,
+        guide_library=guide_library,
     )
     _write_report(report, osp.join(abs_root, "preprocess"))
     return report

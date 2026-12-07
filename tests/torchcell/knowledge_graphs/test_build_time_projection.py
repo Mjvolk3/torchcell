@@ -712,6 +712,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # Yu 2021 chemostat proteome and amino acids
         + 1  # bennett2001
         + 1  # bloom2013
+        + 1  # bloom2025
         + 1  # brogaard2012
         + 1  # christiano2014
         + 1  # domingo2018
@@ -804,6 +805,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "CrisprOrfSmorfDeletionGuo2018Dataset",
         "CrisprSgs1SubstitutionGuo2018Dataset",
         "CrisprSgs1TilingGuo2018Dataset",
+        "CrispriSegregantGoldstein2025Dataset",
         "DegronChemicalInteractionGameiro2025Dataset",
         "DmsHsp90Flynn2020Dataset",
         "DmsUbiquitinMavor2016Dataset",

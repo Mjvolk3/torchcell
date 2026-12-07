@@ -218,6 +218,9 @@ from .gibney2013_adapter import (
 from .girgis2009_adapter import (
     EnvChemgenGirgis2009Adapter as EnvChemgenGirgis2009Adapter,
 )
+from .goldstein2025_adapter import (
+    CrispriSegregantGoldstein2025Adapter as CrispriSegregantGoldstein2025Adapter,
+)
 from .goodall2018_adapter import (
     GeneEssentialityGoodall2018Adapter as GeneEssentialityGoodall2018Adapter,
 )
@@ -748,6 +751,8 @@ bennett2001_adapters = ["DnaDamageSensitivityBennett2001Adapter"]
 
 bloom2013_adapters = ["SegregantGrowthBloom2013Adapter"]
 
+bloom2025_adapters = ["CrispriSegregantGoldstein2025Adapter"]
+
 brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
 christiano2014_adapters = ["ProteinTurnoverChristiano2014Adapter"]
@@ -960,6 +965,7 @@ __all__ = (
     + baryshnikova_adapters
     + bennett2001_adapters
     + bloom2013_adapters
+    + bloom2025_adapters
     + brogaard2012_adapters
     + christiano2014_adapters
     + domingo2018_adapters

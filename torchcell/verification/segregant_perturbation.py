@@ -2,7 +2,7 @@
 # [[torchcell.verification.segregant_perturbation]]
 # https://github.com/Mjvolk3/torchcell/tree/main/torchcell/verification/segregant_perturbation
 # Test file: tests/torchcell/verification/test_segregant_perturbation.py
-"""L0-L4 verifier for perturbation-on-segregant datasets (Hale 2024).
+"""L0-L4 verifier for perturbation-on-segregant datasets (Hale 2024, Goldstein 2025).
 
 A ``SegregantPerturbationExperiment`` carries a ``PerturbedSegregantGenotype``: an
 inferred haplotype mosaic (the background) plus designed gene-keyed perturbations. The
@@ -33,6 +33,15 @@ files that re-derives what the records claim:
   table carries the S288C R64-4-1 base as its reference); ``guide_targets`` (each served
   guide's released ORF equals Supplemental Data 3's); ``parents_pinned`` (both parent
   refs resolve to bytes with the pinned sha256); gene containment in SGD (shared rule).
+
+What differs between the two releases of the pool is a ``Release``: the assays and their
+files, the marker matrix, the control-gRNA counts, the quotes to audit and the two
+cross-file L4 rules. ``hale_release`` is the description above. ``goldstein_release``
+(Goldstein 2025, the same pool in glycerol plus ethanol) has two assays (R_ATC, R_CON),
+releases only the 5,717-marker matrix, and carries no guide table of its own, so its L4
+rules are ``matrix_shared_with_hale2024`` (the deposit's matrix hashes to Hale 2024
+Supplemental Data 2's pinned sha256) and ``guide_targets`` against Hale 2024's
+Supplemental Data 3 read from that paper's raw mirror.
 """
 
 from __future__ import annotations
@@ -46,7 +55,9 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from pydantic import BaseModel, ConfigDict
 
+from torchcell.datasets.scerevisiae import goldstein2025 as g
 from torchcell.datasets.scerevisiae import hale2024 as h
 from torchcell.verification.common import SharedRecordRules
 from torchcell.verification.report import (
@@ -69,10 +80,84 @@ def _result(
     )
 
 
+#: Goldstein 2025 control gRNAs, measured on Supplemental Information 10 and 11 by
+#: ``experiments/database/scripts/goldstein2025_normalization_check.py``: 85 guides
+#: carry ``gene_orf`` NA in each table (the paper's text says 83), and 78 remain after
+#: ``2_R_BAR_flasknorm_V20.R`` drops the 7 whose mean raw fitness is negative in either.
+GOLDSTEIN_CONTROL_GUIDES_RELEASED = 85
+GOLDSTEIN_CONTROL_GUIDES_RETAINED = 78
+#: Backgrounds with at least one Goldstein 2025 record (same script): 171 segregant
+#: columns plus the BY parent; ``BYa_1C_D8`` has records only in R_CON.
+GOLDSTEIN_N_BACKGROUNDS = 172
+
+
+class Release(BaseModel):
+    """What one release of the CRISPRi x segregant pool looks like to the verifier."""
+
+    model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
+
+    #: the loader's assay specs (``screen_id``, ``released_file``, ``zip_member``,
+    #: ``induced``)
+    assays: list[Any]
+    #: the uninduced assay whose mean the normalization sets to zero
+    control_screen: str
+    #: the marker matrix the backgrounds were encoded from, in ``raw/``
+    matrix_file: str
+    n_backgrounds: int
+    atc_dose_ug_per_ml: float
+    #: control gRNAs the ledger must list, and those the normalization retains
+    n_control_guides: int
+    n_control_guides_retained: int
+    library_sourced: list[SourcedValue]
+    raw_sourced: list[SourcedValue]
+    #: a sparser matrix in ``raw/`` that must be a subset of ``matrix_file`` (Hale 2024)
+    subset_matrix_file: str | None = None
+    #: the sha256 ``matrix_file`` must share with another release's pinned matrix
+    shared_matrix_sha256: str | None = None
+    #: the guide table's pinned sha256 when it is read from another paper's mirror
+    guide_library_sha256: str | None = None
+
+
+def hale_release() -> Release:
+    """Hale 2024: ATC1, ATC2, CON; Supplemental Data 12 matrix, 2 its subset."""
+    return Release(
+        assays=list(h.ASSAYS),
+        control_screen="CON",
+        matrix_file=h.SD12,
+        n_backgrounds=h.N_BACKGROUNDS,
+        atc_dose_ug_per_ml=h.ATC_DOSE_UG_PER_ML.value,
+        n_control_guides=h.CONTROL_GUIDES.value,
+        n_control_guides_retained=h.CONTROL_GUIDES.value
+        - h.CONTROL_GUIDES_REMOVED.value,
+        library_sourced=list(h.SOURCED_VALUES),
+        raw_sourced=list(h.CODE_SOURCED_VALUES),
+        subset_matrix_file=h.SD2,
+    )
+
+
+def goldstein_release() -> Release:
+    """Goldstein 2025: R_ATC, R_CON; the deposit's matrix is Hale 2024's Data 2."""
+    code = [sv for sv in g.DEFERRED_TO_HALE if sv in h.CODE_SOURCED_VALUES]
+    paper = [sv for sv in g.DEFERRED_TO_HALE if sv not in h.CODE_SOURCED_VALUES]
+    return Release(
+        assays=list(g.ASSAYS),
+        control_screen="R_CON",
+        matrix_file=g.MATRIX,
+        n_backgrounds=GOLDSTEIN_N_BACKGROUNDS,
+        atc_dose_ug_per_ml=g.ATC_DOSE_UG_PER_ML.value,
+        n_control_guides=GOLDSTEIN_CONTROL_GUIDES_RELEASED,
+        n_control_guides_retained=GOLDSTEIN_CONTROL_GUIDES_RETAINED,
+        library_sourced=[*g.SOURCED_VALUES, *paper],
+        raw_sourced=[*g.RAW_SOURCED_VALUES, *code],
+        shared_matrix_sha256=h.RELEASED_FILES[h.SD2].sha256,
+        guide_library_sha256=h.RELEASED_FILES[h.SD3].sha256,
+    )
+
+
 class ReleasedAssay:
     """One assay's released gene-targeting rows, indexed by double barcode."""
 
-    def __init__(self, spec: h.AssaySpec, frame: pd.DataFrame) -> None:
+    def __init__(self, spec: Any, frame: pd.DataFrame) -> None:
         """Index ``frame`` (the full released table) by ``<geno_bc>_<guide_bc>``."""
         self.spec = spec
         self.n_released = len(frame)
@@ -91,23 +176,27 @@ class ReleasedAssay:
 
 
 def normalization_offsets(
-    raw: dict[str, pd.DataFrame],
+    raw: dict[str, pd.DataFrame], control_screen: str = "CON"
 ) -> tuple[dict[str, float], dict[str, float], int]:
     """(released offset per assay, recomputed offset per assay, retained control count).
 
-    Recomputed as ``analysis_code.R`` does: the per-guide mean ``raw_fitness`` in each
-    assay; control gRNAs (``gene_orf`` NA) whose mean is negative in ANY assay are
-    dropped; each assay is shifted by the median of the remaining control means; then
-    every assay by the mean of the shifted CON values. The released offset is the
+    Recomputed as ``analysis_code.R`` (Hale 2024) and ``2_R_BAR_flasknorm_V20.R``
+    (Goldstein 2025) do: the per-guide mean ``raw_fitness`` in each assay; control gRNAs
+    (``gene_orf`` NA in every assay) whose mean is negative in ANY assay are dropped;
+    each assay is shifted by the median of the remaining control means; then every assay
+    by the mean of the shifted ``control_screen`` values. The released offset is the
     constant ``raw_fitness - fitness`` (its spread is returned by the caller's check).
     """
     means = {k: d.groupby("guide_seq")["raw_fitness"].mean() for k, d in raw.items()}
-    first = next(iter(raw.values()))
-    controls = set(first.loc[first["gene_orf"].isna(), "guide_seq"])
+    controls = set.intersection(
+        *(set(d.loc[d["gene_orf"].isna(), "guide_seq"]) for d in raw.values())
+    )
     low = {g for g in controls for m in means.values() if m[g] < 0}
     kept = sorted(controls - low)
     medians = {k: float(np.median(m[kept])) for k, m in means.items()}
-    con_mean = float((raw["CON"]["raw_fitness"] - medians["CON"]).mean())
+    con_mean = float(
+        (raw[control_screen]["raw_fitness"] - medians[control_screen]).mean()
+    )
     recomputed = {k: medians[k] + con_mean for k in raw}
     released = {
         k: float((d["raw_fitness"] - d["fitness"]).mean()) for k, d in raw.items()
@@ -116,14 +205,14 @@ def normalization_offsets(
 
 
 def read_released_tables(
-    raw_dir: str | Path,
+    raw_dir: str | Path, specs: list[Any] | None = None
 ) -> tuple[dict[str, ReleasedAssay], dict[str, pd.DataFrame]]:
     """Every assay's lineage table: the indexed gene rows, and the raw normalization view."""
     import zipfile
 
     assays: dict[str, ReleasedAssay] = {}
     raw: dict[str, pd.DataFrame] = {}
-    for spec in h.ASSAYS:
+    for spec in h.ASSAYS if specs is None else specs:
         path = osp.join(raw_dir, spec.released_file)
         with zipfile.ZipFile(path) as archive, archive.open(spec.zip_member) as handle:
             frame = pd.read_csv(
@@ -152,6 +241,8 @@ def verify_segregant_perturbation_streaming(
     raw_root: str | Path | None,
     resolve_gene_name: Any,
     sgd_genes: set[str],
+    release: Release | None = None,
+    guide_library: str | Path | None = None,
 ) -> VerificationReport:
     """Single-pass L0-L4 gate (see the module docstring).
 
@@ -163,8 +254,12 @@ def verify_segregant_perturbation_streaming(
     ``gene_orf`` cell byte for byte: the loader stores it as released and resolves
     nothing. ``library_root`` / ``raw_root`` are the roots the paper and code quotes
     audit against; ``None`` skips the L3 provenance audit (a synthetic release has no
-    mirror to audit).
+    mirror to audit). ``release`` describes the release being verified (Hale 2024 when
+    omitted) and ``guide_library`` is the Supplemental Data 3 guide table (the one in
+    ``raw_dir`` when omitted).
     """
+    release = release or hale_release()
+    guide_library = guide_library or osp.join(raw_dir, h.SD3)
     from torchcell.datamodels.schema import (
         EXPERIMENT_TYPE_MAP,
         Environment,
@@ -181,8 +276,8 @@ def verify_segregant_perturbation_streaming(
     if experiment_class is not SegregantPerturbationExperiment:
         raise TypeError("segregant_perturbation does not name its experiment class")
     validated_environments: dict[int, Environment] = {}
-    assays, raw = read_released_tables(raw_dir)
-    matrix = h.read_genotype_matrix(osp.join(raw_dir, h.SD12))
+    assays, raw = read_released_tables(raw_dir, release.assays)
+    matrix = h.read_genotype_matrix(osp.join(raw_dir, release.matrix_file))
 
     # ---- record pass -----------------------------------------------------------
     n_records = 0
@@ -339,7 +434,7 @@ def verify_segregant_perturbation_streaming(
             per_screen=dict(per_screen),
         )
     )
-    report.add(_l1_ledger_balance(preprocess_dir, assays))
+    report.add(_l1_ledger_balance(preprocess_dir, assays, release))
     for result in shared.results():
         report.add(result)
     report.add(
@@ -353,8 +448,8 @@ def verify_segregant_perturbation_streaming(
             examples=mismatches,
         )
     )
-    report.add(_l2_normalization(raw))
-    report.add(_l2_mosaics(backgrounds, roles, matrix))
+    report.add(_l2_normalization(raw, release))
+    report.add(_l2_mosaics(backgrounds, roles, matrix, release))
     report.add(
         _result(
             Level.L3,
@@ -365,8 +460,8 @@ def verify_segregant_perturbation_streaming(
             references=references,
         )
     )
-    dose = f"anhydrotetracycline@{h.ATC_DOSE_UG_PER_ML.value}ug/mL"
-    expected_env = {a.screen_id: {dose if a.induced else ""} for a in h.ASSAYS}
+    dose = f"anhydrotetracycline@{release.atc_dose_ug_per_ml}ug/mL"
+    expected_env = {a.screen_id: {dose if a.induced else ""} for a in release.assays}
     env_seen = {k: sorted(v) for k, v in env_by_screen.items()}
     report.add(
         _result(
@@ -388,19 +483,30 @@ def verify_segregant_perturbation_streaming(
         )
     )
     if library_root is not None and raw_root is not None:
-        report.add(_l3_sourced_values(library_root, raw_root))
-    report.add(_l4_matrix_subset(raw_dir, matrix))
+        report.add(_l3_sourced_values(library_root, raw_root, release))
+    if release.subset_matrix_file is not None:
+        report.add(_l4_matrix_subset(raw_dir, matrix, release.subset_matrix_file))
+    if release.shared_matrix_sha256 is not None:
+        report.add(
+            _l4_matrix_shared(
+                osp.join(raw_dir, release.matrix_file), release.shared_matrix_sha256
+            )
+        )
     report.add(_l4_variant_reference(variant_table, s288c_fasta))
-    report.add(_l4_guide_targets(raw_dir, assays))
+    report.add(_l4_guide_targets(guide_library, assays, release.guide_library_sha256))
     report.add(_l4_parents_pinned(backgrounds, parent_files))
     return report
 
 
 def _l1_ledger_balance(
-    preprocess_dir: str | Path, assays: dict[str, ReleasedAssay]
+    preprocess_dir: str | Path,
+    assays: dict[str, ReleasedAssay],
+    release: Release | None = None,
 ) -> LevelResult:
     """Served + every ledgered rule's per-assay count = released rows, per assay."""
     import json
+
+    release = release or hale_release()
 
     path = osp.join(preprocess_dir, "dropped_records.json")
     with open(path) as fh:
@@ -416,17 +522,21 @@ def _l1_ledger_balance(
         Level.L1,
         "ledger_balance",
         all(v == 0 for v in balance.values())
-        and n_control_guides == h.CONTROL_GUIDES.value,
+        and n_control_guides == release.n_control_guides,
         f"served + ledgered - released per assay {balance}; "
-        f"{n_control_guides} control gRNAs ledgered (paper: {h.CONTROL_GUIDES.value})",
+        f"{n_control_guides} control gRNAs ledgered (expected "
+        f"{release.n_control_guides})",
         balance=balance,
         ledger=rules,
     )
 
 
-def _l2_normalization(raw: dict[str, pd.DataFrame]) -> LevelResult:
+def _l2_normalization(
+    raw: dict[str, pd.DataFrame], release: Release | None = None
+) -> LevelResult:
     """The released fitness is raw_fitness minus one recomputable constant per assay."""
-    released, recomputed, n_kept = normalization_offsets(raw)
+    release = release or hale_release()
+    released, recomputed, n_kept = normalization_offsets(raw, release.control_screen)
     spread = {
         k: float((d["raw_fitness"] - d["fitness"] - released[k]).abs().max())
         for k, d in raw.items()
@@ -435,7 +545,7 @@ def _l2_normalization(raw: dict[str, pd.DataFrame]) -> LevelResult:
     passed = (
         all(v < 1e-12 for v in spread.values())
         and all(v < 1e-12 for v in diff.values())
-        and n_kept == h.CONTROL_GUIDES.value - h.CONTROL_GUIDES_REMOVED.value
+        and n_kept == release.n_control_guides_retained
     )
     return _result(
         Level.L2,
@@ -454,9 +564,12 @@ def _l2_mosaics(
     backgrounds: dict[str, dict[str, Any]],
     roles: dict[str, set[str]],
     matrix: pd.DataFrame,
+    release: Release | None = None,
 ) -> LevelResult:
     """Every served background re-expands to its released column; one role each."""
     from torchcell.datamodels.schema import HaplotypeBlock
+
+    release = release or hale_release()
 
     failures: list[str] = []
     for seg_id, background in sorted(backgrounds.items()):
@@ -475,20 +588,23 @@ def _l2_mosaics(
     return _result(
         Level.L2,
         "mosaic_round_trip",
-        not failures and len(backgrounds) == h.N_BACKGROUNDS,
+        not failures and len(backgrounds) == release.n_backgrounds,
         f"{len(backgrounds) - len(failures)}/{len(backgrounds)} backgrounds re-expand to "
-        f"their released column (expected {h.N_BACKGROUNDS})",
+        f"their released column (expected {release.n_backgrounds})",
         failures=failures[:20],
         n_blocks={k: len(v["blocks"]) for k, v in sorted(backgrounds.items())},
     )
 
 
-def _l3_sourced_values(library_root: str | Path, raw_root: str | Path) -> LevelResult:
+def _l3_sourced_values(
+    library_root: str | Path, raw_root: str | Path, release: Release | None = None
+) -> LevelResult:
     """Every quote is still in its sha256-pinned source (paper, SI, Matsui, code)."""
+    release = release or hale_release()
     failures: list[dict[str, Any]] = []
     audited: list[tuple[SourcedValue, str | Path]] = [
-        *((sv, library_root) for sv in h.SOURCED_VALUES),
-        *((sv, raw_root) for sv in h.CODE_SOURCED_VALUES),
+        *((sv, library_root) for sv in release.library_sourced),
+        *((sv, raw_root) for sv in release.raw_sourced),
     ]
     for sv, root in audited:
         result = audit_sourced_value(sv, root)
@@ -504,9 +620,25 @@ def _l3_sourced_values(library_root: str | Path, raw_root: str | Path) -> LevelR
     )
 
 
-def _l4_matrix_subset(raw_dir: str | Path, sd12: pd.DataFrame) -> LevelResult:
+def _l4_matrix_shared(matrix_path: str | Path, pinned_sha256: str) -> LevelResult:
+    """The deposit's marker matrix is byte for byte the other release's pinned matrix."""
+    found = sha256_file(matrix_path)
+    return _result(
+        Level.L4,
+        "matrix_shared_with_hale2024",
+        found == pinned_sha256,
+        f"{osp.basename(matrix_path)} sha256 {found[:12]} vs Hale 2024 Supplemental "
+        f"Data 2 {pinned_sha256[:12]}",
+        sha256=found,
+        pinned=pinned_sha256,
+    )
+
+
+def _l4_matrix_subset(
+    raw_dir: str | Path, sd12: pd.DataFrame, subset_file: str = h.SD2
+) -> LevelResult:
     """Supplemental Data 2 is a marker and column subset of 12 with no disagreement."""
-    sd2 = h.read_genotype_matrix(osp.join(raw_dir, h.SD2))
+    sd2 = h.read_genotype_matrix(osp.join(raw_dir, subset_file))
     merged = sd2.merge(sd12, on=["c", "p"], suffixes=("_2", "_12"))
     columns = [c for c in sd2.columns[3:] if c in sd12.columns]
     disagree = 0
@@ -590,10 +722,17 @@ def _l4_variant_reference(
 
 
 def _l4_guide_targets(
-    raw_dir: str | Path, assays: dict[str, ReleasedAssay]
+    guide_library: str | Path,
+    assays: dict[str, ReleasedAssay],
+    pinned_sha256: str | None = None,
 ) -> LevelResult:
-    """Each served guide's released ORF equals its Supplemental Data 3 ORF."""
-    sd3 = pd.read_csv(osp.join(raw_dir, h.SD3), dtype={"ORF": str})
+    """Each served guide's released ORF equals its Supplemental Data 3 ORF.
+
+    ``pinned_sha256`` is set when the table is another paper's mirror copy: the bytes
+    read must be the ones that paper's loader pins.
+    """
+    pinned = pinned_sha256 is None or sha256_file(guide_library) == pinned_sha256
+    sd3 = pd.read_csv(guide_library, dtype={"ORF": str})
     orf_of = sd3.drop_duplicates("guide").set_index("guide")["ORF"]
     served: dict[str, str] = {}
     for released in assays.values():
@@ -605,9 +744,9 @@ def _l4_guide_targets(
     return _result(
         Level.L4,
         "guide_targets",
-        not missing and not differ,
+        not missing and not differ and pinned,
         f"{len(served) - len(missing) - len(differ)}/{len(served)} served guides carry "
-        "their Supplemental Data 3 ORF",
+        f"their Supplemental Data 3 ORF (guide table at its pinned sha256: {pinned})",
         missing=missing[:20],
         differ=differ[:20],
     )

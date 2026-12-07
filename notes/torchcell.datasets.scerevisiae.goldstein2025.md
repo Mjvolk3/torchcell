@@ -45,3 +45,36 @@ Paper (`paper.md`, sha256 `e1b9c18c...`): 30 C with shaking, 24 h transfers, the
 ### Store size estimate
 
 A store built from the first 200,000 rows of each real table (395,229 records) has a 1,567,259,098-byte `processed/` directory, 3,965 bytes per record (one 1,889-byte record per 4 KB LMDB leaf page). Times 6,067,090 records: about 24.1 GB. The served Hale 2024 store is 32.8 GB for 8,692,635 records (3,777 bytes per record).
+
+## 2026.12.06 - Registration: verifier, adapter, runner entry
+
+### Verifier
+
+`CrispriSegregantGoldstein2025Dataset` is verified by the perturbation-on-segregant family (`SEGREGANT_PERTURBATION_DATASETS["crispri_segregant_goldstein2025"]`, `expected_count` 6,067,090). The family's verifier (`torchcell/verification/segregant_perturbation.py`) was written against Hale 2024 alone, so what differs between the two releases is now a `Release` object: `hale_release()` is the old behavior, rule for rule, and `goldstein_release()` describes this deposit (assays R_ATC and R_CON, R_CON as the zero-mean control, the 5,717-marker matrix, the paper and deposit quotes plus the four values deferred to Hale 2024). No verification rule was removed for Hale 2024.
+
+Two L4 rules differ, because the deposit carries one matrix and no guide table:
+
+- `matrix_shared_with_hale2024` replaces `matrix_subset_agreement`: the deposit's matrix must hash to Hale 2024 Supplemental Data 2's pinned sha256.
+- `guide_targets` reads Hale 2024 Supplemental Data 3 from that paper's raw mirror (bytes checked against Hale 2024's pin) and compares every served guide's released ORF with it.
+
+### Measured release constants
+
+Output of `experiments/database/scripts/goldstein2025_normalization_check.py` on the raw mirror (Supplemental Information 10 and 11, all 6,141,748 rows):
+
+| quantity | value |
+|---|---|
+| control gRNAs (`gene_orf` NA) per table, and in both | 85, 85 |
+| control gRNAs retained by the `2_R_BAR_flasknorm_V20.R` rule | 78 (7 have a negative mean raw fitness in a table) |
+| released offset `raw_fitness - fitness`, R_ATC / R_CON | 0.110562198 / 0.122638205 |
+| largest difference, recomputed vs released offset | 2.3e-15 |
+| largest within-table spread of the offset | 6.0e-15 |
+| backgrounds with a gene-targeting row, R_ATC / R_CON / either | 171 / 172 / 172 |
+| served guides whose ORF equals Hale 2024 Supplemental Data 3's | 8,041 of 8,041 |
+
+The paper's text gives 83 control gRNAs; the released tables carry 85, and the verifier pins the measured 85 and 78.
+
+### Adapter
+
+`CrispriSegregantGoldstein2025Adapter` (`torchcell/adapters/goldstein2025_adapter.py`, conf `crispri_segregant_goldstein2025_adapter.yaml`) enables exactly the Hale 2024 conf's 19 node and 17 edge methods; no BioCypher schema class is added. At 6.07 M records the adapter is in the `large` generation tier (`generation_tiers.yaml`, the tier for stores above 5 M records).
+
+The store has not been built yet, so no L0-L4 table exists; the verifier has run only on the synthetic store of `tests/torchcell/verification/test_segregant_perturbation_goldstein2025.py`.

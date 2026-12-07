@@ -48,6 +48,7 @@ from torchcell.adapters import (
     CrispriKnockdownYunus2026Adapter,
     CrispriPanelProteomeYunus2026Adapter,
     CrispriScreenRousset2018Adapter,
+    CrispriSegregantGoldstein2025Adapter,
     CrisprOrfSmorfDeletionGuo2018Adapter,
     CrisprPineneToleranceNiu2019Adapter,
     CrisprSgs1SubstitutionGuo2018Adapter,
@@ -504,6 +505,9 @@ from torchcell.datasets.scerevisiae.gameiro2025 import (
 )
 from torchcell.datasets.scerevisiae.gasch2017 import SingleCellNaClGasch2017Dataset
 from torchcell.datasets.scerevisiae.gibney2013 import HeatShockSurvivalGibney2013Dataset
+from torchcell.datasets.scerevisiae.goldstein2025 import (
+    CrispriSegregantGoldstein2025Dataset,
+)
 from torchcell.datasets.scerevisiae.guo2018 import (
     CrisprOrfSmorfDeletionGuo2018Dataset,
     CrisprSgs1SubstitutionGuo2018Dataset,
@@ -758,6 +762,7 @@ dataset_adapter_map: dict[type, type] = {
     CrisprOrfSmorfDeletionGuo2018Dataset: CrisprOrfSmorfDeletionGuo2018Adapter,
     CrisprSgs1SubstitutionGuo2018Dataset: CrisprSgs1SubstitutionGuo2018Adapter,
     CrisprSgs1TilingGuo2018Dataset: CrisprSgs1TilingGuo2018Adapter,
+    CrispriSegregantGoldstein2025Dataset: CrispriSegregantGoldstein2025Adapter,
     DegronChemicalInteractionGameiro2025Dataset: DegronChemicalInteractionGameiro2025Adapter,
     DegronGrowthValenti2025Dataset: DegronGrowthValenti2025Adapter,
     DmsHsp90Flynn2020Dataset: DmsHsp90Flynn2020Adapter,

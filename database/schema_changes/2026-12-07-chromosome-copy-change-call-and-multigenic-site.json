@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "chromosome-copy-change-call-and-multigenic-site",
   "date": "2026-12-07",
-  "pr": null,
+  "pr": 1535,
   "author_kind": "agent",
   "base_commit": "e48b90cc7d94f98e3842fd2b93d12d51a6076120",
   "python_version": "3.13.0",

@@ -1,0 +1,256 @@
+{
+  "citation_key": "sousaGenomewideIdentificationGenes2013",
+  "table": "yeast",
+  "row_name": "Sousa 2013 (acetic-acid programmed cell death screen)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Tolerance / robustness', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "12 file(s) in library, 2682 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "gap",
+      "reason": "no Phenotype subclass 'CulturabilityCallPhenotype' in schema.py",
+      "evidence": [],
+      "issue": 1524,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "member": null,
+        "annotated": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "sousaGenomewideIdentificationGenes2013",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.docx",
+        "role": "si_data",
+        "bytes": 85397,
+        "sha256_manifest": "f95c2efa7bf1eed088384387d4bca7602d2fa70afd8a7df38a9890fcef7da219",
+        "sha256_disk": "f95c2efa7bf1eed088384387d4bca7602d2fa70afd8a7df38a9890fcef7da219",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.docx",
+        "role": "si_data",
+        "bytes": 152249,
+        "sha256_manifest": "81393d565b5b5507bfac1d2970b8c4cf490d231b79466b242508543efb11f0c2",
+        "sha256_disk": "81393d565b5b5507bfac1d2970b8c4cf490d231b79466b242508543efb11f0c2",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.xlsx",
+        "role": "si_data",
+        "bytes": 159371,
+        "sha256_manifest": "3ae3ddc24cc7a11d5c35eeb40933a5263a7f097cc47a55322abc58bbd88a6f16",
+        "sha256_disk": "3ae3ddc24cc7a11d5c35eeb40933a5263a7f097cc47a55322abc58bbd88a6f16",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Folha2",
+            "rows": 2682
+          },
+          {
+            "sheet": "Folha3",
+            "rows": 0
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si4.pdf",
+        "role": "si_pdf",
+        "bytes": 322879,
+        "sha256_manifest": "a2578176f9efe498b335b543547a9cb7c7c6fca5f624dcba39af4e8506341774",
+        "sha256_disk": "a2578176f9efe498b335b543547a9cb7c7c6fca5f624dcba39af4e8506341774",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si4/page_0_image_0.jpg",
+        "role": "ocr_image",
+        "bytes": 279430,
+        "sha256_manifest": "0b5e52d0326c1ce164267822995749316a2b04525b6592ea65dc9ca7bbe04f58",
+        "sha256_disk": "0b5e52d0326c1ce164267822995749316a2b04525b6592ea65dc9ca7bbe04f58",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si4/page_2_image_0.jpg",
+        "role": "ocr_image",
+        "bytes": 102193,
+        "sha256_manifest": "2761cd9c58d5e021c60ac4e9d987ebd7173b933e54fb197ebe0fb057d95ee671",
+        "sha256_disk": "2761cd9c58d5e021c60ac4e9d987ebd7173b933e54fb197ebe0fb057d95ee671",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si4/page_4_image_0.jpg",
+        "role": "ocr_image",
+        "bytes": 181554,
+        "sha256_manifest": "d1ffb1057bb2bb97c1bb187c35ea4bd6b11b88a3b266605df112377c9bfeebc0",
+        "sha256_disk": "d1ffb1057bb2bb97c1bb187c35ea4bd6b11b88a3b266605df112377c9bfeebc0",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si4/page_6_image_0.jpg",
+        "role": "ocr_image",
+        "bytes": 91561,
+        "sha256_manifest": "5383e9dc03e40043fda5cc67932961422bd120e21cc47b2e381df24c581bdb52",
+        "sha256_disk": "5383e9dc03e40043fda5cc67932961422bd120e21cc47b2e381df24c581bdb52",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si4.md",
+        "role": "si_ocr",
+        "bytes": 3045,
+        "sha256_manifest": "1a3500846c2c623dc8ff6fff79bc70f4230cb26368ef5c69dd0f5ce6f74de965",
+        "sha256_disk": "1a3500846c2c623dc8ff6fff79bc70f4230cb26368ef5c69dd0f5ce6f74de965",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si4_content_list.json",
+        "role": "ocr_layout",
+        "bytes": 9497,
+        "sha256_manifest": "c44e4c59dd5b81ba58d339f2af19c747ce3c7ecb8c0528996e944903fd8ef841",
+        "sha256_disk": "c44e4c59dd5b81ba58d339f2af19c747ce3c7ecb8c0528996e944903fd8ef841",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si4_middle.json",
+        "role": "ocr_layout",
+        "bytes": 27277,
+        "sha256_manifest": "7785a402297e7bbfbb08aae81191ba4d50a109ad730230766a25644079ac6246",
+        "sha256_disk": "7785a402297e7bbfbb08aae81191ba4d50a109ad730230766a25644079ac6246",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si4_ocr_provenance.json",
+        "role": "ocr_provenance",
+        "bytes": 1692,
+        "sha256_manifest": "2db781220f9bc61223109030949f690904678f766414099db030ca8908a6c276",
+        "sha256_disk": "2db781220f9bc61223109030949f690904678f766414099db030ca8908a6c276",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": null,
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "CulturabilityCallPhenotype",
+    "class_exists": false,
+    "unresolved_compounds": [],
+    "proposed_class": "CulturabilityCallPhenotype"
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-06",
+  "torchcell_commit": "a3b8e4b2c809a0b279c70a399a2beb604d9b8968"
+}

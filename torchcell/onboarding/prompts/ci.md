@@ -16,7 +16,11 @@ Make CI pass. Dataset classes: {dataset_classes}.
    exclusion.
 3. Never weaken or skip a test, never edit a file outside what this dataset
    needs, never touch CI configuration. If a failure is not caused by this branch
-   (the same check fails on `origin/main`), return `blocked` and say so.
+   (the same check fails on `origin/main`), return `blocked` and say so. Never
+   edit the encoder tests in `tests/torchcell/data/test_experiment_ontology.py`
+   (seed, threshold, parameters): on `origin/main` they no longer depend on how
+   many schema classes exist, so a failure there on a rebased branch means the
+   branch changed a class those records use.
 4. Run the fixed tests locally, commit, and push. The pipeline then waits for CI
    again.
 

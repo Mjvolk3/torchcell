@@ -1,12 +1,16 @@
 """The experiment's annotation to the schema DAG and the DAG encoder over it."""
 
+import hashlib
 from typing import Any
 
 import pytest
 import torch
+from torch import nn
 
 from torchcell.data.experiment_ontology import (
+    ExperimentOntologyVocabulary,
     OntologyDagEncoder,
+    OntologyNode,
     build_experiment_ontology_vocabulary,
     describe_annotation,
 )
@@ -196,17 +200,70 @@ def test_vocabulary_is_a_dag_with_the_experiment_root_deepest_and_rejects_unknow
     assert again.names == vocab.names
 
 
+def _seeded(name: str) -> torch.Generator:
+    """A generator seeded by a node's name alone (sha256), not by its position."""
+    digest = hashlib.sha256(name.encode()).digest()
+    return torch.Generator().manual_seed(int.from_bytes(digest[:8], "big") >> 1)
+
+
+def _encoder(vocab: ExperimentOntologyVocabulary) -> OntologyDagEncoder:
+    """The encoder with every parameter drawn per node name.
+
+    The module's own init draws all nodes from one stream (and orthogonalizes
+    ``child_proj`` across the whole ``[n, d, d]`` block), so every schema class a
+    dataset branch adds redraws every node and shrinks each node's projection. The
+    Costanzo-versus-Kuzmin root difference at seed 0 was 1.4e-4 against the 1e-4
+    bound on main, and 129 of 300 seeds fall below it. Here a node's parameters
+    depend on its name only, and a node no record reaches contributes nothing, so
+    the tokens do not move when an unrelated class joins the vocabulary.
+    """
+    enc = OntologyDagEncoder(vocab, state_dim=6, token_dim=4)
+    with torch.no_grad():
+        for i, node in enumerate(vocab.nodes):
+            g = _seeded(node.name)
+            nn.init.orthogonal_(enc.child_proj[i], generator=g)
+            enc.own_proj[i].normal_(0.0, 1.0, generator=g)
+        g = _seeded("<out>")
+        bound = enc.state_dim**-0.5
+        enc.out.weight.uniform_(-bound, bound, generator=g)
+        enc.out.bias.uniform_(-bound, bound, generator=g)
+    return enc
+
+
+def _annotations(vocab: ExperimentOntologyVocabulary) -> torch.Tensor:
+    return torch.stack(
+        [vocab.vector(r["experiment"], r["experiment_reference"]) for r in _records()]
+    )
+
+
+def test_encoder_tokens_do_not_depend_on_unrelated_schema_classes() -> None:
+    """A class a dataset branch adds (here at index 0, shifting every node) leaves
+    the tokens of records that do not reach it unchanged.
+    """
+    vocab = _vocab()
+    grown = ExperimentOntologyVocabulary(
+        nodes=[
+            OntologyNode(
+                name="UnrelatedPhenotype", kind="class", parents=["Phenotype"]
+            ),
+            *vocab.nodes,
+        ],
+        converted_from=vocab.converted_from,
+    )
+    with torch.no_grad():
+        tok = _encoder(vocab)(_annotations(vocab))
+        tok_grown = _encoder(grown)(_annotations(grown))
+    assert torch.allclose(tok, tok_grown, rtol=0.0, atol=1e-6)
+
+
 def test_encoder_is_deterministic_on_the_annotation_and_zero_for_absent_subtrees() -> (
     None
 ):
     vocab = _vocab()
-    torch.manual_seed(0)
-    enc = OntologyDagEncoder(vocab, state_dim=6, token_dim=4)
-    recs = _records()
-    x = torch.stack(
-        [vocab.vector(r["experiment"], r["experiment_reference"]) for r in recs]
-    )
+    enc = _encoder(vocab)
+    x = _annotations(vocab)
     tok = enc(x)
+    assert torch.equal(tok, _encoder(vocab)(x))
     assert tok.shape == (7, 4)
     assert torch.allclose(tok[0], tok[1])  # the two Kuzmin screens
     assert (

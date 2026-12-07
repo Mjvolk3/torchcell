@@ -15,8 +15,9 @@ the released matrix and compare every stored number. The rules:
   carries a perturbation), plus the shared census, canonical spellings, uncertainty,
   compound and media rules of
   :class:`~torchcell.verification.common.SharedRecordRules`.
-- L2 ``release_fidelity``: every record's gene values, spike-in values, cell id and
-  normalization equal the released column; ``reference_fidelity``: each culture's
+- L2 ``release_fidelity``: every record's gene values, spike-in values, cell id,
+  normalization, gapped raw counts and unreleased per-cell statistics equal the
+  released column; ``reference_fidelity``: each culture's
   reference equals the exact decimal sum of that culture's released columns;
   ``release_totals``: the values and the zeros the records hold are the release's
   rows times cells and its zero count, and the cells per culture are the paper's.
@@ -50,11 +51,16 @@ from torchcell.verification.sourced import SourcedValue, audit_sourced_value
 Record = dict[str, Any]
 
 _COMPARED_FIELDS = (
+    "label_name",
+    "read_count",
     "normalized_read_count",
+    "normalization",
     "spike_in_normalized_read_count",
     "n_cells",
     "cell_ids",
-    "normalization",
+    "total_reads",
+    "spike_in_reads",
+    "n_genes_detected",
     "measurement_type",
 )
 
@@ -181,7 +187,7 @@ def verify_full_length_single_cell_streaming(
         cell = cell_ids[0] if cell_ids else f"missing:{i}"
         cells[cell] += 1
         stored_values = [
-            *phenotype["normalized_read_count"].values(),
+            *(phenotype["normalized_read_count"] or {}).values(),
             *(phenotype["spike_in_normalized_read_count"] or {}).values(),
         ]
         n_values += len(stored_values)

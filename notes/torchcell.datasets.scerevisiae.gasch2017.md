@@ -37,3 +37,25 @@ Recount off the pinned bytes (`GSE102475_GASCH_NaCl-scRNAseq_NormData.txt.gz`, s
 All 17 quotes in `PAPER_QUOTES` occur exactly once in `paper.md` (sha256 `87fc596e...`).
 
 Fix: the loader stored `aerobicity="aerobic"`, but the Methods state "rich YPD medium in batch culture" with no vessel, agitation or oxygen regime for the scRNA-seq culture ("with shaking" is stated only for the microscopy strains AGY1328 and AGY1331). Both culture environments now carry `aerobicity=None` beside `ProvenanceGap(field="aerobicity", reason=not_reported_by_primary)` pinned to `paper.md`. Rebuilt under slurm job 8174 at source commit 7d1c1d1e7: 163 records, 2 references, 163 documented gaps, verdict PASS.
+
+## 2026.12.07 - Owner ruling: one full-length single-cell leaf
+
+Owner ruling of 2026-12-07 on schema audit findings P4, P5 and P9: a single cell is a different measurement from bulk and never sits in the bulk RNA-seq leaf, and full-length, plate-based single-cell RNA-seq gets one leaf. This branch (PR #1297) is the anchor; Wang 2022 (#1344, Smart-seq2), Su 2023 (#1343) and Nadal-Ribelles 2019 (#1293) build on it.
+
+`FullLengthSingleCellExpressionPhenotype` after the ruling:
+
+| field | type | Gasch 2017 |
+|---|---|---|
+| `read_count` | `dict[str, int] \| None`, value or typed gap | `None`, gap `not_released_by_primary` pinned to the GEO matrix |
+| `normalized_read_count` | `dict[str, float] \| None`, value or typed gap | 6697 gene values per cell |
+| `normalization` | `ReadCountNormalization` (`none`, `scnorm`, `deseq2_median_ratio_size_factor`, `deseq2_median_ratio_size_factor_log2p1`) | `scnorm` |
+| `spike_in_normalized_read_count` | `dict[str, float] \| None`, optional | 92 ERCC values per cell |
+| `total_reads`, `spike_in_reads`, `n_genes_detected` | `int \| None`, optional | `None` (not in the GEO release) |
+| `n_cells`, `cell_ids` | `int`, `list[str]` | 1 and the released column name |
+| `measurement_type` | `full_length_scrnaseq_read_count` | same |
+
+At least one of `read_count` and `normalized_read_count` is a value, `normalization` is `none` exactly when `normalized_read_count` is a gap, and `label_name` names the one that is a value.
+
+Cell identity is `cell_ids`, not the served 10x leaf's `cell_barcodes` plus `cell_libraries`: a plate platform has no droplet barcode and one library per cell, and the release prints one label per cell whose inner tokens (`1784042160`, `C50` in `BY4741_Stressed_1784042160_C50_BY1`) neither the paper nor the GEO file defines, so the pair cannot be stated without guessing.
+
+Counts are unchanged: 6789 released rows by 163 cells, 163 stored records, 1106607 stored values, no difference. A store built from the mirror by `test_a_store_built_from_the_mirror_holds_every_released_value` is 22387162 bytes for 163 records (137345 bytes per record, 0.022 GB). The dev store and the L0-L4 table above predate this change (they carry the old tag `full_length_scrnaseq_normalized_read_count`), so the dev store is rebuilt under slurm with `--retire-existing --verify` before landing.

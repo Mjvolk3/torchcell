@@ -41,12 +41,17 @@ culture adds a
 0.7 M sodium chloride ``SmallMoleculePerturbation`` for 0.5 h, with the mid-log YPD
 culture it was made from as its ``pre_culture``.
 
-MEASUREMENT. ``FullLengthSingleCellExpressionPhenotype`` (#1294), the leaf for
-full-length single-cell RNA-seq without UMIs: C1 capture, cDNA from Clontech reagents,
-a Nextera XT library per cell, 150-bp paired-end reads, duplicate fragments removed
-with Picard, reads counted with featureCounts and normalized with SCnorm. The values
-are the released normalized counts, not the logged and mean-centered values the
-figures show.
+MEASUREMENT. ``FullLengthSingleCellExpressionPhenotype`` (#1294), the one leaf for
+full-length, plate-based single-cell RNA-seq (owner ruling of 2026-12-07): C1 capture,
+cDNA from Clontech reagents, a Nextera XT library per cell, 150-bp paired-end reads,
+duplicate fragments removed with Picard, reads counted with featureCounts and
+normalized with SCnorm. The leaf holds raw counts and normalized values, each a value
+or a typed gap. This release carries the normalized matrix alone, so
+``normalized_read_count`` is the value (``normalization`` ``scnorm``) and ``read_count``
+is ``None`` beside a ``not_released_by_primary`` gap. The values are the released
+normalized counts, not the logged and mean-centered values the figures show.
+``total_reads``, ``spike_in_reads`` and ``n_genes_detected`` stay ``None``: the GEO
+release carries no per-cell statistic.
 
 NOT STORED. The cell classifications of S9 Table (cell-cycle phase and the low-RP and
 high-iESR calls) and the sequencing statistics of S1 Table are analysis outputs that
@@ -449,6 +454,21 @@ AEROBICITY_GAP = ProvenanceGap(
 )
 
 
+#: The raw read counts are a typed gap: the paper counts reads per gene with
+#: featureCounts and the GEO series carries the SCnorm-normalized matrix alone.
+READ_COUNT_GAP = ProvenanceGap(
+    field="read_count",
+    reason=ProvenanceGapReason.not_released_by_primary,
+    looked_in=Provenance(
+        source_uri=MATRIX_REL, citation_key=CITATION_KEY, sha256=MATRIX_SHA256
+    ),
+    note="GEO GSE102475 has one supplementary file, the SCnorm-normalized matrix "
+    "(GSE102475_GASCH_NaCl-scRNAseq_NormData.txt.gz); the featureCounts integer "
+    "counts it was normalized from are not released, and recounting the SRA reads "
+    "would be a reanalysis, not the release",
+)
+
+
 def nacl_perturbation() -> SmallMoleculePerturbation:
     """0.7 M sodium chloride, added to the mid-log culture."""
     return SmallMoleculePerturbation(
@@ -633,6 +653,8 @@ def pooled_phenotype(
         }
 
     return FullLengthSingleCellExpressionPhenotype(
+        read_count=None,
+        provenance_gaps=[READ_COUNT_GAP],
         normalized_read_count=summed(release.gene_rows),
         spike_in_normalized_read_count=summed(release.spike_in_rows),
         n_cells=len(columns),
@@ -807,7 +829,7 @@ class SingleCellNaClGasch2017Dataset(ExperimentDataset):
                 condition = cell_condition(cell_id)
                 phenotype = cell_phenotype(release, column)
                 stored = [
-                    *phenotype.normalized_read_count.values(),
+                    *(phenotype.normalized_read_count or {}).values(),
                     *(phenotype.spike_in_normalized_read_count or {}).values(),
                 ]
                 n_values += len(stored)

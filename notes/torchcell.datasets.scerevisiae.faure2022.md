@@ -93,3 +93,26 @@ For Faure 2022 the record count is unchanged (607,571 released rows, 112,038 sto
 `output_count`: Table S6 "contains DiMSum fitness estimates and associated errors for
 all experiments" and no read counts). The dev store built on 2026-12-05 predates the
 field renames and must be rebuilt before it is verified or admitted again.
+
+## 2026.12.07 - Rebuilt dev store and L0-L4 verification
+
+Build: slurm job 8692, `--retire-existing --verify`, 193 s, at commit fb7e4e84b (after the
+schema rename). Stored 112,038 records; 495,533 GB1 in vitro rows held out (no host).
+Verification: family runner `run_protein_fragment_complementation` (slurm job 8693, about
+50 min; the build's own `--verify` reports no per-dataset verifier). PASS, no failed check,
+no genome-reference finding.
+
+| Level | Check | Result |
+|---|---|---|
+| L0 | structural | 112,038 records validated |
+| L1 | count | observed 112,038, expected 112,038 |
+| L1 | variant_uniqueness | 112,038 distinct (protein, assay, variant) keys |
+| L2 | value_fidelity | 112,038 values checked |
+| L2 | released_values | all stored records equal their released row; all released rows stored |
+| L3 | assay_fields_declared | units, reporter and partner named on all records |
+| L3 | variant_is_the_genotype | variant sequence on every genotype |
+| L3 | hamming_distance_matches_sequence | holds over 4 libraries |
+| L3 | uncertainty_is_typed_or_gapped | 112,038 typed, 0 gapped |
+| L3 | sample_size_is_stated_or_gapped | 0 stated, 112,038 typed gap |
+| L3 | provenance_audit | all quotes found verbatim (paper.md, si1.docx, si9.xlsx) |
+| L4 | genome-reference rules | none raised (findings only, never gates) |

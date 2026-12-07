@@ -328,6 +328,10 @@ _DISSOCIATION: dict[str, tuple[str, ...]] = {
     "magnesium chloride hexahydrate": ("magnesium(2+)", "chloride"),
     "potassium dihydrogen phosphate": ("potassium", "phosphate"),
     # --- end jackson2020 ---
+    # --- begin gibney2013: the chemostat salts weighed as a hydrate and as KCl ---
+    "magnesium sulfate heptahydrate": ("mg(2+)", "sulfate"),
+    "potassium chloride": ("potassium", "chloride"),
+    # --- end gibney2013 ---
 }
 
 

@@ -58,6 +58,7 @@
         "readable": true,
         "public": true,
         "member": null,
+        "isolate_name": null,
         "annotated": true
       }
     ]
@@ -330,9 +331,9 @@
     "phenotype_class": "MorphologyPhenotype",
     "class_exists": true,
     "unresolved_compounds": [],
-    "proposed_class": null
+    "proposed_class": "MorphologyPhenotype"
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-06",
-  "torchcell_commit": "9ac89a9aabd2e23fcd7d20d2526a385e33bcf1ad"
+  "decided_at": "2026-12-07",
+  "torchcell_commit": "44d687c9119ef40d841218bdb5a1714629bb9618"
 }

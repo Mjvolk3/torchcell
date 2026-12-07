@@ -1222,6 +1222,8 @@ class _Valenti2025Base(ExperimentDataset):
 class DegronGrowthValenti2025Dataset(_Valenti2025Base):
     """Induced-over-uninduced colony growth of each AID-GFP strain on three media."""
 
+    organism = Organism.scerevisiae
+
     def __init__(
         self,
         root: str = "data/torchcell/degron_growth_valenti2025",
@@ -1304,6 +1306,8 @@ class DegronGrowthValenti2025Dataset(_Valenti2025Base):
 @register_dataset
 class ProteinFluorescenceValenti2025Dataset(_Valenti2025Base):
     """Per-strain GFP signal of each AID-GFP fusion before and after induction."""
+
+    organism = Organism.scerevisiae
 
     def __init__(
         self,

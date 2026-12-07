@@ -522,7 +522,9 @@ def read_rows(path: str | Path) -> list[Row]:
 
     Refuses a protein name that is neither a known yeast library nor the held-out
     GB1, and refuses a header whose columns are not the pinned nine, so a shifted or
-    re-exported sheet cannot pass silently.
+    re-exported sheet cannot pass silently. The released, held-out and returned row
+    counts are each checked against their pin, so released = stored + held out holds
+    on the file.
     """
     book = openpyxl.load_workbook(path, read_only=True)
     rows_iter = book[TABLE_S6_SHEET].iter_rows(values_only=True)
@@ -531,6 +533,7 @@ def read_rows(path: str | Path) -> list[Row]:
         raise ValueError(f"Table S6 header is {header}, expected {TABLE_S6_COLUMNS}")
     out: list[Row] = []
     seen = 0
+    held_out = 0
     for raw in rows_iter:
         if all(cell is None for cell in raw):
             continue
@@ -538,6 +541,7 @@ def read_rows(path: str | Path) -> list[Row]:
         protein = str(raw[0])
         pca_type = str(raw[1])
         if protein in HELD_OUT_PROTEINS:
+            held_out += 1
             continue
         if (protein, pca_type) not in LIBRARIES:
             raise ValueError(
@@ -561,6 +565,12 @@ def read_rows(path: str | Path) -> list[Row]:
     book.close()
     if seen != EXPECTED_ROWS:
         raise ValueError(f"Table S6 has {seen} rows, expected {EXPECTED_ROWS}")
+    if held_out != EXPECTED_HELD_OUT_ROWS:
+        raise ValueError(
+            f"{held_out} GB1 rows held out, expected {EXPECTED_HELD_OUT_ROWS}"
+        )
+    if len(out) != EXPECTED_RECORDS:
+        raise ValueError(f"{len(out)} yeast rows, expected {EXPECTED_RECORDS}")
     return out
 
 

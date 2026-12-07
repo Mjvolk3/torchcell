@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 from typing import Any
 
@@ -486,3 +487,102 @@ def test_every_sourced_value_quotes_a_text_artifact_of_the_mirror() -> None:
         assert provenance.citation_key == f.CITATION_KEY, name
         assert provenance.sha256 and len(provenance.sha256) == 64, name
         assert value.quote.strip(), name
+
+
+# --------------------------------------------------------------------------- #
+# Review (2026-12-07): the held-out and stored counts are pins, not comments
+# --------------------------------------------------------------------------- #
+def test_read_rows_refuses_a_wrong_held_out_count(
+    data_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The GB1 rows held out are counted against their pin, never dropped silently."""
+    path = data_root / "torchcell-raw" / f.CITATION_KEY / "si" / f.TABLE_S6_NAME
+    monkeypatch.setattr(f, "EXPECTED_HELD_OUT_ROWS", 3)
+    with pytest.raises(ValueError, match="2 GB1 rows held out, expected 3"):
+        f.read_rows(path)
+
+
+def test_read_rows_refuses_a_wrong_stored_count(
+    data_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The yeast rows returned are counted against the stored-record pin."""
+    path = data_root / "torchcell-raw" / f.CITATION_KEY / "si" / f.TABLE_S6_NAME
+    monkeypatch.setattr(f, "EXPECTED_RECORDS", 10)
+    with pytest.raises(ValueError, match="9 yeast rows, expected 10"):
+        f.read_rows(path)
+
+
+def test_the_pins_add_up() -> None:
+    """Released = stored + held out, and the stored pin is the sum over libraries."""
+    assert f.EXPECTED_ROWS == 607571
+    assert f.EXPECTED_RECORDS == 112038
+    assert f.EXPECTED_HELD_OUT_ROWS == 495533
+    assert f.EXPECTED_ROWS == f.EXPECTED_RECORDS + f.EXPECTED_HELD_OUT_ROWS
+    assert sum(f.EXPECTED_BY_LIBRARY.values()) == f.EXPECTED_RECORDS
+
+
+def _real_root(*parts: str) -> Path | None:
+    data_root = os.environ.get("DATA_ROOT")
+    if data_root is None:
+        return None
+    path = Path(data_root).joinpath(*parts, f.CITATION_KEY)
+    return path if path.is_dir() else None
+
+
+@pytest.mark.data
+@pytest.mark.skipif(
+    _real_root("torchcell-raw") is None, reason="Faure 2022 raw mirror not on disk"
+)
+def test_the_real_table_s6_counts_and_wild_type_rows() -> None:
+    """Measured on the pinned file: 607,571 rows, 112,038 yeast rows, exact WT values."""
+    root = _real_root("torchcell-raw")
+    assert root is not None
+    path = root / f.TABLE_S6_REL
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == f.TABLE_S6_SHA256
+    rows = f.read_rows(path)
+    assert len(rows) == 112038
+    keys = {(r.protein, r.pca_type, r.aa_seq) for r in rows}
+    assert len(keys) == 112038
+    wild_type = {(r.protein, r.pca_type): r for r in rows if r.is_wt}
+    assert {k: r.nham_aa for k, r in wild_type.items()} == {
+        k: 0 for k in f.EXPECTED_BY_LIBRARY
+    }
+    grb2_binding = wild_type[("GRB2-SH3", "Binding")]
+    assert grb2_binding.aa_seq.startswith("TYVQALFDFDPQEDGELGFR")
+    assert grb2_binding.fitness == -0.000170366789938585
+    assert grb2_binding.sigma == 0.00383853783450535
+    pdz3_abundance = wild_type[("PSD95-PDZ3", "Abundance")]
+    assert pdz3_abundance.fitness == 0.015972913948091
+    assert pdz3_abundance.sigma == 0.00387326555981359
+
+
+@pytest.mark.data
+@pytest.mark.skipif(
+    _real_root("torchcell-library") is None,
+    reason="Faure 2022 literature mirror not on disk",
+)
+def test_every_quote_is_verbatim_in_its_pinned_artifact() -> None:
+    """Each quote lies inside one text unit of the artifact whose sha256 it pins."""
+    root = _real_root("torchcell-library")
+    assert root is not None
+
+    def units(path: Path) -> list[str]:
+        if path.suffix == ".docx":
+            return f.docx_paragraphs(path)
+        if path.suffix == ".xlsx":
+            book = openpyxl.load_workbook(path, read_only=True)
+            cells = [
+                str(cell)
+                for row in book[f.TABLE_S6_README_SHEET].iter_rows(values_only=True)
+                for cell in row
+                if cell is not None
+            ]
+            book.close()
+            return cells
+        return [path.read_text(encoding="utf-8")]
+
+    for name, value in f.SOURCED_VALUES.items():
+        path = root / str(value.provenance.source_uri)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert digest == value.provenance.sha256, name
+        assert any(value.quote in unit for unit in units(path)), name

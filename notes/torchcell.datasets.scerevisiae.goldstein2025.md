@@ -78,3 +78,32 @@ The paper's text gives 83 control gRNAs; the released tables carry 85, and the v
 `CrispriSegregantGoldstein2025Adapter` (`torchcell/adapters/goldstein2025_adapter.py`, conf `crispri_segregant_goldstein2025_adapter.yaml`) enables exactly the Hale 2024 conf's 19 node and 17 edge methods; no BioCypher schema class is added. At 6.07 M records the adapter is in the `large` generation tier (`generation_tiers.yaml`, the tier for stores above 5 M records).
 
 The store has not been built yet, so no L0-L4 table exists; the verifier has run only on the synthetic store of `tests/torchcell/verification/test_segregant_perturbation_goldstein2025.py`.
+
+## 2026.12.07 - Dev store build and L0-L4 verification
+
+Built under slurm job 8641 (`--retire-existing --verify`, commit 4fc4895c5, 1210 s): 6,067,090 records stored at `data/torchcell/crispri_segregant_goldstein2025`. Released rows 6,141,748 (R_ATC 3,101,845, R_CON 3,039,903); the 74,658 not stored are control gRNAs that target no gene (R_ATC 37,912, R_CON 36,746), counted in `preprocess/dropped_records.json` (rule `control_guide_targets_no_gene`, owner decision #1171). Served plus ledgered minus released is 0 per assay. The build CLI found no per-dataset verifier; the family runner (`run_segregant_perturbation`, slurm job 8642) wrote `preprocess/verification_report.json`.
+
+| Level | Rule | Class | Result |
+|---|---|---|---|
+| L0 | structural | gate | pass, 6,067,090/6,067,090 validate as SegregantPerturbationExperiment |
+| L1 | count | gate | pass, 6,067,090 (expected 6,067,090) |
+| L1 | lineage_uniqueness | gate | pass, 0 duplicate, 0 unreleased lineages |
+| L1 | screen_partition | gate | pass, R_ATC 3,063,933 and R_CON 3,003,157 gene rows |
+| L1 | ledger_balance | gate | pass, 85 control gRNAs ledgered |
+| L1 | provenance_gaps | gate | pass, 0 documented gaps |
+| L1 | canonical_gene_names | report | pass, 1,723 systematic names |
+| L2 | uncertainty_sanity | gate | pass, none a zero dispersion |
+| L2 | value_fidelity | gate | pass, 6,067,090 equal their released cell |
+| L2 | normalization_reproduced | gate | pass, offsets 0.110562 / 0.122638 from 78 control gRNAs |
+| L2 | mosaic_round_trip | gate | pass, 172/172 backgrounds |
+| L3 | compound_identity, media_compound_identity, media_membership | gate | pass |
+| L3 | reference_zero, environment_documented, measurement_typed | gate | pass |
+| L3 | sourced_values | gate | pass, 25/25 quotes present in pinned sources |
+| L4 | gene_containment_sgd | report | 1.000 of 1,723 genes are reference genes |
+| L4 | current_genome_genes | report | all 1,723 current in the genome |
+| L4 | matrix_shared_with_hale2024 | gate | pass, matrix sha256 matches Hale 2024 Supplemental Data 2 |
+| L4 | variant_reference | report | 43,828/43,828 rows carry the S288C R64-4-1 base |
+| L4 | guide_targets | gate | pass, 8,041/8,041 guides carry their Supplemental Data 3 ORF |
+| L4 | parents_pinned | report | parents 3S and BY pinned |
+
+Genome-reference rules (`canonical_gene_names`, `gene_containment_sgd`, `current_genome_genes`, `variant_reference`, `parents_pinned`) are findings and gate nothing.

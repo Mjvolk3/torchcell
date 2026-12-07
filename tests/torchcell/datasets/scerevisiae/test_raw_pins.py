@@ -129,10 +129,6 @@ def _pins_from_constants(
             m.MATRIX_FILENAME: m.MATRIX_SHA256,
             m.METADATA_FILENAME: m.METADATA_SHA256,
         },
-        "PromoterActivitySingleSiteDuveau2021Dataset": lambda: {
-            m.SINGLE_SITE_FILENAME: m.SINGLE_SITE_SHA256
-        },
-        "PromoterActivityEmsDuveau2021Dataset": lambda: {m.EMS_FILENAME: m.EMS_SHA256},
         "ProteomeMuenzner2024Dataset": lambda: {
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
@@ -221,6 +217,10 @@ def _pins_from_constants(
         "DegronGrowthValenti2025Dataset": lambda: dict(m.RAW_PINS),
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "PromoterActivityEmsDuveau2021Dataset": lambda: {m.EMS_FILENAME: m.EMS_SHA256},
+        "PromoterActivitySingleSiteDuveau2021Dataset": lambda: {
+            m.SINGLE_SITE_FILENAME: m.SINGLE_SITE_SHA256
         },
         "SingleCellNaClGasch2017Dataset": lambda: dict(m.RAW_FILES),
         "MrnaTurnoverContrastSun2013Dataset": lambda: {

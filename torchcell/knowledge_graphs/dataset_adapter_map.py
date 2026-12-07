@@ -137,6 +137,8 @@ from torchcell.adapters import (
     PhosphositeIntensityPotel2018Adapter,
     PineneFoldChangeNiu2019Adapter,
     PooledPromoterExpressionVaishnav2022Adapter,
+    PromoterActivityEmsDuveau2021Adapter,
+    PromoterActivitySingleSiteDuveau2021Adapter,
     PromoterReporterMohiuddin2022Adapter,
     ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeCaglar2017Adapter,
@@ -406,6 +408,10 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
 )
+from torchcell.datasets.scerevisiae.duveau2021 import (
+    PromoterActivityEmsDuveau2021Dataset,
+    PromoterActivitySingleSiteDuveau2021Dataset,
+)
 from torchcell.datasets.scerevisiae.faure2022 import (
     ProteinFragmentComplementationFaure2022Dataset,
 )
@@ -583,6 +589,8 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
+    PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,
+    PromoterActivitySingleSiteDuveau2021Dataset: PromoterActivitySingleSiteDuveau2021Adapter,
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,

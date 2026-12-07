@@ -4047,6 +4047,100 @@ def run_protein_fluorescence(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Promoter-activity datasets on yeast: one promoter driving a reporter, read per strain
+# --------------------------------------------------------------------------- #
+_DUVEAU2021_MIRROR = (
+    "$DATA_ROOT/torchcell-raw/duveauMutationalSourcesTransregulatory2021/si/"
+)
+_DUVEAU2021_PAGE = (
+    "eLife 10:e67806 (doi:10.7554/eLife.67806); Materials and methods, 'Measuring "
+    "YFP expression by flow cytometry' and 'Mutant strains selected for mapping'"
+)
+PROMOTER_ACTIVITY_DATASETS: dict[str, dict[str, Any]] = {
+    "promoter_activity_single_site_duveau2021": {
+        "root": "data/torchcell/promoter_activity_single_site_duveau2021",
+        "dataset_class": "PromoterActivitySingleSiteDuveau2021Dataset",
+        # One record per Supplementary File 6 data row.
+        "expected_count": 41,
+        "provenance": Provenance(
+            source_uri=_DUVEAU2021_MIRROR + "si11.xls (Supplementary File 6)",
+            citation_key="duveauMutationalSourcesTransregulatory2021",
+            sha256="84aa1806572828a268bfb533d3b4afdd4e966a98eea4a40aea02a6f0e6182e44",
+            method=(
+                "one record per single-site mutant row: the mutation rebuilt in "
+                "progenitor YPW1139 (PTDH3-YFP at ho), phenotype = released median YFP "
+                "fluorescence relative to the progenitor, with the released SD and n"
+            ),
+            page=_DUVEAU2021_PAGE,
+        ),
+    },
+    "promoter_activity_ems_duveau2021": {
+        "root": "data/torchcell/promoter_activity_ems_duveau2021",
+        "dataset_class": "PromoterActivityEmsDuveau2021Dataset",
+        # 97 released EMS strains; the 4 whose mutation list holds an ANEUPLOIDY or
+        # MULTIGENIC row are held out and listed in the store's dropped_records.json.
+        "expected_count": 93,
+        "provenance": Provenance(
+            source_uri=_DUVEAU2021_MIRROR + "si7.xls (Supplementary File 2)",
+            citation_key="duveauMutationalSourcesTransregulatory2021",
+            sha256="322eebdb8e775ccbdb3b08ef8687b3afa4ada42595a0c4261fa9d7620cc96bfb",
+            method=(
+                "one record per EMS mutant strain: every mutation row released for "
+                "the strain as one variant call on its progenitor (YPW1139 or YPW1), "
+                "phenotype = released median YFP fluorescence relative to the "
+                "progenitor, with the released SD and n"
+            ),
+            page=_DUVEAU2021_PAGE,
+        ),
+    },
+}
+
+
+def verify_promoter_activity_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One PROMOTER_ACTIVITY_DATASETS entry's report (written by the caller).
+
+    The genome is opened only if a record names a promoter gene to resolve; a store
+    whose records carry the promoter by name alone never touches it. The loader's
+    sourced values are re-read against the library mirror when it is mounted.
+    """
+    import torchcell.datasets.scerevisiae.duveau2021 as duveau
+    from torchcell.verification.promoter_activity import (
+        verify_promoter_activity_dataset_streaming,
+    )
+    from torchcell.verification.sourced import audit_sourced_value, library_available
+
+    spec = PROMOTER_ACTIVITY_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    report = verify_promoter_activity_dataset_streaming(
+        lambda: stream_records(root),
+        dataset_name=spec["dataset_class"],
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        resolve_gene_name=lambda gene: _genome(data_root).resolve_gene_name(gene),
+    )
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        for value in vars(duveau).values():
+            if isinstance(value, SourcedValue):
+                report.add(audit_sourced_value(value, library_root))
+    return report
+
+
+def run_promoter_activity(data_root: str) -> bool:
+    """Verify yeast promoter-activity datasets (L0-L3). True if all pass."""
+    all_passed = True
+    for name, spec in PROMOTER_ACTIVITY_DATASETS.items():
+        report = verify_promoter_activity_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Perturbation-on-segregant datasets (a CRISPRi guide on a haplotype mosaic)
 # --------------------------------------------------------------------------- #
 SEGREGANT_PERTURBATION_DATASETS: dict[str, dict[str, Any]] = {
@@ -5782,6 +5876,7 @@ def run_all(data_root: str) -> bool:
         data_root
     )
     protein_fluorescence_ok = run_protein_fluorescence(data_root)
+    promoter_activity_ok = run_promoter_activity(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5815,6 +5910,7 @@ def run_all(data_root: str) -> bool:
         and mrna_turnover_ok
         and protein_fragment_complementation_ok
         and protein_fluorescence_ok
+        and promoter_activity_ok
     )
 
 

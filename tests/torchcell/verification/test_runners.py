@@ -201,6 +201,8 @@ RUN_ALL_ORDER = [
     "run_protein_fragment_complementation",
     # #1516: the protein-fluorescence family.
     "run_protein_fluorescence",
+    # Duveau 2021: the yeast promoter-activity family.
+    "run_promoter_activity",
 ]
 
 
@@ -2525,6 +2527,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.MRNA_TURNOVER_DATASETS,
         runners.PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS,
         runners.PROTEIN_FLUORESCENCE_DATASETS,
+        runners.PROMOTER_ACTIVITY_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -2557,6 +2560,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
+        + 2  # PROMOTER_ACTIVITY_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

@@ -136,6 +136,12 @@ from .desiqueira2025_proteome_percent_adapter import (
 from .desiqueira2025_titer_adapter import (
     IsoprenolTiterDeSiqueira2025Adapter as IsoprenolTiterDeSiqueira2025Adapter,
 )
+from .duveau2021_adapter import (
+    PromoterActivityEmsDuveau2021Adapter as PromoterActivityEmsDuveau2021Adapter,
+)
+from .duveau2021_adapter import (
+    PromoterActivitySingleSiteDuveau2021Adapter as PromoterActivitySingleSiteDuveau2021Adapter,
+)
 from .fang2025_adapter import (
     CrispriGuideFfaEnrichmentFang2025Adapter as CrispriGuideFfaEnrichmentFang2025Adapter,
 )
@@ -566,6 +572,11 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+duveau2021_adapters = [
+    "PromoterActivitySingleSiteDuveau2021Adapter",
+    "PromoterActivityEmsDuveau2021Adapter",
+]
+
 faure2022_adapters = ["ProteinFragmentComplementationFaure2022Adapter"]
 
 gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
@@ -703,6 +714,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + duveau2021_adapters
     + faure2022_adapters
     + gasch2017_adapters
     + sun2013_adapters

@@ -73,6 +73,7 @@ import os
 import os.path as osp
 import pickle
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -122,11 +123,17 @@ from torchcell.sequence.natural_isolate import (
     NaturalIsolateGenotypes,
     link_genotype_files,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
     SourcedValue,
+    audit_sourced_value,
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -955,6 +962,261 @@ class MicroarrayRatioSmith2008Dataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """Records are built inside ``process()``."""
         raise NotImplementedError("records are built inside process()")
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4) of a built store against the released workbook
+# --------------------------------------------------------------------------- #
+STORE_NAME = "microarray_ratio_smith2008"
+
+
+def _result(
+    level: Level, name: str, passed: bool, message: str, **details: Any
+) -> LevelResult:
+    return LevelResult(
+        level=level, name=name, passed=passed, message=message, details=details
+    )
+
+
+def _sgd_genes(data_root: str) -> set[str]:
+    """The S288C systematic-name universe the yeast expression L4 uses."""
+    from torchcell.verification.runners import _sgd_gene_set
+
+    return _sgd_gene_set(data_root)
+
+
+def _profile_key(strain: str, condition: str, ratios: dict[str, float]) -> str:
+    """One array's identity in the store: strain, condition and every value."""
+    return repr((strain, condition, sorted(ratios.items())))
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """L0-L4 for a built Smith 2008 store, re-reading Dataset S1 from ``raw/``.
+
+    - L0: every record validates as its experiment, reference and publication class.
+    - L1: one record per released Dataset S1 column; every record is BY or RM in
+      glucose or ethanol; each (strain, condition) holds its released array count.
+    - L2: the stored profiles equal the released columns, value for value. A record
+      carries no array name, so the comparison is between the two multisets of
+      (strain, condition, values).
+    - L3: one measurement type, reference basis and platform; the reference is log2
+      ratio 0 for every released transcript; every sourced quote is verbatim in its
+      pinned mirror file; the shared media, compound, gap and gene-name rules (the RM
+      genotype set aside, since the isolate rules below own it).
+    - L4: the share of released transcript names that are SGD systematic names, a
+      finding that never gates the store.
+    - The four isolate-genotype rules every natural-isolate store shares, on RM.
+    """
+    from pydantic import TypeAdapter
+
+    from torchcell.sequence.natural_isolate import genotype_isolate
+    from torchcell.verification.common import SharedRecordRules
+    from torchcell.verification.natural_isolate_genotype import IsolateGenotypeAudit
+    from torchcell.verification.runners import load_records
+
+    data_root = data_root or _env_data_root()
+    raw_dir = osp.join(dataset_root, "raw")
+    workbook = osp.join(raw_dir, PARENTAL_NAME)
+    verify_raw_files(raw_dir, {PARENTAL_NAME: RAW_SHA256[PARENTAL_NAME]})
+    arrays, values = read_parental(workbook)
+    released = Counter(
+        _profile_key(a.strain, a.condition, values[a.array_id]) for a in arrays
+    )
+    design = Counter((a.strain, a.condition) for a in arrays)
+    transcripts = sorted(values[arrays[0].array_id])
+    report = VerificationReport(
+        dataset_name=STORE_NAME,
+        provenance=Provenance(
+            source_uri=f"$DATA_ROOT/{RAW_DIR_REL}/{PARENTAL_REL}",
+            citation_key=CITATION_KEY,
+            sha256=RAW_SHA256[PARENTAL_NAME],
+            method="Dataset S1 (raw mirror), one record per parental array column; "
+            "RM genotype from Peter 2018's gene-keyed stores in the genomes tier",
+            page="PLoS Biol 6:e83, Materials and Methods; Dataset S1; Table S2",
+        ),
+    )
+
+    library_root = osp.join(data_root, "torchcell-library")
+    audit = IsolateGenotypeAudit(
+        NaturalIsolateGenotypes(
+            raw_dir, osp.join(dataset_root, "preprocess"), [RM_PETER_ID], data_root
+        ),
+        library_root,
+    )
+    by_dump = by_genotype().model_dump()
+    condition_of = {environment(c).model_dump_json(): c for c in CONDITIONS}
+    reference_phenotype = phenotype(dict.fromkeys(transcripts, 0.0)).model_dump()
+    validate_publication = TypeAdapter(Publication).validate_python
+    shared = SharedRecordRules()
+    records = load_records(dataset_root)
+    l0_failures: list[dict[str, Any]] = []
+    unplaced: list[int] = []
+    stored: Counter[str] = Counter()
+    stored_design: Counter[tuple[str, str]] = Counter()
+    statistics: set[tuple[str, str, str]] = set()
+    bad_reference: list[int] = []
+    audited_rm = False
+    for index, record in enumerate(records):
+        experiment = record["experiment"]
+        try:
+            MicroarrayExpressionRatioExperiment.model_validate(experiment)
+            MicroarrayExpressionRatioExperimentReference.model_validate(
+                record["reference"]
+            )
+            validate_publication(record["publication"])
+        except (ValueError, TypeError) as err:
+            l0_failures.append({"index": index, "error": str(err)[:300]})
+        genotype = experiment["genotype"]
+        is_rm = genotype_isolate(genotype) == RM_PETER_ID
+        if is_rm and not audited_rm:
+            audit.add(genotype)
+            audited_rm = True
+        strain = "RM" if is_rm else "BY" if genotype == by_dump else None
+        condition = condition_of.get(
+            Environment.model_validate(experiment["environment"]).model_dump_json()
+        )
+        if strain is None or condition is None:
+            unplaced.append(index)
+            continue
+        stored_phenotype = experiment["phenotype"]
+        stored[
+            _profile_key(
+                strain, condition, dict(stored_phenotype["expression_log2_ratio"])
+            )
+        ] += 1
+        stored_design[(strain, condition)] += 1
+        statistics.add(
+            (
+                str(stored_phenotype["measurement_type"]),
+                str(stored_phenotype["reference_basis"]),
+                str(stored_phenotype["array_platform"]),
+            )
+        )
+        if record["reference"]["phenotype_reference"] != reference_phenotype:
+            bad_reference.append(index)
+        shared.add(
+            {
+                "experiment": experiment
+                if strain == "BY"
+                else {**experiment, "genotype": {"perturbations": []}},
+                "reference": record["reference"],
+            }
+        )
+
+    n = len(records)
+    report.add(
+        _result(
+            Level.L0,
+            "structural",
+            not l0_failures,
+            f"{n} records validated"
+            if not l0_failures
+            else f"{len(l0_failures)}/{n} records failed schema validation",
+            failures=l0_failures[:20],
+        )
+    )
+    report.add(
+        _result(
+            Level.L1,
+            "count",
+            n == len(arrays),
+            f"observed {n}, expected {len(arrays)} released Dataset S1 columns",
+            observed=n,
+            expected=len(arrays),
+        )
+    )
+    report.add(
+        _result(
+            Level.L1,
+            "strain_and_condition_placed",
+            not unplaced,
+            "every record is BY or RM in glucose or ethanol"
+            if not unplaced
+            else f"{len(unplaced)} records match no released strain and condition",
+            indices=unplaced[:20],
+        )
+    )
+    report.add(
+        _result(
+            Level.L1,
+            "arrays_per_strain_and_condition",
+            stored_design == design,
+            f"stored {sorted(stored_design.items())}, released {sorted(design.items())}",
+            stored={f"{s}|{c}": k for (s, c), k in sorted(stored_design.items())},
+            released={f"{s}|{c}": k for (s, c), k in sorted(design.items())},
+        )
+    )
+    n_missing = sum((released - stored).values())
+    n_extra = sum((stored - released).values())
+    report.add(
+        _result(
+            Level.L2,
+            "released_value_fidelity",
+            n_missing == 0 and n_extra == 0,
+            f"every stored profile equals one released Dataset S1 column "
+            f"({len(arrays)} columns x {len(transcripts)} transcripts)"
+            if n_missing == 0 and n_extra == 0
+            else f"{n_missing} released columns are not stored; {n_extra} stored "
+            "profiles equal no released column",
+            n_missing=n_missing,
+            n_extra=n_extra,
+        )
+    )
+    expected_statistic = (MEASUREMENT_TYPE, REFERENCE_BASIS, ARRAY_PLATFORM)
+    report.add(
+        _result(
+            Level.L3,
+            "measurement_type_consistent",
+            statistics == {expected_statistic},
+            f"{len(statistics)} (measurement type, reference basis, platform) triple(s)",
+            statistics=[list(s) for s in sorted(statistics)],
+        )
+    )
+    report.add(
+        _result(
+            Level.L3,
+            "reference_is_the_pooled_rna_at_zero",
+            not bad_reference,
+            f"every reference is log2 ratio 0 for the {len(transcripts)} released "
+            "transcripts"
+            if not bad_reference
+            else f"{len(bad_reference)} records carry another reference phenotype",
+            indices=bad_reference[:20],
+        )
+    )
+    audits = [audit_sourced_value(sv, library_root) for sv in SOURCED_VALUES.values()]
+    failed = [a.details["source"] for a in audits if not a.passed]
+    report.add(
+        _result(
+            Level.L3,
+            "sourced_quotes_are_verbatim",
+            not failed,
+            f"{len(audits)} quotes re-read against their sha256-pinned mirror files; "
+            f"{len(failed)} failed",
+            failed=failed,
+        )
+    )
+    for result in shared.results():
+        report.add(result)
+    for result in audit.results():
+        report.add(result)
+    genes = _sgd_genes(data_root)
+    outside = sorted(set(transcripts) - genes)
+    share = 1.0 - len(outside) / len(transcripts)
+    report.add(
+        _result(
+            Level.L4,
+            "feature_containment",
+            not outside,
+            f"{share:.4f} of {len(transcripts)} released transcript names are SGD "
+            "R64 systematic names; the names are stored as released whatever this "
+            "reads",
+            share=share,
+            n_outside=len(outside),
+            examples=outside[:20],
+        )
+    )
+    return report
 
 
 def main() -> None:

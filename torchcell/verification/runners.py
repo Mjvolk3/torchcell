@@ -7961,6 +7961,13 @@ def _tengolics_provenance(workbook: str, sha256: str, block: str) -> Provenance:
     )
 
 
+def _verify_smith2008(dataset_root: str, data_root: str) -> VerificationReport:
+    """Smith 2008 parental arrays: Dataset S1 re-read, plus the RM isolate rules."""
+    from torchcell.datasets.scerevisiae import smith2008
+
+    return smith2008.verify_build(dataset_root, data_root=data_root)
+
+
 NATURAL_ISOLATE_DATASETS: dict[str, dict[str, Any]] = {
     "life_cycle_dechiara2022": {
         "root": "data/torchcell/life_cycle_dechiara2022",
@@ -8043,6 +8050,33 @@ NATURAL_ISOLATE_DATASETS: dict[str, dict[str, Any]] = {
             "Dataset S2, 78 putative metabolites by flow-injection high-resolution MS",
         ),
         "verify": _verify_tengolics,
+    },
+    "microarray_ratio_smith2008": {
+        "root": "data/torchcell/microarray_ratio_smith2008",
+        # one record per Dataset S1 column: BY and RM (Peter 2018 isolate AAA), glucose
+        # and ethanol, 6 arrays each. Dataset S2's 218 segregant arrays are held out
+        # (their genotypes are deferred to Brem and Kruglyak 2005), counted in the
+        # loader's ledger.
+        "expected_count": 24,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/smithGeneEnvironmentInteraction2008/si/"
+                "si1.xls (raw mirror; retrieved from https://journals.plos.org/"
+                "plosbiology/article/file?id=10.1371/journal.pbio.0060083.sd001"
+                "&type=supplementary)"
+            ),
+            citation_key="smithGeneEnvironmentInteraction2008",
+            sha256="af693c6842ccdc3b0721fdbc70e21a801987b1f5cf647dd87d56007d1ea9b16b",
+            method=(
+                "Dataset S1: dye-corrected log2(experimental/reference) of the 24 "
+                "parental two-color Agilent arrays against a pooled reference RNA, one "
+                "record per array column, all 4,342 released transcripts; RM genotype "
+                "from Peter 2018's gene-keyed stores in the genomes tier"
+            ),
+            page="PLoS Biol 6:e83 (doi:10.1371/journal.pbio.0060083), Materials and "
+            "Methods; Dataset S1; Table S2",
+        ),
+        "verify": _verify_smith2008,
     },
 }
 

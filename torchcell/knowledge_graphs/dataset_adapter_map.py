@@ -151,6 +151,7 @@ from torchcell.adapters import (
     MicroarrayBrauer2008Adapter,
     MicroarrayKemmeren2014Adapter,
     MicroarrayRatioAiroldi2016Adapter,
+    MicroarrayRatioSmith2008Adapter,
     MicroarrayScoreHu2007Adapter,
     MismatchCrispriFitnessHawkins2020Adapter,
     MomenRoknabadi2020Adapter,
@@ -614,6 +615,7 @@ from torchcell.datasets.scerevisiae.sameith2015 import (
 )
 from torchcell.datasets.scerevisiae.sgd import GeneEssentialitySgdDataset
 from torchcell.datasets.scerevisiae.smith2006 import FattyAcidSmith2006Dataset
+from torchcell.datasets.scerevisiae.smith2008 import MicroarrayRatioSmith2008Dataset
 from torchcell.datasets.scerevisiae.smith2016 import CrispriChemgenSmith2016Dataset
 from torchcell.datasets.scerevisiae.sopko2006 import (
     OverexpressionToxicitySopko2006Dataset,
@@ -790,6 +792,7 @@ dataset_adapter_map: dict[type, type] = {
     IsolateBarseqDutta2026Dataset: IsolateBarseqDutta2026Adapter,
     MetabolomeBoer2010Dataset: MetabolomeBoer2010Adapter,
     MicroarrayBrauer2008Dataset: MicroarrayBrauer2008Adapter,
+    MicroarrayRatioSmith2008Dataset: MicroarrayRatioSmith2008Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
     NucleosomePositionBrogaard2012Dataset: NucleosomePositionBrogaard2012Adapter,

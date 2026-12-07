@@ -164,10 +164,6 @@ def _pins_from_constants(
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
         },
-        "MicroarrayRatioSmith2008Dataset": lambda: {
-            **m.RAW_SHA256,
-            **{name: genome(name) for name in m.GENOTYPE_FILES},
-        },
         "ProteinTurnoverMuenzner2024Dataset": lambda: {
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
@@ -373,6 +369,10 @@ def _pins_from_constants(
         },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
+        },
+        "MicroarrayRatioSmith2008Dataset": lambda: {
+            **m.RAW_SHA256,
+            **{name: genome(name) for name in m.GENOTYPE_FILES},
         },
         "ProteinTurnoverChristiano2014Dataset": lambda: {
             m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256

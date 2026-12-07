@@ -190,6 +190,9 @@ from .sameith2015 import (
     SmMicroarraySameith2015Dataset as SmMicroarraySameith2015Dataset,
 )
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
+from .smith2008 import (
+    MicroarrayRatioSmith2008Dataset as MicroarrayRatioSmith2008Dataset,
+)
 from .smith2016 import CrispriChemgenSmith2016Dataset as CrispriChemgenSmith2016Dataset
 from .sopko2006 import (
     OverexpressionToxicitySopko2006Dataset as OverexpressionToxicitySopko2006Dataset,
@@ -464,6 +467,8 @@ momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
 mulleder2012_datasets = ["AuxotrophyGrowthRateMulleder2012Dataset"]
 
+smith2008_datasets = ["MicroarrayRatioSmith2008Dataset"]
+
 sopko2006_datasets = ["OverexpressionToxicitySopko2006Dataset"]
 
 sousa2013b_datasets = ["EnvChemgenSousa2013bDataset"]
@@ -572,6 +577,7 @@ __all__ = (
     + mira2010_datasets
     + momen_roknabadi_datasets
     + mulleder2012_datasets
+    + smith2008_datasets
     + sopko2006_datasets
     + sousa2013b_datasets
     + su2023_datasets

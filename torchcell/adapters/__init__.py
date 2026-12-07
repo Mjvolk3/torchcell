@@ -498,6 +498,9 @@ from .shiver2016_adapter import (
     EnvChemgenShiver2016Adapter as EnvChemgenShiver2016Adapter,
 )
 from .smith2006_adapter import Smith2006Adapter as Smith2006Adapter
+from .smith2008_adapter import (
+    MicroarrayRatioSmith2008Adapter as MicroarrayRatioSmith2008Adapter,
+)
 from .smith2016_adapter import Smith2016Adapter as Smith2016Adapter
 from .sopko2006_adapter import (
     OverexpressionToxicitySopko2006Adapter as OverexpressionToxicitySopko2006Adapter,
@@ -807,6 +810,8 @@ mira2010_adapters = ["EnvChemgenMira2010Adapter"]
 
 mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
 
+smith2008_adapters = ["MicroarrayRatioSmith2008Adapter"]
+
 sopko2006_adapters = ["OverexpressionToxicitySopko2006Adapter"]
 
 sousa2013b_adapters = ["EnvChemgenSousa2013bAdapter"]
@@ -992,6 +997,7 @@ __all__ = (
     + mavor2016_adapters
     + mira2010_adapters
     + mulleder2012_adapters
+    + smith2008_adapters
     + sopko2006_adapters
     + sousa2013b_adapters
     + sun2013_adapters

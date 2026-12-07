@@ -37,6 +37,7 @@ import pandas as pd
 import pytest
 
 from tests.torchcell.datasets.scerevisiae.test_caudal2024_synthetic import (
+    _WORKBOOK,
     _absent,
     _descriptor,
     _present,
@@ -58,7 +59,12 @@ from torchcell.datasets.scerevisiae import smith2008 as m
 from torchcell.datasets.scerevisiae.bloom2019 import PARENT_PETER_ID
 from torchcell.literature.manifest import ArtifactRecord, Manifest
 from torchcell.sequence import natural_isolate as ni
-from torchcell.verification.sourced import ProvenanceGapReason, audit_sourced_value
+from torchcell.verification.report import Level, LevelResult
+from torchcell.verification.sourced import (
+    ProvenanceGapReason,
+    SourcedValue,
+    audit_sourced_value,
+)
 
 PARENTAL_ROWS: list[list[Any]] = [
     ["Name", "BY1E", "BY1g", "RM1E", "RM1g"],
@@ -579,6 +585,131 @@ def test_main_builds_under_the_data_root(
     _write_raw(data_root / "data/torchcell/microarray_ratio_smith2008" / "raw")
     m.main()
     assert "MicroarrayRatioSmith2008Dataset(4) 4" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------------- #
+# verification of a built store
+# --------------------------------------------------------------------------- #
+def _verifiable(
+    dataset: m.MicroarrayRatioSmith2008Dataset,
+    data_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Release the store's LMDB and stand in for the mirrors a synthetic root lacks.
+
+    The Peter workbook goes into the library mirror at its own digest; the SGD
+    universe is two of the three released names; the paper quotes are audited against
+    the mirror by the mirror-backed test below, so a stand-in passes each here.
+    """
+    dataset.close_lmdb()
+    path = data_root / "torchcell-library" / ni.CITATION_KEY / ni.LIBRARY_TABLES_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(_WORKBOOK)
+    monkeypatch.setattr(ni, "TABLES_SHA256", hashlib.sha256(_WORKBOOK).hexdigest())
+    monkeypatch.setattr(m, "_sgd_genes", lambda root: {"YAL001C", "Q0010"})
+    monkeypatch.setattr(m, "audit_sourced_value", _quote_audit(set()))
+
+
+def _quote_audit(failing: set[str]) -> Any:
+    """A stand-in for the mirror audit that fails the quotes named in ``failing``."""
+
+    def audit(sv: SourcedValue, library_root: str) -> LevelResult:
+        return LevelResult(
+            level=Level.L3,
+            name="sourced_value",
+            passed=sv.quote not in failing,
+            message="stub",
+            details={"source": sv.quote},
+        )
+
+    return audit
+
+
+def _by_name(report: Any) -> dict[str, Any]:
+    return {r.name: r for r in report.results}
+
+
+def test_verify_build_passes_the_synthetic_store_and_reports_the_genome_finding(
+    dataset: m.MicroarrayRatioSmith2008Dataset,
+    data_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _verifiable(dataset, data_root, monkeypatch)
+    report = m.verify_build(dataset.root, data_root=str(data_root))
+    results = _by_name(report)
+    assert report.dataset_name == "microarray_ratio_smith2008"
+    assert report.provenance.sha256 == m.PARENTAL_SHA256
+    assert [r.name for r in report.gate_results if not r.passed] == []
+    assert report.passed is True
+    assert results["count"].details == {"observed": 4, "expected": 4}
+    assert results["arrays_per_strain_and_condition"].details["stored"] == {
+        "BY|ethanol": 1,
+        "BY|glucose": 1,
+        "RM|ethanol": 1,
+        "RM|glucose": 1,
+    }
+    assert results["released_value_fidelity"].details == {"n_missing": 0, "n_extra": 0}
+    assert results["measurement_type_consistent"].details["statistics"] == [
+        [m.MEASUREMENT_TYPE, m.REFERENCE_BASIS, m.ARRAY_PLATFORM]
+    ]
+    containment = results["feature_containment"]
+    assert containment.passed is False
+    assert containment.details["n_outside"] == 1
+    assert containment.details["examples"] == ["YBR001W"]
+    assert containment.details["share"] == pytest.approx(2 / 3)
+    assert [r.name for r in report.open_findings] == ["feature_containment"]
+
+
+def test_verify_build_fails_a_store_whose_values_left_the_release(
+    dataset: m.MicroarrayRatioSmith2008Dataset,
+    data_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One edited value, one foreign environment and one foreign reference each fail
+    their own rule; the edited workbook cell fails fidelity from the release side.
+    """
+    import pickle
+
+    import lmdb
+
+    _verifiable(dataset, data_root, monkeypatch)
+    env = lmdb.open(osp.join(dataset.processed_dir, "lmdb"), map_size=int(1e9))
+    with env.begin(write=True) as txn:
+        first = pickle.loads(txn.get(b"0"))
+        first["experiment"]["phenotype"]["expression_log2_ratio"]["YAL001C"] = 9.0
+        txn.put(b"0", pickle.dumps(first))
+        second = pickle.loads(txn.get(b"1"))
+        second["experiment"]["environment"]["temperature"]["value"] = 37.0
+        txn.put(b"1", pickle.dumps(second))
+        third = pickle.loads(txn.get(b"2"))
+        third["reference"]["phenotype_reference"]["expression_log2_ratio"]["Q0010"] = (
+            1.0
+        )
+        txn.put(b"2", pickle.dumps(third))
+        txn.delete(b"3")
+    env.close()
+    report = m.verify_build(dataset.root, data_root=str(data_root))
+    results = _by_name(report)
+    assert report.passed is False
+    assert results["count"].details == {"observed": 3, "expected": 4}
+    assert results["strain_and_condition_placed"].details == {"indices": [1]}
+    assert results["released_value_fidelity"].details == {"n_missing": 3, "n_extra": 1}
+    assert results["reference_is_the_pooled_rna_at_zero"].details == {"indices": [2]}
+    assert results["arrays_per_strain_and_condition"].passed is False
+    assert results["sourced_quotes_are_verbatim"].passed is True
+    monkeypatch.setattr(m, "audit_sourced_value", _quote_audit({m.Q_MEDIA}))
+    failed = _by_name(m.verify_build(dataset.root, data_root=str(data_root)))
+    assert failed["sourced_quotes_are_verbatim"].details == {"failed": [m.Q_MEDIA]}
+    assert failed["sourced_quotes_are_verbatim"].passed is False
+
+
+def test_verify_build_reads_the_data_root_from_the_environment(
+    dataset: m.MicroarrayRatioSmith2008Dataset,
+    data_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _verifiable(dataset, data_root, monkeypatch)
+    assert m.verify_build(dataset.root).passed is True
 
 
 # --------------------------------------------------------------------------- #

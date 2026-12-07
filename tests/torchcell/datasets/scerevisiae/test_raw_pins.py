@@ -251,6 +251,11 @@ def _pins_from_constants(
             released.filename: released.sha256 for released in m.RELEASED_MAPS
         },
         "PBodyKofoed2015Dataset": lambda: {m.TABLE_S5_NAME: m.TABLE_S5_SHA256},
+        "RibosomeFootprintWeinberg2016Dataset": lambda: {m.RPF_FILENAME: m.RPF_SHA256},
+        "RnaSeqRpkmWeinberg2016Dataset": lambda: {
+            m.RIBOZERO_FILENAME: m.RIBOZERO_SHA256,
+            m.RAW_TAR_FILENAME: m.RAW_TAR_SHA256,
+        },
     }
     return by_class[cls.__name__]()
 

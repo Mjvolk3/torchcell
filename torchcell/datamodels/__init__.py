@@ -143,6 +143,9 @@ from .schema import (
     SgaSuppressorAllelePerturbation,
     SgaTsAllelePerturbation,
     SingleCellExpressionPhenotype,
+    SingleCellReadCountExperiment,
+    SingleCellReadCountExperimentReference,
+    SingleCellReadCountPhenotype,
     SiteVariantCallPerturbation,
     SmallMoleculePerturbation,
     Solvent,
@@ -316,6 +319,9 @@ __all__ = [
     # jackson2020: the pseudobulk UMI-count family
     "PseudobulkUmiCountExperiment",
     "PseudobulkUmiCountExperimentReference",
+    "SingleCellReadCountExperiment",
+    "SingleCellReadCountExperimentReference",
+    "SingleCellReadCountPhenotype",
     # #991 Vaishnav 2022: the pooled sort-seq expression family and its genotype leaf
     "PooledSortSeqExpressionPhenotype",
     "PooledSortSeqExpressionExperiment",

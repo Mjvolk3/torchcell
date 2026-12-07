@@ -21,6 +21,7 @@ from collections.abc import Mapping
 
 from torchcell.adapters import (
     AbsoluteGrowthRateChoe2019Adapter,
+    AgingSingleCellWang2022Adapter,
     AminoAcidCooper2010Adapter,
     AminoAcidMulleder2016Adapter,
     BetaxanthinCachera2023Adapter,
@@ -473,6 +474,7 @@ from torchcell.datasets.scerevisiae.vaishnav2022 import (
     PooledPromoterExpressionVaishnav2022Dataset,
 )
 from torchcell.datasets.scerevisiae.vanacloig2022 import EnvChemgenVanacloig2022Dataset
+from torchcell.datasets.scerevisiae.wang2022 import AgingSingleCellWang2022Dataset
 from torchcell.datasets.scerevisiae.wildenhain2015 import (
     EnvChemgenWildenhain2015Dataset,
 )
@@ -544,6 +546,7 @@ dataset_adapter_map: dict[type, type] = {
     # N'Guessan 2025: the Nguyen Ba 2022 batch-1 panel, each strain's cells summed
     Nguessan2025Dataset: Nguessan2025Adapter,
     TfDeletionPseudobulkJackson2020Dataset: TfDeletionPseudobulkJackson2020Adapter,
+    AgingSingleCellWang2022Dataset: AgingSingleCellWang2022Adapter,
     GenomeArchitecturePuddu2019Dataset: GenomeArchitecturePuddu2019Adapter,
     CrispriSegregantHale2024Dataset: Hale2024Adapter,
     SmfBaryshnikova2010Dataset: SmfBaryshnikova2010Adapter,

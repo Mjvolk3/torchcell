@@ -1,0 +1,409 @@
+{
+  "record_version": 1,
+  "slug": "single-cell-read-count-leaf",
+  "date": "2026-12-02",
+  "pr": 1344,
+  "author_kind": "agent",
+  "base_commit": "dae20e20876e80c321c12b6175b6280e7781c83f",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "1dd1a98ee5c98b58c3f2379d09505af96698e3805f9313e546ed5bf85423140c",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'single_cell_read_count': SingleCellReadCountExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "89e29087465744b92a839e6b75cd7f10ac94b830f7663364e88abc9e73bf5e59",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'single_cell_read_count': SingleCellReadCountExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "787884add013f59dc13298a86f0ede716f41e928a16946561fc2d5dc15e2d22e",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SingleCellReadCountExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "00eb227bf16aa0ecccff54939c5e41d1b39e47ad2a88452374076c30bf18031b",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SingleCellReadCountExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "66220ca9cf40ed039047b29a4ec227c59534acf8523161b1ec945e68f8f39f17",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SingleCellReadCountPhenotype']"
+      ]
+    },
+    {
+      "symbol": "SingleCellReadCountExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "dd279a06334f07b16c029ed8ea3ea7b25696c6f676b2f1db29e872fa7214349e",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SingleCellReadCountExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "cc63484d56030ac30c116d6c7805504cb5e18634d14674a83e00b850f71ac94c",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SingleCellReadCountPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "3bc628be8531e6f2b50b2b0bca154181c2b4e47d8300f9786638b1f5c9cff312",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Wang 2022 (Aging Cell, doi 10.1111/acel.13712) sequences manually isolated single yeast cells with Smart-seq2 and releases, per cell, integer read counts per gene (Table S1, 6,592 genes x 125 cells) and the log2 size-factor-normalized value of the same counts (GEO GSE210032, 5,997 genes x 125 cells; reproduced from Table S1 as log2(count / size factor + 1) on all 749,625 values).\n\nWHY A NEW LEAF. The policy places a measurement by what is captured and what number the release carries before modeling. A Smart-seq2 library has no UMIs: the number is a count of sequenced full-length read pairs assigned to a gene, which scales with transcript length and PCR amplification. SingleCellExpressionPhenotype is a UMI-deduplicated molecule count of a 10x Chromium 3' library; its docstring says a platform other than 10x Chromium 3' gets a sibling leaf under Phenotype, its one tag is the literal scrnaseq_umi_count, and its validators require integer UMI totals per droplet barcode and library, none of which this release has. Storing read counts there would call a read a molecule.\n\nWHAT IS ADDED. SingleCellReadCountPhenotype (read_count with every released feature keyed, zeros included; the release's own log2_normalized_count as value or typed gap; n_cells; the source's total_reads, spike_in_reads and n_genes_detected as value or typed gap; replicate_id by the repo-wide per-replicate convention; one literal tag scrnaseq_read_count), and the pair SingleCellReadCountExperiment / SingleCellReadCountExperimentReference, registered in the unions and the two type maps. Nothing served changes: no existing class, field, validator or tag is touched, so no served record serializes differently.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "Smart-seq2",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "wangSinglecellRNAseqReveals2022",
+        "sha256": "4f48abac6b64e89fab04acf3d0a8e6a245a8188955127510cd9d9c2ea0418074",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "After collecting all the single yeast aging cells, we performed scRNA-seq based on Smart-seq2 (Picelli et al., 2014) with fine optimization.",
+      "note": "the library is full-length Smart-seq2, which carries no UMI"
+    },
+    {
+      "value": "read counts",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "wangSinglecellRNAseqReveals2022",
+        "sha256": "4f48abac6b64e89fab04acf3d0a8e6a245a8188955127510cd9d9c2ea0418074",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Final read counts mapped to genes were extracted using FeatureCounts.",
+      "note": "the released number is a count of reads assigned to genes by FeatureCounts"
+    },
+    {
+      "value": "log2 size-factor normalized",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "wangSinglecellRNAseqReveals2022",
+        "sha256": "4f48abac6b64e89fab04acf3d0a8e6a245a8188955127510cd9d9c2ea0418074",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "Then these size factors were applied for normalizing different cells and finally the gene expression values are presented in the log space (log NormCounts).",
+      "note": "the GEO file is the same counts after DESeq2 size-factor normalization, in log space"
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the records in SingleCellExpressionPhenotype (the class the candidate gate named), putting read counts in umi_count.",
+      "why_rejected": "The leaf is defined as 10x Chromium 3' UMI counts with one literal tag and says a non-10x platform is a sibling leaf. A read is not a deduplicated molecule, the release has no droplet barcode, library or per-cell UMI total for the required fields, and the released zeros and the float log2 values have no field there. Reusing umi_count would change that field's meaning (a sign-off kind) for a thin fit."
+    },
+    {
+      "alternative": "Store the records in RNASeqExpressionPhenotype, with expression_count as the read counts.",
+      "why_rejected": "expression_tpm is required and this release carries no TPM; putting log2 size-factor-normalized counts in expression_tpm would reuse a field with another unit. The leaf is also a population (bulk) measurement keyed by isolate, with no cell count."
+    },
+    {
+      "alternative": "Store only the GEO log2 normalized matrix, the file the candidate gate inventoried.",
+      "why_rejected": "The paper's Table S1 releases the raw integer counts for 595 more genes (358 of them with a nonzero count in some cell) and the GEO values are a function of those counts; storing the derived view alone would drop released values and the physical measurement."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/wang2022.py",
+      "dataset_classes": [
+        "AgingSingleCellWang2022Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "SingleCellReadCountExperiment",
+        "SingleCellReadCountExperimentReference",
+        "SingleCellReadCountPhenotype"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

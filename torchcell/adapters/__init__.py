@@ -409,6 +409,9 @@ from .wang2018_adapter import (
 from .wang2018_gene_adapter import (
     CrispriGeneFitnessWang2018Adapter as CrispriGeneFitnessWang2018Adapter,
 )
+from .wang2022_adapter import (
+    AgingSingleCellWang2022Adapter as AgingSingleCellWang2022Adapter,
+)
 from .wang2024_adapter import EnvChemgenWang2024Adapter as EnvChemgenWang2024Adapter
 from .wetmore2015_adapter import RbTnseqWetmore2015Adapter as RbTnseqWetmore2015Adapter
 from .wildenhain2015_adapter import (
@@ -486,6 +489,7 @@ expression_adapters = [
     "CaudalPanTranscriptome2024Adapter",
     "NadalRibellesPerturbSeq2025Adapter",
     "TfDeletionPseudobulkJackson2020Adapter",
+    "AgingSingleCellWang2022Adapter",
     "InductionTimecourseHackett2020Adapter",
     "PooledPromoterExpressionVaishnav2022Adapter",
 ]

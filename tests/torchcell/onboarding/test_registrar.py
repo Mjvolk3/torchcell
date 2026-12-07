@@ -287,8 +287,10 @@ def test_discover_reads_modules_from_source(tmp_path: Path) -> None:
     assert found == A
     with pytest.raises(ValueError, match="defined in 0 modules"):
         r.discover(tmp_path, "x", "scerevisiae", ["MissingDataset"])
-    with pytest.raises(ValueError, match="not ecoli"):
+    with pytest.raises(ValueError, match="defined in 0 modules of .*ecoli"):
         r.discover(tmp_path, "x", "ecoli", ["ProteomeFakea2099Dataset"])
+    with pytest.raises(ValueError, match="no registries for scerevisiae2"):
+        r.discover(tmp_path, "x", "scerevisiae2", ["ProteomeFakea2099Dataset"])
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -326,3 +328,293 @@ def test_a_conflicted_rebase_is_resolved_by_the_registrar(
     assert _git(tmp_path, "rebase", "--continue").returncode == 0
     assert r.worktree_texts(tmp_path) == after_ab
     assert r.register(tmp_path, B, write=False) == []
+
+
+# --------------------------------------------------------------------------- #
+# Bacteria: the same guarantees over the E. coli and P. putida registry files
+# --------------------------------------------------------------------------- #
+BACTERIAL_FILES = tuple(f for f in r.ALL_REGISTRY_FILES if f not in r.REGISTRY_FILES)
+
+
+def _bacterial(slug: str, organism: r.Organism, classes: list[str]) -> r.Registration:
+    return _registration(slug, classes).model_copy(update={"organism": organism})
+
+
+C = _bacterial(
+    "fakec2099", "ecoli", ["RnaseqFakec2099Dataset", "GrowthFakec2099Dataset"]
+)
+D = _bacterial("faked2001", "pputida", ["TiterFaked2001Dataset"])
+
+
+def _after(registration: r.Registration, texts: dict[str, str]) -> dict[str, str]:
+    """Every registry file after one registration on ``texts``."""
+    return {**texts, **r.registered(registration, texts, texts, ROOT)}
+
+
+@pytest.fixture(scope="module")
+def every() -> dict[str, str]:
+    return r.worktree_texts(ROOT, r.ALL_REGISTRY_FILES)
+
+
+@pytest.fixture(scope="module")
+def after_c(every: dict[str, str]) -> dict[str, str]:
+    return _after(C, every)
+
+
+@pytest.fixture(scope="module")
+def after_d(every: dict[str, str]) -> dict[str, str]:
+    return _after(D, every)
+
+
+@pytest.fixture(scope="module")
+def after_cd(after_c: dict[str, str]) -> dict[str, str]:
+    return _after(D, after_c)
+
+
+def test_bacterial_registry_files_are_the_measured_set() -> None:
+    # The files Borchert 2023 (#913) and Banerjee 2024 edited by hand, measured with
+    # git show --stat; runners.py and its test only when a verification entry is added.
+    assert r.registry_files("ecoli") == (
+        "torchcell/datasets/ecoli/__init__.py",
+        r.ADAPTERS_INIT,
+        r.ADAPTER_MAP,
+        r.RUNNERS,
+        r.TEST_RUNNERS,
+        r.TEST_PROJECTION,
+        "tests/torchcell/adapters/test_bacterial_adapters.py",
+        "tests/torchcell/adapters/_bacterial_adapter_cases.py",
+        "torchcell/knowledge_graphs/conf/kg_bacteria.yaml",
+    )
+    assert r.registry_files("pputida")[0] == "torchcell/datasets/pputida/__init__.py"
+    assert r.registry_files("scerevisiae") == r.REGISTRY_FILES
+
+
+def test_the_served_bacterial_registry_files_are_fixed_points(
+    every: dict[str, str],
+) -> None:
+    for path in BACTERIAL_FILES:
+        text = every[path]
+        assert r.ruff_format(text, path, ROOT) == text, path
+        change = r.delta(r.TARGETS[path], text, text)
+        assert change.insertions == [] and change.clean, path
+
+
+def test_the_bacterial_containers_hold_every_served_bacterial_entry(
+    every: dict[str, str],
+) -> None:
+    kg = r.locate(r.TARGETS[r.KG_BACTERIA], every[r.KG_BACTERIA])["datasets"]
+    served = r.locate(r.TARGETS[r.TEST_PROJECTION], every[r.TEST_PROJECTION])
+    in_map = r.locate(r.TARGETS[r.ADAPTER_MAP], every[r.ADAPTER_MAP])
+    mapped = {e.key for o in r.BACTERIA for e in in_map[f"map:{o}"].elements}
+    assert {e.key for e in kg.elements} == {
+        e.key for e in served["bacterial_served"].elements
+    }
+    assert mapped == {e.key for e in kg.elements}
+    assert not mapped & {e.key for e in in_map["map"].elements}
+    counts = r.locate(
+        r.TARGETS[r.TEST_BACTERIAL_ADAPTERS], every[r.TEST_BACTERIAL_ADAPTERS]
+    )
+    assert sorted(counts) == sorted(f"count:{n}" for n in r.BACTERIAL_COUNT_TESTS)
+
+
+def test_bacterial_import_containers_follow_isort_order(every: dict[str, str]) -> None:
+    for path, name in [
+        (r.ECOLI_INIT, "imports"),
+        (r.PPUTIDA_INIT, "imports"),
+        (r.ADAPTER_MAP, "dataset_imports:ecoli"),
+        (r.ADAPTER_MAP, "dataset_imports:pputida"),
+        (r.TEST_BACTERIAL_CASES, "adapter_names"),
+        (r.TEST_BACTERIAL_CASES, "dataset_imports:ecoli"),
+        (r.TEST_BACTERIAL_CASES, "dataset_imports:pputida"),
+    ]:
+        keys = [e.key for e in r.locate(r.TARGETS[path], every[path])[name].elements]
+        assert keys == sorted(keys), (path, name)
+
+
+def test_bacterial_registration_is_independent_of_order(
+    after_d: dict[str, str], after_cd: dict[str, str]
+) -> None:
+    assert _after(C, after_d) == after_cd
+
+
+def test_bacterial_registration_only_adds_lines_and_keeps_every_served_entry(
+    every: dict[str, str], after_cd: dict[str, str]
+) -> None:
+    for path in BACTERIAL_FILES + (r.ADAPTERS_INIT, r.ADAPTER_MAP, r.TEST_PROJECTION):
+        old, new = every[path].split("\n"), after_cd[path].split("\n")
+        ops = difflib.SequenceMatcher(a=old, b=new, autojunk=False).get_opcodes()
+        assert [op for op in ops if op[0] in ("delete", "replace")] == [], path
+        target = r.TARGETS[path]
+        before, after = r.locate(target, every[path]), r.locate(target, after_cd[path])
+        for name, found in before.items():
+            kept = [(e.key, e.text) for e in after[name].elements]
+            old_elements = [(e.key, e.text) for e in found.elements]
+            assert [e for e in kept if e in old_elements] == old_elements, name
+
+
+def _added(before: dict[str, str], after: dict[str, str], path: str) -> list[str]:
+    return [
+        line[1:]
+        for line in difflib.unified_diff(
+            before[path].split("\n"), after[path].split("\n"), lineterm="", n=0
+        )
+        if line.startswith("+") and not line.startswith("+++")
+    ]
+
+
+def test_bacterial_registration_writes_the_code_owned_entries(
+    every: dict[str, str], after_c: dict[str, str]
+) -> None:
+    assert _added(every, after_c, r.ECOLI_INIT) == [
+        "from .fakec2099 import GrowthFakec2099Dataset as GrowthFakec2099Dataset",
+        "from .fakec2099 import RnaseqFakec2099Dataset as RnaseqFakec2099Dataset",
+    ]
+    assert _added(every, after_c, r.PPUTIDA_INIT) == []
+    adapters = _added(every, after_c, r.ADAPTERS_INIT)
+    assert '    "RnaseqFakec2099Adapter",' in adapters
+    assert '    "GrowthFakec2099Adapter",' in adapters
+    ecoli = r.locate(r.TARGETS[r.ADAPTERS_INIT], after_c[r.ADAPTERS_INIT])
+    assert "RnaseqFakec2099Adapter" in {
+        e.key for e in ecoli["items:ecoli_adapters"].elements
+    }
+    in_map = r.locate(r.TARGETS[r.ADAPTER_MAP], after_c[r.ADAPTER_MAP])
+    assert {"RnaseqFakec2099Dataset", "GrowthFakec2099Dataset"} <= {
+        e.key for e in in_map["map:ecoli"].elements
+    }
+    assert "from torchcell.datasets.ecoli.fakec2099 import (" in _added(
+        every, after_c, r.ADAPTER_MAP
+    ) or (
+        "from torchcell.datasets.ecoli.fakec2099 import GrowthFakec2099Dataset, "
+        "RnaseqFakec2099Dataset"
+    ) in _added(every, after_c, r.ADAPTER_MAP)
+    assert (
+        _added(every, after_c, r.TEST_BACTERIAL_ADAPTERS)
+        == ["        + 2  # fakec2099"] * 3
+    )
+    assert _added(every, after_c, r.KG_BACTERIA) == [
+        "  - GrowthFakec2099Dataset",
+        "  - RnaseqFakec2099Dataset",
+    ]
+    assert "        + 2  # fakec2099" in _added(every, after_c, r.TEST_PROJECTION)
+    assert '    "RnaseqFakec2099Dataset",' in _added(every, after_c, r.TEST_PROJECTION)
+    cases = _added(every, after_c, r.TEST_BACTERIAL_CASES)
+    assert "    RnaseqFakec2099Adapter," in cases
+    assert r.registered(C, every, after_c, ROOT) == {
+        p: after_c[p] for p in r.registry_files("ecoli")
+    }
+
+
+def test_a_pputida_entry_stays_in_the_pputida_run_of_the_map(
+    after_cd: dict[str, str],
+) -> None:
+    in_map = r.locate(r.TARGETS[r.ADAPTER_MAP], after_cd[r.ADAPTER_MAP])
+    ecoli, pputida = in_map["map:ecoli"].elements, in_map["map:pputida"].elements
+    assert "TiterFaked2001Dataset" in {e.key for e in pputida}
+    assert ecoli[-1].end < pputida[0].start
+
+
+CASE_ENTRY = """    _case(
+        RnaseqFakec2099Adapter,
+        "fakec2099",
+        "rnaseq_fakec2099",
+        RnaseqFakec2099Dataset,
+        RNASEQ,
+    ),
+"""
+
+
+def test_a_model_written_case_moves_to_its_place_and_is_kept(
+    every: dict[str, str],
+) -> None:
+    head = dict(every)
+    cases = r._top(ast.parse(every[r.TEST_BACTERIAL_CASES]), "BACTERIAL")
+    head[r.TEST_BACTERIAL_CASES] = _append_to_dict(
+        every[r.TEST_BACTERIAL_CASES], cases, CASE_ENTRY
+    )
+    out = {**every, **r.registered(C, every, head, ROOT)}
+    found = r.locate(r.TARGETS[r.TEST_BACTERIAL_CASES], out[r.TEST_BACTERIAL_CASES])
+    texts = [e.text for e in found["cases"].elements]
+    assert texts.count(CASE_ENTRY.rstrip("\n").replace("\n    ", "\n")[4:]) == 1
+    assert {**every, **r.registered(C, every, out, ROOT)} == out
+
+
+def test_a_rebased_bacterial_branch_resolves_to_the_registration_on_main(
+    every: dict[str, str],
+    after_c: dict[str, str],
+    after_d: dict[str, str],
+    after_cd: dict[str, str],
+) -> None:
+    for path in BACTERIAL_FILES + (r.ADAPTERS_INIT, r.ADAPTER_MAP, r.TEST_PROJECTION):
+        resolved = r.resolve_file(
+            path, every[path], after_c[path], after_d[path], after_cd[r.RUNNERS], ROOT
+        )
+        assert resolved == after_cd[path], path
+
+
+def test_a_conflicted_bacterial_rebase_is_resolved_by_the_registrar(
+    tmp_path: Path, after_cd: dict[str, str]
+) -> None:
+    for path in [*r.ALL_REGISTRY_FILES, "pyproject.toml"]:
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / path, tmp_path / path)
+    assert _git(tmp_path, "init", "-q", "-b", "main").returncode == 0
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "main")
+    _git(tmp_path, "update-ref", "refs/remotes/origin/main", "HEAD")
+    for branch, registration in (("c", C), ("d", D)):
+        _git(tmp_path, "checkout", "-qb", branch, "main")
+        assert r.register(tmp_path, registration)
+        _git(tmp_path, "commit", "-qam", branch)
+    _git(tmp_path, "checkout", "-q", "main")
+    _git(tmp_path, "merge", "-q", "--ff-only", "c")
+    _git(tmp_path, "update-ref", "refs/remotes/origin/main", "main")
+    _git(tmp_path, "checkout", "-q", "d")
+    assert _git(tmp_path, "rebase", "main").returncode != 0
+    assert r.conflicted(tmp_path)
+    done, left = r.resolve(tmp_path)
+    assert left == [] and done
+    assert _git(tmp_path, "rebase", "--continue").returncode == 0
+    assert r.worktree_texts(tmp_path, r.registry_files("pputida")) == {
+        p: after_cd[p] for p in r.registry_files("pputida")
+    }
+    assert r.register(tmp_path, D, write=False) == []
+
+
+def test_discover_reads_bacterial_modules_from_source(tmp_path: Path) -> None:
+    for name, body in [
+        ("torchcell/datasets/pputida/faked2001.py", "class TiterFaked2001Dataset:\n"),
+        ("torchcell/adapters/faked2001_adapter.py", "class TiterFaked2001Adapter:\n"),
+    ]:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(body + "    pass\n")
+    found = r.discover(tmp_path, "faked2001", "pputida", ["TiterFaked2001Dataset"])
+    assert found == D
+
+
+def test_a_served_bacterial_class_cannot_be_registered_again(
+    every: dict[str, str],
+) -> None:
+    served = _bacterial(
+        "borchert2023_contrast", "pputida", ["FitnessContrastBorchert2023Dataset"]
+    )
+    with pytest.raises(ValueError, match="already registered with different source"):
+        r.registered(served, every, every, ROOT)
+
+
+def test_written_bacterial_imports_pass_isort(after_cd: dict[str, str]) -> None:
+    for path in (
+        r.ECOLI_INIT,
+        r.PPUTIDA_INIT,
+        r.ADAPTERS_INIT,
+        r.ADAPTER_MAP,
+        r.TEST_BACTERIAL_CASES,
+    ):
+        proc = subprocess.run(
+            [
+                sys.executable, "-m", "ruff", "check", "--select", "I",
+                "--config", str(ROOT / "pyproject.toml"),
+                "--stdin-filename", path, "-",
+            ],
+            input=after_cd[path], capture_output=True, text=True, cwd=ROOT,
+        )  # fmt: skip
+        assert proc.returncode == 0, (path, proc.stdout)

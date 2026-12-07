@@ -14,12 +14,16 @@ follows the fixed template below, section for section, in this order.
    technology (`grep -l` the phenotype class name under
    `torchcell/datasets/{organism}/`) and read their module docstrings; use the
    gate verdict's overlap result for shared records.
-4. Make sure the tree is clean and every commit is on `{branch}`; push the branch.
+4. Make sure the tree is clean and every commit is on `{branch}`; push the branch
+   with `git push`. When the push is refused because the branch was rebased since
+   it was last pushed, push with `git push --force-with-lease`, never `--force`.
+   The check requires the pull request's head to be the branch's `HEAD`.
 5. Write the body to a file and open the pull request with
-   `gh pr create --body-file`. When the branch already has an open draft pull
-   request (the pipeline opens one for a branch that carries a schema-change
-   record), do not create a second one: `gh pr edit --title ... --body-file ...`,
-   then `gh pr ready`. Title: `feat({slug}): <what the dataset is>, <record count> records`.
+   `gh pr create --body-file`. When the branch already has an open pull request
+   (a draft the pipeline opened for a branch that carries a schema-change record,
+   or the one an earlier pass opened, before an owner ruling or a later stage
+   reopened the branch), do not create a second one: update it with
+   `gh pr edit --title ... --body-file ...`, and `gh pr ready` if it is a draft. Title: `feat({slug}): <what the dataset is>, <record count> records`.
    Add the `dataset` label, and `schema-breaking` if a served closure changed. End
    the body with the line `Generated with [Claude Code](https://claude.com/claude-code)`.
 6. If the branch carries a schema-change record, set its `pr` field to the new

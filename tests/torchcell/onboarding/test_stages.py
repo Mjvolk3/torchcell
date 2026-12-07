@@ -242,7 +242,12 @@ def test_ci_check_gives_up_after_the_timeout(monkeypatch: pytest.MonkeyPatch) ->
     assert result.ok is False and result.message == "CI still pending after 120 s"
 
 
-def pr_gh(body: str | None, dirty: str = "", draft: bool = False) -> object:
+HEAD_SHA = "a" * 40
+
+
+def pr_gh(
+    body: str | None, dirty: str = "", draft: bool = False, pushed: str = HEAD_SHA
+) -> object:
     """An ``in_worktree`` stand-in for the pull request check."""
 
     class Proc:
@@ -252,8 +257,14 @@ def pr_gh(body: str | None, dirty: str = "", draft: bool = False) -> object:
     def run(run: object, cmd: list[str]) -> Proc:
         if cmd[:2] == ["git", "status"]:
             return Proc(dirty)
+        if cmd[:2] == ["git", "rev-parse"]:
+            return Proc(HEAD_SHA + "\n")
         found = (
-            [] if body is None else [{"number": 1400, "body": body, "isDraft": draft}]
+            []
+            if body is None
+            else [
+                {"number": 1400, "body": body, "isDraft": draft, "headRefOid": pushed}
+            ]
         )
         return Proc(json.dumps(found))
 
@@ -292,6 +303,31 @@ def test_pr_check_requires_every_template_section(
     monkeypatch.setattr(stages_module, "in_worktree", pr_gh(full, draft=True))
     draft = stages_module.check_pr(make_run())
     assert not draft.ok and draft.message.startswith("PR #1400 is still a draft")
+
+
+def test_pr_check_requires_the_reworked_branch_to_be_pushed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    full = "\n\ntext\n\n".join(stages_module.pr_headings())
+    monkeypatch.setattr(stages_module, "in_worktree", pr_gh(full, pushed="b" * 40))
+    result = stages_module.check_pr(make_run())
+    assert result.ok is False
+    assert result.message == (
+        "PR #1400 is at bbbbbbbbb but the branch is at aaaaaaaaa: push it "
+        "(`git push`; `git push --force-with-lease` only if the branch was rebased)"
+    )
+
+
+def test_the_pr_prompt_updates_an_open_pull_request_instead_of_a_second_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    pr = next(s for s in STAGES if s.name is StageName.pr)
+    monkeypatch.setattr(stages_module, "committed_grounding", lambda run: None)
+    text = pr.prompt(make_run(), CONFIG, grounding="")
+    assert "push with `git push --force-with-lease`, never `--force`" in text
+    assert "or the one an earlier pass opened, before an owner ruling" in text
+    assert "do not create a second one" in text
 
 
 class Done:
@@ -629,24 +665,28 @@ def test_build_prompt_carries_the_threshold_and_the_estimates(
     assert "estimated above 100 GB, build\n   nothing" in text
 
 
-def test_register_prompt_runs_the_registrar_for_yeast() -> None:
+def test_register_prompt_runs_the_registrar_for_every_organism() -> None:
     register = next(s for s in STAGES if s.name is StageName.register)
     text = register.prompt(_registered_run(), CONFIG)
     assert (
         "-m torchcell.onboarding register --slug albert2018 --worktree /wt "
-        "--dataset-class SegregantRnaseqAlbert2018Dataset"
+        "--organism scerevisiae --dataset-class SegregantRnaseqAlbert2018Dataset"
     ) in text
     assert f"PYTHONPATH={stages_module.REPO} " in text
     assert "Never edit those files by hand" in text
+    assert "tests/torchcell/datasets/scerevisiae/test_raw_pins.py" in text
     bacterial = register.prompt(_registered_run("ecoli"), CONFIG)
-    assert "torchcell.onboarding register" not in bacterial
-    assert "`torchcell/datasets/ecoli/__init__.py`" in bacterial
+    assert "--worktree /wt --organism ecoli --dataset-class" in bacterial
+    assert "`torchcell/knowledge_graphs/conf/kg_bacteria.yaml`" in bacterial
+    assert "`tests/torchcell/adapters/_bacterial_adapter_cases.py` (anywhere" in (
+        bacterial
+    )
+    assert "test_raw_pins" not in bacterial
 
 
 def test_register_check_fails_when_the_registry_is_not_the_registrar_output(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    run = _registered_run()
     monkeypatch.setattr(stages_module, "name_schema_record_pr", lambda run: "")
     monkeypatch.setattr(
         stages_module,
@@ -656,20 +696,64 @@ def test_register_check_fails_when_the_registry_is_not_the_registrar_output(
     monkeypatch.setattr(
         stages_module, "registry_drift", lambda run: ["torchcell/adapters/__init__.py"]
     )
-    result = stages_module.check_register(run)
-    assert result.ok is False
-    assert result.message.startswith(
-        "these registry files are not the registrar's output: "
-        "torchcell/adapters/__init__.py; run `PYTHONPATH="
-    )
-
-    def no_drift(run: CandidateRun) -> list[str]:
-        raise AssertionError("the registrar does not write bacterial registries")
-
+    for organism in ("scerevisiae", "ecoli", "pputida"):
+        result = stages_module.check_register(_registered_run(organism))
+        assert result.ok is False
+        assert result.message.startswith(
+            "these registry files are not the registrar's output: "
+            "torchcell/adapters/__init__.py; run `PYTHONPATH="
+        )
+        assert f"--organism {organism}" in result.message
     gate = stages_module.CheckResult(ok=False, message="registry tests fail")
-    monkeypatch.setattr(stages_module, "registry_drift", no_drift)
+    monkeypatch.setattr(stages_module, "registry_drift", lambda run: [])
     monkeypatch.setattr(stages_module, "repo_gates", lambda run: gate)
     assert stages_module.check_register(_registered_run("ecoli")) == gate
+
+
+def _bacterial_run(organism: str = "ecoli") -> CandidateRun:
+    candidate = Candidate(
+        slug="fakec2099",
+        row_name="Fakec 2099 (CRISPRi screen in MG1655)",
+        doi="10.1/fake",
+        organism=organism,  # type: ignore[arg-type]
+    )
+    return CandidateRun(candidate=candidate, worktree="/wt", citation_key="fakeKey2099")
+
+
+@pytest.mark.parametrize("organism", ["ecoli", "pputida"])
+def test_bacterial_prompts_carry_no_yeast_assumption(
+    organism: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    run = _bacterial_run(organism)
+    for stage in STAGES:
+        if stage.kind == "code":
+            continue
+        text = stage.prompt(run, CONFIG)
+        assert "{" not in text and "}" not in text, stage.name
+        assert f"feat/{organism}-fakec2099" in text
+        for yeast in ("--table yeast", "Peter 2018", "scerevisiae", "S288c"):
+            assert yeast not in text, (stage.name, yeast)
+    gate_text = next(s for s in STAGES if s.name is StageName.gate).prompt(run, CONFIG)
+    assert '--table bacteria --row "Fakec 2099 (CRISPRi screen in MG1655)"' in gate_text
+    assert "There is no isolate panel for bacteria" in gate_text
+    assert "no aggregator was looked up" in gate_text
+    loader = next(s for s in STAGES if s.name is StageName.loader).prompt(run, CONFIG)
+    assert f"torchcell/datasets/{organism}/" in loader
+    assert "bacteria have no shared raw-pin test" in loader
+
+
+def test_the_yeast_gate_prompt_keeps_its_host_rules(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    gate_stage = next(s for s in STAGES if s.name is StageName.gate)
+    text = gate_stage.prompt(make_run(), CONFIG)
+    assert '--table yeast --row "Albert 2018 (eQTL)" --write' in text
+    assert "by exact isolate name against Peter 2018 Table S1" in text
+    assert "mirror, the deposits and YeastPhenome before you started" in text
+    assert "identifier in the paper.\n   - A natural isolate" in text
+    assert "blocks the row and is listed.\n3. Run the gate" in text
 
 
 def test_a_pinned_prompt_ignores_a_later_edit_on_disk(tmp_path: Path) -> None:

@@ -532,14 +532,64 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
 PREPARE_RAISED = "prepare step raised "
 
 
+#: The head of an owner ruling's instruction (:func:`owner_ruling`), which tells the
+#: session the text is the owner's decision, not a later stage's.
+OWNER_RULING = (
+    "OWNER RULING. The dataset's owner has ruled on this branch, and this stage was "
+    "reopened to carry the ruling out. It is a decision, not a suggestion: apply it "
+    "as stated, rework what the branch already holds to match it, and commit. Where "
+    "an earlier choice on this branch conflicts with it, the ruling wins. If it "
+    "cannot be carried out, return `blocked` and say exactly why. The ruling:"
+)
+
+
 def instruction_note(instruction: str) -> str:
-    """What a fresh prompt says when a later stage sent this stage back."""
+    """What a fresh prompt says when a later stage or the owner sent this stage back."""
     if not instruction:
         return ""
+    if instruction.startswith(OWNER_RULING):
+        return "\n\n" + instruction
     return (
         "\n\nA later stage sent this stage back. Carry out its instruction as part "
         "of the stage:\n\n" + instruction
     )
+
+
+def owner_ruling(run: CandidateRun, stage: StageName, ruling: str) -> list[StageName]:
+    """Reopen ``stage`` to carry out an owner ruling; reset every stage after it.
+
+    The stage gets a fresh session whose prompt carries the ruling, headed by
+    :data:`OWNER_RULING`; it replaces any instruction the stage held and is cleared
+    when the stage passes (``run_stage``'s ``finish``). Each later stage starts again
+    as if it had never run: pending, no session, no attempts, no outcome (a stale
+    outcome would name the classes the ruling may change), no send-backs. Their cost,
+    turns, transcripts and start times stay, so the run's history and spend are kept.
+    Returns the stages that were reset.
+    """
+    if next(s for s in stage_defs.STAGES if s.name is stage).kind != "model":
+        raise ValueError(f"{stage} is a code stage: a ruling needs a model stage")
+    if not ruling.strip():
+        raise ValueError("the ruling is empty")
+    stamp = now()
+    record = run.stages[stage]
+    record.status = StageStatus.pending
+    record.attempts = 0
+    record.session_id = None
+    record.reopened_at = stamp
+    record.instruction = f"{OWNER_RULING}\n\n{ruling.strip()}"
+    record.check_message = f"reopened by an owner ruling at {stamp}"
+    later = list(StageName)[list(StageName).index(stage) + 1 :]
+    for name in later:
+        reset = run.stages[name]
+        reset.status = StageStatus.pending
+        reset.attempts = 0
+        reset.session_id = None
+        reset.outcome = None
+        reset.check_message = ""
+        reset.instruction = ""
+        reset.send_backs = 0
+        reset.reopened_at = stamp
+    return later
 
 
 def send_back(

@@ -181,3 +181,37 @@ def sync_issue(run: CandidateRun, status: Status, run_gh: Gh = gh) -> str:
     run.issue_status = status.signature()
     save_run(run)
     return f"{action} #{run.issue}"
+
+
+def post_ruling(
+    run: CandidateRun,
+    stage: StageName,
+    ruling: str,
+    reset: list[StageName],
+    run_gh: Gh = gh,
+) -> str:
+    """Comment an owner ruling on the dataset's tracking issue; return what was done.
+
+    The comment quotes the ruling verbatim and names the stage it reopened and the
+    stages it reset, so the issue keeps the audit trail beside the status comments.
+    The issue's status signature is left alone: the next ``issues`` sync posts the
+    status the reopened stage now has.
+    """
+    if run.issue is None:
+        run.issue = find_issue(run, run_gh)
+    if run.issue is None:
+        return "no tracking issue yet"
+    quoted = "\n".join(f"> {line}" if line else ">" for line in ruling.splitlines())
+    body = (
+        f"**Owner ruling** for stage `{stage}`:\n\n{quoted}\n\n"
+        f"The `{stage}` stage is reopened with this ruling as its instruction"
+        + (
+            f"; {', '.join(f'`{n}`' for n in reset)} are reset to pending, so the "
+            "branch is reworked and its pull request updated."
+            if reset
+            else "."
+        )
+    )
+    run_gh(["issue", "comment", str(run.issue), "--body", body])
+    save_run(run)
+    return f"commented on #{run.issue}"

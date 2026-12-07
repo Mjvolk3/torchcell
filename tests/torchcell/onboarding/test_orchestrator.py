@@ -1091,3 +1091,108 @@ def test_a_reocr_job_that_wrote_nothing_blocks_its_stage_once(
     orchestrator.advance(run, context(runner))  # the owner's retry runs the stage
     assert run.stages[StageName.gate].status is StageStatus.passed
     assert len(runner.calls) == 1
+
+
+# -- Owner rulings -------------------------------------------------------------
+
+
+RULING = "Store the 12 control wells as their own records.\nUse the existing leaf."
+
+
+def ruled_run() -> CandidateRun:
+    """Every stage passed, with outcomes, then an owner ruling sent to the loader."""
+    run = make_run()
+    for name in StageName:
+        record = run.stages[name]
+        record.status = StageStatus.passed
+        record.session_id = f"old-{name}"
+        record.attempts = 1
+        record.cost_usd = 2.0
+        record.started_at = "2026-12-01T00:00:00+00:00"
+        record.transcripts = [f"{name}-1.jsonl"]
+        record.outcome = StageOutcome(
+            status="done", summary="old", dataset_classes=[f"Old{name}Dataset"]
+        )
+    run.stages[StageName.schema].send_backs = 1
+    return run
+
+
+def test_an_owner_ruling_reopens_its_stage_and_resets_every_later_one() -> None:
+    run = ruled_run()
+    reset = orchestrator.owner_ruling(run, StageName.loader, RULING)
+    assert reset == [
+        StageName.schema,
+        StageName.register,
+        StageName.build,
+        StageName.review,
+        StageName.pr,
+        StageName.ci,
+    ]
+    loader = run.stages[StageName.loader]
+    assert (loader.status, loader.attempts, loader.session_id) == (
+        StageStatus.pending,
+        0,
+        None,
+    )
+    assert loader.instruction == f"{orchestrator.OWNER_RULING}\n\n{RULING}"
+    assert loader.outcome is not None and loader.reopened_at is not None
+    for name in reset:
+        record = run.stages[name]
+        assert (record.status, record.session_id, record.outcome) == (
+            StageStatus.pending,
+            None,
+            None,
+        )
+        assert record.send_backs == 0 and record.instruction == ""
+        assert record.cost_usd == 2.0 and record.transcripts == [f"{name}-1.jsonl"]
+        assert record.started_at == "2026-12-01T00:00:00+00:00"
+    for name in (StageName.mirror, StageName.gate, StageName.raw):
+        assert run.stages[name].status is StageStatus.passed
+        assert run.stages[name].session_id == f"old-{name}"
+    # The stale outcomes are gone, so the loader's new classes are the ones named.
+    assert run.dataset_classes() == ["OldloaderDataset"]
+    assert run.next_stage() is StageName.loader
+
+
+def test_a_ruling_needs_a_model_stage_and_some_text() -> None:
+    with pytest.raises(ValueError, match="mirror is a code stage"):
+        orchestrator.owner_ruling(ruled_run(), StageName.mirror, RULING)
+    with pytest.raises(ValueError, match="the ruling is empty"):
+        orchestrator.owner_ruling(ruled_run(), StageName.loader, "  \n")
+
+
+def test_the_ruled_stage_runs_fresh_with_the_ruling_and_the_rest_follow(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = [StageName.mirror, StageName.gate, StageName.loader, StageName.review]
+    monkeypatch.setattr(stages, "STAGES", fake_stages({n: [True] for n in names}))
+    run = ruled_run()
+    orchestrator.owner_ruling(run, StageName.loader, RULING)
+    runner = FakeRunner([result(DONE, session="s-loader"), result(DONE, session="s2")])
+    run = orchestrator.advance(run, context(runner))
+    assert len(runner.calls) == 2
+    loader_prompt = runner.calls[0]["prompt"]
+    assert runner.calls[0]["resume"] is None
+    assert loader_prompt.endswith(f"\n\n{orchestrator.OWNER_RULING}\n\n{RULING}")
+    assert "A later stage sent this stage back" not in loader_prompt
+    assert orchestrator.OWNER_RULING not in runner.calls[1]["prompt"]
+    loader = load_run("albert2018").stages[StageName.loader]
+    assert loader.status is StageStatus.passed and loader.instruction == ""
+    assert run.stages[StageName.review].status is StageStatus.passed
+
+
+def test_a_ruled_stage_that_does_not_pass_keeps_its_ruling(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checks = {StageName.mirror: [True], StageName.loader: [False, False, False]}
+    monkeypatch.setattr(stages, "STAGES", fake_stages(checks))
+    run = ruled_run()
+    orchestrator.owner_ruling(run, StageName.loader, RULING)
+    runner = FakeRunner([result(DONE)] * 3)
+    run = orchestrator.advance(run, context(runner))
+    loader = run.stages[StageName.loader]
+    assert loader.status is StageStatus.failed
+    assert loader.instruction.endswith(RULING)
+    assert orchestrator.instruction_note("fix X").startswith(
+        "\n\nA later stage sent this stage back."
+    )

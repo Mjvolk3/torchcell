@@ -19,25 +19,9 @@ Decide whether this dataset is admissible, and commit the verdict.
    `--host "<name>"` (repeat the flag), each backed by a quote in `summary`.
    What a host is: the strain whose genome is the material, not every strain
    identifier in the paper.
-   - A natural isolate, or a parent of a cross, is passed under its own full
-     name as the paper prints it (`YJM975`, `RM11-1a`, never an abbreviation the
-     paper defines such as `BY` or `RM`). For a panel pass every isolate, read
-     from the SI table, not typed from memory.
-   - A lab strain built in a background the paper STATES is passed as that
-     background, once: "YPW1139 was derived from S288c" gives `--host S288C`,
-     "in the BY4741 background" gives `--host BY4741`. Its engineered changes are
-     perturbations, recorded by the loader, not a different host. Quote the
-     sentence that states the background.
-   - A lab strain whose background the paper does not state (it gives only an
-     identifier, a genotype, or a citation to another paper) is passed under its
-     own identifier. Do not infer the background from a genotype or from the
-     cited paper; the gate will block and the owner rules. Say in the blocker
-     which sentence gives the identifier and what the cited source is.
-   The gate resolves each name through the host tokens (ignoring case) and then
-   by exact isolate name against Peter 2018 Table S1; a name it cannot place
-   blocks the row and is listed.
+{host_rules}
 3. Run the gate for this row and write the verdict:
-   `python -m torchcell.candidates gate --table yeast --row "{row_name}" --write`
+   `python -m torchcell.candidates gate --table {candidate_table} --row "{row_name}" --write`
    adding `--host`, `--citation-key`, `--phenotype-class`, `--compound`, `--proposed-class`
    and `--issue` as the gates require. Open a GitHub issue for each gap the gate
    asks an issue for. Run it in this session even when a verdict is already
@@ -76,7 +60,7 @@ file that no script can reach: a login, a CAPTCHA or proof-of-work page, or a
 source with no capture.
 
 The "Evidence sweep" section at the end of this prompt is what code found in the
-mirror, the deposits and YeastPhenome before you started. A `blocked` result
+{aggregators} before you started. A `blocked` result
 tagged `no-per-record-data` names every lead it lists by id (`EV1`, ...) in a
 blocker, with why that lead holds no per-record values.
 

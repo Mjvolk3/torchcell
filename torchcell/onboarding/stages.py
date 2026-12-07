@@ -37,7 +37,7 @@ from torchcell.onboarding.evidence import (
     unanswered_leads,
     unanswered_message,
 )
-from torchcell.onboarding.registrar import discover, register
+from torchcell.onboarding.registrar import discover, register, registry_files
 from torchcell.onboarding.schema_digest import OpenSchema
 from torchcell.onboarding.schema_grounding import (
     GROUNDING_RELPATH,
@@ -198,6 +198,7 @@ class Stage(BaseModel):
             "register_step": register_step(run),
             "scratch_dir": str(scratch_dir(c.slug)),
             "open_schema_changes": textwrap.indent(open_schema or "none", "   "),
+            **organism_fields(c.organism),
         }
         text = pinned(PROMPTS / "candidate.md") + "\n"
         text += pinned(PROMPTS / f"{self.name}.md")
@@ -210,8 +211,64 @@ class Stage(BaseModel):
         return text
 
 
-#: Organisms whose shared registry files the registrar writes.
-REGISTRAR_ORGANISMS = ("scerevisiae",)
+class OrganismText(BaseModel):
+    """What the stage prompts say differently for yeast and for bacteria."""
+
+    candidate_table: Literal["yeast", "bacteria"] = Field(
+        description="The ``--table`` the candidate gate reads the row from."
+    )
+    host_rules: str = Field(description="The gate prompt's file of host rules.")
+    aggregators: str = Field(
+        description="Where the evidence sweep looked, as the gate prompt names it."
+    )
+    raw_example: str = Field(description="A loader whose raw manifest records to copy.")
+    raw_pins: str = Field(description="Where the loader stage pins the raw files.")
+    register_entries: str = Field(
+        description="The register stage's per-dataset entries beyond verification."
+    )
+
+
+ORGANISM_TEXT: dict[str, OrganismText] = {
+    "scerevisiae": OrganismText(
+        candidate_table="yeast",
+        host_rules="gate_hosts_scerevisiae.md",
+        aggregators="mirror, the deposits and YeastPhenome",
+        raw_example="torchcell/datasets/scerevisiae/hu2007.py",
+        raw_pins=", and add the raw pins to the\n   shared raw-pin test.",
+        register_entries="Add the raw pins to `_pins_from_constants` in "
+        "`tests/torchcell/datasets/scerevisiae/test_raw_pins.py` the same way.",
+    ),
+    **{
+        organism: OrganismText(
+            candidate_table="bacteria",
+            host_rules="gate_hosts_bacteria.md",
+            aggregators="mirror and the deposits (YeastPhenome and SPELL hold "
+            "S. cerevisiae screens only, so no aggregator was looked up)",
+            raw_example=example,
+            raw_pins=". Assert each raw file's pinned sha256 in the loader's\n"
+            "   own tests: bacteria have no shared raw-pin test.",
+            register_entries="Add one `_case(...)` entry per class to `BACTERIAL` in "
+            "`tests/torchcell/adapters/_bacterial_adapter_cases.py` (anywhere in "
+            "the list; the registrar moves it), with the phenotype label its "
+            "records carry and the shape flags measured on the records, following "
+            "an entry of the same family. Add a label constant above the list only "
+            "for a phenotype class no entry uses yet.",
+        )
+        for organism, example in (
+            ("ecoli", "torchcell/datasets/ecoli/guzman2018.py"),
+            ("pputida", "torchcell/datasets/pputida/royet2025.py"),
+        )
+    },
+}
+
+
+def organism_fields(organism: str) -> dict[str, str]:
+    """The prompt fields that differ by organism, filled in."""
+    text = ORGANISM_TEXT[organism]
+    return {
+        **text.model_dump(exclude={"host_rules"}),
+        "host_rules": pinned(PROMPTS / text.host_rules).rstrip("\n"),
+    }
 
 
 def register_command(run: CandidateRun) -> str:
@@ -223,29 +280,21 @@ def register_command(run: CandidateRun) -> str:
     flags = "".join(f" --dataset-class {c}" for c in run.dataset_classes())
     return (
         f"PYTHONPATH={REPO} {sys.executable} -m torchcell.onboarding register "
-        f"--slug {run.candidate.slug} --worktree {run.worktree}{flags}"
+        f"--slug {run.candidate.slug} --worktree {run.worktree} "
+        f"--organism {run.candidate.organism}{flags}"
     )
 
 
 def register_step(run: CandidateRun) -> str:
     """The register prompt's step for the shared registry files."""
-    if run.candidate.organism not in REGISTRAR_ORGANISMS:
-        return (
-            "Export each class from "
-            f"`torchcell/datasets/{run.candidate.organism}/__init__.py` and add it "
-            "to `torchcell/adapters/__init__.py`, "
-            "`torchcell/knowledge_graphs/dataset_adapter_map.py` and the shared pin "
-            "tests by hand, following one existing entry of the same family. Keep "
-            "the edit to the lines the dataset needs."
-        )
+    files = ", ".join(f"`{f}`" for f in registry_files(run.candidate.organism))
     return (
-        "Run the registrar, which writes the shared registry files "
-        "(the package exports, `torchcell/adapters/__init__.py`, the adapter map, "
-        "the build-time projection pins and the runner test's counts and oracles) "
-        "and moves the entries you wrote in step 2 to their canonical place:\n\n"
+        f"Run the registrar, which writes the shared registry files ({files}: the "
+        "exports, the adapter map, the pins and counts of the shared tests) and "
+        "moves the entries you wrote in step 2 to their canonical place:\n\n"
         f"   ```\n   {register_command(run)}\n   ```\n\n"
-        "   Never edit those files by hand; rerun the command whenever you change a "
-        "verification entry or a raw pin."
+        "   Never edit those files by hand; rerun the command whenever you change an "
+        "entry you wrote in step 2."
     )
 
 
@@ -907,15 +956,14 @@ def check_register(run: CandidateRun) -> CheckResult:
     tests = [f for f in added if f.startswith("tests/") and "/test_" in f]
     if not adapters:
         return CheckResult(ok=False, message="no adapter is committed")
-    if run.candidate.organism in REGISTRAR_ORGANISMS:
-        drift = registry_drift(run)
-        if drift:
-            return CheckResult(
-                ok=False,
-                message="these registry files are not the registrar's output: "
-                + ", ".join(drift)
-                + f"; run `{register_command(run)}`, then test and commit",
-            )
+    drift = registry_drift(run)
+    if drift:
+        return CheckResult(
+            ok=False,
+            message="these registry files are not the registrar's output: "
+            + ", ".join(drift)
+            + f"; run `{register_command(run)}`, then test and commit",
+        )
     name_schema_record_pr(run)
     gates = repo_gates(run)
     if not gates.ok:
@@ -1227,7 +1275,12 @@ def pr_headings() -> list[str]:
 
 
 def check_pr(run: CandidateRun) -> CheckResult:
-    """The branch is pushed, clean, and its open pull request follows the template."""
+    """The branch is pushed, clean, and its open pull request follows the template.
+
+    Pushed means the pull request's head is the worktree's ``HEAD``: a branch reworked
+    after its pull request was opened (an owner ruling, a send-back) must reach it,
+    or CI and the reviewer read the old commits.
+    """
     dirty = in_worktree(run, ["git", "status", "--short"]).stdout.strip()
     if dirty:
         return CheckResult(ok=False, message=f"uncommitted changes:\n{tail(dirty, 10)}")
@@ -1235,12 +1288,20 @@ def check_pr(run: CandidateRun) -> CheckResult:
         run,
         [
             "gh", "pr", "list", "--head", run.candidate.branch, "--state", "open",
-            "--json", "number,body,isDraft",
+            "--json", "number,body,isDraft,headRefOid",
         ],
     )  # fmt: skip
     found: list[dict[str, object]] = json.loads(proc.stdout or "[]")
     if not found:
         return CheckResult(ok=False, message="no open pull request")
+    head = in_worktree(run, ["git", "rev-parse", "HEAD"]).stdout.strip()
+    if found[0]["headRefOid"] != head:
+        return CheckResult(
+            ok=False,
+            message=f"PR #{found[0]['number']} is at {str(found[0]['headRefOid'])[:9]} "
+            f"but the branch is at {head[:9]}: push it (`git push`; "
+            "`git push --force-with-lease` only if the branch was rebased)",
+        )
     if found[0]["isDraft"]:
         return CheckResult(
             ok=False,

@@ -32,8 +32,7 @@ adapter is the next stage; do not do it here.
    writes the export. Tests import the classes from the loader module.
 4. Tests must cover at least 80 percent of the lines you add (CI enforces it
    with diff-cover) and pass strict mypy. Write tests under `tests/torchcell/datasets/{organism}/` that assert exact
-   record counts and exact values for named records, and add the raw pins to the
-   shared raw-pin test.
+   record counts and exact values for named records{raw_pins}
 5. Run `ruff check`, `ruff format`, `mypy` on the files you wrote and `pytest` on
    the tests you wrote. Commit when they pass.
 6. Estimate each class's dev store size before anything builds it: build a small

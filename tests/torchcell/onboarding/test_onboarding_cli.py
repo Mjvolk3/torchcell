@@ -3,14 +3,23 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/onboarding/test_onboarding_cli.py
 """The command line's own helpers: batch files, status lines, reopening a stage."""
 
+import fcntl
 import json
 from pathlib import Path
 
 import pytest
 
+from torchcell.onboarding import __main__ as cli
 from torchcell.onboarding import reocr
-from torchcell.onboarding.__main__ import read_batch, reocr_command, reopen, status_line
+from torchcell.onboarding.__main__ import (
+    read_batch,
+    reocr_command,
+    reopen,
+    ruling_command,
+    status_line,
+)
 from torchcell.onboarding.config import OcrConfig, PipelineConfig
+from torchcell.onboarding.run_ledger import read_events
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
@@ -20,6 +29,7 @@ from torchcell.onboarding.state import (
     StageStatus,
     load_run,
     now,
+    run_dir,
     save_run,
 )
 
@@ -177,3 +187,170 @@ def test_reocr_command_leaves_the_stage_blocked_when_sbatch_refuses(
     saved = load_run("boer2010")
     assert saved.stages[StageName.loader].status is StageStatus.blocked
     assert saved.reocr[0].error == "sbatch failed: invalid gres"
+
+
+def test_read_batch_carries_a_bacterial_organism_to_the_branch(tmp_path: Path) -> None:
+    path = tmp_path / "batch.json"
+    path.write_text(
+        json.dumps(
+            [
+                {
+                    "row_name": "Goodall 2018 (TraDIS essentiality)",
+                    "doi": "10.1128/mBio.02096-17",
+                    "slug": "goodall2018",
+                    "organism": "ecoli",
+                },
+                {"row_name": "Lim 2025 (TALE)", "doi": "10.1/p", "organism": "pputida"},
+            ]
+        )
+    )
+    batch = read_batch(path)
+    assert [(c.organism, c.branch) for c in batch] == [
+        ("ecoli", "feat/ecoli-goodall2018"),
+        ("pputida", "feat/pputida-lim2025"),
+    ]
+
+
+def passed_run(worktree: Path) -> CandidateRun:
+    run = CandidateRun(
+        candidate=Candidate(
+            slug="lee2014", row_name="Lee 2014", doi="10.1/l", organism="ecoli"
+        ),
+        worktree=str(worktree),
+        issue=1400,
+    )
+    for name in StageName:
+        run.stages[name].status = StageStatus.passed
+        run.stages[name].session_id = f"old-{name}"
+    save_run(run)
+    return run
+
+
+class FakeGh:
+    """Records ``gh`` calls; ``issue list`` answers with the given issues."""
+
+    def __init__(self, issues: list[dict[str, object]] | None = None) -> None:
+        """Hold the issues ``issue list`` returns."""
+        self.calls: list[list[str]] = []
+        self.issues = issues or []
+
+    def __call__(self, args: list[str]) -> str:
+        """Record the call and answer it."""
+        self.calls.append(args)
+        return json.dumps(self.issues) if args[:2] == ["issue", "list"] else ""
+
+
+def test_a_ruling_reopens_the_named_stage_logs_it_and_comments_on_the_issue(
+    tmp_path: Path,
+) -> None:
+    passed_run(tmp_path)
+    gh = FakeGh()
+    ruling = "Use the existing FitnessExperiment.\n\nDrop the new leaf."
+    said = ruling_command(
+        "lee2014", StageName.loader, ruling, run_gh=gh, pipeline=("abc123def", False)
+    )
+    assert said == (
+        "loader reopened with the owner ruling; reset 6 later stage(s): schema, "
+        "register, build, review, pr, ci; ledger event written; issue: commented on "
+        "#1400"
+    )
+    run = load_run("lee2014")
+    assert run.next_stage() is StageName.loader
+    assert run.stages[StageName.loader].instruction.endswith(ruling)
+    assert run.stages[StageName.gate].status is StageStatus.passed
+    assert all(
+        run.stages[n].status is StageStatus.pending
+        for n in list(StageName)[list(StageName).index(StageName.loader) :]
+    )
+    events = [e for e in read_events() if e.kind == "ruling"]
+    assert len(events) == 1
+    assert (events[0].slug, events[0].stage, events[0].message) == (
+        "lee2014",
+        "loader",
+        ruling,
+    )
+    assert events[0].pipeline_commit == "abc123def"
+    assert gh.calls == [
+        [
+            "issue",
+            "comment",
+            "1400",
+            "--body",
+            "**Owner ruling** for stage `loader`:\n\n"
+            "> Use the existing FitnessExperiment.\n>\n> Drop the new leaf.\n\n"
+            "The `loader` stage is reopened with this ruling as its instruction; "
+            "`schema`, `register`, `build`, `review`, `pr`, `ci` are reset to "
+            "pending, so the branch is reworked and its pull request updated.",
+        ]
+    ]
+
+
+def test_a_ruling_without_an_issue_finds_it_or_says_none_exists(tmp_path: Path) -> None:
+    run = passed_run(tmp_path)
+    run.issue = None
+    save_run(run)
+    gh = FakeGh([{"number": 77, "title": "Onboarding: Lee 2014"}])
+    said = ruling_command(
+        "lee2014", StageName.ci, "x", run_gh=gh, pipeline=("abc", False)
+    )
+    assert said is not None and said.endswith("issue: commented on #77")
+    assert load_run("lee2014").issue == 77
+    run = load_run("lee2014")
+    run.issue = None
+    save_run(run)
+    said = ruling_command(
+        "lee2014", StageName.ci, "x", run_gh=FakeGh(), pipeline=("abc", False)
+    )
+    assert said is not None and said.endswith("issue: no tracking issue yet")
+
+
+def test_a_ruling_waits_on_an_earlier_stage_that_has_not_passed(tmp_path: Path) -> None:
+    run = passed_run(tmp_path)
+    run.stages[StageName.gate].status = StageStatus.blocked
+    save_run(run)
+    said = ruling_command(
+        "lee2014", StageName.review, "x", run_gh=FakeGh(), pipeline=("abc", False)
+    )
+    assert said is not None and said.endswith("; runs after gate, which has not passed")
+
+
+def test_a_ruling_on_a_held_candidate_changes_nothing(tmp_path: Path) -> None:
+    passed_run(tmp_path)
+    with (run_dir("lee2014") / "run.lock").open("w") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        assert (
+            ruling_command(
+                "lee2014", StageName.loader, "x", run_gh=FakeGh(), pipeline=("a", False)
+            )
+            is None
+        )
+    assert load_run("lee2014").next_stage() is None
+
+
+def test_retry_reads_the_ruling_file_and_refuses_an_incomplete_ruling(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    seen: list[tuple[str, StageName, str]] = []
+
+    def fake(slug: str, stage: StageName, ruling: str) -> str:
+        seen.append((slug, stage, ruling))
+        return "ok"
+
+    monkeypatch.setattr(cli, "ruling_command", fake)
+    ruling = tmp_path / "ruling.md"
+    ruling.write_text("Rework the loader.\n")
+    argv = ["x", "retry", "--slug", "lee2014", "--stage", "loader"]
+    monkeypatch.setattr("sys.argv", [*argv, "--instruction-file", str(ruling)])
+    cli.main()
+    assert seen == [("lee2014", StageName.loader, "Rework the loader.\n")]
+    assert capsys.readouterr().out == "lee2014: ok\n"
+    for bad in (
+        argv,
+        ["x", "retry", "--slug", "lee2014", "--instruction", "y"],
+        [*argv, "--slug", "other", "--instruction", "y"],
+        [*argv, "--tag", "needs-genome", "--instruction", "y"],
+    ):
+        monkeypatch.setattr("sys.argv", bad)
+        with pytest.raises(SystemExit, match="a ruling needs exactly one --slug"):
+            cli.main()
+    assert len(seen) == 1

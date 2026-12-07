@@ -10,6 +10,9 @@
     python -m torchcell.onboarding capture-si --batch batch.json
     python -m torchcell.onboarding reocr  --slug boer2010 --file paper.pdf \
         --page 2 --lost-value "..." [--mode ocr] [--dpi 300] [--stage review]
+    python -m torchcell.onboarding retry  [--slug s] [--tag needs-genome]
+    python -m torchcell.onboarding retry  --slug lee2014 --stage loader \
+        (--instruction "..." | --instruction-file ruling.md)
     python -m torchcell.onboarding status
     python -m torchcell.onboarding report
     python -m torchcell.onboarding register --slug albert2018 [--check]
@@ -28,6 +31,11 @@ at a JSON ``PipelineConfig``.
 (the state record's, or ``--worktree`` with ``--dataset-class``); ``--resolve`` runs
 inside a rebase that stopped on a conflict and rewrites each conflicted registry
 file whose change is only registry insertions, so the lander does not hand-resolve.
+``retry`` reopens each blocked or failed next stage; with ``--stage`` and a ruling
+(``--instruction`` or ``--instruction-file``) it reopens THAT stage of one candidate
+to carry out an owner ruling and resets every later stage to pending, so the branch
+flows through schema grounding, register, build, review, pr and ci again. The ruling
+is written to the ledger and commented on the tracking issue.
 ``schema-grounding`` compares what a branch adds to ``schema.py`` with the whole main
 schema and the open pull requests' additions and prints the neighbor and difference
 tables; without ``--compare-only`` it then runs the grounding review session on the
@@ -60,21 +68,35 @@ from torchcell.onboarding.claude import (
 )
 from torchcell.onboarding.config import PipelineConfig, load_config
 from torchcell.onboarding.db import db_path, sync
-from torchcell.onboarding.issues import Status, ensure_labels, status_of, sync_issue
+from torchcell.onboarding.issues import (
+    Gh,
+    Status,
+    ensure_labels,
+    gh,
+    post_ruling,
+    status_of,
+    sync_issue,
+)
 from torchcell.onboarding.orchestrator import (
+    PIPELINE_CHECKOUT,
     Context,
     advance_locked,
     ground_worktree,
     init_run,
     main_repo,
+    owner_ruling,
     recapture_supplements,
     run_batch,
+    worktree_head,
 )
 from torchcell.onboarding.paper_ocr import mineru_version, ocr_pdfs
 from torchcell.onboarding.registrar import discover, register, resolve
 from torchcell.onboarding.run_ledger import (
+    append_event,
     cost_rows,
     cost_summary,
+    git_head,
+    new_event,
     read_events,
     report,
     write_costs,
@@ -175,6 +197,60 @@ def reocr_command(
         )
 
 
+def ruling_command(
+    slug: str,
+    stage: StageName,
+    ruling: str,
+    *,
+    run_gh: Gh = gh,
+    pipeline: tuple[str, bool] | None = None,
+) -> str | None:
+    """Reopen one stage of one candidate to carry out an owner ruling.
+
+    Holds the candidate's lock, as a batch does; returns None when another process
+    holds it. The ruling goes to :func:`owner_ruling`, then to the ledger (one
+    ``ruling`` event with the full text) and to the tracking issue (one comment).
+    """
+    lock = run_dir(slug) / "run.lock"
+    with lock.open("w") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return None
+        run = load_run(slug)
+        reset = owner_ruling(run, stage, ruling)
+        save_run(run)
+        commit, dirty = pipeline or git_head(PIPELINE_CHECKOUT)
+        append_event(
+            new_event(f"{now()}-{commit[:8]}", slug, stage, "ruling").model_copy(
+                update={
+                    "status": "reopened",
+                    "message": ruling.strip(),
+                    "pipeline_commit": commit,
+                    "pipeline_dirty": dirty,
+                    "worktree_head": worktree_head(run),
+                }
+            )
+        )
+        commented = post_ruling(run, stage, ruling.strip(), reset, run_gh)
+        waiting = [
+            n
+            for n in StageName
+            if list(StageName).index(n) < list(StageName).index(stage)
+            and run.stages[n].status is not StageStatus.passed
+        ]
+        return (
+            f"{stage} reopened with the owner ruling; reset {len(reset)} later "
+            f"stage(s): {', '.join(reset) or 'none'}; ledger event written; issue: "
+            f"{commented}"
+            + (
+                f"; runs after {', '.join(waiting)}, which has not passed"
+                if waiting
+                else ""
+            )
+        )
+
+
 def register_command(args: argparse.Namespace) -> int:
     """Run ``register``; the exit status says whether anything is left to do.
 
@@ -253,6 +329,17 @@ def main() -> None:
     )
     p_retry.add_argument("--slug", action="append", default=None)
     p_retry.add_argument("--tag", action="append", default=None)
+    p_retry.add_argument(
+        "--stage",
+        type=StageName,
+        default=None,
+        help="with a ruling: the stage to reopen for one --slug",
+    )
+    ruling = p_retry.add_mutually_exclusive_group()
+    ruling.add_argument("--instruction", default=None, help="the owner ruling's text")
+    ruling.add_argument(
+        "--instruction-file", type=Path, default=None, help="a file holding the ruling"
+    )
     p_ocr = sub.add_parser("ocr", help="batch MinerU OCR over PDFs")
     p_ocr.add_argument("pdfs", type=Path, nargs="*", help="PDF files or directories")
     p_ocr.add_argument(
@@ -285,7 +372,9 @@ def main() -> None:
     p_reg.add_argument("--slug", default=None)
     p_reg.add_argument("--worktree", type=Path, default=None)
     p_reg.add_argument("--dataset-class", action="append", default=None)
-    p_reg.add_argument("--organism", default="scerevisiae")
+    p_reg.add_argument(
+        "--organism", choices=("scerevisiae", "ecoli", "pputida"), default="scerevisiae"
+    )
     p_reg.add_argument("--check", action="store_true", help="change nothing")
     p_reg.add_argument(
         "--resolve", action="store_true", help="resolve a stopped rebase's registry"
@@ -353,6 +442,21 @@ def main() -> None:
                 continue
             said = recapture_supplements(candidate.slug, ctx)
             print(f"{candidate.slug}: {said or 'held by another process'}", flush=True)
+    elif args.command == "retry" and (
+        args.stage or args.instruction is not None or args.instruction_file
+    ):
+        text = (
+            args.instruction_file.read_text()
+            if args.instruction_file
+            else args.instruction
+        )
+        if args.stage is None or text is None or len(args.slug or []) != 1 or args.tag:
+            raise SystemExit(
+                "a ruling needs exactly one --slug, --stage and --instruction or "
+                "--instruction-file, and no --tag"
+            )
+        said = ruling_command(args.slug[0], args.stage, text)
+        print(f"{args.slug[0]}: {said or 'held by another process'}", flush=True)
     elif args.command == "retry":
         for run in all_runs():
             stage = run.next_stage()

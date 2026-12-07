@@ -61,3 +61,11 @@ Script: `experiments/database/scripts/onboarding_evidence_sweep_eval.py`, run 20
 - 52 leads in total, median 1 per dataset (0 for 7 datasets, 16 for yue2017, a genome-assembly paper with 9 deposits); no URL was left unchecked; median wall 3.4 s, maximum 28.4 s (liti2009, slow Sanger hosts), 116.5 s for all 20.
 - Row check flags 3 rows: ambroset2014 (key `breunig...2014`) and sousa2013 (key `pena...2013`), the two the investigation found, plus costello2020, whose paper's first author is Maren Wehrs (`paper.md` line 9). It does not catch the two genome-content rows (liti2009, yue2017), whose authors match: that is a phenotype-scope mismatch, not an author one.
 - Remaining noise, by inspection: software repositories (smartdenovo, picard, vcflib) and reference-genome download URLs are leads, which a session rules out in one line each.
+
+## 2026.12.07 - Aggregators skipped for bacteria
+
+YeastPhenome and SPELL hold S. cerevisiae screens only. For an E. coli or P. putida
+candidate `aggregator_check` resolves the PMID and records `skipped` instead of
+querying `yeastphenome/yp-data`; the rendered sweep says "aggregators: YeastPhenome and
+SPELL hold S. cerevisiae screens only; not looked up for <organism>" rather than
+reporting an absence nobody looked for, and no aggregator lead is derived.

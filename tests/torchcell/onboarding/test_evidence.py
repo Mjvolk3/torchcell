@@ -368,6 +368,40 @@ def test_the_aggregator_lookup_reports_a_yeastphenome_directory_not_served() -> 
     assert log[1].endswith(f"/Datasets/34645498?ref={PIN}")
 
 
+@pytest.mark.parametrize("organism", ["ecoli", "pputida"])
+def test_a_bacterial_candidate_skips_the_yeast_aggregators_and_says_so(
+    organism: str,
+) -> None:
+    log: list[str] = []
+    f, _ = fetcher(network(log))
+    found = evidence.aggregator_check("10.1186/s13068-021-02048-z", f, organism)
+    assert (found.pmid, found.yp_dir, found.yp_entries) == ("34645498", None, [])
+    assert found.skipped == (
+        "YeastPhenome and SPELL hold S. cerevisiae screens only; not looked up for "
+        f"{organism}"
+    )
+    assert not any(evidence.YP_CONTENTS in line for line in log)
+
+
+def test_a_bacterial_sweep_has_no_aggregator_lead_and_renders_the_skip(
+    tmp_path: Path,
+) -> None:
+    key_dir, raw_dir = build_mirror(tmp_path)
+    candidate = Candidate(
+        slug="si2017", row_name="Si 2017 (RAGE)", doi=DOI, organism="ecoli"
+    )
+    f, _ = fetcher(network([]))
+    found = evidence.sweep(candidate, key_dir, raw_dir, f)
+    assert [x.kind for x in found.leads].count("aggregator") == 0
+    assert len(found.leads) == 11
+    text = evidence.render(found)
+    assert (
+        "aggregators: YeastPhenome and SPELL hold S. cerevisiae screens only; not "
+        "looked up for ecoli." in text
+    )
+    assert "Datasets/<pmid>" not in text
+
+
 def test_the_row_check_flags_a_row_citing_other_authors() -> None:
     row = Candidate(slug="ambroset2014", row_name="Ambroset 2014 (mQTL)", doi="d")
     wrong = evidence.row_check(row, "breunigGeneticBasisMetabolome2014", "T")

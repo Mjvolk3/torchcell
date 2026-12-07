@@ -12,8 +12,7 @@ on the order pull requests land. Your part is what code cannot write.
 2. Verification. Add one entry per class to the existing family dict that fits in
    `torchcell/verification/runners.py` (anywhere in the dict; the registrar moves
    it), with a literal `expected_count`. Add a verifier module or a new family only
-   if no existing family fits. Add the raw pins to `_pins_from_constants` in
-   `tests/torchcell/datasets/scerevisiae/test_raw_pins.py` the same way.
+   if no existing family fits. {register_entries}
 3. Write the adapter class `<Name>Adapter` for each `<Name>Dataset`, in a new
    module under `torchcell/adapters/`, its conf yaml under
    `torchcell/adapters/conf/`, and its test, following one existing adapter of the

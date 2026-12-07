@@ -27,7 +27,9 @@ from torchcell.onboarding.state import CandidateRun, StageName, now, state_root
 LEDGER_FILENAME = "events.jsonl"
 _LOCK = threading.Lock()
 
-EventKind = Literal["session", "check", "stage_end", "rate_limited", "no_account"]
+EventKind = Literal[
+    "session", "check", "stage_end", "rate_limited", "no_account", "ruling"
+]
 
 
 class Event(BaseModel):

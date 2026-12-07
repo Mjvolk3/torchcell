@@ -29,7 +29,9 @@ code now runs a deterministic sweep first and the gate prompt carries it:
 5. **Aggregator lookup.** The DOI's PMID, then whether ``Datasets/<pmid>/`` exists in
    ``yeastphenome/yp-data`` at the commit the YeastPhenome loader pins and whether the
    loader's ``SCREENS`` serve it. SPELL is not checked: its README bundle is not on
-   ``main``.
+   ``main``. Both hold S. cerevisiae screens only, so for a bacterial candidate the
+   lookup is skipped and the sweep says so (:data:`YEAST_ONLY_AGGREGATORS`) instead
+   of reporting an absence it never looked for.
 6. **Row check.** The candidate row's first author and year against the mirror's
    citation key, which carries the paper's first author and year.
 
@@ -272,6 +274,11 @@ class AggregatorCheck(BaseModel):
     pmid: str | None
     pmid_source: str
     yp_pin: str
+    skipped: str | None = Field(
+        default=None,
+        description="Why no aggregator was looked up (the organism has none); None "
+        "when YeastPhenome was checked.",
+    )
     yp_dir: bool | None = Field(
         default=None, description="Datasets/<pmid>/ exists at the pin; None unchecked."
     )
@@ -835,10 +842,26 @@ def resolve_pmid(doi: str, fetcher: Fetcher) -> tuple[str | None, str]:
     return str(ids[0]), "ncbi esearch"
 
 
-def aggregator_check(doi: str, fetcher: Fetcher) -> AggregatorCheck:
-    """YeastPhenome at the loader's pin, by PMID."""
-    pin, screens = yeastphenome_pin()
+#: What the sweep records in place of the aggregator lookup for a bacterial candidate.
+YEAST_ONLY_AGGREGATORS = (
+    "YeastPhenome and SPELL hold S. cerevisiae screens only; not looked up for "
+    "{organism}"
+)
+
+
+def aggregator_check(
+    doi: str, fetcher: Fetcher, organism: str = "scerevisiae"
+) -> AggregatorCheck:
+    """YeastPhenome at the loader's pin, by PMID; skipped, and said, for bacteria."""
     pmid, source = resolve_pmid(doi, fetcher)
+    if organism != "scerevisiae":
+        return AggregatorCheck(
+            pmid=pmid,
+            pmid_source=source,
+            yp_pin="",
+            skipped=YEAST_ONLY_AGGREGATORS.format(organism=organism),
+        )
+    pin, screens = yeastphenome_pin()
     found = AggregatorCheck(
         pmid=pmid, pmid_source=source, yp_pin=pin, in_loader_screens=pmid in screens
     )
@@ -1052,7 +1075,7 @@ def sweep(
     manifest = Manifest.model_validate_json((key_dir / MANIFEST_FILENAME).read_text())
     files = census(key_dir, raw_dir)
     found, url_mentions = scan(key_dir)
-    aggregator = aggregator_check(candidate.doi, fetcher)
+    aggregator = aggregator_check(candidate.doi, fetcher, candidate.organism)
     accessions = [
         check_accession(kind, Accession(kind=kind, id=acc, mentions=m), fetcher)
         for (kind, acc), m in sorted(found.items())
@@ -1179,9 +1202,14 @@ def render(found: EvidenceSweep | None) -> str:
         f"- URLs: {len(found.urls)} ("
         + ", ".join(f"{n} {k}" for k, n in sorted(outcomes.items()))
         + f"; {archived_n} archived).",
-        f"- PMID {agg.pmid or 'unresolved'} ({agg.pmid_source}); YeastPhenome "
-        f"Datasets/<pmid> at {agg.yp_pin[:8]}: {yp}; in the loader's SCREENS: "
-        f"{'yes' if agg.in_loader_screens else 'no'}; SPELL {agg.spell}.",
+        f"- PMID {agg.pmid or 'unresolved'} ({agg.pmid_source}); "
+        + (
+            f"aggregators: {agg.skipped}."
+            if agg.skipped
+            else f"YeastPhenome Datasets/<pmid> at {agg.yp_pin[:8]}: {yp}; in the "
+            f"loader's SCREENS: {'yes' if agg.in_loader_screens else 'no'}; "
+            f"SPELL {agg.spell}."
+        ),
         f"- Row check: {row}.",
         f"- Network {found.network_s:g} s of a {found.budget_s:g} s budget; a URL "
         "marked unchecked was not reached, which is not evidence it is dead.",

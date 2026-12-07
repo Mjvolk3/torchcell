@@ -28,8 +28,13 @@ Entry points:
   container insertions (``delta`` decides) is rewritten as the upstream file plus
   those insertions; a file with any other change is left for a person or a model.
 
-Every written file passes through the repository's formatter (``ruff_format``), which
-also joins a short literal the registrar laid out one element per line.
+A yeast and a bacterial registration write different files (``registry_files``): a
+bacterial dataset is exported by import alone, listed in its organism's adapter list
+and the map's bacterial section, counted in the three bacterial adapter tests, and
+named in ``kg_bacteria.yaml``, the one YAML file, located by its lines.
+
+Every written Python file passes through the repository's formatter (``ruff_format``),
+which also joins a short literal the registrar laid out one element per line.
 
 Everything here reads source text with ``ast``; nothing imports the candidate's
 code, so the pipeline checkout and a candidate branch cannot disagree about it.
@@ -49,12 +54,20 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 DATASETS_INIT = "torchcell/datasets/scerevisiae/__init__.py"
+ECOLI_INIT = "torchcell/datasets/ecoli/__init__.py"
+PPUTIDA_INIT = "torchcell/datasets/pputida/__init__.py"
 ADAPTERS_INIT = "torchcell/adapters/__init__.py"
 ADAPTER_MAP = "torchcell/knowledge_graphs/dataset_adapter_map.py"
 RUNNERS = "torchcell/verification/runners.py"
 TEST_RUNNERS = "tests/torchcell/verification/test_runners.py"
 TEST_PROJECTION = "tests/torchcell/knowledge_graphs/test_build_time_projection.py"
 TEST_RAW_PINS = "tests/torchcell/datasets/scerevisiae/test_raw_pins.py"
+TEST_BACTERIAL_ADAPTERS = "tests/torchcell/adapters/test_bacterial_adapters.py"
+TEST_BACTERIAL_CASES = "tests/torchcell/adapters/_bacterial_adapter_cases.py"
+KG_BACTERIA = "torchcell/knowledge_graphs/conf/kg_bacteria.yaml"
+
+Organism = Literal["scerevisiae", "ecoli", "pputida"]
+BACTERIA: tuple[Organism, ...] = ("ecoli", "pputida")
 
 #: Processing order: the runner test's derived counts read the runners file.
 REGISTRY_FILES = (
@@ -66,10 +79,56 @@ REGISTRY_FILES = (
     TEST_PROJECTION,
     TEST_RAW_PINS,
 )
-DATASET_PACKAGE = "torchcell.datasets.scerevisiae"
 #: The adapter map's yeast entries end where its bacterial section begins.
 BACTERIA_SECTION = "# Bacteria"
 FAMILY_COMMENT = re.compile(r"#\s*([A-Z0-9_]+_DATASETS)\b")
+#: The three tests of ``test_bacterial_adapters.py`` that pin the bacterial class count.
+BACTERIAL_COUNT_TESTS = (
+    "test_every_registered_bacterial_dataset_is_mapped_to_its_adapter",
+    "test_each_adapter_has_its_own_module",
+    "test_kg_bacteria_names_exactly_the_registered_bacterial_datasets",
+)
+YAML_ITEM = re.compile(r"^\s+- (\S+)\s*$")
+
+
+def package_init(organism: Organism) -> str:
+    """The organism's dataset package ``__init__``, which exports every class."""
+    return f"torchcell/datasets/{organism}/__init__.py"
+
+
+def dataset_package(organism: str) -> str:
+    """The import path of the organism's dataset package."""
+    return f"torchcell.datasets.{organism}"
+
+
+def registry_files(organism: Organism) -> tuple[str, ...]:
+    """The registry files a registration of this organism writes, in processing order.
+
+    A bacterial dataset has no per-slug export lists, no ``__all__`` addend and no
+    shared raw-pin test (each bacterial loader pins its raw files in its own tests);
+    it is listed in the organism's adapter list, the map's bacterial section, the
+    projection test's ``BACTERIAL_DATASETS``, the three bacterial count tests, the
+    bacterial adapter cases and the bacterial rehearsal config.
+    """
+    if organism == "scerevisiae":
+        return REGISTRY_FILES
+    return (
+        package_init(organism),
+        ADAPTERS_INIT,
+        ADAPTER_MAP,
+        RUNNERS,
+        TEST_RUNNERS,
+        TEST_PROJECTION,
+        TEST_BACTERIAL_ADAPTERS,
+        TEST_BACTERIAL_CASES,
+        KG_BACTERIA,
+    )
+
+
+#: Every registry file of every organism: what ``resolve`` reads in a stopped rebase.
+ALL_REGISTRY_FILES: tuple[str, ...] = tuple(
+    dict.fromkeys([*REGISTRY_FILES, *(f for o in BACTERIA for f in registry_files(o))])
+)
 
 
 class Element(BaseModel):
@@ -104,13 +163,18 @@ Locate = Callable[[ast.Module, list[str]], dict[str, Found]]
 
 
 class Target(BaseModel):
-    """A registry file and the containers in it."""
+    """A registry file and the containers in it.
+
+    ``python`` is False for a YAML file: its containers are found from its lines alone,
+    and it is neither parsed nor formatted.
+    """
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     file: str
     locate: Locate
     owner: dict[str, Literal["code", "model"]]
+    python: bool = True
 
     def owned(self, container: str) -> Literal["code", "model"]:
         """Who writes a container: ``code`` for generated ones, else ``model``."""
@@ -138,7 +202,7 @@ class Registration(BaseModel):
     """What a candidate registers: its slug and its dataset classes, resolved."""
 
     slug: str
-    organism: Literal["scerevisiae"] = "scerevisiae"
+    organism: Organism = "scerevisiae"
     datasets: list[DatasetEntry]
 
 
@@ -374,22 +438,62 @@ def _package_init(suffix: str, stop: str | None = None) -> Locate:
     return locate
 
 
-def _dataset_import(stmt: ast.stmt) -> str | None:
-    if (
-        isinstance(stmt, ast.ImportFrom)
-        and stmt.level == 0
-        and (stmt.module or "").startswith(DATASET_PACKAGE + ".")
-    ):
-        return stmt.module
-    return None
+def _dataset_import(organism: str) -> Callable[[ast.stmt], str | None]:
+    """Keep ``from torchcell.datasets.<organism>.<module> import ...``, keyed by module."""
+    prefix = dataset_package(organism) + "."
+
+    def keep(stmt: ast.stmt) -> str | None:
+        if (
+            isinstance(stmt, ast.ImportFrom)
+            and stmt.level == 0
+            and (stmt.module or "").startswith(prefix)
+        ):
+            return stmt.module
+        return None
+
+    return keep
 
 
-def _locate_map(module: ast.Module, lines: list[str]) -> dict[str, Found]:
-    adapters = next(
+def _imported_classes(module: ast.Module, organism: str) -> set[str]:
+    """Names imported from the organism's dataset modules."""
+    keep = _dataset_import(organism)
+    return {
+        alias.asname or alias.name
+        for stmt in module.body
+        if isinstance(stmt, ast.ImportFrom) and keep(stmt)
+        for alias in stmt.names
+    }
+
+
+def _adapter_import(module: ast.Module) -> ast.ImportFrom:
+    return next(
         s
         for s in module.body
         if isinstance(s, ast.ImportFrom) and s.module == "torchcell.adapters"
     )
+
+
+def _organism_run(
+    found: Found, section: list[Element], classes: set[str], organism: str
+) -> Found:
+    """The organism's entries of the map's bacterial section, which must be contiguous.
+
+    The section holds E. coli, then P. putida. A first element is never placed in
+    front of a run (``front=False``): the first E. coli entry carries the section's
+    comment, and an entry above it would read as a yeast one.
+    """
+    at = [i for i, e in enumerate(section) if e.key in classes]
+    if at and at != list(range(at[0], at[-1] + 1)):
+        raise ValueError(
+            f"the {organism} entries of the map's bacterial section are not contiguous"
+        )
+    run = [section[i] for i in at]
+    last = section[-1].end if section else found.elements[-1].end
+    floor = run[0].start - 1 if run else last
+    return Found(elements=run, floor=floor, front=False, blank=0)
+
+
+def _locate_map(module: ast.Module, lines: list[str]) -> dict[str, Found]:
     found = bracketed(_top(module, "dataset_adapter_map"), lines)
     yeast = []
     for element in found.elements:
@@ -399,11 +503,76 @@ def _locate_map(module: ast.Module, lines: list[str]) -> dict[str, Found]:
         ):
             break
         yeast.append(element)
-    return {
-        "adapter_names": import_names(adapters, lines),
-        "dataset_imports": statements(module, lines, _dataset_import, blank=0),
+    section = found.elements[len(yeast) :]
+    out = {
+        "adapter_names": import_names(_adapter_import(module), lines),
+        "dataset_imports": statements(
+            module, lines, _dataset_import("scerevisiae"), blank=0
+        ),
         "map": found.model_copy(update={"elements": yeast}),
     }
+    # A bacterial map entry is placed by the import of its class, so ``delta`` must
+    # strip the entries before the imports: the runs come first.
+    for organism in BACTERIA:
+        out[f"map:{organism}"] = _organism_run(
+            found, section, _imported_classes(module, organism), organism
+        )
+    for organism in BACTERIA:
+        out[f"dataset_imports:{organism}"] = statements(
+            module, lines, _dataset_import(organism), blank=0
+        )
+    return out
+
+
+def _locate_bacterial_package(module: ast.Module, lines: list[str]) -> dict[str, Found]:
+    """A bacterial dataset package exports by import alone: no lists, no ``__all__``."""
+    return {"imports": statements(module, lines, _relative_import, blank=0)}
+
+
+def _count_chain(func: ast.FunctionDef) -> ast.expr:
+    """The ``+`` chain that ends the function's one ``a == b [== ...] == chain``."""
+    chains = [
+        s.test.comparators[-1]
+        for s in func.body
+        if isinstance(s, ast.Assert)
+        and isinstance(s.test, ast.Compare)
+        and all(isinstance(op, ast.Eq) for op in s.test.ops)
+        and isinstance(s.test.comparators[-1], ast.BinOp)
+        and isinstance(s.test.comparators[-1].op, ast.Add)
+    ]
+    if len(chains) != 1:
+        raise KeyError(f"{func.name}: {len(chains)} count chains, not one")
+    return chains[0]
+
+
+def _locate_bacterial_counts(module: ast.Module, lines: list[str]) -> dict[str, Found]:
+    return {
+        f"count:{name}": chain(_count_chain(_function(module, name)), lines, "comment")
+        for name in BACTERIAL_COUNT_TESTS
+    }
+
+
+def _locate_bacterial_cases(module: ast.Module, lines: list[str]) -> dict[str, Found]:
+    out = {"adapter_names": import_names(_adapter_import(module), lines)}
+    for organism in BACTERIA:
+        out[f"dataset_imports:{organism}"] = statements(
+            module, lines, _dataset_import(organism), blank=0
+        )
+    out["cases"] = bracketed(_top(module, "BACTERIAL"), lines)
+    return out
+
+
+def _locate_kg_datasets(module: ast.Module, lines: list[str]) -> dict[str, Found]:
+    """The ``datasets:`` list of a YAML config, one ``  - Name`` item per line."""
+    head = lines.index("datasets:")
+    elements = []
+    row = head + 1
+    while row < len(lines) and (item := YAML_ITEM.match(lines[row])):
+        elements.append(
+            Element(key=item.group(1), start=row, end=row, text=lines[row].strip())
+        )
+        row += 1
+    return {"datasets": Found(elements=elements, floor=head, front=True, blank=0)}
 
 
 def _locate_runners(module: ast.Module, lines: list[str]) -> dict[str, Found]:
@@ -487,6 +656,7 @@ def _locate_projection(module: ast.Module, lines: list[str]) -> dict[str, Found]
             out["count"] = chain(right, lines, "comment")
         if isinstance(right, ast.BinOp) and isinstance(right.right, ast.Set):
             out["served"] = bracketed(right.right, lines)
+    out["bacterial_served"] = bracketed(_top(module, "BACTERIAL_DATASETS"), lines)
     return out
 
 
@@ -538,9 +708,33 @@ TARGETS: dict[str, Target] = {
         Target(
             file=TEST_PROJECTION,
             locate=_locate_projection,
-            owner={"served": "code", "count": "code"},
+            owner={"served": "code", "count": "code", "bacterial_served": "code"},
         ),
         Target(file=TEST_RAW_PINS, locate=_locate_raw_pins, owner={}),
+        *(
+            Target(
+                file=package_init(organism),
+                locate=_locate_bacterial_package,
+                owner={"imports": "code"},
+            )
+            for organism in BACTERIA
+        ),
+        Target(
+            file=TEST_BACTERIAL_ADAPTERS,
+            locate=_locate_bacterial_counts,
+            owner={"count": "code"},
+        ),
+        Target(
+            file=TEST_BACTERIAL_CASES,
+            locate=_locate_bacterial_cases,
+            owner={"adapter_names": "code", "dataset_imports": "code"},
+        ),
+        Target(
+            file=KG_BACTERIA,
+            locate=_locate_kg_datasets,
+            owner={"datasets": "code"},
+            python=False,
+        ),
     )
 }
 
@@ -578,11 +772,16 @@ def _explode(text: str, node: ast.expr) -> str:
     return "\n".join(lines[:row] + exploded + lines[row + 1 :])
 
 
+def _module(target: Target, text: str) -> ast.Module:
+    """The file's syntax tree; an empty module for a YAML file, located by its lines."""
+    return ast.parse(text) if target.python else ast.Module(body=[], type_ignores=[])
+
+
 def explode_all(target: Target, text: str) -> str:
     """The file with every single-line container laid out one element per line."""
     while True:
         try:
-            target.locate(ast.parse(text), text.split("\n"))
+            target.locate(_module(target, text), text.split("\n"))
             return text
         except Explode as single:
             text = _explode(text, single.node)
@@ -591,7 +790,7 @@ def explode_all(target: Target, text: str) -> str:
 def locate(target: Target, text: str) -> dict[str, Found]:
     """Every container of a registry file, located in ``explode_all(text)``."""
     text = explode_all(target, text)
-    return target.locate(ast.parse(text), text.split("\n"))
+    return target.locate(_module(target, text), text.split("\n"))
 
 
 def _indent(lines: list[str], element: Element) -> str:
@@ -736,7 +935,9 @@ def rederive(test_runners: str, sizes: dict[str, int] | None) -> str:
 
 
 def ruff_format(text: str, path: str, root: Path) -> str:
-    """The repository formatter's output for a file's text."""
+    """The repository formatter's output for a Python file's text; other files as is."""
+    if not path.endswith(".py"):
+        return text
     proc = subprocess.run(
         [
             sys.executable, "-m", "ruff", "format", "--config",
@@ -747,14 +948,129 @@ def ruff_format(text: str, path: str, root: Path) -> str:
     return proc.stdout
 
 
-def generated(registration: Registration) -> dict[str, list[Insertion]]:
-    """The code-owned elements a registration writes, per file."""
-    slug, entries = registration.slug, registration.datasets
-    classes = [e.dataset_class for e in entries]
-    adapters = [e.adapter_class for e in entries]
+def _dataset_package_imports(entries: list[DatasetEntry]) -> list[Insertion]:
+    """``from .<module> import <Dataset> as <Dataset>`` in the dataset package."""
+    return [
+        Insertion(
+            container="imports",
+            key=isort_key(f"{e.dataset_module} {e.dataset_class}"),
+            text=f"from .{e.dataset_module} import {e.dataset_class} as {e.dataset_class}",
+        )
+        for e in entries
+    ]
+
+
+def _adapter_imports(entries: list[DatasetEntry]) -> list[Insertion]:
+    """``from .<module> import <Adapter> as <Adapter>`` in the adapter package."""
+    return [
+        Insertion(
+            container="imports",
+            key=isort_key(f"{e.adapter_module} {e.adapter_class}"),
+            text=f"from .{e.adapter_module} import {e.adapter_class} as {e.adapter_class}",
+        )
+        for e in entries
+    ]
+
+
+def _dataset_imports(
+    entries: list[DatasetEntry], organism: str, container: str
+) -> list[Insertion]:
+    """One absolute import per loader module, its classes in isort order."""
     by_module: dict[str, list[str]] = {}
     for e in entries:
         by_module.setdefault(e.dataset_module, []).append(e.dataset_class)
+    package = dataset_package(organism)
+    return [
+        Insertion(
+            container=container,
+            key=f"{package}.{module}",
+            text=f"from {package}.{module} import "
+            + ", ".join(sorted(names, key=isort_key)),
+        )
+        for module, names in by_module.items()
+    ]
+
+
+def _adapter_names(entries: list[DatasetEntry]) -> list[Insertion]:
+    """``<Adapter>,`` in a parenthesized ``from torchcell.adapters import (...)``."""
+    return [
+        Insertion(
+            container="adapter_names",
+            key=isort_key(e.adapter_class),
+            text=f"{e.adapter_class},",
+        )
+        for e in entries
+    ]
+
+
+def _generated_bacterial(registration: Registration) -> dict[str, list[Insertion]]:
+    """The code-owned elements of an E. coli or P. putida registration, per file."""
+    slug, entries, organism = (
+        registration.slug,
+        registration.datasets,
+        registration.organism,
+    )
+    n = len(entries)
+    return {
+        package_init(organism): _dataset_package_imports(entries),
+        ADAPTERS_INIT: [
+            *_adapter_imports(entries),
+            *(
+                Insertion(
+                    container=f"items:{organism}_adapters",
+                    key=e.adapter_class,
+                    text=f'"{e.adapter_class}",',
+                )
+                for e in entries
+            ),
+        ],
+        ADAPTER_MAP: [
+            *_adapter_names(entries),
+            *_dataset_imports(entries, organism, f"dataset_imports:{organism}"),
+            *(
+                Insertion(
+                    container=f"map:{organism}",
+                    key=e.dataset_class,
+                    text=f"{e.dataset_class}: {e.adapter_class},",
+                )
+                for e in entries
+            ),
+        ],
+        TEST_PROJECTION: [
+            *(
+                Insertion(
+                    container="bacterial_served",
+                    key=e.dataset_class,
+                    text=f'"{e.dataset_class}",',
+                )
+                for e in entries
+            ),
+            Insertion(container="count", key=slug, text=f"+ {n}  # {slug}"),
+        ],
+        TEST_BACTERIAL_ADAPTERS: [
+            Insertion(container=f"count:{name}", key=slug, text=f"+ {n}  # {slug}")
+            for name in BACTERIAL_COUNT_TESTS
+        ],
+        TEST_BACTERIAL_CASES: [
+            *_adapter_names(entries),
+            *_dataset_imports(entries, organism, f"dataset_imports:{organism}"),
+        ],
+        KG_BACTERIA: [
+            Insertion(
+                container="datasets", key=e.dataset_class, text=f"- {e.dataset_class}"
+            )
+            for e in entries
+        ],
+    }
+
+
+def generated(registration: Registration) -> dict[str, list[Insertion]]:
+    """The code-owned elements a registration writes, per file."""
+    if registration.organism != "scerevisiae":
+        return _generated_bacterial(registration)
+    slug, entries = registration.slug, registration.datasets
+    classes = [e.dataset_class for e in entries]
+    adapters = [e.adapter_class for e in entries]
 
     def listed(name: str, items: list[str]) -> str:
         # One item per line, the layout ``explode_all`` gives; the formatter joins it.
@@ -762,15 +1078,7 @@ def generated(registration: Registration) -> dict[str, list[Insertion]]:
 
     return {
         DATASETS_INIT: [
-            *(
-                Insertion(
-                    container="imports",
-                    key=isort_key(f"{e.dataset_module} {e.dataset_class}"),
-                    text=f"from .{e.dataset_module} import "
-                    f"{e.dataset_class} as {e.dataset_class}",
-                )
-                for e in entries
-            ),
+            *_dataset_package_imports(entries),
             Insertion(
                 container="lists",
                 key=f"{slug}_datasets",
@@ -781,15 +1089,7 @@ def generated(registration: Registration) -> dict[str, list[Insertion]]:
             ),
         ],
         ADAPTERS_INIT: [
-            *(
-                Insertion(
-                    container="imports",
-                    key=isort_key(f"{e.adapter_module} {e.adapter_class}"),
-                    text=f"from .{e.adapter_module} import "
-                    f"{e.adapter_class} as {e.adapter_class}",
-                )
-                for e in entries
-            ),
+            *_adapter_imports(entries),
             Insertion(
                 container="lists",
                 key=f"{slug}_adapters",
@@ -800,19 +1100,8 @@ def generated(registration: Registration) -> dict[str, list[Insertion]]:
             ),
         ],
         ADAPTER_MAP: [
-            *(
-                Insertion(container="adapter_names", key=isort_key(a), text=f"{a},")
-                for a in adapters
-            ),
-            *(
-                Insertion(
-                    container="dataset_imports",
-                    key=f"{DATASET_PACKAGE}.{module}",
-                    text=f"from {DATASET_PACKAGE}.{module} import "
-                    + ", ".join(sorted(names, key=isort_key)),
-                )
-                for module, names in by_module.items()
-            ),
+            *_adapter_names(entries),
+            *_dataset_imports(entries, "scerevisiae", "dataset_imports"),
             *(
                 Insertion(
                     container="map",
@@ -881,14 +1170,15 @@ def registered(
     """Every registry file as the registrar writes it for a candidate.
 
     ``base`` holds the files at the candidate's merge base, ``head`` the files in
-    its worktree. Code-owned containers get exactly the generated elements; the
+    its worktree, each keyed by path for every file of
+    ``registry_files(registration.organism)``. Code-owned containers get exactly the generated elements; the
     elements a model added to the other containers are kept and moved to their
     canonical place; anything else the worktree changed in the file stays as it is.
     """
     gen = generated(registration)
     out: dict[str, str] = {}
     runner_entries: list[Insertion] = []
-    for path in REGISTRY_FILES:
+    for path in registry_files(registration.organism):
         target = TARGETS[path]
         base_text, head_text = base[path], head[path]
         if path == TEST_RUNNERS:
@@ -932,16 +1222,20 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
 
 
-def merge_base_texts(root: Path) -> dict[str, str]:
+def merge_base_texts(
+    root: Path, files: tuple[str, ...] = REGISTRY_FILES
+) -> dict[str, str]:
     """The registry files at the worktree's merge base with ``origin/main``."""
     base = _git(root, "merge-base", "origin/main", "HEAD")
     sha = base.stdout.strip()
-    return {path: _git(root, "show", f"{sha}:{path}").stdout for path in REGISTRY_FILES}
+    return {path: _git(root, "show", f"{sha}:{path}").stdout for path in files}
 
 
-def worktree_texts(root: Path) -> dict[str, str]:
+def worktree_texts(
+    root: Path, files: tuple[str, ...] = REGISTRY_FILES
+) -> dict[str, str]:
     """The registry files as they are in the worktree."""
-    return {path: (root / path).read_text() for path in REGISTRY_FILES}
+    return {path: (root / path).read_text() for path in files}
 
 
 def _defining_module(directory: Path, cls: str) -> str:
@@ -968,8 +1262,8 @@ def discover(
     The adapter of ``XDataset`` is ``XAdapter``, defined in one module under
     ``torchcell/adapters/``; both are found by reading source, not by importing.
     """
-    if organism != "scerevisiae":
-        raise ValueError(f"the registrar writes scerevisiae registries, not {organism}")
+    if organism not in ("scerevisiae", *BACTERIA):
+        raise ValueError(f"the registrar writes no registries for {organism}")
     entries = []
     for cls in dataset_classes:
         if not cls.endswith("Dataset"):
@@ -979,22 +1273,25 @@ def discover(
             DatasetEntry(
                 dataset_class=cls,
                 dataset_module=_defining_module(
-                    root / "torchcell/datasets/scerevisiae", cls
+                    root / "torchcell/datasets" / organism, cls
                 ),
                 adapter_class=adapter,
                 adapter_module=_defining_module(root / "torchcell/adapters", adapter),
             )
         )
-    return Registration(slug=slug, datasets=entries)
+    return Registration.model_validate(
+        {"slug": slug, "organism": organism, "datasets": entries}
+    )
 
 
 def register(
     root: Path, registration: Registration, *, write: bool = True
 ) -> list[str]:
     """Write the registrar's registry files into a worktree; return those that changed."""
-    current = worktree_texts(root)
-    files = registered(registration, merge_base_texts(root), current, root)
-    changed = [p for p in REGISTRY_FILES if files[p] != current[p]]
+    paths = registry_files(registration.organism)
+    current = worktree_texts(root, paths)
+    files = registered(registration, merge_base_texts(root, paths), current, root)
+    changed = [p for p in paths if files[p] != current[p]]
     if write:
         for path in changed:
             (root / path).write_text(files[path])
@@ -1015,7 +1312,7 @@ def resolve(root: Path) -> tuple[list[str], list[str]]:
     each raise one family's count from 5 to 6 merge silently to 6. Returns the
     resolved and the unresolved registry paths.
     """
-    paths = [p for p in REGISTRY_FILES if p in set(conflicted(root))]
+    paths = [p for p in ALL_REGISTRY_FILES if p in set(conflicted(root))]
     done: list[str] = []
     left: list[str] = []
     for path in paths:

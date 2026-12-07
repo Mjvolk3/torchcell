@@ -58,6 +58,8 @@ HELD_TEX = {
 
 
 class PaperNeeded(BaseModel):
+    """One ranked row whose primary paper is not filed in ``database`` with a PDF."""
+
     rank: int
     name: str
     citation: str
@@ -102,18 +104,33 @@ def by_doi(items: list[dict[str, object]]) -> dict[str, dict[str, object]]:
     return out
 
 
-def served_dois() -> set[str]:
-    """Every DOI named in a yeast loader of this checkout."""
+def served_dois(loaders: tuple[str, ...] = (LOADERS,)) -> set[str]:
+    """Every DOI named in a loader of this checkout under the given directories."""
     found: set[str] = set()
-    for path in sorted((REPO / LOADERS).glob("*.py")):
-        found |= {norm(d) for d in DOI_RE.findall(path.read_text())}
+    for loader_dir in loaders:
+        for path in sorted((REPO / loader_dir).glob("*.py")):
+            found |= {norm(d) for d in DOI_RE.findall(path.read_text())}
     return found
 
 
-def audit() -> tuple[list[PaperNeeded], int, int]:
-    rows, _ = ranked()
-    fixed = json.load(open(DOIS))
-    served = served_dois()
+Items = dict[str, dict[str, object]]
+
+
+class Holdings(BaseModel):
+    """Where Zotero holds each DOI, from the zotero-desk cache of both libraries.
+
+    ``db_pdf`` is the filing a dataset's primary paper needs: an item in the group
+    library's ``database`` collection tree that carries a PDF.
+    """
+
+    db_pdf: Items
+    db_any: Items
+    group_any: Items
+    personal_any: Items
+
+
+def holdings() -> Holdings:
+    """Read both library caches once and index their items by DOI."""
     group, group_pdf = library(GROUP)
     personal, personal_pdf = library(PERSONAL)
     collections = json.load(open(GROUP))["collections"]
@@ -123,10 +140,32 @@ def audit() -> tuple[list[PaperNeeded], int, int]:
         if v.get("parentCollection") == DATABASE_COLLECTION
     }
     in_db = [v for v in group.values() if tree & set(v["collections"])]  # type: ignore[call-overload]
-    db_pdf = by_doi([v for v in in_db if v["key"] in group_pdf])
-    db_any = by_doi(in_db)
-    group_any = by_doi([v for v in group.values() if v["key"] in group_pdf])
-    personal_any = by_doi([v for v in personal.values() if v["key"] in personal_pdf])
+    return Holdings(
+        db_pdf=by_doi([v for v in in_db if v["key"] in group_pdf]),
+        db_any=by_doi(in_db),
+        group_any=by_doi([v for v in group.values() if v["key"] in group_pdf]),
+        personal_any=by_doi([v for v in personal.values() if v["key"] in personal_pdf]),
+    )
+
+
+def held_where(doi: str, held_in: Holdings) -> tuple[Held, dict[str, object] | None]:
+    """Where a paper that is not filed in ``database`` with a PDF sits, and its item."""
+    if not doi:
+        return "no DOI", None
+    if doi in held_in.db_any:
+        return "database, no PDF", held_in.db_any[doi]
+    if doi in held_in.group_any:
+        return "group library", held_in.group_any[doi]
+    if doi in held_in.personal_any:
+        return "personal library", held_in.personal_any[doi]
+    return "absent", None
+
+
+def audit() -> tuple[list[PaperNeeded], int, int]:
+    rows, _ = ranked()
+    fixed = json.load(open(DOIS))
+    served = served_dois()
+    held_in = holdings()
 
     out: list[PaperNeeded] = []
     n_served = n_held = 0
@@ -138,21 +177,10 @@ def audit() -> tuple[list[PaperNeeded], int, int]:
         if doi and doi in served:
             n_served += 1
             continue
-        if doi and doi in db_pdf:
+        if doi and doi in held_in.db_pdf:
             n_held += 1
             continue
-        held: Held
-        hit: dict[str, object] | None
-        if not doi:
-            held, hit = "no DOI", None
-        elif doi in db_any:
-            held, hit = "database, no PDF", db_any[doi]
-        elif doi in group_any:
-            held, hit = "group library", group_any[doi]
-        elif doi in personal_any:
-            held, hit = "personal library", personal_any[doi]
-        else:
-            held, hit = "absent", None
+        held, hit = held_where(doi, held_in)
         out.append(
             PaperNeeded(
                 rank=rank,

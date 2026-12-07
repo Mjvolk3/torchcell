@@ -383,6 +383,9 @@ from .shiver2016_adapter import (
 from .smith2006_adapter import Smith2006Adapter as Smith2006Adapter
 from .smith2016_adapter import Smith2016Adapter as Smith2016Adapter
 from .sun2013_adapter import MrnaTurnoverSun2013Adapter as MrnaTurnoverSun2013Adapter
+from .sun2013_contrast_adapter import (
+    MrnaTurnoverContrastSun2013Adapter as MrnaTurnoverContrastSun2013Adapter,
+)
 from .synth_leth_db_adapter import (
     SynthLethalityYeastSynthLethDbAdapter as SynthLethalityYeastSynthLethDbAdapter,
 )
@@ -556,7 +559,7 @@ baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
 gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
-sun2013_adapters = ["MrnaTurnoverSun2013Adapter"]
+sun2013_adapters = ["MrnaTurnoverContrastSun2013Adapter", "MrnaTurnoverSun2013Adapter"]
 
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",

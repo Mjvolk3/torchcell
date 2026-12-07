@@ -2424,8 +2424,11 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "syn_rescue_db_yeast": 6948,
     }
     assert _oracles(runners.SEGREGANT_GROWTH_DATASETS) == {"bloom2019": 558000}
-    # #1323: 50 of the 53 released comparisons; three are held out.
-    assert _oracles(runners.MRNA_TURNOVER_DATASETS) == {"mrna_turnover_sun2013": 50}
+    # #1323: 50 of the 53 released comparisons in each store; three are held out.
+    assert _oracles(runners.MRNA_TURNOVER_DATASETS) == {
+        "mrna_turnover_sun2013": 50,
+        "mrna_turnover_contrast_sun2013": 50,
+    }
     assert _oracles(runners.NATURAL_ISOLATE_RESPONSE_DATASETS) == {
         "isolate_growth_peter2018": 33985
     }
@@ -2500,7 +2503,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # INDUCTION_TIMECOURSE_DATASETS
         + 1  # POOLED_SORT_SEQ_DATASETS
         + 1  # FULL_LENGTH_SINGLE_CELL_DATASETS
-        + 1  # MRNA_TURNOVER_DATASETS
+        + 2  # MRNA_TURNOVER_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
     )
     assert all(

@@ -9,6 +9,7 @@ One record per stored comparison (50 of the 53 released) in BY4741: 46 kanMX del
 strains carry a ``KanMxDeletionPerturbation``, so ``perturbation`` is served; the four
 drug time points (1,10-phenanthroline and cycloheximide on the wild type) carry a
 ``SmallMoleculePerturbation``, so the environment-perturbation pair is served too.
+The contrast store is served by ``torchcell.adapters.sun2013_contrast_adapter``.
 """
 
 import os.path as osp

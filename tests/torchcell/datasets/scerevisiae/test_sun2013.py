@@ -1005,9 +1005,29 @@ def test_runner_dispatches_to_the_loader_gate_and_pins_the_registry_count(
     assert report.results[-1].name == "registry_count"
     assert report.results[-1].details == {"observed": 50, "expected": 50}
     assert report.passed
-    assert runners.run_mrna_turnover(str(tmp_path)) is True
+    contrast_root, _ = _built(tmp_path, contrast=True)
+    contrast_spec = runners.MRNA_TURNOVER_DATASETS["mrna_turnover_contrast_sun2013"]
+    assert contrast_spec["root"] == "data/torchcell/mrna_turnover_contrast_sun2013"
+    assert contrast_spec["expected_count"] == m.EXPECTED_RECORDS
+    assert contrast_spec["provenance"].sha256 == m.S5_SHA256
+    contrast_report = runners.verify_mrna_turnover_dataset(
+        "mrna_turnover_contrast_sun2013", str(tmp_path)
+    )
+    assert contrast_report.results[-1].name == "registry_count"
+    assert contrast_report.results[-1].details == {"observed": 50, "expected": 50}
+    # the synthetic release's Table S2 folds are not its per-ORF medians, so the
+    # cross-table L4 is the one rule the synthetic contrast store fails
+    assert [r.name for r in contrast_report.results if not r.passed] == [
+        "table_s2_folds_match_per_orf_median_folds"
+    ]
+    assert runners.run_mrna_turnover(str(tmp_path)) is False
     out = capsys.readouterr().out
     assert f"-> wrote {root / 'preprocess'}" in out
+    assert f"-> wrote {contrast_root / 'preprocess'}" in out
+    monkeypatch.delitem(
+        runners.MRNA_TURNOVER_DATASETS, "mrna_turnover_contrast_sun2013"
+    )
+    assert runners.run_mrna_turnover(str(tmp_path)) is True
 
     # a registry count the store does not have fails the family run
     monkeypatch.setitem(

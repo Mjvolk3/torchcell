@@ -5353,7 +5353,28 @@ MRNA_TURNOVER_DATASETS: dict[str, dict[str, Any]] = {
             ),
             page="Mol Cell 52:52 (doi:10.1016/j.molcel.2013.09.010); Tables S2 to S5",
         ),
-    }
+    },
+    "mrna_turnover_contrast_sun2013": {
+        "root": "data/torchcell/mrna_turnover_contrast_sun2013",
+        "verify_build_module": "torchcell.datasets.scerevisiae.sun2013",
+        # The same 50 stored comparisons, one MRNATurnoverContrastExperiment each,
+        # carrying the released sample-versus-reference statistics.
+        "expected_count": 50,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/sunGlobalAnalysisEukaryotic2013/si/"
+                "si2.xlsx, si3.txt, si4.txt and si5.txt (Mol Cell Tables S2 to S5)"
+            ),
+            citation_key="sunGlobalAnalysisEukaryotic2013",
+            sha256="e748ef78e406e4b8d49cf1a522eb3c210204c8920f3485415291b11fc8bf6289",
+            method=(
+                "cDTA (4sU labeling, microarrays): the eight contrast columns of "
+                "each of Tables S3 to S5 and the Table S2 global folds; one "
+                "MRNATurnoverContrastExperiment per stored comparison"
+            ),
+            page="Mol Cell 52:52 (doi:10.1016/j.molcel.2013.09.010); Tables S2 to S5",
+        ),
+    },
 }
 
 

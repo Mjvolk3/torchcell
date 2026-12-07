@@ -218,10 +218,10 @@ def _pins_from_constants(
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
         "SingleCellNaClGasch2017Dataset": lambda: dict(m.RAW_FILES),
-        "MrnaTurnoverSun2013Dataset": lambda: {
+        "MrnaTurnoverContrastSun2013Dataset": lambda: {
             rel.rsplit("/", 1)[-1]: sha for rel, sha in m.RAW_PINS.items()
         },
-        "MrnaTurnoverContrastSun2013Dataset": lambda: {
+        "MrnaTurnoverSun2013Dataset": lambda: {
             rel.rsplit("/", 1)[-1]: sha for rel, sha in m.RAW_PINS.items()
         },
     }

@@ -127,6 +127,7 @@ from torchcell.adapters import (
     Mormino2022Adapter,
     MorphologyCampos2018Adapter,
     MrnaFractionBalakrishnan2022Adapter,
+    MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Adapter,
     NadalRibellesPerturbSeq2025Adapter,
     Nguessan2025Adapter,
@@ -468,7 +469,10 @@ from torchcell.datasets.scerevisiae.sameith2015 import (
 from torchcell.datasets.scerevisiae.sgd import GeneEssentialitySgdDataset
 from torchcell.datasets.scerevisiae.smith2006 import FattyAcidSmith2006Dataset
 from torchcell.datasets.scerevisiae.smith2016 import CrispriChemgenSmith2016Dataset
-from torchcell.datasets.scerevisiae.sun2013 import MrnaTurnoverSun2013Dataset
+from torchcell.datasets.scerevisiae.sun2013 import (
+    MrnaTurnoverContrastSun2013Dataset,
+    MrnaTurnoverSun2013Dataset,
+)
 from torchcell.datasets.scerevisiae.synth_leth_db import (
     SynthLethalityYeastSynthLethDbDataset,
     SynthRescueYeastSynthLethDbDataset,
@@ -566,6 +570,7 @@ dataset_adapter_map: dict[type, type] = {
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.

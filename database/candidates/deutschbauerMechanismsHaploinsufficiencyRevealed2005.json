@@ -21,8 +21,8 @@
     },
     {
       "gate": "G3",
-      "outcome": "unmeasured",
-      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "outcome": "pass",
+      "reason": "4 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -63,7 +63,68 @@
       }
     ]
   },
-  "g3": null,
+  "g3": {
+    "citation_key": "deutschbauerMechanismsHaploinsufficiencyRevealed2005",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/OrfGeneData.txt",
+        "role": "raw_data",
+        "bytes": 920459,
+        "sha256_manifest": "e6674be3ff7899f1ee042d882203b4d16af08f84c0cd46f3d5c847aab022d79e",
+        "sha256_disk": "e6674be3ff7899f1ee042d882203b4d16af08f84c0cd46f3d5c847aab022d79e",
+        "retrieval_method": "internet_archive",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/OrfGeneData_ReadMe.txt",
+        "role": "data_description",
+        "bytes": 3442,
+        "sha256_manifest": "0aa5cd13d2121e8dece7f057b2a86a5d7bd691e29c9b5507479634ede9dbb363",
+        "sha256_disk": "0aa5cd13d2121e8dece7f057b2a86a5d7bd691e29c9b5507479634ede9dbb363",
+        "retrieval_method": "internet_archive",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/TagData.txt",
+        "role": "raw_data",
+        "bytes": 2567694,
+        "sha256_manifest": "2d24b494d88a84ec2ab7437cfd7c720a648af06e543511ff99b2f3a8a011a91f",
+        "sha256_disk": "2d24b494d88a84ec2ab7437cfd7c720a648af06e543511ff99b2f3a8a011a91f",
+        "retrieval_method": "internet_archive",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/TagData_ReadMe.txt",
+        "role": "data_description",
+        "bytes": 1673,
+        "sha256_manifest": "4e77323821315feb4c94efd03cc7911132b3a26d202967d55573fe18ca995b47",
+        "sha256_disk": "4e77323821315feb4c94efd03cc7911132b3a26d202967d55573fe18ca995b47",
+        "retrieval_method": "internet_archive",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
   "g4_key": {
     "doi": "10.1534/genetics.104.036871",
     "pmid": null,
@@ -80,5 +141,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-07",
-  "torchcell_commit": "d298d8b0f026ca31f2c7fa0fb7c7e6c4c71d7ddf"
+  "torchcell_commit": "251301ce31a8cc428a6f703ffcc486da00d706af"
 }

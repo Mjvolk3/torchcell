@@ -972,6 +972,8 @@ class _Sharifpoor2012Base(ExperimentDataset):
 class SdlSharifpoor2012Dataset(_Sharifpoor2012Base):
     """Table S3: kinase deletion x GST-ORF overexpression SGA scores (934 rows)."""
 
+    organism = Organism.scerevisiae
+
     def __init__(
         self, root: str = "data/torchcell/sdl_sharifpoor2012", **kwargs: Any
     ) -> None:
@@ -1050,6 +1052,8 @@ class SdlSharifpoor2012Dataset(_Sharifpoor2012Base):
 class SdlSpotAssaySharifpoor2012Dataset(_Sharifpoor2012Base):
     """Table S4: quantified spot-dilution confirmation of SDL pairs (626 of 691 rows)."""
 
+    organism = Organism.scerevisiae
+
     def __init__(
         self, root: str = "data/torchcell/sdl_spot_assay_sharifpoor2012", **kwargs: Any
     ) -> None:
@@ -1125,6 +1129,8 @@ class SdlSpotAssaySharifpoor2012Dataset(_Sharifpoor2012Base):
 @register_dataset
 class DmiSharifpoor2012Dataset(_Sharifpoor2012Base):
     """Table S7: kinome double-mutant SGA scores, |ε| >= 0.08 and P < 0.05 (7,427 rows)."""
+
+    organism = Organism.scerevisiae
 
     def __init__(
         self, root: str = "data/torchcell/dmi_sharifpoor2012", **kwargs: Any

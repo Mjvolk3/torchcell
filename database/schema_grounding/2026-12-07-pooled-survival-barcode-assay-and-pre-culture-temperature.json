@@ -1,0 +1,757 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-gibney2013",
+  "schema_change_records": [
+    "2026-12-07-pooled-survival-barcode-assay-and-pre-culture-temperature.json"
+  ],
+  "base_commit": "0476be4f04da41af4fd3543b5a61ee13b8bb7220",
+  "main_commit": "0476be4f04da41af4fd3543b5a61ee13b8bb7220",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "a0d2ad01-3115-46d3-99c2-95218f8aac67"
+  ],
+  "written_at": "2026-12-07T22:51:30+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "BiofuelTiterBrunk2016Dataset",
+    "Bloom2019Dataset",
+    "CampaignProteomeCarruthers2025Dataset",
+    "CellYieldDeChiara2022Dataset",
+    "CrisprMagicLian2019Dataset",
+    "CrisprPineneToleranceNiu2019Dataset",
+    "CrispriArrayYunus2026Dataset",
+    "CrispriChemgenChoe2025Dataset",
+    "CrispriChemgenSmith2016Dataset",
+    "CrispriDifferentialProteomeYunus2026Dataset",
+    "CrispriGeneFitnessWang2018Dataset",
+    "CrispriGuideFfaEnrichmentFang2025Dataset",
+    "CrispriGuideFitnessWang2018Dataset",
+    "CrispriKnockdownCui2018Dataset",
+    "CrispriKnockdownYunus2026Dataset",
+    "CrispriMormino2022Dataset",
+    "CrispriPanelProteomeYunus2026Dataset",
+    "CrispriScreenRousset2018Dataset",
+    "CrispriSegregantHale2024Dataset",
+    "DoublingTimeCaglar2017Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenAuesukaree2009Dataset",
+    "EnvChemgenCostanzo2021Dataset",
+    "EnvChemgenGirgis2009Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenMota2024Dataset",
+    "EnvChemgenNichols2011Dataset",
+    "EnvChemgenParsons2006Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "EnvChemgenShiver2016Dataset",
+    "EnvChemgenVanacloig2022Dataset",
+    "EnvChemgenWang2015Dataset",
+    "EnvChemgenWang2024Dataset",
+    "EnvChemgenWildenhain2015Dataset",
+    "EnvChemgenYoshikawa2009Dataset",
+    "EnvMetalTnseqRoyet2025Dataset",
+    "ExometaboliteBrunk2016Dataset",
+    "FattyAcidSmith2006Dataset",
+    "FitnessBrowserEcoliDataset",
+    "FitnessBrowserPutidaDataset",
+    "GeneEssentialityPrice2018EcoliDataset",
+    "GenomeArchitecturePuddu2019Dataset",
+    "GradedGeneEssentialityRoyet2025Dataset",
+    "GrowthRateCampos2018Dataset",
+    "GrowthRateChoe2019Dataset",
+    "GrowthRateLamoureux2023Dataset",
+    "GrowthRateS23Schmidt2016Dataset",
+    "GrowthRateSchmidt2016Dataset",
+    "GrowthYieldBaba2006Dataset",
+    "HetHillenmeyer2008Dataset",
+    "HomHillenmeyer2008Dataset",
+    "InductionTimecourseHackett2020Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsolateGrowthPeter2018Dataset",
+    "IsopentenolTiterFoo2014Dataset",
+    "IsoprenolSelectionMenasalvas2025Dataset",
+    "IsoprenolTiterBanerjee2024Dataset",
+    "IsoprenolTiterCarruthers2025Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "IsoprenolTiterYunus2026Dataset",
+    "IsoprenolToleranceLim2025Dataset",
+    "IsoprenylAcetateTiterKang2026Dataset",
+    "LactamGrowthRateThompson2019Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+    "MetaboliteProductionPhaseMenasalvas2025Dataset",
+    "MetabolomeBrunk2016Dataset",
+    "MismatchCrispriFitnessHawkins2020Dataset",
+    "MorphologyCampos2018Dataset",
+    "PhageRbTnseqMutalik2020Dataset",
+    "PineneFoldChangeNiu2019Dataset",
+    "ProteomeBrunk2016Dataset",
+    "ProteomeCarruthers2025Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeFoldChangeCarruthers2025Dataset",
+    "ProteomeFoldChangeLim2025Dataset",
+    "ProteomeLim2025Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomeMenasalvas2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "RbTnseqBorchert2023Dataset",
+    "RbTnseqBorchert2024Dataset",
+    "RbTnseqPrice2018EcoliDataset",
+    "RbTnseqTeteneva2024Dataset",
+    "RbTnseqWetmore2015Dataset",
+    "TfDeletionPseudobulkJackson2020Dataset",
+    "TranscriptionFactorKnockoutChoe2019Dataset",
+    "ValerolactamTiterThompson2019Dataset"
+  ],
+  "other_changes": [],
+  "symbols": [
+    {
+      "symbol": "PreCulture.temperature",
+      "kind": "field",
+      "definition_sha256": "6b2083c2818d1e18c28129ff022dc0db97025cd41a991db05171c431434556b1",
+      "present": true,
+      "family": [
+        "PreCulture"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "PreCulture.source_label",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.1935,
+            "fields": 0.0972,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0377
+          },
+          "rows": [
+            {
+              "id": "PreCulture.temperature|PreCulture.source_label|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "PreCulture.temperature",
+              "neighbor": "PreCulture.source_label",
+              "note": ""
+            },
+            {
+              "id": "PreCulture.temperature|PreCulture.source_label|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "temperature: Temperature | None = None -- the temperature the pre-culture step was held at, when it is part of the experimental design and differs from ``Environment.temperature``, which states the...",
+              "neighbor": "source_label: str | None = None -- the source's own token for this step, verbatim (e.g. '-5gen')",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PreCulture.duration_hours",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.1787,
+            "fields": 0.0821,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "PreCulture.temperature|PreCulture.duration_hours|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "PreCulture.temperature",
+              "neighbor": "PreCulture.duration_hours",
+              "note": ""
+            },
+            {
+              "id": "PreCulture.temperature|PreCulture.duration_hours|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "temperature: Temperature | None = None -- the temperature the pre-culture step was held at, when it is part of the experimental design and differs from ``Environment.temperature``, which states the...",
+              "neighbor": "duration_hours: float | None = None",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PreCulture.generations",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.1787,
+            "fields": 0.0821,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "PreCulture.temperature|PreCulture.generations|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "PreCulture.temperature",
+              "neighbor": "PreCulture.generations",
+              "note": ""
+            },
+            {
+              "id": "PreCulture.temperature|PreCulture.generations|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "temperature: Temperature | None = None -- the temperature the pre-culture step was held at, when it is part of the experimental design and differs from ``Environment.temperature``, which states the...",
+              "neighbor": "generations: float | None = None",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PreCulture.od600_at_transfer",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.1787,
+            "fields": 0.0821,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "PreCulture.temperature|PreCulture.od600_at_transfer|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "PreCulture.temperature",
+              "neighbor": "PreCulture.od600_at_transfer",
+              "note": ""
+            },
+            {
+              "id": "PreCulture.temperature|PreCulture.od600_at_transfer|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "temperature: Temperature | None = None -- the temperature the pre-culture step was held at, when it is part of the experimental design and differs from ``Environment.temperature``, which states the...",
+              "neighbor": "od600_at_transfer: float | None = None",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PreCulture.medium",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.1724,
+            "fields": 0.064,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "PreCulture.temperature|PreCulture.medium|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "PreCulture.temperature",
+              "neighbor": "PreCulture.medium",
+              "note": ""
+            },
+            {
+              "id": "PreCulture.temperature|PreCulture.medium|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "temperature: Temperature | None = None -- the temperature the pre-culture step was held at, when it is part of the experimental design and differs from ``Environment.temperature``, which states the...",
+              "neighbor": "medium: Media | None = None",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "Environment.temperature",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.6,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "PreCulture.temperature|Environment.temperature|same|name",
+              "category": "same",
+              "name": "name",
+              "new": "PreCulture.temperature",
+              "neighbor": "Environment.temperature",
+              "note": ""
+            },
+            {
+              "id": "PreCulture.temperature|Environment.temperature|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "temperature: Temperature | None = None -- the temperature the pre-culture step was held at, when it is part of the experimental design and differs from ``Environment.temperature``, which states the...",
+              "neighbor": "temperature: Temperature | None = None",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SgaTsAllelePerturbation.temperature_sensitive_allele_perturbation_type",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.088,
+            "fields": 0.0,
+            "names": 0.3519,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "PreCulture.temperature|SgaTsAllelePerturbation.temperature_sensitive_allele_perturbation_type|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "PreCulture.temperature",
+              "neighbor": "SgaTsAllelePerturbation.temperature_sensitive_allele_perturbation_type",
+              "note": ""
+            },
+            {
+              "id": "PreCulture.temperature|SgaTsAllelePerturbation.temperature_sensitive_allele_perturbation_type|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "temperature: Temperature | None = None -- the temperature the pre-culture step was held at, when it is part of the experimental design and differs from ``Environment.temperature``, which states the...",
+              "neighbor": "temperature_sensitive_allele_perturbation_type: str = 'SGA'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "PreCulture.temperature",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "It states the temperature of the culture step before treatment, a different physical fact from Environment.temperature (the treatment's own, 50 C in both Gibney experiments); no PreCulture field (medium, generations, duration_hours, od600_at_transfer, source_label) carries a temperature. The schema keeps temperature off the perturbation leaves, so the 30 C versus 37 C pre-treatment cannot go on PhysicalExposurePerturbation or EnvironmentPhysicalPerturbation, and writing it on Environment.temperature would change that field's meaning.",
+        "difference_rows": [
+          "PreCulture.temperature|Environment.temperature|different|definition",
+          "PreCulture.temperature|PreCulture.medium|different|definition",
+          "PreCulture.temperature|PreCulture.duration_hours|different|definition",
+          "PreCulture.temperature|PreCulture.source_label|different|definition"
+        ],
+        "also_read": [
+          "PreCulture",
+          "PreCultureSource",
+          "Temperature",
+          "TemperatureUnit",
+          "Environment",
+          "CultureEnvironment",
+          "CultureGrowthPhase",
+          "PhysicalExposurePerturbation",
+          "EnvironmentPhysicalPerturbation",
+          "PhysicalFactor"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "AssayType.pooled_survival_barcode",
+      "kind": "enum_member",
+      "definition_sha256": "67c5c026dea681f28237d8ea13373c63914fffce578b05e084d14124c7c5b72b",
+      "present": true,
+      "family": [
+        "AssayType"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "AssayType",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType|member|pooled_competitive_growth_barcode",
+              "category": "member",
+              "name": "pooled_competitive_growth_barcode",
+              "new": "",
+              "neighbor": "'pooled_competitive_growth_barcode'",
+              "note": "pooled competitive growth read out by molecular barcodes (HIP/HOP, Bar-seq)."
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType|member|colony_size_array",
+              "category": "member",
+              "name": "colony_size_array",
+              "new": "",
+              "neighbor": "'colony_size_array'",
+              "note": "pinned colony-size array (SGA / condition-SGA)."
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType|member|spot_dilution",
+              "category": "member",
+              "name": "spot_dilution",
+              "new": "",
+              "neighbor": "'spot_dilution'",
+              "note": "serial-dilution spot growth on plates."
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType|member|halo_zone",
+              "category": "member",
+              "name": "halo_zone",
+              "new": "",
+              "neighbor": "'halo_zone'",
+              "note": "halo / zone-of-inhibition (disk-diffusion) assay."
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType|member|liquid_od_growth",
+              "category": "member",
+              "name": "liquid_od_growth",
+              "new": "",
+              "neighbor": "'liquid_od_growth'",
+              "note": "liquid-culture optical-density growth curve / MIC."
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType|member|biosensor_readout",
+              "category": "member",
+              "name": "biosensor_readout",
+              "new": "",
+              "neighbor": "'biosensor_readout'",
+              "note": "a biosensor / reporter signal (e.g. fluorescence)."
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType|member|other",
+              "category": "member",
+              "name": "other",
+              "new": "",
+              "neighbor": "'other'",
+              "note": "a measured assay not covered above (record detail in ``units``)."
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType|only_new|pooled_survival_barcode",
+              "category": "only_new",
+              "name": "pooled_survival_barcode",
+              "new": "'pooled_survival_barcode'",
+              "neighbor": "",
+              "note": "a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each str..."
+            }
+          ]
+        },
+        {
+          "neighbor": "AssayType.pooled_competitive_growth_barcode",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3315,
+            "fields": 0.19,
+            "names": 0.3548,
+            "bases": 1.0,
+            "doc": 0.1051
+          },
+          "rows": [
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType.pooled_competitive_growth_barcode|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssayType.pooled_survival_barcode",
+              "neighbor": "AssayType.pooled_competitive_growth_barcode",
+              "note": ""
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType.pooled_competitive_growth_barcode|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "pooled_survival_barcode = 'pooled_survival_barcode' -- a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each strain's...",
+              "neighbor": "pooled_competitive_growth_barcode = 'pooled_competitive_growth_barcode' -- pooled competitive growth read out by molecular barcodes (HIP/HOP, Bar-seq).",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssayType.liquid_od_growth",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1556,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0225
+          },
+          "rows": [
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType.liquid_od_growth|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssayType.pooled_survival_barcode",
+              "neighbor": "AssayType.liquid_od_growth",
+              "note": ""
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|AssayType.liquid_od_growth|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "pooled_survival_barcode = 'pooled_survival_barcode' -- a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each strain's...",
+              "neighbor": "liquid_od_growth = 'liquid_od_growth' -- liquid-culture optical-density growth curve / MIC.",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledBarcodeMpraPhenotype",
+          "origin": "#1440",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2519,
+            "fields": 0.0,
+            "names": 0.4364,
+            "bases": 0.0,
+            "doc": 0.0675
+          },
+          "rows": [
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledBarcodeMpraPhenotype@#1440|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssayType.pooled_survival_barcode",
+              "neighbor": "PooledBarcodeMpraPhenotype",
+              "note": ""
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledBarcodeMpraPhenotype@#1440|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "pooled_survival_barcode = 'pooled_survival_barcode' -- a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each strain's...",
+              "neighbor": "class PooledBarcodeMpraPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'rna_count'\n  label_statistic_name: str | None = None\n  rna_count: int | None\n  dna_count: i...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledBarcodeMpraExperiment",
+          "origin": "#1440",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2403,
+            "fields": 0.0,
+            "names": 0.4364,
+            "bases": 0.0,
+            "doc": 0.0442
+          },
+          "rows": [
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledBarcodeMpraExperiment@#1440|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssayType.pooled_survival_barcode",
+              "neighbor": "PooledBarcodeMpraExperiment",
+              "note": ""
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledBarcodeMpraExperiment@#1440|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "pooled_survival_barcode = 'pooled_survival_barcode' -- a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each strain's...",
+              "neighbor": "class PooledBarcodeMpraExperiment(Experiment, ModelStrict)\n  experiment_type: str = 'pooled_barcode_mpra'\n  genotype: Genotype | list[Genotype,]\n  phenotype: PooledBarcodeMpraPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledBarcodeMpraExperimentReference",
+          "origin": "#1440",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2327,
+            "fields": 0.0,
+            "names": 0.4364,
+            "bases": 0.0,
+            "doc": 0.029
+          },
+          "rows": [
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledBarcodeMpraExperimentReference@#1440|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssayType.pooled_survival_barcode",
+              "neighbor": "PooledBarcodeMpraExperimentReference",
+              "note": ""
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledBarcodeMpraExperimentReference@#1440|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "pooled_survival_barcode = 'pooled_survival_barcode' -- a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each strain's...",
+              "neighbor": "class PooledBarcodeMpraExperimentReference(ExperimentReference, ModelStrict)\n  experiment_reference_type: str = 'pooled_barcode_mpra'\n  phenotype_reference: PooledBarcodeMpraPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SampleUnit.pooled",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1277,
+            "fields": 0.1538,
+            "names": 0.2953,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "AssayType.pooled_survival_barcode|SampleUnit.pooled|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssayType.pooled_survival_barcode",
+              "neighbor": "SampleUnit.pooled",
+              "note": ""
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|SampleUnit.pooled|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "pooled_survival_barcode = 'pooled_survival_barcode' -- a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each strain's...",
+              "neighbor": "pooled = 'pooled'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterPhenotype",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1048,
+            "fields": 0.0,
+            "names": 0.1535,
+            "bases": 0.0,
+            "doc": 0.0562
+          },
+          "rows": [
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledGrowthSelectionReporterPhenotype@#1458|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssayType.pooled_survival_barcode",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledGrowthSelectionReporterPhenotype@#1458|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "pooled_survival_barcode = 'pooled_survival_barcode' -- a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each strain's...",
+              "neighbor": "class PooledGrowthSelectionReporterPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'log2_growth_rate'\n  label_statistic_name: str | None = 'log2_growth_rate_se'\n  ...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledSortSeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1013,
+            "fields": 0.0,
+            "names": 0.1618,
+            "bases": 0.0,
+            "doc": 0.0407
+          },
+          "rows": [
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledSortSeqExpressionPhenotype|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssayType.pooled_survival_barcode",
+              "neighbor": "PooledSortSeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledSortSeqExpressionPhenotype|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "pooled_survival_barcode = 'pooled_survival_barcode' -- a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each strain's...",
+              "neighbor": "class PooledSortSeqExpressionPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'expression_level'\n  label_statistic_name: str | None = 'expression_level_se'\n  expres...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledSortSeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0936,
+            "fields": 0.0,
+            "names": 0.1618,
+            "bases": 0.0,
+            "doc": 0.0255
+          },
+          "rows": [
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledSortSeqExpressionExperiment|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "AssayType.pooled_survival_barcode",
+              "neighbor": "PooledSortSeqExpressionExperiment",
+              "note": ""
+            },
+            {
+              "id": "AssayType.pooled_survival_barcode|PooledSortSeqExpressionExperiment|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "pooled_survival_barcode = 'pooled_survival_barcode' -- a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each strain's...",
+              "neighbor": "class PooledSortSeqExpressionExperiment(Experiment, ModelStrict)\n  experiment_type: str = 'pooled_sort_seq_expression'\n  genotype: Genotype | list[Genotype,]\n  phenotype: PooledSortSeqExpressionPhe...",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "AssayType.pooled_survival_barcode",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "AssayType states how the readout was physically made, and its only barcode member asserts competitive GROWTH in the treated culture over generations. Here a pool is held under a lethal treatment in which nothing grows, survivors are recovered as colonies on a permissive plate and then barcode-counted, so reusing pooled_competitive_growth_barcode would assert a false procedure and `other` would leave it untyped; no MeasurementType member or other class states survival versus growth (the LifeCycle viability members are flow-cytometry stains of single strains, a different technology).",
+        "difference_rows": [
+          "AssayType.pooled_survival_barcode|AssayType|only_new|pooled_survival_barcode",
+          "AssayType.pooled_survival_barcode|AssayType.pooled_competitive_growth_barcode|different|definition",
+          "AssayType.pooled_survival_barcode|AssayType.liquid_od_growth|different|definition"
+        ],
+        "also_read": [
+          "AssayType",
+          "MeasurementType",
+          "EnvironmentResponsePhenotype",
+          "SampleUnit",
+          "PooledSortSeqExpressionPhenotype",
+          "PooledSortSeqExpressionExperiment",
+          "LifeCycleMeasurementType",
+          "LifeCycleAssay",
+          "PhysicalExposurePerturbation",
+          "SyntheticLethalityPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

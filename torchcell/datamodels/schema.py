@@ -5068,6 +5068,11 @@ class ReleasedKind(StrEnum):
       respective gene function, were considered"; #910), or a mapped insertion whose
       site the release carries (Goodall 2018). The paper's Methods state the class,
       since a pooled release labels each row by its gene alone.
+    - ``fluorescent_protein_tag``: a fluorescent protein fused in frame to the product
+      at the gene's own locus, a reporter of the product's abundance or location rather
+      than a purification handle (Kofoed 2015: "LSM1-GFP::HIS3MX from the yeast GFP
+      collection", the marker of P-bodies the screen scores). Distinct from
+      ``affinity_tag``, whose fused peptide is an affinity handle.
     - ``crispr_interference``: a dead-Cas repressor is guided to the gene; the record
       carries its construct in ``crispr``.
     - ``crispr_activation``: a dead-Cas activator is guided to the gene; the record
@@ -5086,6 +5091,7 @@ class ReleasedKind(StrEnum):
     transposon_insertion = "transposon_insertion"
     crispr_interference = "crispr_interference"
     crispr_activation = "crispr_activation"
+    fluorescent_protein_tag = "fluorescent_protein_tag"  # Kofoed 2015 (additive)
 
 
 RELEASED_KIND_SO: dict[ReleasedKind, tuple[str, str]] = {
@@ -5099,6 +5105,7 @@ RELEASED_KIND_SO: dict[ReleasedKind, tuple[str, str]] = {
     ReleasedKind.transposon_insertion: ("SO:0001218", "transgenic_insertion"),
     ReleasedKind.crispr_interference: ("SO:0001998", "sgRNA"),
     ReleasedKind.crispr_activation: ("SO:0001998", "sgRNA"),
+    ReleasedKind.fluorescent_protein_tag: ("SO:0001218", "transgenic_insertion"),
 }
 """Sequence Ontology mechanism of each released kind, every pair one the schema
 already pins: the deletion leaves' ``deletion``, the marked-allele, degron and
@@ -10042,6 +10049,18 @@ class MeasurementType(StrEnum):
       reader's own scale and unnormalized. Distinct from ``growth_rate`` (a rate fitted
       over a curve; this is one end-point reading), from ``cell_yield`` (a cell count,
       not an absorbance) and from ``colony_size`` (a solid-plate image measure).
+    - ``barcode_intensity``: ABSOLUTE normalized hybridization signal of ONE molecular
+      barcode (an uptag or a downtag) of one strain on a barcode microarray, read from
+      the genomic DNA of a pooled sample and released on the array's own intensity
+      scale, before any ratio is taken (Kofoed 2015 Table S4: each ts allele's uptag
+      and downtag "normalized signal intensity" in the array scrapate and after 20
+      generations of pooled growth, beside the same tag's control intensity). Distinct
+      from ``log2_ratio`` (the treatment-over-control ratio a consumer may compute from
+      two such intensities; the release states the two numbers, not their ratio), from
+      ``optical_density`` (an absorbance of a culture, not a per-strain signal) and
+      from ``relative_fitness`` (a fitted growth rate). The number confounds the
+      strain's abundance in the pool with whether its barcode is intact, which is why
+      it is never read as a fitness without its control.
     """
 
     log2_ratio = "log2_ratio"
@@ -10059,6 +10078,7 @@ class MeasurementType(StrEnum):
     cell_yield = "cell_yield"  # De Chiara 2022 (additive)
     relative_fitness = "relative_fitness"  # Hale 2024
     optical_density = "optical_density"  # Baba 2006 Table 3 (additive, #927)
+    barcode_intensity = "barcode_intensity"  # Kofoed 2015 Table S4 (additive)
 
 
 class ResponseCategory(StrEnum):
@@ -10137,6 +10157,9 @@ ABSOLUTE_MEASUREMENT_TYPES: frozenset[MeasurementType] = frozenset(
         MeasurementType.colony_size,
         MeasurementType.cell_yield,  # De Chiara 2022: cells per colony population
         MeasurementType.optical_density,  # Baba 2006 Table 3: end-point OD600 (#927)
+        # Kofoed 2015 Table S4: a barcode's array intensity; the reference states
+        # the same barcode's control intensity, not a centered 0.
+        MeasurementType.barcode_intensity,
     }
 )
 # --------------------------------------------------------------------------- #

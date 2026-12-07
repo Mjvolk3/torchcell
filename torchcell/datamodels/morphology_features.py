@@ -81,10 +81,16 @@ class MorphologyFeatureGroup(StrEnum):
     - ``cell_cycle``: a cell-cycle feature derived from the same images (a constriction
       correlation, a nucleoid-constriction intercept, an inferred relative timing, or the
       fraction of cells in a nucleoid state).
+    - ``subcellular_structure``: the presence of a cytologically scored structure inside
+      the imaged cells, read through a fluorescent marker rather than from the cell's
+      outline (Kofoed 2015 Table S5: the share of cells with Lsm1-GFP foci, which the
+      paper calls P-bodies). The source's table has one feature and no group heading,
+      so the group is named for what the feature is.
     """
 
     morphological = "morphological"
     cell_cycle = "cell_cycle"
+    subcellular_structure = "subcellular_structure"
 
 
 class MorphologyStatistic(StrEnum):
@@ -460,10 +466,45 @@ CAMPOS2018_MORPHOLOGY_ASSAY = MorphologyAssay(
     features=CAMPOS2018_MORPHOLOGY_FEATURES,
 )
 
-#: Every bacterial morphology assay a phenotype record may name. An assay is added here
+# --------------------------------------------------------------------------- #
+# Kofoed 2015: the Lsm1-GFP P-body formation screen of the ts allele collection
+# --------------------------------------------------------------------------- #
+#: The one feature column of Kofoed 2015 Table S5, keyed by its header verbatim.
+KOFOED2015_PBODY_SYMBOL = "Percent of cells with P-bodies"
+
+KOFOED2015_PBODY_FEATURES: tuple[MorphologyFeature, ...] = (
+    MorphologyFeature(
+        symbol=KOFOED2015_PBODY_SYMBOL,
+        name="Percent of cells with P-bodies",
+        group=MorphologyFeatureGroup.subcellular_structure,
+        statistic=MorphologyStatistic.fraction_of_cells,
+        note="a FRACTION despite the word percent in the header: the released cells "
+        "lie in [0.1525, 0.9804] (the workbook formats them as percentages), so "
+        "'Percent' is part of the name and not a unit. The denominator is the row's "
+        "own 'N' column, the cells counted for that strain, carried on the record as "
+        "n_samples with sample_unit cell. A cell is scored as having P-bodies when it "
+        "shows Lsm1-GFP foci in a medial focal plane after 2 hr at 37 C",
+    ),
+)
+
+KOFOED2015_PBODY_ASSAY = MorphologyAssay(
+    name="kofoed2015_lsm1_gfp_pbody",
+    description=(
+        "Live-cell fluorescence imaging of haploid yeast carrying Lsm1-GFP and one "
+        "temperature-sensitive allele of an essential gene, at 100x in a medial focal "
+        "plane after a 2 hr shift from 25 C to 37 C, scored by eye for the share of "
+        "cells with Lsm1-GFP foci (Kofoed et al. 2015, G3 5:1879-1887). The vocabulary "
+        "is the one feature column of Table S5, 'Results of Lsm1-GFP P-body formation "
+        "screen', keyed by its header."
+    ),
+    features=KOFOED2015_PBODY_FEATURES,
+)
+
+#: Every morphology assay a phenotype record may name. An assay is added here
 #: with its own vocabulary; nothing widens an existing one.
 MORPHOLOGY_ASSAYS: dict[str, MorphologyAssay] = {
-    CAMPOS2018_MORPHOLOGY_ASSAY.name: CAMPOS2018_MORPHOLOGY_ASSAY
+    CAMPOS2018_MORPHOLOGY_ASSAY.name: CAMPOS2018_MORPHOLOGY_ASSAY,
+    KOFOED2015_PBODY_ASSAY.name: KOFOED2015_PBODY_ASSAY,
 }
 
 
@@ -481,6 +522,9 @@ def morphology_assay(name: str) -> MorphologyAssay:
 __all__ = [
     "CAMPOS2018_MORPHOLOGY_ASSAY",
     "CAMPOS2018_MORPHOLOGY_FEATURES",
+    "KOFOED2015_PBODY_ASSAY",
+    "KOFOED2015_PBODY_FEATURES",
+    "KOFOED2015_PBODY_SYMBOL",
     "MORPHOLOGY_ASSAYS",
     "MorphologyAssay",
     "MorphologyFeature",

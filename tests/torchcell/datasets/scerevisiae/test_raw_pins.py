@@ -145,6 +145,10 @@ def _pins_from_constants(
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
         },
+        "BarcodeIntensityKofoed2015Dataset": lambda: {
+            m.TABLE_S4_NAME: m.TABLE_S4_SHA256
+        },
+        "PBodyKofoed2015Dataset": lambda: {m.TABLE_S5_NAME: m.TABLE_S5_SHA256},
         "EnvChemgenMota2024Dataset": lambda: {
             spec["filename"]: spec["sha256"] for spec in m._ACID_SPECS
         },

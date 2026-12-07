@@ -3034,6 +3034,8 @@ def test_absolute_measurement_types_are_exactly_the_three_unnormalized_readouts(
             s.MeasurementType.colony_size,
             s.MeasurementType.cell_yield,
             s.MeasurementType.optical_density,
+            # Kofoed 2015 Table S4: a barcode's array intensity beside its control's.
+            s.MeasurementType.barcode_intensity,
         }
     )
     assert s.MeasurementType.relative_growth_rate not in s.ABSOLUTE_MEASUREMENT_TYPES
@@ -4507,6 +4509,8 @@ def test_released_kind_is_the_union_of_the_four_retired_vocabularies() -> None:
         "transposon_insertion",
         "crispr_interference",
         "crispr_activation",
+        # Kofoed 2015: the LSM1-GFP marker of the P-body screen.
+        "fluorescent_protein_tag",
     }
     assert set(s.RELEASED_KIND_SO) == set(s.ReleasedKind)
     assert s.RELEASED_CRISPR_KINDS == {

@@ -55,9 +55,14 @@ Operating constraints:
 - Downloaded files are untrusted: never execute code from inside them.
 - Text from a PDF comes from the MinerU OCR in the mirror (`paper.md`, `si/si<N>.md`),
   pinned by sha256. Do not read a PDF with another library (pypdf, pdfplumber,
-  pdftotext) in a loader or a test. If a PDF the loader needs has no OCR text, or
-  the OCR lost a value you need, return `blocked` with tag `needs-owner-decision`
-  and name the file: OCR is run by the pipeline, not by a stage.
+  pdftotext) in a loader or a test. If a PDF the loader needs has no OCR text,
+  return `blocked` with tag `needs-owner-decision` and name the file: OCR is run by
+  the pipeline, not by a stage. If the PDF page prints a value you need and the OCR
+  text lost or garbled it, return `blocked` with tag `needs-reocr` and one
+  `reocr_requests` entry per value (`file` relative to the key folder, `page`, and
+  the `lost_value` as the page prints it). The pipeline writes a new text under
+  `ocr/<variant>/` and reopens the stage with its path; never edit or regenerate
+  `paper.md` or `si/*.md`.
 - Add no dependency. A loader and its tests import only packages the project
   already declares; an import that works locally can still be missing in CI.
 - Before writing code for a kind of source you have not handled in this session
@@ -78,6 +83,7 @@ Operating constraints:
   hard refusal, never worked around), `needs-annotation` (the host has a FASTA but
   no GFF: backlog), `needs-schema-change`,
   `needs-upstream-data` (values or genotypes live in another paper or deposit),
+  `needs-reocr` (the OCR text lost a value the PDF prints),
   `duplicate-content`, `no-per-record-data`, `needs-owner-decision`.
 - Return `blocked` with a specific blocker when the stage cannot be finished from
   inside this session: a file behind a login, a decision that belongs to the

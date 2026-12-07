@@ -120,18 +120,16 @@ def ensure_mirrored(
 
 
 def ocr_pdfs(
-    pdfs: list[Path],
-    config: OcrConfig,
-    *,
-    force: bool = False,
-    run: Callable[..., Path] = ocr_pdf,
+    pdfs: list[Path], config: OcrConfig, *, run: Callable[..., Path] = ocr_pdf
 ) -> list[tuple[Path, str]]:
-    """OCR each PDF to markdown beside it, one at a time on the slurm-given GPU.
+    """OCR each PDF without markdown to markdown beside it, on the slurm-given GPU.
 
-    A PDF whose ``<stem>.md`` exists is skipped unless ``force``. Each PDF is its
-    own MinerU process, so a failure is reported for that PDF and the rest go on.
-    Outside a slurm allocation nothing runs: the caller is told to use
-    ``srun --gres=gpu:1``.
+    A PDF whose ``<stem>.md`` exists is always skipped: loaders pin quotes by that
+    file's sha256, so it is never rewritten. A second OCR of such a PDF goes into a
+    versioned directory instead (``python -m torchcell.onboarding reocr``,
+    :mod:`torchcell.onboarding.reocr`). Each PDF is its own MinerU process, so a
+    failure is reported for that PDF and the rest go on. Outside a slurm allocation
+    nothing runs: the caller is told to use ``srun --gres=gpu:1``.
     """
     if "SLURM_JOB_ID" not in os.environ:
         raise SystemExit(
@@ -142,8 +140,8 @@ def ocr_pdfs(
         os.environ["TORCHCELL_MINERU_PYTHON"] = config.mineru_python
     outcomes: list[tuple[Path, str]] = []
     for pdf in pdfs:
-        if pdf.with_suffix(".md").exists() and not force:
-            outcomes.append((pdf, "skipped: markdown exists"))
+        if pdf.with_suffix(".md").exists():
+            outcomes.append((pdf, "skipped: markdown exists; re-OCR with `reocr`"))
             continue
         with ocr_lock():
             try:

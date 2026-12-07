@@ -8,14 +8,19 @@ from pathlib import Path
 
 import pytest
 
-from torchcell.onboarding.__main__ import read_batch, reopen, status_line
+from torchcell.onboarding import reocr
+from torchcell.onboarding.__main__ import read_batch, reocr_command, reopen, status_line
+from torchcell.onboarding.config import OcrConfig, PipelineConfig
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
+    ReocrRecord,
+    ReocrRequest,
     StageName,
     StageStatus,
     load_run,
     now,
+    save_run,
 )
 
 
@@ -87,3 +92,88 @@ def test_reopen_records_when_so_the_gate_check_can_ask_for_a_new_verdict() -> No
     reopen(run, StageName.loader)
     stamp = load_run("boer2010").stages[StageName.loader].reopened_at
     assert stamp is not None and before <= stamp <= now()
+
+
+def test_reocr_command_submits_records_and_reopens_the_next_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = blocked_run()
+    run.citation_key = "boerKey2010"
+    for name in (StageName.gate, StageName.raw):
+        run.stages[name].status = StageStatus.passed
+    save_run(run)
+    submitted: list[tuple[ReocrRequest, StageName, str, int]] = []
+
+    def fake_submit(
+        run: CandidateRun,
+        request: ReocrRequest,
+        stage: StageName,
+        config: OcrConfig,
+        *,
+        method: str,
+        dpi: int,
+    ) -> ReocrRecord:
+        submitted.append((request, stage, method, dpi))
+        return ReocrRecord(
+            request=request,
+            stage=stage,
+            method=method,
+            dpi=dpi,
+            tier="standard",
+            variant=f"mineru-4.2.3-standard-{method}-dpi{dpi}",
+            job=8700,
+            log="/log/reocr_8700.log",
+            submitted_at="t",
+        )
+
+    monkeypatch.setattr(reocr, "submit_reocr", fake_submit)
+    request = ReocrRequest(file="paper.pdf", page=2, lost_value="leu2 delta 1")
+    said = reocr_command("boer2010", request, PipelineConfig(), None, "ocr", 400)
+    assert said == (
+        "re-OCR of paper.pdf into ocr/mineru-4.2.3-standard-ocr-dpi400 submitted as "
+        "slurm job 8700 (/log/reocr_8700.log); loader pending until it ends"
+    )
+    assert submitted == [(request, StageName.loader, "ocr", 400)]
+    saved = load_run("boer2010")
+    assert [r.job for r in saved.reocr] == [8700]
+    loader = saved.stages[StageName.loader]
+    assert (loader.status, loader.session_id, loader.attempts) == (
+        StageStatus.pending,
+        None,
+        0,
+    )
+
+
+def test_reocr_command_leaves_the_stage_blocked_when_sbatch_refuses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    save_run(blocked_run())
+
+    def refused(
+        run: CandidateRun,
+        request: ReocrRequest,
+        stage: StageName,
+        *a: object,
+        **k: object,
+    ) -> ReocrRecord:
+        return ReocrRecord(
+            request=request,
+            stage=stage,
+            method="ocr",
+            dpi=300,
+            tier="standard",
+            variant="v",
+            submitted_at="t",
+            error="sbatch failed: invalid gres",
+            surfaced=True,
+        )
+
+    monkeypatch.setattr(reocr, "submit_reocr", refused)
+    request = ReocrRequest(file="paper.pdf", page=2, lost_value="x")
+    said = reocr_command(
+        "boer2010", request, PipelineConfig(), StageName.loader, "ocr", 300
+    )
+    assert said == "not submitted: sbatch failed: invalid gres"
+    saved = load_run("boer2010")
+    assert saved.stages[StageName.loader].status is StageStatus.blocked
+    assert saved.reocr[0].error == "sbatch failed: invalid gres"

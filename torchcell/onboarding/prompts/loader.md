@@ -10,7 +10,9 @@ adapter is the next stage; do not do it here.
    need.
 2. Write the loader under `torchcell/datasets/{organism}/` reading from `{raw_dir}`.
    Every schema value that is not a released column is a `SourcedValue` with a
-   verbatim quote and sha256, or a typed `ProvenanceGap`.
+   verbatim quote and sha256, or a typed `ProvenanceGap`. A quote from a re-OCR'd
+   text sets `source_uri` to its path under the key folder
+   (`ocr/<variant>/paper.md`) and `sha256` to that file's hash.
    Schema symbols other open dataset pull requests already add (symbol, kinds,
    pull request), read when this batch started:
 

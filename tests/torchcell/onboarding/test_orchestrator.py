@@ -4,22 +4,28 @@
 """The stage loop, driven by a fake runner and fake checks."""
 
 import os
+import subprocess
 import time
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from torchcell.onboarding import orchestrator, stages
+from torchcell.literature.manifest import ProcessingRecord
+from torchcell.literature.ocr_backfill import VersionedOcrEntry, VersionedOcrLedger
+from torchcell.onboarding import orchestrator, stages, supplements
 from torchcell.onboarding.accounts import AccountBudget, AccountPool
 from torchcell.onboarding.claude import ClaudeResult
 from torchcell.onboarding.config import PipelineConfig
+from torchcell.onboarding.reocr import request_reocr
 from torchcell.onboarding.run_ledger import read_events
 from torchcell.onboarding.schema_digest import OpenRecord, OpenSymbol
 from torchcell.onboarding.stages import CheckResult, Stage
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
+    ReocrRecord,
+    ReocrRequest,
     StageName,
     StageOutcome,
     StageStatus,
@@ -83,7 +89,9 @@ def fake_stages(checks: dict[StageName, list[bool]]) -> tuple[Stage, ...]:
 
 
 def context(
-    runner: FakeRunner, sleeps: list[float] | None = None
+    runner: FakeRunner,
+    sleeps: list[float] | None = None,
+    reocr: orchestrator.ReocrStep = request_reocr,
 ) -> orchestrator.Context:
     config = PipelineConfig.model_validate({"limits": {"launch_interval_s": 0}})
     return orchestrator.Context(
@@ -97,6 +105,7 @@ def context(
         root_free_gb=lambda: 100.0,
         schema_records=lambda: [],
         evidence=lambda run: "evidence sweep: 0 leads",
+        reocr=reocr,
     )
 
 
@@ -893,3 +902,186 @@ def test_without_a_sweep_a_no_data_block_stands(
     run = orchestrator.advance(make_run(), context(runner))
     assert len(runner.calls) == 1
     assert run.stages[StageName.gate].status is StageStatus.blocked
+
+
+REOCR_REQUEST = ReocrRequest(file="paper.pdf", page=2, lost_value="leu2 delta 1")
+
+REOCR_BLOCKED = {
+    "status": "blocked",
+    "summary": "the OCR lost the allele",
+    "blockers": ["paper.md lost the delta of leu2 delta 1"],
+    "blocker_tags": ["needs-reocr"],
+    "reocr_requests": [REOCR_REQUEST.model_dump()],
+}
+
+
+def reocr_record(**fields: Any) -> ReocrRecord:
+    base: dict[str, Any] = {
+        "request": REOCR_REQUEST,
+        "stage": StageName.gate,
+        "method": "ocr",
+        "dpi": 300,
+        "tier": "standard",
+        "variant": "mineru-4.2.3-standard-ocr-dpi300",
+        "job": 8700,
+        "log": "/log/reocr_8700.log",
+        "submitted_at": "t",
+    }
+    return ReocrRecord.model_validate({**base, **fields})
+
+
+def test_a_needs_reocr_block_submits_the_request_and_reopens_the_stage(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The pipeline, not the session, submits; the stage ends pending with a fresh
+    session, and the blocked outcome stays until a new session replaces it.
+    """
+    monkeypatch.setattr(
+        stages, "STAGES", fake_stages({StageName.mirror: [True], StageName.gate: []})
+    )
+    asked: list[tuple[StageName, StageOutcome]] = []
+
+    def fake_reocr(
+        run: CandidateRun, stage: StageName, outcome: StageOutcome, ocr: Any
+    ) -> tuple[bool, str]:
+        asked.append((stage, outcome))
+        run.reocr.append(reocr_record())
+        return True, "re-OCR of paper.pdf submitted as slurm job 8700"
+
+    runner = FakeRunner([result(REOCR_BLOCKED)])
+    run = orchestrator.advance(make_run(), context(runner, reocr=fake_reocr))
+
+    gate = run.stages[StageName.gate]
+    assert [(s, o.reocr_requests) for s, o in asked] == [
+        (StageName.gate, [REOCR_REQUEST])
+    ]
+    assert (gate.status, gate.session_id, gate.attempts) == (
+        StageStatus.pending,
+        None,
+        0,
+    )
+    assert gate.check_message == (
+        "paper.md lost the delta of leu2 delta 1 "
+        "(re-OCR: re-OCR of paper.pdf submitted as slurm job 8700)"
+    )
+    assert gate.outcome is not None and gate.outcome.status == "blocked"
+    assert load_run("albert2018").reocr[0].job == 8700
+    reocr_checks = [e.message for e in read_events() if e.status == "reocr"]
+    assert reocr_checks == ["re-OCR of paper.pdf submitted as slurm job 8700"]
+
+
+def test_a_reocr_request_that_raises_leaves_the_stage_blocked_with_why(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages, "STAGES", fake_stages({StageName.mirror: [True], StageName.gate: []})
+    )
+
+    def raising(*args: Any) -> tuple[bool, str]:
+        raise RuntimeError("Unable to contact slurm controller")
+
+    runner = FakeRunner([result(REOCR_BLOCKED)])
+    run = orchestrator.advance(make_run(), context(runner, reocr=raising))
+    gate = run.stages[StageName.gate]
+    assert gate.status is StageStatus.blocked
+    assert gate.check_message.endswith(
+        "(re-OCR: re-OCR request raised RuntimeError: Unable to contact slurm "
+        "controller)"
+    )
+
+
+def test_a_stage_waits_on_its_reocr_job_then_starts_fresh_with_the_new_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        fake_stages({StageName.mirror: [True], StageName.gate: [True]}),
+    )
+    answers = iter([True, False])
+    monkeypatch.setattr(
+        supplements,
+        "run_command",
+        lambda cmd, env: subprocess.CompletedProcess(
+            cmd, 0, "8700\n" if next(answers) else "", ""
+        ),
+    )
+    run = make_run()
+    run.reocr = [reocr_record()]
+    runner = FakeRunner([result(DONE)])
+
+    orchestrator.advance(run, context(runner))
+    gate = run.stages[StageName.gate]
+    assert gate.status is StageStatus.pending
+    assert gate.check_message == (
+        "re-OCR of paper.pdf running in slurm job 8700 (/log/reocr_8700.log)"
+    )
+    assert runner.calls == []
+
+    # The job wrote its text: the ledger entry is what the hold reads.
+    key = Path(os.environ["DATA_ROOT"]) / "torchcell-library" / "k"
+    markdown = key / "ocr" / "mineru-4.2.3-standard-ocr-dpi300" / "paper.md"
+    markdown.parent.mkdir(parents=True)
+    markdown.write_text("leu2 $\\Delta$ 1\n")
+    ledger = VersionedOcrLedger(
+        citation_key="k",
+        variant="mineru-4.2.3-standard-ocr-dpi300",
+        entries=[
+            VersionedOcrEntry(
+                pdf="paper.pdf",
+                pdf_sha256="p",
+                markdown="ocr/mineru-4.2.3-standard-ocr-dpi300/paper.md",
+                markdown_sha256="m" * 64,
+                mineru_version="4.2.3",
+                tier="standard",
+                processing=ProcessingRecord(
+                    processor="p", tool="mineru", version="4.2.3", params={}
+                ),
+                ocr_at="t",
+            )
+        ],
+    )
+    (markdown.parent / "versioned_ocr.json").write_text(ledger.model_dump_json())
+    orchestrator.advance(run, context(runner))
+
+    assert run.stages[StageName.gate].status is StageStatus.passed
+    assert runner.calls[0]["resume"] is None
+    prompt = runner.calls[0]["prompt"]
+    assert "## Re-OCR'd text" in prompt
+    assert (
+        f"`{markdown}` (source_uri `ocr/mineru-4.2.3-standard-ocr-dpi300/paper.md`, "
+        f"sha256 `{'m' * 64}`" in prompt
+    )
+
+
+def test_a_reocr_job_that_wrote_nothing_blocks_its_stage_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        fake_stages({StageName.mirror: [True], StageName.gate: [True]}),
+    )
+    monkeypatch.setattr(
+        supplements,
+        "run_command",
+        lambda cmd, env: subprocess.CompletedProcess(cmd, 0, "", ""),
+    )
+    run = make_run()
+    run.reocr = [reocr_record()]
+    runner = FakeRunner([result(DONE)])
+
+    orchestrator.advance(run, context(runner))
+    gate = run.stages[StageName.gate]
+    assert gate.status is StageStatus.blocked
+    assert gate.outcome is not None
+    assert gate.outcome.blocker_tags == [StatusTag.needs_reocr]
+    assert gate.check_message == (
+        "re-OCR of paper.pdf: slurm job 8700 ended without writing "
+        "ocr/mineru-4.2.3-standard-ocr-dpi300/paper.md; log /log/reocr_8700.log"
+    )
+    assert runner.calls == []
+
+    orchestrator.advance(run, context(runner))  # the owner's retry runs the stage
+    assert run.stages[StageName.gate].status is StageStatus.passed
+    assert len(runner.calls) == 1

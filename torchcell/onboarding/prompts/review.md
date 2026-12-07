@@ -15,6 +15,8 @@ what you find. Dataset classes: {dataset_classes}.
    compare with the stored record count the build reported. Explain every
    difference or fix the loader.
 4. Open three quoted values in the mirror text and confirm each quote is verbatim.
+   A value the PDF page prints that the text lost is a `needs-reocr` block (see
+   the shared rules), not a deferred gap.
 5. Fix every violation you find, rerun the affected tests, rebuild the store under
    slurm if the loader changed, and commit.
 

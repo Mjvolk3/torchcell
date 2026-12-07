@@ -11,6 +11,8 @@ from torchcell.literature.capture_si import SiOutcome
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
+    ReocrRecord,
+    ReocrRequest,
     StageName,
     StageOutcome,
     StageStatus,
@@ -200,3 +202,46 @@ def test_with_blockers_puts_code_lines_first_and_blocks_a_done_outcome() -> None
         StatusTag.needs_manual_download,
     ]
     assert done.status == "done"
+
+
+def test_a_reocr_record_names_its_versioned_markdown_and_round_trips(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    path = save_run(make_run())
+    data = path.read_text().replace('  "reocr": [],\n', "")
+    assert '"reocr"' not in data
+    path.write_text(data)
+    assert load_run("albert2018").reocr == []  # a record from before re-OCR loads
+    request = ReocrRequest(file="si/si1.pdf", page=5, lost_value="140 mg/l L-valine")
+    record = ReocrRecord(
+        request=request,
+        stage=StageName.review,
+        method="ocr",
+        dpi=300,
+        tier="standard",
+        variant="mineru-4.2.3-standard-ocr-dpi300",
+        submitted_at="t",
+    )
+    assert (
+        record.expected_markdown() == "ocr/mineru-4.2.3-standard-ocr-dpi300/si/si1.md"
+    )
+    assert (record.surfaced, record.markdown, record.error) == (False, None, None)
+    run = make_run()
+    run.reocr = [record]
+    save_run(run)
+    assert load_run("albert2018").reocr == [record]
+
+
+def test_a_reocr_request_names_a_page_from_one() -> None:
+    with pytest.raises(ValueError, match="greater than or equal to 1"):
+        ReocrRequest(file="paper.pdf", page=0, lost_value="x")
+    outcome = StageOutcome(
+        status="blocked",
+        summary="s",
+        blocker_tags=[StatusTag.needs_reocr],
+        reocr_requests=[ReocrRequest(file="paper.pdf", page=2, lost_value="x")],
+    )
+    blocked = outcome.with_blockers(["b"], [])
+    assert blocked.reocr_requests == outcome.reocr_requests
+    assert StatusTag("needs-reocr") is StatusTag.needs_reocr

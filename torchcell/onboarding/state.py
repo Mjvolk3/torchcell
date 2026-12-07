@@ -59,6 +59,7 @@ class StatusTag(StrEnum):
     needs_schema_change = "needs-schema-change"
     needs_upstream_data = "needs-upstream-data"
     needs_owner_decision = "needs-owner-decision"
+    needs_reocr = "needs-reocr"
     duplicate_content = "duplicate-content"
     no_per_record_data = "no-per-record-data"
     records_held_out = "records-held-out"
@@ -66,6 +67,19 @@ class StatusTag(StrEnum):
     ready_for_review = "ready-for-review"
     in_progress = "in-progress"
     failed = "failed"
+
+
+class ReocrRequest(BaseModel):
+    """A value the PDF prints that its OCR text lost: what a stage asks to re-OCR."""
+
+    file: str = Field(
+        description="The PDF, relative to the mirror key folder: paper.pdf or "
+        "si/si<N>.pdf."
+    )
+    page: int = Field(ge=1, description="The 1-based PDF page that prints the value.")
+    lost_value: str = Field(
+        description="What the page prints and the OCR text lost, as read on the page."
+    )
 
 
 class StageOutcome(BaseModel):
@@ -95,8 +109,15 @@ class StageOutcome(BaseModel):
         "file only a browser can fetch), needs-genome (no assembly for the host), "
         "needs-annotation (the host has sequence but no GFF: backlog), "
         "needs-schema-change, needs-upstream-data (values live in another paper or "
-        "deposit not yet mirrored), needs-owner-decision, duplicate-content, "
-        "no-per-record-data. Empty when done.",
+        "deposit not yet mirrored), needs-owner-decision, needs-reocr (the PDF prints "
+        "a needed value its OCR text lost; list each in reocr_requests), "
+        "duplicate-content, no-per-record-data. Empty when done.",
+    )
+    reocr_requests: list[ReocrRequest] = Field(
+        default_factory=list,
+        description="With needs-reocr: one entry per value the OCR text lost, naming "
+        "the PDF, the page and the value. The pipeline re-OCRs that PDF into a new "
+        "versioned text and reopens the stage. Empty otherwise.",
     )
     records_released: int | None = Field(
         default=None,
@@ -216,6 +237,38 @@ class SupplementRecord(BaseModel):
         return f"capture ended {self.outcome}: {self.error or self.detail}."
 
 
+class ReocrRecord(BaseModel):
+    """One re-OCR of one mirror PDF into a versioned text, run as a slurm GPU job.
+
+    Written by :func:`torchcell.onboarding.reocr.submit_reocr`. The markdown fields
+    stay empty until the job's ledger entry is on disk
+    (:func:`torchcell.onboarding.reocr.refresh`); ``error`` says why there is none.
+    """
+
+    request: ReocrRequest
+    stage: StageName = Field(description="The stage that waits on this text.")
+    method: str = Field(description="MinerU parse mode: auto, txt or ocr.")
+    dpi: int
+    tier: str
+    variant: str = Field(description="The directory under <key>/ocr/ it writes.")
+    job: int | None = None
+    log: str = ""
+    submitted_at: str
+    markdown: str | None = Field(
+        default=None, description="The versioned markdown, relative to the mirror key."
+    )
+    markdown_sha256: str | None = None
+    error: str | None = None
+    surfaced: bool = Field(
+        default=False,
+        description="The error has blocked its stage once; a retry does not repeat it.",
+    )
+
+    def expected_markdown(self) -> str:
+        """``ocr/<variant>/<file with .md>``, relative to the mirror key."""
+        return f"ocr/{self.variant}/{self.request.file.removesuffix('.pdf')}.md"
+
+
 class Candidate(BaseModel):
     """One row of a batch file: the dataset and its primary paper."""
 
@@ -239,6 +292,7 @@ class CandidateRun(BaseModel):
     issue: int | None = None
     issue_status: str = ""
     supplements: SupplementRecord | None = None
+    reocr: list[ReocrRecord] = Field(default_factory=list)
     stages: dict[StageName, StageRecord] = Field(
         default_factory=lambda: {s: StageRecord() for s in StageName}
     )

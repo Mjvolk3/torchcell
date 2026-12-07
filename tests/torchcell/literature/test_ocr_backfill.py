@@ -70,13 +70,13 @@ def _job(
         "versions": {"mineru": version, "vllm": "0.30.0"},
         "tier": cmd[cmd.index("--tier") + 1],
         "effort": "high",
-        "method": "auto",
+        "method": cmd[cmd.index("--method") + 1],
         "image_analysis": False,
         "small_backend": "torch",
         "vlm_engine": "vllm",
         "table_device": "cpu",
         "dpi_default": 200,
-        "dpi": 200,
+        "dpi": int(cmd[cmd.index("--dpi") + 1]) or 200,
         "max_render_edge_px": 3500,
     }
 
@@ -713,3 +713,118 @@ def test_layout_helpers_name_the_variant_tree(tmp_path: Path) -> None:
         == key / "ocr" / VARIANT / "si"
     )
     assert bf.ledger_path(key, VARIANT) == key / "ocr" / VARIANT / "versioned_ocr.json"
+
+
+# ------------------------------------------------------------------ one-PDF re-OCR
+
+REOCR_VARIANT = "mineru-4.2.3-standard-ocr-dpi300"
+
+
+def test_reocr_variant_names_version_tier_mode_and_dpi() -> None:
+    assert bf.reocr_variant_name("4.2.3", "standard", "ocr", 300) == REOCR_VARIANT
+    assert (
+        bf.reocr_variant_name("4.2.3", "advanced", "auto", 200)
+        == "mineru-4.2.3-advanced-auto-dpi200"
+    )
+
+
+def test_reocr_writes_one_pdf_into_its_variant_and_changes_no_existing_byte(
+    mirror: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``si/si1.pdf`` of ``aaKey2020`` in ``ocr`` mode at DPI 300: one runner call
+    carrying both, the text in ``ocr/<variant>/si/``, a ledger entry whose record
+    states the mode and DPI, and the variant's files appended to the manifest.
+    ``si/si1.md``, ``paper.md`` and every other file keep their bytes.
+    """
+    fake = _runner(monkeypatch, _FakeRunner())
+    before = _snapshot(mirror)
+    aa = mirror / "aaKey2020"
+    n_old = len(Manifest.model_validate_json((aa / "manifest.json").read_text()).files)
+
+    entry = bf.reocr_pdf(
+        mirror, "aaKey2020", "si/si1.pdf", method="ocr", dpi=300, now=lambda: "T"
+    )
+
+    ((cmd, kwargs),) = fake.calls
+    out = aa / "ocr" / REOCR_VARIANT / "si"
+    assert cmd[2:] == [
+        "--pdf-out",
+        str(aa / "si" / "si1.pdf"),
+        str(out),
+        "images/si1",
+        "--tier",
+        "standard",
+        "--method",
+        "ocr",
+        "--dpi",
+        "300",
+        "--small-backend",
+        "torch",
+        "--vlm-engine",
+        "vllm",
+    ]
+    assert kwargs["env"]["MINERU_DEVICE_MODE"] == "cuda"
+    assert (
+        entry.pdf,
+        entry.markdown,
+        entry.mineru_version,
+        entry.tier,
+        entry.ocr_at,
+    ) == ("si/si1.pdf", f"ocr/{REOCR_VARIANT}/si/si1.md", "4.2.3", "standard", "T")
+    assert entry.pdf_sha256 == _sha(b"%PDF aaKey2020/si1.pdf")
+    assert entry.markdown_sha256 == _sha(b"# si1 new\n")
+    assert entry.processing.params["method"] == "ocr"
+    assert entry.processing.params["dpi"] == 300
+    assert entry.processing.params["dpi_requested"] == 300
+    ledger = bf.read_ledger(aa, REOCR_VARIANT)
+    assert ledger.entries == [entry]
+    after = _snapshot(mirror)
+    assert sorted(k for k in before if after[k] != before[k]) == [
+        "aaKey2020/manifest.json"
+    ]
+    manifest = Manifest.model_validate_json((aa / "manifest.json").read_text())
+    assert [(r.path, r.role) for r in manifest.files[n_old:]] == [
+        (f"ocr/{REOCR_VARIANT}/si/images/si1/f.jpg", "ocr_image"),
+        (f"ocr/{REOCR_VARIANT}/si/si1.md", "ocr_versioned"),
+        (f"ocr/{REOCR_VARIANT}/si/si1_content_list.json", "ocr_layout"),
+        (f"ocr/{REOCR_VARIANT}/si/si1_middle.json", "ocr_layout"),
+        (f"ocr/{REOCR_VARIANT}/si/si1_ocr_provenance.json", "ocr_provenance"),
+        (f"ocr/{REOCR_VARIANT}/versioned_ocr.json", "ocr_provenance"),
+    ]
+
+
+def test_reocr_never_writes_a_variant_text_twice(
+    mirror: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake = _runner(monkeypatch, _FakeRunner())
+    bf.reocr_pdf(mirror, "aaKey2020", "paper.pdf", method="ocr", dpi=300)
+    text = mirror / "aaKey2020" / "ocr" / REOCR_VARIANT / "paper.md"
+    text.write_text("# pinned by a loader\n")
+    with pytest.raises(bf.VariantExistsError, match="a variant is written once"):
+        bf.reocr_pdf(mirror, "aaKey2020", "paper.pdf", method="ocr", dpi=300)
+    assert len(fake.calls) == 1
+    assert text.read_text() == "# pinned by a loader\n"
+
+
+def test_reocr_refuses_bad_arguments_before_mineru_starts(
+    mirror: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake = _runner(monkeypatch, _FakeRunner())
+    with pytest.raises(ValueError, match="dpi must be positive"):
+        bf.reocr_pdf(mirror, "aaKey2020", "paper.pdf", method="ocr", dpi=0)
+    with pytest.raises(ValueError, match="is not a path inside"):
+        bf.reocr_pdf(
+            mirror, "aaKey2020", "../bbKey2021/paper.pdf", method="ocr", dpi=300
+        )
+    with pytest.raises(ocr.PdfNotFoundError):
+        bf.reocr_pdf(mirror, "aaKey2020", "si/si9.pdf", method="ocr", dpi=300)
+    assert fake.calls == []
+
+
+def test_reocr_raises_the_runner_error_and_records_nothing(
+    mirror: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _runner(monkeypatch, _FakeRunner(errors={"paper.pdf": "CUDA out of memory"}))
+    with pytest.raises(ocr.OcrFailedError, match="CUDA out of memory"):
+        bf.reocr_pdf(mirror, "aaKey2020", "paper.pdf", method="ocr", dpi=300)
+    assert bf.read_ledger(mirror / "aaKey2020", REOCR_VARIANT).entries == []

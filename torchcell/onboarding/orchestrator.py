@@ -16,6 +16,7 @@ pipeline's commit and the prompt's sha256.
 """
 
 import fcntl
+import functools
 import os
 import shutil
 import subprocess
@@ -32,6 +33,9 @@ from torchcell.onboarding.claude import ClaudeResult, poll_account, run_claude
 from torchcell.onboarding.config import OcrConfig, PipelineConfig
 from torchcell.onboarding.evidence import ensure_evidence
 from torchcell.onboarding.paper_ocr import ensure_mirrored as ensure_mirrored_default
+from torchcell.onboarding.reocr import hold as reocr_hold
+from torchcell.onboarding.reocr import prompt_note as reocr_note
+from torchcell.onboarding.reocr import request_reocr
 from torchcell.onboarding.run_ledger import (
     append_event,
     git_head,
@@ -46,6 +50,7 @@ from torchcell.onboarding.state import (
     StageName,
     StageOutcome,
     StageStatus,
+    StatusTag,
     load_run,
     now,
     run_dir,
@@ -54,6 +59,9 @@ from torchcell.onboarding.state import (
 from torchcell.onboarding.supplements import ensure_supplements
 
 Runner = Callable[..., ClaudeResult]
+ReocrStep = Callable[
+    [CandidateRun, StageName, StageOutcome, OcrConfig], tuple[bool, str]
+]
 PIPELINE_CHECKOUT = Path(__file__).resolve().parents[2]
 
 
@@ -93,6 +101,7 @@ class Context:
         root_free_gb: Callable[[], float] | None = None,
         schema_records: Callable[[], list[OpenRecord]] = open_schema_records,
         evidence: Callable[[CandidateRun], str] | None = None,
+        reocr: ReocrStep = request_reocr,
     ):
         """Stamp the invocation with a run id and the pipeline's git state.
 
@@ -126,6 +135,7 @@ class Context:
                 raw_root=stage_defs.raw_root(),
             )
         )
+        self.reocr = reocr
         self.gate = LaunchGate(config.limits.launch_interval_s, sleep)
         self.commit, self.dirty = pipeline or git_head(PIPELINE_CHECKOUT)
         self.run_id = f"{now()}-{self.commit[:8]}"
@@ -260,6 +270,21 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             return finish(StageStatus.passed)
         return finish(StageStatus.pending if result.waiting else StageStatus.blocked)
 
+    if run.reocr:
+        # A re-OCR this stage asked for: wait on its job, or stop if it wrote nothing.
+        held = audited(functools.partial(reocr_gate, stage=stage.name), run, ctx.config)
+        if not held.ok:
+            log("check", status="reocr", message=held.message)
+            record.check_message = "; ".join(held.blockers) or held.message
+            if not held.blockers:
+                return finish(StageStatus.pending)
+            record.outcome = StageOutcome(
+                status="blocked",
+                summary=held.message,
+                blockers=held.blockers,
+                blocker_tags=held.tags,
+            )
+            return finish(StageStatus.blocked)
     if stage.precondition is not None:
         # A decision code can make before any session (a store too large to build).
         pre = audited(stage.precondition, run, ctx.config)
@@ -295,6 +320,7 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             ctx.config,
             open_schema=digest(ctx.open_schema, exclude_branch=run.candidate.branch),
         )
+        + reocr_note(run)
     )
     if stage.check_first and not record.session_id:
         prompt += "\n\nThe check's output:\n\n" + record.check_message
@@ -421,6 +447,15 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         blocked = record.outcome.status == "blocked"
         if blocked and not stage.check_blocked:
             record.check_message = "; ".join(record.outcome.blockers)
+            if StatusTag.needs_reocr in record.outcome.blocker_tags:
+                reopen, said = reocr_requested(run, stage.name, ctx)
+                log("check", status="reocr", attempt=record.attempts, message=said)
+                record.check_message += f" (re-OCR: {said})"
+                if reopen:
+                    # A fresh session starts once the text exists (reocr.hold).
+                    record.session_id = None
+                    record.attempts = 0
+                    return finish(StageStatus.pending)
             return finish(StageStatus.blocked)
         result = checked(stage, run)
         if blocked and result.ok:
@@ -460,6 +495,30 @@ def prepare(step: Callable[..., str], *args: Any) -> str:
         return step(*args)
     except Exception as error:  # noqa: BLE001
         return f"prepare step raised {type(error).__name__}: {error}"[:600]
+
+
+def reocr_gate(
+    run: CandidateRun, config: PipelineConfig, *, stage: StageName
+) -> stage_defs.CheckResult:
+    """:func:`torchcell.onboarding.reocr.hold` as an audit: ok when nothing holds."""
+    return reocr_hold(run, stage) or stage_defs.CheckResult(ok=True, message="")
+
+
+def reocr_requested(
+    run: CandidateRun, stage: StageName, ctx: Context
+) -> tuple[bool, str]:
+    """Submit the re-OCRs a blocked outcome asks for; one that raises is reported.
+
+    Like :func:`prepare`, it talks to slurm, so its error leaves the stage blocked
+    with the reason instead of ending the batch.
+    """
+    outcome = run.stages[stage].outcome
+    if outcome is None:
+        return False, "no outcome to read the requests from"
+    try:
+        return ctx.reocr(run, stage, outcome, ctx.config.ocr)
+    except Exception as error:  # noqa: BLE001
+        return False, f"re-OCR request raised {type(error).__name__}: {error}"[:600]
 
 
 def checked(stage: Stage, run: CandidateRun) -> stage_defs.CheckResult:

@@ -8,6 +8,8 @@
     python -m torchcell.onboarding run    --slug albert2018 [--until gate]
     python -m torchcell.onboarding batch  --batch batch.json [--hours 12]
     python -m torchcell.onboarding capture-si --batch batch.json
+    python -m torchcell.onboarding reocr  --slug boer2010 --file paper.pdf \
+        --page 2 --lost-value "..." [--mode ocr] [--dpi 300] [--stage review]
     python -m torchcell.onboarding status
     python -m torchcell.onboarding report
     python -m torchcell.onboarding register --slug albert2018 [--check]
@@ -28,6 +30,7 @@ file whose change is only registry insertions, so the lander does not hand-resol
 """
 
 import argparse
+import fcntl
 import json
 import os
 import shutil
@@ -37,7 +40,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from torchcell.literature.ocr import Method
 from torchcell.literature.zotero import ZoteroLibrary
+from torchcell.onboarding import reocr
 from torchcell.onboarding.accounts import AccountPool
 from torchcell.onboarding.claude import (
     CREDENTIAL_VAR,
@@ -71,6 +76,7 @@ from torchcell.onboarding.stages import capture_missing, ci_checks, mirror_root
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
+    ReocrRequest,
     StageName,
     StageStatus,
     all_runs,
@@ -122,6 +128,44 @@ def reopen(run: CandidateRun, stage: StageName) -> None:
     record.session_id = None
     record.reopened_at = now()
     save_run(run)
+
+
+def reocr_command(
+    slug: str,
+    request: ReocrRequest,
+    config: PipelineConfig,
+    stage: StageName | None,
+    method: Method,
+    dpi: int,
+) -> str | None:
+    """Submit one re-OCR by hand and reopen the stage that waits on it.
+
+    Holds the candidate's lock, as a batch does; returns None when another process
+    holds it. The stage (default: the next one) is set pending with a fresh session,
+    so the batch waits on the job and then starts it with the new text named.
+    """
+    lock = run_dir(slug) / "run.lock"
+    with lock.open("w") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return None
+        run = load_run(slug)
+        target = stage or run.next_stage()
+        if target is None:
+            raise SystemExit(f"{slug}: every stage has passed; name --stage")
+        record = reocr.submit_reocr(
+            run, request, target, config.ocr, method=method, dpi=dpi
+        )
+        run.reocr.append(record)
+        if record.error:
+            save_run(run)
+            return f"not submitted: {record.error}"
+        reopen(run, target)
+        return (
+            f"re-OCR of {request.file} into ocr/{record.variant} submitted as slurm "
+            f"job {record.job} ({record.log}); {target} pending until it ends"
+        )
 
 
 def register_command(args: argparse.Namespace) -> int:
@@ -207,8 +251,23 @@ def main() -> None:
     p_ocr.add_argument(
         "--missing", action="store_true", help="mirror PDFs with no markdown"
     )
-    p_ocr.add_argument(
-        "--force", action="store_true", help="redo PDFs that have markdown"
+    p_reocr = sub.add_parser(
+        "reocr", help="re-OCR one PDF into a new versioned text as a slurm GPU job"
+    )
+    p_reocr.add_argument("--slug", required=True)
+    p_reocr.add_argument(
+        "--file", required=True, help="in the mirror key: paper.pdf, si/si1.pdf"
+    )
+    p_reocr.add_argument("--page", type=int, required=True)
+    p_reocr.add_argument(
+        "--lost-value", required=True, help="what the page prints and the text lost"
+    )
+    p_reocr.add_argument(
+        "--mode", choices=("auto", "txt", "ocr"), default=reocr.DEFAULT_METHOD
+    )
+    p_reocr.add_argument("--dpi", type=int, default=reocr.DEFAULT_DPI)
+    p_reocr.add_argument(
+        "--stage", type=StageName, default=None, help="default: the next stage"
     )
     p_issues = sub.add_parser("issues", help="sync each dataset's tracking issue")
     p_issues.add_argument("--slug", action="append", default=None)
@@ -294,7 +353,15 @@ def main() -> None:
                 if not p.with_suffix(".md").exists()
             ]
         print(f"MinerU {mineru_version(config.ocr)}; {len(pdfs)} PDFs", flush=True)
-        ocr_pdfs(pdfs, config.ocr, force=args.force)
+        ocr_pdfs(pdfs, config.ocr)
+    elif args.command == "reocr":
+        request = ReocrRequest(
+            file=args.file, page=args.page, lost_value=args.lost_value
+        )
+        said = reocr_command(
+            args.slug, request, config, args.stage, args.mode, args.dpi
+        )
+        print(f"{args.slug}: {said or 'held by another process'}", flush=True)
     elif args.command == "issues":
         runs = [r for r in all_runs() if not args.slug or r.candidate.slug in args.slug]
         if not args.dry_run:

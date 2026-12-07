@@ -102,8 +102,31 @@ def test_batch_ocr_skips_done_pdfs_and_reports_each_outcome(
 
     outcomes = ocr_pdfs([done, todo, bad], OcrConfig(), run=run)
     assert outcomes == [
-        (done, "skipped: markdown exists"),
+        (done, "skipped: markdown exists; re-OCR with `reocr`"),
         (todo, "ok: todo.md"),
         (bad, "failed: RuntimeError: exit 1"),
     ]
-    assert ocr_pdfs([done], OcrConfig(), force=True, run=run) == [(done, "ok: done.md")]
+    assert done.with_suffix(".md").read_text() == "text"
+
+
+def test_batch_ocr_has_no_way_to_rewrite_existing_markdown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``force`` is gone: a pinned ``<stem>.md`` cannot be rewritten in place."""
+    monkeypatch.setenv("SLURM_JOB_ID", "1")
+    pdf = tmp_path / "paper.pdf"
+    pdf.write_bytes(b"%PDF")
+    pdf.with_suffix(".md").write_text("pinned")
+    called: list[Path] = []
+
+    def run(path: Path) -> Path:
+        called.append(path)
+        return path
+
+    with pytest.raises(TypeError, match="force"):
+        ocr_pdfs([pdf], OcrConfig(), force=True, run=run)  # type: ignore[call-arg]
+    assert ocr_pdfs([pdf], OcrConfig(), run=run) == [
+        (pdf, "skipped: markdown exists; re-OCR with `reocr`")
+    ]
+    assert called == []
+    assert pdf.with_suffix(".md").read_text() == "pinned"

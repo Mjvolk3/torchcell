@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from torchcell.literature.capture_si import SiOutcome
-from torchcell.onboarding.issues import label, status_of, sync_issue
+from torchcell.onboarding.issues import ensure_labels, label, status_of, sync_issue
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
@@ -182,3 +182,24 @@ def test_a_gate_blocked_on_several_gates_lists_each_once_in_one_comment() -> Non
         "- G3 unmeasured: the manifests in ('library',) list nothing under si/",
         "- Supplementary Tables 1-6 are behind nature.com (403).",
     ]
+
+
+def test_a_needs_reocr_block_gets_its_own_label_and_lists_the_lost_value() -> None:
+    run = blocked_at_gate()
+    outcome = run.stages[StageName.gate].outcome
+    assert outcome is not None
+    outcome.blocker_tags = [StatusTag.needs_reocr]
+    outcome.blockers = ["si/si1.pdf page 5 prints nine CSM rows si/si1.md lost"]
+    status = status_of(run)
+    assert status.tags == [StatusTag.needs_reocr]
+    assert label(StatusTag.needs_reocr) == "onboarding:needs-reocr"
+    assert status.body.splitlines()[0] == "**Status:** needs-reocr"
+    assert "- si/si1.pdf page 5 prints nine CSM rows si/si1.md lost" in status.body
+
+
+def test_ensure_labels_creates_the_needs_reocr_label() -> None:
+    gh = Gh([])
+    ensure_labels(gh)
+    created = [call[2] for call in gh.calls]
+    assert "onboarding:needs-reocr" in created
+    assert created == ["onboarding", *(label(t) for t in StatusTag)]

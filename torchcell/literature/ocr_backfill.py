@@ -73,7 +73,10 @@ from torchcell.literature.manifest import (
 )
 from torchcell.literature.ocr import (
     DEFAULT_TIER,
+    Method,
     OcrBatchResult,
+    OcrFailedError,
+    PdfNotFoundError,
     Tier,
     installed_mineru_version,
     natural_key,
@@ -463,6 +466,74 @@ def run_backfill(
     return BackfillRun(
         variant=variant, ocrd=ocrd, failed=failed, registration=registration
     )
+
+
+# ------------------------------------------------------------------ one-PDF re-OCR
+
+
+class VariantExistsError(FileExistsError):
+    """The variant directory already holds a markdown for this PDF."""
+
+
+def reocr_variant_name(mineru_version: str, tier: str, method: Method, dpi: int) -> str:
+    """``mineru-4.2.3-standard-ocr-dpi300``: a variant that also names mode and DPI.
+
+    The backfill's ``mineru-<version>-<tier>`` ran ``auto`` at MinerU's default DPI. A
+    targeted re-OCR changes the mode or the DPI, so both are in its name, and the DPI
+    is always explicit (the runner forces it), so the name cannot misstate it.
+    """
+    return f"{variant_name(mineru_version, tier)}-{method}-dpi{dpi}"
+
+
+def reocr_pdf(
+    root: Path,
+    citation_key: str,
+    pdf_rel: str,
+    *,
+    method: Method,
+    dpi: int,
+    tier: Tier = DEFAULT_TIER,
+    timeout_per_pdf: int = 3600,
+    now: Callable[[], str] = _now,
+) -> VersionedOcrEntry:
+    """OCR one PDF of a key into ``ocr/<reocr_variant_name>/`` and record it.
+
+    The markdown beside the PDF (``paper.md``, ``si/si1.md``) and any markdown already
+    in the variant directory are never written: a variant markdown that exists raises
+    :class:`VariantExistsError` before MinerU starts, since a loader may already pin
+    its sha256. The ledger entry and the manifest registration are those of the
+    backfill (:func:`register_variant`). A failed PDF raises
+    :class:`~torchcell.literature.ocr.OcrFailedError` with the runner's error.
+    """
+    key_dir = root / citation_key
+    pdf = key_dir / pdf_rel
+    if Path(pdf_rel).is_absolute() or ".." in Path(pdf_rel).parts:
+        raise ValueError(f"{pdf_rel} is not a path inside {key_dir}")
+    if not pdf.is_file():
+        raise PdfNotFoundError(f"PDF not found: {pdf}")
+    if dpi <= 0:
+        raise ValueError(f"dpi must be positive so the variant names it, got {dpi}")
+    mineru_version = installed_mineru_version()
+    variant = reocr_variant_name(mineru_version, tier, method, dpi)
+    out_dir = variant_out_dir(key_dir, variant, pdf)
+    markdown = out_dir / f"{pdf.stem}.md"
+    if markdown.exists():
+        raise VariantExistsError(f"{markdown} exists; a variant is written once")
+    jobs = [(pdf, out_dir)]
+    result = ocr_pdfs_into(
+        jobs,
+        tier=tier,
+        method=method,
+        device_mode="cuda",
+        dpi=dpi,
+        timeout_per_pdf=timeout_per_pdf,
+    )
+    if result.failed:
+        raise OcrFailedError(f"MinerU failed on {pdf}:\n{result.failed[0].error}")
+    _record_batch(root, variant, mineru_version, jobs, result, now())
+    register_variant(key_dir, variant)
+    ledger = read_ledger(key_dir, variant)
+    return next(e for e in ledger.entries if e.pdf == _rel(key_dir, pdf))
 
 
 # ------------------------------------------------------------------ census

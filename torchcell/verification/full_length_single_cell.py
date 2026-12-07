@@ -16,8 +16,8 @@ the released matrix and compare every stored number. The rules:
   compound and media rules of
   :class:`~torchcell.verification.common.SharedRecordRules`.
 - L2 ``release_fidelity``: every record's gene values, spike-in values, cell id,
-  normalization, gapped raw counts and unreleased per-cell statistics equal the
-  released column; ``reference_fidelity``: each culture's
+  normalization, gapped raw counts, S1 Table genes-detected count and unreleased
+  per-cell statistics equal the released column; ``reference_fidelity``: each culture's
   reference equals the exact decimal sum of that culture's released columns;
   ``release_totals``: the values and the zeros the records hold are the release's
   rows times cells and its zero count, and the cells per culture are the paper's.
@@ -153,6 +153,7 @@ def verify_full_length_single_cell_streaming(
         union="ExperimentReferenceType",
     )
     release = g.read_release(Path(raw_dir) / g.MATRIX_NAME)
+    genes_detected = g.read_genes_detected(Path(raw_dir) / g.S1_NAME, release)
     column_of = {cell: j for j, cell in enumerate(release.cell_ids)}
     environment_of = expected_environments()
     shared = SharedRecordRules(resolve_gene_name=genome.resolve_gene_name)
@@ -205,7 +206,8 @@ def verify_full_length_single_cell_streaming(
             diff = ["absent from the release"]
         else:
             diff = _phenotype_mismatch(
-                phenotype, g.cell_phenotype(release, column_of[cell]).model_dump()
+                phenotype,
+                g.cell_phenotype(release, column_of[cell], genes_detected).model_dump(),
             )
         if diff:
             n_release_mismatch += 1

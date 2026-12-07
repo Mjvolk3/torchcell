@@ -124,7 +124,7 @@ def test_every_rule_passes_on_the_stand_in_store(
         "Stressed": 1,
         "Unstressed": 2,
     }
-    assert rows["sourced_values"].details["n_audited"] == 17
+    assert rows["sourced_values"].details["n_audited"] == 18
     # Q0045 is not in the stand-in gene universe: 2 of 3 released ids are contained
     assert rows["feature_containment"].details == {
         "n_features": 3,
@@ -245,7 +245,7 @@ def test_a_perturbed_genotype_or_a_missing_quote_is_caught(
     )
     rows = _rows(_verify(root, library))
     assert rows["sourced_values"].passed is False
-    assert rows["sourced_values"].message == "1/17 sourced values failed audit"
+    assert rows["sourced_values"].message == "1/18 sourced values failed audit"
 
 
 def test_feature_containment_reports_and_never_gates(

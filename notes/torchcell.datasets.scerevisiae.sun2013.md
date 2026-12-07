@@ -95,3 +95,5 @@ Open (needs re-OCR): the PDF prints "0.1 μg/ml" cycloheximide and "25 μg/ml" 1
 ## 2026.12.07 - Dose units read from the 300 dpi OCR variant
 
 The pipeline re-OCRed `paper.pdf` into `ocr/mineru-4.2.3-standard-ocr-dpi300/paper.md` (slurm job 8735, sha256 `abfe6a6a0014d72d7db8261285ad32afe7c4d8ee2ca85ab91afc2d9e29014357`). It prints the units the page images print: "at a low concentration of 0.1  $\mu$ g/ml," (cycloheximide), "a final concentration of 25 μg/ml as described" (1,10-phenanthroline) and "grown at 30°C in 50 ml aliquots of YPD medium." The loader's `CYCLOHEXIMIDE_UG_PER_ML`, `PHENANTHROLINE_UG_PER_ML`, `MEDIUM` and `TEMPERATURE_C` quotes now point at that file and its sha256; the "OCR renders the unit" notes are gone. Every other quote stays on `paper.md` and `si/si1.md`. Stored values are unchanged (0.1 and 25 μg/ml, YPD liquid, 30 C).
+
+Rebuilt under slurm jobs 8748 (per-arm) and 8749 (contrast), `--retire-existing --verify`, both COMPLETED 0:0: 50 records each of 53 released (rows 45, 47, 48 held out); 3,856,447 and 5,074,131 cells re-read, 0 differ; 71 rules, 0 failed, the four quotes on the 300 dpi variant among the passing L3 audits.

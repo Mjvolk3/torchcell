@@ -55,8 +55,14 @@ NOT STORED, each counted in the ledger (``valenti2025_accounting.json``):
 ENVIRONMENT. Growth plates: the stated solid medium with both antibiotics at 30 C, with
 5 uM 5-Ph-IAA on the treated plate; ``duration_hours`` is the whole time on the plate
 type, two 24 h periods (two 48 h periods on YPGlycerol). Imaging: SD complete, the
-medium the cells were imaged in. The 30 min induction happened at room temperature,
-which the paper gives no number for, so that session's temperature is a typed gap.
+medium the cells were imaged in, which is the medium every fluorescence record
+states. It is not the whole culture history, and the record has no slot for the rest:
+the Methods grow every microscopy culture overnight in YPD with antibiotics and then 4 h
+in a YPD back-dilution before the cells are bound and washed into SD complete, and the
+24 h induced arm spends its first 20 h in that YPD back-dilution with 5-Ph-IAA and only
+the last 4 h in SD complete with 5-Ph-IAA. The 30 min induction happened at room
+temperature, which the paper gives no number for, so that session's temperature is a
+typed gap.
 The 24 h cells were also stained with 50 nM MitoTracker Orange for 15 min and washed
 before imaging; that stain is described here and not typed as a perturbation.
 """
@@ -391,7 +397,10 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         "induced cultures. After 20 h, 5 μl were backdiluted into 95 μl of SD complete "
         "with 5 µM 5-Ph-IAA. After 4 h of back dilution, 50 μl from each well was "
         "transferred to the microscopy plate.",
-        note="20 h plus 4 h under 5 uM 5-Ph-IAA is the 24 h the columns are named for",
+        note="20 h plus 4 h under 5 uM 5-Ph-IAA is the 24 h the columns are named for; "
+        "the 20 h are in the YPD back-dilution (the short-screen procedure the long "
+        "screen inherits) and only the last 4 h in SD complete, the medium the record "
+        "states",
     ),
     "autofluorescence_control": _table_sv(
         "YMS3553",

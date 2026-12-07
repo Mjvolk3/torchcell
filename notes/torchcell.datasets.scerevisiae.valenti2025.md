@@ -24,3 +24,25 @@ Built under slurm (jobs 8639, 8640) with `--retire-existing --verify`. Output fi
 | L4 | current_genome_genes (finding) | OsTIR1(F74G) x15447 absent from genome | OsTIR1(F74G) x41342 absent from genome |
 
 Genome-reference rules (canonical_gene_names, current_genome_genes) are reported findings and gate nothing. Stored records: 15447 and 41342.
+
+## 2026.12.06 - Independent review: recount, value check, quotes
+
+Recounted from `torchcell-raw/valentiProteomewideYeastDegron2024/si/table_s1_library.xlsx` (sha256 `c651d218...`, sheet `SupTable1`, 5,170 strain rows, no blank rows, no repeated systematic name) with openpyxl, independently of the loader.
+
+| Released column(s) | Numbers | `N/A` | Stored |
+|---|---|---|---|
+| Growth ratio rich / minimal / respiration media | 5,161 / 5,151 / 5,135 | 9 / 19 / 35 | 15,447 |
+| GFP triplets, short induction (4 x 5,168) | 20,672 | 4 x 2 | 20,672 |
+| GFP triplets, long induction 0 h (2 x 5,166) and 24 h (2 x 5,169) | 20,670 | 2 x 4 + 2 x 1 | 20,670 |
+| MitoTracker mean, MitoTracker total, mitochondria count (3 x 5,169) | 15,507 | 3 x 1 | 0, held out |
+| `% reduction` after 30 min / after 24 h | 2,695 / 2,651 | categorical text otherwise | 0, derived |
+
+Per-record measurements released: 72,296 (15,447 + 41,342 + 15,507); stored: 56,789 (15,447 + 41,342). The difference is exactly the 15,507 MitoTracker and mitochondria-count values, held out under the rule in the loader (`HELD_OUT_RULE`) and counted in `valenti2025_accounting.json`. The 5,346 `% reduction` numbers are the authors' contrast of two stored sessions and are not counted as measurements.
+
+Value check: the multiset of stored (systematic name, medium, ratio) equals the released one for all 15,447 growth records, and the multiset of stored (tagged gene, center, SD, n) equals the released one for all 41,342 fluorescence records. Every `SOURCED_VALUES` quote (24 from `paper.md`, sha256 `d570dbc6...`; 3 from Table S2; 1 from the Table S1 legend) and the 8 session control quotes were found verbatim in the mirror bytes.
+
+Follow-ups for the owner:
+
+- The MitoTracker intensities and the mitochondria count (15,507 values) have no served leaf; storing them needs a new phenotype leaf (a dye signal and an organelle count with per-cell SD and n).
+- Every fluorescence record states SD complete, the imaging medium. The microscopy cultures grew overnight in YPD with antibiotics and 4 h in a YPD back-dilution first, and the 24 h induced arm spent 20 of its 24 h in that YPD back-dilution with 5-Ph-IAA. `Environment` holds one medium, and `CultureEnvironment.pre_culture` would carry the YPD log-phase step but not a medium change inside the induction; the loader docstring now says so.
+- The 24 h cells were stained with 50 nM MitoTracker Orange CMTMRos for 15 min before imaging; the stain is described in the docstring and not typed in the environment.

@@ -99,7 +99,7 @@ def _calls(record: Record) -> list[dict[str, Any]]:
 def _row(call: dict[str, Any]) -> ReleasedRow:
     return (
         str(call["chromosome"]),
-        int(call["position"]),
+        int(call["start"]),
         float(call["ncp_score"]),
         float(call["ncp_score_noise_ratio"]),
     )
@@ -223,13 +223,13 @@ def l3_map_is_described(records: Sequence[Record]) -> LevelResult:
     builds: dict[str, int] = {}
     for record in records:
         phenotype = _phenotype(record)
-        build = str(phenotype.get("genome_build") or "")
+        build = str((phenotype.get("genome_build") or {}).get("name") or "")
         builds[build] = builds.get(build, 0) + 1
-        unset = [
-            name
-            for name in ("genome_build", "n_samples", "growth_phase")
-            if phenotype.get(name) in (None, "")
-        ]
+        unset = [name for name in ("n_samples",) if phenotype.get(name) is None]
+        if not build:
+            unset.append("genome_build")
+        if record["experiment"]["environment"].get("growth_phase") is None:
+            unset.append("environment.growth_phase")
         if unset:
             missing.append({"map_kind": str(phenotype["map_kind"]), "unset": unset})
     return LevelResult(
@@ -285,7 +285,7 @@ def _neighbor_gaps(calls: Iterable[dict[str, Any]]) -> tuple[list[int], list[str
     runs: list[str] = []
     previous: tuple[str, int] | None = None
     for call in calls:
-        chromosome, position = str(call["chromosome"]), int(call["position"])
+        chromosome, position = str(call["chromosome"]), int(call["start"])
         if previous is None or previous[0] != chromosome:
             runs.append(chromosome)
         else:

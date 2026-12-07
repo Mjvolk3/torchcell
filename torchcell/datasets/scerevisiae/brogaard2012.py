@@ -39,13 +39,17 @@ replaced by a ura3 marker. The paper names both genes by symbol, so each is a
 ``ReleasedIdentifierPerturbation`` under the released symbol; no annotation is
 consulted and no systematic name is derived.
 
-Environment. YPD, liquid, harvested in mid-log phase. The growth temperature and the
+Environment. YPD, liquid, harvested in mid-log phase, which is stated in
+``Environment.growth_phase``. The growth temperature and the
 oxygen regime are not stated in the paper or the Supplementary Information, so both
 are typed gaps.
 
-Coordinates. Positions are on the build the Supplementary Methods name ("UCSC -SAC2
-version"), stored as that released name. The release does not say whether the
-position column is 0-based or 1-based; it is stored as printed.
+Coordinates. Each call is the shared ``ReleasedLocus`` (chromosome and position as
+printed; a center is a point, so it has no end and no strand). Positions are on the
+build the Supplementary Methods name ("UCSC -SAC2 version"), carried as a
+``ReleasedGenomeBuild`` under that released name. The release does not say whether
+the position column is 0-based or 1-based, so the build's ``coordinate_convention``
+is a typed gap and the positions are stored as printed.
 
 No genome is consulted anywhere in this module.
 """
@@ -86,6 +90,7 @@ from torchcell.datamodels.schema import (
     NucleosomePositionExperimentReference,
     NucleosomePositionPhenotype,
     Publication,
+    ReleasedGenomeBuild,
     ReleasedIdentifierPerturbation,
     ReleasedKind,
     StrainReferenceGenome,
@@ -386,6 +391,15 @@ AEROBICITY_GAP = ProvenanceGap(
     looked_in=_LOOKED_IN,
     note="the culture vessel and aeration are not described",
 )
+COORDINATE_CONVENTION_GAP = ProvenanceGap(
+    field="coordinate_convention",
+    reason=ProvenanceGapReason.not_reported_by_primary,
+    looked_in=_LOOKED_IN,
+    note="neither the paper, the Supplementary Methods nor the table legends say "
+    "whether the position column counts from 0 or from 1, and the released tables "
+    "carry no header; the smallest printed position is 55, so the values do not "
+    "decide it either. Positions are stored as printed",
+)
 REFERENCE_MAP_GAP = ProvenanceGap(
     field="nucleosomes",
     reason=ProvenanceGapReason.not_reported_by_primary,
@@ -448,7 +462,7 @@ def parse_call(line: str, line_number: int) -> NucleosomeCall:
         )
     return NucleosomeCall(
         chromosome=chromosome,
-        position=int(position),
+        start=int(position),
         ncp_score=float(score),
         ncp_score_noise_ratio=float(ratio),
     )
@@ -487,9 +501,10 @@ def brogaard_media() -> Media:
 
 
 def brogaard_environment() -> Environment:
-    """YPD batch culture; temperature and oxygen regime are typed gaps."""
+    """YPD batch culture harvested in mid-log phase; temperature and oxygen are gaps."""
     return Environment(
         media=brogaard_media(),
+        growth_phase=CultureGrowthPhase.exponential,
         temperature=None,
         aerobicity=None,
         provenance_gaps=[TEMPERATURE_GAP, AEROBICITY_GAP],
@@ -538,16 +553,24 @@ def brogaard_genotype() -> Genotype:
     )
 
 
+def released_genome_build() -> ReleasedGenomeBuild:
+    """The build the reads were mapped to; its counting convention is not stated."""
+    return ReleasedGenomeBuild(
+        name=GENOME_BUILD,
+        coordinate_convention=None,
+        provenance_gaps=[COORDINATE_CONVENTION_GAP],
+    )
+
+
 def map_phenotype(
     map_kind: NucleosomeMapKind, calls: list[NucleosomeCall]
 ) -> NucleosomePositionPhenotype:
-    """One released map as a phenotype: its calls, build, experiments and harvest."""
+    """One released map as a phenotype: its calls, build and mapping experiments."""
     return NucleosomePositionPhenotype(
         map_kind=map_kind,
-        genome_build=GENOME_BUILD,
+        genome_build=released_genome_build(),
         nucleosomes=calls,
         n_samples=N_MAPPING_EXPERIMENTS,
-        growth_phase=CultureGrowthPhase.exponential,
     )
 
 
@@ -555,7 +578,7 @@ def reference_phenotype(map_kind: NucleosomeMapKind) -> NucleosomePositionPhenot
     """The untagged parent's map, which does not exist: a typed gap on the calls."""
     return NucleosomePositionPhenotype(
         map_kind=map_kind,
-        genome_build=GENOME_BUILD,
+        genome_build=released_genome_build(),
         nucleosomes=None,
         provenance_gaps=[REFERENCE_MAP_GAP],
     )
@@ -660,11 +683,11 @@ def map_ledger(
 def shared_calls(unique: list[NucleosomeCall], redundant: list[NucleosomeCall]) -> int:
     """How many unique-map rows the redundant map prints with the same two scores."""
     printed = {
-        (call.chromosome, call.position): (call.ncp_score, call.ncp_score_noise_ratio)
+        (call.chromosome, call.start): (call.ncp_score, call.ncp_score_noise_ratio)
         for call in redundant
     }
     return sum(
-        printed.get((call.chromosome, call.position))
+        printed.get((call.chromosome, call.start))
         == (call.ncp_score, call.ncp_score_noise_ratio)
         for call in unique
     )

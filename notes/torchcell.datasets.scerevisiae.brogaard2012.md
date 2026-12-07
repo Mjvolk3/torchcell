@@ -98,3 +98,31 @@ Report: `/scratch/projects/torchcell-scratch/data/torchcell/nucleosome_position_
 - Every one of the 15 quotes reads back verbatim from the sha256-pinned OCR (`paper.md` `6015cc8db049...`, `si/si3.md` `ee95e008b1bc...`); checked by hand: the strain sentence, the redundant-set sentence and the second pair of counts (67,517 and 355,923).
 - `si/si2.doc` is the authors' SI guide (no OCR in the mirror). It names the four columns of both tables, "chromosome ID, position, NCP score and NCP score/noise ratio", which agrees with the column order the loader takes from the table legends. It also calls the files "Tab delimited"; the released bytes are space-padded, which the loader's whitespace split reads either way.
 - Fixed: the SI sentence quoted in the candidate-table genotype text (`build_candidate_datasets_table.py`) carried U+0394 where the mirror has U+2206 in `his3∆1` and the other three alleles; it is now verbatim. The unique-map spacing bound in the verifier spec is now sourced to the Supplementary Methods' own "+/-107 bp" sentence instead of a 147 - 40 derivation. The loader did not change, so the dev store was not rebuilt.
+
+## 2026.12.07 - Owner ruling: shared released locus, typed build, growth phase in the environment
+
+Owner ruling of 2026-12-07 on the coordinate call sets (schema audit findings P7 and Q7). The three call-set leaves stay separate leaves: nucleosome centers here (#1472), ChIP-exo peaks (#1455) and transcript isoforms (#1515). They share one released-locus sub-model and one genome-build carrier, and this branch defines both as the anchor; #1455 and #1515 build on them.
+
+What changed in `torchcell/datamodels/schema.py`:
+
+- `ReleasedLocus` (new): a coordinate as its release prints it. `chromosome` as released, `start`, `end` (`None` for a point, where the release prints one coordinate), `strand` (`None` when the release prints none). Not a `GenomicSpan`: placing a released coordinate on an assembly set stays the genome layer's act.
+- `CoordinateConvention` (new enum): `zero_based_half_open`, `one_based_closed`, sourced from each release.
+- `ReleasedGenomeBuild` (new): the build under its released `name` and its `coordinate_convention`, value or typed gap. The convention is stated once per record, not per locus: one released table has one convention, and a release that states none needs one gap, not one per row.
+- `NucleosomeCall` now derives from `ReleasedLocus` (the position column is `start`; `end` and `strand` are `None` on every call) and adds `ncp_score` and `ncp_score_noise_ratio`.
+- `NucleosomePositionPhenotype.genome_build` is a `ReleasedGenomeBuild` instead of a string, and `growth_phase` is removed from the phenotype.
+
+What changed in the loader:
+
+- The build is `ReleasedGenomeBuild(name="UCSC SAC2")` with a `ProvenanceGap` on `coordinate_convention` (`not_reported_by_primary`). The paper, the Supplementary Methods and the table legends were searched for `coordinate`, `0-based`, `1-based`, `zero-based`, `one-based` and the aligner's convention; none states how the position column counts, and the released tables carry no header. The smallest printed position is 55, so the values do not decide it either.
+- Mid-log harvest is stated in `Environment.growth_phase = exponential` (quote: "Cells grown to mid-log phase were collected, permeabilized and labelled with N-(1,10 phenanthroline-5-yl)iodoacetamide.", `paper.md`, Methods Summary).
+- Counts are unchanged: 418,807 released rows, 418,807 stored calls in 2 records, 0 withheld.
+
+Downstream of the schema: the graph node's `genome_build` property is the JSON of the carrier, its `growth_phase` property is gone, and the `nucleosomes` rows read `[chromosome, start, ncp_score, ncp_score_noise_ratio]`. L3 `map_is_described` now reads the build name from the carrier and the growth phase from the environment. The schema-change record `database/schema_changes/2026-12-05-nucleosome-position-phenotype.json` was refreshed and lists the three new symbols and the module helper `_check_released_loci`.
+
+The dev store built on 2026-12-05 holds the earlier record shape, so it is stale and the L0-L4 table above describes that earlier build; the store is rebuilt before registration is trusted again.
+
+Store size, measured again with the new shape by `experiments/database/scripts/brogaard2012_store_size_estimate.py`:
+
+| slice calls | processed bytes | bytes per call | scaled to 418,807 calls |
+|---|---|---|---|
+| 48,000 | 2,423,258 | 50.48 | 0.0211 GB |

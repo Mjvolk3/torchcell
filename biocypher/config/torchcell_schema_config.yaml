@@ -1031,9 +1031,10 @@ genome architecture phenotype:
         sample_id: str
         sample_accession: str
 # ADDITIVE (Brogaard 2012, #1469): one released map of called nucleosome centers.
-# `nucleosomes` is a JSON string of [chromosome, position, ncp_score,
-# ncp_score_noise_ratio] rows in release order, on the build `genome_build` names (the
-# released build name, not an assembly-set id).
+# `nucleosomes` is a JSON string of [chromosome, start, ncp_score,
+# ncp_score_noise_ratio] rows in release order. `genome_build` is the JSON of the
+# shared ReleasedGenomeBuild: the released build name (not an assembly-set id) and the
+# coordinate convention, or its typed gap. The growth phase is on the environment.
 nucleosome position phenotype:
     is_a: phenotypic feature
     represented_as: node
@@ -1045,7 +1046,6 @@ nucleosome position phenotype:
         genome_build: str
         nucleosomes: str
         n_samples: int
-        growth_phase: str
 # A released significance test of one gene's fitness between two culture arms
 # (FitnessContrastPhenotype, issue #913: Borchert 2023's t, p, pFDR q and adjusted q).
 # Every field but provenance_gaps is a scalar property named by its field.

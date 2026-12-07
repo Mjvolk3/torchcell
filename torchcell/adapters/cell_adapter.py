@@ -4229,28 +4229,30 @@ class CellAdapter:
         """Node properties of a ``NucleosomePositionPhenotype`` (experiment or reference).
 
         The calls serialize to one JSON string, the multi-valued phenotype convention:
-        a list of ``[chromosome, position, ncp_score, ncp_score_noise_ratio]`` rows in
-        release order, whose column names are the ``NucleosomeCall`` fields. A map is
+        a list of ``[chromosome, start, ncp_score, ncp_score_noise_ratio]`` rows in
+        release order, whose column names are the ``NucleosomeCall`` fields a point
+        locus sets (``end`` and ``strand`` are ``None`` on every call). A map is
         hundreds of thousands of calls, so the row form is used instead of a dict per
-        call. ``genome_build`` rides beside it because a position means nothing
-        without the build the release names. The properties are exactly the
+        call. ``genome_build`` rides beside it as the JSON of the
+        ``ReleasedGenomeBuild`` (build name, coordinate convention and its typed gap),
+        because a position means nothing without the build and the counting
+        convention the release names. The properties are exactly the
         phenotype's fields, which is what pairs the node class with the schema class.
         A reference map, which does not exist, has no string.
         """
         calls = phenotype.nucleosomes
-        growth_phase = phenotype.growth_phase
         return {
             "graph_level": phenotype.graph_level,
             "label_name": phenotype.label_name,
             "label_statistic_name": phenotype.label_statistic_name,
             "map_kind": phenotype.map_kind.value,
-            "genome_build": phenotype.genome_build,
+            "genome_build": phenotype.genome_build.model_dump_json(),
             "nucleosomes": (
                 json.dumps(
                     [
                         [
                             call.chromosome,
-                            call.position,
+                            call.start,
                             call.ncp_score,
                             call.ncp_score_noise_ratio,
                         ]
@@ -4261,7 +4263,6 @@ class CellAdapter:
                 else None
             ),
             "n_samples": phenotype.n_samples,
-            "growth_phase": growth_phase.value if growth_phase is not None else None,
         }
 
     @data_chunker

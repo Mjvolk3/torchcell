@@ -27,14 +27,18 @@ from torchcell.data import ManifestPinMismatchError, Organism
 from torchcell.datamodels.schema import (
     EXPERIMENT_REFERENCE_TYPE_MAP,
     EXPERIMENT_TYPE_MAP,
+    CoordinateConvention,
     CultureGrowthPhase,
     NucleosomeCall,
     NucleosomeMapKind,
     NucleosomePositionExperiment,
     NucleosomePositionExperimentReference,
     NucleosomePositionPhenotype,
+    ReleasedGenomeBuild,
     ReleasedIdentifierPerturbation,
     ReleasedKind,
+    ReleasedLocus,
+    _check_released_loci,
 )
 from torchcell.datasets.scerevisiae import brogaard2012 as b
 from torchcell.literature.manifest import ArtifactRecord, Manifest
@@ -79,7 +83,7 @@ def _call(
 ) -> NucleosomeCall:
     return NucleosomeCall(
         chromosome=chromosome,
-        position=position,
+        start=position,
         ncp_score=ncp_score,
         ncp_score_noise_ratio=ncp_score_noise_ratio,
     )
@@ -90,9 +94,12 @@ def _call(
 # --------------------------------------------------------------------------- #
 def test_a_call_keeps_the_released_columns_verbatim() -> None:
     call = _call()
+    assert isinstance(call, ReleasedLocus)
     assert call.model_dump() == {
         "chromosome": "chrI",
-        "position": 72,
+        "start": 72,
+        "end": None,
+        "strand": None,
         "ncp_score": 1.06,
         "ncp_score_noise_ratio": 0.599,
     }
@@ -103,7 +110,9 @@ def test_a_call_keeps_the_released_columns_verbatim() -> None:
     [
         ({"chromosome": ""}, "verbatim chromosome name"),
         ({"chromosome": " chrI"}, "verbatim chromosome name"),
-        ({"position": -1}, "non-negative position"),
+        ({"start": -1}, "non-negative start"),
+        ({"end": 73}, "point locus"),
+        ({"strand": "+"}, "point locus"),
         ({"ncp_score": math.nan}, "ncp_score must be finite"),
         ({"ncp_score_noise_ratio": -0.1}, "ncp_score_noise_ratio must be finite"),
     ],
@@ -113,7 +122,7 @@ def test_a_call_refuses_a_blank_name_a_negative_position_and_a_bad_score(
 ) -> None:
     fields: dict[str, str | int | float] = {
         "chromosome": "chrI",
-        "position": 72,
+        "start": 72,
         "ncp_score": 1.06,
         "ncp_score_noise_ratio": 0.599,
     }
@@ -128,8 +137,9 @@ def test_a_map_phenotype_round_trips_and_summarizes_itself() -> None:
     assert (phenotype.graph_level, phenotype.label_name) == ("global", "nucleosomes")
     assert phenotype.label_statistic_name is None
     assert phenotype.n_samples == 6
-    assert phenotype.growth_phase is CultureGrowthPhase.exponential
-    assert phenotype.genome_build == "UCSC SAC2"
+    assert "growth_phase" not in NucleosomePositionPhenotype.model_fields
+    assert phenotype.genome_build == b.released_genome_build()
+    assert phenotype.genome_build.name == "UCSC SAC2"
     assert repr(phenotype) == (
         "NucleosomePositionPhenotype(map_kind='unique', genome_build='UCSC SAC2', "
         "nucleosomes=2)"
@@ -138,25 +148,94 @@ def test_a_map_phenotype_round_trips_and_summarizes_itself() -> None:
     assert again == phenotype
 
 
+def test_the_released_build_gaps_the_convention_the_release_does_not_state() -> None:
+    build = b.released_genome_build()
+    assert build.name == "UCSC SAC2"
+    assert build.coordinate_convention is None
+    assert [(gap.field, gap.reason) for gap in build.provenance_gaps] == [
+        ("coordinate_convention", ProvenanceGapReason.not_reported_by_primary)
+    ]
+    assert ReleasedGenomeBuild.model_validate_json(build.model_dump_json()) == build
+    with pytest.raises(ValidationError, match="carries no ProvenanceGap"):
+        ReleasedGenomeBuild(name="UCSC SAC2", coordinate_convention=None)
+    for name in ("", " sacCer3"):
+        with pytest.raises(ValidationError, match="verbatim build name"):
+            ReleasedGenomeBuild(
+                name=name,
+                coordinate_convention=CoordinateConvention.zero_based_half_open,
+            )
+
+
+def test_a_released_locus_holds_a_point_or_an_ordered_interval() -> None:
+    point = ReleasedLocus(chromosome="chrI", start=72)
+    assert (point.end, point.strand) == (None, None)
+    interval = ReleasedLocus(chromosome="chrXII", start=10, end=25, strand="-")
+    assert interval.model_dump() == {
+        "chromosome": "chrXII",
+        "start": 10,
+        "end": 25,
+        "strand": "-",
+    }
+    assert ReleasedLocus(chromosome="chrI", start=5, end=5).end == 5
+    with pytest.raises(ValidationError, match="start <= end, got 9..3"):
+        ReleasedLocus(chromosome="chrI", start=9, end=3)
+    with pytest.raises(ValidationError, match="ReleasedLocus needs a verbatim"):
+        ReleasedLocus(chromosome="chrI ", start=1)
+    with pytest.raises(ValidationError, match="non-negative start, got -4"):
+        ReleasedLocus(chromosome="chrI", start=-4)
+
+
+def test_loci_are_checked_against_the_stated_convention_only() -> None:
+    def build(convention: CoordinateConvention | None) -> ReleasedGenomeBuild:
+        if convention is None:
+            return b.released_genome_build()
+        return ReleasedGenomeBuild(name="sacCer3", coordinate_convention=convention)
+
+    zero = ReleasedLocus(chromosome="chrI", start=0, end=147)
+    empty = ReleasedLocus(chromosome="chrI", start=5, end=5)
+    half_open = CoordinateConvention.zero_based_half_open
+    closed = CoordinateConvention.one_based_closed
+    assert [member.value for member in CoordinateConvention] == [
+        "zero_based_half_open",
+        "one_based_closed",
+    ]
+    _check_released_loci(build(half_open), [zero])
+    _check_released_loci(build(closed), [empty])
+    _check_released_loci(build(None), [zero, empty])
+    with pytest.raises(ValueError, match="chrI:0 is not a one_based_closed"):
+        _check_released_loci(build(closed), [zero])
+    with pytest.raises(
+        ValueError, match=r"chrI:5\.\.5 is an empty zero_based_half_open"
+    ):
+        _check_released_loci(build(half_open), [empty])
+
+
 def test_a_phenotype_without_calls_needs_the_typed_gap() -> None:
     with pytest.raises(ValidationError, match="carries no ProvenanceGap"):
         NucleosomePositionPhenotype(
             map_kind=NucleosomeMapKind.unique,
-            genome_build="UCSC SAC2",
+            genome_build=b.released_genome_build(),
             nucleosomes=None,
         )
     with pytest.raises(ValidationError, match="carries no ProvenanceGap"):
         NucleosomePositionPhenotype(
-            map_kind=NucleosomeMapKind.unique, genome_build="UCSC SAC2", nucleosomes=[]
+            map_kind=NucleosomeMapKind.unique,
+            genome_build=b.released_genome_build(),
+            nucleosomes=[],
         )
-    with pytest.raises(ValidationError, match="genome_build must be a non-empty"):
+    with pytest.raises(ValidationError, match="not a one_based_closed coordinate"):
         NucleosomePositionPhenotype(
-            map_kind=NucleosomeMapKind.unique, genome_build="", nucleosomes=[_call()]
+            map_kind=NucleosomeMapKind.unique,
+            genome_build=ReleasedGenomeBuild(
+                name="sacCer3",
+                coordinate_convention=CoordinateConvention.one_based_closed,
+            ),
+            nucleosomes=[_call(position=0)],
         )
     with pytest.raises(ValidationError, match="n_samples must be at least 1"):
         NucleosomePositionPhenotype(
             map_kind=NucleosomeMapKind.unique,
-            genome_build="UCSC SAC2",
+            genome_build=b.released_genome_build(),
             nucleosomes=[_call()],
             n_samples=0,
         )
@@ -217,7 +296,7 @@ def test_read_map_keeps_file_order_and_pins_the_row_count(tmp_path: Path) -> Non
     path = tmp_path / "si5.txt"
     path.write_text(UNIQUE_HEAD)
     calls = b.read_map(path, 5)
-    assert [call.position for call in calls] == [72, 371, 633, 859, 1032]
+    assert [call.start for call in calls] == [72, 371, 633, 859, 1032]
     assert calls[4] == _call("chrI", 1032, 7.62, 4.563)
     with pytest.raises(b.ReleaseShapeError, match="holds 5 rows, the loader pins 6"):
         b.read_map(path, 6)
@@ -310,6 +389,7 @@ def test_every_sourced_value_names_the_citation_key_and_a_pinned_ocr_file() -> N
         assert sv.quote and sv.quote == sv.quote.strip(), name
     assert b.SOURCED_VALUES["n_mapping_experiments"].value == 6
     assert b.SOURCED_VALUES["growth_phase"].value == "exponential"
+    assert b.brogaard_environment().growth_phase is CultureGrowthPhase.exponential
     assert b.SOURCED_VALUES["genome_build"].value == "UCSC SAC2"
     assert b.SOURCED_VALUES["unique_max_overlap_bp"].value == 40
     assert b.SOURCED_VALUES["geo"].value == "GSE36063"
@@ -442,7 +522,7 @@ def test_a_slice_build_stores_one_record_per_table_with_every_row(
         _call("chrI", 1032, 7.62, 4.563),
     ]
     assert redundant.phenotype.nucleosomes is not None
-    assert [call.position for call in redundant.phenotype.nucleosomes] == [
+    assert [call.start for call in redundant.phenotype.nucleosomes] == [
         72,
         83,
         370,
@@ -545,7 +625,7 @@ def test_the_unique_map_is_67543_rows_with_the_named_rows_in_place() -> None:
         0.404,
         37.3,
     )
-    assert len({(c.chromosome, c.position) for c in calls}) == 67543
+    assert len({(c.chromosome, c.start) for c in calls}) == 67543
 
 
 @pytest.mark.data
@@ -559,7 +639,7 @@ def test_the_redundant_map_is_351264_rows_and_prints_every_unique_row() -> None:
     entry = b.map_ledger(b.REDUNDANT_MAP, 1, redundant)
     assert (entry.chromosomes["chrI"], entry.chromosomes["chrIV"]) == (7163, 44727)
     assert entry.min_ncp_score_noise_ratio == 0.4
-    assert len({(c.chromosome, c.position) for c in redundant}) == 351264
+    assert len({(c.chromosome, c.start) for c in redundant}) == 351264
     unique = b.read_map(Path(_RAW, b.UNIQUE_MAP.relpath), b.UNIQUE_MAP.n_rows)
     assert b.shared_calls(unique, redundant) == 67543
 

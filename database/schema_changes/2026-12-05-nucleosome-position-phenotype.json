@@ -4,9 +4,22 @@
   "date": "2026-12-05",
   "pr": 1472,
   "author_kind": "agent",
-  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
   "python_version": "3.13.0",
   "symbols": [
+    {
+      "symbol": "CoordinateConvention",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "b410f065e54c1ad0f90f1d08b8c24671c1318ebfdb8f426a1d65154dc6f1aeb0",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
     {
       "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
       "status": "modified",
@@ -66,7 +79,7 @@
         "additive_leaf"
       ],
       "fingerprint_before": null,
-      "fingerprint_after": "5ef79d9401e649c392b28af66a1e3e40c995f0f2fcec241c19692cd27794da3a",
+      "fingerprint_after": "85529b88d0970b1398c8c7f0aa1abec70b1ff37a1696abf385856e5338734a6a",
       "impact": "stale",
       "reasons": [
         "new symbol"
@@ -118,7 +131,7 @@
         "additive_leaf"
       ],
       "fingerprint_before": null,
-      "fingerprint_after": "2a4a3d4eb66ccedd392fb475061da0cb49a4bff2851aa58a82868e274fcccb33",
+      "fingerprint_after": "9dd211c155a7c57726079d968f476f58a2355e7164c0680e756f6a0af38847af",
       "impact": "stale",
       "reasons": [
         "new symbol"
@@ -136,9 +149,48 @@
       "reasons": [
         "gained members ['NucleosomePositionPhenotype']"
       ]
+    },
+    {
+      "symbol": "ReleasedGenomeBuild",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "431b1efe2e423032c41346719621a7b5eda8b6e7084ef74221d77d3544ba8fb0",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ReleasedLocus",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "73363e1cea5cb90d9416d8d08e273b67c8e0ea49a725cca58097d70f0724a3c0",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "_check_released_loci",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "a0c7bf217f109188c2b8f7229f31b8dcc02dd169dbbc002f63cc5130e4de2663",
+      "impact": "stale",
+      "reasons": [
+        "new module-level binding"
+      ]
     }
   ],
-  "correctness_argument": "Brogaard 2012 (#1469, doi 10.1038/nature11142) releases two tables of called nucleosome centers from one combined chemical-cleavage data set of one strain in one condition: Supplementary Table 2, the unique map (67,543 rows), and Supplementary Table 3, the redundant map (351,264 rows), each row a chromosome, a position, the nucleosome center positioning (NCP) score and the NCP score/noise ratio. No served phenotype can hold a genomic coordinate: the expression, proteome and morphology families are keyed by a gene or a feature symbol, and GenomeArchitecturePhenotype holds copy numbers of a registered feature vocabulary. The quantity is placed by the physical measurement: a called nucleosome center from site-directed hydroxyl-radical cleavage at an engineered H4S47C cysteine, stored as the columns the release prints with the genome build the source names. The call fields carry the chemical method's own score names, so a micrococcal-nuclease map (protected-fragment occupancy, a different technology and a different score) is a sibling leaf and cannot be written into this one. One record is one released map: every call of a map shares the genotype, the environment and the combined cleavage data, so the calls are features of one measurement, as the genes of one expression profile are, and not 418,807 experiments. NucleosomeCall is deliberately not a GenomicSpan: placing a released coordinate on a deposited assembly set is the genome layer's act, made downstream. nucleosomes is required and may be None only beside a typed ProvenanceGap, which is how the reference states that no map of the untagged parent exists (the chemistry needs the cysteine). The harvest growth phase is a phenotype field, following the MicroarrayExpressionScorePhenotype harvest precedent, because Environment.growth_phase means a phase held as the condition. Additive: five new symbols no served closure holds, and the three unions and two maps gain one member each; no served record serializes differently.",
+  "correctness_argument": "Brogaard 2012 (#1469, doi 10.1038/nature11142) releases two tables of called nucleosome centers from one combined chemical-cleavage data set of one strain in one condition: Supplementary Table 2, the unique map (67,543 rows), and Supplementary Table 3, the redundant map (351,264 rows), each row a chromosome, a position, the nucleosome center positioning (NCP) score and the NCP score/noise ratio. No served phenotype can hold a genomic coordinate: the expression, proteome and morphology families are keyed by a gene or a feature symbol, and GenomeArchitecturePhenotype holds copy numbers of a registered feature vocabulary. The quantity is placed by the physical measurement: a called nucleosome center from site-directed hydroxyl-radical cleavage at an engineered H4S47C cysteine, stored as the columns the release prints with the genome build the source names. The call fields carry the chemical method's own score names, so a micrococcal-nuclease map (protected-fragment occupancy, a different technology and a different score) is a sibling leaf and cannot be written into this one. One record is one released map: every call of a map shares the genotype, the environment and the combined cleavage data, so the calls are features of one measurement, as the genes of one expression profile are, and not 418,807 experiments. Owner ruling of 2026-12-07 (schema audit P7, Q7): the three coordinate call-set leaves (nucleosome centers here, ChIP-exo peaks in #1455, transcript isoforms in #1515) stay separate leaves and share one released-locus sub-model and one genome-build carrier, which this branch defines as the anchor. ReleasedLocus holds a coordinate as its release prints it: the chromosome name, start, an optional end (None for a point such as a nucleosome center), and an optional strand. CoordinateConvention (zero_based_half_open, one_based_closed) types how a release counts, and ReleasedGenomeBuild carries the build under its released name with that convention, stated once per record and value-or-gap, so a release that states no convention carries one typed ProvenanceGap instead of a guess; Brogaard 2012 states none, so its build carries that gap. NucleosomeCall derives from ReleasedLocus and adds the two scores. ReleasedLocus is deliberately not a GenomicSpan: placing a released coordinate on a deposited assembly set is the genome layer's act, made downstream. nucleosomes is required and may be None only beside a typed ProvenanceGap, which is how the reference states that no map of the untagged parent exists (the chemistry needs the cysteine). The growth phase of the culture is stated in Environment.growth_phase and is not a phenotype field (ruling, Q7). Additive: eight new symbols no served closure holds (the five of the leaf, plus ReleasedLocus, ReleasedGenomeBuild and CoordinateConvention, with the module helper _check_released_loci), and the three unions and two maps gain one member each; no served record serializes differently.",
   "measurement_type_decision": true,
   "source_quotes": [
     {
@@ -257,7 +309,7 @@
     },
     {
       "alternative": "Hold calls as GenomicSpan on an assembly set",
-      "why_rejected": "GenomicSpan names a deposited assembly set and a 1-based span; the release gives a single position on a build it names (UCSC SAC2) without stating its base. Converting at load time would make the genome layer gate the record; the released coordinate and build name are stored as printed."
+      "why_rejected": "GenomicSpan names a deposited assembly set and a 1-based span; the release gives a single position on a build it names (UCSC SAC2) without stating its base. Converting at load time would make the genome layer gate the record; the released coordinate is stored as printed in a ReleasedLocus, and the build name with the typed gap on its convention in a ReleasedGenomeBuild."
     },
     {
       "alternative": "Store only the unique map and derive the redundant map's membership, or the reverse",
@@ -266,6 +318,18 @@
     {
       "alternative": "A technology-neutral nucleosome class with an assay enum and a generic score",
       "why_rejected": "An NCP score and an MNase occupancy are different physical measurements; one generic score field would be reused with two meanings. A different technology is its own leaf."
+    },
+    {
+      "alternative": "Keep a locus sub-model and a free-string genome_build per call-set leaf (NucleosomeCall, BindingPeak in #1455, TranscriptIsoformCall in #1515)",
+      "why_rejected": "Three sub-models built from one template with three untyped coordinate conventions (schema audit P7). The owner ruled on 2026-12-07 that the leaves share one released-locus sub-model, a typed convention and one build carrier; #1455 and #1515 build on the symbols defined here."
+    },
+    {
+      "alternative": "State the coordinate convention on every locus",
+      "why_rejected": "One released table has one convention, so a per-locus field repeats one value on every row (418,807 here) and cannot carry a typed gap when the release states none. It is stated once per record on ReleasedGenomeBuild, value-or-gap."
+    },
+    {
+      "alternative": "Keep growth_phase on the phenotype leaf",
+      "why_rejected": "It duplicates Environment.growth_phase (schema audit Q7); the owner ruled that the growth phase is stated in the environment."
     }
   ],
   "served_release": "2026.10.17-4295f7ca",
@@ -423,11 +487,15 @@
       "served_classes": [],
       "impact": "stale",
       "via": [
+        "CoordinateConvention",
         "NucleosomeCall",
         "NucleosomeMapKind",
         "NucleosomePositionExperiment",
         "NucleosomePositionExperimentReference",
-        "NucleosomePositionPhenotype"
+        "NucleosomePositionPhenotype",
+        "ReleasedGenomeBuild",
+        "ReleasedLocus",
+        "_check_released_loci"
       ]
     },
     {

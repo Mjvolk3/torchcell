@@ -32,7 +32,6 @@ from torchcell.adapters.brogaard2012_adapter import (
 )
 from torchcell.adapters.cell_adapter import CellAdapter
 from torchcell.datamodels.schema import (
-    CultureGrowthPhase,
     NucleosomeCall,
     NucleosomeMapKind,
     NucleosomePositionPhenotype,
@@ -81,14 +80,11 @@ def _map() -> NucleosomePositionPhenotype:
         NucleosomeMapKind.unique,
         [
             NucleosomeCall(
-                chromosome="chrI",
-                position=72,
-                ncp_score=1.06,
-                ncp_score_noise_ratio=0.599,
+                chromosome="chrI", start=72, ncp_score=1.06, ncp_score_noise_ratio=0.599
             ),
             NucleosomeCall(
                 chromosome="chrII",
-                position=371,
+                start=371,
                 ncp_score=4.26,
                 ncp_score_noise_ratio=1.331,
             ),
@@ -103,10 +99,9 @@ def test_the_phenotype_properties_carry_the_calls_as_rows_in_release_order() -> 
         "label_name": "nucleosomes",
         "label_statistic_name": None,
         "map_kind": "unique",
-        "genome_build": "UCSC SAC2",
+        "genome_build": b.released_genome_build().model_dump_json(),
         "nucleosomes": '[["chrI", 72, 1.06, 0.599], ["chrII", 371, 4.26, 1.331]]',
         "n_samples": 6,
-        "growth_phase": CultureGrowthPhase.exponential.value,
     }
 
 
@@ -118,10 +113,9 @@ def test_the_reference_properties_state_no_calls() -> None:
         "label_name": "nucleosomes",
         "label_statistic_name": None,
         "map_kind": "redundant",
-        "genome_build": "UCSC SAC2",
+        "genome_build": b.released_genome_build().model_dump_json(),
         "nucleosomes": None,
         "n_samples": None,
-        "growth_phase": None,
     }
 
 

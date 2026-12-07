@@ -100,8 +100,11 @@ LANE_ROOTS: dict[str, tuple[str, ...]] = {
         # phosphosite-intensity phenotype keys its values on, with the evidence for the
         # call. It is part of what was measured, so it sits on the phenotype lane.
         "Phosphosite",
-        # One called nucleosome center of a nucleosome-position phenotype (#1469).
-        "NucleosomeCall",
+        # A coordinate as a release prints it and the build it counts on (owner
+        # ruling 2026-12-07): the shared sub-models of the coordinate call-set
+        # phenotypes. A called nucleosome center (#1469) derives from the locus.
+        "ReleasedLocus",
+        "ReleasedGenomeBuild",
         # The evidence behind a gene-essentiality call (#924): it qualifies what the
         # phenotype's boolean means, so it is drawn beside the phenotypes.
         "GeneEssentialityEvidence",

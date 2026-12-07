@@ -45,7 +45,9 @@ def _calls(rows: list[npv.ReleasedRow]) -> list[dict[str, Any]]:
     return [
         {
             "chromosome": chromosome,
-            "position": position,
+            "start": position,
+            "end": None,
+            "strand": None,
             "ncp_score": score,
             "ncp_score_noise_ratio": ratio,
         }
@@ -57,15 +59,16 @@ def _record(kind: str, rows: list[npv.ReleasedRow], **phenotype: Any) -> dict[st
     """One record shaped like a stored one, with the phenotype fields overridden."""
     base: dict[str, Any] = {
         "map_kind": kind,
-        "genome_build": "UCSC SAC2",
+        "genome_build": {"name": "UCSC SAC2", "coordinate_convention": None},
         "nucleosomes": _calls(rows),
         "n_samples": 6,
-        "growth_phase": "exponential",
         "provenance_gaps": [],
     }
+    environment: dict[str, Any] = {"growth_phase": "exponential"}
+    environment.update(phenotype.pop("environment", {}))
     base.update(phenotype)
     return {
-        "experiment": {"phenotype": base},
+        "experiment": {"phenotype": base, "environment": environment},
         "reference": {
             "phenotype_reference": {
                 "map_kind": kind,
@@ -168,12 +171,25 @@ def test_released_calls_refuses_a_map_on_one_side_only() -> None:
 def test_map_is_described_names_the_unset_fields() -> None:
     assert npv.l3_map_is_described(_records()).passed
     result = npv.l3_map_is_described(
-        [_record("unique", UNIQUE_ROWS, n_samples=None, growth_phase=None)]
+        [
+            _record(
+                "unique",
+                UNIQUE_ROWS,
+                n_samples=None,
+                genome_build=None,
+                environment={"growth_phase": None},
+            )
+        ]
     )
     assert not result.passed
     assert result.details == {
-        "genome_builds": {"UCSC SAC2": 1},
-        "missing": [{"map_kind": "unique", "unset": ["n_samples", "growth_phase"]}],
+        "genome_builds": {"": 1},
+        "missing": [
+            {
+                "map_kind": "unique",
+                "unset": ["n_samples", "genome_build", "environment.growth_phase"],
+            }
+        ],
     }
 
 

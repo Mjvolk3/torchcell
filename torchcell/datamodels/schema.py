@@ -9,7 +9,7 @@ import math
 import posixpath
 import re
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from typing import Any, Final, Literal, Self, get_args
 
@@ -14870,6 +14870,151 @@ class ProteinFragmentComplementationExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# RELEASED LOCUS BLOCK START (owner ruling 2026-12-07, schema audit P7) -- ADDITIVE
+#
+# One sub-model for a coordinate a release prints, shared by every call-set leaf:
+# nucleosome centers (Brogaard 2012, #1472, the anchor), ChIP-exo peaks (#1455) and
+# transcript isoforms (#1515). Each leaf keeps its own call class for its own scores
+# and counts, and derives it from ``ReleasedLocus``; each leaf's phenotype names its
+# build and its counting convention once, in ``ReleasedGenomeBuild``.
+# --------------------------------------------------------------------------- #
+
+
+class CoordinateConvention(StrEnum):
+    """How a release counts the coordinates it prints.
+
+    - ``zero_based_half_open``: the first base of a chromosome is 0 and an interval
+      ends one past its last base (BED). A single coordinate is the 0-based index of
+      its base.
+    - ``one_based_closed``: the first base is 1 and an interval includes its end
+      (GFF, VCF, SGD). A single coordinate is the 1-based index of its base.
+
+    The member is sourced from the release (its format or its own statement). A
+    release that states neither carries a typed gap, never a guessed member.
+    """
+
+    zero_based_half_open = "zero_based_half_open"
+    one_based_closed = "one_based_closed"
+
+
+class ReleasedGenomeBuild(ProvenanceGapMixin):
+    """The genome build a release names for its coordinates, and how they count.
+
+    A released coordinate is a number on a build the authors aligned to, counted the
+    way their file format counts. Both facts belong to the release, not to the
+    genomes tier: ``name`` is the build as the source names it (``'UCSC SAC2'``,
+    ``'sacCer3'``), a released name and deliberately not an ``AssemblySet`` id, because
+    placing a released coordinate on a deposited assembly set is the genome layer's
+    act, made downstream, never the loader's. ``coordinate_convention`` is stated once
+    here rather than on every locus: one released table has one convention, and a
+    release that does not state it needs one typed gap, not one per row.
+    """
+
+    name: str = Field(
+        description="the genome build as the source names it, verbatim; the released "
+        "name, not an assembly-set id"
+    )
+    coordinate_convention: CoordinateConvention | None = Field(
+        description="how the release counts its coordinates; None only with a "
+        "ProvenanceGap(field='coordinate_convention') when the release states none"
+    )
+
+    @model_validator(mode="after")
+    def _check_build(self) -> "ReleasedGenomeBuild":
+        """The build is named verbatim and the convention is stated or gapped."""
+        if not self.name or self.name != self.name.strip():
+            raise ValueError(
+                f"ReleasedGenomeBuild needs a verbatim build name, got {self.name!r}"
+            )
+        _require_value_or_gap(self, ("coordinate_convention",))
+        return self
+
+
+class ReleasedLocus(ModelStrict):
+    """One location on a genome, in the coordinates its release prints.
+
+    ``chromosome`` is the chromosome name the release writes. ``start`` and ``end``
+    are the release's coordinate columns verbatim, counted the way the owning
+    phenotype's ``ReleasedGenomeBuild`` states. A release that prints one coordinate
+    per row (a point, such as a nucleosome center) sets ``start`` and leaves ``end``
+    ``None``; a release that prints an interval sets both, lower coordinate first.
+    ``strand`` is the strand the release prints, ``None`` when it prints none.
+
+    Deliberately not a :class:`GenomicSpan`: that class is 1-based on a deposited
+    assembly set, and placing a released coordinate on an assembly is the genome
+    layer's act. A call-set leaf derives its call class from this one and adds its own
+    scores, counts and labels.
+    """
+
+    chromosome: str = Field(description="the chromosome name as the release writes it")
+    start: int = Field(
+        description="the release's coordinate verbatim: the position of a point "
+        "locus, or the lower coordinate of an interval"
+    )
+    end: int | None = Field(
+        default=None,
+        description="the upper coordinate of an interval, verbatim; None for a point "
+        "locus, where the release prints one coordinate",
+    )
+    strand: Literal["+", "-"] | None = Field(
+        default=None,
+        description="the strand the release prints; None when it prints none",
+    )
+
+    @model_validator(mode="after")
+    def _check_locus(self) -> "ReleasedLocus":
+        """A named chromosome and ordered, non-negative coordinates."""
+        if not self.chromosome or self.chromosome != self.chromosome.strip():
+            raise ValueError(
+                f"{type(self).__name__} needs a verbatim chromosome name, got "
+                f"{self.chromosome!r}"
+            )
+        if self.start < 0:
+            raise ValueError(
+                f"{type(self).__name__} needs a non-negative start, got {self.start}"
+            )
+        if self.end is not None and self.end < self.start:
+            raise ValueError(
+                f"{type(self).__name__} needs start <= end, got "
+                f"{self.start}..{self.end}"
+            )
+        return self
+
+
+def _check_released_loci(
+    build: ReleasedGenomeBuild, loci: Sequence[ReleasedLocus]
+) -> None:
+    """Raise when a locus cannot be read under the build's stated convention.
+
+    ``one_based_closed`` has no coordinate 0; ``zero_based_half_open`` has no empty
+    interval, so an ``end`` must exceed its ``start``. A gapped convention checks
+    nothing: the coordinates are stored as printed.
+    """
+    convention = build.coordinate_convention
+    if convention is None:
+        return
+    for locus in loci:
+        if convention is CoordinateConvention.one_based_closed and locus.start < 1:
+            raise ValueError(
+                f"{locus.chromosome}:{locus.start} is not a one_based_closed coordinate"
+            )
+        if (
+            convention is CoordinateConvention.zero_based_half_open
+            and locus.end is not None
+            and locus.end <= locus.start
+        ):
+            raise ValueError(
+                f"{locus.chromosome}:{locus.start}..{locus.end} is an empty "
+                "zero_based_half_open interval"
+            )
+
+
+# --------------------------------------------------------------------------- #
+# RELEASED LOCUS BLOCK END (owner ruling 2026-12-07)
+# --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
 # NUCLEOSOME POSITION BLOCK START (Brogaard 2012, issue #1469) -- ADDITIVE
 # --------------------------------------------------------------------------- #
 
@@ -14891,21 +15036,17 @@ class NucleosomeMapKind(StrEnum):
     redundant = "redundant"
 
 
-class NucleosomeCall(ModelStrict):
-    """One called nucleosome center, in the coordinates and scores its release prints.
+class NucleosomeCall(ReleasedLocus):
+    """One called nucleosome center: a released point locus and its two scores.
 
-    ``chromosome`` and ``position`` are the release's columns verbatim, on the genome
-    build the phenotype names in ``genome_build``. They are deliberately not a
-    :class:`GenomicSpan`: placing a released coordinate on a deposited assembly set is
-    the genome layer's act, made downstream, never the loader's. ``ncp_score`` is the
-    nucleosome center positioning score of the chemical-cleavage deconvolution and
-    ``ncp_score_noise_ratio`` its ratio to the local noise estimate, both as printed.
+    The location is the shared :class:`ReleasedLocus`: ``chromosome`` and ``start``
+    are the release's chromosome and position columns verbatim, ``end`` is ``None``
+    because a center is one coordinate, and ``strand`` is ``None`` because a center
+    has none. ``ncp_score`` is the nucleosome center positioning score of the
+    chemical-cleavage deconvolution and ``ncp_score_noise_ratio`` its ratio to the
+    local noise estimate, both as printed.
     """
 
-    chromosome: str = Field(description="the chromosome name as the release writes it")
-    position: int = Field(
-        description="the nucleosome center coordinate, the release's column verbatim"
-    )
     ncp_score: float = Field(
         description="nucleosome center positioning (NCP) score at the position, verbatim"
     )
@@ -14915,15 +15056,11 @@ class NucleosomeCall(ModelStrict):
 
     @model_validator(mode="after")
     def _check_call(self) -> "NucleosomeCall":
-        """A named chromosome, a non-negative coordinate and finite scores."""
-        if not self.chromosome or self.chromosome != self.chromosome.strip():
+        """A point locus with finite, non-negative scores."""
+        if self.end is not None or self.strand is not None:
             raise ValueError(
-                f"NucleosomeCall needs a verbatim chromosome name, got "
-                f"{self.chromosome!r}"
-            )
-        if self.position < 0:
-            raise ValueError(
-                f"NucleosomeCall needs a non-negative position, got {self.position}"
+                "NucleosomeCall is a point locus: end and strand stay None, got "
+                f"end={self.end!r}, strand={self.strand!r}"
             )
         for name in ("ncp_score", "ncp_score_noise_ratio"):
             value = getattr(self, name)
@@ -14964,12 +15101,13 @@ class NucleosomePositionPhenotype(Phenotype, ModelStrict):
 
     - ``nucleosomes`` are the calls in release order. ``None`` only beside a typed
       gap, which is how a reference states that no map of the untagged parent exists.
-    - ``genome_build`` is the build the source names for its coordinates, as the
-      source names it; it is a released name, not an assembly-set id.
+    - ``genome_build`` is the shared :class:`ReleasedGenomeBuild`: the build the
+      source names for its coordinates and the convention they count in.
     - ``n_samples`` counts the independent mapping experiments whose cleavage data
       were combined into the map.
-    - ``growth_phase`` is the phase the culture was harvested in, a property of the
-      sample (the ``MicroarrayExpressionScorePhenotype`` harvest precedent).
+
+    The growth phase the culture was harvested in is not a field here: it is a
+    property of the culture and is stated in ``Environment.growth_phase``.
     """
 
     graph_level: str = "global"
@@ -14978,9 +15116,9 @@ class NucleosomePositionPhenotype(Phenotype, ModelStrict):
     map_kind: NucleosomeMapKind = Field(
         description="which selection of called centers this map is"
     )
-    genome_build: str = Field(
-        description="the genome build the source names for its coordinates, as the "
-        "source names it (e.g. 'UCSC SAC2'); the released name, not an assembly-set id"
+    genome_build: ReleasedGenomeBuild = Field(
+        description="the genome build the source names for its coordinates and the "
+        "convention they count in"
     )
     nucleosomes: list[NucleosomeCall] | None = Field(
         description="the called nucleosome centers of this map, in release order; "
@@ -14992,26 +15130,21 @@ class NucleosomePositionPhenotype(Phenotype, ModelStrict):
         description="independent mapping experiments whose cleavage data were "
         "combined into the map",
     )
-    growth_phase: CultureGrowthPhase | None = Field(
-        default=None,
-        description="the growth phase the mapped culture was harvested in, as the "
-        "source names it; None when unstated",
-    )
 
     def __repr__(self) -> str:
         """Summary repr instead of dumping the call list."""
         n_calls = None if self.nucleosomes is None else len(self.nucleosomes)
         return (
             f"NucleosomePositionPhenotype(map_kind={self.map_kind.value!r}, "
-            f"genome_build={self.genome_build!r}, nucleosomes={n_calls})"
+            f"genome_build={self.genome_build.name!r}, nucleosomes={n_calls})"
         )
 
     @model_validator(mode="after")
     def _check_map(self) -> "NucleosomePositionPhenotype":
-        """The build is named, the calls are stated or gapped, the count is positive."""
-        if not self.genome_build or self.genome_build != self.genome_build.strip():
-            raise ValueError("genome_build must be a non-empty verbatim string")
+        """The calls are stated or gapped and readable, the count is positive."""
         _require_value_or_gap(self, ("nucleosomes",))
+        if self.nucleosomes is not None:
+            _check_released_loci(self.genome_build, self.nucleosomes)
         if self.n_samples is not None and self.n_samples < 1:
             raise ValueError(f"n_samples must be at least 1, got {self.n_samples}")
         return self

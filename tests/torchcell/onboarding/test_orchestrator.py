@@ -1196,3 +1196,49 @@ def test_a_ruled_stage_that_does_not_pass_keeps_its_ruling(
     assert orchestrator.instruction_note("fix X").startswith(
         "\n\nA later stage sent this stage back."
     )
+
+
+def test_a_precondition_can_send_the_candidate_back_to_an_earlier_stage(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The pr stage finds schema additions with no grounding: the schema stage is
+    reopened and run, then pr runs; a precondition that keeps failing blocks once
+    the send-back bound is spent.
+    """
+    grounded: list[bool] = []
+
+    def pre(run: CandidateRun, config: PipelineConfig) -> CheckResult:
+        if grounded:
+            return CheckResult(ok=True, message="grounded")
+        return CheckResult(
+            ok=False,
+            message="LATE: no grounding entry",
+            send_back=StageName.schema,
+            blockers=["schema additions have no current grounding decision"],
+            tags=[StatusTag.needs_schema_change],
+        )
+
+    def schema_check(run: CandidateRun) -> CheckResult:
+        grounded.append(True)
+        return CheckResult(ok=True, message="grounded now")
+
+    schema = Stage(name=StageName.schema, kind="code", max_turns=0, check=schema_check)
+    pr = Stage(
+        name=StageName.pr,
+        kind="model",
+        max_turns=5,
+        check=lambda run: CheckResult(ok=True, message="PR #1"),
+        precondition=pre,
+    )
+    monkeypatch.setattr(stages, "STAGES", (schema, pr))
+    run = make_run()
+    for name in StageName:
+        if name not in (StageName.pr, StageName.ci):
+            run.stages[name].status = StageStatus.passed
+    runner = FakeRunner([result(DONE)])
+    run = orchestrator.advance(run, context(runner), until=StageName.pr)
+    assert grounded == [True]
+    assert run.stages[StageName.schema].status is StageStatus.passed
+    assert run.stages[StageName.pr].status is StageStatus.passed
+    assert run.stages[StageName.pr].send_backs == 1
+    assert len(runner.calls) == 1

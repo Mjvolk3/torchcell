@@ -1227,26 +1227,24 @@ def audit_schema(run: CandidateRun, config: PipelineConfig) -> CheckResult:
 
 
 def grounding_current(run: CandidateRun, config: PipelineConfig) -> CheckResult:
-    """Block the pr stage when the schema moved after its grounding.
+    """Send the candidate back to the schema stage when its additions are ungrounded.
 
-    A later stage (register, review) can still edit ``schema.py``. The schema stage has
-    passed by then, so the changed addition is grounded outside the batch.
+    A later stage (register, review) can still edit ``schema.py`` after the schema
+    stage passed, and a candidate that passed register before the stage existed
+    never ran it at all (Duveau 2021 opened its pull request that way, 2026-12-07).
+    No pull request is written for schema additions without a grounding decision:
+    the schema stage is reopened, and past the send-back bound the blocker stands.
     """
-    if run.stages[StageName.schema].started_at is None:
-        # The stage never ran: the candidate passed register before the stage
-        # existed, and a record that predates the step is not required to have one.
-        return CheckResult(ok=True, message="the schema stage predates this candidate")
     found = check_schema(run)
     if found.ok:
         return found
     return CheckResult(
         ok=False,
         message=found.message,
+        send_back=StageName.schema,
         blockers=[
-            "the branch's schema additions changed after the grounding review: "
-            f"{found.message.splitlines()[0]}; ground them with `python -m "
-            f"torchcell.onboarding schema-grounding --worktree {run.worktree}`, "
-            "commit the record, then retry"
+            "the branch's schema additions have no current grounding decision: "
+            f"{found.message.splitlines()[0]}"
         ],
         tags=[StatusTag.needs_schema_change],
     )

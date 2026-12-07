@@ -321,6 +321,17 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         # A decision code can make before any session (a store too large to build).
         pre = audited(stage.precondition, run, ctx.config)
         log("check", status="precondition", message=pre.message)
+        if pre.send_back is not None and record.send_backs < limits.max_send_backs:
+            # The precondition names an earlier stage whose work is missing (schema
+            # additions with no grounding): reopen it, and the loop in advance()
+            # runs it before coming back here.
+            record.send_backs += 1
+            target = run.stages[pre.send_back]
+            target.status = StageStatus.pending
+            target.attempts = 0
+            target.session_id = None
+            record.check_message = f"sent back to {pre.send_back}: {pre.message}"
+            return finish(StageStatus.pending)
         if pre.blockers:
             record.outcome = StageOutcome(
                 status="blocked",

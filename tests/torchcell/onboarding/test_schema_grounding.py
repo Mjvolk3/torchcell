@@ -1138,8 +1138,23 @@ def test_a_record_written_before_the_stage_does_not_rerun_it() -> None:
     old["stages"]["loader"]["status"] = "passed"
     midway = CandidateRun.model_validate(old)
     assert midway.stages[StageName.schema].status is StageStatus.pending
-    # A candidate that passed register before the stage existed is not held at pr.
-    assert stages.grounding_current(done, PipelineConfig()).ok
+
+
+def test_a_candidate_that_predates_the_stage_is_still_grounded_before_its_pr(
+    repo: Path,
+) -> None:
+    """Duveau 2021 passed register before the stage existed, reworked its schema at
+    review and opened a pull request with no grounding decision.
+    """
+    commit(repo, g.SCHEMA_RELPATH, BRANCH, "schema additions")
+    run = make_run(repo)
+    run.stages[StageName.schema].status = StageStatus.passed
+    assert run.stages[StageName.schema].started_at is None
+    held = stages.grounding_current(run, PipelineConfig())
+    assert not held.ok and held.send_back is StageName.schema
+    assert held.blockers[0].startswith(
+        "the branch's schema additions have no current grounding decision: "
+    )
 
 
 def test_the_pr_stage_blocks_when_the_schema_moved_after_grounding(
@@ -1164,7 +1179,7 @@ def test_the_pr_stage_blocks_when_the_schema_moved_after_grounding(
     held = stages.grounding_current(run, PipelineConfig())
     assert not held.ok and held.tags == [StatusTag.needs_schema_change]
     assert "LATE: no grounding entry" in held.message
-    assert "schema-grounding --worktree" in held.blockers[0]
+    assert held.send_back is StageName.schema
 
 
 def test_the_pr_prompt_says_so_when_there_is_no_grounding_record(repo: Path) -> None:

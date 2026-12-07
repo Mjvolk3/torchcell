@@ -79,3 +79,15 @@ Built with `--retire-existing --verify` after the leaf change; the old store was
 | L3 | conditions_documented, sourced_values, compound_identity, media_membership | pass |
 | L4 | feature_containment (genome-reference finding, not a gate) | 1.00000 of 6697 released gene ids are SGD systematic names |
 | L1 | canonical_gene_names (finding) | no gene perturbations to check |
+
+## 2026.12.07 - Review: S1 Table genes detected, candidate row (slurm job 8700)
+
+Independent recount of the pinned GEO matrix (sha256 `7959f3fc...`): 6789 rows (6697 genes, 92 ERCC, 279 zero in every cell) by 163 cells (83 Unstressed, 80 Stressed), 1106607 values, 681862 zeros, no ragged row, no repeated id. Every stored record was compared value by value with its released column: 0 mismatches, 163 of 163 columns stored, 1106607 values stored.
+
+Finding: S1 Table ("Statistics on sequencing features", `pbio.2004050.s001.xlsx`) releases one row per cell, and its column "# genes covered by at least 5 de-duplicated reads" spans 735 to 5,437 with median 2,351, the paper's "Each transcriptome encompassed 735–5,437 mRNAs (median $= 2 , 3 5 1$ )" (Results, `paper.md` sha256 `87fc596e...`). The leaf's `n_genes_detected` ("the source's own count of genes detected") had been left `None` as "not in the GEO release". Fix: S1 Table is pinned in the raw mirror (PMC Article Datasets key `PMC5746276.1/pbio.2004050.s001.xlsx`, sha256 `6e4ffdee...`, the same bytes as the library mirror's `si/si1.xlsx`) and each record stores its cell's count; the two references pool cells and carry none. The 163 S1 rows join the 163 matrix columns one to one by name.
+
+Not stored from S1 Table: six of its seven per-cell columns, 978 values (total reads, reads after de-duplication, percent removed by de-duplication, percent mapped, percent on rDNA, genes covered by at least 50 reads). The leaf has no field for them; `total_reads` holds mapped reads over counted features, and S1's "Total # reads" is sequenced reads before de-duplication and mapping, so it is not stored there. They wait on an additive field. S9 Table (cell classifications) is an analysis output and is not stored.
+
+Candidate table: the gate commit had also changed this row's `instances_n` (2 to 163) and `instances_basis` (estimate to reported); both are reverted, leaving the host-name edit ("wild type, BY4741 background", from "All experiments were done in the BY4741 background.") as the one change to that file.
+
+Rebuilt under slurm job 8700 at 9cd26e582 with `--retire-existing --verify` (old store set aside as `processed.superseded.20261207-161610`): 163 records, 2 references, `n_genes_detected` on 163 of 163 records, verdict PASS. L3 `sourced_values` now audits 18 quotes; every other L0-L4 row reads as in the job 8694 table above. Processed store 22387162 bytes.

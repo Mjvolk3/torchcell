@@ -1,0 +1,497 @@
+{
+  "record_version": 1,
+  "slug": "ribosome-footprint-and-rnaseq-rpkm-leaves",
+  "date": "2026-12-06",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "5c5d1025197dc9f3db537084dad9d5b741afea25",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "d4460411676ff5bfecfb754d2ad8dfa7e8f7fc14128578a05e251d339a0b3c58",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'ribosome_footprint': RibosomeFootprintExperimentReference\", \"'rnaseq_rpkm_expression': RNASeqRPKMExpressionExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "f7bbdeb8513c01bdb4882bc96dd46f78449e270800222a4947f1d3f8588bd4ea",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'ribosome_footprint': RibosomeFootprintExperiment\", \"'rnaseq_rpkm_expression': RNASeqRPKMExpressionExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "b030301b41c6e45ab33f7e31d5d01a312441172a0beba8cf9d770873e3cd25e8",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['RNASeqRPKMExpressionExperimentReference', 'RibosomeFootprintExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "a062eefdd1fdfc4bf7a54df55ad86ba15da4d2fef2490a698409160343826fd1",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['RNASeqRPKMExpressionExperiment', 'RibosomeFootprintExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "8bced1fc3eb51ea41b614af3d458666b9f66342e3255e1c5bc8d58665c423b2e",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['RNASeqRPKMExpressionPhenotype', 'RibosomeFootprintPhenotype']"
+      ]
+    },
+    {
+      "symbol": "RNASeqRPKMExpressionExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "91dde7c5c05b04d04da51be7026aefe5908d0f75023f868bf7fe8d9810d1a0c5",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RNASeqRPKMExpressionExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "fd38c61ea76cc0cb4c044b29809ef869298325ea3a242cc46065d8e961eb298b",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RNASeqRPKMExpressionPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "464b9b2e94d12ec3ed7782435373d4ff60551f86a17d4ce83f13aecba690404e",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RibosomeFootprintExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "31fda6aaf5849ed91e40f03ca4094b0fcfe9d88b7e3ef6ab8d2a81d5632bdcf1",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RibosomeFootprintExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "0f878d3abf67ddfc591c42d1ac467594b8662054ac890d3e164fb11d30467743",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RibosomeFootprintPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "693616f60ac26415136b26805f0921227d2b10b1a2b76cfc21244b567b1828ad",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "_check_rpkm",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "c2eccfa2f2269b2182202198f7dddfcd9ffff900de93804f183af05d602b31d3",
+      "impact": "stale",
+      "reasons": [
+        "new module-level binding"
+      ]
+    }
+  ],
+  "correctness_argument": "Weinberg 2016 (Cell Rep 14:1787, GEO GSE75897) releases five per-gene RPKM tables from one BY4741 YPD culture: one ribosome-protected-fragment library (5,295 genes) and four RNA-seq libraries that differ only in mRNA enrichment (5,293 genes each), 26,467 values, counted from the mirrored files. No served class can hold either quantity (candidate gate G5, issue #1519). ProteinSynthesisRatePhenotype is a rate in molecules per generation or hour and requires a rate unit; a footprint density in RPKM is the measurement before that scaling and the paper releases no rate table. RNASeqExpressionPhenotype requires expression_tpm, and the release prints RPKM with no TPM and no counts; storing RPKM under a field named TPM would misstate the unit, and rescaling to TPM in the loader would store a value the authors did not release. The change is purely additive: two new leaf families (phenotype, experiment, reference each) and their registry entries. No existing class, field, validator or enum member changes, so no stored record serializes differently. Placement follows the physical measurement: ribosome-protected fragments and the transcript pool are different libraries, hence two leaves, and their ratio (translation efficiency, Equation S6) is derived by the consumer. The RNA-seq RPKM leaf is a sibling of RNASeqExpressionPhenotype (same technology, diverging in the released unit) with the conversion written in its docstring: tpm = 1e6 * rpkm / sum(rpkm). It is not made for one thin source: Choe 2019 (E. coli, Supplementary Data 6 and 7) releases RNA-seq and Ribo-seq as RPKM only and is held out of the store today for the same missing classes.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "RPKM",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "weinbergImprovedRibosomeFootprintMRNA2016",
+        "sha256": "d82ab3a3caee34e359226443b0af6f33dea6bb001acfa7f280dd269e9612662e",
+        "method": "MinerU OCR of the published article (paper mirror)",
+        "page": "Results, RPF density and translation efficiency",
+        "retrieved": null
+      },
+      "quote": "the overall RPF density on each gene (i.e., RPKM of RPFs)",
+      "note": null
+    },
+    {
+      "value": "TE = RPF RPKM / mRNA RPKM",
+      "provenance": {
+        "source_uri": "si/si1.md",
+        "citation_key": "weinbergImprovedRibosomeFootprintMRNA2016",
+        "sha256": "3368e70ab8de4355a2859e42a4fbd4806af201a37ec7a4e334c4262c361784c4",
+        "method": "MinerU OCR of the Supplemental Information (paper mirror)",
+        "page": "Supplemental Experimental Procedures, Equation S6",
+        "retrieved": null
+      },
+      "quote": "\\mathrm{TE} = \\frac{\\mathrm{RPF RPKM}}{\\mathrm{mRNA RPKM}}\\tag{S6}",
+      "note": "translation efficiency is a ratio of the two stored quantities, not stored"
+    },
+    {
+      "value": "ribosome_profiling_rpf_rpkm",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "weinbergImprovedRibosomeFootprintMRNA2016",
+        "sha256": "d82ab3a3caee34e359226443b0af6f33dea6bb001acfa7f280dd269e9612662e",
+        "method": "MinerU OCR of the published article (paper mirror)",
+        "page": "Experimental Procedures, 'Ribosome Profiling'",
+        "retrieved": null
+      },
+      "quote": "RPFs were isolated from an aliquot of frozen yeast lysate and sequenced on the Illumina HiSeq platform, as described (Subtelny et al., 2014).",
+      "note": null
+    },
+    {
+      "value": "every RNA-seq library is an aliquot of one total-RNA sample",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "weinbergImprovedRibosomeFootprintMRNA2016",
+        "sha256": "d82ab3a3caee34e359226443b0af6f33dea6bb001acfa7f280dd269e9612662e",
+        "method": "MinerU OCR of the published article (paper mirror)",
+        "page": "Experimental Procedures, 'RNA-Seq'",
+        "retrieved": null
+      },
+      "quote": "Aliquots of the same sample were subjected to either no enrichment",
+      "note": null
+    },
+    {
+      "value": "GSE75897",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "weinbergImprovedRibosomeFootprintMRNA2016",
+        "sha256": "d82ab3a3caee34e359226443b0af6f33dea6bb001acfa7f280dd269e9612662e",
+        "method": "MinerU OCR of the published article (paper mirror)",
+        "page": "Accession Numbers",
+        "retrieved": null
+      },
+      "quote": "Sequencing data have been deposited in the GEO database under accession number GEO: GSE75897.",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the RPF RPKM in ProteinSynthesisRatePhenotype with measurement_type 'ribosome_profiling_footprint_density'",
+      "why_rejected": "rate_unit is required and both members are molecules per time; an RPKM is not a rate, and adding an RPKM member would let one class carry two primary labels of different meaning."
+    },
+    {
+      "alternative": "Convert the RNA-seq RPKM to TPM in the loader and use RNASeqExpressionPhenotype with a gap on expression_count",
+      "why_rejected": "The stored value would be one the authors did not release (the data is the data; convert at modeling time), and the released two-decimal RPKM could then be recovered only up to an unknown scale."
+    },
+    {
+      "alternative": "Make RNASeqExpressionPhenotype.expression_tpm optional and add an expression_rpkm field",
+      "why_rejected": "It loosens a required field of a served leaf for a new source and makes label_name switch per record."
+    },
+    {
+      "alternative": "One 'read density in RPKM' leaf with a library-type field for both the RPF and the RNA-seq tables",
+      "why_rejected": "Two different physical measurements would share one label; the schema places a different technology in its own leaf."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/weinberg2016.py",
+      "dataset_classes": [
+        "_Weinberg2016Dataset",
+        "RibosomeFootprintWeinberg2016Dataset",
+        "RnaSeqRpkmWeinberg2016Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RNASeqRPKMExpressionExperiment",
+        "RNASeqRPKMExpressionExperimentReference",
+        "RNASeqRPKMExpressionPhenotype",
+        "RibosomeFootprintExperiment",
+        "RibosomeFootprintExperimentReference",
+        "RibosomeFootprintPhenotype",
+        "_check_rpkm"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

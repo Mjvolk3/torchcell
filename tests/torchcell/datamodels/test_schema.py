@@ -2570,6 +2570,89 @@ def test_a_rate_per_hour_needs_no_generation_time_and_keeps_its_companions() -> 
 # --- end #857 ---
 
 
+# --- begin #1519: the ribosome-footprint and RNA-seq RPKM families ---
+def test_a_footprint_density_is_its_own_label_in_rpkm() -> None:
+    """The RPF leaf stores the released RPKM, zeros included, with no rate fields."""
+    phenotype = s.RibosomeFootprintPhenotype(
+        footprint_rpkm={"YAL001C": 18.12, "YAL034W-A": 0.0}
+    )
+    assert phenotype.label_name == "footprint_rpkm"
+    assert phenotype.label_statistic_name is None
+    assert phenotype.graph_level == "node"
+    assert phenotype.footprint_rpkm == {"YAL001C": 18.12, "YAL034W-A": 0.0}
+    assert phenotype.measurement_type == "ribosome_profiling_rpf_rpkm"
+    assert phenotype.replicate_id is None
+    assert "rate_unit" not in s.RibosomeFootprintPhenotype.model_fields
+    assert not issubclass(s.RibosomeFootprintPhenotype, s.ProteinSynthesisRatePhenotype)
+
+
+def test_a_footprint_record_refuses_what_it_cannot_mean() -> None:
+    with _refuses("footprint_rpkm cannot be empty"):
+        s.RibosomeFootprintPhenotype(footprint_rpkm={})
+    for bad in (-0.01, math.nan, math.inf):
+        with _refuses("footprint_rpkm for YAL001C must be finite and non-negative"):
+            s.RibosomeFootprintPhenotype(footprint_rpkm={"YAL001C": bad})
+    with _refuses("measurement_type cannot be empty"):
+        s.RibosomeFootprintPhenotype(
+            footprint_rpkm={"YAL001C": 1.0}, measurement_type=" "
+        )
+
+
+def test_an_rnaseq_rpkm_record_states_its_unit_and_its_rna_selection() -> None:
+    """A sibling of the TPM leaf: RPKM as released, no TPM and no count field."""
+    phenotype = s.RNASeqRPKMExpressionPhenotype(
+        expression_rpkm={"YAL001C": 37.8, "YAL034WA": 0.0},
+        rna_selection="rrna_depleted_ribo_zero_gold",
+    )
+    assert phenotype.label_name == "expression_rpkm"
+    assert phenotype.label_statistic_name is None
+    assert phenotype.graph_level == "node"
+    assert phenotype.expression_rpkm == {"YAL001C": 37.8, "YAL034WA": 0.0}
+    assert phenotype.measurement_type == "rnaseq_rpkm"
+    assert phenotype.replicate_id is None
+    fields = s.RNASeqRPKMExpressionPhenotype.model_fields
+    assert "expression_tpm" not in fields and "expression_count" not in fields
+    assert not issubclass(s.RNASeqRPKMExpressionPhenotype, s.RNASeqExpressionPhenotype)
+    # The TPM leaf is untouched: its label is still required.
+    assert s.RNASeqExpressionPhenotype.model_fields["expression_tpm"].is_required()
+
+
+def test_an_rnaseq_rpkm_record_refuses_what_it_cannot_mean() -> None:
+    good: dict[str, Any] = dict(
+        expression_rpkm={"YAL001C": 37.8}, rna_selection="total_rna_unselected"
+    )
+    with _refuses("expression_rpkm cannot be empty"):
+        s.RNASeqRPKMExpressionPhenotype(**{**good, "expression_rpkm": {}})
+    for bad in (-1.0, math.nan, math.inf):
+        with _refuses("expression_rpkm for YAL001C must be finite and non-negative"):
+            s.RNASeqRPKMExpressionPhenotype(
+                **{**good, "expression_rpkm": {"YAL001C": bad}}
+            )
+    with _refuses("rna_selection cannot be empty"):
+        s.RNASeqRPKMExpressionPhenotype(**{**good, "rna_selection": ""})
+    with _refuses("measurement_type cannot be empty"):
+        s.RNASeqRPKMExpressionPhenotype(**{**good, "measurement_type": ""})
+
+
+def test_the_rpkm_families_are_registered_under_their_experiment_types() -> None:
+    assert s.EXPERIMENT_TYPE_MAP["ribosome_footprint"] is s.RibosomeFootprintExperiment
+    assert (
+        s.EXPERIMENT_REFERENCE_TYPE_MAP["ribosome_footprint"]
+        is s.RibosomeFootprintExperimentReference
+    )
+    assert (
+        s.EXPERIMENT_TYPE_MAP["rnaseq_rpkm_expression"]
+        is s.RNASeqRPKMExpressionExperiment
+    )
+    assert (
+        s.EXPERIMENT_REFERENCE_TYPE_MAP["rnaseq_rpkm_expression"]
+        is s.RNASeqRPKMExpressionExperimentReference
+    )
+
+
+# --- end #1519 ---
+
+
 def test_a_flux_record_states_an_interval_rather_than_one_statistic() -> None:
     """A fitted flux's uncertainty is two-sided, so there is no single label statistic."""
     fields: dict[str, Any] = dict(

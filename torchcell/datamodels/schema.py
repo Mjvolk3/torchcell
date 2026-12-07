@@ -12480,6 +12480,126 @@ class MRNATurnoverContrastPhenotype(Phenotype, ModelStrict):
 # --- end #1323 ------------------------------------------------------------------ #
 
 
+# --- begin #1519: per-gene read density in RPKM, one leaf per library ----------- #
+def _check_rpkm(field: str, values: dict[str, float]) -> None:
+    """A released RPKM vector is non-empty, finite and non-negative."""
+    if not values:
+        raise ValueError(f"{field} cannot be empty")
+    for key, value in values.items():
+        if math.isnan(value) or math.isinf(value) or value < 0:
+            raise ValueError(f"{field} for {key} must be finite and non-negative")
+
+
+class RibosomeFootprintPhenotype(Phenotype, ModelStrict):
+    """Per-gene ribosome-protected-fragment (RPF) density from ribosome profiling.
+
+    The physical measurement is the sequencing of mRNA fragments that a translating
+    ribosome shielded from nuclease digestion, so the value counts ribosomes on a
+    gene's mRNAs. It is its own leaf rather than a field on a neighbor:
+
+    - not a ``ProteinSynthesisRatePhenotype``: a synthesis rate (Li 2014, molecules per
+      generation) is the footprint density AFTER the authors scaled it by a total
+      protein mass and a doubling time; a release that stops at the density states no
+      rate, and that conversion needs numbers the density does not carry;
+    - not an RNA-seq expression leaf: the library is ribosome-bound fragments, not the
+      transcript pool, and the ratio of the two (translation efficiency) is the
+      quantity a consumer derives, so the two must stay separate labels.
+
+    ``footprint_rpkm`` is the released value, reads per kilobase of ORF per million
+    mapped reads, keyed by the gene name the release prints and ragged like every
+    dict-valued family: a gene the release does not list is not a key, and a gene the
+    release lists at 0 is stored as 0. Translation efficiency and initiation
+    efficiency are DERIVED from this leaf and an mRNA abundance and are never stored.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "footprint_rpkm"
+    label_statistic_name: str | None = None
+
+    footprint_rpkm: dict[str, float] = Field(
+        description="gene name as released -> ribosome-protected-fragment density in "
+        "reads per kilobase per million mapped reads (RPKM); non-negative",
+        repr=False,
+    )
+    measurement_type: str = Field(
+        default="ribosome_profiling_rpf_rpkm",
+        description="assay and normalization tag, e.g. 'ribosome_profiling_rpf_rpkm'",
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate library this record is, when the release is "
+        "per replicate: the source's own label where it prints one, otherwise the "
+        "replicate's position in the release. None on a record that states an "
+        "aggregate or the only library of its condition.",
+    )
+
+    @model_validator(mode="after")
+    def validate_footprint_rpkm(self) -> "RibosomeFootprintPhenotype":
+        """Non-empty, finite, non-negative densities and a stated assay tag."""
+        _check_rpkm("footprint_rpkm", self.footprint_rpkm)
+        if not self.measurement_type.strip():
+            raise ValueError("measurement_type cannot be empty")
+        return self
+
+
+class RNASeqRPKMExpressionPhenotype(Phenotype, ModelStrict):
+    """RNA-seq per-gene mRNA abundance released as RPKM, with no TPM and no counts.
+
+    The same technology as ``RNASeqExpressionPhenotype`` and a sibling of it, diverging
+    in the released unit. That leaf's required label is ``expression_tpm``; a release
+    that prints RPKM only (Weinberg 2016, GEO GSE75897) cannot fill it without a
+    conversion the authors did not make, and storing RPKM under a field named TPM
+    would misstate the unit. RPKM and TPM differ per sample by one scale factor over
+    the genes quantified, so the conversion is explicit and belongs to the consumer:
+    ``tpm[g] = 1e6 * rpkm[g] / sum(rpkm.values())`` over the released gene set.
+
+    ``rna_selection`` states how mRNA was enriched before the library was made (total
+    RNA, poly(A) selection, an rRNA-depletion kit), because the paper that motivates
+    this leaf shows the choice biases the abundance, so two libraries of one culture
+    that differ only in it are different measurements. Keyed by the gene name the
+    release prints; a gene the release does not list is not a key, and a released 0 is
+    stored as 0.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "expression_rpkm"
+    label_statistic_name: str | None = None
+
+    expression_rpkm: dict[str, float] = Field(
+        description="gene name as released -> mRNA abundance in reads per kilobase "
+        "per million mapped reads (RPKM); non-negative",
+        repr=False,
+    )
+    rna_selection: str = Field(
+        description="how mRNA was enriched before library preparation, as the source "
+        "names it, e.g. 'total_rna_unselected', 'poly_a_selected', 'rrna_depleted'"
+    )
+    measurement_type: str = Field(
+        default="rnaseq_rpkm",
+        description="assay and normalization tag, e.g. 'rnaseq_rpkm'",
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate library this record is, when the release is "
+        "per replicate: the source's own label where it prints one, otherwise the "
+        "replicate's position in the release. None on a record that states an "
+        "aggregate or the only library of its condition.",
+    )
+
+    @model_validator(mode="after")
+    def validate_expression_rpkm(self) -> "RNASeqRPKMExpressionPhenotype":
+        """Non-empty, finite, non-negative abundances and stated selection and assay."""
+        _check_rpkm("expression_rpkm", self.expression_rpkm)
+        if not self.rna_selection.strip():
+            raise ValueError("rna_selection cannot be empty")
+        if not self.measurement_type.strip():
+            raise ValueError("measurement_type cannot be empty")
+        return self
+
+
+# --- end #1519 ------------------------------------------------------------------ #
+
+
 class FluxPhenotype(Phenotype, ModelStrict):
     """Per-reaction net metabolic flux, with the confidence interval of the fit.
 
@@ -12917,6 +13037,40 @@ class ProteinSynthesisRateExperiment(Experiment, ModelStrict):
 
 
 # --- end #857 ------------------------------------------------------------------- #
+
+
+# --- begin #1519: the ribosome-footprint and RNA-seq RPKM families -------------- #
+class RibosomeFootprintExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a ribosome-footprint density experiment."""
+
+    experiment_reference_type: str = "ribosome_footprint"
+    phenotype_reference: RibosomeFootprintPhenotype
+
+
+class RibosomeFootprintExperiment(Experiment, ModelStrict):
+    """Experiment measuring per-gene ribosome-protected-fragment density."""
+
+    experiment_type: str = "ribosome_footprint"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: RibosomeFootprintPhenotype
+
+
+class RNASeqRPKMExpressionExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for an RNA-seq expression experiment released as RPKM."""
+
+    experiment_reference_type: str = "rnaseq_rpkm_expression"
+    phenotype_reference: RNASeqRPKMExpressionPhenotype
+
+
+class RNASeqRPKMExpressionExperiment(Experiment, ModelStrict):
+    """Experiment measuring per-gene mRNA abundance by RNA-seq, released as RPKM."""
+
+    experiment_type: str = "rnaseq_rpkm_expression"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: RNASeqRPKMExpressionPhenotype
+
+
+# --- end #1519 ------------------------------------------------------------------ #
 
 
 # --- begin #1323: the mRNA turnover family ------------------------------------- #
@@ -15218,6 +15372,8 @@ PhenotypeType = (
     | ProteinSynthesisRatePhenotype  # issue #857
     | MRNATurnoverPhenotype  # issue #1323
     | MRNATurnoverContrastPhenotype  # issue #1323
+    | RibosomeFootprintPhenotype  # issue #1519
+    | RNASeqRPKMExpressionPhenotype  # issue #1519
     | PhosphositeIntensityPhenotype  # issue #921
     | FluxPhenotype
     | PromoterActivityPhenotype
@@ -15266,6 +15422,8 @@ ExperimentType = (
     | ProteinSynthesisRateExperiment  # issue #857
     | MRNATurnoverExperiment  # issue #1323
     | MRNATurnoverContrastExperiment  # issue #1323
+    | RibosomeFootprintExperiment  # issue #1519
+    | RNASeqRPKMExpressionExperiment  # issue #1519
     | FluxExperiment
     | PromoterActivityExperiment
     | PooledSortSeqExpressionExperiment  # Vaishnav 2022 (#991)
@@ -15317,6 +15475,8 @@ ExperimentReferenceType = (
     | ProteinSynthesisRateExperimentReference  # issue #857
     | MRNATurnoverExperimentReference  # issue #1323
     | MRNATurnoverContrastExperimentReference  # issue #1323
+    | RibosomeFootprintExperimentReference  # issue #1519
+    | RNASeqRPKMExpressionExperimentReference  # issue #1519
     | FluxExperimentReference
     | PromoterActivityExperimentReference
     | PooledSortSeqExpressionExperimentReference  # Vaishnav 2022 (#991)
@@ -15368,6 +15528,8 @@ EXPERIMENT_TYPE_MAP = {
     "protein_synthesis_rate": ProteinSynthesisRateExperiment,  # issue #857
     "mrna_turnover": MRNATurnoverExperiment,  # issue #1323
     "mrna_turnover_contrast": MRNATurnoverContrastExperiment,  # issue #1323
+    "ribosome_footprint": RibosomeFootprintExperiment,  # issue #1519
+    "rnaseq_rpkm_expression": RNASeqRPKMExpressionExperiment,  # issue #1519
     "flux": FluxExperiment,
     "promoter_activity": PromoterActivityExperiment,
     "pooled_sort_seq_expression": PooledSortSeqExpressionExperiment,  # #991
@@ -15430,6 +15592,10 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "protein_synthesis_rate": ProteinSynthesisRateExperimentReference,  # issue #857
     "mrna_turnover": MRNATurnoverExperimentReference,  # issue #1323
     "mrna_turnover_contrast": MRNATurnoverContrastExperimentReference,  # issue #1323
+    "ribosome_footprint": RibosomeFootprintExperimentReference,  # issue #1519
+    "rnaseq_rpkm_expression": (  # issue #1519
+        RNASeqRPKMExpressionExperimentReference
+    ),
     "flux": FluxExperimentReference,
     "promoter_activity": PromoterActivityExperimentReference,
     "pooled_sort_seq_expression": (  # #991

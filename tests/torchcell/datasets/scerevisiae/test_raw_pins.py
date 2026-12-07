@@ -129,6 +129,10 @@ def _pins_from_constants(
             m.MATRIX_FILENAME: m.MATRIX_SHA256,
             m.METADATA_FILENAME: m.METADATA_SHA256,
         },
+        "PromoterActivitySingleSiteDuveau2021Dataset": lambda: {
+            m.SINGLE_SITE_FILENAME: m.SINGLE_SITE_SHA256
+        },
+        "PromoterActivityEmsDuveau2021Dataset": lambda: {m.EMS_FILENAME: m.EMS_SHA256},
         "ProteomeMuenzner2024Dataset": lambda: {
             m.SI_TABLES_FILENAME: m.SI_TABLES_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},

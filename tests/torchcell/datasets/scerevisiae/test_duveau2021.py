@@ -1,0 +1,424 @@
+# tests/torchcell/datasets/scerevisiae/test_duveau2021.py
+# [[tests.torchcell.datasets.scerevisiae.test_duveau2021]]
+# https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/datasets/scerevisiae/test_duveau2021.py
+"""Duveau 2021 loaders: single-site mutants (Supplementary File 6) and EMS mutants
+(Supplementary File 2).
+
+Each workbook is written synthetically with openpyxl under the release's ``.xls`` name
+into ``<root>/raw/`` so PyG never calls ``download()`` and ``process()`` runs for real.
+Every fixture row is a row of the release, copied cell for cell. The two ``slow`` tests
+build from the pinned mirror and assert the full released counts.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import os.path as osp
+from pathlib import Path
+from typing import Any
+
+import openpyxl
+import pytest
+
+from torchcell.data import ManifestPinMismatchError
+from torchcell.datamodels.schema import VariantType
+from torchcell.datasets.scerevisiae import duveau2021 as m
+from torchcell.verification.sourced import SourcedValue, audit_sourced_value
+
+_SS_ROWS: list[list[Any]] = [
+    [
+        *["BSA-Seq", 4, 1007833, "G", "A", 0.758064516, 0.07377049199999997],
+        *[-132.2000082, 1.35e-30, 1, "Non synonymous", "YDR270W", "CCC2", 3015],
+        *[1005, 720, "GGG", "GAG", "Gly", "Glu", "YPW3190", "CRISPR 1"],
+        *[0.9957608435, 0.9349881645, 1.043167642, 0.00708449869678036, 4],
+        0.00016599152804778,
+    ],
+    [
+        *["Sanger", 7, 614605, "C", "T", "NA", "NA", "NA", "NA", 0],
+        *["Non synonymous", "YGR061C", "ADE6", 4077, 1359, 454, "GGT", "GAT"],
+        *["Gly", "Asp", "YPW2916", "Perfetto delitto", 1.01153631333333],
+        *[1.45950274783333, 0.390294068833333, 0.0197461396718084, 6],
+        0.00016599152804778,
+    ],
+]
+
+_NA7 = ["NA"] * 7
+_EMS_ROWS: list[list[Any]] = [
+    [
+        *["YPW1480", "EXP1", 45300, "chr07", 381004, "chr07_381004", "C", "T"],
+        *["EXONIC", "NON.SYNONYMOUS", "NA", "NA", "NA", "NA", "YGL065C", "ALG2"],
+        *[90, "GTT", "ATT", "Val", "Ile", 0.958566775, 0.027459571, 3],
+    ],
+    [
+        *["YPW1480", "EXP1", 45300, "chr04", 1518948, "chr04_1518948"],
+        *["GTTTTTTTTTTTTTC", "GTTTTTTTTTTTTTTC", "INTERGENIC", "INDEL", "YDR540C"],
+        *["YDR541C", "PROMOTER", "TERMINATOR", *_NA7, 0.958566775, 0.027459571, 3],
+    ],
+    [
+        *["YPW1470", "EXP1", 45300, "chrMito", 33779, "chrMito_33779"],
+        *["ACCCCCCCCCCT", "ACCCCCCCCCCCT", "INTERGENIC", "INDEL", "NA", "NA"],
+        *["TELOMERE", "TELOMERE", *_NA7, 1.035156379, 0.018083331, 4],
+    ],
+    [
+        *["YPW54", "EXP0", 605, "chr05", 506668, "chr05_506668", "G", "A"],
+        *["EXONIC", "NON.SYNONYMOUS", "NA", "NA", "NA", "NA", "YER164W", "CHD1"],
+        *[426, "GGA", "GAA", "Gly", "Glu", 1.07842903, 0.004746686, 3],
+    ],
+    [
+        *["YPW2109", "EXP2", 54375, "chr01", 1, "chr01_1_230218", "NA", "NA"],
+        *["ANEUPLOIDY", "DUPLICATION", "NA", "NA", "NA", "NA", "NA", "NA"],
+        *["NA", "NA", "NA", "NA", "NA", 0.894100599, 0.004488983, 4],
+    ],
+    [
+        *["YPW2100", "EXP2", 54375, "chr03", 213674, "chr03_213674", "G", "A"],
+        *["MULTIGENIC", "NA", "NA", "NA", "NA", "NA", "NA", "NA"],
+        *["NA", "NA", "NA", "NA", "NA", 0.805867328, 0.019987192, 4],
+    ],
+]
+
+
+def _save(path: Path, lead: list[list[Any]], rows: list[list[Any]]) -> None:
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    assert sheet is not None
+    sheet.title = m.DATA_SHEET
+    for row in [*lead, *rows]:
+        sheet.append(row)
+    workbook.save(path)
+
+
+def _single_root(
+    tmp_path: Path, header: list[Any] | None = None, rows: list[list[Any]] = _SS_ROWS
+) -> Path:
+    root = tmp_path / "single"
+    (root / "raw").mkdir(parents=True)
+    filler = ["x"] * len(m.SINGLE_SITE_HEADER)
+    lead = [filler, filler, list(m.SINGLE_SITE_HEADER) if header is None else header]
+    _save(root / "raw" / m.SINGLE_SITE_FILENAME, lead, rows)
+    return root
+
+
+def _ems_root(
+    tmp_path: Path, header: list[Any] | None = None, rows: list[list[Any]] = _EMS_ROWS
+) -> Path:
+    root = tmp_path / "ems"
+    (root / "raw").mkdir(parents=True)
+    columns = list(m.EMS_COLUMNS) if header is None else header
+    filler = ["x"] * len(columns)
+    _save(root / "raw" / m.EMS_FILENAME, [filler, filler, filler, columns], rows)
+    return root
+
+
+def test_variant_type_reads_the_released_alleles() -> None:
+    assert m.variant_type("G", "A") is VariantType.snv
+    assert m.variant_type("AC", "ACC") is VariantType.insertion
+    assert m.variant_type("AGC", "AC") is VariantType.deletion
+    assert m.variant_type("AG", "TC") is VariantType.substitution
+
+
+def test_released_cells_are_read_as_text_with_na_kept_apart() -> None:
+    assert m._text(4.0) == "4"
+    assert m._text(0.5) == "0.5"
+    assert m._text(" chr07 ") == "chr07"
+    assert m._opt("NA") is None
+    assert m._opt("") is None
+    assert m._opt(90) == "90"
+
+
+def test_single_site_store_holds_one_record_per_released_row(tmp_path: Path) -> None:
+    root = _single_root(tmp_path)
+    dataset = m.PromoterActivitySingleSiteDuveau2021Dataset(root=str(root))
+    assert len(dataset) == 2
+    record = dataset[0]
+    phenotype = record["experiment"]["phenotype"]
+    assert phenotype["promoter_activity"] == 0.9349881645
+    assert phenotype["promoter_activity_uncertainty"] == 0.00708449869678036
+    assert phenotype["promoter_activity_uncertainty_type"] == "sample_sd"
+    assert phenotype["n_samples"] == 4
+    assert phenotype["sample_unit"] == "biological_replicate"
+    assert phenotype["promoter_activity_se"] == pytest.approx(0.00708449869678036 / 2.0)
+    assert phenotype["promoter_name"] == "TDH3"
+    assert phenotype["promoter_gene"] is None
+    assert phenotype["reporter_gene"] == "YFP"
+    assert phenotype["readout"] == "flow_cytometry_fluorescence"
+    assert phenotype["well_id"] == "YPW3190"
+    reporter, variant = record["experiment"]["genotype"]["perturbations"]
+    assert reporter["perturbation_type"] == "gene_addition"
+    assert reporter["systematic_gene_name"] == "PTDH3-YFP"
+    assert reporter["integration_locus"] == "ho"
+    assert variant["perturbation_type"] == "locus_variant_call"
+    assert variant["systematic_gene_name"] == "YDR270W"
+    assert variant["perturbed_gene_name"] == "CCC2"
+    assert variant["provenance"] == "engineered"
+    call = variant["call"]
+    assert (call["reference_sequence"], call["position_start"]) == ("4", 1007833)
+    assert call["position_end"] == 1007833
+    assert (call["reference_allele"], call["alternate_allele"]) == ("G", "A")
+    assert call["variant_type"] == "snv"
+    assert call["type_statement"] == "Non synonymous"
+    assert call["codon_change"] == "GGG -> GAG"
+    assert call["amino_acid_change"] == "Gly -> Glu"
+    assert call["codon_number"] is None
+    assert call["frequency_statement"] is None
+    assert [gap["field"] for gap in call["provenance_gaps"]] == ["frequency_statement"]
+    second = dataset[1]["experiment"]
+    assert second["phenotype"]["promoter_activity"] == 1.45950274783333
+    assert second["phenotype"]["n_samples"] == 6
+    assert second["genotype"]["perturbations"][1]["systematic_gene_name"] == "YGR061C"
+    log = json.loads((root / "preprocess" / "dropped_records.json").read_text())
+    assert log == {
+        "dataset": "PromoterActivitySingleSiteDuveau2021Dataset",
+        "source_records": 2,
+        "kept_records": 2,
+        "dropped_records": 0,
+        "rules": [],
+    }
+
+
+def test_reference_is_the_progenitor_at_one_in_ypd_at_30(tmp_path: Path) -> None:
+    dataset = m.PromoterActivitySingleSiteDuveau2021Dataset(
+        root=str(_single_root(tmp_path))
+    )
+    record = dataset[0]
+    reference = record["reference"]
+    assert reference["genome_reference"]["strain"] == "YPW1139"
+    assert reference["genome_reference"]["species"] == "Saccharomyces cerevisiae"
+    baseline = reference["phenotype_reference"]
+    assert baseline["promoter_activity"] == 1.0
+    assert baseline["well_id"] == "YPW1139"
+    assert baseline["n_samples"] is None
+    assert sorted(gap["field"] for gap in baseline["provenance_gaps"]) == [
+        "n_samples",
+        "promoter_activity_uncertainty",
+        "promoter_activity_uncertainty_type",
+        "sample_unit",
+    ]
+    environment = record["experiment"]["environment"]
+    assert environment["media"]["base_medium"] == "YPD"
+    assert environment["media"]["state"] == "liquid"
+    assert environment["temperature"]["value"] == 30.0
+    assert reference["environment_reference"] == environment
+    assert record["publication"]["doi"] == "10.7554/eLife.67806"
+
+
+def test_single_site_refuses_a_workbook_with_another_header(tmp_path: Path) -> None:
+    header = ["Wrong", *m.SINGLE_SITE_HEADER[1:]]
+    with pytest.raises(ValueError, match="unexpected Supplementary File 6 header"):
+        m.PromoterActivitySingleSiteDuveau2021Dataset(
+            root=str(_single_root(tmp_path, header=header))
+        )
+
+
+def test_ems_store_holds_one_record_per_strain_with_every_mutation(
+    tmp_path: Path,
+) -> None:
+    root = _ems_root(tmp_path)
+    dataset = m.PromoterActivityEmsDuveau2021Dataset(root=str(root))
+    assert len(dataset) == 3
+    first = dataset[0]
+    assert first["experiment"]["phenotype"]["promoter_activity"] == 0.958566775
+    assert (
+        first["experiment"]["phenotype"]["promoter_activity_uncertainty"] == 0.027459571
+    )
+    assert first["experiment"]["phenotype"]["n_samples"] == 3
+    assert first["experiment"]["phenotype"]["well_id"] == "YPW1480"
+    assert first["reference"]["genome_reference"]["strain"] == "YPW1139"
+    reporter, exonic, intergenic = first["experiment"]["genotype"]["perturbations"]
+    assert reporter["integration_locus"] == "ho"
+    assert exonic["perturbation_type"] == "locus_variant_call"
+    assert exonic["systematic_gene_name"] == "YGL065C"
+    assert exonic["perturbed_gene_name"] == "ALG2"
+    assert exonic["provenance"] == "natural"
+    assert exonic["call"]["reference_sequence"] == "chr07"
+    assert exonic["call"]["position_start"] == 381004
+    assert exonic["call"]["type_statement"] == "EXONIC; NON.SYNONYMOUS"
+    assert exonic["call"]["codon_number"] == 90
+    assert exonic["call"]["codon_change"] == "GTT -> ATT"
+    assert exonic["call"]["amino_acid_change"] == "Val -> Ile"
+    assert intergenic["perturbation_type"] == "site_variant_call"
+    assert intergenic["systematic_gene_name"] == "chr04:1518948"
+    assert intergenic["perturbed_gene_name"] == "chr04_1518948"
+    assert intergenic["site_kind"] == "intergenic"
+    assert list(intergenic["flanking_systematic_gene_names"]) == ["YDR540C", "YDR541C"]
+    assert (
+        intergenic["flanking_gene_statement"]
+        == "YDR540C (PROMOTER); YDR541C (TERMINATOR)"
+    )
+    call = intergenic["call"]
+    assert call["variant_type"] == "insertion"
+    assert (call["position_start"], call["position_end"]) == (1518948, 1518962)
+    assert call["reference_allele"] == "GTTTTTTTTTTTTTC"
+    assert call["alternate_allele"] == "GTTTTTTTTTTTTTTC"
+    assert call["codon_change"] is None
+    assert call["codon_number"] is None
+
+
+def test_ems_site_with_no_named_flank_and_the_gruber_progenitor(tmp_path: Path) -> None:
+    dataset = m.PromoterActivityEmsDuveau2021Dataset(root=str(_ems_root(tmp_path)))
+    mito = dataset[1]["experiment"]["genotype"]["perturbations"][1]
+    assert mito["systematic_gene_name"] == "chrMito:33779"
+    assert list(mito["flanking_systematic_gene_names"]) == []
+    assert mito["flanking_gene_statement"] == "NA (TELOMERE); NA (TELOMERE)"
+    gruber = dataset[2]
+    assert gruber["experiment"]["phenotype"]["well_id"] == "YPW54"
+    assert gruber["experiment"]["phenotype"]["promoter_activity"] == 1.07842903
+    assert gruber["reference"]["genome_reference"]["strain"] == "YPW1"
+    assert gruber["reference"]["phenotype_reference"]["well_id"] == "YPW1"
+    reporter = gruber["experiment"]["genotype"]["perturbations"][0]
+    assert reporter["integration_locus"] == "position 199270 on chromosome I"
+
+
+def test_ems_strains_with_an_inexpressible_row_are_held_out_and_listed(
+    tmp_path: Path,
+) -> None:
+    root = _ems_root(tmp_path)
+    m.PromoterActivityEmsDuveau2021Dataset(root=str(root))
+    log = json.loads((root / "preprocess" / "dropped_records.json").read_text())
+    assert log == {
+        "dataset": "PromoterActivityEmsDuveau2021Dataset",
+        "source_records": 5,
+        "kept_records": 3,
+        "dropped_records": 2,
+        "rules": [
+            {
+                "rule": m.HELD_OUT_RULE,
+                "description": m.HELD_OUT_DESCRIPTION,
+                "n_records": 2,
+                "items": ["YPW2109", "YPW2100"],
+            }
+        ],
+    }
+
+
+def test_ems_refuses_a_workbook_missing_a_column(tmp_path: Path) -> None:
+    header = [name for name in m.EMS_COLUMNS if name != "GENE.FOCAL"]
+    rows = [row[:14] + row[15:] for row in _EMS_ROWS]
+    with pytest.raises(
+        ValueError, match=r"Supplementary File 2 lacks columns: \['GENE.FOCAL'\]"
+    ):
+        m.PromoterActivityEmsDuveau2021Dataset(
+            root=str(_ems_root(tmp_path, header=header, rows=rows))
+        )
+
+
+def test_ems_refuses_a_strain_with_two_expression_values(tmp_path: Path) -> None:
+    rows = [list(row) for row in _EMS_ROWS[:2]]
+    rows[1][21] = 0.5
+    with pytest.raises(
+        ValueError, match="YPW1480 carries more than one expression value"
+    ):
+        m.PromoterActivityEmsDuveau2021Dataset(root=str(_ems_root(tmp_path, rows=rows)))
+
+
+def test_ems_refuses_a_mutation_class_it_has_no_leaf_for(tmp_path: Path) -> None:
+    rows = [list(_EMS_ROWS[0])]
+    rows[0][8] = "PLASMID"
+    with pytest.raises(ValueError, match="no leaf for a 'PLASMID' mutation row"):
+        m.PromoterActivityEmsDuveau2021Dataset(root=str(_ems_root(tmp_path, rows=rows)))
+
+
+def test_hooks_the_base_class_requires(tmp_path: Path) -> None:
+    dataset = m.PromoterActivitySingleSiteDuveau2021Dataset(
+        root=str(_single_root(tmp_path))
+    )
+    assert dataset.raw_file_names == ["si11.xls"]
+    assert dataset.experiment_class.__name__ == "PromoterActivityExperiment"
+    assert dataset.reference_class.__name__ == "PromoterActivityExperimentReference"
+    assert dataset.preprocess_raw("frame") == "frame"
+    with pytest.raises(NotImplementedError):
+        dataset.create_experiment()
+    assert m.PromoterActivityEmsDuveau2021Dataset.raw_filename == "si7.xls"
+
+
+def test_download_links_the_mirror_file_only_when_the_manifest_carries_the_pin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data_root = tmp_path / "data_root"
+    monkeypatch.setenv("DATA_ROOT", str(data_root))
+    mirror = data_root / m.RAW_DIR_REL
+    (mirror / "si").mkdir(parents=True)
+    payload = b"a stand-in workbook"
+    digest = hashlib.sha256(payload).hexdigest()
+    (mirror / m.SINGLE_SITE_REL).write_bytes(payload)
+    (mirror / "manifest.json").write_text(
+        json.dumps({"files": [{"path": m.SINGLE_SITE_REL, "sha256": digest}]})
+    )
+    cls = m.PromoterActivitySingleSiteDuveau2021Dataset
+    dataset = cls.__new__(cls)
+    dataset.root = str(tmp_path / "store")
+    with pytest.raises(ManifestPinMismatchError):
+        dataset.download()
+    assert not osp.exists(dataset.raw_dir)
+    monkeypatch.setattr(cls, "raw_sha256", digest)
+    dataset.download()
+    linked = osp.join(dataset.raw_dir, m.SINGLE_SITE_FILENAME)
+    assert osp.islink(linked)
+    assert Path(linked).read_bytes() == payload
+
+
+def test_main_builds_both_stores_under_data_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data_root = tmp_path / "root"
+    base = data_root / "data" / "torchcell"
+    single = _single_root(tmp_path)
+    ems = _ems_root(tmp_path)
+    base.mkdir(parents=True)
+    single.rename(base / "promoter_activity_single_site_duveau2021")
+    ems.rename(base / "promoter_activity_ems_duveau2021")
+    monkeypatch.setenv("DATA_ROOT", str(data_root))
+    m.main()
+    out = capsys.readouterr().out
+    assert "PromoterActivitySingleSiteDuveau2021Dataset: len = 2" in out
+    assert "PromoterActivityEmsDuveau2021Dataset: len = 3" in out
+
+
+def _library_root() -> str | None:
+    data_root = os.environ.get("DATA_ROOT")
+    if data_root is None:
+        return None
+    root = osp.join(data_root, "torchcell-library")
+    return root if osp.isdir(osp.join(root, m.CITATION_KEY)) else None
+
+
+def test_every_sourced_value_is_backed_by_its_verbatim_quote() -> None:
+    root = _library_root()
+    if root is None:
+        pytest.skip("torchcell-library mirror not mounted")
+    values = [value for value in vars(m).values() if isinstance(value, SourcedValue)]
+    assert len(values) == 12
+    for value in values:
+        result = audit_sourced_value(value, root)
+        assert result.passed, f"{value.value!r}: {result.message}"
+
+
+@pytest.mark.slow
+def test_real_single_site_store_holds_all_41_released_rows(tmp_path: Path) -> None:
+    dataset = m.PromoterActivitySingleSiteDuveau2021Dataset(root=str(tmp_path / "s"))
+    assert len(dataset) == m.SINGLE_SITE_RELEASED_ROWS == 41
+    last = dataset[40]["experiment"]
+    assert last["phenotype"]["well_id"] == "YPW2916"
+    assert last["phenotype"]["promoter_activity"] == 1.45950274783333
+
+
+@pytest.mark.slow
+def test_real_ems_store_holds_93_of_the_97_released_strains(tmp_path: Path) -> None:
+    root = tmp_path / "e"
+    dataset = m.PromoterActivityEmsDuveau2021Dataset(root=str(root))
+    log = json.loads((root / "preprocess" / "dropped_records.json").read_text())
+    assert log["source_records"] == m.EMS_RELEASED_STRAINS == 97
+    assert (len(dataset), log["dropped_records"]) == (93, 4)
+    assert log["rules"][0]["items"] == ["YPW2100", "YPW2109", "YPW2223", "YPW2197"]
+    records = [dataset[i] for i in range(len(dataset))]
+    mutations = sum(
+        len(r["experiment"]["genotype"]["perturbations"]) - 1 for r in records
+    )
+    assert mutations == 1761
+    gruber = sorted(
+        r["experiment"]["phenotype"]["well_id"]
+        for r in records
+        if r["reference"]["genome_reference"]["strain"] == "YPW1"
+    )
+    assert gruber == ["YPW102", "YPW134", "YPW135", "YPW54", "YPW89", "YPW94"]

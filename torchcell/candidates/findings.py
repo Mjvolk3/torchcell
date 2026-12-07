@@ -99,7 +99,39 @@ PRECISE1K_ACCESSIONS: Final = SourcedValue(
 #: Distinct source DOIs of the in-scope CeCaFDB workbooks, off the committed pins.
 CECAFDB_SOURCE_DOIS: Final = tuple(sorted({w.doi for w in zhang2015.WORKBOOKS}))
 
+_WERNER_PROVENANCE: Final = Provenance(
+    source_uri="paper.md",
+    citation_key="wernerLigninConversionVketoadipic2023",
+    sha256="206a08453feb71ecf33af608e950d560daa431547f1f0d5aa8b2ba5add1af5a4",
+)
+
+WERNER2023_DATA_S1: Final = SourcedValue(
+    value={"workbook": "si/si2.zip:adj0053_Data_S1.xlsx"},
+    provenance=_WERNER_PROVENANCE,
+    quote="Numerical values for all data displayed in the main text are provided in "
+    "data S1.",
+)
+
+WERNER2023_OWN_STRAINS: Final = SourcedValue(
+    value={"host": "KT2440"},
+    provenance=_WERNER_PROVENANCE,
+    quote="All strains are derivatives of P. putida KT2440 ATCC 47054 (P. putida).",
+)
+
 FINDINGS: Final[tuple[SourceKindFinding, ...]] = (
+    # Werner 2023: no repository accession exists, which leaves G1 unmeasured; the
+    # values are the paper's own Data S1 (publisher SI, in the mirror), measured by the
+    # authors in strains they built.
+    SourceKindFinding(
+        row_name="Werner 2023 beta-ketoadipate",
+        citation_key="wernerLigninConversionVketoadipic2023",
+        source_kind="primary",
+        reason="the per-sample titers are the authors' own measurements of strains they "
+        "constructed, released as the paper's Data S1 (publisher SI, si/si2.zip in the "
+        "library mirror); no repository deposit exists",
+        evidence=(WERNER2023_DATA_S1, WERNER2023_OWN_STRAINS),
+        aggregation=None,
+    ),
     # #909: the row's candidate-table accession is unconfirmed, which leaves G1
     # unmeasured; the per-gene calls are the paper's own publisher SI tables, deposited
     # in the raw mirror, so the source kind is read off the module's quotes.

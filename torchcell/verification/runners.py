@@ -3923,40 +3923,54 @@ def run_genome_architecture(data_root: str) -> bool:
 
 # --------------------------------------------------------------------------- #
 # ADDITIVE (Brogaard 2012, #1469): the nucleosome-position family. One record is one
-# released map of called nucleosome centers; the verifier re-reads both released tables
-# from the store's own raw directory and compares every call with its row.
+# released table of called nucleosome centers; the verifier re-reads every released
+# table from the store's own raw directory and compares every call with its row.
 # --------------------------------------------------------------------------- #
 NUCLEOSOME_POSITION_DATASETS: dict[str, dict[str, Any]] = {
     "nucleosome_position_brogaard2012": {
         "root": "data/torchcell/nucleosome_position_brogaard2012",
         "raw_mirror": "torchcell-raw/brogaardMapNucleosomePositions2012",
         # One record per released table: Supplementary Table 2 (the unique map) and
-        # Supplementary Table 3 (the redundant map).
-        "expected_count": 2,
-        # Released rows per table, each a stored call: 67,543 + 351,264 = 418,807.
-        "expected_calls": {"unique": 67543, "redundant": 351264},
+        # Supplementary Table 3 (the redundant map), each deposited twice with
+        # different rows, by the NIH author manuscript on PMC (si5, si4) and by the
+        # Nature version of record (si7, si8).
+        "expected_count": 4,
+        # Released rows per table, each a stored call:
+        # 67,543 + 351,264 + 67,548 + 344,720 = 831,075.
+        "expected_calls": {
+            "si/si5.txt": 67543,
+            "si/si4.txt": 351264,
+            "si/si7.txt": 67548,
+            "si/si8.txt": 344720,
+        },
         # The unique-map caller kept a center only if it was "at least +/-107 bp
         # away from any previously selected nucleosomes" (Supplementary Methods 9,
         # si/si3.md), which is the stated "maximum of 40 bp overlap between two
-        # neighboring nucleosomes". Measured on the released table: the closest pair
-        # is 107 bp apart.
+        # neighboring nucleosomes". Measured on both released unique tables: the
+        # closest pair is 107 bp apart.
         "unique_min_spacing_bp": 107,
         # "all positions that have NCP score/noise ratio >=0.40" (Supplementary
-        # Methods 9). Measured: the smallest released ratio is 0.4.
+        # Methods 9). Measured: the smallest ratio is 0.4 in the author manuscript's
+        # redundant table and 0.41 in the version of record's.
         "redundant_min_ratio": 0.40,
-        # Every unique-map row is printed in the redundant map with the same two
-        # scores (measured: 67,543 of 67,543).
-        "expected_shared": 67543,
+        # Within each deposit every unique-map row is printed in the redundant map
+        # with the same two scores (measured: 67,543 of 67,543; 67,548 of 67,548).
+        "expected_shared": {
+            "si/si5.txt": ("si/si4.txt", 67543),
+            "si/si7.txt": ("si/si8.txt", 67548),
+        },
         "provenance": Provenance(
             source_uri=(
                 "$DATA_ROOT/torchcell-raw/brogaardMapNucleosomePositions2012/"
                 "si/si5.txt (Supplementary Table 2, the unique map; the pinned "
-                "digest) and si/si4.txt (Supplementary Table 3, the redundant map)"
+                "digest) and si/si4.txt (Supplementary Table 3, the redundant map), "
+                "the PMC author manuscript's copies; si/si7.txt and si/si8.txt, the "
+                "Nature version of record's copies"
             ),
             citation_key="brogaardMapNucleosomePositions2012",
             sha256=("8e2b583c32a1b34a1f736286d00ae3f5ea345da576cf56a295c2b0d5144af4d8"),
             method=(
-                "one record per released map: every called nucleosome center of the "
+                "one record per released table: every called nucleosome center of the "
                 "table as chromosome, position, NCP score and NCP score/noise ratio, "
                 "in release order, from site-directed hydroxyl-radical cleavage at "
                 "histone H4S47C in BY4741 and a deconvolution of six combined mapping "
@@ -3978,7 +3992,7 @@ def verify_nucleosome_position_dataset(
     """One NUCLEOSOME_POSITION_DATASETS entry's report (written by the caller).
 
     ``abs_root`` defaults to the registry root under ``data_root``; the loader's
-    ``verify_build`` passes the store it just built. Both released tables are re-read
+    ``verify_build`` passes the store it just built. Every released table is re-read
     from the store's own ``raw/`` directory by the verifier's own reader, so L2
     compares every stored call with the bytes the build consumed.
     """
@@ -3991,7 +4005,7 @@ def verify_nucleosome_position_dataset(
     spec = NUCLEOSOME_POSITION_DATASETS[name]
     root = abs_root or osp.join(data_root, spec["root"])
     released = {
-        table.map_kind.value: read_released_rows(osp.join(root, "raw", table.filename))
+        table.relpath: read_released_rows(osp.join(root, "raw", table.filename))
         for table in brogaard.RELEASED_MAPS
     }
     return verify_nucleosome_position_records(

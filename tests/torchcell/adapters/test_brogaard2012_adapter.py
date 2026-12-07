@@ -77,7 +77,7 @@ def test_init_refuses_a_missing_conf_before_wandb(
 
 def _map() -> NucleosomePositionPhenotype:
     return b.map_phenotype(
-        NucleosomeMapKind.unique,
+        b.UNIQUE_MAP,
         [
             NucleosomeCall(
                 chromosome="chrI", start=72, ncp_score=1.06, ncp_score_noise_ratio=0.599
@@ -101,6 +101,10 @@ def test_the_phenotype_properties_carry_the_calls_as_rows_in_release_order() -> 
         "map_kind": "unique",
         "genome_build": b.released_genome_build().model_dump_json(),
         "nucleosomes": '[["chrI", 72, 1.06, 0.599], ["chrII", 371, 4.26, 1.331]]',
+        "call_ref": '{"tier":"raw","key":"brogaardMapNucleosomePositions2012",'
+        '"path":"si/si5.txt","member":null,"sha256":'
+        '"8e2b583c32a1b34a1f736286d00ae3f5ea345da576cf56a295c2b0d5144af4d8",'
+        '"bytes":2701720,"media_type":"text/plain"}',
         "n_samples": 6,
     }
 
@@ -115,6 +119,7 @@ def test_the_reference_properties_state_no_calls() -> None:
         "map_kind": "redundant",
         "genome_build": b.released_genome_build().model_dump_json(),
         "nucleosomes": None,
+        "call_ref": None,
         "n_samples": None,
     }
 

@@ -15097,12 +15097,17 @@ class NucleosomePositionPhenotype(Phenotype, ModelStrict):
     measurement and not separate experiments: every call shares the genotype, the
     environment and the combined cleavage data. Two maps released from the same data
     are two records, kept apart by ``map_kind``, and neither is derived here from the
-    other.
+    other. A table the source deposited more than once with different rows (Brogaard
+    2012's author-manuscript and version-of-record copies) is one record per deposited
+    file, kept apart by ``call_ref``.
 
     - ``nucleosomes`` are the calls in release order. ``None`` only beside a typed
       gap, which is how a reference states that no map of the untagged parent exists.
     - ``genome_build`` is the shared :class:`ReleasedGenomeBuild`: the build the
       source names for its coordinates and the convention they count in.
+    - ``call_ref`` is the sha256-pinned released table the calls are read from, the
+      pointer ``NaturalLossOfFunctionPerturbation.call_ref`` uses for its matrix.
+      ``None`` exactly when ``nucleosomes`` is ``None``.
     - ``n_samples`` counts the independent mapping experiments whose cleavage data
       were combined into the map.
 
@@ -15125,6 +15130,11 @@ class NucleosomePositionPhenotype(Phenotype, ModelStrict):
         "None only with a ProvenanceGap(field='nucleosomes')",
         repr=False,
     )
+    call_ref: ArtifactRef | None = Field(
+        default=None,
+        description="the sha256-pinned released table the calls are read from; None "
+        "exactly when nucleosomes is None",
+    )
     n_samples: int | None = Field(
         default=None,
         description="independent mapping experiments whose cleavage data were "
@@ -15143,6 +15153,11 @@ class NucleosomePositionPhenotype(Phenotype, ModelStrict):
     def _check_map(self) -> "NucleosomePositionPhenotype":
         """The calls are stated or gapped and readable, the count is positive."""
         _require_value_or_gap(self, ("nucleosomes",))
+        if (self.call_ref is None) != (self.nucleosomes is None):
+            raise ValueError(
+                "call_ref names the released table the calls are read from: it is "
+                "set exactly when nucleosomes is set"
+            )
         if self.nucleosomes is not None:
             _check_released_loci(self.genome_build, self.nucleosomes)
         if self.n_samples is not None and self.n_samples < 1:

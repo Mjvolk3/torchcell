@@ -1034,7 +1034,9 @@ genome architecture phenotype:
 # `nucleosomes` is a JSON string of [chromosome, start, ncp_score,
 # ncp_score_noise_ratio] rows in release order. `genome_build` is the JSON of the
 # shared ReleasedGenomeBuild: the released build name (not an assembly-set id) and the
-# coordinate convention, or its typed gap. The growth phase is on the environment.
+# coordinate convention, or its typed gap. `call_ref` is the JSON of the ArtifactRef
+# pinning the released table the calls are read from (null on a reference map). The
+# growth phase is on the environment.
 nucleosome position phenotype:
     is_a: phenotypic feature
     represented_as: node
@@ -1045,6 +1047,7 @@ nucleosome position phenotype:
         map_kind: str
         genome_build: str
         nucleosomes: str
+        call_ref: str
         n_samples: int
 # A released significance test of one gene's fitness between two culture arms
 # (FitnessContrastPhenotype, issue #913: Borchert 2023's t, p, pFDR q and adjusted q).

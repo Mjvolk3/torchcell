@@ -4,19 +4,22 @@
 # Test file: tests/torchcell/verification/test_nucleosome_position.py
 """L0-L4 record-level verifier for nucleosome-position datasets (Brogaard 2012).
 
-For ``NucleosomePositionPhenotype`` datasets: one record is one released map, and the
-phenotype carries every called nucleosome center of that map as a ``NucleosomeCall``
+For ``NucleosomePositionPhenotype`` datasets: one record is one released table of a
+map, named by the phenotype's ``call_ref`` (a source can deposit the same map more than
+once with different rows, as Brogaard 2012 did on PMC and at Nature), and the
+phenotype carries every called nucleosome center of that table as a ``NucleosomeCall``
 (chromosome, position, NCP score, NCP score/noise ratio). The schema validator already
 refuses a blank chromosome name, a negative position and a non-finite or negative score,
 so L0 subsumes those. What this verifier adds is about the map as a whole and about the
 release it was read from:
 
 1. L0 ``structural`` -- every stored experiment validates against the schema.
-2. L1 ``count`` -- the record count against the caller's oracle (one per released map).
-3. L1 ``one_record_per_map_kind`` -- no two records carry the same ``map_kind``; two
-   records of one kind would be one released table stored twice.
-4. L1 ``call_count`` -- each map's stored call count against the released row count the
-   caller pins for its kind, so no released row is missing from the record.
+2. L1 ``count`` -- the record count against the caller's oracle (one per released table).
+3. L1 ``one_record_per_released_table`` -- every record names its released table in
+   ``call_ref`` and no two records name the same one; two would be one released table
+   stored twice.
+4. L1 ``call_count`` -- each table's stored call count against the released row count
+   the caller pins for it, so no released row is missing from the record.
 5. L1 ``provenance_gaps`` -- the census of typed gaps on the stored phenotypes.
 6. L2 ``value_fidelity`` -- both scores of every call finite and non-negative.
 7. L2 ``released_calls`` -- every stored call equals the released table's row at the
@@ -29,12 +32,13 @@ release it was read from:
    method that needs the engineered cysteine.
 10. L3 ``calls_ascend_within_chromosome`` -- within a map, the calls of one chromosome
     are contiguous and strictly ascending in position, the order the release prints.
-11. L4 ``unique_map_neighbor_spacing`` -- the closest two neighbors of the unique map
-    are no closer than the caller's bound, which is the paper's own selection rule
+11. L4 ``unique_map_neighbor_spacing`` -- the closest two neighbors of every unique
+    map are no closer than the caller's bound, which is the paper's own selection rule
     (a maximum overlap between neighboring nucleosomes) read back from the calls.
-12. L4 ``redundant_map_ratio_threshold`` -- no call of the redundant map has a
+12. L4 ``redundant_map_ratio_threshold`` -- no call of any redundant map has a
     score/noise ratio below the threshold the paper states for admission to it.
-13. L4 ``unique_map_is_in_redundant_map`` -- how many unique-map calls the redundant map
+13. L4 ``unique_map_is_in_redundant_map`` -- for each unique table and the redundant
+    table the caller pairs it with, how many unique-map calls the redundant table
     prints with the same two scores, against the caller's oracle.
 14. the caller's ``SourcedValue`` audits, each a re-read of a verbatim quote from the
     sha256-pinned OCR text in the library mirror.
@@ -105,39 +109,61 @@ def _row(call: dict[str, Any]) -> ReleasedRow:
     )
 
 
-def _by_kind(records: Sequence[Record]) -> dict[str, list[dict[str, Any]]]:
-    """The calls of each map kind (the first record of a kind, if one repeats)."""
+def _table(record: Record) -> str:
+    """The released table a record's calls are read from (``call_ref.path``)."""
+    call_ref = _phenotype(record).get("call_ref") or {}
+    return str(call_ref.get("path") or "")
+
+
+def _kind(record: Record) -> str:
+    return str(_phenotype(record)["map_kind"])
+
+
+def _by_table(records: Sequence[Record]) -> dict[str, list[dict[str, Any]]]:
+    """The calls of each released table (the first record of a table, if one repeats)."""
     out: dict[str, list[dict[str, Any]]] = {}
     for record in records:
-        out.setdefault(str(_phenotype(record)["map_kind"]), _calls(record))
+        out.setdefault(_table(record), _calls(record))
     return out
 
 
-def l1_one_record_per_map_kind(records: Sequence[Record]) -> LevelResult:
-    """L1: no two records carry the same map kind."""
-    kinds: dict[str, int] = {}
+def _tables_of_kind(records: Sequence[Record], kind: str) -> dict[str, list[Any]]:
+    """The calls of each released table of one map kind."""
+    out: dict[str, list[dict[str, Any]]] = {}
     for record in records:
-        kind = str(_phenotype(record)["map_kind"])
-        kinds[kind] = kinds.get(kind, 0) + 1
-    repeated = sorted(kind for kind, n in kinds.items() if n > 1)
+        if _kind(record) == kind:
+            out.setdefault(_table(record), _calls(record))
+    return out
+
+
+def l1_one_record_per_released_table(records: Sequence[Record]) -> LevelResult:
+    """L1: every record names its released table, and no table is stored twice."""
+    tables: dict[str, int] = {}
+    for record in records:
+        table = _table(record)
+        tables[table] = tables.get(table, 0) + 1
+    repeated = sorted(table for table, n in tables.items() if n > 1 and table)
+    unnamed = tables.get("", 0)
+    passed = not repeated and not unnamed
     return LevelResult(
         level=Level.L1,
-        name="one_record_per_map_kind",
-        passed=not repeated,
+        name="one_record_per_released_table",
+        passed=passed,
         message=(
-            f"{len(records)} records over {len(kinds)} map kinds"
-            if not repeated
-            else f"map kinds stored more than once: {repeated}"
+            f"{len(records)} records over {len(tables)} released tables"
+            if passed
+            else f"tables stored more than once: {repeated}; records naming no "
+            f"table: {unnamed}"
         ),
-        details={"map_kinds": kinds, "repeated": repeated},
+        details={"tables": tables, "repeated": repeated, "unnamed": unnamed},
     )
 
 
 def l1_call_count(
     records: Sequence[Record], expected_calls: dict[str, int]
 ) -> LevelResult:
-    """L1: each map holds exactly the released row count pinned for its kind."""
-    observed = {kind: len(calls) for kind, calls in _by_kind(records).items()}
+    """L1: each table holds exactly the released row count pinned for it."""
+    observed = {table: len(calls) for table, calls in _by_table(records).items()}
     passed = observed == expected_calls
     return LevelResult(
         level=Level.L1,
@@ -163,25 +189,25 @@ def l2_released_calls(
     problems: list[dict[str, Any]] = []
     n_compared = 0
     n_mismatched = 0
-    stored = _by_kind(records)
-    for kind in sorted(set(stored) | set(released)):
-        if kind not in stored or kind not in released:
+    stored = _by_table(records)
+    for table in sorted(set(stored) | set(released)):
+        if table not in stored or table not in released:
             problems.append(
                 {
-                    "map_kind": kind,
+                    "table": table,
                     "why": (
-                        "the release has this map and the store does not"
-                        if kind in released
-                        else "the store has this map and the release does not"
+                        "the release has this table and the store does not"
+                        if table in released
+                        else "the store has this table and the release does not"
                     ),
                 }
             )
             continue
-        calls, rows = stored[kind], released[kind]
+        calls, rows = stored[table], released[table]
         if len(calls) != len(rows):
             problems.append(
                 {
-                    "map_kind": kind,
+                    "table": table,
                     "why": f"{len(calls)} stored calls, {len(rows)} released rows",
                 }
             )
@@ -192,7 +218,7 @@ def l2_released_calls(
                 if len(problems) < 20:
                     problems.append(
                         {
-                            "map_kind": kind,
+                            "table": table,
                             "index": index,
                             "stored": list(_row(call)),
                             "released": list(row),
@@ -231,7 +257,7 @@ def l3_map_is_described(records: Sequence[Record]) -> LevelResult:
         if record["experiment"]["environment"].get("growth_phase") is None:
             unset.append("environment.growth_phase")
         if unset:
-            missing.append({"map_kind": str(phenotype["map_kind"]), "unset": unset})
+            missing.append({"table": _table(record), "unset": unset})
     return LevelResult(
         level=Level.L3,
         name="map_is_described",
@@ -298,15 +324,15 @@ def l3_calls_ascend_within_chromosome(records: Sequence[Record]) -> LevelResult:
     """L3: one contiguous block per chromosome, strictly ascending in position."""
     problems: list[dict[str, Any]] = []
     chromosomes: dict[str, int] = {}
-    for kind, calls in _by_kind(records).items():
+    for table, calls in _by_table(records).items():
         gaps, runs = _neighbor_gaps(calls)
-        chromosomes[kind] = len(set(runs))
+        chromosomes[table] = len(set(runs))
         if len(runs) != len(set(runs)):
-            problems.append({"map_kind": kind, "why": "a chromosome is not contiguous"})
+            problems.append({"table": table, "why": "a chromosome is not contiguous"})
         n_descending = sum(gap <= 0 for gap in gaps)
         if n_descending:
             problems.append(
-                {"map_kind": kind, "why": f"{n_descending} calls do not ascend"}
+                {"table": table, "why": f"{n_descending} calls do not ascend"}
             )
     return LevelResult(
         level=Level.L3,
@@ -324,8 +350,13 @@ def l3_calls_ascend_within_chromosome(records: Sequence[Record]) -> LevelResult:
 def l4_unique_map_neighbor_spacing(
     records: Sequence[Record], min_spacing_bp: int
 ) -> LevelResult:
-    """L4: the unique map's closest neighbors are at least ``min_spacing_bp`` apart."""
-    gaps, _ = _neighbor_gaps(_by_kind(records).get(UNIQUE, []))
+    """L4: every unique map's closest neighbors are at least ``min_spacing_bp`` apart."""
+    closest_by_table: dict[str, int | None] = {}
+    gaps: list[int] = []
+    for table, calls in _tables_of_kind(records, UNIQUE).items():
+        table_gaps, _ = _neighbor_gaps(calls)
+        closest_by_table[table] = min(table_gaps) if table_gaps else None
+        gaps.extend(table_gaps)
     closest = min(gaps) if gaps else None
     passed = closest is not None and closest >= min_spacing_bp
     return LevelResult(
@@ -338,6 +369,7 @@ def l4_unique_map_neighbor_spacing(
         ),
         details={
             "closest_bp": closest,
+            "closest_bp_by_table": closest_by_table,
             "min_spacing_bp": min_spacing_bp,
             "n_neighbor_pairs": len(gaps),
             "n_below_bound": sum(gap < min_spacing_bp for gap in gaps),
@@ -349,10 +381,11 @@ def l4_redundant_map_ratio_threshold(
     records: Sequence[Record], min_ratio: float
 ) -> LevelResult:
     """L4: no redundant-map call has a score/noise ratio below ``min_ratio``."""
-    ratios = [
-        float(call["ncp_score_noise_ratio"])
-        for call in _by_kind(records).get(REDUNDANT, [])
-    ]
+    by_table = {
+        table: [float(call["ncp_score_noise_ratio"]) for call in calls]
+        for table, calls in _tables_of_kind(records, REDUNDANT).items()
+    }
+    ratios = [ratio for table_ratios in by_table.values() for ratio in table_ratios]
     smallest = min(ratios) if ratios else None
     passed = smallest is not None and smallest >= min_ratio
     return LevelResult(
@@ -365,6 +398,10 @@ def l4_redundant_map_ratio_threshold(
         ),
         details={
             "smallest_ratio": smallest,
+            "smallest_ratio_by_table": {
+                table: min(table_ratios, default=None)
+                for table, table_ratios in by_table.items()
+            },
             "min_ratio": min_ratio,
             "n_calls": len(ratios),
             "n_below_threshold": sum(ratio < min_ratio for ratio in ratios),
@@ -373,28 +410,47 @@ def l4_redundant_map_ratio_threshold(
 
 
 def l4_unique_map_is_in_redundant_map(
-    records: Sequence[Record], expected_shared: int
+    records: Sequence[Record], expected_shared: dict[str, tuple[str, int]]
 ) -> LevelResult:
-    """L4: unique-map calls the redundant map prints with the same two scores."""
-    by_kind = _by_kind(records)
-    printed = {
-        (row[0], row[1]): (row[2], row[3])
-        for row in map(_row, by_kind.get(REDUNDANT, []))
-    }
-    unique = [_row(call) for call in by_kind.get(UNIQUE, [])]
-    shared = sum(printed.get((row[0], row[1])) == (row[2], row[3]) for row in unique)
+    """L4: per unique table, its calls the paired redundant table prints alike.
+
+    ``expected_shared`` maps a unique table to the redundant table released beside it
+    and the number of unique-map calls that table prints with the same two scores.
+    """
+    by_table = _by_table(records)
+    observed: dict[str, dict[str, Any]] = {}
+    for unique_table, (redundant_table, _) in sorted(expected_shared.items()):
+        printed = {
+            (row[0], row[1]): (row[2], row[3])
+            for row in map(_row, by_table.get(redundant_table, []))
+        }
+        unique = [_row(call) for call in by_table.get(unique_table, [])]
+        observed[unique_table] = {
+            "redundant_table": redundant_table,
+            "n_shared": sum(
+                printed.get((row[0], row[1])) == (row[2], row[3]) for row in unique
+            ),
+            "n_unique": len(unique),
+        }
+    passed = bool(expected_shared) and all(
+        observed[table]["n_shared"] == n for table, (_, n) in expected_shared.items()
+    )
     return LevelResult(
         level=Level.L4,
         name="unique_map_is_in_redundant_map",
-        passed=shared == expected_shared,
-        message=(
-            f"{shared} of {len(unique)} unique-map calls are printed alike in the "
-            f"redundant map (expected {expected_shared})"
+        passed=passed,
+        message="; ".join(
+            f"{entry['n_shared']} of {entry['n_unique']} calls of {table} are printed "
+            f"alike in {entry['redundant_table']} "
+            f"(expected {expected_shared[table][1]})"
+            for table, entry in observed.items()
         ),
         details={
-            "n_shared": shared,
-            "n_unique": len(unique),
-            "expected_shared": expected_shared,
+            "observed": observed,
+            "expected_shared": {
+                table: {"redundant_table": pair[0], "n_shared": pair[1]}
+                for table, pair in expected_shared.items()
+            },
         },
     )
 
@@ -409,16 +465,16 @@ def verify_nucleosome_position_records(
     released: dict[str, list[ReleasedRow]],
     unique_min_spacing_bp: int,
     redundant_min_ratio: float,
-    expected_shared: int,
+    expected_shared: dict[str, tuple[str, int]],
     sourced_values: Sequence[SourcedValue] = (),
     library_root: str | Path | None = None,
 ) -> VerificationReport:
     """Run the L0-L4 gate over a nucleosome-position store's records.
 
     ``records`` are the stored ``{"experiment", "reference", ...}`` dumps, one per
-    released map. ``released`` maps a map kind to the rows of its released table
-    (:func:`read_released_rows`), and ``expected_calls`` to the row count pinned for
-    it. The three L4 arguments are the paper's own statements about its maps. The
+    released table. ``released`` maps a table (the ``call_ref.path`` the loader
+    writes) to its rows (:func:`read_released_rows`), and ``expected_calls`` to the
+    row count pinned for it. The three L4 arguments are the paper's own statements about its maps. The
     ``SourcedValue`` audits run only when the library mirror is present.
     """
     from pydantic import TypeAdapter
@@ -429,7 +485,7 @@ def verify_nucleosome_position_records(
     report = VerificationReport(dataset_name=dataset_name, provenance=provenance)
     report.add(l0_structural((record["experiment"] for record in records), validate))
     report.add(l1_count(len(records), expected_count))
-    report.add(l1_one_record_per_map_kind(records))
+    report.add(l1_one_record_per_released_table(records))
     report.add(l1_call_count(records, expected_calls))
     report.add(l1_provenance_gaps(_phenotype(record) for record in records))
     report.add(

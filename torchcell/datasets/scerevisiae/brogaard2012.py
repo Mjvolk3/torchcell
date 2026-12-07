@@ -16,18 +16,32 @@ experiments were combined into one data set.
 
 What is released, and what is stored. Two Supplementary Tables, each a whitespace
 table with no header and four columns (chromosome, position, NCP score, NCP
-score/noise ratio):
+score/noise ratio), each deposited twice with different rows:
 
-- Supplementary Table 2, the unique map: 67,543 rows (``si/si5.txt``).
-- Supplementary Table 3, the redundant map: 351,264 rows (``si/si4.txt``).
+- the NIH author manuscript's supplements on PMC (PMC3786739, NIHMS370046):
+  Supplementary Table 2, the unique map, 67,543 rows (``si/si5.txt``), and
+  Supplementary Table 3, the redundant map, 351,264 rows (``si/si4.txt``);
+- the Nature version of record's supplements (Springer ESM, MOESM263 and MOESM264):
+  the unique map, 67,548 rows (``si/si7.txt``), and the redundant map, 344,720 rows
+  (``si/si8.txt``).
 
-One record is one released map: a ``NucleosomePositionExperiment`` whose phenotype
+The two deposits are not copies. Measured: 64,041 unique-map rows and 326,454
+redundant-map rows are printed alike in both; the rows that differ are 3,319 of the
+author manuscript's 3,502 unique-only rows and 15,980 of its 24,810 redundant-only
+rows on chrX (every version-of-record-only row is on chrX), and the version of
+record's smallest score/noise ratio is 0.41 where the author manuscript's is 0.40.
+Both Supplementary Information PDFs state 67,543 and 351,264 and ">=0.40", which the
+author manuscript's tables match and the version of record's do not. Neither deposit
+is chosen here: both were released, so both are stored, and each record names its
+file in ``call_ref``.
+
+One record is one released table: a ``NucleosomePositionExperiment`` whose phenotype
 carries every row of its table as a ``NucleosomeCall``, in release order, with the
-chromosome name, position and the two scores as printed. The store therefore holds 2
-records carrying 67,543 + 351,264 = 418,807 calls, and no row is filtered, merged or
-deduplicated. Every row of the unique map also appears in the redundant map with the
-same two scores (measured: 67,543 of 67,543); both tables are stored because both
-were released, and neither is derived here from the other.
+chromosome name, position and the two scores as printed. The store therefore holds 4
+records carrying 67,543 + 351,264 + 67,548 + 344,720 = 831,075 calls, and no row is
+filtered, merged or deduplicated. Within each deposit every row of the unique map also
+appears in the redundant map with the same two scores (measured: 67,543 of 67,543 and
+67,548 of 67,548); neither map is derived here from the other.
 
 Counts the release states about itself that the tables do not match are recorded,
 not reconciled: the Supplementary Methods also write "a final unique map of 67,517
@@ -61,6 +75,7 @@ import logging
 import math
 import os
 import os.path as osp
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -77,6 +92,7 @@ from torchcell.data import (
 )
 from torchcell.datamodels.media import YPD_LIQUID
 from torchcell.datamodels.schema import (
+    ArtifactRef,
     CultureGrowthPhase,
     Environment,
     EukaryoticStrainBackground,
@@ -126,9 +142,26 @@ GEO_SERIES = "GSE36063"
 PAPER_MD = "paper.md"
 PAPER_MD_SHA256 = "6015cc8db0498eaa492ea4fed537e3507ab83db6ed15f52f1edf29ef1e0aafef"
 #: MinerU OCR of the Supplementary Information PDF (Supplementary Methods, Figures
-#: and the legends of Supplementary Tables 1-3), in the literature mirror.
+#: and the legends of Supplementary Tables 1-3), in the literature mirror. This is the
+#: NIH author manuscript's copy (PMC NIHMS370046 supplement 3).
 SI_MD = "si/si3.md"
 SI_MD_SHA256 = "ee95e008b1bce8cbd5d183c2a7d88bda5a5ba7095677fb8c412c9a35f238a1f2"
+#: MinerU OCR of the Nature version of record's Supplementary Information PDF
+#: (Springer ESM MOESM262), in the literature mirror.
+SI_VOR_MD = "si/si6.md"
+SI_VOR_MD_SHA256 = "51526c2d5d424e96081e7b4ff24053b7ec67473b39db352f55207a29dc60508d"
+_OCR_SHA256 = {
+    PAPER_MD: PAPER_MD_SHA256,
+    SI_MD: SI_MD_SHA256,
+    SI_VOR_MD: SI_VOR_MD_SHA256,
+}
+_OCR_METHOD = {
+    PAPER_MD: "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+    SI_MD: "MinerU OCR of the Supplementary Information PDF of the NIH author "
+    "manuscript (torchcell-library mirror)",
+    SI_VOR_MD: "MinerU OCR of the Supplementary Information PDF of the Nature version "
+    "of record (torchcell-library mirror)",
+}
 
 BACKGROUND_STRAIN = "BY4741"
 GENOME_BUILD = "UCSC SAC2"
@@ -139,37 +172,98 @@ UNIQUE_MAX_OVERLAP_BP = 40
 N_COLUMNS = 4
 
 
+class Deposit(StrEnum):
+    """Where a copy of the Supplementary Tables was deposited.
+
+    - ``pmc_author_manuscript``: the NIH author manuscript's supplements on PMC
+      (PMC3786739, NIHMS370046).
+    - ``nature_version_of_record``: the supplements of the published article on
+      Nature's site (Springer ESM).
+    """
+
+    pmc_author_manuscript = "pmc_author_manuscript"
+    nature_version_of_record = "nature_version_of_record"
+
+
 class ReleasedMap(BaseModel):
     """One released table: which map it is, where it is mirrored, and its pins."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     map_kind: NucleosomeMapKind
+    deposit: Deposit
     supplementary_table: str
     relpath: str
     filename: str
+    original_filename: str
     sha256: str
+    n_bytes: int
     n_rows: int
+
+    def call_ref(self) -> ArtifactRef:
+        """The sha256-pinned raw-mirror file the map's calls are read from."""
+        return ArtifactRef(
+            tier="raw",
+            key=CITATION_KEY,
+            path=self.relpath,
+            sha256=self.sha256,
+            bytes=self.n_bytes,
+            media_type="text/plain",
+        )
 
 
 UNIQUE_MAP = ReleasedMap(
     map_kind=NucleosomeMapKind.unique,
+    deposit=Deposit.pmc_author_manuscript,
     supplementary_table="Supplementary Table 2",
     relpath="si/si5.txt",
     filename="si5.txt",
+    original_filename="NIHMS370046-supplement-5.txt",
     sha256="8e2b583c32a1b34a1f736286d00ae3f5ea345da576cf56a295c2b0d5144af4d8",
+    n_bytes=2701720,
     n_rows=67543,
 )
 REDUNDANT_MAP = ReleasedMap(
     map_kind=NucleosomeMapKind.redundant,
+    deposit=Deposit.pmc_author_manuscript,
     supplementary_table="Supplementary Table 3",
     relpath="si/si4.txt",
     filename="si4.txt",
+    original_filename="NIHMS370046-supplement-4.txt",
     sha256="c6ed9f60b55f58910c6d76900914f39d747cf0cf8af0ab0d528ad9905c241510",
+    n_bytes=14050560,
     n_rows=351264,
 )
-#: Record order of the store: index 0 is the unique map, index 1 the redundant map.
-RELEASED_MAPS: tuple[ReleasedMap, ...] = (UNIQUE_MAP, REDUNDANT_MAP)
+VOR_UNIQUE_MAP = ReleasedMap(
+    map_kind=NucleosomeMapKind.unique,
+    deposit=Deposit.nature_version_of_record,
+    supplementary_table="Supplementary Table 2",
+    relpath="si/si7.txt",
+    filename="si7.txt",
+    original_filename="41586_2012_BFnature11142_MOESM263_ESM.txt",
+    sha256="a3146b53c91a302dc22564c90c96307dde25ad9839d961f8e15e54f81c430243",
+    n_bytes=2701920,
+    n_rows=67548,
+)
+VOR_REDUNDANT_MAP = ReleasedMap(
+    map_kind=NucleosomeMapKind.redundant,
+    deposit=Deposit.nature_version_of_record,
+    supplementary_table="Supplementary Table 3",
+    relpath="si/si8.txt",
+    filename="si8.txt",
+    original_filename="41586_2012_BFnature11142_MOESM264_ESM.txt",
+    sha256="9bf91efa0d37fa69a3b287069998357104c0ab40b7fb3a65f5aeae4d62ba4707",
+    n_bytes=13788800,
+    n_rows=344720,
+)
+#: Record order of the store: the author manuscript's unique (0) and redundant (1)
+#: maps, then the version of record's unique (2) and redundant (3) maps.
+RELEASED_MAPS: tuple[ReleasedMap, ...] = (
+    UNIQUE_MAP,
+    REDUNDANT_MAP,
+    VOR_UNIQUE_MAP,
+    VOR_REDUNDANT_MAP,
+)
 
 N_RELEASED_ROWS = sum(released.n_rows for released in RELEASED_MAPS)
 N_RECORDS = len(RELEASED_MAPS)
@@ -192,11 +286,8 @@ def _sv(
         provenance=Provenance(
             source_uri=uri,
             citation_key=CITATION_KEY,
-            sha256=PAPER_MD_SHA256 if uri == PAPER_MD else SI_MD_SHA256,
-            method="MinerU OCR of the publisher PDF (torchcell-library mirror)"
-            if uri == PAPER_MD
-            else "MinerU OCR of the Supplementary Information PDF "
-            "(torchcell-library mirror)",
+            sha256=_OCR_SHA256[uri],
+            method=_OCR_METHOD[uri],
             page=page,
         ),
         quote=quote,
@@ -266,6 +357,13 @@ COMBINED_MAP_QUOTE = (
 OTHER_COUNTS_QUOTE = (
     "We therefore combined the six data sets and created a final unique map of "
     "67,517 nucleosomes and a redundant map of 355,923 nucleosomes."
+)
+VOR_REDUNDANT_SET_QUOTE = (
+    "comprehensive redundant set by including all positions that have NCP "
+    "score/noise ratio >=0.40 which corresponds to the smallest "
+    "$\\overline{k}_i / \\lambda_i^0$ value from the unique map of 67,543 "
+    "nucleosomes. In total 351,264 positions were selected (**Supplementary Table "
+    "3**)."
 )
 GEO_QUOTE = (
     "Sequence data are deposited in National Center for Biotechnology Information "
@@ -337,8 +435,9 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         REDUNDANT_MAP.n_rows,
         REDUNDANT_SET_QUOTE,
         page=f"{_METHODS} 9, 'Selection of unique and redundant nucleosome sets'",
-        note="the stated threshold is >=0.40; the smallest ratio in the released "
-        "redundant table is 0.400 and in the unique table 0.404",
+        note="the stated threshold is >=0.40; the smallest ratio in the author "
+        "manuscript's redundant table is 0.400 and in its unique table 0.404; in "
+        "the version of record's tables both are 0.41",
     ),
     "unique_max_overlap_bp": _sv(
         UNIQUE_MAX_OVERLAP_BP,
@@ -362,12 +461,25 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         "67,517 unique and 355,923 redundant",
         OTHER_COUNTS_QUOTE,
         page=f"{_METHODS} 5, 'Data'",
-        note="a second pair of counts in the same Supplementary Methods; the main "
-        "text, the nucleosome-calling paragraph and both released tables give 67,543 "
-        "and 351,264, which is what is stored. Recorded as a contradiction inside "
-        "the source, not reconciled",
+        note="a second pair of counts in the author manuscript's Supplementary "
+        "Methods (the version of record's prints 67,543 and 351,264 here); the main "
+        "text, the nucleosome-calling paragraph and the author manuscript's two "
+        "tables give 67,543 and 351,264. Recorded as a contradiction inside the "
+        "source, not reconciled",
     ),
     "geo": _sv(GEO_SERIES, GEO_QUOTE, uri=PAPER_MD, page="Author Information"),
+    "version_of_record_counts": _sv(
+        "67,543 unique and 351,264 redundant, ratio >=0.40",
+        VOR_REDUNDANT_SET_QUOTE,
+        uri=SI_VOR_MD,
+        page=f"{_METHODS} 9, 'Selection of unique and redundant nucleosome sets'",
+        note="the version of record's Supplementary Information prints the same "
+        "counts and threshold as the author manuscript's, but its two deposited "
+        "tables hold 67,548 and 344,720 rows with a smallest ratio of 0.41, and 3,507 "
+        "unique-map and 18,266 redundant-map rows, all on chrX, that the author "
+        "manuscript's tables do not print. Both deposits are stored as released; the "
+        "disagreement is recorded, not reconciled",
+    ),
 }
 
 _LOOKED_IN = Provenance(
@@ -563,13 +675,14 @@ def released_genome_build() -> ReleasedGenomeBuild:
 
 
 def map_phenotype(
-    map_kind: NucleosomeMapKind, calls: list[NucleosomeCall]
+    released: ReleasedMap, calls: list[NucleosomeCall]
 ) -> NucleosomePositionPhenotype:
-    """One released map as a phenotype: its calls, build and mapping experiments."""
+    """One released table as a phenotype: its calls, file, build and experiments."""
     return NucleosomePositionPhenotype(
-        map_kind=map_kind,
+        map_kind=released.map_kind,
         genome_build=released_genome_build(),
         nucleosomes=calls,
+        call_ref=released.call_ref(),
         n_samples=N_MAPPING_EXPERIMENTS,
     )
 
@@ -598,6 +711,7 @@ class MapLedger(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     map_kind: NucleosomeMapKind
+    deposit: Deposit
     supplementary_table: str
     relpath: str
     sha256: str
@@ -634,7 +748,10 @@ class ReleaseLedger(BaseModel):
     stored_calls: int
     stored_records: int
     withheld_rows: int
-    unique_calls_also_in_redundant: int | None
+    #: Per deposit: unique-map rows its redundant map prints with the same scores.
+    unique_calls_also_in_redundant: dict[Deposit, int]
+    #: Per map kind: author-manuscript rows the version of record prints alike.
+    rows_in_both_deposits: dict[NucleosomeMapKind, int]
 
     @model_validator(mode="after")
     def _accounted(self) -> ReleaseLedger:
@@ -666,6 +783,7 @@ def map_ledger(
     ratios = [call.ncp_score_noise_ratio for call in calls]
     return MapLedger(
         map_kind=released.map_kind,
+        deposit=released.deposit,
         supplementary_table=released.supplementary_table,
         relpath=released.relpath,
         sha256=released.sha256,
@@ -698,7 +816,7 @@ def shared_calls(unique: list[NucleosomeCall], redundant: list[NucleosomeCall]) 
 # --------------------------------------------------------------------------- #
 @register_dataset
 class NucleosomePositionBrogaard2012Dataset(ExperimentDataset):
-    """Brogaard 2012: one record per released nucleosome map, 2 records, 418,807 calls."""
+    """Brogaard 2012: one record per released table, 4 records, 831,075 calls."""
 
     organism = Organism.scerevisiae
 
@@ -725,11 +843,11 @@ class NucleosomePositionBrogaard2012Dataset(ExperimentDataset):
 
     @property
     def raw_file_names(self) -> list[str]:
-        """The two released tables, the only files this loader consumes."""
+        """The four released tables, the only files this loader consumes."""
         return [released.filename for released in RELEASED_MAPS]
 
     def download(self) -> None:
-        """Link both tables out of the raw mirror, sha256-verified.
+        """Link the four tables out of the raw mirror, sha256-verified.
 
         The mirror manifest must record the digest this loader pins
         (``ManifestPinMismatchError`` otherwise), so a re-deposited file with other
@@ -753,7 +871,7 @@ class NucleosomePositionBrogaard2012Dataset(ExperimentDataset):
 
     @post_process
     def process(self) -> None:
-        """Build one record per released map, the unique map first."""
+        """Build one record per released table, in ``RELEASED_MAPS`` order."""
         verify_raw_files(
             self.raw_dir,
             {released.filename: released.sha256 for released in RELEASED_MAPS},
@@ -764,19 +882,19 @@ class NucleosomePositionBrogaard2012Dataset(ExperimentDataset):
         genome = reference_genome()
         pub = publication()
         entries: list[MapLedger] = []
-        by_kind: dict[NucleosomeMapKind, list[NucleosomeCall]] = {}
+        by_table: dict[tuple[Deposit, NucleosomeMapKind], list[NucleosomeCall]] = {}
         env, interned_env = self._open_write_lmdb(osp.join(self.processed_dir, "lmdb"))
         with env.begin(write=True) as txn, interned_env.begin(write=True) as itxn:
             for idx, released in enumerate(RELEASED_MAPS):
                 calls = read_map(
                     osp.join(self.raw_dir, released.filename), released.n_rows
                 )
-                by_kind[released.map_kind] = calls
+                by_table[(released.deposit, released.map_kind)] = calls
                 experiment = NucleosomePositionExperiment(
                     dataset_name=self.name,
                     genotype=genotype,
                     environment=environment,
-                    phenotype=map_phenotype(released.map_kind, calls),
+                    phenotype=map_phenotype(released, calls),
                 )
                 reference = NucleosomePositionExperimentReference(
                     dataset_name=self.name,
@@ -798,11 +916,24 @@ class NucleosomePositionBrogaard2012Dataset(ExperimentDataset):
             stored_calls=sum(entry.stored_calls for entry in entries),
             stored_records=len(entries),
             withheld_rows=0,
-            unique_calls_also_in_redundant=shared_calls(
-                by_kind[NucleosomeMapKind.unique], by_kind[NucleosomeMapKind.redundant]
-            )
-            if set(by_kind) == set(NucleosomeMapKind)
-            else None,
+            unique_calls_also_in_redundant={
+                deposit: shared_calls(
+                    by_table[(deposit, NucleosomeMapKind.unique)],
+                    by_table[(deposit, NucleosomeMapKind.redundant)],
+                )
+                for deposit in Deposit
+                if (deposit, NucleosomeMapKind.unique) in by_table
+                and (deposit, NucleosomeMapKind.redundant) in by_table
+            },
+            rows_in_both_deposits={
+                kind: shared_calls(
+                    by_table[(Deposit.pmc_author_manuscript, kind)],
+                    by_table[(Deposit.nature_version_of_record, kind)],
+                )
+                for kind in NucleosomeMapKind
+                if (Deposit.pmc_author_manuscript, kind) in by_table
+                and (Deposit.nature_version_of_record, kind) in by_table
+            },
         )
         with open(osp.join(self.preprocess_dir, "release_ledger.json"), "w") as handle:
             json.dump(ledger.model_dump(mode="json"), handle, indent=2)
@@ -811,6 +942,7 @@ class NucleosomePositionBrogaard2012Dataset(ExperimentDataset):
                 {
                     "record_index": entry.record_index,
                     "map_kind": entry.map_kind.value,
+                    "deposit": entry.deposit.value,
                     "supplementary_table": entry.supplementary_table,
                     "released_rows": entry.released_rows,
                     "stored_calls": entry.stored_calls,

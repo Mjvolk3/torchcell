@@ -131,7 +131,7 @@
         "additive_leaf"
       ],
       "fingerprint_before": null,
-      "fingerprint_after": "9dd211c155a7c57726079d968f476f58a2355e7164c0680e756f6a0af38847af",
+      "fingerprint_after": "5b6d8bccab4ed6aaeea7f7498501e0ff8d9c59ec930c1cc620bd05fb4d21b20f",
       "impact": "stale",
       "reasons": [
         "new symbol"
@@ -190,7 +190,7 @@
       ]
     }
   ],
-  "correctness_argument": "Brogaard 2012 (#1469, doi 10.1038/nature11142) releases two tables of called nucleosome centers from one combined chemical-cleavage data set of one strain in one condition: Supplementary Table 2, the unique map (67,543 rows), and Supplementary Table 3, the redundant map (351,264 rows), each row a chromosome, a position, the nucleosome center positioning (NCP) score and the NCP score/noise ratio. No served phenotype can hold a genomic coordinate: the expression, proteome and morphology families are keyed by a gene or a feature symbol, and GenomeArchitecturePhenotype holds copy numbers of a registered feature vocabulary. The quantity is placed by the physical measurement: a called nucleosome center from site-directed hydroxyl-radical cleavage at an engineered H4S47C cysteine, stored as the columns the release prints with the genome build the source names. The call fields carry the chemical method's own score names, so a micrococcal-nuclease map (protected-fragment occupancy, a different technology and a different score) is a sibling leaf and cannot be written into this one. One record is one released map: every call of a map shares the genotype, the environment and the combined cleavage data, so the calls are features of one measurement, as the genes of one expression profile are, and not 418,807 experiments. Owner ruling of 2026-12-07 (schema audit P7, Q7): the three coordinate call-set leaves (nucleosome centers here, ChIP-exo peaks in #1455, transcript isoforms in #1515) stay separate leaves and share one released-locus sub-model and one genome-build carrier, which this branch defines as the anchor. ReleasedLocus holds a coordinate as its release prints it: the chromosome name, start, an optional end (None for a point such as a nucleosome center), and an optional strand. CoordinateConvention (zero_based_half_open, one_based_closed) types how a release counts, and ReleasedGenomeBuild carries the build under its released name with that convention, stated once per record and value-or-gap, so a release that states no convention carries one typed ProvenanceGap instead of a guess; Brogaard 2012 states none, so its build carries that gap. NucleosomeCall derives from ReleasedLocus and adds the two scores. ReleasedLocus is deliberately not a GenomicSpan: placing a released coordinate on a deposited assembly set is the genome layer's act, made downstream. nucleosomes is required and may be None only beside a typed ProvenanceGap, which is how the reference states that no map of the untagged parent exists (the chemistry needs the cysteine). The growth phase of the culture is stated in Environment.growth_phase and is not a phenotype field (ruling, Q7). Additive: eight new symbols no served closure holds (the five of the leaf, plus ReleasedLocus, ReleasedGenomeBuild and CoordinateConvention, with the module helper _check_released_loci), and the three unions and two maps gain one member each; no served record serializes differently.",
+  "correctness_argument": "Brogaard 2012 (#1469, doi 10.1038/nature11142) releases two tables of called nucleosome centers from one combined chemical-cleavage data set of one strain in one condition: Supplementary Table 2, the unique map (67,543 rows), and Supplementary Table 3, the redundant map (351,264 rows), each row a chromosome, a position, the nucleosome center positioning (NCP) score and the NCP score/noise ratio. No served phenotype can hold a genomic coordinate: the expression, proteome and morphology families are keyed by a gene or a feature symbol, and GenomeArchitecturePhenotype holds copy numbers of a registered feature vocabulary. The quantity is placed by the physical measurement: a called nucleosome center from site-directed hydroxyl-radical cleavage at an engineered H4S47C cysteine, stored as the columns the release prints with the genome build the source names. The call fields carry the chemical method's own score names, so a micrococcal-nuclease map (protected-fragment occupancy, a different technology and a different score) is a sibling leaf and cannot be written into this one. One record is one released map: every call of a map shares the genotype, the environment and the combined cleavage data, so the calls are features of one measurement, as the genes of one expression profile are, and not 418,807 experiments. Owner ruling of 2026-12-07 (schema audit P7, Q7): the three coordinate call-set leaves (nucleosome centers here, ChIP-exo peaks in #1455, transcript isoforms in #1515) stay separate leaves and share one released-locus sub-model and one genome-build carrier, which this branch defines as the anchor. ReleasedLocus holds a coordinate as its release prints it: the chromosome name, start, an optional end (None for a point such as a nucleosome center), and an optional strand. CoordinateConvention (zero_based_half_open, one_based_closed) types how a release counts, and ReleasedGenomeBuild carries the build under its released name with that convention, stated once per record and value-or-gap, so a release that states no convention carries one typed ProvenanceGap instead of a guess; Brogaard 2012 states none, so its build carries that gap. NucleosomeCall derives from ReleasedLocus and adds the two scores. ReleasedLocus is deliberately not a GenomicSpan: placing a released coordinate on a deposited assembly set is the genome layer's act, made downstream. nucleosomes is required and may be None only beside a typed ProvenanceGap, which is how the reference states that no map of the untagged parent exists (the chemistry needs the cysteine). The growth phase of the culture is stated in Environment.growth_phase and is not a phenotype field (ruling, Q7). Additive: eight new symbols no served closure holds (the five of the leaf, plus ReleasedLocus, ReleasedGenomeBuild and CoordinateConvention, with the module helper _check_released_loci), and the three unions and two maps gain one member each; no served record serializes differently. Each table was deposited twice with different rows: the NIH author manuscript's supplements on PMC (67,543 and 351,264 rows, the counts both Supplementary Information PDFs print) and the Nature version of record's (67,548 and 344,720 rows; chrX re-called, smallest ratio 0.41). Both are author releases, so both are stored, one record per deposited file, and NucleosomePositionPhenotype carries call_ref, the sha256-pinned ArtifactRef of the table its calls are read from, the pointer NaturalLossOfFunctionPerturbation.call_ref already uses for its release matrix. map_kind alone cannot tell the two unique maps apart; call_ref is optional by construction and None exactly when nucleosomes is None (the reference map).",
   "measurement_type_decision": true,
   "source_quotes": [
     {
@@ -296,6 +296,19 @@
       },
       "quote": "Hence we combined the six independent data sets and produced a final unique map of 67,543 nucleosomes (Supplementary Methods), allowing two neighbouring nucleosomes to overlap by no more than 40 base pairs (bp)",
       "note": "the released maps are of the six data sets combined, so each map is one measurement over six independent mapping experiments"
+    },
+    {
+      "value": "67,543 unique and 351,264 redundant, ratio >=0.40",
+      "provenance": {
+        "source_uri": "si/si6.md",
+        "citation_key": "brogaardMapNucleosomePositions2012",
+        "sha256": "51526c2d5d424e96081e7b4ff24053b7ec67473b39db352f55207a29dc60508d",
+        "method": "MinerU OCR of the Supplementary Information PDF of the Nature version of record (torchcell-library mirror)",
+        "page": "Supplementary Methods 9, 'Selection of unique and redundant nucleosome sets'",
+        "retrieved": null
+      },
+      "quote": "comprehensive redundant set by including all positions that have NCP score/noise ratio >=0.40 which corresponds to the smallest $\\overline{k}_i / \\lambda_i^0$ value from the unique map of 67,543 nucleosomes. In total 351,264 positions were selected (**Supplementary Table 3**).",
+      "note": "the version of record's Supplementary Information prints the same counts and threshold as the author manuscript's, but its two deposited tables hold 67,548 and 344,720 rows with a smallest ratio of 0.41, and 3,507 unique-map and 18,266 redundant-map rows, all on chrX, that the author manuscript's tables do not print. Both deposits are stored as released; the disagreement is recorded, not reconciled"
     }
   ],
   "alternatives_rejected": [
@@ -330,6 +343,14 @@
     {
       "alternative": "Keep growth_phase on the phenotype leaf",
       "why_rejected": "It duplicates Environment.growth_phase (schema audit Q7); the owner ruled that the growth phase is stated in the environment."
+    },
+    {
+      "alternative": "Store only one deposit (the author manuscript's tables, which match the printed counts, or the version of record's)",
+      "why_rejected": "Both deposits are the authors' releases of Supplementary Tables 2 and 3 and neither was withdrawn; choosing one drops 21,773 or 28,312 released rows that the other does not print. The disagreement is recorded, not reconciled."
+    },
+    {
+      "alternative": "A free-text deposit label on the phenotype",
+      "why_rejected": "The schema already has a sha256-pinned pointer to a released file (ArtifactRef, used as call_ref on NaturalLossOfFunctionPerturbation); a label would name the file without pinning its bytes."
     }
   ],
   "served_release": "2026.10.17-4295f7ca",

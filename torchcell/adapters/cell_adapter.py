@@ -4236,7 +4236,9 @@ class CellAdapter:
         call. ``genome_build`` rides beside it as the JSON of the
         ``ReleasedGenomeBuild`` (build name, coordinate convention and its typed gap),
         because a position means nothing without the build and the counting
-        convention the release names. The properties are exactly the
+        convention the release names, and ``call_ref`` as the JSON of the
+        ``ArtifactRef`` pinning the released table the calls are read from. The
+        properties are exactly the
         phenotype's fields, which is what pairs the node class with the schema class.
         A reference map, which does not exist, has no string.
         """
@@ -4260,6 +4262,11 @@ class CellAdapter:
                     ]
                 )
                 if calls is not None
+                else None
+            ),
+            "call_ref": (
+                phenotype.call_ref.model_dump_json()
+                if phenotype.call_ref is not None
                 else None
             ),
             "n_samples": phenotype.n_samples,

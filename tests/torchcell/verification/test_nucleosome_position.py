@@ -55,12 +55,18 @@ def _calls(rows: list[npv.ReleasedRow]) -> list[dict[str, Any]]:
     ]
 
 
+#: The released table of each kind in the unit-test records (the PMC deposit's).
+TABLE = {"unique": "si/si5.txt", "redundant": "si/si4.txt"}
+U, R = TABLE["unique"], TABLE["redundant"]
+
+
 def _record(kind: str, rows: list[npv.ReleasedRow], **phenotype: Any) -> dict[str, Any]:
     """One record shaped like a stored one, with the phenotype fields overridden."""
     base: dict[str, Any] = {
         "map_kind": kind,
         "genome_build": {"name": "UCSC SAC2", "coordinate_convention": None},
         "nucleosomes": _calls(rows),
+        "call_ref": {"tier": "raw", "path": TABLE[kind]},
         "n_samples": 6,
         "provenance_gaps": [],
     }
@@ -91,35 +97,41 @@ def test_read_released_rows_keeps_file_order_and_types(tmp_path: Path) -> None:
     assert npv.read_released_rows(table) == UNIQUE_ROWS[:2]
 
 
-def test_one_record_per_map_kind_names_a_kind_stored_twice() -> None:
-    assert npv.l1_one_record_per_map_kind(_records()).passed
-    twice = npv.l1_one_record_per_map_kind([*_records(), _record("unique", [])])
+def test_one_record_per_released_table_names_a_table_stored_twice() -> None:
+    held = npv.l1_one_record_per_released_table(_records())
+    assert held.passed and held.message == "2 records over 2 released tables"
+    # A second deposit of the same map kind is its own table, and passes.
+    other = _record("unique", UNIQUE_ROWS, call_ref={"path": "si/si7.txt"})
+    assert npv.l1_one_record_per_released_table([*_records(), other]).passed
+    twice = npv.l1_one_record_per_released_table([*_records(), _record("unique", [])])
     assert not twice.passed
-    assert twice.details == {
-        "map_kinds": {"unique": 2, "redundant": 1},
-        "repeated": ["unique"],
-    }
+    assert twice.details == {"tables": {U: 2, R: 1}, "repeated": [U], "unnamed": 0}
+    unnamed = npv.l1_one_record_per_released_table(
+        [_record("unique", UNIQUE_ROWS, call_ref=None)]
+    )
+    assert not unnamed.passed and unnamed.details["unnamed"] == 1
 
 
 def test_call_count_is_per_map_against_the_released_row_counts() -> None:
-    held = npv.l1_call_count(_records(), {"unique": 3, "redundant": 5})
+    held = npv.l1_call_count(_records(), {U: 3, R: 5})
     assert held.passed and held.details["n_calls"] == 8
-    short = npv.l1_call_count(_records(), {"unique": 4, "redundant": 5})
+    short = npv.l1_call_count(_records(), {U: 4, R: 5})
     assert not short.passed
     assert short.message == (
-        "stored {'unique': 3, 'redundant': 5}, released {'unique': 4, 'redundant': 5}"
+        "stored {'si/si5.txt': 3, 'si/si4.txt': 5}, "
+        "released {'si/si5.txt': 4, 'si/si4.txt': 5}"
     )
 
 
 def test_released_calls_passes_only_on_the_release_row_for_row() -> None:
-    released = {"unique": UNIQUE_ROWS, "redundant": REDUNDANT_ROWS}
+    released = {U: UNIQUE_ROWS, R: REDUNDANT_ROWS}
     held = npv.l2_released_calls(_records(), released)
     assert held.passed
     assert held.details == {"n_compared": 8, "n_mismatched": 0, "problems": []}
 
 
 def test_released_calls_names_a_changed_score_a_swap_and_a_dropped_row() -> None:
-    released = {"unique": UNIQUE_ROWS, "redundant": REDUNDANT_ROWS}
+    released = {U: UNIQUE_ROWS, R: REDUNDANT_ROWS}
     changed = [("chrI", 72, 1.07, 0.599), *UNIQUE_ROWS[1:]]
     result = npv.l2_released_calls(
         [_record("unique", changed), _record("redundant", REDUNDANT_ROWS)], released
@@ -127,7 +139,7 @@ def test_released_calls_names_a_changed_score_a_swap_and_a_dropped_row() -> None
     assert not result.passed
     assert result.details["problems"] == [
         {
-            "map_kind": "unique",
+            "table": U,
             "index": 0,
             "stored": ["chrI", 72, 1.07, 0.599],
             "released": ["chrI", 72, 1.06, 0.599],
@@ -144,27 +156,20 @@ def test_released_calls_names_a_changed_score_a_swap_and_a_dropped_row() -> None
     )
     assert not dropped.passed
     assert dropped.details["problems"] == [
-        {"map_kind": "unique", "why": "2 stored calls, 3 released rows"}
+        {"table": U, "why": "2 stored calls, 3 released rows"}
     ]
 
 
 def test_released_calls_refuses_a_map_on_one_side_only() -> None:
     result = npv.l2_released_calls(
-        [_record("unique", UNIQUE_ROWS)],
-        {"redundant": REDUNDANT_ROWS, "unique": UNIQUE_ROWS},
+        [_record("unique", UNIQUE_ROWS)], {R: REDUNDANT_ROWS, U: UNIQUE_ROWS}
     )
     assert result.details["problems"] == [
-        {
-            "map_kind": "redundant",
-            "why": "the release has this map and the store does not",
-        }
+        {"table": R, "why": "the release has this table and the store does not"}
     ]
-    result = npv.l2_released_calls(_records(), {"unique": UNIQUE_ROWS})
+    result = npv.l2_released_calls(_records(), {U: UNIQUE_ROWS})
     assert result.details["problems"] == [
-        {
-            "map_kind": "redundant",
-            "why": "the store has this map and the release does not",
-        }
+        {"table": R, "why": "the store has this table and the release does not"}
     ]
 
 
@@ -186,7 +191,7 @@ def test_map_is_described_names_the_unset_fields() -> None:
         "genome_builds": {"": 1},
         "missing": [
             {
-                "map_kind": "unique",
+                "table": U,
                 "unset": ["n_samples", "genome_build", "environment.growth_phase"],
             }
         ],
@@ -210,17 +215,15 @@ def test_reference_map_is_gapped_refuses_calls_and_a_silent_none() -> None:
 def test_calls_ascend_within_chromosome_names_a_split_block_and_a_descent() -> None:
     held = npv.l3_calls_ascend_within_chromosome(_records())
     assert held.passed
-    assert held.details["n_chromosomes"] == {"unique": 2, "redundant": 2}
+    assert held.details["n_chromosomes"] == {U: 2, R: 2}
     split = [UNIQUE_ROWS[0], UNIQUE_ROWS[2], UNIQUE_ROWS[1]]
     result = npv.l3_calls_ascend_within_chromosome([_record("unique", split)])
     assert result.details["problems"] == [
-        {"map_kind": "unique", "why": "a chromosome is not contiguous"}
+        {"table": U, "why": "a chromosome is not contiguous"}
     ]
     descending = [UNIQUE_ROWS[1], UNIQUE_ROWS[0]]
     result = npv.l3_calls_ascend_within_chromosome([_record("unique", descending)])
-    assert result.details["problems"] == [
-        {"map_kind": "unique", "why": "1 calls do not ascend"}
-    ]
+    assert result.details["problems"] == [{"table": U, "why": "1 calls do not ascend"}]
 
 
 def test_unique_map_neighbor_spacing_reports_the_closest_pair() -> None:
@@ -228,6 +231,7 @@ def test_unique_map_neighbor_spacing_reports_the_closest_pair() -> None:
     assert held.passed and held.level is Level.L4
     assert held.details == {
         "closest_bp": 299,
+        "closest_bp_by_table": {U: 299},
         "min_spacing_bp": 107,
         "n_neighbor_pairs": 1,
         "n_below_bound": 0,
@@ -243,6 +247,7 @@ def test_redundant_map_ratio_threshold_reports_the_smallest_ratio() -> None:
     assert held.passed
     assert held.details == {
         "smallest_ratio": 0.4,
+        "smallest_ratio_by_table": {R: 0.4},
         "min_ratio": 0.4,
         "n_calls": 5,
         "n_below_threshold": 0,
@@ -253,14 +258,23 @@ def test_redundant_map_ratio_threshold_reports_the_smallest_ratio() -> None:
 
 
 def test_unique_map_is_in_redundant_map_counts_rows_printed_alike() -> None:
-    held = npv.l4_unique_map_is_in_redundant_map(_records(), 3)
+    held = npv.l4_unique_map_is_in_redundant_map(_records(), {U: (R, 3)})
     assert held.passed
-    assert held.details == {"n_shared": 3, "n_unique": 3, "expected_shared": 3}
+    assert held.details == {
+        "observed": {U: {"redundant_table": R, "n_shared": 3, "n_unique": 3}},
+        "expected_shared": {U: {"redundant_table": R, "n_shared": 3}},
+    }
+    assert held.message == (
+        "3 of 3 calls of si/si5.txt are printed alike in si/si4.txt (expected 3)"
+    )
     rescored = [("chrI", 72, 9.99, 0.599), *UNIQUE_ROWS[1:]]
     result = npv.l4_unique_map_is_in_redundant_map(
-        [_record("unique", rescored), _records()[1]], 3
+        [_record("unique", rescored), _records()[1]], {U: (R, 3)}
     )
-    assert not result.passed and result.details["n_shared"] == 2
+    assert not result.passed
+    assert result.details["observed"][U]["n_shared"] == 2
+    # No pairing to check is a failure, not a vacuous pass.
+    assert not npv.l4_unique_map_is_in_redundant_map(_records(), {}).passed
 
 
 # --------------------------------------------------------------------------- #
@@ -275,7 +289,11 @@ SPEC_NAME = "nucleosome_position_brogaard2012"
 
 
 def _build_slice(data_root: Path, monkeypatch: pytest.MonkeyPatch) -> str:
-    """Stage the two slice tables in a mirror under ``data_root`` and build the store."""
+    """Stage the four slice tables in a mirror under ``data_root`` and build the store.
+
+    The version of record's slices repeat the author manuscript's, so each pair of a
+    unique and a redundant table shares all three unique rows.
+    """
     monkeypatch.setattr("dotenv.load_dotenv", lambda *args, **kwargs: False)
     monkeypatch.setenv("DATA_ROOT", str(data_root))
     mirror = b.raw_mirror_dir(str(data_root))
@@ -284,6 +302,8 @@ def _build_slice(data_root: Path, monkeypatch: pytest.MonkeyPatch) -> str:
     for released, text in (
         (b.UNIQUE_MAP, UNIQUE_TEXT),
         (b.REDUNDANT_MAP, REDUNDANT_TEXT),
+        (b.VOR_UNIQUE_MAP, UNIQUE_TEXT),
+        (b.VOR_REDUNDANT_MAP, REDUNDANT_TEXT),
     ):
         dest = mirror / released.relpath
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -320,7 +340,9 @@ def _build_slice(data_root: Path, monkeypatch: pytest.MonkeyPatch) -> str:
 def _slice_spec(monkeypatch: pytest.MonkeyPatch, **overrides: Any) -> None:
     spec = dict(runners.NUCLEOSOME_POSITION_DATASETS[SPEC_NAME])
     spec.update(
-        expected_calls={"unique": 3, "redundant": 5}, expected_shared=3, **overrides
+        expected_calls={U: 3, R: 5, "si/si7.txt": 3, "si/si8.txt": 5},
+        expected_shared={U: (R, 3), "si/si7.txt": ("si/si8.txt", 3)},
+        **overrides,
     )
     monkeypatch.setitem(runners.NUCLEOSOME_POSITION_DATASETS, SPEC_NAME, spec)
 
@@ -336,7 +358,7 @@ def test_a_slice_store_passes_every_level_through_verify_build(
     assert [(result.level, result.name) for result in report.results] == [
         (Level.L0, "structural"),
         (Level.L1, "count"),
-        (Level.L1, "one_record_per_map_kind"),
+        (Level.L1, "one_record_per_released_table"),
         (Level.L1, "call_count"),
         (Level.L1, "provenance_gaps"),
         (Level.L2, "value_fidelity"),
@@ -351,8 +373,14 @@ def test_a_slice_store_passes_every_level_through_verify_build(
     assert [result.name for result in report.results if not result.passed] == []
     assert report.passed
     by_name = {result.name: result for result in report.results}
-    assert by_name["value_fidelity"].details["n_values"] == 16
-    assert by_name["released_calls"].details["n_compared"] == 8
+    assert by_name["value_fidelity"].details["n_values"] == 32
+    assert by_name["released_calls"].details["n_compared"] == 16
+    assert by_name["one_record_per_released_table"].details["tables"] == {
+        U: 1,
+        R: 1,
+        "si/si7.txt": 1,
+        "si/si8.txt": 1,
+    }
 
 
 def test_run_nucleosome_position_writes_the_report_and_fails_on_a_wrong_pin(
@@ -363,7 +391,7 @@ def test_run_nucleosome_position_writes_the_report_and_fails_on_a_wrong_pin(
     assert runners.run_nucleosome_position(str(tmp_path)) is True
     assert Path(root, "preprocess", "verification_report.json").is_file()
     assert "wrote" in capsys.readouterr().out
-    _slice_spec(monkeypatch, expected_count=3)
+    _slice_spec(monkeypatch, expected_count=2)
     assert runners.run_nucleosome_position(str(tmp_path)) is False
 
 
@@ -381,11 +409,11 @@ def test_the_quote_audits_run_when_the_library_is_present() -> None:
         dataset_name="slice",
         provenance=PROVENANCE,
         expected_count=2,
-        expected_calls={"unique": 3, "redundant": 5},
-        released={"unique": UNIQUE_ROWS, "redundant": REDUNDANT_ROWS},
+        expected_calls={U: 3, R: 5},
+        released={U: UNIQUE_ROWS, R: REDUNDANT_ROWS},
         unique_min_spacing_bp=107,
         redundant_min_ratio=0.40,
-        expected_shared=3,
+        expected_shared={U: (R, 3)},
         sourced_values=list(b.SOURCED_VALUES.values()),
         library_root=library,
     )

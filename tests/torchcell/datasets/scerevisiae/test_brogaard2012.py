@@ -131,15 +131,17 @@ def test_a_call_refuses_a_blank_name_a_negative_position_and_a_bad_score(
 
 
 def test_a_map_phenotype_round_trips_and_summarizes_itself() -> None:
-    phenotype = b.map_phenotype(
-        NucleosomeMapKind.unique, [_call(), _call(position=371)]
-    )
+    phenotype = b.map_phenotype(b.UNIQUE_MAP, [_call(), _call(position=371)])
     assert (phenotype.graph_level, phenotype.label_name) == ("global", "nucleosomes")
     assert phenotype.label_statistic_name is None
     assert phenotype.n_samples == 6
     assert "growth_phase" not in NucleosomePositionPhenotype.model_fields
     assert phenotype.genome_build == b.released_genome_build()
     assert phenotype.genome_build.name == "UCSC SAC2"
+    assert phenotype.call_ref == b.UNIQUE_MAP.call_ref()
+    assert str(phenotype.call_ref) == (
+        "tc://raw/brogaardMapNucleosomePositions2012/si/si5.txt"
+    )
     assert repr(phenotype) == (
         "NucleosomePositionPhenotype(map_kind='unique', genome_build='UCSC SAC2', "
         "nucleosomes=2)"
@@ -231,13 +233,29 @@ def test_a_phenotype_without_calls_needs_the_typed_gap() -> None:
                 coordinate_convention=CoordinateConvention.one_based_closed,
             ),
             nucleosomes=[_call(position=0)],
+            call_ref=b.UNIQUE_MAP.call_ref(),
         )
     with pytest.raises(ValidationError, match="n_samples must be at least 1"):
         NucleosomePositionPhenotype(
             map_kind=NucleosomeMapKind.unique,
             genome_build=b.released_genome_build(),
             nucleosomes=[_call()],
+            call_ref=b.UNIQUE_MAP.call_ref(),
             n_samples=0,
+        )
+    with pytest.raises(ValidationError, match="call_ref names the released table"):
+        NucleosomePositionPhenotype(
+            map_kind=NucleosomeMapKind.unique,
+            genome_build=b.released_genome_build(),
+            nucleosomes=[_call()],
+        )
+    with pytest.raises(ValidationError, match="call_ref names the released table"):
+        NucleosomePositionPhenotype(
+            map_kind=NucleosomeMapKind.unique,
+            genome_build=b.released_genome_build(),
+            nucleosomes=None,
+            call_ref=b.UNIQUE_MAP.call_ref(),
+            provenance_gaps=[b.REFERENCE_MAP_GAP],
         )
 
 
@@ -265,13 +283,24 @@ def test_the_experiment_pair_is_registered_under_its_type_name() -> None:
 # --------------------------------------------------------------------------- #
 # Pure builders
 # --------------------------------------------------------------------------- #
-def test_the_pins_name_two_tables_and_418807_released_rows() -> None:
-    assert [(m.map_kind.value, m.relpath, m.n_rows) for m in b.RELEASED_MAPS] == [
-        ("unique", "si/si5.txt", 67543),
-        ("redundant", "si/si4.txt", 351264),
+def test_the_pins_name_four_tables_and_831075_released_rows() -> None:
+    assert [
+        (m.deposit.value, m.map_kind.value, m.relpath, m.n_rows, m.n_bytes)
+        for m in b.RELEASED_MAPS
+    ] == [
+        ("pmc_author_manuscript", "unique", "si/si5.txt", 67543, 2701720),
+        ("pmc_author_manuscript", "redundant", "si/si4.txt", 351264, 14050560),
+        ("nature_version_of_record", "unique", "si/si7.txt", 67548, 2701920),
+        ("nature_version_of_record", "redundant", "si/si8.txt", 344720, 13788800),
     ]
-    assert b.N_RELEASED_ROWS == 418807
-    assert b.N_RECORDS == 2
+    assert [m.original_filename for m in b.RELEASED_MAPS] == [
+        "NIHMS370046-supplement-5.txt",
+        "NIHMS370046-supplement-4.txt",
+        "41586_2012_BFnature11142_MOESM263_ESM.txt",
+        "41586_2012_BFnature11142_MOESM264_ESM.txt",
+    ]
+    assert b.N_RELEASED_ROWS == 831075
+    assert b.N_RECORDS == 4
     assert b.NucleosomePositionBrogaard2012Dataset.organism is Organism.scerevisiae
 
 
@@ -380,8 +409,15 @@ def test_the_publication_is_the_nature_paper() -> None:
 
 
 def test_every_sourced_value_names_the_citation_key_and_a_pinned_ocr_file() -> None:
-    pins = {b.PAPER_MD: b.PAPER_MD_SHA256, b.SI_MD: b.SI_MD_SHA256}
-    assert len(b.SOURCED_VALUES) == 15
+    pins = {
+        b.PAPER_MD: b.PAPER_MD_SHA256,
+        b.SI_MD: b.SI_MD_SHA256,
+        b.SI_VOR_MD: b.SI_VOR_MD_SHA256,
+    }
+    assert len(b.SOURCED_VALUES) == 16
+    assert b.SOURCED_VALUES["version_of_record_counts"].provenance.source_uri == (
+        "si/si6.md"
+    )
     for name, sv in b.SOURCED_VALUES.items():
         assert sv.provenance.citation_key == b.CITATION_KEY, name
         assert sv.provenance.source_uri is not None, name
@@ -441,7 +477,8 @@ def test_the_release_ledger_refuses_totals_that_do_not_add_up(
         "stored_calls": 3,
         "stored_records": 1,
         "withheld_rows": 0,
-        "unique_calls_also_in_redundant": None,
+        "unique_calls_also_in_redundant": {},
+        "rows_in_both_deposits": {},
     }
     assert b.ReleaseLedger.model_validate(fields).withheld_rows == 0
     with pytest.raises(ValidationError, match=message):
@@ -462,7 +499,11 @@ def test_manifest_sha256_refuses_a_file_the_manifest_does_not_record() -> None:
 def _stage_slice(
     data_root: Path, monkeypatch: pytest.MonkeyPatch, *, manifest_digest: str | None
 ) -> tuple[b.ReleasedMap, ...]:
-    """Write the two five-row tables and their manifest under ``data_root``."""
+    """Write the four five-row tables and their manifest under ``data_root``.
+
+    The version of record's slices differ from the author manuscript's in one row
+    each, so the ledger's cross-deposit counts are 4 of 5.
+    """
     monkeypatch.setattr("dotenv.load_dotenv", lambda *args, **kwargs: False)
     monkeypatch.setenv("DATA_ROOT", str(data_root))
     mirror = b.raw_mirror_dir(str(data_root))
@@ -471,6 +512,8 @@ def _stage_slice(
     for released, text in (
         (b.UNIQUE_MAP, UNIQUE_HEAD),
         (b.REDUNDANT_MAP, REDUNDANT_HEAD),
+        (b.VOR_UNIQUE_MAP, UNIQUE_HEAD.replace("7.62", "7.63")),
+        (b.VOR_REDUNDANT_MAP, REDUNDANT_HEAD.replace("389", "390")),
     ):
         dest = mirror / released.relpath
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -505,10 +548,27 @@ def test_a_slice_build_stores_one_record_per_table_with_every_row(
     staged = _stage_slice(tmp_path, monkeypatch, manifest_digest=None)
     root = tmp_path / "data/torchcell/nucleosome_position_brogaard2012"
     dataset = b.NucleosomePositionBrogaard2012Dataset(root=str(root))
-    assert dataset.raw_file_names == ["si5.txt", "si4.txt"]
+    assert dataset.raw_file_names == ["si5.txt", "si4.txt", "si7.txt", "si8.txt"]
     assert dataset.experiment_class is NucleosomePositionExperiment
     assert dataset.reference_class is NucleosomePositionExperimentReference
-    assert len(dataset) == 2
+    assert len(dataset) == 4
+    phenotypes = [
+        NucleosomePositionExperiment.model_validate(dataset[i]["experiment"]).phenotype
+        for i in range(4)
+    ]
+    assert [(p.map_kind.value, p.call_ref and p.call_ref.path) for p in phenotypes] == [
+        ("unique", "si/si5.txt"),
+        ("redundant", "si/si4.txt"),
+        ("unique", "si/si7.txt"),
+        ("redundant", "si/si8.txt"),
+    ]
+    assert [p.call_ref and p.call_ref.sha256 for p in phenotypes] == [
+        m.sha256 for m in staged
+    ]
+    assert phenotypes[2].nucleosomes is not None
+    assert phenotypes[2].nucleosomes[4] == _call("chrI", 1032, 7.63, 4.563)
+    assert phenotypes[3].nucleosomes is not None
+    assert [call.start for call in phenotypes[3].nucleosomes] == [72, 83, 370, 371, 390]
 
     unique = NucleosomePositionExperiment.model_validate(dataset[0]["experiment"])
     redundant = NucleosomePositionExperiment.model_validate(dataset[1]["experiment"])
@@ -550,17 +610,26 @@ def test_a_slice_build_stores_one_record_per_table_with_every_row(
         json.loads(Path(dataset.preprocess_dir, "release_ledger.json").read_text())
     )
     assert (ledger.released_rows, ledger.stored_calls, ledger.stored_records) == (
-        10,
-        10,
-        2,
+        20,
+        20,
+        4,
     )
     assert ledger.withheld_rows == 0
-    assert ledger.unique_calls_also_in_redundant == 2
+    assert ledger.unique_calls_also_in_redundant == {
+        b.Deposit.pmc_author_manuscript: 2,
+        b.Deposit.nature_version_of_record: 2,
+    }
+    assert ledger.rows_in_both_deposits == {
+        NucleosomeMapKind.unique: 4,
+        NucleosomeMapKind.redundant: 4,
+    }
     assert [entry.sha256 for entry in ledger.maps] == [m.sha256 for m in staged]
     assert Path(dataset.preprocess_dir, "data.csv").read_text().splitlines() == [
-        "record_index,map_kind,supplementary_table,released_rows,stored_calls",
-        "0,unique,Supplementary Table 2,5,5",
-        "1,redundant,Supplementary Table 3,5,5",
+        "record_index,map_kind,deposit,supplementary_table,released_rows,stored_calls",
+        "0,unique,pmc_author_manuscript,Supplementary Table 2,5,5",
+        "1,redundant,pmc_author_manuscript,Supplementary Table 3,5,5",
+        "2,unique,nature_version_of_record,Supplementary Table 2,5,5",
+        "3,redundant,nature_version_of_record,Supplementary Table 3,5,5",
     ]
 
     assert dataset.preprocess_raw(None) is None  # type: ignore[arg-type]
@@ -570,7 +639,7 @@ def test_a_slice_build_stores_one_record_per_table_with_every_row(
     dataset.close_lmdb()
     b.main()
     printed = capsys.readouterr().out
-    assert "len = 2" in printed
+    assert "len = 4" in printed
     assert "nucleosomes=5)" in printed
 
 
@@ -600,13 +669,21 @@ _NEEDS_RAW = pytest.mark.skipif(
 
 @pytest.mark.data
 @_NEEDS_RAW
-def test_the_mirror_manifest_records_the_two_pinned_tables() -> None:
+def test_the_mirror_manifest_records_the_four_pinned_tables() -> None:
     manifest = b.load_manifest(_REAL_DATA_ROOT)
     assert manifest.citation_key == b.CITATION_KEY
     for released in b.RELEASED_MAPS:
         assert b.manifest_sha256(manifest, released.relpath) == released.sha256
-        digest = hashlib.sha256(Path(_RAW, released.relpath).read_bytes()).hexdigest()
-        assert digest == released.sha256
+        data = Path(_RAW, released.relpath).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == released.sha256
+        assert len(data) == released.n_bytes
+    sources = {f.path: f.retrieval and f.retrieval.method.value for f in manifest.files}
+    assert [sources[m.relpath] for m in b.RELEASED_MAPS] == [
+        "pmc_cloud",
+        "pmc_cloud",
+        "springer_esm",
+        "springer_esm",
+    ]
 
 
 @pytest.mark.data
@@ -655,3 +732,41 @@ def test_every_quote_reads_back_from_the_sha256_pinned_ocr() -> None:
     for name, sv in b.SOURCED_VALUES.items():
         audit = audit_sourced_value(sv, Path(_LIBRARY))
         assert audit.passed, f"{name}: {audit.message}"
+
+
+@pytest.mark.data
+@_NEEDS_RAW
+def test_the_version_of_record_tables_differ_from_the_author_manuscript() -> None:
+    """Both deposits are stored; the counts that make them two releases are pinned."""
+    tables = {
+        m.relpath: b.read_map(Path(_RAW, m.relpath), m.n_rows) for m in b.RELEASED_MAPS
+    }
+    unique, redundant = tables["si/si7.txt"], tables["si/si8.txt"]
+    assert (len(unique), len(redundant)) == (67548, 344720)
+    assert unique[0] == _call("chrI", 72, 1.06, 0.599)
+    assert unique[1000] == _call("chrI", 177205, 1.18, 0.504)
+    assert unique[-1] == _call("chrXVI", 942643, 1.15, 0.697)
+    assert redundant[200000] == _call("chrXI", 429695, 0.47, 0.420)
+    assert redundant[-1] == _call("chrXVI", 942678, 1.02, 0.564)
+    u_entry = b.map_ledger(b.VOR_UNIQUE_MAP, 2, unique)
+    r_entry = b.map_ledger(b.VOR_REDUNDANT_MAP, 3, redundant)
+    assert (u_entry.chromosomes["chrI"], u_entry.chromosomes["chrIV"]) == (1293, 8632)
+    assert (r_entry.chromosomes["chrI"], r_entry.chromosomes["chrIV"]) == (6994, 43532)
+    assert (u_entry.chromosomes["chrX"], r_entry.chromosomes["chrX"]) == (4231, 21993)
+    assert (
+        u_entry.min_ncp_score_noise_ratio == r_entry.min_ncp_score_noise_ratio == 0.41
+    )
+    assert b.shared_calls(unique, redundant) == 67548
+    assert b.shared_calls(tables["si/si5.txt"], unique) == 64041
+    assert b.shared_calls(tables["si/si4.txt"], redundant) == 326454
+    printed = {
+        (c.chromosome, c.start, c.ncp_score, c.ncp_score_noise_ratio)
+        for c in tables["si/si4.txt"]
+    }
+    only_vor = [
+        c
+        for c in redundant
+        if (c.chromosome, c.start, c.ncp_score, c.ncp_score_noise_ratio) not in printed
+    ]
+    assert len(only_vor) == 18266
+    assert {c.chromosome for c in only_vor} == {"chrX"}

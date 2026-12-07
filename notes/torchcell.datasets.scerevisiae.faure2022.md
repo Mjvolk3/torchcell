@@ -116,3 +116,23 @@ no genome-reference finding.
 | L3 | sample_size_is_stated_or_gapped | 0 stated, 112,038 typed gap |
 | L3 | provenance_audit | all quotes found verbatim (paper.md, si1.docx, si9.xlsx) |
 | L4 | genome-reference rules | none raised (findings only, never gates) |
+
+## 2026.12.07 - Second independent review
+
+Recount of `si/si9.xlsx` (sha256 `b5b244fb...`), sheet `TableS6`: 607,571 released rows,
+no duplicate (`protein`, `pca_type`, `aa_seq`) key. Stored 112,038 (GRB2-SH3 Binding
+33,442, Abundance 63,367; PSD95-PDZ3 Binding 8,252, Abundance 6,977). Held out 495,533
+GB1 rows (in vitro selection, no host). A record-by-record comparison of the store with
+the raw file (fitness, sigma, growth rate, its sigma, `Nham_aa`) found 0 missing and 0
+mismatched records. All 24 `SOURCED_VALUES` quotes are verbatim in their pinned artifacts.
+
+Fixed: `read_rows` now enforces `EXPECTED_HELD_OUT_ROWS` and `EXPECTED_RECORDS` (both were
+declared and never checked); new tests pin those counts, and two `--data` tests check the
+real Table S6 counts and wild-type values and every quote against its pinned artifact.
+The adapter conf comment no longer says the environment is at 30 C.
+
+Rebuild: slurm job 8699, `--retire-existing --verify`, 191 s, 112,038 records. Family
+runner `run_protein_fragment_complementation`: slurm job 8701, 57 min, PASS. L0 112,038
+validated; L1 count 112,038 of 112,038 and 112,038 distinct keys; L2 all 112,038 records
+equal their released row and all released rows are stored; every L3 check and every
+provenance audit passes; no genome-reference finding.

@@ -57,6 +57,8 @@
         "resolvable": true,
         "readable": true,
         "public": true,
+        "member": null,
+        "isolate_name": null,
         "annotated": true
       },
       {
@@ -65,6 +67,8 @@
         "resolvable": true,
         "readable": true,
         "public": true,
+        "member": null,
+        "isolate_name": null,
         "annotated": true
       }
     ]
@@ -608,6 +612,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-04",
-  "torchcell_commit": "62580e2dd861a50727bac7adcf23d879ddfd1479"
+  "decided_at": "2026-12-07",
+  "torchcell_commit": "5504c84ac33a45f95bede209a27fdb46e39b1b55"
 }

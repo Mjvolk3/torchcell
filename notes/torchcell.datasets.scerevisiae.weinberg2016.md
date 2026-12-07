@@ -45,3 +45,12 @@ The owner ruled on schema audit findings Q1 and P6 (tables `rnaseq_rpkm`, `rnase
 - Pull requests #1389, #1303, #1300 and #1304 depend on these decisions.
 
 Record counts are unchanged: 5 released tables, 26,467 values, 5 stored records (1 footprint, 4 RNA-seq), no difference.
+
+## 2026.12.07 - Second independent review (after the parent class)
+
+- Recount from the raw mirror with `zcat` and `tar`, not through the loader: RPF 5,295 rows, Ribo-Zero 5,293, and the three `GSE75897_RAW.tar` members (Unselected, Dynabeads, RiboMinus) 5,293 each; 26,467 values, every line two fields, every value printed as digits with two decimals, no repeated name. Zero counts 43, 29, 43, 24, 89. Tar-member sha256s equal the loader pins. The RPF table prints 203 hyphenated names; with the hyphen removed it holds the RNA-seq name set plus `YER109C` and `YOR031W`.
+- Readback of the stores rebuilt 2026-12-07 14:59 (after `RibosomeProfilingPhenotype` was added): the RPF record and its reference equal the released table exactly; the four RNA-seq records equal the Ribo-Zero, Unselected, Dynabeads and RiboMinus tables in that order, with `rna_selection` matching, and the reference is the Ribo-Zero table. Released 5 tables, stored 5 records; released 26,467 values, stored 26,467; 0 differences. Environment 30 C liquid YPD, no perturbations.
+- `verification_report.json` of both stores (14:59): every gate rule passes; `gene_containment_sgd` is `report` class.
+- Quotes re-checked verbatim in `paper.md` and `si/si1.md` (both sha256s equal the loader pins): the BY4741 culture sentence, the RiboMinus selection sentence, the Ribo-Zero Discussion sentence, "Aliquots of the same sample ...", and Equation S6. The OCR loses the degree sign (0x04) and prints the microgram sign as "m"; neither is a value the loader stores, so no re-OCR is needed.
+- Gates: 1,088 tests pass over the dataset, adapter, schema, ontology, runner and pin suites; strict mypy (CI's diff-scoped command, 26 files) and ruff clean; diff-cover against `origin/main` 100% of 375 changed lines; `check_schema_change_records.py`, `check_candidate_verdicts.py` and `browser_style --check` pass; `onboarding register --check` with both classes changes nothing; the regenerated ontology figure equals the committed SVGs.
+- No loader change, so no rebuild.

@@ -59,3 +59,23 @@ At least one of `read_count` and `normalized_read_count` is a value, `normalizat
 Cell identity is `cell_ids`, not the served 10x leaf's `cell_barcodes` plus `cell_libraries`: a plate platform has no droplet barcode and one library per cell, and the release prints one label per cell whose inner tokens (`1784042160`, `C50` in `BY4741_Stressed_1784042160_C50_BY1`) neither the paper nor the GEO file defines, so the pair cannot be stated without guessing.
 
 Counts are unchanged: 6789 released rows by 163 cells, 163 stored records, 1106607 stored values, no difference. A store built from the mirror by `test_a_store_built_from_the_mirror_holds_every_released_value` is 22387162 bytes for 163 records (137345 bytes per record, 0.022 GB). The dev store and the L0-L4 table above predate this change (they carry the old tag `full_length_scrnaseq_normalized_read_count`), so the dev store is rebuilt under slurm with `--retire-existing --verify` before landing.
+
+## 2026.12.07 - Rebuilt dev store and L0-L4 table (slurm job 8694)
+
+Built with `--retire-existing --verify` after the leaf change; the old store was set aside as `processed.superseded.20261207-160518`. 163 records stored of 163 released cells, 2 references, no difference. Dev store 69083233 bytes on disk (0.069 GB with LMDB overhead and preprocess files).
+
+| Level | Rule | Result |
+| --- | --- | --- |
+| L0 | structural | 163 records and 2 references validated |
+| L1 | count | observed 163, expected 163 |
+| L1 | cell_uniqueness | one record per released cell column |
+| L1 | wild_type_genotype | 163 records, BY4741 background, no perturbation |
+| L1 | provenance_gaps | 326 documented gaps over 163/163 records |
+| L2 | release_fidelity | 163 records equal their released cell column |
+| L2 | reference_fidelity | 2 references, each the sum of its culture's cells |
+| L2 | release_totals | 1106607 values (681862 zeros), 6789 rows x 163 cells |
+| L2 | uncertainty_sanity | no labeled uncertainties |
+| L3 | measurement_type_consistent | `full_length_scrnaseq_read_count` |
+| L3 | conditions_documented, sourced_values, compound_identity, media_membership | pass |
+| L4 | feature_containment (genome-reference finding, not a gate) | 1.00000 of 6697 released gene ids are SGD systematic names |
+| L1 | canonical_gene_names (finding) | no gene perturbations to check |

@@ -2491,10 +2491,10 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # NATURAL_ISOLATE_RESPONSE_DATASETS
         + 3  # NATURAL_ISOLATE_DATASETS
         + 1  # PSEUDOBULK_UMI_COUNT_DATASETS
-        + 1  # FULL_LENGTH_SINGLE_CELL_DATASETS
         + 1  # GENOME_ARCHITECTURE_DATASETS
         + 1  # INDUCTION_TIMECOURSE_DATASETS
         + 1  # POOLED_SORT_SEQ_DATASETS
+        + 1  # FULL_LENGTH_SINGLE_CELL_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
     )
     assert all(

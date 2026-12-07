@@ -489,7 +489,6 @@ expression_adapters = [
     "CaudalPanTranscriptome2024Adapter",
     "NadalRibellesPerturbSeq2025Adapter",
     "TfDeletionPseudobulkJackson2020Adapter",
-    "SingleCellNaClGasch2017Adapter",
     "InductionTimecourseHackett2020Adapter",
     "PooledPromoterExpressionVaishnav2022Adapter",
 ]
@@ -553,6 +552,8 @@ environment_adapters = [
 ]
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
+
+gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
@@ -680,6 +681,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + gasch2017_adapters
     + ecoli_adapters
     + pputida_adapters
 )

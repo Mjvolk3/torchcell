@@ -190,8 +190,6 @@ nguessan_datasets = ["Nguessan2025Dataset"]
 
 jackson2020_datasets = ["TfDeletionPseudobulkJackson2020Dataset"]
 
-gasch2017_datasets = ["SingleCellNaClGasch2017Dataset"]
-
 puddu2019_datasets = ["GenomeArchitecturePuddu2019Dataset"]
 
 piotrowski2017_datasets = ["EnvChemgenPiotrowski2017Dataset"]
@@ -205,6 +203,8 @@ dechiara_datasets = [
     "DoublingTimeDeChiara2022Dataset",
     "CellYieldDeChiara2022Dataset",
 ]
+
+gasch2017_datasets = ["SingleCellNaClGasch2017Dataset"]
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
@@ -249,12 +249,12 @@ __all__ = (
     + boocock_datasets
     + nguessan_datasets
     + jackson2020_datasets
-    + gasch2017_datasets
     + puddu2019_datasets
     + piotrowski2017_datasets
     + smith2016_datasets
     + baryshnikova_datasets
     + dechiara_datasets
+    + gasch2017_datasets
     + hale_datasets
     + yoshikawa_datasets
 )

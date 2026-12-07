@@ -157,7 +157,6 @@ def _pins_from_constants(
             name: m.SHA256_EXPECTED[name] for name in m.RAW_FILES
         },
         "TfDeletionPseudobulkJackson2020Dataset": lambda: dict(m.RAW_FILES),
-        "SingleCellNaClGasch2017Dataset": lambda: dict(m.RAW_FILES),
         "SmfODuibhir2014Dataset": lambda: {m._RAW_FILENAME: m._DATASET_S2_SHA256},
         "ScmdOhnuki2018Dataset": lambda: {
             name: spec["sha256"] for name, spec in m._RAW_FILES.items()
@@ -218,6 +217,7 @@ def _pins_from_constants(
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
+        "SingleCellNaClGasch2017Dataset": lambda: dict(m.RAW_FILES),
     }
     return by_class[cls.__name__]()
 

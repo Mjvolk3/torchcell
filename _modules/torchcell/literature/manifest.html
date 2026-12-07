@@ -160,6 +160,16 @@
 <span class="c1"># as ``&lt;stem&gt;_ocr_provenance.json`` and attached to that markdown's record.</span>
 <span class="n">ROLE_OCR_PROVENANCE</span> <span class="o">=</span> <span class="s2">"ocr_provenance"</span>
 <span class="n">OCR_PROVENANCE_SUFFIX</span> <span class="o">=</span> <span class="s2">"_ocr_provenance.json"</span>
+<span class="c1"># A re-OCR at another MinerU version, written side by side under</span>
+<span class="c1"># ``ocr/&lt;variant&gt;/`` (``ocr/mineru-4.2.3-standard/paper.md``, ``.../si/si1.md``) by</span>
+<span class="c1"># ``ocr_backfill`` so the markdown loaders pin quotes against keeps its bytes. Its</span>
+<span class="c1"># markdown has this role; its figures, layout JSON and provenance keep the</span>
+<span class="c1"># ``ocr_image`` / ``ocr_layout`` / ``ocr_provenance`` roles. Every role under</span>
+<span class="c1"># ``ocr/`` starts with ``ocr_``, so tc-data withholds it as paper content.</span>
+<span class="n">ROLE_OCR_VERSIONED</span> <span class="o">=</span> <span class="s2">"ocr_versioned"</span>
+<span class="n">OCR_VERSIONS_DIR</span> <span class="o">=</span> <span class="s2">"ocr"</span>
+<span class="c1"># The backfill's per-variant record (``ocr_backfill.VersionedOcrLedger``).</span>
+<span class="n">VERSIONED_OCR_LEDGER</span> <span class="o">=</span> <span class="s2">"versioned_ocr.json"</span>
 <span class="c1"># Our own reading notes pulled from Zotero -- the only role not derived from the</span>
 <span class="c1"># paper's own bytes, so it is sourced to Zotero rather than to a retrieval URL.</span>
 <span class="n">ROLE_ANNOTATIONS</span> <span class="o">=</span> <span class="s2">"annotations"</span>
@@ -181,7 +191,7 @@
     <span class="n">role</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">description</span><span class="o">=</span><span class="s2">"paper_pdf | paper_ocr | paper_text | si_pdf | si_ocr | "</span>
         <span class="s2">"si_text | si_data | raw_data | ocr_image | ocr_layout | ocr_provenance | "</span>
-        <span class="s2">"annotations"</span>
+        <span class="s2">"ocr_versioned | annotations"</span>
     <span class="p">)</span>
     <span class="nb">bytes</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">sha256</span><span class="p">:</span> <span class="nb">str</span>
@@ -357,8 +367,30 @@
 <span class="n">_MINERU_PROVENANCE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(paper|si/si[^/]*)_ocr_provenance\.json"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_versioned_role</span><span class="p">(</span><span class="n">inner</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Role of a file at ``inner`` inside an ``ocr/&lt;variant&gt;/`` tree; always ``ocr_*``."""</span>
+    <span class="k">if</span> <span class="n">inner</span> <span class="o">==</span> <span class="n">VERSIONED_OCR_LEDGER</span> <span class="ow">or</span> <span class="n">_MINERU_PROVENANCE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">inner</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">ROLE_OCR_PROVENANCE</span>
+    <span class="k">if</span> <span class="n">_MINERU_IMAGE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">inner</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">ROLE_OCR_IMAGE</span>
+    <span class="k">if</span> <span class="n">_MINERU_LAYOUT</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">inner</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">ROLE_OCR_LAYOUT</span>
+    <span class="k">return</span> <span class="n">ROLE_OCR_VERSIONED</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_versioned_inner</span><span class="p">(</span><span class="n">rel_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``paper.md`` for ``ocr/&lt;variant&gt;/paper.md``; None outside an ``ocr/`` tree."""</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="n">rel_path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">OCR_VERSIONS_DIR</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">parts</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_role_for</span><span class="p">(</span><span class="n">rel_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Infer a file's role from its relative path within the artifact dir."""</span>
+    <span class="n">inner</span> <span class="o">=</span> <span class="n">_versioned_inner</span><span class="p">(</span><span class="n">rel_path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">inner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_versioned_role</span><span class="p">(</span><span class="n">inner</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">rel_path</span> <span class="o">==</span> <span class="s2">"paper.pdf"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">ROLE_PAPER_PDF</span>
     <span class="k">if</span> <span class="n">rel_path</span> <span class="o">==</span> <span class="s2">"paper.md"</span><span class="p">:</span>
@@ -408,7 +440,12 @@
 <span class="sd">    the markdown beside its PDF, so its outputs are exactly ``paper.md`` and the</span>
 <span class="sd">    ``.md`` files directly under ``si/``. Any other text file (a top-level born-digital</span>
 <span class="sd">    ``thesis.txt``, say) carries the ``paper_ocr`` role but no OCR step ran on it.</span>
+<span class="sd">    The same two shapes inside an ``ocr/&lt;variant&gt;/`` tree are the versioned re-OCR's</span>
+<span class="sd">    markdown.</span>
 <span class="sd">    """</span>
+    <span class="n">inner</span> <span class="o">=</span> <span class="n">_versioned_inner</span><span class="p">(</span><span class="n">rel_path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">inner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">rel_path</span> <span class="o">=</span> <span class="n">inner</span>
     <span class="k">if</span> <span class="n">rel_path</span> <span class="o">==</span> <span class="s2">"paper.md"</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">True</span>
     <span class="n">parts</span> <span class="o">=</span> <span class="n">rel_path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
@@ -459,31 +496,16 @@
 <span class="sd">    """</span>
     <span class="n">sources</span> <span class="o">=</span> <span class="n">sources</span> <span class="ow">or</span> <span class="p">{}</span>
     <span class="n">zotero_md5</span> <span class="o">=</span> <span class="n">zotero_md5</span> <span class="ow">or</span> <span class="p">{}</span>
-    <span class="n">files</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ArtifactRecord</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">artifact_dir</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)):</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">MANIFEST_FILENAME</span><span class="p">:</span>
-            <span class="k">continue</span>
-        <span class="n">rel</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">artifact_dir</span><span class="p">))</span>
-        <span class="n">role</span> <span class="o">=</span> <span class="n">_role_for</span><span class="p">(</span><span class="n">rel</span><span class="p">)</span>
-        <span class="n">mineru_output</span> <span class="o">=</span> <span class="n">_is_mineru_output</span><span class="p">(</span><span class="n">rel</span><span class="p">)</span>
-        <span class="n">default_source</span> <span class="o">=</span> <span class="s2">"mineru-ocr"</span> <span class="k">if</span> <span class="n">mineru_output</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">record_path</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">stem</span><span class="si">}{</span><span class="n">OCR_PROVENANCE_SUFFIX</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">processing</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">ProcessingRecord</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">record_path</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
-            <span class="k">if</span> <span class="n">mineru_output</span> <span class="ow">and</span> <span class="n">record_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
-            <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">file_record</span><span class="p">(</span>
+            <span class="n">artifact_dir</span><span class="p">,</span>
+            <span class="n">path</span><span class="p">,</span>
+            <span class="n">source</span><span class="o">=</span><span class="n">sources</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">artifact_dir</span><span class="p">))),</span>
+            <span class="n">zotero_md5</span><span class="o">=</span><span class="n">zotero_md5</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">artifact_dir</span><span class="p">))),</span>
         <span class="p">)</span>
-        <span class="n">files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="n">ArtifactRecord</span><span class="p">(</span>
-                <span class="n">path</span><span class="o">=</span><span class="n">rel</span><span class="p">,</span>
-                <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span>
-                <span class="nb">bytes</span><span class="o">=</span><span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span>
-                <span class="n">sha256</span><span class="o">=</span><span class="n">sha256_file</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
-                <span class="n">source</span><span class="o">=</span><span class="n">sources</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">rel</span><span class="p">,</span> <span class="n">default_source</span><span class="p">),</span>
-                <span class="n">zotero_md5</span><span class="o">=</span><span class="n">zotero_md5</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">rel</span><span class="p">),</span>
-                <span class="n">processing</span><span class="o">=</span><span class="n">processing</span><span class="p">,</span>
-            <span class="p">)</span>
-        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">artifact_dir</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="n">MANIFEST_FILENAME</span>
+    <span class="p">]</span>
     <span class="k">return</span> <span class="n">Manifest</span><span class="p">(</span>
         <span class="n">citation_key</span><span class="o">=</span><span class="n">citation_key</span><span class="p">,</span>
         <span class="n">doi</span><span class="o">=</span><span class="n">doi</span><span class="p">,</span>
@@ -498,6 +520,40 @@
         <span class="n">created_at</span><span class="o">=</span><span class="n">created_at</span> <span class="ow">or</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">UTC</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
     <span class="p">)</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">file_record</span><span class="p">(</span>
+    <span class="n">artifact_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">zotero_md5</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactRecord</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The record :func:`build_manifest` writes for one file of an artifact directory.</span>
+
+<span class="sd">    Role from the relative path; size and sha256 from the bytes. A MinerU markdown</span>
+<span class="sd">    gets source ``mineru-ocr`` unless ``source`` is given and, when its</span>
+<span class="sd">    ``&lt;stem&gt;_ocr_provenance.json`` sits beside it, that ProcessingRecord.</span>
+<span class="sd">    """</span>
+    <span class="n">rel</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">artifact_dir</span><span class="p">))</span>
+    <span class="n">mineru_output</span> <span class="o">=</span> <span class="n">_is_mineru_output</span><span class="p">(</span><span class="n">rel</span><span class="p">)</span>
+    <span class="n">record_path</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">stem</span><span class="si">}{</span><span class="n">OCR_PROVENANCE_SUFFIX</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">processing</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">ProcessingRecord</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">record_path</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">mineru_output</span> <span class="ow">and</span> <span class="n">record_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
+        <span class="k">else</span> <span class="kc">None</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">source</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">mineru_output</span><span class="p">:</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="s2">"mineru-ocr"</span>
+    <span class="k">return</span> <span class="n">ArtifactRecord</span><span class="p">(</span>
+        <span class="n">path</span><span class="o">=</span><span class="n">rel</span><span class="p">,</span>
+        <span class="n">role</span><span class="o">=</span><span class="n">_role_for</span><span class="p">(</span><span class="n">rel</span><span class="p">),</span>
+        <span class="nb">bytes</span><span class="o">=</span><span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span>
+        <span class="n">sha256</span><span class="o">=</span><span class="n">sha256_file</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
+        <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span>
+        <span class="n">zotero_md5</span><span class="o">=</span><span class="n">zotero_md5</span><span class="p">,</span>
+        <span class="n">processing</span><span class="o">=</span><span class="n">processing</span><span class="p">,</span>
+    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="write_manifest">

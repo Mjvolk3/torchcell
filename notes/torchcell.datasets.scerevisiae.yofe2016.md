@@ -43,3 +43,16 @@ What the release carries that this store does not hold (none of it is a GFP-abun
 | Table S7 | 57 | Pex3-RFP co-localization calls | co-localization |
 | Table S8 | 25 genes | N'-GFP x N'-mCherry co-localization matrix | co-localization |
 | Table S3 | 5796 | signal-peptide predictions by three programs | computational prediction, not a measurement |
+
+Rebuild after the review fixes: slurm job 8638, `--retire-existing --verify` (the job 8637 store set aside as `processed.superseded.20261206-210745`), 3197 records, verify outcome passed.
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | pass, 3197 records validated |
+| L1 | count | pass, observed 3197, expected 3197 |
+| L1 | release_cells_accounted | pass, 1759 strains, 3518 cells = 3197 stored + 321 N/D held out |
+| L2 | value_fidelity | pass, 3197 values |
+| L2 | values_match_table_s4 | pass, 0 released cells missing, 0 stored cells unexpected |
+| L3 | one_tagged_orf_one_measurement | pass, 3197 of 3197 |
+| L3 | reference_is_released_native_profile | pass, 3197 of 3197, 1568-protein native profile |
+| L4 | gene_containment_sgd (finding, not a gate) | 1629 of 1629 tagged ORFs are S288C systematic names |

@@ -3,6 +3,9 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/datasets/scerevisiae/_gasch2017_release.py
 """A five-row, three-cell stand-in for the Gasch 2017 release (not a test module).
 
+Beside the matrix it writes a three-row S1 Table whose genes-detected column gives
+each cell its ``n_genes_detected``.
+
 The real matrix is 6,789 rows by 163 cells; the loader pins those counts, so the
 stand-in also swaps the module's count constants for its own. Values are chosen so
 the decimal sums are exact where a float sum would not be (0.1 + 0.2).
@@ -14,6 +17,7 @@ import gzip
 import hashlib
 from pathlib import Path
 
+import openpyxl
 import pytest
 
 from torchcell.datasets.scerevisiae import gasch2017 as g
@@ -31,6 +35,8 @@ ROWS: dict[str, tuple[str, str, str]] = {
     "YAL001C": ("0", "0", "74.23"),
     "YFL014W": ("1545.08", "0", "0.21"),
 }
+#: S1 Table's "# genes covered by at least 5 de-duplicated reads" per cell.
+GENES_DETECTED: dict[str, int] = {CELLS[0]: 2380, CELLS[1]: 1479, CELLS[2]: 2}
 N_RECORDS = 3
 N_VALUES = 15
 N_ZEROS = 7
@@ -59,10 +65,32 @@ def write_matrix(
     return hashlib.sha256(data).hexdigest()
 
 
-def pin_constants(monkeypatch: pytest.MonkeyPatch, sha: str) -> None:
+def write_s1(
+    path: Path,
+    counts: dict[str, int] | None = None,
+    header: tuple[str | None, ...] = g.S1_HEADER,
+) -> str:
+    """Write a stand-in S1 Table to ``path`` and return its sha256."""
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    assert sheet is not None
+    sheet.append(list(header))
+    for cell, n in (GENES_DETECTED if counts is None else counts).items():
+        sheet.append([cell, 1000, 900, 0.1, 0.99, 2.5, n, 1])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    workbook.save(path)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def pin_constants(
+    monkeypatch: pytest.MonkeyPatch, sha: str, s1_sha: str | None = None
+) -> None:
     """Point the loader's pins and count constants at the stand-in."""
     monkeypatch.setattr(g, "MATRIX_SHA256", sha)
-    monkeypatch.setattr(g, "RAW_FILES", {g.MATRIX_NAME: sha})
+    monkeypatch.setattr(g, "S1_SHA256", s1_sha or g.S1_SHA256)
+    monkeypatch.setattr(
+        g, "RAW_FILES", {g.MATRIX_NAME: sha, g.S1_NAME: s1_sha or g.S1_SHA256}
+    )
     monkeypatch.setattr(g, "N_RELEASED_ROWS", 5)
     monkeypatch.setattr(g, "N_GENE_FEATURES", 3)
     monkeypatch.setattr(g, "N_SPIKE_IN_FEATURES", 2)
@@ -76,5 +104,5 @@ def install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A dataset root whose ``raw/`` holds the stand-in, with the pins pointed at it."""
     root = tmp_path / "store"
     sha = write_matrix(root / "raw" / g.MATRIX_NAME)
-    pin_constants(monkeypatch, sha)
+    pin_constants(monkeypatch, sha, write_s1(root / "raw" / g.S1_NAME))
     return root

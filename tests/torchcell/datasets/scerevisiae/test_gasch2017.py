@@ -17,6 +17,7 @@ import os.path as osp
 from pathlib import Path
 from typing import Any
 
+import openpyxl
 import pandas as pd
 import pytest
 from pydantic import ValidationError
@@ -147,7 +148,7 @@ def test_cell_phenotype_is_the_released_column_zeros_included(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     release = _release(tmp_path, monkeypatch)
-    phenotype = g.cell_phenotype(release, 0)
+    phenotype = g.cell_phenotype(release, 0, rel.GENES_DETECTED)
     assert dict(phenotype.normalized_read_count or {}) == {
         "Q0045": 0.0,
         "YAL001C": 0.0,
@@ -163,7 +164,7 @@ def test_cell_phenotype_is_the_released_column_zeros_included(
     assert phenotype.measurement_type == "full_length_scrnaseq_read_count"
     assert phenotype.label_name == "normalized_read_count"
     # the GEO series carries the normalized matrix alone: the raw counts are a typed
-    # gap anchored to the pinned matrix, and no per-cell statistic is released
+    # gap anchored to the pinned matrix; S1 Table gives the genes-detected count
     assert phenotype.read_count is None
     assert phenotype.provenance_gaps == [g.READ_COUNT_GAP]
     assert (g.READ_COUNT_GAP.field, g.READ_COUNT_GAP.reason) == (
@@ -181,7 +182,76 @@ def test_cell_phenotype_is_the_released_column_zeros_included(
         phenotype.total_reads,
         phenotype.spike_in_reads,
         phenotype.n_genes_detected,
-    ) == (None, None, None)
+    ) == (None, None, 2380)
+
+
+def _s1(
+    tmp_path: Path,
+    counts: dict[str, int] | None = None,
+    header: tuple[str | None, ...] = g.S1_HEADER,
+) -> Path:
+    path = tmp_path / "s1" / g.S1_NAME
+    rel.write_s1(path, counts, header)
+    return path
+
+
+def test_read_genes_detected_reads_the_s1_column_by_cell(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    release = _release(tmp_path, monkeypatch)
+    assert g.read_genes_detected(_s1(tmp_path), release) == {
+        "BY4741_Stressed_1784042160_C50_BY1": 2380,
+        "BY4741_Unstressed_1784042189_BY1": 1479,
+        "BY4741_Unstressed_1784042189_BY2": 2,
+    }
+    # an empty trailing header cell, as the real table carries, is accepted
+    padded = _s1(tmp_path / "padded", header=(*g.S1_HEADER, None))
+    assert g.read_genes_detected(padded, release) == rel.GENES_DETECTED
+
+
+@pytest.mark.parametrize(
+    ("counts", "header", "match"),
+    [
+        (None, ("Cell", *g.S1_HEADER[1:]), "S1 Table header"),
+        (None, (*g.S1_HEADER, "extra"), "S1 Table header"),
+        ({**rel.GENES_DETECTED, rel.CELLS[0]: -1}, g.S1_HEADER, "non-negative"),
+        ({**rel.GENES_DETECTED, rel.CELLS[0]: 2.5}, g.S1_HEADER, "non-negative"),
+        (dict(list(rel.GENES_DETECTED.items())[:2]), g.S1_HEADER, "differ from"),
+        (
+            {**rel.GENES_DETECTED, "BY4741_Stressed_X_BY9": 4},
+            g.S1_HEADER,
+            "differ from",
+        ),
+    ],
+)
+def test_read_genes_detected_refuses_a_table_off_the_release(
+    counts: dict[str, Any] | None,
+    header: tuple[str, ...],
+    match: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    release = _release(tmp_path, monkeypatch)
+    with pytest.raises(g.ReleaseShapeError, match=match):
+        g.read_genes_detected(_s1(tmp_path, counts, header), release)
+
+
+def test_read_genes_detected_refuses_a_repeated_or_unnamed_cell(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    release = _release(tmp_path, monkeypatch)
+    for extra, match in (
+        (rel.CELLS[0], "names cell .* twice"),
+        (None, "S1 Table row 5"),
+    ):
+        path = _s1(tmp_path / str(extra))
+        workbook = openpyxl.load_workbook(path)
+        sheet = workbook.active
+        assert sheet is not None
+        sheet.append([extra, 1, 1, 0.1, 0.9, 2.0, 7, 1])
+        workbook.save(path)
+        with pytest.raises(g.ReleaseShapeError, match=match):
+            g.read_genes_detected(path, release)
 
 
 def test_pooled_phenotype_sums_in_exact_decimal_arithmetic(
@@ -201,8 +271,11 @@ def test_pooled_phenotype_sums_in_exact_decimal_arithmetic(
     }
     assert pooled.n_cells == 2
     assert pooled.cell_ids == list(rel.CELLS[1:])
+    assert pooled.n_genes_detected is None
     with pytest.raises(g.ReleaseShapeError, match="at least one cell column"):
         g.pooled_phenotype(release, [])
+    with pytest.raises(g.ReleaseShapeError, match="per cell, not per pool"):
+        g.pooled_phenotype(release, [1, 2], n_genes_detected=5)
 
 
 # --------------------------------------------------------------------------- #
@@ -280,7 +353,7 @@ def test_the_background_is_by4741_with_its_genotype_pending_brachmann() -> None:
 
 def test_every_sourced_value_quotes_the_pinned_paper() -> None:
     assert set(g.PAPER_QUOTES) == {sv.quote for sv in g.SOURCED.values()}
-    assert len(g.PAPER_QUOTES) == len(set(g.PAPER_QUOTES)) == 17
+    assert len(g.PAPER_QUOTES) == len(set(g.PAPER_QUOTES)) == 18
     for sourced in g.SOURCED.values():
         assert sourced.provenance.citation_key == "gaschSinglecellRNASequencing2017"
         assert sourced.provenance.source_uri == "paper.md"
@@ -308,6 +381,8 @@ def _ledger_kwargs() -> dict[str, Any]:
         n_references=2,
         n_values_stored=15,
         n_zero_values_stored=7,
+        n_s1_rows_released=3,
+        n_genes_detected_stored=3,
         cells_per_condition={"Unstressed": 2, "Stressed": 1},
         paper_cells_per_condition={"Unstressed": 2, "Stressed": 1},
         n_features_zero_in_every_cell=1,
@@ -323,6 +398,8 @@ def _ledger_kwargs() -> dict[str, Any]:
         ({"n_values_released": 14}, "released values must equal rows x cells"),
         ({"n_values_stored": 14}, "stored values must equal released values"),
         ({"n_zero_values_stored": 6}, "stored zeros must equal released zeros"),
+        ({"n_genes_detected_stored": 2}, "S1 Table genes-detected count"),
+        ({"n_s1_rows_released": 4}, "S1 Table genes-detected count"),
         (
             {"cells_per_condition": {"Unstressed": 1, "Stressed": 2}},
             "cells per culture are not the paper's",
@@ -346,7 +423,7 @@ def test_process_builds_one_record_per_released_cell(
     root = rel.install(tmp_path, monkeypatch)
     dataset = g.SingleCellNaClGasch2017Dataset(root=str(root))
     assert len(dataset) == rel.N_RECORDS
-    assert dataset.raw_file_names == [g.MATRIX_NAME]
+    assert dataset.raw_file_names == [g.MATRIX_NAME, g.S1_NAME]
     assert dataset.experiment_class is FullLengthSingleCellExpressionExperiment
     assert dataset.reference_class is FullLengthSingleCellExpressionExperimentReference
     assert dataset.gene_set == set()
@@ -364,8 +441,9 @@ def test_process_builds_one_record_per_released_cell(
     assert experiment.experiment_type == "full_length_single_cell_expression"
     assert experiment.genotype.perturbations == []  # type: ignore[union-attr]
     assert experiment.phenotype == g.cell_phenotype(
-        g.read_release(root / "raw" / g.MATRIX_NAME), 0
+        g.read_release(root / "raw" / g.MATRIX_NAME), 0, rel.GENES_DETECTED
     )
+    assert experiment.phenotype.n_genes_detected == 2380
     assert experiment.environment == g.condition_environment("Stressed")
     assert reference.environment_reference == experiment.environment
     assert reference.genome_reference == g.reference_genome()
@@ -380,8 +458,10 @@ def test_process_builds_one_record_per_released_cell(
         "YAL001C": 74.23,
         "YFL014W": 0.21,
     }
+    assert last["experiment"]["phenotype"]["n_genes_detected"] == 2
     assert last["experiment"]["environment"]["perturbations"] == []
     assert last["reference"]["phenotype_reference"]["n_cells"] == 2
+    assert last["reference"]["phenotype_reference"]["n_genes_detected"] is None
     assert dict(last["reference"]["phenotype_reference"]["normalized_read_count"]) == {
         "Q0045": 0.3,
         "YAL001C": 74.23,
@@ -426,7 +506,7 @@ def test_verify_build_hands_the_store_to_the_runner(
     assert calls == [("single_cell_nacl_gasch2017", "/data", "/store")]
 
 
-def test_download_links_the_mirror_file(
+def test_download_links_the_mirror_files(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from torchcell.data import ManifestPinMismatchError
@@ -435,14 +515,18 @@ def test_download_links_the_mirror_file(
     data_root = tmp_path / "data"
     mirror = data_root / g.RAW_DIR_REL
     sha = rel.write_matrix(mirror / g.MATRIX_REL)
-    rel.pin_constants(monkeypatch, sha)
+    s1_sha = rel.write_s1(mirror / g.S1_REL)
+    rel.pin_constants(monkeypatch, sha, s1_sha)
 
     def write_manifest(recorded: str) -> None:
-        record = ArtifactRecord(
-            path=g.MATRIX_REL, role="raw_data", bytes=1, sha256=recorded
-        )
+        records = [
+            ArtifactRecord(
+                path=g.MATRIX_REL, role="raw_data", bytes=1, sha256=recorded
+            ),
+            ArtifactRecord(path=g.S1_REL, role="raw_data", bytes=1, sha256=s1_sha),
+        ]
         (mirror / "manifest.json").write_text(
-            Manifest(citation_key=g.CITATION_KEY, files=[record]).model_dump_json()
+            Manifest(citation_key=g.CITATION_KEY, files=records).model_dump_json()
         )
 
     monkeypatch.setattr(g, "_data_root", lambda: str(data_root))
@@ -455,6 +539,9 @@ def test_download_links_the_mirror_file(
     linked = tmp_path / "store" / "raw" / g.MATRIX_NAME
     assert linked.is_symlink()
     assert os.readlink(linked) == str(mirror / g.MATRIX_REL)
+    linked_s1 = tmp_path / "store" / "raw" / g.S1_NAME
+    assert linked_s1.is_symlink()
+    assert os.readlink(linked_s1) == str(mirror / g.S1_REL)
     with pytest.raises(KeyError, match="is not in the raw-mirror manifest"):
         g.manifest_sha256(g.load_manifest(str(data_root)), "data/other.txt.gz")
 
@@ -516,6 +603,28 @@ def test_the_raw_mirror_holds_the_pinned_release() -> None:
 
 @pytest.mark.data
 @_needs_mirror
+def test_the_raw_mirror_holds_the_pinned_s1_table() -> None:
+    """S1 Table: one row per released cell; its genes-detected column is the paper's
+    "735–5,437 mRNAs (median = 2,351)".
+    """
+    manifest = g.load_manifest(_data_root())
+    assert (
+        g.manifest_sha256(manifest, g.S1_REL)
+        == g.S1_SHA256
+        == ("6e4ffdee5946a096391d348941b73708ca624f8c7ef5e24c5d898ad8bbc829ba")
+    )
+    release = g.read_release(Path(_MIRROR, g.MATRIX_REL))
+    counts = g.read_genes_detected(Path(_MIRROR, g.S1_REL), release)
+    assert len(counts) == 163
+    ordered = sorted(counts.values())
+    assert (ordered[0], ordered[81], ordered[-1]) == (735, 2351, 5437)
+    assert counts["BY4741_Stressed_1784042160_C50_BY1"] == 2380
+    assert counts["BY4741_Unstressed_1784042189_BY1"] == 1479
+    assert counts["BY4741_Unstressed_1784042189_BY94"] == 1704
+
+
+@pytest.mark.data
+@_needs_mirror
 def test_named_cells_and_both_references_hold_the_released_values() -> None:
     """Exact values read off the pinned GEO matrix on 2026-11-30.
 
@@ -523,6 +632,7 @@ def test_named_cells_and_both_references_hold_the_released_values() -> None:
     it sums to 52.92 over the 83 unstressed cells and 112,070.96 over the 80 stressed.
     """
     release = g.read_release(Path(_MIRROR, g.MATRIX_REL))
+    genes_detected = g.read_genes_detected(Path(_MIRROR, g.S1_REL), release)
     column = {cell: j for j, cell in enumerate(release.cell_ids)}
     expected = {
         "BY4741_Stressed_1784042160_C50_BY1": (
@@ -542,7 +652,8 @@ def test_named_cells_and_both_references_hold_the_released_values() -> None:
         ),
     }
     for cell, (genes, spike_ins, n_detected) in expected.items():
-        phenotype = g.cell_phenotype(release, column[cell])
+        phenotype = g.cell_phenotype(release, column[cell], genes_detected)
+        assert phenotype.n_genes_detected == genes_detected[cell]
         assert phenotype.cell_ids == [cell]
         normalized = phenotype.normalized_read_count
         assert normalized is not None
@@ -592,6 +703,8 @@ def test_a_store_built_from_the_mirror_holds_every_released_value(
         "n_references": 2,
         "n_values_stored": 1106607,
         "n_zero_values_stored": 681862,
+        "n_s1_rows_released": 163,
+        "n_genes_detected_stored": 163,
         "cells_per_condition": {"Stressed": 80, "Unstressed": 83},
         "paper_cells_per_condition": {"Unstressed": 83, "Stressed": 80},
         "n_features_zero_in_every_cell": 279,
@@ -602,6 +715,7 @@ def test_a_store_built_from_the_mirror_holds_every_released_value(
     assert phenotype["cell_ids"] == ["BY4741_Unstressed_1784042189_BY94"]
     assert phenotype["normalized_read_count"]["YLR044C"] == 14447.88
     assert phenotype["spike_in_normalized_read_count"]["ERCC-00002"] == 5244.79
+    assert phenotype["n_genes_detected"] == 1704
     assert record["experiment"]["environment"]["perturbations"] == []
     assert record["reference"]["phenotype_reference"]["n_cells"] == 83
     stressed = dataset[0]

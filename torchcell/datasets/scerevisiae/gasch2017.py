@@ -50,16 +50,25 @@ or a typed gap. This release carries the normalized matrix alone, so
 ``normalized_read_count`` is the value (``normalization`` ``scnorm``) and ``read_count``
 is ``None`` beside a ``not_released_by_primary`` gap. The values are the released
 normalized counts, not the logged and mean-centered values the figures show.
-``total_reads``, ``spike_in_reads`` and ``n_genes_detected`` stay ``None``: the GEO
-release carries no per-cell statistic.
+Each cell's ``n_genes_detected`` is its S1 Table "# genes covered by at least 5
+de-duplicated reads", the count the paper reports as the mRNAs each transcriptome
+encompassed (735 to 5,437, median 2,351); a reference pools cells and carries none.
+``total_reads`` and ``spike_in_reads`` stay ``None``: S1 Table's "Total # reads" counts
+sequenced reads before de-duplication and mapping, not the mapped reads the field
+holds, and no released column counts spike-in reads.
 
-NOT STORED. The cell classifications of S9 Table (cell-cycle phase and the low-RP and
-high-iESR calls) and the sequencing statistics of S1 Table are analysis outputs that
-are not in the GEO release and not in the raw mirror; the raw reads (SRA) are not
-loaded.
+NOT STORED. Six of S1 Table's seven per-cell columns, 978 values (163 cells x 6):
+total reads, reads after de-duplication, the percent removed by de-duplication, the
+percent mapped, the percent on rDNA, and genes covered by at least 50 reads. The leaf has no field for these quantities (``total_reads`` is
+mapped reads), so they wait on an additive field. The cell classifications of S9 Table
+(cell-cycle phase and the low-RP and high-iESR calls) are analysis outputs, not
+measurements, and are not in the raw mirror; the raw reads (SRA) are not loaded.
 
 RAW MIRROR. ``$DATA_ROOT/torchcell-raw/gaschSinglecellRNASequencing2017/``: the one
-GEO supplementary file, fetched from the GEO FTP series directory on 2026-11-30.
+GEO supplementary file, fetched from the GEO FTP series directory on 2026-11-30, and
+S1 Table (``pbio.2004050.s001.xlsx``), fetched from the PMC Article Datasets bucket
+(``PMC5746276.1``) on 2026-12-07 with the same bytes as the library mirror's
+``si/si1.xlsx``.
 """
 
 from __future__ import annotations
@@ -74,6 +83,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+import openpyxl
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, model_validator
 
@@ -152,8 +162,27 @@ MATRIX_SHA256 = "7959f3fcebd73c2bc390a31f973891097e8273117d27082119a532891302c05
 MATRIX_URL = (
     "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE102nnn/GSE102475/suppl/" + MATRIX_NAME
 )
-RAW_FILES: dict[str, str] = {MATRIX_NAME: MATRIX_SHA256}
-RAW_RELPATHS: dict[str, str] = {MATRIX_NAME: MATRIX_REL}
+#: S1 Table ("Statistics on sequencing features"), one row per released cell; the
+#: loader stores its genes-detected column (``n_genes_detected``).
+S1_NAME = "pbio.2004050.s001.xlsx"
+S1_REL = f"data/{S1_NAME}"
+S1_SHA256 = "6e4ffdee5946a096391d348941b73708ca624f8c7ef5e24c5d898ad8bbc829ba"
+S1_URL = "https://pmc-oa-opendata.s3.amazonaws.com/PMC5746276.1/" + S1_NAME
+RAW_FILES: dict[str, str] = {MATRIX_NAME: MATRIX_SHA256, S1_NAME: S1_SHA256}
+RAW_RELPATHS: dict[str, str] = {MATRIX_NAME: MATRIX_REL, S1_NAME: S1_REL}
+#: S1 Table's header, verbatim; columns after these are empty in the release.
+S1_HEADER: tuple[str, ...] = (
+    "Cell Name",
+    "Total # reads",
+    "Total # reads after collapsing reads to a single count ('de-duplicating')",
+    "% reads removed by de-duplicating",
+    "% de-duplicated reads that mapped",
+    "% de-duplicated reads maping to rDNA (from NTS1 to RDN5)",
+    "# genes covered by at least 5 de-duplicated reads",
+    "# genes covered by at least 50 de-duplicated reads",
+)
+#: The S1 column the paper calls the mRNAs each transcriptome encompassed.
+S1_GENES_DETECTED_COLUMN = "# genes covered by at least 5 de-duplicated reads"
 
 #: The release as counted on the pinned bytes
 #: (``experiments/database/scripts/gasch2017_release_inventory.py``).
@@ -270,6 +299,11 @@ REFERENCE_QUOTE = (
     "cell to the combined set of mean-centered $\\log _ { 2 }$ (read count) values "
     "for all other unstressed (or stressed) cells"
 )
+GENES_DETECTED_QUOTE = (
+    "Each transcriptome encompassed 735–5,437 mRNAs (median $= 2 , 3 5 1$ ), "
+    "with a total of 5,667 out of the 5,888 yeast transcripts [42] covered by at "
+    "least 5 reads in $\\geq 5 \\%$ of cells (S1 Table)."
+)
 
 #: Every paper quote the loader relies on; the verifier and the tests re-read each one
 #: in the pinned OCR.
@@ -291,6 +325,7 @@ PAPER_QUOTES: tuple[str, ...] = (
     CENTERING_QUOTE,
     RELEASE_QUOTE,
     REFERENCE_QUOTE,
+    GENES_DETECTED_QUOTE,
 )
 
 _METHODS_STRAINS = "Methods, 'Strains and growth conditions'"
@@ -378,6 +413,14 @@ SOURCED: dict[str, SourcedValue] = {
         "a cell is compared with the other cells of its own culture",
         REFERENCE_QUOTE,
         page="Methods, 'Statistical analysis of differential expression'",
+    ),
+    "genes_detected": _sv(
+        S1_GENES_DETECTED_COLUMN,
+        GENES_DETECTED_QUOTE,
+        page="Results, first paragraph",
+        note="the S1 Table column of this name spans 735 to 5,437 with median 2,351 "
+        "over the 163 cells, the paper's per-transcriptome count, so it is each "
+        "cell's n_genes_detected; the references pool cells and carry none",
     ),
 }
 
@@ -628,21 +671,58 @@ def read_release(path: str | Path) -> Release:
     return release
 
 
+def read_genes_detected(path: str | Path, release: Release) -> dict[str, int]:
+    """S1 Table's genes-detected count per cell, keyed by the released cell name.
+
+    Raises ``ReleaseShapeError`` unless the header is ``S1_HEADER``, every row names a
+    cell once with an integer count, and the names are exactly the matrix's columns.
+    """
+    workbook = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    rows = list(workbook.worksheets[0].iter_rows(values_only=True))
+    workbook.close()
+    header = rows[0]
+    width = len(S1_HEADER)
+    if tuple(header[:width]) != S1_HEADER or any(h is not None for h in header[width:]):
+        raise ReleaseShapeError(f"S1 Table header is {header!r}, not {S1_HEADER!r}")
+    column = S1_HEADER.index(S1_GENES_DETECTED_COLUMN)
+    counts: dict[str, int] = {}
+    for number, row in enumerate(rows[1:], start=2):
+        cell, value = row[0], row[column]
+        if not isinstance(cell, str) or isinstance(value, bool):
+            raise ReleaseShapeError(f"S1 Table row {number} is {row!r}")
+        if not isinstance(value, int) or value < 0:
+            raise ReleaseShapeError(
+                f"S1 Table row {number}: {value!r} is not a non-negative integer"
+            )
+        if cell in counts:
+            raise ReleaseShapeError(f"S1 Table names cell {cell!r} twice")
+        counts[cell] = value
+    if set(counts) != set(release.cell_ids):
+        raise ReleaseShapeError(
+            f"S1 Table cells differ from the matrix columns: "
+            f"{sorted(set(counts) ^ set(release.cell_ids))[:5]}"
+        )
+    return counts
+
+
 def _pooled_value(strings: list[str]) -> float:
     """The exact decimal sum of released value strings, as a float."""
     return float(sum((Decimal(s) for s in strings), Decimal(0)))
 
 
 def pooled_phenotype(
-    release: Release, columns: list[int]
+    release: Release, columns: list[int], n_genes_detected: int | None = None
 ) -> FullLengthSingleCellExpressionPhenotype:
     """The phenotype of the listed cell columns, each feature summed over them.
 
     One column gives a single cell's released values unchanged; several give the pool
-    the references state.
+    the references state. ``n_genes_detected`` is a single cell's S1 Table count; the
+    release states none for a pool.
     """
     if not columns:
         raise ReleaseShapeError("a phenotype needs at least one cell column")
+    if n_genes_detected is not None and len(columns) != 1:
+        raise ReleaseShapeError("S1 Table states genes detected per cell, not per pool")
 
     def summed(rows: list[int]) -> dict[str, float]:
         return {
@@ -660,14 +740,15 @@ def pooled_phenotype(
         n_cells=len(columns),
         cell_ids=[release.cell_ids[j] for j in columns],
         normalization=ReadCountNormalization.scnorm,
+        n_genes_detected=n_genes_detected,
     )
 
 
 def cell_phenotype(
-    release: Release, column: int
+    release: Release, column: int, genes_detected: dict[str, int]
 ) -> FullLengthSingleCellExpressionPhenotype:
-    """One released cell column as the phenotype its record stores."""
-    return pooled_phenotype(release, [column])
+    """One released cell column, with its S1 Table genes-detected count."""
+    return pooled_phenotype(release, [column], genes_detected[release.cell_ids[column]])
 
 
 def publication() -> Publication:
@@ -693,6 +774,8 @@ class ReleaseLedger(BaseModel):
     n_references: int
     n_values_stored: int
     n_zero_values_stored: int
+    n_s1_rows_released: int
+    n_genes_detected_stored: int
     cells_per_condition: dict[str, int]
     paper_cells_per_condition: dict[str, int]
     n_features_zero_in_every_cell: int
@@ -710,6 +793,14 @@ class ReleaseLedger(BaseModel):
             raise ValueError("stored values must equal released values")
         if self.n_zero_values_stored != self.n_zero_values_released:
             raise ValueError("stored zeros must equal released zeros")
+        if (
+            not self.n_genes_detected_stored
+            == self.n_s1_rows_released
+            == self.n_records
+        ):
+            raise ValueError(
+                "every record must store its S1 Table genes-detected count"
+            )
         if self.cells_per_condition != self.paper_cells_per_condition:
             raise ValueError("the release's cells per culture are not the paper's")
         return self
@@ -778,11 +869,11 @@ class SingleCellNaClGasch2017Dataset(ExperimentDataset):
 
     @property
     def raw_file_names(self) -> list[str]:
-        """The one raw-mirror file the build reads."""
+        """The raw-mirror files the build reads: the matrix and S1 Table."""
         return list(RAW_FILES)
 
     def download(self) -> None:
-        """Link the mirror file, checked against its pin and the manifest."""
+        """Link the mirror files, each checked against its pin and the manifest."""
         data_root = _data_root()
         manifest = load_manifest(data_root)
         os.makedirs(self.raw_dir, exist_ok=True)
@@ -795,7 +886,7 @@ class SingleCellNaClGasch2017Dataset(ExperimentDataset):
                 osp.join(self.raw_dir, name),
                 RAW_FILES[name],
             )
-        log.info("Gasch 2017 raw file linked into %s (sha256 verified)", self.raw_dir)
+        log.info("Gasch 2017 raw files linked into %s (sha256 verified)", self.raw_dir)
 
     @post_process
     def process(self) -> None:
@@ -803,6 +894,7 @@ class SingleCellNaClGasch2017Dataset(ExperimentDataset):
         verify_raw_files(self.raw_dir, RAW_FILES)
         os.makedirs(self.preprocess_dir, exist_ok=True)
         release = read_release(osp.join(self.raw_dir, MATRIX_NAME))
+        genes_detected = read_genes_detected(osp.join(self.raw_dir, S1_NAME), release)
 
         genome_reference = reference_genome()
         environments = {c: condition_environment(c) for c in CONDITIONS}
@@ -822,18 +914,20 @@ class SingleCellNaClGasch2017Dataset(ExperimentDataset):
         rows: list[dict[str, str]] = []
         n_values = 0
         n_zero = 0
+        n_genes_detected = 0
         env, interned_env = self._open_write_lmdb(osp.join(self.processed_dir, "lmdb"))
         idx = 0
         with env.begin(write=True) as txn, interned_env.begin(write=True) as itxn:
             for column, cell_id in enumerate(release.cell_ids):
                 condition = cell_condition(cell_id)
-                phenotype = cell_phenotype(release, column)
+                phenotype = cell_phenotype(release, column, genes_detected)
                 stored = [
                     *(phenotype.normalized_read_count or {}).values(),
                     *(phenotype.spike_in_normalized_read_count or {}).values(),
                 ]
                 n_values += len(stored)
                 n_zero += sum(value == 0 for value in stored)
+                n_genes_detected += phenotype.n_genes_detected is not None
                 experiment = FullLengthSingleCellExpressionExperiment(
                     dataset_name=self.name,
                     genotype=Genotype(perturbations=[]),
@@ -851,7 +945,15 @@ class SingleCellNaClGasch2017Dataset(ExperimentDataset):
         pd.DataFrame(rows).to_csv(
             osp.join(self.preprocess_dir, "data.csv"), index=False
         )
-        self._write_ledger(release, idx, len(references), n_values, n_zero)
+        self._write_ledger(
+            release,
+            idx,
+            len(references),
+            n_values,
+            n_zero,
+            len(genes_detected),
+            n_genes_detected,
+        )
         log.info("Wrote %d Gasch 2017 single-cell records", idx)
 
     def _write_ledger(
@@ -861,6 +963,8 @@ class SingleCellNaClGasch2017Dataset(ExperimentDataset):
         n_references: int,
         n_values: int,
         n_zero: int,
+        n_s1_rows: int,
+        n_genes_detected: int,
     ) -> None:
         flat = [value for row in release.values for value in row]
         ledger = ReleaseLedger(
@@ -875,6 +979,8 @@ class SingleCellNaClGasch2017Dataset(ExperimentDataset):
             n_references=n_references,
             n_values_stored=n_values,
             n_zero_values_stored=n_zero,
+            n_s1_rows_released=n_s1_rows,
+            n_genes_detected_stored=n_genes_detected,
             cells_per_condition=dict(
                 Counter(cell_condition(cell) for cell in release.cell_ids)
             ),

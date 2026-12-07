@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "pooled-survival-barcode-assay-and-pre-culture-temperature",
   "date": "2026-12-07",
-  "pr": null,
+  "pr": 1541,
   "author_kind": "agent",
   "base_commit": "0476be4f04da41af4fd3543b5a61ee13b8bb7220",
   "python_version": "3.13.0",

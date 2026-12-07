@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "protein-fluorescence-phenotype-leaf",
   "date": "2026-12-06",
-  "pr": null,
+  "pr": 1526,
   "author_kind": "agent",
   "base_commit": "076d87958e5ec829131645ecc8f1fe20ac713a01",
   "python_version": "3.13.0",

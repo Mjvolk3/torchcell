@@ -39,3 +39,20 @@ What the release carries that is not stored:
 Fixed: the candidate-table edit changed `genotypes_n` (1 to 3) and wrote the allele `leu2-delta1`, which reads back the glyph the OCR lost. It now only appends the strain names the paper states to the genotype text; G2 still names `S288C`.
 
 Open for the owner: `paper.md` replaced the symbol-font glyph in `leu2`, 0x08, `1` (DBY11167), so the `released_kind` of the 20 leucine-limited records is a `deferred_pending_source_review` gap until `paper.pdf` is re-OCR'd with symbol glyphs kept.
+
+## 2026.12.07 - Owner ruling: leu2 allele from the re-OCR
+
+The owner ruled on the `leu2` glyph. A re-OCR of `paper.pdf` (MinerU 4.2.3, image OCR, 300 DPI) sits beside the original as `ocr/mineru-4.2.3-standard-ocr-dpi300/paper.md` (sha256 `23d2e419fec2eb7e2a03d4a66bb88586ac66f14ec6813380985a47c52bccb0b6`); line 43 reads "for leucine limitation, the leucine auxotroph DBY11167 (MATa leu2 $\Delta$ 1)". `SOURCED_VALUES["leu2_allele"]` quotes that line and is the only quote pinned to the re-OCR; every other paper quote stays on `paper.md` (sha256 `454e2a04...f701`).
+
+- `identifier_kind` of the 20 leucine-limited records is now "gene symbol of the allele designation 'leu2Δ1' (Materials and Methods)".
+- `released_kind` stays a typed gap, now `not_reported_by_primary` (as for `ura3-52`): the delta marks a deletion allele, and the paper does not state what it removes, which `ReleasedKind.deletion` ("the gene is deleted") would claim.
+- Table S2 (`si4.xls`, `Raw_data` tab, 12 cultures by 125 compounds) stays held out under the ruling: `SOURCED_VALUES["table_s2_held_out"]` quotes the legend ("using yeast growing exponentially in glucose minimal media", `si/si2.md`), and `release_accounting.json` carries the 12 held-out profiles with the reason (no strain stated; constitution principle 2).
+
+Rebuild: slurm job 8715 (`--retire-existing --verify`), 136 released Data Set 2 rows -> 136 stored records (96 DBY11069, 20 DBY11167, 20 DBY7284), 2,401 of 14,416 cells at the floor. Verification: slurm job 8716, `run_metabolite` for this store only, PASS; L0-L3 gates as in the 2026.12.04 table, the L4 Ohya containment (0.000 of 2 genes) a finding, not a gate.
+
+| Source | Released | Stored | Reason |
+| --- | --- | --- | --- |
+| Data Set 2 (`si7.txt`) | 136 samples | 136 | none dropped |
+| Table S2 (`si4.xls`, raw tab) | 12 cultures | 0 | the legend names no strain (principle 2) |
+| Data Set 1 (`si6.txt`) | 25 conditions | 0 | median of eight ratios of stored samples, an aggregate |
+| Table S3 (`si5.xls`) | 25 conditions | 0 | culture properties as average and SD, not metabolite levels |

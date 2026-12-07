@@ -412,6 +412,20 @@ class CellAdapter:
                 "single cell expression phenotype (chunked)",
                 self._single_cell_expression_phenotype_node,
             ),
+            # --- begin grossbach2022 (#1298, #1299): segregant multi-omics leaves ---
+            (
+                "rnaseq log expression phenotype (chunked)",
+                self._rnaseq_log_expression_phenotype_node,
+            ),
+            (
+                "phosphopeptide abundance phenotype (chunked)",
+                self._phosphopeptide_abundance_phenotype_node,
+            ),
+            (
+                "molecular trait residual phenotype (chunked)",
+                self._molecular_trait_residual_phenotype_node,
+            ),
+            # --- end grossbach2022 ---
             # --- begin De Chiara 2022: the life-cycle family ---
             ("life cycle phenotype (chunked)", self._life_cycle_phenotype_node),
             # --- end De Chiara 2022 ---
@@ -544,6 +558,20 @@ class CellAdapter:
                 "single cell expression phenotype reference",
                 self._get_single_cell_expression_phenotype_reference_nodes,
             ),
+            # --- begin grossbach2022 (#1298, #1299): segregant multi-omics leaves ---
+            (
+                "rnaseq log expression phenotype reference",
+                self._get_rnaseq_log_expression_phenotype_reference_nodes,
+            ),
+            (
+                "phosphopeptide abundance phenotype reference",
+                self._get_phosphopeptide_abundance_phenotype_reference_nodes,
+            ),
+            (
+                "molecular trait residual phenotype reference",
+                self._get_molecular_trait_residual_phenotype_reference_nodes,
+            ),
+            # --- end grossbach2022 ---
             # --- begin De Chiara 2022: the life-cycle family ---
             (
                 "life cycle phenotype reference",
@@ -3621,6 +3649,164 @@ class CellAdapter:
                 )
             )
         return nodes
+
+    # --- begin grossbach2022 (#1298, #1299): segregant multi-omics leaves ------- #
+    # Shaped as the single-cell pair above: id = sha256 of the phenotype's model_dump,
+    # preferred_id phenotype_<id> on the experiment side and the class label on the
+    # reference side (each distinct reference once). Every field but provenance_gaps is
+    # a property named by its field; a dict is a JSON string, an enum its value.
+    @staticmethod
+    def _rnaseq_log_expression_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of an ``RNASeqLogExpressionPhenotype`` (either side)."""
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "expression_log2": json.dumps(phenotype.expression_log2),
+            "measurement_type": phenotype.measurement_type,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @staticmethod
+    def _phosphopeptide_abundance_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``PhosphopeptideAbundancePhenotype`` (either side)."""
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "phosphopeptide_abundance": json.dumps(phenotype.phosphopeptide_abundance),
+            "phosphopeptides": json.dumps(
+                {
+                    key: peptide.model_dump(mode="json")
+                    for key, peptide in phenotype.phosphopeptides.items()
+                }
+            ),
+            "measurement_type": phenotype.measurement_type,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @staticmethod
+    def _molecular_trait_residual_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``MolecularTraitResidualPhenotype`` (either side)."""
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "residual": json.dumps(phenotype.residual),
+            "trait_protein": json.dumps(phenotype.trait_protein),
+            "response_layer": phenotype.response_layer.value,
+            "predictor_layer": phenotype.predictor_layer.value,
+            "regression": phenotype.regression,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @staticmethod
+    def _distinct_reference_phenotypes(
+        index: Iterable[Any],
+    ) -> Iterator[tuple[str, Any]]:
+        """``(content id, phenotype)`` once per distinct reference phenotype."""
+        seen_node_ids: set[str] = set()
+        for data in tqdm(index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            yield phenotype_id, phenotype
+
+    @data_chunker
+    def _rnaseq_log_expression_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="rnaseq log expression phenotype",
+            properties=self._rnaseq_log_expression_properties(phenotype),
+        )
+
+    def _get_rnaseq_log_expression_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        return [
+            BioCypherNode(
+                node_id=phenotype_id,
+                preferred_id="rnaseq log expression phenotype",
+                node_label="rnaseq log expression phenotype",
+                properties=self._rnaseq_log_expression_properties(phenotype),
+            )
+            for phenotype_id, phenotype in self._distinct_reference_phenotypes(
+                self.dataset.experiment_reference_index
+            )
+        ]
+
+    @data_chunker
+    def _phosphopeptide_abundance_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="phosphopeptide abundance phenotype",
+            properties=self._phosphopeptide_abundance_properties(phenotype),
+        )
+
+    def _get_phosphopeptide_abundance_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        return [
+            BioCypherNode(
+                node_id=phenotype_id,
+                preferred_id="phosphopeptide abundance phenotype",
+                node_label="phosphopeptide abundance phenotype",
+                properties=self._phosphopeptide_abundance_properties(phenotype),
+            )
+            for phenotype_id, phenotype in self._distinct_reference_phenotypes(
+                self.dataset.experiment_reference_index
+            )
+        ]
+
+    @data_chunker
+    def _molecular_trait_residual_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="molecular trait residual phenotype",
+            properties=self._molecular_trait_residual_properties(phenotype),
+        )
+
+    def _get_molecular_trait_residual_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        return [
+            BioCypherNode(
+                node_id=phenotype_id,
+                preferred_id="molecular trait residual phenotype",
+                node_label="molecular trait residual phenotype",
+                properties=self._molecular_trait_residual_properties(phenotype),
+            )
+            for phenotype_id, phenotype in self._distinct_reference_phenotypes(
+                self.dataset.experiment_reference_index
+            )
+        ]
+
+    # --- end grossbach2022 ---
 
     # --- begin De Chiara 2022: the life-cycle family -------------------------- #
     @staticmethod

@@ -100,6 +100,10 @@ LANE_ROOTS: dict[str, tuple[str, ...]] = {
         # phosphosite-intensity phenotype keys its values on, with the evidence for the
         # call. It is part of what was measured, so it sits on the phenotype lane.
         "Phosphosite",
+        # One released phosphopeptide trait (Grossbach 2022, #1298): the sequence,
+        # phosphogroup count, index and protein a phosphopeptide-abundance phenotype
+        # keys its values on. Part of what was measured, like Phosphosite.
+        "Phosphopeptide",
         # The evidence behind a gene-essentiality call (#924): it qualifies what the
         # phenotype's boolean means, so it is drawn beside the phenotypes.
         "GeneEssentialityEvidence",

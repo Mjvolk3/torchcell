@@ -897,6 +897,51 @@ fitness contrast phenotype:
         q_value_adjustment_method: str
         n_replicates_condition: int
         n_replicates_reference: int
+# --- begin grossbach2022 (#1298, #1299): segregant multi-omics leaves ---
+# Normalized log2 RNA-seq of one sample (RNASeqLogExpressionPhenotype), a sibling of
+# `rnaseq expression phenotype` (TPM). The value map is a JSON string; every property is
+# named by its field.
+rnaseq log expression phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        expression_log2: str
+        measurement_type: str
+        replicate_id: str
+# Peptide-level phosphopeptide abundance of one sample (PhosphopeptideAbundancePhenotype),
+# a sibling of `phosphosite intensity phenotype` (site-keyed). The abundance map and the
+# trait descriptors (sequence, phosphogroups, index, protein) are JSON strings.
+phosphopeptide abundance phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        phosphopeptide_abundance: str
+        phosphopeptides: str
+        measurement_type: str
+        replicate_id: str
+# The released residual of one molecular layer regressed on another, per sample
+# (MolecularTraitResidualPhenotype). The residual and trait-to-protein maps are JSON
+# strings; the two layers are their enum values.
+molecular trait residual phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        residual: str
+        trait_protein: str
+        response_layer: str
+        predictor_layer: str
+        regression: str
+        replicate_id: str
+# --- end grossbach2022 ---
 # PHENOTYPES END
 
 # RELATIONSHIPS
@@ -1005,6 +1050,9 @@ phenotype member of:
             life cycle phenotype,
             genome architecture phenotype,
             fitness contrast phenotype,
+            rnaseq log expression phenotype,
+            phosphopeptide abundance phenotype,
+            molecular trait residual phenotype,
         ]
     target: [experiment, experiment reference]
 

@@ -26,6 +26,19 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .grossbach2022 import (
+    PhosphoproteomeGrossbach2022Dataset as PhosphoproteomeGrossbach2022Dataset,
+)
+from .grossbach2022 import (
+    PhosphoResidualGrossbach2022Dataset as PhosphoResidualGrossbach2022Dataset,
+)
+from .grossbach2022 import (
+    ProteinResidualGrossbach2022Dataset as ProteinResidualGrossbach2022Dataset,
+)
+from .grossbach2022 import ProteomeGrossbach2022Dataset as ProteomeGrossbach2022Dataset
+from .grossbach2022 import (
+    TranscriptomeGrossbach2022Dataset as TranscriptomeGrossbach2022Dataset,
+)
 from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
 )
@@ -205,6 +218,14 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+grossbach_datasets = [
+    "TranscriptomeGrossbach2022Dataset",
+    "ProteomeGrossbach2022Dataset",
+    "PhosphoproteomeGrossbach2022Dataset",
+    "ProteinResidualGrossbach2022Dataset",
+    "PhosphoResidualGrossbach2022Dataset",
+]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -253,4 +274,5 @@ __all__ = (
     + dechiara_datasets
     + hale_datasets
     + yoshikawa_datasets
+    + grossbach_datasets
 )

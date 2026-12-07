@@ -512,7 +512,10 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # variant perturbation` joined under `perturbation` (one node fewer, one source fewer
     # on `perturbation member of`, one target fewer on `crispr construct member of`), and
     # the new `perturbation of genome` edge carries two sources to one target.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (49, 15, 84)
+    # 52, 15 and 90 since Grossbach 2022's `rnaseq log expression phenotype`,
+    # `phosphopeptide abundance phenotype` and `molecular trait residual phenotype`
+    # joined: the phenotype shape three times more.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (52, 15, 90)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -526,8 +529,8 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # graded gene essentiality phenotype (#909).
     # 214 = 210 + 4 for #913's fitness contrast phenotype. 213 = 214 - 1 under the
     # ontology unification: one node fewer (two retired, one joined), the data lines
-    # unchanged in number.
-    assert len(lines) == 213
+    # unchanged in number. 225 = 213 + 4 + 4 + 4 for Grossbach 2022's three phenotypes.
+    assert len(lines) == 225
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [

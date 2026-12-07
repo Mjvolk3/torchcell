@@ -14,7 +14,7 @@
     {
       "gate": "G2",
       "outcome": "pass",
-      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; CEN.PK -> scerevisiae_CENPK113-7D_ASM257140v2 resolves and reads",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -57,6 +57,18 @@
         "resolvable": true,
         "readable": true,
         "public": true,
+        "member": null,
+        "isolate_name": null,
+        "annotated": true
+      },
+      {
+        "name": "CEN.PK",
+        "assembly_set": "scerevisiae_CENPK113-7D_ASM257140v2",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "member": null,
+        "isolate_name": null,
         "annotated": true
       }
     ]
@@ -808,6 +820,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-05",
-  "torchcell_commit": "9ebe1df213e4c787f7ca894ebcbe99d476a67f38"
+  "decided_at": "2026-12-07",
+  "torchcell_commit": "8dea1c67d684ec67e86ece1b3e227c1796798ad1"
 }

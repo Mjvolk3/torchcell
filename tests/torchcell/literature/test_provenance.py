@@ -139,12 +139,23 @@ def test_check_source_match_and_drift():
 # through gh (network), so the hermetic tests pin the command list and read a file
 # out of a local repository's commit tree.
 # --------------------------------------------------------------------------- #
-def test_git_repository_is_the_last_method_and_a_registered_retriever():
-    from torchcell.literature.retrieve import RETRIEVERS, git_repository
+def test_git_repository_and_internet_archive_are_the_last_methods_and_registered():
+    from torchcell.literature.retrieve import (
+        RETRIEVERS,
+        git_repository,
+        internet_archive,
+    )
 
-    assert list(RetrievalMethod)[-1] == RetrievalMethod.git_repository
+    assert list(RetrievalMethod)[-2:] == [
+        RetrievalMethod.git_repository,
+        RetrievalMethod.internet_archive,
+    ]
     assert RetrievalMethod.git_repository.value == "git_repository"
+    assert RetrievalMethod.internet_archive.value == "internet_archive"
     assert RETRIEVERS["torchcell.literature.retrieve.git_repository"] is git_repository
+    assert (
+        RETRIEVERS["torchcell.literature.retrieve.internet_archive"] is internet_archive
+    )
 
 
 def test_git_clone_commands_are_the_recorded_recipe():

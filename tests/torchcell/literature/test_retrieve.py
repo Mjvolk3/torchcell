@@ -7,8 +7,7 @@ Fixture: ``httpx.Client`` is replaced at its import site
 (``torchcell.literature.retrieve.httpx``) by a factory that records its constructor
 keyword arguments and builds the real client on an ``httpx.MockTransport``; every
 request URL and User-Agent is recorded. The zip containers are built in memory with
-``zipfile``; their sha256 is computed with ``hashlib`` as the independent oracle. The
-PMC OA answers are hand-written in the OA service's XML shape.
+``zipfile``; their sha256 is computed with ``hashlib`` as the independent oracle.
 """
 
 from __future__ import annotations
@@ -74,12 +73,13 @@ def test_registry_maps_dotted_paths_to_the_functions() -> None:
         "torchcell.literature.retrieve.direct_url": retrieve.direct_url,
         "torchcell.literature.retrieve.zip_member": retrieve.zip_member,
         "torchcell.literature.retrieve.tar_member": retrieve.tar_member,
-        "torchcell.literature.retrieve.pmc_oa_api": retrieve.pmc_oa_api,
         "torchcell.literature.retrieve.pmc_cloud_object": retrieve.pmc_cloud_object,
         "torchcell.literature.retrieve.plos_supplementary": retrieve.plos_supplementary,
         "torchcell.literature.retrieve.elsevier_mmc": retrieve.elsevier_mmc,
         "torchcell.literature.retrieve.local_archive": retrieve.local_archive,
         "torchcell.literature.retrieve.git_repository": retrieve.git_repository,
+        "torchcell.literature.retrieve.internet_archive": retrieve.internet_archive,
+        "torchcell.literature.retrieve.dryad_zenodo": retrieve.dryad_zenodo,
     }
 
 
@@ -260,51 +260,34 @@ def test_tar_member_raises_on_a_member_the_container_lacks(server: Any) -> None:
         retrieve.tar_member("https://h.org/d.tar.gz", "b.RDS", sha)
 
 
-OA = "https://www.ncbi.nlm.nih.gov/pmc/utils/oa/oa.fcgi?id="
-
-
-def test_pmc_oa_api_rewrites_ftp_and_fetches_the_tgz(server: Any) -> None:
-    xml = (
-        '<OA><responseDate>2026-10-06 10:00:00</responseDate><request id="PMC3">x</request>'
-        '<records returned-count="1" total-count="1"><record id="PMC3" license="CC BY">'
-        '<link format="pdf" href="ftp://ftp.ncbi.nlm.nih.gov/pub/pmc/x.pdf"/>'
-        '<link format="tgz" updated="2020" href="ftp://ftp.ncbi.nlm.nih.gov/pub/pmc/oa_package/08/e0/PMC3.tar.gz"/>'
-        "</record></records></OA>"
-    )
-    tgz = "https://ftp.ncbi.nlm.nih.gov/pub/pmc/oa_package/08/e0/PMC3.tar.gz"
-    srv = server(
-        {
-            OA + "PMC3": httpx.Response(200, content=xml.encode()),
-            tgz: httpx.Response(200, content=b"\x1f\x8b"),
-        }
-    )
-    assert retrieve.pmc_oa_api("PMC3") == b"\x1f\x8b"
-    assert [u for u, _ in srv.seen] == [OA + "PMC3", tgz]
-
-
-def test_pmc_oa_api_refuses_a_non_open_access_id(server: Any) -> None:
-    xml = '<OA><request id="PMC9"/><error code="idIsNotOpenAccess">not Open Access</error></OA>'
-    server({OA + "PMC9": httpx.Response(200, content=xml.encode())})
-    with pytest.raises(
-        ValueError, match=re.escape("PMC PMC9 not open-access: idIsNotOpenAccess")
-    ):
-        retrieve.pmc_oa_api("PMC9")
-
-
-@pytest.mark.parametrize(
-    "record",
-    ['<link format="pdf" href="ftp://h/x.pdf"/>', '<link format="tgz" href=""/>', ""],
-)
-def test_pmc_oa_api_refuses_a_record_without_a_tgz_link(
-    server: Any, record: str
+def test_tar_member_pin_returns_the_member_and_the_container_sha_to_pin(
+    server: Any,
 ) -> None:
-    xml = f'<OA><records><record id="PMC5">{record}</record></records></OA>'
-    srv = server({OA + "PMC5": httpx.Response(200, content=xml.encode())})
-    with pytest.raises(
-        ValueError, match=re.escape("PMC PMC5: no tgz package link in OA response")
-    ):
-        retrieve.pmc_oa_api("PMC5")
-    assert len(srv.seen) == 1
+    """Jakobson 2025: Zenodo lists the archive's md5, the record needs its sha256."""
+    container = _tar_gz({"deps/a.csv": b"first", "deps/geno.tsv": b"genotypes"})
+    url = "https://zenodo.org/api/records/14933903/files/deps.tar.gz/content"
+    srv = server({url: httpx.Response(200, content=container)})
+    md5 = hashlib.md5(container).hexdigest()
+    member, sha = retrieve.tar_member_pin(url, "deps/geno.tsv", md5.upper())
+    assert member == b"genotypes"
+    assert sha == hashlib.sha256(container).hexdigest()
+    assert srv.seen == [(url, _PLAIN_UA)]
+    # the pinned sha is what a tar_member record re-checks
+    assert retrieve.tar_member(url, "deps/geno.tsv", sha) == b"genotypes"
+    assert retrieve.tar_member_pin(url, "deps/a.csv", None) == (b"first", sha)
+
+
+def test_tar_member_pin_refuses_a_container_that_differs_from_the_listed_md5(
+    server: Any,
+) -> None:
+    container = _tar_gz({"a.csv": b"1"})
+    server({"https://h.org/d.tar.gz": httpx.Response(200, content=container)})
+    with pytest.raises(retrieve.ContainerHashMismatchError, match="md5 mismatch"):
+        retrieve.tar_member_pin("https://h.org/d.tar.gz", "a.csv", "0" * 32)
+    with pytest.raises(KeyError, match="b.csv is not a member"):
+        retrieve.tar_member_pin(
+            "https://h.org/d.tar.gz", "b.csv", hashlib.md5(container).hexdigest()
+        )
 
 
 # --------------------------------------------------------------------------- #

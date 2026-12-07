@@ -71,6 +71,26 @@ def test_every_model_stage_prompt_fills_without_leftover_fields(
     )
 
 
+def test_the_raw_prompt_names_the_archive_dryad_and_large_archive_routes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    run = make_run()
+    run.citation_key = "albertGenetics2018"
+    raw = next(s for s in STAGES if s.name == StageName.raw)
+    text = raw.prompt(run, CONFIG)
+    for needle in (
+        "python -m torchcell.literature.wayback fetch <url> --out <dir>",
+        "torchcell.literature.retrieve.internet_archive",
+        "The archived URL must be\n     the one the paper or its SI names",
+        "python -m torchcell.literature.dryad list <dryad doi>",
+        "torchcell.literature.retrieve.dryad_zenodo",
+        "torchcell.literature.retrieve.tar_member_pin(url, member, container_md5)",
+        "Only the member's size counts against the 5 GB limit.",
+    ):
+        assert needle in text, needle
+
+
 def test_mirror_check_finds_the_key_by_doi_case_insensitively(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

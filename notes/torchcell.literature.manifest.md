@@ -41,3 +41,7 @@ PR #585 review. A non-paper PDF at the key root (`SOM.pdf`, `References_Cited_SO
 ## 2026.10.11 - `scan_mirror` and the `validate` command (#923)
 
 `scan_mirror(root)` validates every `<root>/<key>/manifest.json` (skipping `_`-prefixed service stores) and returns a `MirrorScan`: the valid manifests by key, and a `ManifestFailure` per manifest that does not validate, carrying the verbatim pydantic error. `python -m torchcell.literature.manifest validate --data-root $DATA_ROOT` runs it over both mirrors and exits 1 naming each failing key, the command-line counterpart of `tc-lit`'s HTTP 500 on a corrupt manifest. The `--data` test `test_every_real_mirror_manifest_validates` asserts it finds none. The one failing manifest it found (Zhang 2020 raw) was regenerated, see [[scripts.lit_migrate_legacy_raw_manifest]].
+
+## 2026.12.07 - `RetrievalMethod.internet_archive`
+
+New member for a file read from a Wayback capture ([[torchcell.literature.wayback]]): the record's `source_url` is the `id_` URL, and its params name the original URL and the capture timestamp.

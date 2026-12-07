@@ -24,9 +24,13 @@ Routes, tried in order; the first one that yields files is used:
    manuscripts list their supplements but the bucket holds none of them, so they fall
    through to the publisher, and so does an article whose JATS lists no supplementary
    material at all: PMC4690272 lists none while its Springer page lists four files.
-2. The publisher, chosen by Crossref member id:
+   An author manuscript (NIHMS) does not end the search even when the bucket holds
+   all its files: the publisher route still runs, and its files win.
+2. The publisher, chosen by DOI prefix and Crossref member id:
 
-   - Springer Nature, BMC, EMBO (member 297): ESM links on
+   - Springer Nature, BMC, EMBO (member 297, or a ``10.1007``, ``10.1038`` or
+     ``10.1186`` DOI whatever member Crossref names now, since a journal that moved
+     publisher keeps its Springer page): ESM links on
      ``link.springer.com/article/<doi>``, fetched from ``static-content.springer.com``.
    - PLOS (340): the article JATS XML from ``journals.plos.org``; each file by its
      object DOI.
@@ -42,13 +46,30 @@ Routes, tried in order; the first one that yields files is used:
      ``manual`` with the page URL, and the parsers run if the page ever loads.
    - OUP (286), Cold Spring Harbor / bioRxiv (246) and any other publisher: no
      scripted route; ``manual`` with the URL to open.
+3. ``archive``: when the publisher route is ``manual`` on a page that lists the files
+   (Springer, Atypon, Wiley) and PMC has none, the page's newest Wayback capture is
+   parsed as the live page would be and each listed file is read from its earliest
+   capture (:mod:`torchcell.literature.wayback`, retrieval method
+   ``internet_archive``, the capture timestamp in the record's params).
+
+A listed file whose URL is dead (HTTP 404 or 410, or no connection: DNS failure) is
+read from its earliest Wayback capture instead, recorded with method
+``internet_archive``, and the result's ``detail`` names the capture; a capture that is
+an HTML stub in place of the file is rejected, and the file is named in
+``unretrieved``. Downloaded bytes the key already holds under another record (a Zotero
+attachment that is the publisher's own file) are not stored twice; they are listed in
+``duplicates``.
 
 Outcomes (:class:`SiOutcome`): ``captured``, ``would_capture`` (dry run), ``partial``
 (the route listed files it could not deliver, named in ``unretrieved``), ``present``
-(every resolved file is already recorded, or the key holds SI from another path such
-as a Zotero attachment), ``none_listed`` (an enumerating route lists no supplementary
+(every resolved file is already recorded, or its bytes are already held), ``none_listed`` (an enumerating route lists no supplementary
 file), ``manual`` (blocked or no route; ``manual_url`` is what a person opens),
 ``no_mirror_dir`` (the key has no ``manifest.json`` yet) and ``failed``.
+
+SI a key holds from another path (a Zotero attachment: a record without
+``original_filename``) no longer ends the pass: the publisher's list is still resolved
+and what the key lacks is fetched, never overwriting a file (Breslow 2008: the Zotero
+``si/si1.pdf`` is the author manuscript, while six ESM files answer HTTP 200).
 
 Idempotent: a file whose retriever and params are already recorded in the manifest is
 never downloaded again, and the manifest is rewritten after every file so an
@@ -96,6 +117,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
+from torchcell.literature import wayback
 from torchcell.literature.backfill import library_root
 from torchcell.literature.manifest import (
     MANIFEST_FILENAME,
@@ -148,6 +170,15 @@ R_PLOS = "torchcell.literature.retrieve.plos_supplementary"
 R_ELSEVIER = "torchcell.literature.retrieve.elsevier_mmc"
 R_DIRECT = "torchcell.literature.retrieve.direct_url"
 R_ZIP_MEMBER = "torchcell.literature.retrieve.zip_member"
+R_ARCHIVE = "torchcell.literature.retrieve.internet_archive"
+#: Statuses that say the file is gone from the URL (not that the client is refused).
+DEAD_STATUS = frozenset({404, 410})
+#: DOI prefixes Springer Nature registers (Springer, Nature, BioMed Central). The
+#: Springer route is chosen by these as well as by Crossref member: a journal that moved
+#: publisher keeps its DOI and its link.springer.com page, while Crossref then names the
+#: new publisher (JIMB, ``10.1007/s10295-014-1519-z``, lists OUP's member 286 and its
+#: ESM files still answer HTTP 200 on static-content.springer.com, measured 2026-12-07).
+SPRINGER_DOI_PREFIXES: tuple[str, ...] = ("10.1007/", "10.1038/", "10.1186/")
 
 MEMBER_SPRINGER = "297"
 MEMBER_PLOS = "340"
@@ -235,6 +266,10 @@ class RouteResult(BaseModel):
     )
     manual_url: str | None = None
     detail: str | None = None
+    author_manuscript: bool = Field(
+        default=False,
+        description="The PMC version is an author manuscript (NIHMS), not the record.",
+    )
 
 
 class Resolution(BaseModel):
@@ -256,6 +291,11 @@ class SiFile(BaseModel):
     retriever: str
     bytes: int | None = None
     sha256: str | None = None
+    archive_snapshot: str | None = Field(
+        default=None,
+        description="Wayback capture timestamp (YYYYMMDDhhmmss) when the bytes came "
+        "from the Internet Archive.",
+    )
 
 
 class KeySiResult(BaseModel):
@@ -272,6 +312,11 @@ class KeySiResult(BaseModel):
     )
     files: list[SiFile] = Field(default_factory=list)
     already_recorded: int = 0
+    duplicates: list[str] = Field(
+        default_factory=list,
+        description="Listed files whose bytes the key already holds under another "
+        "record (``<name> = <path>``), not stored twice.",
+    )
     unretrieved: list[str] = Field(default_factory=list)
     manual_url: str | None = None
     detail: str | None = None
@@ -530,6 +575,18 @@ def jats_supplementary_hrefs(xml_bytes: bytes) -> list[str]:
     return hrefs
 
 
+def jats_is_author_manuscript(xml_bytes: bytes) -> bool:
+    """Whether a PMC JATS article is an author manuscript (NIHMS), not the record.
+
+    PMC marks one with ``<article-id pub-id-type="manuscript-id">NIHMS...``
+    (PMC11146634, Brettner 2024, measured 2026-12-07).
+    """
+    root = ET.fromstring(xml_bytes)
+    return any(
+        el.get("pub-id-type") == "manuscript-id" for el in root.iter("article-id")
+    )
+
+
 def route_pmc_cloud(client: httpx.Client, pmcid: str | None) -> RouteResult:
     """Supplementary files of the newest PMC article version present in the bucket."""
     route = "pmc_cloud"
@@ -549,14 +606,15 @@ def route_pmc_cloud(client: httpx.Client, pmcid: str | None) -> RouteResult:
     xml_name = f"{version}.xml"
     if xml_name not in hosted:
         raise ValueError(f"{version} has no {xml_name} in the PMC bucket")
-    listed = jats_supplementary_hrefs(
-        _fetch(client, pmc_cloud_url(f"{version}/{xml_name}")).content
-    )
+    jats = _fetch(client, pmc_cloud_url(f"{version}/{xml_name}")).content
+    listed = jats_supplementary_hrefs(jats)
+    manuscript = jats_is_author_manuscript(jats)
     if not listed:
         return RouteResult(
             route=route,
             status=RouteStatus.NONE_LISTED,
             detail=f"{version} JATS lists no supplementary material",
+            author_manuscript=manuscript,
         )
     candidates = [
         SiCandidate(
@@ -577,13 +635,16 @@ def route_pmc_cloud(client: httpx.Client, pmcid: str | None) -> RouteResult:
             unretrieved=unretrieved,
             detail=f"{version} lists {len(listed)} supplementary files and the bucket "
             "holds none of them (author manuscript or non-OA)",
+            author_manuscript=manuscript,
         )
     return RouteResult(
         route=route,
         status=RouteStatus.FILES,
         candidates=candidates,
         unretrieved=unretrieved,
-        detail=f"{version}: {len(candidates)} of {len(listed)} listed files hosted",
+        detail=f"{version}: {len(candidates)} of {len(listed)} listed files hosted"
+        + (" (author manuscript)" if manuscript else ""),
+        author_manuscript=manuscript,
     )
 
 
@@ -618,6 +679,16 @@ def _require_doi_in_page(text: str, doi: str, url: str) -> None:
         raise BlockedError(url, 200)
 
 
+def springer_esm_files(text: str) -> list[tuple[str, str]]:
+    """``(static-content URL, file name)`` of each ESM link on a Springer page."""
+    files: list[tuple[str, str]] = []
+    for art, name in _ESM_LINK.findall(text):
+        url = f"https://static-content.springer.com/esm/{art}/MediaObjects/{name}"
+        if all(url != seen for seen, _ in files):
+            files.append((url, unquote(name)))
+    return files
+
+
 def route_springer(client: httpx.Client, doi: str) -> RouteResult:
     """ESM links on the link.springer.com article page (Nature, BMC, EMBO too)."""
     page = f"https://link.springer.com/article/{doi}"
@@ -626,28 +697,23 @@ def route_springer(client: httpx.Client, doi: str) -> RouteResult:
         _require_doi_in_page(text, doi, page)
     except BlockedError as exc:
         return _manual("springer", page, str(exc))
-    seen: list[tuple[str, str]] = []
-    for art, name in _ESM_LINK.findall(text):
-        if (art, name) not in seen:
-            seen.append((art, name))
-    if not seen:
+    files = springer_esm_files(text)
+    if not files:
         return RouteResult(
             route="springer",
             status=RouteStatus.NONE_LISTED,
             detail="article page lists no ESM file",
         )
-    candidates = []
-    for art, name in seen:
-        url = f"https://static-content.springer.com/esm/{art}/MediaObjects/{name}"
-        candidates.append(
-            SiCandidate(
-                original_filename=unquote(name),
-                source_url=url,
-                method=RetrievalMethod.springer_esm,
-                retriever=R_SPRINGER,
-                params={"url": url},
-            )
+    candidates = [
+        SiCandidate(
+            original_filename=name,
+            source_url=url,
+            method=RetrievalMethod.springer_esm,
+            retriever=R_SPRINGER,
+            params={"url": url},
         )
+        for url, name in files
+    ]
     return RouteResult(
         route="springer", status=RouteStatus.FILES, candidates=candidates
     )
@@ -831,18 +897,43 @@ def route_elife(client: httpx.Client, doi: str) -> RouteResult:
     return RouteResult(route="elife", status=RouteStatus.FILES, candidates=candidates)
 
 
-def _direct_candidates(urls: list[str]) -> list[SiCandidate]:
-    """One ``direct_url`` candidate per URL, named by its last path segment."""
+def _direct_candidates(files: list[tuple[str, str]]) -> list[SiCandidate]:
+    """One ``direct_url`` candidate per ``(URL, file name)``."""
     return [
         SiCandidate(
-            original_filename=unquote(urlsplit(url).path.rsplit("/", 1)[1]),
+            original_filename=name,
             source_url=url,
             method=RetrievalMethod.direct_url,
             retriever=R_DIRECT,
             params={"url": url},
         )
-        for url in urls
+        for url, name in files
     ]
+
+
+def atypon_files(text: str, doi: str, host: str) -> list[tuple[str, str]]:
+    """``(URL, file name)`` of each ``suppl_file`` link on an Atypon supplement page."""
+    pattern = re.compile(
+        r'href="(/doi/suppl/' + re.escape(doi) + r'/suppl_file/[^"]+)"',
+        flags=re.IGNORECASE,
+    )
+    files: list[tuple[str, str]] = []
+    for path in pattern.findall(text):
+        url = host + html.unescape(path)
+        if all(url != seen for seen, _ in files):
+            files.append((url, unquote(urlsplit(url).path.rsplit("/", 1)[1])))
+    return files
+
+
+def wiley_files(text: str, host: str) -> list[tuple[str, str]]:
+    """``(URL, file name)`` of each ``downloadSupplement`` link on a Wiley page."""
+    files: list[tuple[str, str]] = []
+    for raw in re.findall(r'href="(/action/downloadSupplement\?[^"]+)"', text):
+        path = html.unescape(raw)
+        url = host + path
+        if all(url != seen for seen, _ in files):
+            files.append((url, parse_qs(urlsplit(path).query)["file"][0]))
+    return files
 
 
 def route_atypon(client: httpx.Client, doi: str, member: str) -> RouteResult:
@@ -855,23 +946,15 @@ def route_atypon(client: httpx.Client, doi: str, member: str) -> RouteResult:
         _require_doi_in_page(text, doi, page)
     except BlockedError as exc:
         return _manual(route, page, str(exc))
-    pattern = re.compile(
-        r'href="(/doi/suppl/' + re.escape(doi) + r'/suppl_file/[^"]+)"',
-        flags=re.IGNORECASE,
-    )
-    urls: list[str] = []
-    for path in pattern.findall(text):
-        url = host + html.unescape(path)
-        if url not in urls:
-            urls.append(url)
-    if not urls:
+    files = atypon_files(text, doi, host)
+    if not files:
         return RouteResult(
             route=route,
             status=RouteStatus.NONE_LISTED,
             detail="supplementary page lists no file",
         )
     return RouteResult(
-        route=route, status=RouteStatus.FILES, candidates=_direct_candidates(urls)
+        route=route, status=RouteStatus.FILES, candidates=_direct_candidates(files)
     )
 
 
@@ -884,22 +967,7 @@ def route_wiley(client: httpx.Client, doi: str) -> RouteResult:
         _require_doi_in_page(text, doi, page)
     except BlockedError as exc:
         return _manual("wiley", page, str(exc))
-    candidates: list[SiCandidate] = []
-    for raw in re.findall(r'href="(/action/downloadSupplement\?[^"]+)"', text):
-        path = html.unescape(raw)
-        url = host + path
-        if any(c.source_url == url for c in candidates):
-            continue
-        name = parse_qs(urlsplit(path).query)["file"][0]
-        candidates.append(
-            SiCandidate(
-                original_filename=name,
-                source_url=url,
-                method=RetrievalMethod.direct_url,
-                retriever=R_DIRECT,
-                params={"url": url},
-            )
-        )
+    candidates = _direct_candidates(wiley_files(text, host))
     if not candidates:
         return RouteResult(
             route="wiley",
@@ -912,7 +980,13 @@ def route_wiley(client: httpx.Client, doi: str) -> RouteResult:
 def route_publisher(
     client: httpx.Client, doi: str, work: dict[str, Any] | None
 ) -> RouteResult:
-    """Dispatch on the Crossref member id; publishers with no route are manual."""
+    """Dispatch on the DOI prefix, then the Crossref member id; others are manual.
+
+    A Springer Nature DOI prefix (:data:`SPRINGER_DOI_PREFIXES`) takes the Springer
+    route whatever member Crossref names now.
+    """
+    if doi.lower().startswith(SPRINGER_DOI_PREFIXES):
+        return route_springer(client, doi)
     if work is None:
         return _manual("crossref", f"https://doi.org/{doi}", "DOI not in Crossref")
     member = str(work.get("member", ""))
@@ -940,17 +1014,109 @@ def route_publisher(
     )
 
 
-def resolve_si(client: httpx.Client, doi: str) -> Resolution:
-    """Try PMC, then the publisher; pick the route whose files are used.
+#: Publisher routes whose manual URL is a page listing the supplementary files, and
+#: the parser that reads the file links off it (also off an archived copy of it).
+ARCHIVE_LISTINGS: dict[str, Callable[[str, str, str], list[tuple[str, str]]]] = {
+    "springer": lambda text, doi, host: springer_esm_files(text),
+    "asm": atypon_files,
+    "acs": atypon_files,
+    "aaas": atypon_files,
+    "wiley": lambda text, doi, host: wiley_files(text, host),
+}
 
-    A complete PMC answer (every listed file hosted) ends the search. Otherwise the
-    publisher route runs; its files win, and a partial PMC answer is used only when
-    the publisher yields none.
+
+def _archive_candidate(name: str, snap: wayback.Snapshot) -> SiCandidate:
+    """The candidate that reads one Wayback capture of a supplementary file."""
+    return SiCandidate(
+        original_filename=name,
+        source_url=snap.archive_url,
+        method=RetrievalMethod.internet_archive,
+        retriever=R_ARCHIVE,
+        params={"url": snap.original, "timestamp": snap.timestamp},
+    )
+
+
+def route_archive(
+    client: httpx.Client, doi: str, manual: RouteResult
+) -> RouteResult | None:
+    """Supplementary files listed on the Wayback capture of a blocked publisher page.
+
+    Runs for a publisher route that ended ``manual`` on a page that lists the files
+    (:data:`ARCHIVE_LISTINGS`); returns None for any other (a ``doi.org`` URL names no
+    supplement). The newest HTTP 200 capture of the page is read, must name the DOI,
+    and is parsed as the live page would be; each listed file is taken from its
+    earliest HTTP 200 capture, and a file the archive never captured is named in
+    ``unretrieved``.
+    """
+    parse = ARCHIVE_LISTINGS.get(manual.route)
+    page = manual.manual_url
+    if parse is None or page is None:
+        return None
+    route = "archive"
+    snap = wayback.find_snapshot(client, page, newest=True)
+    if snap is None:
+        return RouteResult(
+            route=route,
+            status=RouteStatus.NOT_FOUND,
+            manual_url=page,
+            detail=f"the archive holds no capture of {page}",
+        )
+    data, _ = wayback.fetch_snapshot(client, snap, html=True)
+    text = data.decode("utf-8", errors="replace")
+    if doi.lower() not in text.lower():
+        return RouteResult(
+            route=route,
+            status=RouteStatus.NOT_FOUND,
+            manual_url=page,
+            detail=f"capture {snap.timestamp} of {page} does not name {doi} (a stub)",
+        )
+    parts = urlsplit(snap.original)
+    listed = parse(text, doi, f"{parts.scheme}://{parts.netloc}")
+    if not listed:
+        return RouteResult(
+            route=route,
+            status=RouteStatus.NONE_LISTED,
+            manual_url=page,
+            detail=f"capture {snap.timestamp} of {page} lists no file",
+        )
+    candidates: list[SiCandidate] = []
+    unretrieved: list[str] = []
+    for url, name in listed:
+        file_snap = wayback.find_snapshot(client, url)
+        if file_snap is None:
+            unretrieved.append(f"{name} ({url}; not archived)")
+        else:
+            candidates.append(_archive_candidate(name, file_snap))
+    return RouteResult(
+        route=route,
+        status=RouteStatus.FILES if candidates else RouteStatus.NOT_FOUND,
+        candidates=candidates,
+        unretrieved=unretrieved,
+        manual_url=page,
+        detail=f"capture {snap.timestamp} of {page} lists {len(listed)} files, "
+        f"{len(candidates)} archived",
+    )
+
+
+def resolve_si(client: httpx.Client, doi: str) -> Resolution:
+    """Try PMC, then the publisher, then the publisher page's archived copy.
+
+    A complete PMC answer (every listed file hosted) of the version of record ends the
+    search; an author manuscript's answer does not, since its supplements can differ
+    from the publisher's (Kitzman 2015: three NIHMS files in PMC, an ESM xlsx on the
+    Springer page only). Otherwise the publisher route runs and its files win. When
+    the publisher route is ``manual`` on a page that lists the files and PMC has none,
+    :func:`route_archive` reads the page's Wayback capture. A partial or
+    author-manuscript PMC answer is used only when neither yields files.
     """
     pmcid = pmcid_for_doi(client, doi)
     pmc = route_pmc_cloud(client, pmcid)
     resolution = Resolution(doi=doi, pmcid=pmcid, routes=[pmc])
-    if pmc.status == RouteStatus.FILES and not pmc.unretrieved:
+    if (
+        pmc.status == RouteStatus.FILES
+        and not pmc.unretrieved
+        and not pmc.author_manuscript
+    ):
         resolution.chosen = pmc
         return resolution
     work = crossref_work(client, doi)
@@ -959,7 +1125,15 @@ def resolve_si(client: httpx.Client, doi: str) -> Resolution:
     resolution.routes.append(publisher)
     if publisher.status == RouteStatus.FILES:
         resolution.chosen = publisher
-    elif pmc.status == RouteStatus.FILES:
+        return resolution
+    if publisher.status == RouteStatus.MANUAL and pmc.status != RouteStatus.FILES:
+        archive = route_archive(client, doi, publisher)
+        if archive is not None:
+            resolution.routes.append(archive)
+            if archive.status == RouteStatus.FILES:
+                resolution.chosen = archive
+                return resolution
+    if pmc.status == RouteStatus.FILES:
         resolution.chosen = pmc
     return resolution
 
@@ -993,12 +1167,36 @@ def next_si_index(key_dir: Path, manifest: Manifest) -> int:
     return max(used) + 1
 
 
+def _url_key(url: str) -> str:
+    """A URL without its scheme, a leading ``www.`` and a default port.
+
+    Used to match a Wayback capture's ``original`` to the URL that was asked for.
+    """
+    parts = urlsplit(url)
+    host = (parts.hostname or "").removeprefix("www.")
+    query = f"?{parts.query}" if parts.query else ""
+    return f"{host}{parts.path}{query}"
+
+
 def _is_recorded(manifest: Manifest, candidate: SiCandidate) -> bool:
-    """A record already holds the file this candidate's recipe retrieves."""
+    """A record already holds the file this candidate's recipe retrieves.
+
+    That includes a record of the archived copy of the candidate's URL (stored when
+    the URL was dead), so a rerun does not go back to the archive for it.
+    """
     return any(
         r.retrieval is not None
-        and r.retrieval.retriever == candidate.retriever
-        and r.retrieval.params == candidate.params
+        and (
+            (
+                r.retrieval.retriever == candidate.retriever
+                and r.retrieval.params == candidate.params
+            )
+            or (
+                r.retrieval.retriever == R_ARCHIVE
+                and _url_key(str(r.retrieval.params["url"]))
+                == _url_key(candidate.source_url)
+            )
+        )
         for r in manifest.files
     )
 
@@ -1008,12 +1206,15 @@ def foreign_si(manifest: Manifest) -> list[str]:
 
     ``capture_si`` sets ``original_filename`` on every file it writes, so an SI PDF or
     data file without it came from another path (a Zotero attachment, Dryad, a hand
-    retrieval).
+    retrieval). Only files directly under ``si/`` count: OCR figures under
+    ``si/images/`` are outputs, not supplements.
     """
     return [
         r.path
         for r in manifest.files
-        if r.role in (ROLE_SI_PDF, ROLE_SI_DATA) and r.original_filename is None
+        if r.role in (ROLE_SI_PDF, ROLE_SI_DATA)
+        and r.original_filename is None
+        and r.path.count("/") == 1
     ]
 
 
@@ -1281,6 +1482,41 @@ def ocr_recorded_keys(
     )
 
 
+def _download(
+    client: httpx.Client, cand: SiCandidate
+) -> tuple[bytes | None, SiCandidate, str | None]:
+    """Retrieve a candidate; a dead URL is read from its Wayback capture instead.
+
+    Returns ``(bytes, the candidate they came from, None)``, or ``(None, cand, why)``
+    when nothing is stored: ``why`` is None for a host that refuses the client
+    (:data:`BLOCKED_STATUS`), otherwise why neither the URL nor an archived copy
+    served the file. A dead URL (:data:`DEAD_STATUS`, or no connection: DNS failure)
+    is looked up in the archive's index, and its earliest HTTP 200 capture is read
+    and checked by :func:`wayback.fetch_snapshot`. Any other failure raises.
+    """
+    try:
+        return RETRIEVERS[cand.retriever](**cand.params), cand, None
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        if status in BLOCKED_STATUS:
+            return None, cand, None
+        if status not in DEAD_STATUS or cand.retriever == R_ARCHIVE:
+            raise
+        dead = f"HTTP {status}"
+    except httpx.ConnectError as exc:
+        if cand.retriever == R_ARCHIVE:
+            raise
+        dead = f"no connection: {exc}"
+    snap = wayback.find_snapshot(client, cand.source_url)
+    if snap is None:
+        return None, cand, f"{dead}; the archive holds no capture"
+    try:
+        data, _ = wayback.fetch_snapshot(client, snap)
+    except wayback.ArchivedStubError as exc:
+        return None, cand, f"{dead}; archived copy rejected: {exc}"
+    return data, _archive_candidate(cand.original_filename, snap), None
+
+
 def capture_key(
     client: httpx.Client,
     root: Path,
@@ -1321,10 +1557,6 @@ def capture_key(
         result.error = "no DOI in the request or the manifest"
         return result
     other = foreign_si(manifest)
-    if other:
-        result.outcome = SiOutcome.PRESENT
-        result.detail = f"holds {len(other)} SI files from another path: {other[:3]}"
-        return result
     try:
         resolution = resolve_si(client, doi)
     except Exception as exc:  # noqa: BLE001 -- report the key, keep the batch going
@@ -1336,7 +1568,7 @@ def capture_key(
     result.routes_tried = [f"{r.route}:{r.status}" for r in resolution.routes]
     chosen = resolution.chosen
     if chosen is None:
-        last = resolution.routes[-1]
+        last = resolution.routes[1]
         pmc = resolution.routes[0]
         if last.status == RouteStatus.NONE_LISTED and not pmc.unretrieved:
             result.outcome = SiOutcome.NONE_LISTED
@@ -1350,11 +1582,17 @@ def capture_key(
         if last.status == RouteStatus.NONE_LISTED:
             details.append("PMC lists files the publisher page does not")
         result.detail = "; ".join(details)
-        result.unretrieved = pmc.unretrieved
+        # PMC's unretrieved files, then those the archived page lists uncaptured
+        result.unretrieved = [u for r in resolution.routes[::2] for u in r.unretrieved]
         return result
 
     result.route = chosen.route
     result.detail = chosen.detail
+    if other:
+        result.detail = (
+            f"{chosen.detail or chosen.route}; the key also holds {len(other)} SI "
+            f"files from another path: {other[:3]}"
+        )
     result.unretrieved = list(chosen.unretrieved)
     result.manual_url = chosen.manual_url
     if result.unretrieved and result.manual_url is None:
@@ -1383,23 +1621,38 @@ def capture_key(
     stamp = now or datetime.now(UTC).isoformat()
     index = next_si_index(key_dir, manifest)
     captured_pdfs: list[Path] = []
+    archived: list[str] = []
     try:
         for cand in todo:
-            try:
-                data = RETRIEVERS[cand.retriever](**cand.params)
-            except httpx.HTTPStatusError as exc:
-                if exc.response.status_code not in BLOCKED_STATUS:
-                    raise
+            data, source, why = _download(client, cand)
+            if data is None:
                 result.unretrieved.append(
                     f"{cand.original_filename} ({cand.source_url})"
+                    if why is None
+                    else f"{cand.original_filename} ({cand.source_url}; {why})"
                 )
                 result.manual_url = result.manual_url or cand.source_url
                 continue
+            digest = hashlib.sha256(data).hexdigest()
+            held = next((r.path for r in manifest.files if r.sha256 == digest), None)
+            if held is not None:
+                result.duplicates.append(f"{cand.original_filename} = {held}")
+                continue
             rel = f"si/si{index}{_extension(cand.original_filename)}"
             index += 1
-            result.files.append(_store(key_dir, manifest, cand, rel, data, stamp))
+            stored = _store(key_dir, manifest, source, rel, data, stamp)
+            if source.retriever == R_ARCHIVE:
+                stored.archive_snapshot = str(source.params["timestamp"])
+                if cand.retriever != R_ARCHIVE:
+                    archived.append(
+                        f"{cand.original_filename} from the archived copy of "
+                        f"{cand.source_url} (capture {stored.archive_snapshot})"
+                    )
+            result.files.append(stored)
             if rel.endswith(".pdf"):
                 captured_pdfs.append(key_dir / rel)
+        if archived:
+            result.detail = "; ".join([*filter(None, [result.detail]), *archived])
         if do_ocr and captured_pdfs:
             result.ocr.extend(
                 ocr_stored_pdfs(
@@ -1412,12 +1665,12 @@ def capture_key(
         log.exception("capture_si: capturing %s (%s) failed", key, doi)
         result.error = f"{type(exc).__name__}: {exc}"
         return result
-    if not result.files:
-        result.outcome = SiOutcome.MANUAL
+    if result.files:
+        result.outcome = SiOutcome.PARTIAL if result.unretrieved else SiOutcome.CAPTURED
     elif result.unretrieved:
-        result.outcome = SiOutcome.PARTIAL
+        result.outcome = SiOutcome.MANUAL
     else:
-        result.outcome = SiOutcome.CAPTURED
+        result.outcome = SiOutcome.PRESENT  # every listed file's bytes already held
     return result
 
 

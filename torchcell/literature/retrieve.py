@@ -14,9 +14,11 @@ Retrieval-method reality (verified 2026.07): Springer ESM
 downloads (JS proof-of-work) and ``nature.com`` (auth redirect) are not -- those
 route through Zotero or, in future, the Radiant VM endpoint (issue #20).
 
-Measured 2026-10-07: the PMC OA web service (``oa.fcgi``) answers HTTP 404 for every
-id tried, so :func:`pmc_oa_api` no longer retrieves anything. Its successor is the PMC
-Article Datasets bucket on AWS (``pmc-oa-opendata``), read with
+Measured 2026-10-07 and again 2026-12-07 (``oa.fcgi?id=PMC3404734``, HTTP 404): the
+PMC OA web service is retired, so its ``pmc_oa_api`` retriever was removed on
+2026-12-07; no stored record names it (the ``RetrievalMethod.pmc_oa_api`` value stays,
+since records of files fetched through other NCBI services carry it). Its successor is
+the PMC Article Datasets bucket on AWS (``pmc-oa-opendata``), read with
 :func:`pmc_cloud_object`. The supplementary-file retrievers used by
 ``torchcell.literature.capture_si`` (:func:`pmc_cloud_object`,
 :func:`plos_supplementary`, :func:`elsevier_mmc`, plus :func:`springer_esm` and
@@ -154,6 +156,7 @@ class _HashingStream(io.RawIOBase):
         self._chunks = chunks
         self._buffer = b""
         self.digest = hashlib.sha256()
+        self.md5 = hashlib.md5()
 
     def readable(self) -> bool:
         return True
@@ -164,6 +167,7 @@ class _HashingStream(io.RawIOBase):
             if chunk is None:
                 return 0
             self.digest.update(chunk)
+            self.md5.update(chunk)
             self._buffer = chunk
         n = min(len(buffer), len(self._buffer))
         buffer[:n] = self._buffer[:n]
@@ -176,17 +180,12 @@ class _HashingStream(io.RawIOBase):
             self._buffer = b""
         for chunk in self._chunks:
             self.digest.update(chunk)
+            self.md5.update(chunk)
 
 
-def tar_member(url: str, member: str, container_sha256: str) -> bytes:
-    """Retrieve one member file out of a (possibly gzip-compressed) tar served at ``url``.
-
-    The container is STREAMED, never held in memory or on disk: it can be larger than
-    either (Boocock 2025's Zenodo deposit is one 111.9 GB ``.tar.gz``). Its bytes are
-    hashed as they pass, the member is read when the tar stream reaches it, and the rest
-    is drained so the whole container's sha256 is checked before the member is
-    returned; a container whose bytes changed raises :class:`ContainerHashMismatchError`
-    and a member that is not in it raises ``KeyError``.
+def _stream_tar_member(url: str, member: str) -> tuple[bytes | None, str, str]:
+    """Stream the tar at ``url``; return the member (None when absent) and the
+    container's sha256 and md5, so a caller checks the container before the member.
     """
     import tarfile
 
@@ -211,36 +210,54 @@ def tar_member(url: str, member: str, container_sha256: str) -> bytes:
                         raise KeyError(f"{member} is not a regular file in {url}")
                     found = handle.read()
         raw.drain()
-        got = raw.digest.hexdigest()
-    if got != container_sha256:
-        raise ContainerHashMismatchError(
-            f"tar container sha256 mismatch for {url}: got {got}, "
-            f"expected {container_sha256}"
-        )
+    return found, raw.digest.hexdigest(), raw.md5.hexdigest()
+
+
+def _require_member(found: bytes | None, member: str, url: str) -> bytes:
     if found is None:
         raise KeyError(f"{member} is not a member of the tar served at {url}")
     return found
 
 
-def pmc_oa_api(pmcid: str) -> bytes:
-    """Retrieve a PMC open-access package tarball via the OA API.
+def tar_member(url: str, member: str, container_sha256: str) -> bytes:
+    """Retrieve one member file out of a (possibly gzip-compressed) tar served at ``url``.
 
-    Raises ``ValueError`` if the id is not in the redistributable OA subset (author
-    manuscripts often are not), so the caller falls back to Zotero rather than
-    silently getting an interstitial.
+    The container is STREAMED, never held in memory or on disk: it can be larger than
+    either (Boocock 2025's Zenodo deposit is one 111.9 GB ``.tar.gz``). Its bytes are
+    hashed as they pass, the member is read when the tar stream reaches it, and the rest
+    is drained so the whole container's sha256 is checked before the member is
+    returned; a container whose bytes changed raises :class:`ContainerHashMismatchError`
+    and a member that is not in it raises ``KeyError``.
     """
-    import xml.etree.ElementTree as ET
+    found, got, _ = _stream_tar_member(url, member)
+    if got != container_sha256:
+        raise ContainerHashMismatchError(
+            f"tar container sha256 mismatch for {url}: got {got}, "
+            f"expected {container_sha256}"
+        )
+    return _require_member(found, member, url)
 
-    api = f"https://www.ncbi.nlm.nih.gov/pmc/utils/oa/oa.fcgi?id={pmcid}"
-    root = ET.fromstring(_get(api).decode("utf-8", errors="replace"))
-    error = root.find(".//error")
-    if error is not None:
-        raise ValueError(f"PMC {pmcid} not open-access: {error.get('code')}")
-    link = root.find(".//link[@format='tgz']")
-    if link is None or not link.get("href"):
-        raise ValueError(f"PMC {pmcid}: no tgz package link in OA response")
-    href = link.get("href", "").replace("ftp://", "https://")
-    return _get(href)
+
+def tar_member_pin(
+    url: str, member: str, container_md5: str | None
+) -> tuple[bytes, str]:
+    """First retrieval of a tar member: the member and the container sha256 to pin.
+
+    A repository lists an archive's md5 (Zenodo) but rarely its sha256, which a
+    :func:`tar_member` record needs. This streams the container once as
+    :func:`tar_member` does, checks it against ``container_md5`` when the repository
+    lists one (:class:`ContainerHashMismatchError` otherwise), and returns the member
+    with the container's sha256. The record then names :func:`tar_member` with that
+    sha256, so every later retrieval checks it. Only the member is kept; the container
+    is never written to disk, so only the member's size counts against a storage
+    limit.
+    """
+    found, sha256, md5 = _stream_tar_member(url, member)
+    if container_md5 is not None and md5 != container_md5.lower():
+        raise ContainerHashMismatchError(
+            f"tar container md5 mismatch for {url}: got {md5}, listed {container_md5}"
+        )
+    return _require_member(found, member, url), sha256
 
 
 def pmc_cloud_url(key: str) -> str:
@@ -292,6 +309,32 @@ def elsevier_mmc(pii: str, filename: str) -> bytes:
     article pages answer scripted clients with HTTP 403.
     """
     return _get(elsevier_mmc_url(pii, filename))
+
+
+def internet_archive(url: str, timestamp: str) -> bytes:
+    """Retrieve the unmodified bytes of one Wayback Machine capture of ``url``.
+
+    ``timestamp`` is the recorded capture time (``YYYYMMDDhhmmss``); the bytes come
+    from ``https://web.archive.org/web/<timestamp>id_/<url>``. A capture that is not at
+    that time (the archive redirects to the nearest one) or that is an HTML stub in
+    place of the file is refused, and the archive's transient overload answers are
+    retried a bounded number of times; see :mod:`torchcell.literature.wayback`.
+    """
+    from torchcell.literature.wayback import internet_archive as read
+
+    return read(url, timestamp)
+
+
+def dryad_zenodo(dryad_doi: str, record_id: int, path: str) -> bytes:
+    """Retrieve one file of a Dryad deposit from the Zenodo record with its DOI.
+
+    Dryad downloads answer HTTP 401 without an API token; Zenodo holds many Dryad
+    deposits under the same DOI. The bytes are checked against the md5 Zenodo lists
+    and the digest Dryad lists; see :mod:`torchcell.literature.dryad`.
+    """
+    from torchcell.literature.dryad import dryad_zenodo as read
+
+    return read(dryad_doi, record_id, path)
 
 
 class ArchiveHashMismatchError(ValueError):
@@ -393,10 +436,11 @@ RETRIEVERS: dict[str, Callable[..., bytes]] = {
     "torchcell.literature.retrieve.direct_url": direct_url,
     "torchcell.literature.retrieve.zip_member": zip_member,
     "torchcell.literature.retrieve.tar_member": tar_member,
-    "torchcell.literature.retrieve.pmc_oa_api": pmc_oa_api,
     "torchcell.literature.retrieve.pmc_cloud_object": pmc_cloud_object,
     "torchcell.literature.retrieve.plos_supplementary": plos_supplementary,
     "torchcell.literature.retrieve.elsevier_mmc": elsevier_mmc,
     "torchcell.literature.retrieve.local_archive": local_archive,
     "torchcell.literature.retrieve.git_repository": git_repository,
+    "torchcell.literature.retrieve.internet_archive": internet_archive,
+    "torchcell.literature.retrieve.dryad_zenodo": dryad_zenodo,
 }

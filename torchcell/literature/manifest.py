@@ -104,6 +104,12 @@ class RetrievalMethod(StrEnum):
     ``path_in_repo``. A private repository needs the owner's ``gh`` authentication, so
     for one the deposited bytes are the rebuild source and the clone re-checks them
     only where that authentication is available.
+    ``internet_archive`` is the unmodified bytes of one Wayback Machine capture
+    (``https://web.archive.org/web/<timestamp>id_/<original-url>``), used when the
+    URL the paper or the publisher names no longer resolves: the record's
+    ``source_url`` is that ``id_`` URL and its params name the original URL and the
+    capture timestamp, so a rebuild reads the same capture
+    (:mod:`torchcell.literature.wayback`).
     """
 
     springer_esm = "springer_esm"
@@ -118,6 +124,7 @@ class RetrievalMethod(StrEnum):
     local_archive = "local_archive"
     globus = "globus"
     git_repository = "git_repository"
+    internet_archive = "internet_archive"
 
 
 class SourceCheck(BaseModel):

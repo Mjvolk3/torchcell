@@ -20,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import UTC, datetime
+from email.utils import format_datetime
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,7 @@ import httpx
 import pytest
 
 import torchcell.literature.capture_si as cs
+import torchcell.literature.wayback as wb
 from torchcell.literature.manifest import (
     ArtifactRecord,
     Manifest,
@@ -67,6 +69,43 @@ def unpaced_idconv(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _no_sleep(seconds: float) -> None:
     raise AssertionError(f"unexpected sleep of {seconds} s")
+
+
+@pytest.fixture(autouse=True)
+def unpaced_archive(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The Wayback client without spacing, retries or real sleeps."""
+    monkeypatch.setattr(
+        wb,
+        "ARCHIVE",
+        wb.ArchivePacing(interval_s=0.0, retries=0, backoff_s=0.0, sleep=_no_sleep),
+    )
+
+
+def _cdx(
+    url: str, rows: list[tuple[str, str]], mimetype: str = "text/plain"
+) -> tuple[tuple[str, str], httpx.Response]:
+    """The CDX answer for ``url``: ``(timestamp, original)`` captures."""
+    body: list[list[str]] = []
+    if rows:
+        body = [list(wb.CDX_FIELDS)] + [
+            [ts, orig, mimetype, "200", "DIGEST", "1"] for ts, orig in rows
+        ]
+    return ("GET", wb.cdx_query_url(url)), httpx.Response(200, json=body)
+
+
+def _capture(
+    ts: str, orig: str, data: bytes, ctype: str = "application/octet-stream"
+) -> tuple[tuple[str, str], httpx.Response]:
+    """One ``id_`` capture answer, with the Memento-Datetime the archive sends."""
+    when = datetime.strptime(ts, "%Y%m%d%H%M%S").replace(tzinfo=UTC)
+    return ("GET", wb.id_url(ts, orig)), httpx.Response(
+        200,
+        content=data,
+        headers={
+            "content-type": ctype,
+            "memento-datetime": format_datetime(when, True),
+        },
+    )
 
 
 @pytest.fixture
@@ -324,6 +363,7 @@ def test_blocked_publisher_page_becomes_manual_with_url(
         [
             _crossref(doi, {"member": "235", "publisher": "ASM"}),
             (("GET", page), httpx.Response(403, text="Just a moment...")),
+            _cdx(page, []),
         ]
     )
     server(routes)
@@ -333,8 +373,15 @@ def test_blocked_publisher_page_becomes_manual_with_url(
     assert result.outcome == cs.SiOutcome.MANUAL
     assert result.route == "asm"
     assert result.manual_url == page
-    assert result.routes_tried == ["pmc_cloud:not_found", "asm:manual"]
-    assert result.detail == f"DOI has no PMCID; HTTP 403 from {page}"
+    assert result.routes_tried == [
+        "pmc_cloud:not_found",
+        "asm:manual",
+        "archive:not_found",
+    ]
+    assert result.detail == (
+        f"DOI has no PMCID; HTTP 403 from {page}; "
+        f"the archive holds no capture of {page}"
+    )
     assert not (key_dir / "si").exists()
     assert (key_dir / "manifest.json").read_bytes() == before
 
@@ -425,6 +472,7 @@ def test_springer_challenge_page_is_manual(server: Any, tmp_path: Path) -> None:
         [
             _crossref(doi, {"member": "297"}),
             (("GET", page), httpx.Response(200, text="<html>_fs-ch challenge</html>")),
+            _cdx(page, []),
         ]
     )
     server(routes)
@@ -433,7 +481,10 @@ def test_springer_challenge_page_is_manual(server: Any, tmp_path: Path) -> None:
     )
     assert result.outcome == cs.SiOutcome.MANUAL
     assert result.manual_url == page
-    assert result.detail == f"DOI has no PMCID; HTTP 200 from {page}"
+    assert result.detail == (
+        f"DOI has no PMCID; HTTP 200 from {page}; "
+        f"the archive holds no capture of {page}"
+    )
 
 
 def test_elsevier_probe_stops_after_two_misses_and_names_the_hole(server: Any) -> None:
@@ -529,24 +580,340 @@ def test_publisher_with_no_route_and_unknown_doi_are_manual(server: Any) -> None
     )
 
 
-def test_foreign_si_key_is_present_without_any_request(
+def test_a_zotero_si_attachment_no_longer_stops_the_publisher_capture(
     server: Any, tmp_path: Path
 ) -> None:
+    """Breslow 2008: si1.pdf is a Zotero attachment; the ESM files are still fetched.
+
+    One ESM file is byte-identical to the attachment and is not stored twice; the
+    attachment is never overwritten, and new files continue the numbering.
+    """
+    doi = "10.1038/nmeth.1234"
+    zotero_pdf = b"%PDF author manuscript"
     zotero_si = ArtifactRecord(
         path="si/si1.pdf",
         role="si_pdf",
-        bytes=3,
-        sha256=_sha(b"abc"),
+        bytes=len(zotero_pdf),
+        sha256=_sha(zotero_pdf),
         source="zotero:attachment:A2",
     )
-    _key(tmp_path, "ohya2005", "10.1073/pnas.1", [zotero_si])
-    srv = server({})
+    key_dir = _key(tmp_path, "breslow2008", doi, [zotero_si])
+    (key_dir / "si").mkdir()
+    (key_dir / "si" / "si1.pdf").write_bytes(zotero_pdf)
+    esm = (
+        "https://static-content.springer.com/esm/art%3A10.1038%2Fnmeth.1234/"
+        "MediaObjects/"
+    )
+    names = [
+        "41592_2008_BFnmeth1234_MOESM296_ESM.pdf",
+        "41592_2008_BFnmeth1234_MOESM297_ESM.xls",
+        "41592_2008_BFnmeth1234_MOESM298_ESM.pdf",
+    ]
+    routes = _no_pmc("10.1038%2Fnmeth.1234")
+    routes.update(
+        [
+            _crossref(doi, {"member": "297", "publisher": "Springer"}),
+            (
+                ("GET", f"https://link.springer.com/article/{doi}"),
+                httpx.Response(200, text=_springer_page(doi, names)),
+            ),
+            (("GET", esm + names[0]), httpx.Response(200, content=b"%PDF methods")),
+            (("GET", esm + names[1]), httpx.Response(200, content=b"\xd0\xcf xls")),
+            (("GET", esm + names[2]), httpx.Response(200, content=zotero_pdf)),
+        ]
+    )
+    server(routes)
     result = cs.capture_key(
-        cs.make_client(), tmp_path, cs.KeyRequest(citation_key="ohya2005")
+        cs.make_client(), tmp_path, cs.KeyRequest(citation_key="breslow2008"), now=NOW
+    )
+    assert result.outcome == cs.SiOutcome.CAPTURED
+    assert result.route == "springer"
+    assert [(f.path, f.original_filename) for f in result.files] == [
+        ("si/si2.pdf", names[0]),
+        ("si/si3.xls", names[1]),
+    ]
+    assert result.duplicates == [f"{names[2]} = si/si1.pdf"]
+    assert (key_dir / "si" / "si1.pdf").read_bytes() == zotero_pdf
+    assert result.detail == (
+        "springer; the key also holds 1 SI files from another path: ['si/si1.pdf']"
+    )
+
+
+def test_a_key_whose_every_listed_file_is_already_held_is_present(
+    server: Any, tmp_path: Path
+) -> None:
+    doi = "10.1038/nmeth.1234"
+    held = b"%PDF same bytes"
+    zotero_si = ArtifactRecord(
+        path="si/si1.pdf",
+        role="si_pdf",
+        bytes=len(held),
+        sha256=_sha(held),
+        source="zotero:attachment:A2",
+    )
+    key_dir = _key(tmp_path, "breslow2008", doi, [zotero_si])
+    before = (key_dir / "manifest.json").read_bytes()
+    esm = (
+        "https://static-content.springer.com/esm/art%3A10.1038%2Fnmeth.1234/"
+        "MediaObjects/"
+    )
+    routes = _no_pmc("10.1038%2Fnmeth.1234")
+    routes.update(
+        [
+            _crossref(doi, {"member": "297"}),
+            (
+                ("GET", f"https://link.springer.com/article/{doi}"),
+                httpx.Response(200, text=_springer_page(doi, ["1_MOESM1_ESM.pdf"])),
+            ),
+            (("GET", esm + "1_MOESM1_ESM.pdf"), httpx.Response(200, content=held)),
+        ]
+    )
+    server(routes)
+    result = cs.capture_key(
+        cs.make_client(), tmp_path, cs.KeyRequest(citation_key="breslow2008"), now=NOW
     )
     assert result.outcome == cs.SiOutcome.PRESENT
-    assert result.detail == "holds 1 SI files from another path: ['si/si1.pdf']"
-    assert srv.seen == []
+    assert result.files == []
+    assert result.duplicates == ["1_MOESM1_ESM.pdf = si/si1.pdf"]
+    assert (key_dir / "manifest.json").read_bytes() == before
+
+
+def test_a_springer_doi_prefix_takes_the_springer_route_whatever_crossref_says(
+    server: Any,
+) -> None:
+    """Pereira 2014: JIMB moved to OUP (member 286); its ESM files still answer."""
+    doi = "10.1007/s10295-014-1519-z"
+    srv = server(
+        {
+            ("GET", f"https://link.springer.com/article/{doi}"): httpx.Response(
+                200, text=_springer_page(doi, ["10295_2014_1519_MOESM1_ESM.xlsx"])
+            )
+        }
+    )
+    client = cs.make_client()
+    route = cs.route_publisher(client, doi, {"member": "286", "publisher": "OUP"})
+    assert route.route == "springer"
+    assert route.status == cs.RouteStatus.FILES
+    assert [c.source_url for c in route.candidates] == [
+        "https://static-content.springer.com/esm/art%3A10.1007%2Fs10295-014-1519-z/"
+        "MediaObjects/10295_2014_1519_MOESM1_ESM.xlsx"
+    ]
+    assert cs.route_publisher(client, doi, None).route == "springer"
+    assert cs.SPRINGER_DOI_PREFIXES == ("10.1007/", "10.1038/", "10.1186/")
+    assert srv.seen == [("GET", f"https://link.springer.com/article/{doi}")] * 2
+
+
+AUTHOR_MANUSCRIPT_XML = b"""<article xmlns:xlink="http://www.w3.org/1999/xlink">
+<front><article-meta>
+<article-id pub-id-type="pmcid">PMC9</article-id>
+<article-id pub-id-type="manuscript-id">NIHMS1</article-id>
+</article-meta></front>
+<supplementary-material><media xlink:href="NIHMS1-supplement-1.pdf"/></supplementary-material>
+</article>"""
+
+
+def test_jats_author_manuscript_is_detected() -> None:
+    assert cs.jats_is_author_manuscript(AUTHOR_MANUSCRIPT_XML) is True
+    assert cs.jats_is_author_manuscript(TWO_FILES_XML) is False
+
+
+def test_an_author_manuscript_answer_still_runs_the_publisher_route(
+    server: Any, tmp_path: Path
+) -> None:
+    """Kitzman 2015: PMC holds the NIHMS supplements; Springer lists an ESM xlsx."""
+    doi = "10.1000/abc"
+    _key(tmp_path, "kitzman2015", doi)
+    routes = _pmc_routes(
+        {"NIHMS1-supplement-1.pdf": b"%PDF nihms"}, AUTHOR_MANUSCRIPT_XML
+    )
+    esm = "https://static-content.springer.com/esm/art%3A10.1000%2Fabc/MediaObjects/"
+    routes.update(
+        [
+            _crossref(doi, {"member": "297"}),
+            (
+                ("GET", f"https://link.springer.com/article/{doi}"),
+                httpx.Response(200, text=_springer_page(doi, ["1_MOESM306_ESM.xlsx"])),
+            ),
+            (("GET", esm + "1_MOESM306_ESM.xlsx"), httpx.Response(200, content=b"PK")),
+        ]
+    )
+    server(routes)
+    result = cs.capture_key(
+        cs.make_client(), tmp_path, cs.KeyRequest(citation_key="kitzman2015"), now=NOW
+    )
+    assert result.routes_tried == ["pmc_cloud:files", "springer:files"]
+    assert result.route == "springer"
+    assert [(f.path, f.original_filename) for f in result.files] == [
+        ("si/si1.xlsx", "1_MOESM306_ESM.xlsx")
+    ]
+
+
+def _springer_key_with_dead_esm(
+    tmp_path: Path, failure: httpx.Response
+) -> tuple[Path, str, dict[tuple[str, str], httpx.Response]]:
+    doi = "10.1186/s2"
+    key_dir = _key(tmp_path, "dead2012", doi)
+    url = (
+        "https://static-content.springer.com/esm/art%3A10.1186%2Fs2/MediaObjects/"
+        "1_MOESM1_ESM.xlsx"
+    )
+    routes = _no_pmc("10.1186%2Fs2")
+    routes.update(
+        [
+            (
+                ("GET", f"https://link.springer.com/article/{doi}"),
+                httpx.Response(200, text=_springer_page(doi, ["1_MOESM1_ESM.xlsx"])),
+            ),
+            (("GET", url), failure),
+            _crossref(doi, {"member": "297"}),
+        ]
+    )
+    return key_dir, url, routes
+
+
+def test_a_dead_supplement_url_is_read_from_its_archived_copy(
+    server: Any, tmp_path: Path
+) -> None:
+    key_dir, url, routes = _springer_key_with_dead_esm(tmp_path, httpx.Response(404))
+    ts = "20231123121452"
+    data = b"PK\x03\x04 the tables"
+    routes.update([_cdx(url, [(ts, url)]), _capture(ts, url, data)])
+    srv = server(routes)
+    request = cs.KeyRequest(citation_key="dead2012")
+    result = cs.capture_key(cs.make_client(), tmp_path, request, now=NOW)
+    assert result.outcome == cs.SiOutcome.CAPTURED
+    assert [(f.path, f.archive_snapshot, f.sha256) for f in result.files] == [
+        ("si/si1.xlsx", ts, _sha(data))
+    ]
+    assert result.detail is not None
+    assert result.detail.endswith(
+        f"1_MOESM1_ESM.xlsx from the archived copy of {url} (capture {ts})"
+    )
+    assert (key_dir / "si" / "si1.xlsx").read_bytes() == data
+    record = json.loads((key_dir / "manifest.json").read_text())["files"][-1]
+    assert record["original_filename"] == "1_MOESM1_ESM.xlsx"
+    assert record["retrieval"] == {
+        "method": "internet_archive",
+        "source_url": f"https://web.archive.org/web/{ts}id_/{url}",
+        "retriever": "torchcell.literature.retrieve.internet_archive",
+        "params": {"url": url, "timestamp": ts},
+        "sha256": _sha(data),
+        "retrieved_at": NOW,
+        "last_check": None,
+    }
+    # a rerun counts the archived record as the file and asks the archive nothing
+    srv.seen.clear()
+    again = cs.capture_key(cs.make_client(), tmp_path, request, now=NOW)
+    assert again.outcome == cs.SiOutcome.PRESENT
+    assert again.already_recorded == 1
+    assert [u for _, u in srv.seen if "archive.org" in u or u == url] == []
+
+
+def test_a_dns_failure_is_dead_too_and_an_html_stub_is_never_stored(
+    server: Any, tmp_path: Path
+) -> None:
+    key_dir, url, routes = _springer_key_with_dead_esm(tmp_path, httpx.Response(200))
+    ts = "20220122000000"
+    routes.update(
+        [
+            _cdx(url, [(ts, url)]),
+            _capture(ts, url, b"<!DOCTYPE html><html>Moved</html>", "text/html"),
+        ]
+    )
+    srv = server(routes)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == url:
+            raise httpx.ConnectError("[Errno -2] Name or service not known")
+        return routes[(request.method, str(request.url))]
+
+    srv.handler = handler
+    result = cs.capture_key(
+        cs.make_client(), tmp_path, cs.KeyRequest(citation_key="dead2012"), now=NOW
+    )
+    assert result.outcome == cs.SiOutcome.MANUAL
+    assert result.files == []
+    assert len(result.unretrieved) == 1
+    assert result.unretrieved[0].startswith(
+        f"1_MOESM1_ESM.xlsx ({url}; no connection: [Errno -2] Name or service not "
+        "known; archived copy rejected: capture of"
+    )
+    assert not (key_dir / "si").exists()
+
+
+def test_a_dead_url_the_archive_never_captured_is_named(
+    server: Any, tmp_path: Path
+) -> None:
+    _, url, routes = _springer_key_with_dead_esm(tmp_path, httpx.Response(404))
+    routes.update([_cdx(url, [])])
+    server(routes)
+    result = cs.capture_key(
+        cs.make_client(), tmp_path, cs.KeyRequest(citation_key="dead2012"), now=NOW
+    )
+    assert result.outcome == cs.SiOutcome.MANUAL
+    assert result.unretrieved == [
+        f"1_MOESM1_ESM.xlsx ({url}; HTTP 404; the archive holds no capture)"
+    ]
+    assert result.manual_url == url
+
+
+def test_a_blocked_supplement_page_is_read_from_its_archived_copy(
+    server: Any, tmp_path: Path
+) -> None:
+    doi = "10.1128/aem.01665-20"
+    key_dir = _key(tmp_path, "thompson2020", doi)
+    page = f"https://journals.asm.org/doi/suppl/{doi}"
+    f1 = f"https://journals.asm.org/doi/suppl/{doi}/suppl_file/aem.01665-20-s0001.pdf"
+    f2 = f"https://journals.asm.org/doi/suppl/{doi}/suppl_file/aem.01665-20-s0002.xlsx"
+    listing = (
+        f"<html>{doi}"
+        f'<a href="/doi/suppl/{doi}/suppl_file/aem.01665-20-s0001.pdf">S1</a>'
+        f'<a href="/doi/suppl/{doi}/suppl_file/aem.01665-20-s0002.xlsx">S2</a></html>'
+    ).encode()
+    routes = _no_pmc("10.1128%2Faem.01665-20")
+    routes.update(
+        [
+            _crossref(doi, {"member": "235", "publisher": "ASM"}),
+            (("GET", page), httpx.Response(403, text="Just a moment...")),
+            _cdx(page, [("20210101000000", page), ("20240101000000", page)]),
+            _capture("20240101000000", page, listing, "text/html"),
+            _cdx(f1, [("20220202000000", f1)]),
+            _capture("20220202000000", f1, b"%PDF s1", "application/pdf"),
+            _cdx(f2, []),
+        ]
+    )
+    server(routes)
+    result = cs.capture_key(
+        cs.make_client(), tmp_path, cs.KeyRequest(citation_key="thompson2020"), now=NOW
+    )
+    assert result.routes_tried == ["pmc_cloud:not_found", "asm:manual", "archive:files"]
+    assert result.outcome == cs.SiOutcome.PARTIAL
+    assert result.route == "archive"
+    assert [(f.path, f.archive_snapshot) for f in result.files] == [
+        ("si/si1.pdf", "20220202000000")
+    ]
+    assert result.unretrieved == [f"aem.01665-20-s0002.xlsx ({f2}; not archived)"]
+    assert result.manual_url == page
+    assert result.detail == (
+        f"capture 20240101000000 of {page} lists 2 files, 1 archived"
+    )
+    assert (key_dir / "si" / "si1.pdf").read_bytes() == b"%PDF s1"
+
+
+def test_a_publisher_with_no_listing_page_is_not_sent_to_the_archive(
+    server: Any, tmp_path: Path
+) -> None:
+    doi = "10.1093/nar/x"
+    _key(tmp_path, "oup2020", doi)
+    routes = _no_pmc("10.1093%2Fnar%2Fx")
+    routes.update([_crossref(doi, {"member": "286", "publisher": "OUP"})])
+    srv = server(routes)
+    result = cs.capture_key(
+        cs.make_client(), tmp_path, cs.KeyRequest(citation_key="oup2020")
+    )
+    assert result.outcome == cs.SiOutcome.MANUAL
+    assert result.routes_tried == ["pmc_cloud:not_found", "publisher:manual"]
+    assert [u for _, u in srv.seen if "archive.org" in u] == []
 
 
 def test_missing_key_dir_or_manifest_is_no_mirror_dir(
@@ -1224,3 +1591,65 @@ def test_a_429_from_the_id_converter_no_longer_fails_the_key(
     assert result.manual_url == "https://doi.org/10.1000/abc"
     assert srv.seen.count(("GET", IDCONV_URL)) == 2
     assert clock.sleeps == [2.0]
+
+
+def test_foreign_si_counts_only_files_directly_under_si() -> None:
+    """Older manifests (Breslow 2008's) record OCR figures with the si_data role."""
+
+    def rec(path: str, original: str | None = None) -> ArtifactRecord:
+        return ArtifactRecord(
+            path=path,
+            role="si_data" if path.endswith(".jpg") else _role_for(path),
+            bytes=1,
+            sha256=_sha(path.encode()),
+            source="zotero:attachment:A2",
+            original_filename=original,
+        )
+
+    manifest = Manifest(
+        citation_key="k",
+        files=[
+            rec("si/si1.pdf"),
+            rec("si/si2.xlsx", original="MOESM1_ESM.xlsx"),
+            rec("si/images/si1/fig.jpg"),
+        ],
+    )
+    assert cs.foreign_si(manifest) == ["si/si1.pdf"]
+
+
+def test_an_archived_page_whose_files_were_never_captured_names_them(
+    server: Any, tmp_path: Path
+) -> None:
+    doi = "10.1002/yea.3927"
+    _key(tmp_path, "brettner2024", doi)
+    page = f"https://onlinelibrary.wiley.com/doi/full/{doi}"
+    f1 = (
+        "https://onlinelibrary.wiley.com/action/downloadSupplement"
+        "?doi=10.1002%2Fyea.3927&file=yea3927-sup-0002-tables2.xlsx"
+    )
+    listing = (
+        f'<html>{doi}<a href="/action/downloadSupplement?doi=10.1002%2Fyea.3927'
+        '&amp;file=yea3927-sup-0002-tables2.xlsx">S2</a></html>'
+    ).encode()
+    routes = _no_pmc("10.1002%2Fyea.3927")
+    routes.update(
+        [
+            _crossref(doi, {"member": "311", "publisher": "Wiley"}),
+            (("GET", page), httpx.Response(403, text="Just a moment...")),
+            _cdx(page, [("20240202085009", page)]),
+            _capture("20240202085009", page, listing, "text/html"),
+            _cdx(f1, []),
+        ]
+    )
+    server(routes)
+    result = cs.capture_key(
+        cs.make_client(), tmp_path, cs.KeyRequest(citation_key="brettner2024")
+    )
+    assert result.outcome == cs.SiOutcome.MANUAL
+    assert result.routes_tried == [
+        "pmc_cloud:not_found",
+        "wiley:manual",
+        "archive:not_found",
+    ]
+    assert result.manual_url == page
+    assert result.unretrieved == [f"yea3927-sup-0002-tables2.xlsx ({f1}; not archived)"]

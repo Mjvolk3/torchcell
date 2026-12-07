@@ -7,8 +7,8 @@
 Each record is one (released Web Table A row, agent) pair. The genotype is gene-keyed,
 so it serves as a ``genotype`` node plus a ``perturbation`` node and the edge between
 them. The condition is an ``environment`` on solid YPD with one ``environment
-perturbation`` node per agent edit (camptothecin carries two: the drug and the
-HEPES-buffered pH). The reference is the wild type on the same treated plate, so the
+perturbation`` node per agent edit (camptothecin carries three: the drug, the
+buffered pH and the 25 mM HEPES). The reference is the wild type on the same treated plate, so the
 reference environment carries the same perturbation nodes. The readout is an
 ``environment response phenotype`` whose ``category_label`` is the released grade
 symbol and whose ``environment_response`` is its ordinal rank.

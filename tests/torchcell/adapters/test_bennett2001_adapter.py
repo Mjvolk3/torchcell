@@ -99,14 +99,14 @@ def test_every_agent_plate_is_the_shared_solid_ypd_node() -> None:
 
 
 def test_perturbation_nodes_per_agent() -> None:
-    """One environment edit per agent, two for camptothecin (drug + buffered pH)."""
+    """One environment edit per agent, three for camptothecin (drug, pH, HEPES)."""
     counts = {agent: len(b.agent_perturbations(agent)) for agent in _AGENTS}
     assert counts == {
         "gamma_ray": 1,
         "bleomycin": 1,
         "mms": 1,
         "hydroxyurea": 1,
-        "camptothecin": 2,
+        "camptothecin": 3,
         "uv": 1,
     }
 

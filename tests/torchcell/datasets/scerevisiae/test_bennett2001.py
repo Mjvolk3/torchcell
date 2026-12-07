@@ -334,9 +334,9 @@ def test_each_compound_carries_its_footnote_dose(
     assert (drug.concentration.value, drug.concentration.unit) == (value, unit)
 
 
-def test_camptothecin_plates_carry_the_hepes_ph() -> None:
+def test_camptothecin_plates_carry_the_hepes_ph_and_the_buffer() -> None:
     perturbations = m.agent_perturbations("camptothecin")
-    assert len(perturbations) == 2
+    assert len(perturbations) == 3
     ph = perturbations[1]
     assert type(ph) is EnvironmentPhysicalPerturbation
     assert ph.factor is PhysicalFactor.ph
@@ -344,12 +344,19 @@ def test_camptothecin_plates_carry_the_hepes_ph() -> None:
     assert (ph.magnitude.value, ph.magnitude.unit) == (7.2, ConcentrationUnit.ph)
     assert ph.agent is not None
     assert ph.agent.name == "HEPES"
+    buffer = perturbations[2]
+    assert type(buffer) is SmallMoleculePerturbation
+    assert buffer.compound.name == "HEPES"
+    assert (buffer.concentration.value, buffer.concentration.unit) == (
+        25.0,
+        ConcentrationUnit.millimolar,
+    )
     assert [len(m.agent_perturbations(s["agent"])) for s in m.AGENT_SPECS] == [
         1,
         1,
         1,
         1,
-        2,
+        3,
         1,
     ]
 
@@ -581,14 +588,14 @@ def test_verify_quotes_needs_every_quote_verbatim(
     for sourced in m.SOURCED_VALUES.values():
         assert sourced.provenance.citation_key == m.CITATION_KEY
         by_file[sourced.provenance.source_uri].append(sourced.quote)
-    assert (len(by_file[m.PAPER_MD]), len(by_file[m.SI_MD_REL])) == (5, 9)
+    assert (len(by_file[m.PAPER_MD]), len(by_file[m.SI_MD_REL])) == (6, 9)
     paper = "\n".join(by_file[m.PAPER_MD]).encode("utf-8")
     si = "\n".join(by_file[m.SI_MD_REL]).encode("utf-8")
     (library / m.PAPER_MD).write_bytes(paper)
     (library / m.SI_MD_REL).write_bytes(si)
     monkeypatch.setattr(m, "PAPER_MD_SHA256", _sha(paper))
     monkeypatch.setattr(m, "SI_MD_SHA256", _sha(si))
-    assert m.verify_quotes() == 14
+    assert m.verify_quotes() == 15
 
     truncated = "\n".join(by_file[m.PAPER_MD][1:]).encode("utf-8")
     (library / m.PAPER_MD).write_bytes(truncated)
@@ -705,10 +712,28 @@ def test_named_rows_of_the_released_table_match_the_paper() -> None:
 
 
 @pytest.mark.data
+def test_the_three_table2_disagreements_are_stored_as_web_table_a_prints_them() -> None:
+    """Table 2 puts these three genes on the sensitive side; Web Table A prints '='."""
+    by_label = {row.label: row for row in _real_table().rows}
+    assert {
+        (label, agent): by_label[label].calls[agent]
+        for label, agent in m.TABLE2_DISAGREEMENTS
+    } == m.TABLE2_DISAGREEMENTS
+    assert m.TABLE2_DISAGREEMENTS == {
+        ("RAD9", "uv"): "=",
+        ("RAD17", "mms"): "=",
+        ("NUP188", "mms"): "=",
+    }
+    # Counted as 'S', the two MMS cells give exactly the printed MMS totals.
+    mms = Counter(row.calls["mms"] for row in _real_table().rows)
+    assert (mms["S"] + 2, mms["="] - 2) == (26, 63)
+
+
+@pytest.mark.data
 def test_every_sourced_quote_is_verbatim_in_the_pinned_ocr() -> None:
     data_root = os.environ.get("DATA_ROOT")
     if data_root is None:
         pytest.skip("DATA_ROOT is not set")
     if not Path(data_root, m.LIBRARY_MIRROR_REL, m.PAPER_MD).is_file():
         pytest.skip("the library mirror is not present")
-    assert m.verify_quotes(data_root) == 14
+    assert m.verify_quotes(data_root) == 15

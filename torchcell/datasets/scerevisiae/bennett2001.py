@@ -23,7 +23,13 @@ exception. Four of the 24 printed totals are not the sum of the table's own rows
 against the page images of the PDF (``si/images/si1/page_*_table_*.jpg``, 2026-12-06)
 and agree with the OCR, so the difference is in the printed totals, not in the OCR. The
 rows are stored as released and the four differences are written to the build ledger;
-any other difference refuses the build.
+any other difference refuses the build. The article's Table 2 is a second check: it
+puts each of the 130 radiation-sensitive genes in one sensitive/resistant profile over
+the five cross-agents, and 647 of those 650 calls agree with the rows. The three that
+do not (``TABLE2_DISAGREEMENTS``: RAD9 UV, RAD17 MMS, NUP188 MMS) print ``=`` on the
+page image, and the two MMS cells are exactly the MMS totals discrepancy, so the totals
+appear to have been counted from Table 2's calls. The rows are stored as Web Table A
+prints them.
 
 RECORD = one (released row x agent) ``EnvironmentResponseExperiment``: 138 rows x 6
 agents = 828 records, the wild-type-level ``=`` calls included (a measured call, not an
@@ -38,8 +44,9 @@ that scale, so its rank is ``None``; its category is ``mildly_reduced`` (a growt
 short of the ``S`` grade) and the symbol stays verbatim on ``category_label``. The
 reference is the wild type on the same treated plate, the table's ``=``.
 
-ENVIRONMENT -- the shared ``media.YPD_AGAR`` plus one typed perturbation per agent
-(``AGENT_SPECS``). The gamma dose is released as an absorbed dose (80 Krads) with its
+ENVIRONMENT -- the shared ``media.YPD_AGAR`` (``_MEDIA``: YPD plates in the Fig. 1
+legend, to which footnotes e-i defer) plus the typed perturbations of each agent
+(``AGENT_SPECS``; camptothecin carries the drug, the pH 7.2 and the 25 mM HEPES). The gamma dose is released as an absorbed dose (80 Krads) with its
 dose rate (2.5 Krad/min); ``PhysicalExposurePerturbation`` has no absorbed-dose field,
 so the record carries the exposure time those two stated numbers fix (32 min = 1,920 s)
 and the dose and source verbatim in ``source_description``. UV is a fluence (60 J/m2).
@@ -225,6 +232,16 @@ _GAMMA_DOSE = _paper(
     "PhysicalExposurePerturbation and rides verbatim in source_description",
 )
 
+_MEDIA = _paper(
+    "YPD_AGAR",
+    "serially diluted (left to right) by 5-fold dilutions in YPD medium, replica "
+    "plated to YPD plates",
+    note="the Fig. 1 legend states YPD plates for the gamma-ray grades. The five other "
+    "agents defer to it: each of Web Table A footnotes e-i ends '(sensitivity defined "
+    "as above)', i.e. footnote d's 'dilution replica plating and irradiation (see Fig. "
+    "1)'. No other plate medium is named for any agent",
+)
+
 _ASSAY = _paper(
     AssayType.spot_dilution,
     "Putative $\\gamma$ -ray–sensitive mutants were confirmed by: (i) replica-plating "
@@ -313,6 +330,7 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
     "ploidy": _PLOIDY,
     "labels": _LABELS,
     "gamma_dose": _GAMMA_DOSE,
+    "media": _MEDIA,
     "assay": _ASSAY,
     "fig1": _FIG1,
     "scale": _SCALE,
@@ -340,6 +358,18 @@ AUTHOR_TOTALS_DISCREPANCIES: dict[tuple[str, str], tuple[int, int]] = {
     ("gamma_ray", "S"): (59, 60),
     ("mms", "S"): (24, 26),
     ("mms", "= (or S/R)"): (65, 63),
+}
+
+#: (row label, agent) -> the call Web Table A prints, for the three of 650 binary calls
+#: (130 radiation-sensitive rows x 5 cross-agents) where the article's Table 2 places
+#: the gene in a profile that calls the other side ('S' there, '=' here). The three
+#: cells were read on the PDF page image (``si/images/si1/page_0_table_1.jpg``) and
+#: print '=', so the rows are stored as released. The two MMS cells are exactly the
+#: MMS totals discrepancy: counted as 'S' they give the printed S 26 and '=' 63.
+TABLE2_DISAGREEMENTS: dict[tuple[str, str], str] = {
+    ("RAD9", "uv"): "=",
+    ("RAD17", "mms"): "=",
+    ("NUP188", "mms"): "=",
 }
 
 MEASUREMENT_UNITS = (
@@ -630,6 +660,14 @@ def agent_perturbations(agent: str) -> list[Any]:
                     value=_CAMP.value["ph"], unit=ConcentrationUnit.ph
                 ),
                 agent=resolved_compound("HEPES"),
+            ),
+            # The buffer at its stated amount, as Nichols 2011 stores a named buffer
+            # beside the pH it sets.
+            SmallMoleculePerturbation(
+                compound=resolved_compound("HEPES"),
+                concentration=Concentration(
+                    value=_CAMP.value["hepes_mm"], unit=ConcentrationUnit.millimolar
+                ),
             ),
         ]
     raise KeyError(agent)

@@ -357,6 +357,10 @@ def _pins_from_constants(
         "ProteinFoldChangeTkach2012Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
         "ProteomeXia2022Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "SegregantGrowthBloom2013Dataset": lambda: dict(m.RAW_FILES),
+        "DnaDamageSensitivityBennett2001Dataset": lambda: {
+            m.SI_PDF: m.SI_PDF_SHA256,
+            m.SI_MD: m.SI_MD_SHA256,
+        },
         "ProteinTurnoverChristiano2014Dataset": lambda: {
             m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256
         },

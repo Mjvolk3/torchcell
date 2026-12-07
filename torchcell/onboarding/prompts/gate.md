@@ -64,6 +64,17 @@ inventory the release from the paper and the public deposits. Return `blocked`
 with `needs-manual-download` only when the per-record values, or a value the gate
 needs, live in that supplement; name its URL and the mirror folder in the blocker.
 
+A file that exists as an Internet Archive capture of a URL the paper or its SI
+names (the evidence sweep marks such a URL "dead, archived") is NOT a manual
+download: the raw stage fetches it by script, sha256-pinned, with
+`python -m torchcell.literature.wayback fetch`. Do not block on it. Check that
+the capture really holds the file (`python -m torchcell.literature.wayback
+lookup <url>` lists captures; the file itself, not only the page that links to
+it), name the URL and capture in `summary` for the raw stage, and let the
+verdict stand with G3 unmeasured. Block with `needs-manual-download` only for a
+file that no script can reach: a login, a CAPTCHA or proof-of-work page, or a
+source with no capture.
+
 The "Evidence sweep" section at the end of this prompt is what code found in the
 mirror, the deposits and YeastPhenome before you started. A `blocked` result
 tagged `no-per-record-data` names every lead it lists by id (`EV1`, ...) in a

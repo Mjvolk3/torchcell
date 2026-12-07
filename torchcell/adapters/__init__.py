@@ -33,6 +33,9 @@ from .banerjee2025_proteome_adapter import (
 from .baryshnikova2010_adapter import (
     SmfBaryshnikova2010Adapter as SmfBaryshnikova2010Adapter,
 )
+from .bennett2001_adapter import (
+    DnaDamageSensitivityBennett2001Adapter as DnaDamageSensitivityBennett2001Adapter,
+)
 from .blank2005_flux_adapter import FluxBlank2005Adapter as FluxBlank2005Adapter
 from .bloom2019_adapter import Bloom2019Adapter as Bloom2019Adapter
 from .boocock2025_adapter import Boocock2025Adapter as Boocock2025Adapter
@@ -737,6 +740,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+bennett2001_adapters = ["DnaDamageSensitivityBennett2001Adapter"]
+
 bloom2013_adapters = ["SegregantGrowthBloom2013Adapter"]
 
 brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
@@ -945,6 +950,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + bennett2001_adapters
     + bloom2013_adapters
     + brogaard2012_adapters
     + christiano2014_adapters

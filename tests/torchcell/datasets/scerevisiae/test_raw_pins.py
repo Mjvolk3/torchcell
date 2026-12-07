@@ -278,9 +278,6 @@ def _pins_from_constants(
             for name in TENGOLICS_CLASSES
         },
         "DegronChemicalInteractionGameiro2025Dataset": lambda: {m.S4_NAME: m.S4_SHA256},
-        "MetaboliteZelezniak2018Dataset": lambda: {
-            m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
-        },
         "ProteinAbundanceNativeprGfpWeill2018Dataset": lambda: {
             m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256
         },
@@ -360,6 +357,9 @@ def _pins_from_constants(
         "DnaDamageSensitivityBennett2001Dataset": lambda: {
             m.SI_PDF: m.SI_PDF_SHA256,
             m.SI_MD: m.SI_MD_SHA256,
+        },
+        "MetaboliteZelezniak2018Dataset": lambda: {
+            m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
         "ProteinTurnoverChristiano2014Dataset": lambda: {
             m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256

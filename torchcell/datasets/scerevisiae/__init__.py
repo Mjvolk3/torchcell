@@ -17,6 +17,9 @@ from .aulakh2025 import (
     EnvMetalDepletionFitnessAulakh2025Dataset as EnvMetalDepletionFitnessAulakh2025Dataset,
 )
 from .baryshnikova2010 import SmfBaryshnikova2010Dataset as SmfBaryshnikova2010Dataset
+from .bennett2001 import (
+    DnaDamageSensitivityBennett2001Dataset as DnaDamageSensitivityBennett2001Dataset,
+)
 from .blank2005 import FluxBlank2005Dataset as FluxBlank2005Dataset
 from .bloom2013 import (
     SegregantGrowthBloom2013Dataset as SegregantGrowthBloom2013Dataset,
@@ -398,6 +401,8 @@ aulakh_datasets = [
     "EnvMetalDepletionEffectAulakh2025Dataset",
 ]
 
+bennett2001_datasets = ["DnaDamageSensitivityBennett2001Dataset"]
+
 blank_datasets = ["FluxBlank2005Dataset"]
 
 bloom2013_datasets = ["SegregantGrowthBloom2013Dataset"]
@@ -528,6 +533,7 @@ __all__ = (
     + weinberg2016_datasets
     + yoshikawa_datasets
     + aulakh_datasets
+    + bennett2001_datasets
     + blank_datasets
     + bloom2013_datasets
     + brauer2008_datasets

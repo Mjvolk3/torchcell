@@ -2742,6 +2742,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "degron_growth_valenti2025": 15447,
         "dms_hsp90_flynn2020": 102259,
         "dms_ubiquitin_mavor2016": 7007,
+        "dna_damage_sensitivity_bennett2001": 828,
         "dun1_sdl_confirmation_douglas2012": 84,
         "env_chemgen_mira2010": 636,
         "env_metal_depletion_effect_aulakh2025": 80833,
@@ -2916,7 +2917,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 15  # METABOLITE_DATASETS
         + 21  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
-        + 36  # ENVIRONMENT_RESPONSE_DATASETS
+        + 37  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

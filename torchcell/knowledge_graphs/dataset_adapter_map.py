@@ -63,6 +63,7 @@ from torchcell.adapters import (
     DmMicroarraySameith2015Adapter,
     DmsHsp90Flynn2020Adapter,
     DmsUbiquitinMavor2016Adapter,
+    DnaDamageSensitivityBennett2001Adapter,
     DoublingTimeCaglar2017Adapter,
     DoublingTimeDeChiara2022Adapter,
     Douglas2012BarflexColonySizeAdapter,
@@ -448,6 +449,9 @@ from torchcell.datasets.scerevisiae.aulakh2025 import (
     EnvMetalDepletionFitnessAulakh2025Dataset,
 )
 from torchcell.datasets.scerevisiae.baryshnikova2010 import SmfBaryshnikova2010Dataset
+from torchcell.datasets.scerevisiae.bennett2001 import (
+    DnaDamageSensitivityBennett2001Dataset,
+)
 from torchcell.datasets.scerevisiae.blank2005 import FluxBlank2005Dataset
 from torchcell.datasets.scerevisiae.bloom2013 import SegregantGrowthBloom2013Dataset
 from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
@@ -754,6 +758,7 @@ dataset_adapter_map: dict[type, type] = {
     DegronGrowthValenti2025Dataset: DegronGrowthValenti2025Adapter,
     DmsHsp90Flynn2020Dataset: DmsHsp90Flynn2020Adapter,
     DmsUbiquitinMavor2016Dataset: DmsUbiquitinMavor2016Adapter,
+    DnaDamageSensitivityBennett2001Dataset: DnaDamageSensitivityBennett2001Adapter,
     Douglas2012BarflexColonySizeDataset: Douglas2012BarflexColonySizeAdapter,
     Douglas2012BarflexOverexpressionDataset: Douglas2012BarflexOverexpressionAdapter,
     Douglas2012Dun1SdlConfirmationDataset: Douglas2012Dun1SdlConfirmationAdapter,

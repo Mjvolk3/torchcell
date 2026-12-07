@@ -4252,6 +4252,39 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "dna_damage_sensitivity_bennett2001": {
+        "root": "data/torchcell/dna_damage_sensitivity_bennett2001",
+        # Web Table A: 138 released rows x 6 agent columns = 828 ordinal grades, one
+        # record per (row, agent); the two G2/M checkpoint columns (276 cells) are
+        # counted in preprocess/dropped_records.json and not stored.
+        "expected_count": 828,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/bennettGenesRequiredIonizing2001/si/si1.pdf "
+                "(raw mirror; Web Table A, read from the pinned MinerU OCR si/si1.md)"
+            ),
+            citation_key="bennettGenesRequiredIonizing2001",
+            sha256="c50662a3f2f761d0cb46324b663c877e645b95884e9af1259780752e93e8bd48",
+            method=(
+                "Web Table A parsed from the pinned MinerU OCR of the supplementary PDF "
+                "and checked against the table's own totals row. Homozygous diploid "
+                "deletion strains replica plated to solid YPD carrying one of six "
+                "DNA-damaging agents (gamma rays, bleomycin, MMS, hydroxyurea, "
+                "camptothecin, UV); the released grade symbol (=, S, SS, SSS, S/R) is "
+                "kept verbatim on category_label and its rank (0-3; S/R has no rank) on "
+                "environment_response, MeasurementType.ordinal. The reference is the "
+                "wild-type diploid on the same treated plate (the table's '='), rank 0. "
+                "n_samples and sample_unit are not_reported_by_primary ProvenanceGaps; "
+                "temperature is stated for the gamma plates only and is a typed gap "
+                "for the other five agents. Row labels are stored as released"
+            ),
+            page=(
+                "Nat Genet 2001 29:426-434 (doi:10.1038/ng778); Web Table A; "
+                "si1.md sha256=38e151f139500bd6476ea8da0aad59e7c046fd859358cb3a97d22459441d0907"
+            ),
+        ),
+    },
     "dun1_sdl_confirmation_douglas2012": {
         "root": "data/torchcell/dun1_sdl_confirmation_douglas2012",
         # Table S14 releases two confirmation assays of the dun1 hits side by side:

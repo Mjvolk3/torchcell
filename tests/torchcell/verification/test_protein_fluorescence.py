@@ -34,7 +34,7 @@ def _record(
         "n_samples": n,
         "sample_unit": None if n is None else "cell",
         "quantity": "mean_intensity_per_cell",
-        "tagged_gene": gene,
+        "tagged_protein": gene,
         "reporter_gene": "eGFP",
         "readout": "microscopy_fluorescence",
         "signal_units": UNITS,
@@ -43,7 +43,7 @@ def _record(
     control = {
         "protein_fluorescence": 146.0,
         "quantity": "mean_intensity_per_cell",
-        "tagged_gene": None,
+        "tagged_protein": None,
         "reporter_gene": "eGFP",
         "readout": "microscopy_fluorescence",
         "signal_units": UNITS,
@@ -157,7 +157,7 @@ def test_released_values_names_a_drifted_center_spread_or_count() -> None:
         assert not result.passed
         assert result.details["drifted"] == [
             {
-                "tagged_gene": "YAL001C",
+                "tagged_protein": "YAL001C",
                 "stored": (300.0, 25.0, 40),
                 "released": released,
             }
@@ -192,13 +192,13 @@ def test_reference_must_be_the_untagged_control_of_the_same_reading() -> None:
         [_record(), _record("YBR002C")]
     ).passed
     tagged = _record()
-    tagged["reference"]["phenotype_reference"]["tagged_gene"] = "YAL001C"
+    tagged["reference"]["phenotype_reference"]["tagged_protein"] = "YAL001C"
     other_quantity = _record()
     other_quantity["reference"]["phenotype_reference"]["quantity"] = (
         "total_intensity_per_cell"
     )
     untagged_record = _record()
-    untagged_record["experiment"]["phenotype"]["tagged_gene"] = None
+    untagged_record["experiment"]["phenotype"]["tagged_protein"] = None
     result = pf.l3_reference_is_the_untagged_control(
         [_record(), tagged, other_quantity, untagged_record]
     )

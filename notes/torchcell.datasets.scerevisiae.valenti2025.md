@@ -46,3 +46,16 @@ Follow-ups for the owner:
 - The MitoTracker intensities and the mitochondria count (15,507 values) have no served leaf; storing them needs a new phenotype leaf (a dye signal and an organelle count with per-cell SD and n).
 - Every fluorescence record states SD complete, the imaging medium. The microscopy cultures grew overnight in YPD with antibiotics and 4 h in a YPD back-dilution first, and the 24 h induced arm spent 20 of its 24 h in that YPD back-dilution with 5-Ph-IAA. `Environment` holds one medium, and `CultureEnvironment.pre_culture` would carry the YPD log-phase step but not a medium change inside the induction; the loader docstring now says so.
 - The 24 h cells were stained with 50 nM MitoTracker Orange CMTMRos for 15 min before imaging; the stain is described in the docstring and not typed in the environment.
+
+## 2026.12.07 - Owner ruling: one fusion-fluorescence leaf
+
+Owner ruling of 2026-12-07 (schema audit finding P1): the fluorescence of a fluorescent-protein fusion gets one leaf, `ProteinFluorescencePhenotype`, and every dataset uses it. Fluorescence is never written into the served mass-spectrometry leaf `ProteinAbundancePhenotype`.
+
+Changes on this branch:
+
+- `tagged_gene` is renamed `tagged_protein`, the name every leaf uses. It stays `str | None`: this release has a record with no fusion, the reference record of each imaging session, which reads the non-fluorescent control strain YMS3553.
+- The leaf gains the fields of pull request #1471's `GfpFluorescenceAbundancePhenotype` that it lacked: `replicate_id` (`str | None`) and the released ratio triple `fold_change` (`float | None`), `fold_change_scale` (`FoldChangeScale | None`) and `fold_change_reference_basis` (`str | None`), set together or not at all. Valenti 2025 releases none of them, so all four are None on its 41,342 records.
+- A `sample_sd` over cells requires `sample_unit` but no longer `n_samples`, so a release that prints the spread without a cell count (Breker 2013) fits; the derived standard error then stays None.
+- The adapter projection, the graph yaml and the verifier follow the rename and carry the four new properties.
+
+Record counts are unchanged (15,447 growth records, 41,342 fluorescence records). The dev store of `ProteinFluorescenceValenti2025Dataset` built on 2026-12-06 holds the old field name, so the L0-L4 table above describes a store that must be rebuilt with `--retire-existing --verify` before it is read again.

@@ -24,7 +24,7 @@ so what is left to verify is what a single record cannot show:
    ``reporter_gene``, its ``readout`` and its ``quantity``, so two sessions' numbers
    are never compared without knowing the instrument settings; and
    ``reference_is_the_untagged_control`` -- the reference carries no fusion
-   (``tagged_gene`` None) and reads the same quantity, reporter channel and readout as
+   (``tagged_protein`` None) and reads the same quantity, reporter channel and readout as
    the record, which is what makes it the autofluorescence floor of that session.
 5. The shared record rules (:class:`torchcell.verification.common.SharedRecordRules`):
    media, compound identity and gap census, plus the genome-reference rules (gene
@@ -70,7 +70,7 @@ def reading_key(record: Record) -> ReadingKey:
     experiment = record["experiment"]
     phenotype = experiment["phenotype"]
     return (
-        str(phenotype["tagged_gene"]),
+        str(phenotype["tagged_protein"]),
         str(phenotype["quantity"]),
         str(phenotype["signal_units"]),
         environment_signature(experiment["environment"]),
@@ -137,7 +137,7 @@ def l2_uncertainty_over_cells(records: Iterable[Record]) -> LevelResult:
             and phenotype.get("sample_unit") is not None
         )
         if not complete and len(bad) < 20:
-            bad.append(str(phenotype.get("tagged_gene")))
+            bad.append(str(phenotype.get("tagged_protein")))
     return LevelResult(
         level=Level.L2,
         name="uncertainty_over_cells",
@@ -188,7 +188,11 @@ def l2_released_values(
         if match is None:
             if len(drifted) < 20:
                 drifted.append(
-                    {"tagged_gene": key[0], "stored": stored, "released": candidates[0]}
+                    {
+                        "tagged_protein": key[0],
+                        "stored": stored,
+                        "released": candidates[0],
+                    }
                 )
             continue
         candidates.pop(match)
@@ -270,14 +274,14 @@ def l3_reference_is_the_untagged_control(records: Iterable[Record]) -> LevelResu
             for name in ("quantity", "reporter_gene", "readout")
         )
         if (
-            not (same and control["tagged_gene"] is None and own["tagged_gene"])
+            not (same and control["tagged_protein"] is None and own["tagged_protein"])
             and len(mismatched) < 20
         ):
             mismatched.append(
                 {
                     "index": n - 1,
-                    "tagged_gene": own["tagged_gene"],
-                    "reference_tagged_gene": control["tagged_gene"],
+                    "tagged_protein": own["tagged_protein"],
+                    "reference_tagged_protein": control["tagged_protein"],
                     "quantity": own["quantity"],
                     "reference_quantity": control["quantity"],
                 }

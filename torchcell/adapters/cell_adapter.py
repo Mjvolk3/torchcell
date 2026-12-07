@@ -3758,12 +3758,13 @@ class CellAdapter:
     def _protein_fluorescence_properties(phenotype: Any) -> dict[str, Any]:
         """Node properties of a ``ProteinFluorescencePhenotype``.
 
-        Every value is a scalar and enums project as their value. ``tagged_gene`` is
+        Every value is a scalar and enums project as their value. ``tagged_protein`` is
         the released identifier of the ORF carrying the fusion, verbatim, and is None
         on the non-fluorescent control a reference record reads.
         """
         uncertainty_type = phenotype.protein_fluorescence_uncertainty_type
         sample_unit = phenotype.sample_unit
+        fold_change_scale = phenotype.fold_change_scale
         return {
             "graph_level": phenotype.graph_level,
             "label_name": phenotype.label_name,
@@ -3779,10 +3780,16 @@ class CellAdapter:
             "n_samples": phenotype.n_samples,
             "sample_unit": sample_unit.value if sample_unit is not None else None,
             "quantity": phenotype.quantity.value,
-            "tagged_gene": phenotype.tagged_gene,
+            "tagged_protein": phenotype.tagged_protein,
             "reporter_gene": phenotype.reporter_gene,
             "readout": phenotype.readout.value,
             "signal_units": phenotype.signal_units,
+            "replicate_id": phenotype.replicate_id,
+            "fold_change": phenotype.fold_change,
+            "fold_change_scale": (
+                fold_change_scale.value if fold_change_scale is not None else None
+            ),
+            "fold_change_reference_basis": phenotype.fold_change_reference_basis,
         }
 
     @data_chunker

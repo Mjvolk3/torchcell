@@ -389,7 +389,7 @@ def test_fluorescence_stores_one_record_per_released_triplet(
     assert fluorescence.experiment_class is s.ProteinFluorescenceExperiment
     assert fluorescence.reference_class is s.ProteinFluorescenceExperimentReference
     tagged = [
-        _record(fluorescence, i)["experiment"]["phenotype"]["tagged_gene"]
+        _record(fluorescence, i)["experiment"]["phenotype"]["tagged_protein"]
         for i in range(20)
     ]
     assert tagged == ["YAL001C", "YCR003W"] * 4 + ["YAL001C", "YBR002C", "YCR003W"] * 4
@@ -422,7 +422,7 @@ def test_fluorescence_record_keeps_the_released_triplet(
     reference = s.ProteinFluorescenceExperimentReference(**record["reference"])
     session = m.FLUORESCENCE_SESSIONS[5]
     phenotype = experiment.phenotype
-    assert phenotype.tagged_gene == "YBR002C"
+    assert phenotype.tagged_protein == "YBR002C"
     assert phenotype.protein_fluorescence == 6001.0
     assert phenotype.protein_fluorescence_uncertainty == 61.0
     assert (
@@ -442,7 +442,7 @@ def test_fluorescence_record_keeps_the_released_triplet(
     assert len(environment.perturbations) == 1
     control = reference.phenotype_reference
     assert control.protein_fluorescence == 194.0
-    assert control.tagged_gene is None
+    assert control.tagged_protein is None
     assert control.protein_fluorescence_uncertainty is None
     assert control.n_samples is None
     assert sorted(g.field for g in control.provenance_gaps) == [
@@ -780,7 +780,7 @@ def test_verify_build_runs_the_fluorescence_gate_on_the_built_store(
     drifted = m.verify_build(str(root), data_root=str(tmp_path))
     released = {result.name: result for result in drifted.results}["released_values"]
     assert not drifted.passed and not released.passed
-    assert [d["tagged_gene"] for d in released.details["drifted"]] == ["YAL001C"]
+    assert [d["tagged_protein"] for d in released.details["drifted"]] == ["YAL001C"]
     assert released.details["n_unconsumed"] == 1
 
 
@@ -878,7 +878,7 @@ def _phenotype(**overrides: Any) -> s.ProteinFluorescencePhenotype:
         "n_samples": 1139,
         "sample_unit": "cell",
         "quantity": "mean_intensity_per_cell",
-        "tagged_gene": "YMR116C",
+        "tagged_protein": "YMR116C",
         "reporter_gene": "eGFP",
         "readout": "microscopy_fluorescence",
         "signal_units": "a.u.",
@@ -902,11 +902,38 @@ def test_protein_fluorescence_phenotype_derives_its_standard_error() -> None:
         protein_fluorescence_uncertainty_type=None,
         n_samples=None,
         sample_unit=None,
-        tagged_gene=None,
+        tagged_protein=None,
     )
-    assert bare.protein_fluorescence_se is None and bare.tagged_gene is None
+    assert bare.protein_fluorescence_se is None and bare.tagged_protein is None
     already = s.ProteinFluorescencePhenotype.model_validate(phenotype)
     assert already.protein_fluorescence == 2095.98
+
+
+def test_protein_fluorescence_phenotype_holds_the_shared_leaf_fields() -> None:
+    """The one fusion-fluorescence leaf: a replicate label, a released ratio with its
+    scale and denominator, and a spread over cells whose cell count is not released.
+    """
+    plain = _phenotype()
+    assert (
+        plain.replicate_id,
+        plain.fold_change,
+        plain.fold_change_scale,
+        plain.fold_change_reference_basis,
+    ) == (None, None, None, None)
+    replicate = _phenotype(
+        replicate_id="Repeat 1",
+        fold_change=1.4,
+        fold_change_scale="linear",
+        fold_change_reference_basis="Control",
+    )
+    assert replicate.replicate_id == "Repeat 1"
+    assert replicate.fold_change == 1.4
+    assert replicate.fold_change_scale is s.FoldChangeScale.linear
+    assert replicate.fold_change_reference_basis == "Control"
+    no_count = _phenotype(n_samples=None)
+    assert no_count.protein_fluorescence_uncertainty == 1283.95
+    assert no_count.sample_unit is s.SampleUnit.cell
+    assert no_count.protein_fluorescence_se is None
 
 
 @pytest.mark.parametrize(
@@ -924,7 +951,10 @@ def test_protein_fluorescence_phenotype_derives_its_standard_error() -> None:
         ({"n_samples": 0}, "required to derive SE from sample_sd"),
         ({"reporter_gene": " "}, "reporter_gene cannot be empty"),
         ({"signal_units": ""}, "signal_units cannot be empty"),
-        ({"tagged_gene": " "}, "tagged_gene cannot be empty; None names the control"),
+        (
+            {"tagged_protein": " "},
+            "tagged_protein cannot be empty; None names the control",
+        ),
         (
             {"protein_fluorescence_uncertainty_type": None},
             "must both be set or both be None",
@@ -933,8 +963,40 @@ def test_protein_fluorescence_phenotype_derives_its_standard_error() -> None:
             {"protein_fluorescence_uncertainty": -1.0},
             "protein_fluorescence_uncertainty must be finite and >= 0, got -1.0",
         ),
-        ({"n_samples": None}, "n_samples and sample_unit are required for sample_sd"),
-        ({"sample_unit": None}, "n_samples and sample_unit are required for sample_sd"),
+        ({"sample_unit": None}, "sample_unit is required for sample_sd"),
+        (
+            {
+                "sample_unit": None,
+                "protein_fluorescence_uncertainty": None,
+                "protein_fluorescence_uncertainty_type": None,
+            },
+            "sample_unit is required when n_samples is set",
+        ),
+        (
+            {"replicate_id": " "},
+            "replicate_id cannot be empty; None means no replicate",
+        ),
+        ({"fold_change": 1.5}, "are set together or not at all"),
+        (
+            {"fold_change_scale": "linear", "fold_change_reference_basis": "Control"},
+            "are set together or not at all",
+        ),
+        (
+            {
+                "fold_change": math.inf,
+                "fold_change_scale": "linear",
+                "fold_change_reference_basis": "Control",
+            },
+            "fold_change must be finite, got inf",
+        ),
+        (
+            {
+                "fold_change": 1.5,
+                "fold_change_scale": "linear",
+                "fold_change_reference_basis": " ",
+            },
+            "fold_change_reference_basis cannot be empty",
+        ),
         ({"quantity": "median_intensity"}, "Input should be 'mean_intensity_per_cell'"),
     ],
 )

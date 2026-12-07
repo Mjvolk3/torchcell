@@ -13176,7 +13176,14 @@ class ProteinFluorescenceQuantity(StrEnum):
 class ProteinFluorescencePhenotype(Phenotype, ModelStrict):
     """The fluorescence of one protein fused to a fluorescent protein, per strain.
 
-    The strain expresses ``tagged_gene`` as a fusion to ``reporter_gene``, and the
+    The ONE leaf for the fluorescence of a fluorescent-protein fusion (owner ruling
+    2026-12-07): every dataset that reads a tagged protein's own fluorescence uses
+    it, whatever the fluorophore, the instrument or the library (Valenti 2025's
+    AID*-eGFP degron library first; the GFP collection screens build on it). It is
+    never written into ``ProteinAbundancePhenotype``, which is a mass-spectrometry
+    proteome.
+
+    The strain expresses ``tagged_protein`` as a fusion to ``reporter_gene``, and the
     released number summarizes that fusion's signal over the strain's imaged cells.
     ``protein_fluorescence`` is the value AS RELEASED, in ``signal_units`` (arbitrary
     units of one instrument at one exposure), with no background subtracted unless the
@@ -13185,12 +13192,27 @@ class ProteinFluorescencePhenotype(Phenotype, ModelStrict):
     number stays the released one. Nothing is converted to an abundance here.
 
     ``quantity`` says which per-cell intensity was summarized and ``readout`` names the
-    instrument. ``tagged_gene`` is the released identifier of the ORF carrying the
-    fusion, verbatim, which is the node this ``graph_level = "node"`` label sits on;
-    it is None only on the non-fluorescent control, which carries no fusion.
+    instrument. ``tagged_protein`` is the released identifier of the protein
+    carrying the fusion, verbatim, which is the node this ``graph_level = "node"``
+    label sits on; it is None only on a record that reads a strain with no fusion
+    (Valenti 2025's reference record: the non-fluorescent control strain YMS3553,
+    whose signal in the GFP channel is the session's autofluorescence floor).
+
     The uncertainty follows the shared ontology: the source's own number in
     ``protein_fluorescence_uncertainty`` with its type, ``n_samples`` with
     ``sample_unit`` for the cells it is over, and ``protein_fluorescence_se`` derived.
+    The released spread of a single-cell readout is the standard deviation ACROSS
+    CELLS, and a release can print that spread without the number of cells behind it,
+    so ``sample_sd`` requires ``sample_unit`` but not ``n_samples``: with no
+    ``n_samples`` the derived ``protein_fluorescence_se`` stays None and the loader
+    states the absence as a typed gap.
+
+    ``replicate_id`` names which one replicate measurement a record is, under the
+    source's own label, when a release carries replicates individually. ``fold_change``
+    holds a ratio the source releases beside the signal (a stress-over-reference ratio
+    of the same strain), stored verbatim with its scale and its denominator; the three
+    fields are set together or not at all. It is not recomputed from stored signals: a
+    release rounds it, and can print a ratio whose denominator signal it withholds.
     """
 
     graph_level: str = "node"
@@ -13225,11 +13247,12 @@ class ProteinFluorescencePhenotype(Phenotype, ModelStrict):
     quantity: ProteinFluorescenceQuantity = Field(
         description="which per-cell intensity the summary is taken over"
     )
-    tagged_gene: str | None = Field(
-        description="released identifier of the ORF whose product carries the "
-        "fluorescent fusion, verbatim (e.g. 'YMR116C'). None ONLY on a record that "
-        "reads a strain carrying no fusion: the non-fluorescent control whose signal "
-        "in the reporter's channel is the autofluorescence floor of the session"
+    tagged_protein: str | None = Field(
+        description="released identifier of the protein carrying the fluorescent "
+        "fusion, verbatim (e.g. the systematic ORF 'YMR116C'). None ONLY on a record "
+        "that reads a strain carrying no fusion: the non-fluorescent control whose "
+        "signal in the reporter's channel is the autofluorescence floor of the "
+        "session (Valenti 2025's reference record, strain YMS3553)"
     )
     reporter_gene: str = Field(
         description="the fluorescent protein fused to the product, verbatim (e.g. "
@@ -13241,6 +13264,29 @@ class ProteinFluorescencePhenotype(Phenotype, ModelStrict):
     signal_units: str = Field(
         description="human-readable definition and units of the signal: the summary "
         "statistic, the outlier rule and whether a background was subtracted"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate measurement this record is, under the "
+        "source's own label (e.g. 'Repeat 1'); None on a record that states a value "
+        "combined over replicates or measured once",
+    )
+    fold_change: float | None = Field(
+        default=None,
+        description="the source's released ratio of this record's signal to the same "
+        "strain's signal in the condition named by fold_change_reference_basis, "
+        "verbatim (as rounded in the release); None when the source releases no "
+        "ratio for the record",
+    )
+    fold_change_scale: FoldChangeScale | None = Field(
+        default=None,
+        description="the scale fold_change is released on (linear, log2, ...); set "
+        "exactly when fold_change is",
+    )
+    fold_change_reference_basis: str | None = Field(
+        default=None,
+        description="the denominator of fold_change in the source's own terms (e.g. "
+        "a named control column group); set exactly when fold_change is",
     )
 
     @field_validator("protein_fluorescence")
@@ -13284,8 +13330,10 @@ class ProteinFluorescencePhenotype(Phenotype, ModelStrict):
         for name in ("reporter_gene", "signal_units"):
             if not getattr(self, name).strip():
                 raise ValueError(f"{name} cannot be empty")
-        if self.tagged_gene is not None and not self.tagged_gene.strip():
-            raise ValueError("tagged_gene cannot be empty; None names the control")
+        if self.tagged_protein is not None and not self.tagged_protein.strip():
+            raise ValueError("tagged_protein cannot be empty; None names the control")
+        if self.replicate_id is not None and not self.replicate_id.strip():
+            raise ValueError("replicate_id cannot be empty; None means no replicate")
         unc, typ = (
             self.protein_fluorescence_uncertainty,
             self.protein_fluorescence_uncertainty_type,
@@ -13299,10 +13347,30 @@ class ProteinFluorescencePhenotype(Phenotype, ModelStrict):
             raise ValueError(
                 f"protein_fluorescence_uncertainty must be finite and >= 0, got {unc}"
             )
-        if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and (
-            self.n_samples is None or self.sample_unit is None
+        if (
+            typ in (UncertaintyType.sample_sd, UncertaintyType.variance)
+            and self.sample_unit is None
         ):
-            raise ValueError(f"n_samples and sample_unit are required for {typ}")
+            raise ValueError(f"sample_unit is required for {typ}")
+        if self.n_samples is not None and self.sample_unit is None:
+            raise ValueError("sample_unit is required when n_samples is set")
+        fold = (
+            self.fold_change,
+            self.fold_change_scale,
+            self.fold_change_reference_basis,
+        )
+        if any(v is None for v in fold) and any(v is not None for v in fold):
+            raise ValueError(
+                "fold_change, fold_change_scale and fold_change_reference_basis are "
+                "set together or not at all"
+            )
+        if self.fold_change is not None and not math.isfinite(self.fold_change):
+            raise ValueError(f"fold_change must be finite, got {self.fold_change}")
+        if (
+            self.fold_change_reference_basis is not None
+            and not self.fold_change_reference_basis.strip()
+        ):
+            raise ValueError("fold_change_reference_basis cannot be empty")
         return self
 
 

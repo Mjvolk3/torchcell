@@ -1008,7 +1008,12 @@ def fluorescence_environment(session: FluorescenceSession) -> Environment:
 
 
 def fluorescence_phenotype(
-    session: FluorescenceSession, *, tagged_gene: str, value: float, sd: float, n: int
+    session: FluorescenceSession,
+    *,
+    tagged_protein: str,
+    value: float,
+    sd: float,
+    n: int,
 ) -> ProteinFluorescencePhenotype:
     """One released (center, SD, n) triplet of one strain in one session."""
     return ProteinFluorescencePhenotype(
@@ -1018,7 +1023,7 @@ def fluorescence_phenotype(
         n_samples=n,
         sample_unit=SampleUnit.cell,
         quantity=session.quantity,
-        tagged_gene=tagged_gene,
+        tagged_protein=tagged_protein,
         reporter_gene=REPORTER,
         readout=ReporterReadout.microscopy_fluorescence,
         signal_units=signal_units(session),
@@ -1037,7 +1042,7 @@ def autofluorescence_phenotype(
     return ProteinFluorescencePhenotype(
         protein_fluorescence=session.autofluorescence,
         quantity=session.quantity,
-        tagged_gene=None,
+        tagged_protein=None,
         reporter_gene=REPORTER,
         readout=ReporterReadout.microscopy_fluorescence,
         signal_units=signal_units(session)
@@ -1381,7 +1386,11 @@ class ProteinFluorescenceValenti2025Dataset(_Valenti2025Base):
                             genotype=library_genotype(systematic, gene),
                             environment=environment,
                             phenotype=fluorescence_phenotype(
-                                session, tagged_gene=systematic, value=value, sd=sd, n=n
+                                session,
+                                tagged_protein=systematic,
+                                value=value,
+                                sd=sd,
+                                n=n,
                             ),
                         ),
                         reference,

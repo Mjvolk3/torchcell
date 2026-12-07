@@ -4,7 +4,7 @@
   "date": "2026-12-06",
   "pr": 1526,
   "author_kind": "agent",
-  "base_commit": "076d87958e5ec829131645ecc8f1fe20ac713a01",
+  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -105,7 +105,7 @@
         "additive_leaf"
       ],
       "fingerprint_before": null,
-      "fingerprint_after": "7725752f209e70869f8297749a374bd67ac9c81b0cb825f4b4ffbba572abc72a",
+      "fingerprint_after": "71e05be8e4eb6280061c3ef38211d33934477a7f635907a63545578a16ed1fe1",
       "impact": "stale",
       "reasons": [
         "new symbol"
@@ -125,7 +125,7 @@
       ]
     }
   ],
-  "correctness_argument": "Valenti 2025 (#1516) fuses every ORF of the C' SWAT library to AID*-eGFP and releases, per strain and imaging session, a summary of the single-cell GFP signal: a center, a standard deviation over cells and the number of cells, in arbitrary units of one microscope at one exposure. No served leaf holds that measurement. ProteinAbundancePhenotype is a proteomics quantity keyed by protein with a standard error over replicate samples; filing an uncalibrated image intensity there would let a consumer average it with a mass-spectrometry abundance, and its only uncertainty slot is a standard error the release does not state. BiosensorFluorescencePhenotype requires a sensed_metabolite, and the GFP here reports the tagged protein itself, not a metabolite. PromoterActivityPhenotype reads a promoter's output from a reporter, while here the fluorophore is part of the measured protein. The schema-change policy places a new measurement by the physical measurement, and a different technology is its own leaf, so the change is a new sibling leaf with its experiment and reference classes, a two-member enum naming which per-cell intensity is summarized (mean or total, which do not convert without the cell area), and one new member in each of the five type unions and maps. Every existing class, field and enum member is untouched: no served record serializes differently, and the five modified symbols only gain a member. tagged_gene is None only on the reference record, which reads the non-fluorescent control strain and so carries no fusion; that is a stated meaning of the field on a new class, not a loosened requirement on a served one.",
+  "correctness_argument": "Valenti 2025 (#1516) fuses every ORF of the C' SWAT library to AID*-eGFP and releases, per strain and imaging session, a summary of the single-cell GFP signal: a center, a standard deviation over cells and the number of cells, in arbitrary units of one microscope at one exposure. No served leaf holds that measurement. ProteinAbundancePhenotype is a proteomics quantity keyed by protein with a standard error over replicate samples; filing an uncalibrated image intensity there would let a consumer average it with a mass-spectrometry abundance, and its only uncertainty slot is a standard error the release does not state. BiosensorFluorescencePhenotype requires a sensed_metabolite, and the GFP here reports the tagged protein itself, not a metabolite. PromoterActivityPhenotype reads a promoter's output from a reporter, while here the fluorophore is part of the measured protein. The schema-change policy places a new measurement by the physical measurement, and a different technology is its own leaf, so the change is a new sibling leaf with its experiment and reference classes, a two-member enum naming which per-cell intensity is summarized (mean or total, which do not convert without the cell area), and one new member in each of the five type unions and maps. Every existing class, field and enum member is untouched: no served record serializes differently, and the five modified symbols only gain a member. tagged_protein is None only on a record that reads a strain carrying no fusion (Valenti 2025's reference record, the non-fluorescent control strain YMS3553); that is a stated meaning of the field on a new class, not a loosened requirement on a served one. Owner ruling of 2026-12-07 (schema audit finding P1): the fluorescence of a fluorescent-protein fusion gets ONE leaf, this one, and every dataset uses it; fluorescence is never written into the served mass-spectrometry leaf ProteinAbundancePhenotype. The leaf therefore holds the union of its own fields and those of pull request #1471's GfpFluorescenceAbundancePhenotype, which measured the same physical quantity (a GFP fusion's image intensity per strain) under different field names: replicate_id (str | None) for a release that carries replicates individually, and the released ratio triple fold_change, fold_change_scale (the served FoldChangeScale vocabulary, reused) and fold_change_reference_basis, set together or not at all. A sample_sd over cells requires sample_unit but not n_samples, because a release can print the spread across cells without the cell count (Breker 2013); the derived standard error then stays None and the loader states the absence as a typed gap. The quantity enum stays, since mean and total per-cell intensity do not convert. All of this is on a class no served closure holds yet, so no served record serializes differently.",
   "measurement_type_decision": true,
   "source_quotes": [
     {
@@ -180,6 +180,14 @@
     {
       "alternative": "Make the leaf a general per-cell fluorescence class that also holds the MitoTracker columns.",
       "why_rejected": "A dye's signal is a property of an organelle, not of a tagged protein, and the mitochondria count is not a fluorescence at all. Those 15,507 released triplets are held out and counted in the loader's ledger for an owner decision rather than widening this leaf's meaning before one."
+    },
+    {
+      "alternative": "Keep two fusion-fluorescence leaves, this one and pull request #1471's GfpFluorescenceAbundancePhenotype.",
+      "why_rejected": "The audit's difference table shows 10 shared fields of the same type and the same physical measurement under different names; two leaves for one measurement would split GFP-collection datasets across node classes. The owner ruled one leaf, anchored here."
+    },
+    {
+      "alternative": "Reuse ProteinFoldChangePhenotype for the released ratio instead of a fold_change triple on this leaf.",
+      "why_rejected": "That class is a mass-spectrometry proteome ratio, a dict over many proteins per sample. The ratio here is one fusion's fluorescence in one condition over the same strain's in another, released beside the intensity it belongs to; splitting it into a second record on a proteomics leaf would file fluorescence under mass spectrometry, which the ruling forbids."
     }
   ],
   "served_release": "2026.10.17-4295f7ca",

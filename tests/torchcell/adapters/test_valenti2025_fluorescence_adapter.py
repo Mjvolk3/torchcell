@@ -94,7 +94,7 @@ def _adapter() -> CellAdapter:
 
 def test_protein_fluorescence_node_projects_the_released_triplet_as_scalars() -> None:
     phenotype = loader.fluorescence_phenotype(
-        SESSION, tagged_gene="YAL001C", value=412.5, sd=30.0, n=36
+        SESSION, tagged_protein="YAL001C", value=412.5, sd=30.0, n=36
     )
     handler = cast(Any, CellAdapter._protein_fluorescence_phenotype_node).__wrapped__
     node = handler(
@@ -120,10 +120,14 @@ def test_protein_fluorescence_node_projects_the_released_triplet_as_scalars() ->
         "n_samples": 36,
         "sample_unit": "cell",
         "quantity": "mean_intensity_per_cell",
-        "tagged_gene": "YAL001C",
+        "tagged_protein": "YAL001C",
         "reporter_gene": "eGFP",
         "readout": "microscopy_fluorescence",
         "signal_units": loader.signal_units(SESSION),
+        "replicate_id": None,
+        "fold_change": None,
+        "fold_change_scale": None,
+        "fold_change_reference_basis": None,
         "id": pid,
         "preferred_id": f"phenotype_{pid}",
     }
@@ -150,7 +154,7 @@ def test_reference_nodes_are_the_untagged_control_once_per_distinct_phenotype() 
     assert {node.get_label() for node in nodes} == {"protein fluorescence phenotype"}
     props = nodes[0].get_properties()
     assert props["protein_fluorescence"] == SESSION.autofluorescence == 137.0
-    assert props["tagged_gene"] is None
+    assert props["tagged_protein"] is None
     absent = (
         "protein_fluorescence_se",
         "protein_fluorescence_uncertainty",
@@ -167,7 +171,7 @@ def test_graph_class_declares_exactly_the_projected_properties() -> None:
     a ``phenotype member of`` source directly after its biosensor sibling.
     """
     phenotype = loader.fluorescence_phenotype(
-        SESSION, tagged_gene="YAL001C", value=412.5, sd=30.0, n=36
+        SESSION, tagged_protein="YAL001C", value=412.5, sd=30.0, n=36
     )
     declared = SCHEMA["protein fluorescence phenotype"]
     assert declared["is_a"] == "phenotypic feature"

@@ -881,7 +881,7 @@ protein fragment complementation phenotype:
 # library). A SIBLING of `promoter activity phenotype` and `biosensor fluorescence
 # phenotype`: the fluorophore is part of the protein being read, not a promoter's
 # output or a sensor's response, and not `protein abundance phenotype` either, which
-# holds a proteomics quantity per protein. tagged_gene is the released identifier of
+# holds a proteomics quantity per protein. tagged_protein is the released identifier of
 # the ORF carrying the fusion and is null on the non-fluorescent control a reference
 # reads; quantity says which per-cell intensity was summarized. Every property is named
 # by its field so the phenotype <-> node class bijection
@@ -900,10 +900,14 @@ protein fluorescence phenotype:
         n_samples: int
         sample_unit: str
         quantity: str
-        tagged_gene: str
+        tagged_protein: str
         reporter_gene: str
         readout: str
         signal_units: str
+        replicate_id: str
+        fold_change: float
+        fold_change_scale: str
+        fold_change_reference_basis: str
 # --- end #1516 ---
 
 # A bacterial strain's cell-morphology profile from one microscopy assay

@@ -8,9 +8,10 @@
   "main_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
   "review_model": "claude-fable-5-2",
   "review_sessions": [
-    "b0646baa-919a-4961-b7d5-f5daada97680"
+    "b0646baa-919a-4961-b7d5-f5daada97680",
+    "dc5ea1fe-da5c-424d-82b8-405e256a00ca"
   ],
-  "written_at": "2026-12-07T20:55:44+00:00",
+  "written_at": "2026-12-07T21:18:15+00:00",
   "served_release": "2026.10.17-4295f7ca",
   "rebuild_scope": "full_kg_rebuild",
   "served_datasets": [
@@ -99,7 +100,7 @@
         "decision": "new_justified",
         "target": null,
         "change": null,
-        "justification": "No vocabulary in main or in an open pull request states how a release counts coordinates; main fixes 1-based end-inclusive per class in docstrings and validators only. A released BED-style table needs the counting convention as one typed, closed fact (principle 5).",
+        "justification": "No vocabulary in main or in an open pull request states how a release counts coordinates; main fixes 1-based end-inclusive per class in docstrings and validators only. A released table in another convention needs that fact as one typed, closed field (principle 5).",
         "difference_rows": [
           "CoordinateConvention|ReadCountNormalization@#1297|only_new|zero_based_half_open",
           "CoordinateConvention|ReadCountNormalization@#1297|only_new|one_based_closed",
@@ -130,11 +131,11 @@
           "kind": "class",
           "same_family": false,
           "score": {
-            "total": 0.217,
+            "total": 0.2169,
             "fields": 0.0,
             "names": 0.184,
             "bases": 1.0,
-            "doc": 0.0838
+            "doc": 0.0837
           },
           "rows": [
             {
@@ -523,7 +524,7 @@
             "fields": 0.0208,
             "names": 0.0,
             "bases": 1.0,
-            "doc": 0.077
+            "doc": 0.0769
           },
           "rows": [
             {
@@ -915,7 +916,7 @@
         "decision": "new_justified",
         "target": null,
         "change": null,
-        "justification": "It carries the build name as the release writes it plus the counting convention, stated once per released table. StrainBackground and GenomicSpan pin a deposited AssemblySet, which is the genome layer's act and not a loader's, and GenomeVariantCall names a replicon per call under a fixed 1-based convention.",
+        "justification": "It carries the build name as the release writes it and the counting convention, stated once per released table. StrainBackground and GenomicSpan pin a deposited AssemblySet, which is the genome layer's act and not a loader's, and GenomeVariantCall names a replicon per call under a fixed 1-based convention.",
         "difference_rows": [
           "ReleasedGenomeBuild|StrainBackground|only_new|coordinate_convention",
           "ReleasedGenomeBuild|StrainBackground|only_neighbor|assembly_set",
@@ -926,9 +927,10 @@
         ],
         "also_read": [
           "GenomicSpan",
-          "ReferenceStrain",
-          "REFERENCE_STRAIN_ASSEMBLY_SETS",
-          "StrainReferenceGenome"
+          "AssemblySet",
+          "ReferenceGenome",
+          "StrainReferenceGenome",
+          "ProvenanceGapMixin"
         ]
       },
       "decided_by": "review"
@@ -1015,7 +1017,7 @@
             "fields": 0.5043,
             "names": 0.0,
             "bases": 0.0,
-            "doc": 0.0992
+            "doc": 0.0991
           },
           "rows": [
             {
@@ -1212,7 +1214,7 @@
             "fields": 0.1798,
             "names": 0.0,
             "bases": 0.0,
-            "doc": 0.2259
+            "doc": 0.2258
           },
           "rows": [
             {
@@ -1701,7 +1703,7 @@
         "decision": "new_justified",
         "target": null,
         "change": null,
-        "justification": "It is a point or interval in the release's own coordinates under a convention stated on the owning phenotype. GenomicSpan requires an AssemblySet, an end and 1-based closed coordinates; SpanPart has no chromosome; HaplotypeBlock is a marker run with a parent call; BindingPeak (#1455) requires an end, has no strand and carries a score, so it is a leaf that should derive from this base rather than replace it.",
+        "justification": "It is a point or interval in the release's own coordinates under a convention stated on the owning phenotype. GenomicSpan requires an AssemblySet, an end and 1-based closed coordinates; SpanPart has no chromosome; HaplotypeBlock is a marker run with a parent call; BindingPeak (#1455) requires an end, has no strand and carries a score, so it is a leaf that can derive from this base and not a replacement for it.",
         "difference_rows": [
           "ReleasedLocus|GenomicSpan|only_neighbor|assembly",
           "ReleasedLocus|GenomicSpan|different|end",
@@ -1718,8 +1720,7 @@
         "also_read": [
           "ConstructSpan",
           "GenomeVariantCall",
-          "VariantCallPerturbation",
-          "SiteVariantCallPerturbation",
+          "NaturalLossOfFunctionPerturbation",
           "BackgroundAllele"
         ]
       },
@@ -1744,7 +1745,7 @@
             "fields": 0.3201,
             "names": 0.0,
             "bases": 0.0,
-            "doc": 0.1728
+            "doc": 0.1727
           },
           "rows": [
             {
@@ -1779,15 +1780,14 @@
         "decision": "new_justified",
         "target": null,
         "change": null,
-        "justification": "The members name the rule that admitted a called nucleosome center (non-overlapping unique map against all positions above the score-to-noise threshold). TranscriptIsoformSetKind (#1515) names isoform lists; its shared member name 'unique' states a different fact, and 'redundant' has no counterpart there.",
+        "justification": "The members name the rule that admitted a called nucleosome center (the non-overlapping unique map against every position above the score-to-noise threshold). TranscriptIsoformSetKind (#1515) names isoform lists; its shared member name 'unique' states a different fact and 'redundant' has no counterpart there.",
         "difference_rows": [
           "NucleosomeMapKind|TranscriptIsoformSetKind@#1515|only_new|redundant",
           "NucleosomeMapKind|TranscriptIsoformSetKind@#1515|only_neighbor|major"
         ],
         "also_read": [
           "VariantSiteKind",
-          "ReleasedKind",
-          "SpanComposition"
+          "ReleasedKind"
         ]
       },
       "decided_by": "review"
@@ -2073,8 +2073,8 @@
         ],
         "also_read": [
           "GenomeVariantCall",
-          "LocusVariantCallPerturbation",
-          "HaplotypeBlock"
+          "HaplotypeBlock",
+          "GenomicSpan"
         ]
       },
       "decided_by": "review"
@@ -2082,7 +2082,7 @@
     {
       "symbol": "NucleosomePositionPhenotype",
       "kind": "class",
-      "definition_sha256": "aba711ab75e3fec605c40794d964b7ed96f5e4940fec0acb5c33a4944ceefd9b",
+      "definition_sha256": "dd920204fba0d5bc9b090e5254a2a5e5cea707d14db54311e2b0b748ab42328e",
       "present": true,
       "family": [
         "Phenotype"
@@ -2094,11 +2094,11 @@
           "kind": "class",
           "same_family": true,
           "score": {
-            "total": 0.3489,
-            "fields": 0.353,
+            "total": 0.3306,
+            "fields": 0.3196,
             "names": 0.0,
             "bases": 1.0,
-            "doc": 0.3013
+            "doc": 0.2749
           },
           "rows": [
             {
@@ -2158,6 +2158,14 @@
               "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
             },
             {
+              "id": "NucleosomePositionPhenotype|TranscriptIsoformPhenotype@#1515|only_new|call_ref",
+              "category": "only_new",
+              "name": "call_ref",
+              "new": "ArtifactRef | None = None",
+              "neighbor": "",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
+            },
+            {
               "id": "NucleosomePositionPhenotype|TranscriptIsoformPhenotype@#1515|same|n_samples",
               "category": "same",
               "name": "n_samples",
@@ -2213,11 +2221,11 @@
           "kind": "class",
           "same_family": true,
           "score": {
-            "total": 0.2803,
-            "fields": 0.2104,
+            "total": 0.2731,
+            "fields": 0.1944,
             "names": 0.0,
             "bases": 1.0,
-            "doc": 0.2265
+            "doc": 0.2202
           },
           "rows": [
             {
@@ -2275,6 +2283,14 @@
               "new": "list[NucleosomeCall] | None",
               "neighbor": "",
               "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|ProteinDnaBindingPhenotype@#1455|only_new|call_ref",
+              "category": "only_new",
+              "name": "call_ref",
+              "new": "ArtifactRef | None = None",
+              "neighbor": "",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
             },
             {
               "id": "NucleosomePositionPhenotype|ProteinDnaBindingPhenotype@#1455|only_new|n_samples",
@@ -2364,11 +2380,11 @@
           "kind": "class",
           "same_family": true,
           "score": {
-            "total": 0.2722,
-            "fields": 0.2655,
+            "total": 0.2629,
+            "fields": 0.2424,
             "names": 0.0,
             "bases": 1.0,
-            "doc": 0.1169
+            "doc": 0.1122
           },
           "rows": [
             {
@@ -2426,6 +2442,14 @@
               "new": "list[NucleosomeCall] | None",
               "neighbor": "",
               "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|GenomeArchitecturePhenotype|only_new|call_ref",
+              "category": "only_new",
+              "name": "call_ref",
+              "new": "ArtifactRef | None = None",
+              "neighbor": "",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
             },
             {
               "id": "NucleosomePositionPhenotype|GenomeArchitecturePhenotype|same|n_samples",
@@ -2507,11 +2531,11 @@
           "kind": "class",
           "same_family": true,
           "score": {
-            "total": 0.266,
-            "fields": 0.2465,
+            "total": 0.2558,
+            "fields": 0.2249,
             "names": 0.0,
             "bases": 1.0,
-            "doc": 0.1191
+            "doc": 0.1085
           },
           "rows": [
             {
@@ -2569,6 +2593,14 @@
               "new": "list[NucleosomeCall] | None",
               "neighbor": "",
               "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|LifeCyclePhenotype|only_new|call_ref",
+              "category": "only_new",
+              "name": "call_ref",
+              "new": "ArtifactRef | None = None",
+              "neighbor": "",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
             },
             {
               "id": "NucleosomePositionPhenotype|LifeCyclePhenotype|same|n_samples",
@@ -2634,11 +2666,11 @@
           "kind": "class",
           "same_family": true,
           "score": {
-            "total": 0.2586,
-            "fields": 0.2352,
+            "total": 0.2505,
+            "fields": 0.2144,
             "names": 0.0,
             "bases": 1.0,
-            "doc": 0.1052
+            "doc": 0.1016
           },
           "rows": [
             {
@@ -2696,6 +2728,14 @@
               "new": "list[NucleosomeCall] | None",
               "neighbor": "",
               "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|MorphologyPhenotype|only_new|call_ref",
+              "category": "only_new",
+              "name": "call_ref",
+              "new": "ArtifactRef | None = None",
+              "neighbor": "",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
             },
             {
               "id": "NucleosomePositionPhenotype|MorphologyPhenotype|same|n_samples",
@@ -2756,238 +2796,16 @@
           ]
         },
         {
-          "neighbor": "RibosomeFootprintPhenotype",
-          "origin": "#1522",
-          "kind": "class",
-          "same_family": true,
-          "score": {
-            "total": 0.255,
-            "fields": 0.2212,
-            "names": 0.0,
-            "bases": 1.0,
-            "doc": 0.1104
-          },
-          "rows": [
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|same|provenance_gaps",
-              "category": "same",
-              "name": "provenance_gaps",
-              "new": "list[ProvenanceGap] = list()",
-              "neighbor": "list[ProvenanceGap] = list()",
-              "note": ""
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|same|graph_level",
-              "category": "same",
-              "name": "graph_level",
-              "new": "str = 'global'",
-              "neighbor": "str = 'node'",
-              "note": ""
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|same|label_name",
-              "category": "same",
-              "name": "label_name",
-              "new": "str = 'nucleosomes'",
-              "neighbor": "str = 'footprint_rpkm'",
-              "note": ""
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|same|label_statistic_name",
-              "category": "same",
-              "name": "label_statistic_name",
-              "new": "str | None = None",
-              "neighbor": "str | None = None",
-              "note": ""
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_new|map_kind",
-              "category": "only_new",
-              "name": "map_kind",
-              "new": "NucleosomeMapKind",
-              "neighbor": "",
-              "note": "which selection of called centers this map is"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_new|genome_build",
-              "category": "only_new",
-              "name": "genome_build",
-              "new": "ReleasedGenomeBuild",
-              "neighbor": "",
-              "note": "the genome build the source names for its coordinates and the convention they count in"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_new|nucleosomes",
-              "category": "only_new",
-              "name": "nucleosomes",
-              "new": "list[NucleosomeCall] | None",
-              "neighbor": "",
-              "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_new|n_samples",
-              "category": "only_new",
-              "name": "n_samples",
-              "new": "int | None = None",
-              "neighbor": "",
-              "note": "independent mapping experiments whose cleavage data were combined into the map"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_neighbor|footprint_rpkm",
-              "category": "only_neighbor",
-              "name": "footprint_rpkm",
-              "new": "",
-              "neighbor": "dict[str, float]",
-              "note": "gene name as released -> ribosome-protected-fragment density in reads per kilobase per million mapped reads (RPKM); non-negative"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_neighbor|measurement_type",
-              "category": "only_neighbor",
-              "name": "measurement_type",
-              "new": "",
-              "neighbor": "str = 'ribosome_profiling_rpf_rpkm'",
-              "note": "assay and normalization tag, e.g. 'ribosome_profiling_rpf_rpkm'"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_neighbor|replicate_id",
-              "category": "only_neighbor",
-              "name": "replicate_id",
-              "new": "",
-              "neighbor": "str | None = None",
-              "note": "which ONE replicate library this record is, when the release is per replicate: the source's own label where it prints one, otherwise the ..."
-            },
-            {
-              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|validators|validators",
-              "category": "validators",
-              "name": "validators",
-              "new": "_check_map",
-              "neighbor": "validate_footprint_rpkm",
-              "note": ""
-            }
-          ]
-        },
-        {
-          "neighbor": "MrnaNumberFractionPhenotype",
-          "origin": "main",
-          "kind": "class",
-          "same_family": true,
-          "score": {
-            "total": 0.2519,
-            "fields": 0.2372,
-            "names": 0.0,
-            "bases": 1.0,
-            "doc": 0.0753
-          },
-          "rows": [
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|same|provenance_gaps",
-              "category": "same",
-              "name": "provenance_gaps",
-              "new": "list[ProvenanceGap] = list()",
-              "neighbor": "list[ProvenanceGap] = list()",
-              "note": ""
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|same|graph_level",
-              "category": "same",
-              "name": "graph_level",
-              "new": "str = 'global'",
-              "neighbor": "str = 'node'",
-              "note": ""
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|same|label_name",
-              "category": "same",
-              "name": "label_name",
-              "new": "str = 'nucleosomes'",
-              "neighbor": "str = 'mrna_number_fraction'",
-              "note": ""
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|same|label_statistic_name",
-              "category": "same",
-              "name": "label_statistic_name",
-              "new": "str | None = None",
-              "neighbor": "str | None = None",
-              "note": ""
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_new|map_kind",
-              "category": "only_new",
-              "name": "map_kind",
-              "new": "NucleosomeMapKind",
-              "neighbor": "",
-              "note": "which selection of called centers this map is"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_new|genome_build",
-              "category": "only_new",
-              "name": "genome_build",
-              "new": "ReleasedGenomeBuild",
-              "neighbor": "",
-              "note": "the genome build the source names for its coordinates and the convention they count in"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_new|nucleosomes",
-              "category": "only_new",
-              "name": "nucleosomes",
-              "new": "list[NucleosomeCall] | None",
-              "neighbor": "",
-              "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_new|n_samples",
-              "category": "only_new",
-              "name": "n_samples",
-              "new": "int | None = None",
-              "neighbor": "",
-              "note": "independent mapping experiments whose cleavage data were combined into the map"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_neighbor|mrna_number_fraction",
-              "category": "only_neighbor",
-              "name": "mrna_number_fraction",
-              "new": "",
-              "neighbor": "dict[str, float]",
-              "note": "SortedDict of per-gene mRNA number fraction (dimensionless, in [0, 1]); a gene the release does not identify on the pinned assembly is no..."
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_neighbor|n_libraries",
-              "category": "only_neighbor",
-              "name": "n_libraries",
-              "new": "",
-              "neighbor": "int",
-              "note": "number of sequenced libraries the stored fractions are taken over"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_neighbor|measurement_type",
-              "category": "only_neighbor",
-              "name": "measurement_type",
-              "new": "",
-              "neighbor": "str",
-              "note": "what the number is and the pipeline that produced it, e.g. 'rnaseq_mrna_number_fraction'"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|validators|validators",
-              "category": "validators",
-              "name": "validators",
-              "new": "_check_map",
-              "neighbor": "convert_and_validate_fraction, validate_n_libraries, validate_measurement_type",
-              "note": ""
-            }
-          ]
-        },
-        {
           "neighbor": "GeneInteractionPhenotype",
           "origin": "main",
           "kind": "class",
           "same_family": true,
           "score": {
-            "total": 0.2507,
-            "fields": 0.2179,
+            "total": 0.2453,
+            "fields": 0.1999,
             "names": 0.0,
             "bases": 1.0,
-            "doc": 0.0977
+            "doc": 0.1014
           },
           "rows": [
             {
@@ -3045,6 +2863,14 @@
               "new": "list[NucleosomeCall] | None",
               "neighbor": "",
               "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|GeneInteractionPhenotype|only_new|call_ref",
+              "category": "only_new",
+              "name": "call_ref",
+              "new": "ArtifactRef | None = None",
+              "neighbor": "",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
             },
             {
               "id": "NucleosomePositionPhenotype|GeneInteractionPhenotype|same|n_samples",
@@ -3121,20 +2947,20 @@
           ]
         },
         {
-          "neighbor": "ReleasedIdentifierPerturbation",
+          "neighbor": "MrnaNumberFractionPhenotype",
           "origin": "main",
           "kind": "class",
-          "same_family": false,
+          "same_family": true,
           "score": {
-            "total": 0.0308,
-            "fields": 0.0126,
+            "total": 0.2453,
+            "fields": 0.2117,
             "names": 0.0,
-            "bases": 0.0,
-            "doc": 0.1057
+            "bases": 1.0,
+            "doc": 0.0849
           },
           "rows": [
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|same|provenance_gaps",
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|same|provenance_gaps",
               "category": "same",
               "name": "provenance_gaps",
               "new": "list[ProvenanceGap] = list()",
@@ -3142,31 +2968,31 @@
               "note": ""
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_new|graph_level",
-              "category": "only_new",
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|same|graph_level",
+              "category": "same",
               "name": "graph_level",
               "new": "str = 'global'",
-              "neighbor": "",
+              "neighbor": "str = 'node'",
               "note": ""
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_new|label_name",
-              "category": "only_new",
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|same|label_name",
+              "category": "same",
               "name": "label_name",
               "new": "str = 'nucleosomes'",
-              "neighbor": "",
+              "neighbor": "str = 'mrna_number_fraction'",
               "note": ""
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_new|label_statistic_name",
-              "category": "only_new",
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|same|label_statistic_name",
+              "category": "same",
               "name": "label_statistic_name",
               "new": "str | None = None",
-              "neighbor": "",
+              "neighbor": "str | None = None",
               "note": ""
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_new|map_kind",
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_new|map_kind",
               "category": "only_new",
               "name": "map_kind",
               "new": "NucleosomeMapKind",
@@ -3174,7 +3000,7 @@
               "note": "which selection of called centers this map is"
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_new|genome_build",
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_new|genome_build",
               "category": "only_new",
               "name": "genome_build",
               "new": "ReleasedGenomeBuild",
@@ -3182,7 +3008,7 @@
               "note": "the genome build the source names for its coordinates and the convention they count in"
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_new|nucleosomes",
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_new|nucleosomes",
               "category": "only_new",
               "name": "nucleosomes",
               "new": "list[NucleosomeCall] | None",
@@ -3190,7 +3016,15 @@
               "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_new|n_samples",
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_new|call_ref",
+              "category": "only_new",
+              "name": "call_ref",
+              "new": "ArtifactRef | None = None",
+              "neighbor": "",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_new|n_samples",
               "category": "only_new",
               "name": "n_samples",
               "new": "int | None = None",
@@ -3198,7 +3032,245 @@
               "note": "independent mapping experiments whose cleavage data were combined into the map"
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|systematic_gene_name",
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_neighbor|mrna_number_fraction",
+              "category": "only_neighbor",
+              "name": "mrna_number_fraction",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene mRNA number fraction (dimensionless, in [0, 1]); a gene the release does not identify on the pinned assembly is no..."
+            },
+            {
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_neighbor|n_libraries",
+              "category": "only_neighbor",
+              "name": "n_libraries",
+              "new": "",
+              "neighbor": "int",
+              "note": "number of sequenced libraries the stored fractions are taken over"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the number is and the pipeline that produced it, e.g. 'rnaseq_mrna_number_fraction'"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|MrnaNumberFractionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_map",
+              "neighbor": "convert_and_validate_fraction, validate_n_libraries, validate_measurement_type",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeFootprintPhenotype",
+          "origin": "#1522",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.244,
+            "fields": 0.1964,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1011
+          },
+          "rows": [
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'nucleosomes'",
+              "neighbor": "str = 'footprint_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_new|map_kind",
+              "category": "only_new",
+              "name": "map_kind",
+              "new": "NucleosomeMapKind",
+              "neighbor": "",
+              "note": "which selection of called centers this map is"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_new|genome_build",
+              "category": "only_new",
+              "name": "genome_build",
+              "new": "ReleasedGenomeBuild",
+              "neighbor": "",
+              "note": "the genome build the source names for its coordinates and the convention they count in"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_new|nucleosomes",
+              "category": "only_new",
+              "name": "nucleosomes",
+              "new": "list[NucleosomeCall] | None",
+              "neighbor": "",
+              "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_new|call_ref",
+              "category": "only_new",
+              "name": "call_ref",
+              "new": "ArtifactRef | None = None",
+              "neighbor": "",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "independent mapping experiments whose cleavage data were combined into the map"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_neighbor|footprint_rpkm",
+              "category": "only_neighbor",
+              "name": "footprint_rpkm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene name as released -> ribosome-protected-fragment density in reads per kilobase per million mapped reads (RPKM); non-negative"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str = 'ribosome_profiling_rpf_rpkm'",
+              "note": "assay and normalization tag, e.g. 'ribosome_profiling_rpf_rpkm'"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate library this record is, when the release is per replicate: the source's own label where it prints one, otherwise the ..."
+            },
+            {
+              "id": "NucleosomePositionPhenotype|RibosomeFootprintPhenotype@#1522|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_map",
+              "neighbor": "validate_footprint_rpkm",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NaturalLossOfFunctionPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0446,
+            "fields": 0.0694,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0811
+          },
+          "rows": [
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'nucleosomes'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_new|map_kind",
+              "category": "only_new",
+              "name": "map_kind",
+              "new": "NucleosomeMapKind",
+              "neighbor": "",
+              "note": "which selection of called centers this map is"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_new|genome_build",
+              "category": "only_new",
+              "name": "genome_build",
+              "new": "ReleasedGenomeBuild",
+              "neighbor": "",
+              "note": "the genome build the source names for its coordinates and the convention they count in"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_new|nucleosomes",
+              "category": "only_new",
+              "name": "nucleosomes",
+              "new": "list[NucleosomeCall] | None",
+              "neighbor": "",
+              "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|different|call_ref",
+              "category": "different",
+              "name": "call_ref",
+              "new": "ArtifactRef | None = None",
+              "neighbor": "ArtifactRef",
+              "note": "the sha256-pinned release matrix the call is read from"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "independent mapping experiments whose cleavage data were combined into the map"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|systematic_gene_name",
               "category": "only_neighbor",
               "name": "systematic_gene_name",
               "new": "",
@@ -3206,7 +3278,7 @@
               "note": ""
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|perturbed_gene_name",
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|perturbed_gene_name",
               "category": "only_neighbor",
               "name": "perturbed_gene_name",
               "new": "",
@@ -3214,7 +3286,7 @@
               "note": ""
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|gene_namespace",
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|gene_namespace",
               "category": "only_neighbor",
               "name": "gene_namespace",
               "new": "",
@@ -3222,7 +3294,7 @@
               "note": "the HOST genome this record's identifiers are written against; when systematic_gene_name has the form of a namespace it must be this one"
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|identifier_mapping",
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|identifier_mapping",
               "category": "only_neighbor",
               "name": "identifier_mapping",
               "new": "",
@@ -3230,163 +3302,107 @@
               "note": "how systematic_gene_name was derived from the identifier the source released; None when the source released it as stored"
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|provenance",
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|provenance",
               "category": "only_neighbor",
               "name": "provenance",
               "new": "",
-              "neighbor": "str = 'engineered'",
+              "neighbor": "str = 'natural'",
               "note": ""
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|description",
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|mechanism_so_id",
+              "category": "only_neighbor",
+              "name": "mechanism_so_id",
+              "new": "",
+              "neighbor": "str = 'SO:0002054'",
+              "note": ""
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|mechanism_so_name",
+              "category": "only_neighbor",
+              "name": "mechanism_so_name",
+              "new": "",
+              "neighbor": "str = 'loss_of_function_variant'",
+              "note": ""
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|description",
               "category": "only_neighbor",
               "name": "description",
               "new": "",
-              "neighbor": "str = 'Gene perturbation identified by the identifier its source released, not resolved against any assembly or annotation'",
+              "neighbor": "str = 'Natural predicted loss of function of a gene in an isolate, as one released matrix calls it'",
               "note": ""
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|perturbation_type",
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|perturbation_type",
               "category": "only_neighbor",
               "name": "perturbation_type",
               "new": "",
-              "neighbor": "Literal['released_identifier'] = 'released_identifier'",
+              "neighbor": "Literal['natural_loss_of_function'] = 'natural_loss_of_function'",
               "note": ""
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|identifier_kind",
-              "category": "only_neighbor",
-              "name": "identifier_kind",
-              "new": "",
-              "neighbor": "str",
-              "note": "what systematic_gene_name is, as the source writes it (e.g. 'ECK accession', 'gene symbol', 'JW id')"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|strain_label",
-              "category": "only_neighbor",
-              "name": "strain_label",
-              "new": "",
-              "neighbor": "str | None = None",
-              "note": "the source's whole strain, row or guide identifier, verbatim, when it releases one beyond the gene identifier (shared by every gene of a ..."
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|released_kind",
-              "category": "only_neighbor",
-              "name": "released_kind",
-              "new": "",
-              "neighbor": "ReleasedKind | None",
-              "note": "what the source says it did to the gene; None only with a gap"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|released_gene_id",
-              "category": "only_neighbor",
-              "name": "released_gene_id",
-              "new": "",
-              "neighbor": "str | None = None",
-              "note": "the source's gene identifier, verbatim (SynLethDB: '856882'); None when the source releases only a name"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|released_gene_id_namespace",
-              "category": "only_neighbor",
-              "name": "released_gene_id_namespace",
-              "new": "",
-              "neighbor": "ReleasedGeneIdNamespace | None = None",
-              "note": "the identifier space of released_gene_id; set exactly when it is"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|crispr",
-              "category": "only_neighbor",
-              "name": "crispr",
-              "new": "",
-              "neighbor": "CrisprConstruct | None = None",
-              "note": "the guide + dead-Cas effector of a crispr_interference or crispr_activation record; None for every other kind"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|barcode",
-              "category": "only_neighbor",
-              "name": "barcode",
-              "new": "",
-              "neighbor": "str | None = None",
-              "note": "the random barcode a transposon_insertion strain is counted by in a pooled assay; None when the source released no per-strain tag"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|insertion_position",
-              "category": "only_neighbor",
-              "name": "insertion_position",
-              "new": "",
-              "neighbor": "int | None = None",
-              "note": "1-based position of a transposon insertion as released, on the reference the source mapped against; None when only gene-level calls were ..."
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|insertion_strand",
-              "category": "only_neighbor",
-              "name": "insertion_strand",
-              "new": "",
-              "neighbor": "Literal['+', '-'] | None = None",
-              "note": "orientation of the inserted element as released; None when unreleased"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|transposon",
-              "category": "only_neighbor",
-              "name": "transposon",
-              "new": "",
-              "neighbor": "str | None = None",
-              "note": "the transposon / delivery vector, verbatim (e.g. 'mariner Himar1', 'Tn5'); None when unsourced"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|library_pool",
-              "category": "only_neighbor",
-              "name": "library_pool",
-              "new": "",
-              "neighbor": "str | None = None",
-              "note": "the mutant library sub-pool this strain was screened in, when a study runs several; a pooled measurement is pool-relative, so the pool jo..."
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|cassette",
-              "category": "only_neighbor",
-              "name": "cassette",
-              "new": "",
-              "neighbor": "str | None = None",
-              "note": "the selectable marker the source names for the strain, verbatim (e.g. 'kanamycin', 'KanMX'); None when unstated"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|collection",
-              "category": "only_neighbor",
-              "name": "collection",
-              "new": "",
-              "neighbor": "str | None = None",
-              "note": "the strain set the source names for this strain, verbatim; None when the source does not say which of its sets a strain belongs to"
-            },
-            {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|strain_id",
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|strain_id",
               "category": "only_neighbor",
               "name": "strain_id",
               "new": "",
-              "neighbor": "str | None = None",
-              "note": "the background strain the source names, verbatim (e.g. 'BY4741'); None when unstated"
+              "neighbor": "str",
+              "note": "isolate id whose gene is called, e.g. 'AAB'"
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|only_neighbor|construction",
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|cause",
               "category": "only_neighbor",
-              "name": "construction",
+              "name": "cause",
               "new": "",
-              "neighbor": "StrainConstruction | None = None",
-              "note": "accession / lab / batch / plate / well of this strain in its collection, verbatim, the same strain discriminator the placed deletion leav..."
+              "neighbor": "NaturalLossOfFunctionCause",
+              "note": "the release matrix that made the call"
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|bases|bases",
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|release_code",
+              "category": "only_neighbor",
+              "name": "release_code",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the row's pangenome ORF number (CODE); None for a frameshift row the release gives no code"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|release_name",
+              "category": "only_neighbor",
+              "name": "release_name",
+              "new": "",
+              "neighbor": "str | None",
+              "note": "the loss-of-function matrix's NAME, verbatim; None for a frameshift row (that matrix has no NAME column)"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|release_gene_name",
+              "category": "only_neighbor",
+              "name": "release_gene_name",
+              "new": "",
+              "neighbor": "str",
+              "note": "the row's Gene, verbatim"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|only_neighbor|release_span",
+              "category": "only_neighbor",
+              "name": "release_span",
+              "new": "",
+              "neighbor": "GenomicSpan",
+              "note": "the row's coordinates (CH, START, STOP) on the reference the release was called against"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|bases|bases",
               "category": "bases",
               "name": "bases",
               "new": "Phenotype, ModelStrict",
-              "neighbor": "HashableProvenanceGapMixin, GenePerturbation, ModelStrict",
+              "neighbor": "SequencePerturbation, ModelStrict",
               "note": ""
             },
             {
-              "id": "NucleosomePositionPhenotype|ReleasedIdentifierPerturbation|validators|validators",
+              "id": "NucleosomePositionPhenotype|NaturalLossOfFunctionPerturbation|validators|validators",
               "category": "validators",
               "name": "validators",
               "new": "_check_map",
-              "neighbor": "validate_sys_gene_name, _validate_position, _check_released",
+              "neighbor": "validate_sys_gene_name, _check_call",
               "note": ""
             }
           ]
@@ -3397,11 +3413,11 @@
           "kind": "class",
           "same_family": false,
           "score": {
-            "total": 0.0299,
-            "fields": 0.0149,
+            "total": 0.0307,
+            "fields": 0.0137,
             "names": 0.0,
             "bases": 0.0,
-            "doc": 0.0986
+            "doc": 0.1037
           },
           "rows": [
             {
@@ -3459,6 +3475,14 @@
               "new": "list[NucleosomeCall] | None",
               "neighbor": "",
               "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "NucleosomePositionPhenotype|ChromosomeCopyChangeCallPerturbation@#1535|only_new|call_ref",
+              "category": "only_new",
+              "name": "call_ref",
+              "new": "ArtifactRef | None = None",
+              "neighbor": "",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
             },
             {
               "id": "NucleosomePositionPhenotype|ChromosomeCopyChangeCallPerturbation@#1535|only_new|n_samples",
@@ -3601,6 +3625,7 @@
           "NucleosomePositionPhenotype|GenomeArchitecturePhenotype|only_new|nucleosomes",
           "NucleosomePositionPhenotype|GenomeArchitecturePhenotype|only_new|map_kind",
           "NucleosomePositionPhenotype|GenomeArchitecturePhenotype|only_new|genome_build",
+          "NucleosomePositionPhenotype|GenomeArchitecturePhenotype|only_new|call_ref",
           "NucleosomePositionPhenotype|GenomeArchitecturePhenotype|only_neighbor|genome_architecture",
           "NucleosomePositionPhenotype|GenomeArchitecturePhenotype|only_neighbor|assay",
           "NucleosomePositionPhenotype|ProteinDnaBindingPhenotype@#1455|only_new|nucleosomes",
@@ -3616,6 +3641,8 @@
           "Phenotype",
           "Environment",
           "CultureGrowthPhase",
+          "ArtifactRef",
+          "NaturalLossOfFunctionPerturbation",
           "StrainBackground"
         ]
       },
@@ -4818,7 +4845,7 @@
           "NucleosomePositionExperiment|MorphologyExperiment|different|phenotype"
         ],
         "also_read": [
-          "GenomeArchitectureExperiment"
+          "GenomeArchitecturePhenotype"
         ]
       },
       "decided_by": "review"

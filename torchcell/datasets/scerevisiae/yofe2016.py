@@ -753,8 +753,9 @@ def check_values_match_release(
     records: list[dict[str, Any]], rows: list[ReleaseRow]
 ) -> LevelResult:
     """L2: the store is exactly the numeric cells of Table S4, names and values."""
-    released = release_cells(rows)
-    stored = stored_cells(records)
+    # The LMDB key order is not the release order, so compare as sorted multisets.
+    released = sorted(release_cells(rows))
+    stored = sorted(stored_cells(records))
     differing = sum(1 for a, b in zip(released, stored, strict=False) if a != b) + abs(
         len(released) - len(stored)
     )

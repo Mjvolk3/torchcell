@@ -13,11 +13,11 @@
     },
     {
       "gate": "G2",
-      "outcome": "blocked",
-      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; W303 has no assembly set (genomes-tier deposit PR first)",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; W303 -> peter2018_1011_assemblies member SACE_GAV (matched by isolate name) resolves and reads",
       "evidence": [],
       "issue": null,
-      "blocked_kind": "provision"
+      "blocked_kind": null
     },
     {
       "gate": "G3",
@@ -49,7 +49,7 @@
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
-    "outcome": "absent_provisionable",
+    "outcome": "resolvable_readable",
     "hosts": [
       {
         "name": "S288C",
@@ -58,16 +58,18 @@
         "readable": true,
         "public": true,
         "member": null,
+        "isolate_name": null,
         "annotated": true
       },
       {
         "name": "W303",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
+        "assembly_set": "peter2018_1011_assemblies",
+        "resolvable": true,
+        "readable": true,
         "public": true,
-        "member": null,
-        "annotated": null
+        "member": "SACE_GAV",
+        "isolate_name": null,
+        "annotated": true
       }
     ]
   },
@@ -87,6 +89,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-06",
-  "torchcell_commit": "fc772295e34e1792891fcdceae65be6c97d877da"
+  "decided_at": "2026-12-07",
+  "torchcell_commit": "3e8358b587bfe1790f092c90e99d3cfb2ea03800"
 }

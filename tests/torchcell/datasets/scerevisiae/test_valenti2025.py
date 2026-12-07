@@ -151,6 +151,37 @@ def _write_table(
         worksheet.append(row)
     path = raw / m.S1_FILENAME
     workbook.save(path)
+    _write_s6(raw)
+    return path
+
+
+#: Synthetic Table S6: two wells, the second missing one reading, then a blank row.
+_S6_WELLS: list[list[Any]] = [
+    ["NO", 1, "A01", "Group 1", 1, "Control", *[100.0 + i for i in range(9)], 101.0],
+    ["YES", 1, "A02", "Group 2", 2, "TOM20", *[50.0 + i for i in range(8)], None, 51.0],
+    [None] * 16,
+]
+
+
+def _write_s6(
+    raw: Path, *, headers: list[str] | None = None, sheet: str = m.S6_SHEET
+) -> Path:
+    """Write the synthetic Table S6 into ``raw`` in the release's two-row layout."""
+    raw.mkdir(parents=True, exist_ok=True)
+    workbook = openpyxl.Workbook()
+    worksheet = workbook.active
+    assert worksheet is not None
+    worksheet.title = sheet
+    worksheet.append(["Basal"] * 3 + [None] * 13)
+    worksheet.append(
+        ["5µM 5-Ph-IAA for 7h", "Repetition", "Well", "Group", "ID", "Group"]
+        + (list(m.S6_MEASUREMENT_HEADERS) if headers is None else headers)
+        + ["Basal"]
+    )
+    for well in _S6_WELLS:
+        worksheet.append(well)
+    path = raw / m.S6_FILENAME
+    workbook.save(path)
     return path
 
 
@@ -218,7 +249,7 @@ def test_growth_stores_one_record_per_released_ratio(
     assert growth.organism is Organism.scerevisiae
     assert growth.experiment_class is s.EnvironmentResponseExperiment
     assert growth.reference_class is s.EnvironmentResponseExperimentReference
-    assert growth.raw_file_names == [m.S1_FILENAME]
+    assert growth.raw_file_names == [m.S1_FILENAME, m.S6_FILENAME]
     assert [list(r.member_indices) for r in _groups(growth)] == [[0, 1], [2, 3], [4, 5]]
 
 
@@ -375,8 +406,38 @@ def test_growth_ledger_counts_every_cell(
             0,
         ),
         (f"Mean cell fluorescence quantification, long induction / {_LONG_PCT}", 1, 0),
+        ("Table S6 (OCR) / Measurement 1 to Measurement 9", 17, 0),
     ]
+    oxygen = ledger["held_out"][-1]
+    assert (oxygen["n_rows"], oxygen["n_not_available"]) == (2, 1)
+    assert [c["quote"] for c in ledger["held_out"]] == [
+        m.SOURCED_VALUES["held_out_mitotracker"].quote
+    ] * 3 + [m.SOURCED_VALUES["held_out_percent_reduction"].quote] * 2 + [
+        m.SOURCED_VALUES["held_out_oxygen_consumption"].quote
+    ]
+    assert all(c["quote"] is None for c in ledger["columns"])
+    assert "Table S6" in ledger["held_out_rule"]
     assert ledger["held_out_rule"] == m.HELD_OUT_RULE
+
+
+def test_s6_layout_refusals(tmp_path: Path) -> None:
+    bad_sheet = _write_s6(tmp_path / "a", sheet="Sheet")
+    with pytest.raises(m.SheetLayoutError, match="no sheet named 'OCR'"):
+        m.oxygen_consumption_count(str(bad_sheet))
+    headers = list(m.S6_MEASUREMENT_HEADERS)
+    headers[8] = "Measurement 8"
+    duplicated = _write_s6(tmp_path / "b", headers=headers)
+    with pytest.raises(m.SheetLayoutError, match="'Measurement 8', found 2"):
+        m.oxygen_consumption_count(str(duplicated))
+    workbook = openpyxl.Workbook()
+    worksheet = workbook.active
+    assert worksheet is not None
+    worksheet.title = m.S6_SHEET
+    worksheet.append(["only one row"])
+    short = tmp_path / "c.xlsx"
+    workbook.save(short)
+    with pytest.raises(m.SheetLayoutError, match="fewer than 2 header rows"):
+        m.oxygen_consumption_count(str(short))
 
 
 # --------------------------------------------------------------------------- #
@@ -632,6 +693,7 @@ def test_download_copies_from_the_mirror_and_checks_the_pin(
     mirror = data_root / "torchcell-raw" / m.CITATION_KEY / "si"
     mirror.mkdir(parents=True)
     (mirror / m.S1_FILENAME).write_bytes(b"not the release")
+    (mirror / m.S6_FILENAME).write_bytes(b"not the release either")
     dataset = _bare(tmp_path)
     with pytest.raises(RawSha256MismatchError):
         dataset.download()
@@ -645,10 +707,14 @@ def test_download_copies_from_the_mirror_and_checks_the_pin(
 
     monkeypatch.setattr(m, "copy_verified", fake_copy)
     dataset.download()
-    dest = str(Path(dataset.raw_dir) / m.S1_FILENAME)
-    assert calls == [(str(mirror / m.S1_FILENAME), dest, m.S1_SHA256)]
-    dataset.download()  # the file is in raw/ now: nothing is copied again
-    assert len(calls) == 1
+    raw = Path(dataset.raw_dir)
+    assert calls == [
+        (str(mirror / m.S1_FILENAME), str(raw / m.S1_FILENAME), m.S1_SHA256),
+        (str(mirror / m.S6_FILENAME), str(raw / m.S6_FILENAME), m.S6_SHA256),
+    ]
+    assert dataset.raw_file_names == [m.S1_FILENAME, m.S6_FILENAME]
+    dataset.download()  # the files are in raw/ now: nothing is copied again
+    assert len(calls) == 2
 
 
 def test_download_falls_back_to_the_pmc_bucket(
@@ -670,6 +736,14 @@ def test_download_falls_back_to_the_pmc_bucket(
     assert requested == [(m.S1_URL, 180)]
     assert m.S1_URL in str(error.value)
     assert not (Path(dataset.raw_dir) / m.S1_FILENAME).exists()
+
+    # with Table S1 in raw/, only Table S6 is fetched, from its own URL
+    (Path(dataset.raw_dir) / m.S1_FILENAME).write_bytes(b"placed")
+    with pytest.raises(RawSha256MismatchError) as error:
+        dataset.download()
+    assert requested[1:] == [(m.S6_URL, 180)]
+    assert m.S6_URL in str(error.value)
+    assert not (Path(dataset.raw_dir) / m.S6_FILENAME).exists()
 
 
 def test_main_builds_both_datasets_under_data_root(

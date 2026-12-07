@@ -7,7 +7,8 @@ SOURCE. Valenti R, et al. "A proteome-wide yeast degron collection for the dynam
 of protein function." J Cell Biol 2025;224:e202409050 (doi 10.1083/jcb.202409050).
 Every ORF of the C' SWAT library is fused at its C terminus to AID*-eGFP in a strain
 expressing OsTIR1(F74G); adding 5-Ph-IAA sends the fusion to the proteasome. Table S1
-(``SupTable1``, 5,170 strains, two header rows) is the only data file read.
+(``SupTable1``, 5,170 strains, two header rows) is the only data file stored from;
+Table S6 is read only to count it in the ledger.
 
 TWO DATASETS, because the release holds two physical measurements.
 
@@ -50,7 +51,10 @@ NOT STORED, each counted in the ledger (``valenti2025_accounting.json``):
   of two stored sessions after an autofluorescence correction;
 * the categorical calls (sequencing result, responsiveness, essentiality calls,
   mitochondrial and morphology annotations) and the external annotation columns;
-* Table S6 (oxygen consumption rates of a few strains), which this loader does not read.
+* Table S6, the Seahorse oxygen consumption rates (378 wells: 20 library strains, the
+  control strain and background wells, induced and uninduced, three repetitions of
+  three wells; nine timed readings per well, 3,402 numbers). The sheet is pinned and
+  read only to count it; no served phenotype leaf holds a respirometry rate.
 
 ENVIRONMENT. Growth plates: the stated solid medium with both antibiotics at 30 C, with
 5 uM 5-Ph-IAA on the treated plate; ``duration_hours`` is the whole time on the plate
@@ -159,6 +163,25 @@ S1_SHEET = "SupTable1"
 #: Table S2, the strain table: quoted for the genotype, not read by the build.
 S2_RELPATH = "si/table_s2_strains.xlsx"
 S2_SHA256 = "9a544c4f0ebfd318d655fa1081dbbc4932b5dff56531319853a605426670162f"
+
+#: Table S6, the Seahorse oxygen-consumption table: read to count it in the ledger,
+#: not stored (``HELD_OUT_RULE``).
+S6_FILENAME = "table_s6_ocr.xlsx"
+S6_RELPATH = f"si/{S6_FILENAME}"
+S6_SHA256 = "3690854398801e1fccfde2c547767ddd90e686475faa7f9c5eb2b1d94d167b5e"
+S6_URL = (
+    "https://pmc-oa-opendata.s3.amazonaws.com/PMC11654244.1/jcb_202409050_tables6.xlsx"
+)
+S6_SHEET = "OCR"
+#: The nine timed readings of one well (three basal, three after CCCP, three after
+#: Antimycin A); the columns after them are the authors' per-phase averages.
+S6_MEASUREMENT_HEADERS: tuple[str, ...] = tuple(
+    f"Measurement {i}" for i in range(1, 10)
+)
+
+#: Every file the build reads, with its pin and its PMC open-data URL.
+RAW_PINS: dict[str, str] = {S1_FILENAME: S1_SHA256, S6_FILENAME: S6_SHA256}
+RAW_URLS: dict[str, str] = {S1_FILENAME: S1_URL, S6_FILENAME: S6_URL}
 
 ACCOUNTING_FILENAME = "valenti2025_accounting.json"
 
@@ -410,6 +433,34 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         relpath=S2_RELPATH,
         sha256=S2_SHA256,
         page="Table S2, sheet 'Yeast strains', row YMS3553, column Utilization",
+    ),
+    "held_out_mitotracker": _sv(
+        "MitoTracker mean and total intensity and mitochondria count per cell, 24 h",
+        "The images acquired of the MitoTracker dye after 24 h of induction (see "
+        "Automated high-throughput fluorescence microscopy, long term) were processed "
+        "as in Fluorescence and responsiveness classification, with a further "
+        "segmentation of the mitochondria per cell done with the edge segmentation "
+        "tool in ScanR Analysis.",
+        note="the three Table S1 triplets this sentence produces are counted in the "
+        "ledger and not stored (HELD_OUT_RULE)",
+    ),
+    "held_out_percent_reduction": _sv(
+        "% reduction after induction",
+        "Strains where the fluorescence is bigger than the brightest non-fluorescent "
+        "control were analyzed in a quantitative manner to determine responsiveness "
+        "(significant GFP signal reduction after induction).",
+        note="the two '% reduction' columns contrast two stored sessions; counted in "
+        "the ledger and not stored",
+    ),
+    "held_out_oxygen_consumption": _sv(
+        "Table S6 per-well oxygen consumption rates",
+        "Measurements were taken under basal conditions (from 0 min) and upon the "
+        "addition of 20 µM CCCP (at 18 min) and 2.5 µM Antimycin A (at 36 min) in a "
+        "Seahorse XFe96 Analyzer (Agilent). Three cycles of mixing (3 min) and "
+        "measuring (3 min) time were allotted to each condition. Raw measurements are "
+        "listed in Table S6.",
+        note="nine timed readings per well, counted in the ledger and not stored "
+        "(HELD_OUT_RULE)",
     ),
 }
 
@@ -768,7 +819,10 @@ HELD_OUT_RULE = (
     "the MitoTracker intensities and the mitochondria count are a dye signal and an "
     "object count, not the fluorescence of a tagged protein, and no served phenotype "
     "leaf holds either with its per-cell SD and n; the two '% reduction' columns are "
-    "the authors' derived contrast of two stored sessions; categorical calls and "
+    "the authors' derived contrast of two stored sessions; Table S6's Seahorse "
+    "oxygen consumption rates (nine timed readings per well, induced and uninduced "
+    "wells of 20 library strains, the control strain and background wells) are a "
+    "respirometry measurement no served phenotype leaf holds; categorical calls and "
     "external annotation columns are not measurements of this study's records"
 )
 PERCENT_REDUCTION_PREFIX = "% reduction after"
@@ -1084,6 +1138,8 @@ class ColumnCount(BaseModel):
     n_released: int
     n_not_available: int
     n_stored: int
+    #: For a held-out column: the source sentence that describes what it measures.
+    quote: str | None = None
 
 
 class Accounting(BaseModel):
@@ -1104,8 +1160,45 @@ def _count_numbers(table: LibraryTable, position: int) -> int:
     return sum(is_number(row[position]) for row in table.rows)
 
 
-def held_out_counts(table: LibraryTable) -> list[ColumnCount]:
-    """The released numeric columns neither dataset stores, counted from the sheet."""
+def oxygen_consumption_count(path: str) -> ColumnCount:
+    """Table S6's per-well readings, counted from the sheet and stored nowhere.
+
+    The second row names the columns; every non-blank row after it is one well, and
+    each of its nine ``Measurement`` cells is one released oxygen consumption rate.
+    """
+    workbook = openpyxl.load_workbook(path, read_only=True)
+    if S6_SHEET not in workbook.sheetnames:
+        raise SheetLayoutError(f"{S6_FILENAME}: no sheet named {S6_SHEET!r}")
+    rows = list(workbook[S6_SHEET].iter_rows(values_only=True))
+    workbook.close()
+    if len(rows) < N_HEADER_ROWS:
+        raise SheetLayoutError(f"{S6_FILENAME}: fewer than {N_HEADER_ROWS} header rows")
+    headers = ["" if cell is None else str(cell) for cell in rows[1]]
+    positions: list[int] = []
+    for header in S6_MEASUREMENT_HEADERS:
+        if headers.count(header) != 1:
+            raise SheetLayoutError(
+                f"{S6_FILENAME}: expected one column {header!r}, found "
+                f"{headers.count(header)}"
+            )
+        positions.append(headers.index(header))
+    wells = [r for r in rows[N_HEADER_ROWS:] if any(c is not None for c in r)]
+    released = sum(is_number(well[p]) for well in wells for p in positions)
+    return ColumnCount(
+        column=f"Table S6 ({S6_SHEET}) / {S6_MEASUREMENT_HEADERS[0]} to "
+        f"{S6_MEASUREMENT_HEADERS[-1]}",
+        n_rows=len(wells),
+        n_released=released,
+        n_not_available=len(wells) * len(positions) - released,
+        n_stored=0,
+        quote=SOURCED_VALUES["held_out_oxygen_consumption"].quote,
+    )
+
+
+def held_out_counts(
+    table: LibraryTable, oxygen_consumption: ColumnCount
+) -> list[ColumnCount]:
+    """The released numeric columns neither dataset stores, counted from the sheets."""
     counts: list[ColumnCount] = []
     for group, prefix in HELD_OUT_TRIPLETS:
         position = table.index(group, f"{prefix}-Median")
@@ -1117,6 +1210,7 @@ def held_out_counts(table: LibraryTable) -> list[ColumnCount]:
                 n_released=released,
                 n_not_available=len(table.rows) - released,
                 n_stored=0,
+                quote=SOURCED_VALUES["held_out_mitotracker"].quote,
             )
         )
     for position, (group, header) in enumerate(table.columns):
@@ -1129,8 +1223,10 @@ def held_out_counts(table: LibraryTable) -> list[ColumnCount]:
                     n_released=released,
                     n_not_available=len(table.rows) - released,
                     n_stored=0,
+                    quote=SOURCED_VALUES["held_out_percent_reduction"].quote,
                 )
             )
+    counts.append(oxygen_consumption)
     return counts
 
 
@@ -1148,33 +1244,34 @@ class _Valenti2025Base(ExperimentDataset):
 
     @property
     def raw_file_names(self) -> list[str]:
-        """Table S1, the library table."""
-        return [S1_FILENAME]
+        """Table S1, the library table, and Table S6, counted in the ledger."""
+        return list(RAW_PINS)
 
     def download(self) -> None:
-        """Take Table S1 from the raw mirror; verify the pinned sha256.
+        """Take Tables S1 and S6 from the raw mirror; verify each pinned sha256.
 
         The mirror is the source of record. The PMC open-data bucket is used only when
-        the mirror does not hold the file, so a rebuild does not depend on a live URL.
+        the mirror does not hold a file, so a rebuild does not depend on a live URL.
         """
         import urllib.request
 
         os.makedirs(self.raw_dir, exist_ok=True)
-        dest = osp.join(self.raw_dir, S1_FILENAME)
-        if osp.exists(dest):
-            return
-        mirror = osp.join(raw_mirror_dir(), S1_RELPATH)
-        if osp.exists(mirror):
-            copy_verified(mirror, dest, S1_SHA256)
-            return
-        log.info("raw mirror missing %s; fetching %s", S1_RELPATH, S1_URL)
-        with urllib.request.urlopen(S1_URL, timeout=180) as response:
-            data = response.read()
-        write_verified(data, dest, S1_SHA256, S1_URL)
+        for name, sha256 in RAW_PINS.items():
+            dest = osp.join(self.raw_dir, name)
+            if osp.exists(dest):
+                continue
+            mirror = osp.join(raw_mirror_dir(), "si", name)
+            if osp.exists(mirror):
+                copy_verified(mirror, dest, sha256)
+                continue
+            log.info("raw mirror missing si/%s; fetching %s", name, RAW_URLS[name])
+            with urllib.request.urlopen(RAW_URLS[name], timeout=180) as response:
+                data = response.read()
+            write_verified(data, dest, sha256, RAW_URLS[name])
 
     def _read(self) -> LibraryTable:
         """Verify the pin, then read the library table."""
-        verify_raw_files(self.raw_dir, {S1_FILENAME: S1_SHA256})
+        verify_raw_files(self.raw_dir, RAW_PINS)
         return read_library_table(osp.join(self.raw_dir, S1_FILENAME))
 
     def _write(
@@ -1210,7 +1307,9 @@ class _Valenti2025Base(ExperimentDataset):
             columns=columns,
             n_released=sum(c.n_released for c in columns),
             n_stored=len(records),
-            held_out=held_out_counts(table),
+            held_out=held_out_counts(
+                table, oxygen_consumption_count(osp.join(self.raw_dir, S6_FILENAME))
+            ),
             held_out_rule=HELD_OUT_RULE,
         )
         with open(osp.join(self.root, ACCOUNTING_FILENAME), "w") as handle:

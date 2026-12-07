@@ -214,7 +214,7 @@ def _pins_from_constants(
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
-        "DegronGrowthValenti2025Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
+        "DegronGrowthValenti2025Dataset": lambda: dict(m.RAW_PINS),
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
@@ -228,7 +228,7 @@ def _pins_from_constants(
         "ProteinFragmentComplementationFaure2022Dataset": lambda: {
             m.TABLE_S6_NAME: m.TABLE_S6_SHA256
         },
-        "ProteinFluorescenceValenti2025Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
+        "ProteinFluorescenceValenti2025Dataset": lambda: dict(m.RAW_PINS),
     }
     return by_class[cls.__name__]()
 

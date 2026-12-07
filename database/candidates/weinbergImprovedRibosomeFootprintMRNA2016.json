@@ -22,7 +22,7 @@
     {
       "gate": "G3",
       "outcome": "pass",
-      "reason": "214 file(s) in library, 0 worksheet row(s) counted; all intact",
+      "reason": "214 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -65,7 +65,8 @@
   "g3": {
     "citation_key": "weinbergImprovedRibosomeFootprintMRNA2016",
     "trees_read": [
-      "library"
+      "library",
+      "raw"
     ],
     "files": [
       {
@@ -2869,5 +2870,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-06",
-  "torchcell_commit": "7156acc6f6bf6bc751c076b63399c96633344d60"
+  "torchcell_commit": "25d81d1c66265a422abce45cbd005e1a201d9a4a"
 }

@@ -1,0 +1,20 @@
+%% notes-tex/database/onboarding-manual-todos/sections/1-downloads.tex
+%% [[experiments.database.scripts.onboarding_manual_todos]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/onboarding-manual-todos/sections/1-downloads.tex
+%% SOURCE: numbers and tables from
+%% experiments/database/scripts/onboarding_manual_todos.py; prose hand-authored
+
+\section{Files to download in a browser\secstatus{todo}}\label{sec:download}
+
+\omtNDownload{} datasets need a file that no scripted route reaches: the publisher
+answers a script with a Cloudflare challenge or HTTP 403, the deposit needs a login,
+or the Internet Archive holds no copy (Table~\ref{tab:downloads}). Save each file under
+the name the source gives it, in the folder printed under the link. Beside the files,
+write a \texttt{DEPOSIT.md} that records the page URL, the date and the clicks that
+reached the file, and a \texttt{SHA256SUMS.txt} (\texttt{sha256sum * > SHA256SUMS.txt}).
+The pipeline records such a deposit as \texttt{manual\_browser} provenance when the
+dataset's blocked stage is rerun. A folder under the library mirror receives
+supplements, which the pipeline then OCRs; a folder under the raw mirror receives the
+data files a loader reads.
+
+\input{tables/t2-downloads}

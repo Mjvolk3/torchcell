@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "ribosome-footprint-and-rnaseq-rpkm-leaves",
   "date": "2026-12-06",
-  "pr": null,
+  "pr": 1522,
   "author_kind": "agent",
   "base_commit": "5c5d1025197dc9f3db537084dad9d5b741afea25",
   "python_version": "3.13.0",

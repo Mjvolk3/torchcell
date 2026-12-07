@@ -175,6 +175,16 @@ def test_every_deletion_strain_is_bound_to_its_table_s1_row() -> None:
         48: ["xrn1pm is made from the xrn1 deletion strain", "xrn1pm"],
     }
     assert m.N_REPLICATES.value == 2
+    # the doses and the culture volume are read from the OCR variant that prints
+    # their unit; paper.md garbles the "ml"
+    for value in (m.CYCLOHEXIMIDE_UG_PER_ML, m.PHENANTHROLINE_UG_PER_ML, m.MEDIUM):
+        assert value.provenance.source_uri == m.PAPER_OCR300_MD
+        assert value.provenance.sha256 == m.PAPER_OCR300_MD_SHA256
+        assert " ml" in value.quote or "g/ml" in value.quote
+    assert (m.CYCLOHEXIMIDE_UG_PER_ML.value, m.PHENANTHROLINE_UG_PER_ML.value) == (
+        0.1,
+        25.0,
+    )
 
 
 # --------------------------------------------------------------------------- #

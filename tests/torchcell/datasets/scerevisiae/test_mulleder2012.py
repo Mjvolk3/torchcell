@@ -231,7 +231,7 @@ def test_a_strain_sm_carries_exactly_the_supplements_of_its_markers() -> None:
         m.sm_medium(("trp1",))
 
 
-def test_the_sc_recipe_keeps_the_csm_as_a_deferred_mixture_with_no_amount() -> None:
+def test_the_sc_recipe_expands_the_csm_into_its_nine_printed_constituents() -> None:
     sc = m.sc_medium()
     assert _components(sc) == [
         *_BASE,
@@ -240,11 +240,42 @@ def test_the_sc_recipe_keeps_the_csm_as_a_deferred_mixture_with_no_amount() -> N
         ("L-leucine", 60.0, _UG),
         ("L-histidine", 20.0, _UG),
         ("L-tryptophan", 40.0, _UG),
-        ("complete supplement mixture (CSM)(-Ade-His-Leu-Trp-Ura)", None, None),
+        ("L-arginine HCl", 50.0, _UG),
+        ("L-aspartic acid", 80.0, _UG),
+        ("L-isoleucine", 50.0, _UG),
+        ("L-lysine HCl", 50.0, _UG),
+        ("L-methionine", 20.0, _UG),
+        ("L-phenylalanine", 50.0, _UG),
+        ("L-threonine", 100.0, _UG),
+        ("L-tyrosine", 50.0, _UG),
+        ("L-valine", 140.0, _UG),
     ]
-    assert sc.components[-1].definition is ComponentDefinition.composition_deferred
-    assert sc.components[0].definition is ComponentDefinition.composition_deferred
+    assert [c.definition for c in sc.components] == [
+        ComponentDefinition.composition_deferred,
+        *[ComponentDefinition.defined] * 15,
+    ]
     assert sc.base_medium == "SC"
+    # The salts stay the salts the recipe prints: no free-base InChIKey is borrowed.
+    salts = {c.compound.name: c.compound.inchikey for c in sc.components[7:]}
+    assert salts["L-arginine HCl"] is None and salts["L-lysine HCl"] is None
+    assert salts["L-valine"] == "KZSNJWFQEVHDMF-BYPYZUCNSA-N"
+    # The nine constituents are the only values sourced from the re-OCR text.
+    csm = sc.components[7:]
+    assert [c.provenance[0] for c in csm] == list(m.CSM_ROWS)
+    assert {c.provenance[0].provenance.source_uri for c in csm} == {m.CSM_OCR_REL}
+    assert {c.provenance[0].provenance.sha256 for c in csm} == {m.CSM_OCR_SHA256}
+    assert m.CSM_ROWS[0].quote == "<td>50</td><td>mg/l</td><td>L-arginine HCl</td>"
+    assert m.CSM_ROWS[-1].quote == "<td>140</td><td>mg/l</td><td>L-valine</td>"
+    assert sc.provenance[-1].provenance.source_uri == m.CSM_OCR_REL
+    assert "4550-122" in sc.provenance[-1].quote
+    reocr = [
+        v
+        for v in vars(m).values()
+        if isinstance(v, SourcedValue) and v.provenance.source_uri == m.CSM_OCR_REL
+    ]
+    assert [v.value for v in reocr] == [
+        "complete supplement mixture (CSM)(-Ade-His-Leu-Trp-Ura), MPBio 4550-122"
+    ]
 
 
 def test_temperature_and_oxygen_regime_are_typed_gaps() -> None:
@@ -393,8 +424,12 @@ def test_the_drop_log_counts_table_2_as_released_and_not_stored(
     assert log["kept_records"] == 32
     assert log["dropped_records"] == 13
     assert [(r["rule"], r["n_records"], r["items"]) for r in log["rules"]] == [
-        ("supplementary_table_2_hit_list", 13, TABLE_2)
+        ("supplementary_table_2_host_genotype_not_stated", 13, TABLE_2)
     ]
+    rule = log["rules"][0]
+    assert rule["quote"] == m.TABLE_2_HOST.quote
+    assert (rule["source_uri"], rule["sha256"]) == (m.SI_MD_REL, m.SI_MD_SHA256)
+    assert "Mnaimneh" in rule["description"]
 
 
 def test_a_table_without_exactly_one_prototroph_row_is_refused(tmp_path: Path) -> None:
@@ -543,7 +578,8 @@ def test_every_sourced_value_is_backed_by_its_verbatim_quote() -> None:
     if root is None:
         pytest.skip("torchcell-library mirror not mounted")
     values = [value for value in vars(m).values() if isinstance(value, SourcedValue)]
-    assert len(values) == 20
+    assert len(values) == 22
+    values += list(m.CSM_ROWS)
     failed = [
         (value.value, result.message)
         for value in values

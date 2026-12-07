@@ -46,25 +46,36 @@ records in table row order, the SC value before the SM value of each row.
 - REFERENCE: the ``prototroph`` row of the same column, in its own medium (SC for the SC
   records, supplement-free SM for the SM records), against S288C.
 
-WHAT IS NOT STORED (13 rows, owner decision). Supplementary Table 2 lists 13 genes of
-the titratable-promoter (Tet-OFF) essential collection whose lethal phenotype on SC +
-40 µg/ml doxycycline was lost after transformation with pHLUM. It is a hit list (13 of
-370 lethal strains named, no per-record value, the 357 others unnamed). Each row does
-name a host and a perturbation, so it is held out for one reason only: the genes are
-released as common names, and ``ReleasedIdentifierPerturbation.released_kind`` has no
-member for a titratable promoter replacement, so storing the rows needs a schema
-addition (a ``ReleasedKind`` member) that a 13-row hit list does not justify without the
-owner. ``process()`` counts those rows from the pinned file and writes them to
-``preprocess/dropped_records.json`` under the rule ``supplementary_table_2_hit_list``.
+WHAT IS NOT STORED (13 rows, held out under a named rule). Supplementary Table 2 lists
+13 genes of the titratable-promoter (Tet-OFF) essential collection whose lethal
+phenotype on SC + 40 µg/ml doxycycline was lost after transformation with pHLUM (13 of
+370 lethal strains named; the 357 others and the 839 screened are not named). The rows
+are held out because the release does not state the strains' genotype (constitution
+principle 2): the record's subject is which auxotrophic markers pHLUM complements, and
+neither the paper nor the SI says which markers the Tet-OFF collection's background
+carries, nor what its promoter construct is; both cite the collection's own paper
+(Mnaimneh et al. 2004, Cell 118, 31-44; SI ref. 6, article ref. 3), which is not in the
+mirror. Storing the gene symbol with pHLUM alone would state a genotype the source does
+not. ``process()`` counts the rows from the pinned file and writes them to
+``preprocess/dropped_records.json`` under the rule
+``supplementary_table_2_host_genotype_not_stated`` with the quotes in
+``TABLE_2_HOST``. Mirroring Mnaimneh 2004 is what would let a later revision store them.
 
-OCR LOSSES, recorded so nobody reads them as source statements:
+THE CSM. The SC recipe's last block is "tryptophan + complete supplement mixture
+(CSM)(-Ade-His-Leu-Trp-Ura) containing:" (MPBio 4550-122) followed by nine amino-acid
+rows with amounts. The original MinerU text (``si/si1.md``) lost those rows (empty
+cells) and merged the tryptophan and CSM lines. A versioned re-OCR of the same PDF
+(MinerU 4.2.3, image OCR at 300 DPI, ``ocr/mineru-4.2.3-standard-ocr-dpi300/si/si1.md``
+in the library mirror) recovers them; it is quoted for the CSM composition ONLY
+(``_CSM_HEADER`` and the nine ``CSM_ROWS``), and every other quote stays on the original
+text. The nine constituents are stored as their own ``defined`` components at the
+printed amounts, each noting the mixture it came in.
 
-- The SC recipe's last block, "complete supplement mixture (CSM)(-Ade-His-Leu-Trp-Ura)
-  containing:", is followed in the PDF by nine amino-acid rows with amounts; the MinerU
-  text (``si/si1.md``) carries those rows as empty cells and merges the "40 mg / l"
-  of tryptophan with the CSM line. The CSM is therefore stored as a named mixture whose
-  composition is deferred, with no amounts, and tryptophan at the 40 mg/l its merged
-  cell prints. A re-OCR of ``si/si1.pdf`` that recovers the nine rows closes this.
+OCR NOTES, recorded so nobody reads them as source statements:
+
+- The original text merges the tryptophan row (40 mg/l, Sigma T0254) with the CSM line;
+  tryptophan is stored at 40 mg/l from that merged cell, which the re-OCR's table and
+  the PDF agree belongs to tryptophan alone.
 - The SM recipe prints methionine at 60 mg/l, while the recipe footnote on the Fig. 1c
   1X/10X comparison gives "20mg/l; 200mg/l methionine". The recipe row is stored (60);
   the footnote describes another experiment's 1X level.
@@ -157,6 +168,14 @@ SI_MD_SHA256 = "21a0f9eb38807c43c95d9ed660cd3e4bae1b86f014e2aada94acac995d103c44
 #: The article OCR in the library mirror; quoted, never read by the build.
 PAPER_MD = "paper.md"
 PAPER_MD_SHA256 = "6c416dcf056537b4a7b0ca5f61d3775296fd90e131bd950752b2963d3a58b90f"
+#: The versioned re-OCR of ``si/si1.pdf`` in the library mirror (MinerU 4.2.3, image OCR,
+#: 300 DPI). Quoted for the CSM composition rows ONLY; read by no build step.
+CSM_OCR_REL = "ocr/mineru-4.2.3-standard-ocr-dpi300/si/si1.md"
+CSM_OCR_SHA256 = "d8c84548278b400896214a8e46845d7eaa544fad33574ac763293a4af21671c4"
+_CSM_OCR_METHOD = (
+    "MinerU 4.2.3 image OCR of si/si1.pdf at 300 DPI (versioned re-OCR, "
+    "torchcell-library mirror)"
+)
 #: MinerU version of the ``si1.md`` run, from the mirror's ``si1_ocr_provenance.json``.
 SI_OCR_MINERU_VERSION = "4.2.3"
 
@@ -193,6 +212,22 @@ def _paper(
             sha256=PAPER_MD_SHA256,
             method=_OCR_METHOD,
             page=page,
+        ),
+    )
+
+
+def _csm(value: Any, quote: str, *, note: str | None = None) -> SourcedValue:
+    """Bind a CSM composition value to a verbatim quote in the pinned re-OCR text."""
+    return SourcedValue(
+        value=value,
+        quote=quote,
+        note=note,
+        provenance=Provenance(
+            source_uri=CSM_OCR_REL,
+            citation_key=CITATION_KEY,
+            sha256=CSM_OCR_SHA256,
+            method=_CSM_OCR_METHOD,
+            page="SI page 5, 'Saccharomyces cerevisiae growth media recipes', SC block",
         ),
     )
 
@@ -268,6 +303,23 @@ STRAIN = _paper(
     note="'S228c' is the article's own spelling; the Supplementary Table 1 caption "
     "writes 'S288c gene deletion collection'. The 16-strain panel is given no strain "
     "name of its own",
+)
+
+#: Why the 13 Supplementary Table 2 rows are held out: the hit list names genes of a
+#: collection whose background genotype both texts defer to the collection's own paper.
+TABLE_2_HOST = _si(
+    "Tet-OFF essential collection; background genotype deferred to SI ref. 6",
+    "370 strains of the titratable-promoter (Tet-OFF) essential collection  exhibit a "
+    "lethal phenotype after being replicated to SC media containing 40µg/ml "
+    "doxycycline (DOX).",
+    "Supplementary Table 2 caption",
+    note="the OCR drops the reference superscript after 'collection' (SI ref. 6: "
+    "'Mnaimneh, S. et al. Exploration of essential gene functions via titratable "
+    "promoter alleles. Cell 118, 31-44 (2004).'); the article's own sentence "
+    "'reintroduced auxotrophic markers into the MATa versions of the S288c-based "
+    "deletion collection (5,185 strains)<sup>1</sup> and the titratable-promoter "
+    "essential collection (839 strains)<sup>3</sup>' names no marker of that "
+    "collection either",
 )
 
 #: NOT a sourced value. The caption says "(n=5)" and nothing about what one of the
@@ -346,9 +398,33 @@ _SC_TRYPTOPHAN_CSM_ROW = _recipe(
     '<td rowspan="16">40</td><td rowspan="16">mg / l</td><td rowspan="16">'
     "tryptophan+ complete supplement mixture (CSM)(-Ade-His-Leu-Trp-Ura) "
     "containing:</td>",
-    note="the OCR merges the tryptophan row (40 mg/l) with the CSM line and carries "
-    "the CSM's constituent rows as empty cells; the constituents and their amounts "
-    "are therefore not stored",
+    note="this text merges the tryptophan row (40 mg/l, Sigma T0254) with the CSM "
+    "line and carries the CSM's constituent rows as empty cells; the 40 mg/l is "
+    "tryptophan's alone, and the constituents are quoted from the re-OCR (CSM_ROWS)",
+)
+_CSM_HEADER = _csm(
+    "complete supplement mixture (CSM)(-Ade-His-Leu-Trp-Ura), MPBio 4550-122",
+    '<td rowspan="2">tryptophan+ complete supplement mixture (CSM)'
+    "(-Ade-His-Leu-Trp-Ura) containing:</td><td>Sigma</td><td>T0254</td></tr>"
+    "<tr><td>MPBio</td><td>4550-122</td>",
+)
+#: The nine constituent rows of the CSM as printed: (label, mg/l).
+_CSM_PRINTED: tuple[tuple[str, float], ...] = (
+    ("L-arginine HCl", 50.0),
+    ("L-aspartic Acid", 80.0),
+    ("L-isoleucine", 50.0),
+    ("L-lysine HCl", 50.0),
+    ("L-methionine", 20.0),
+    ("L-phenylalanine", 50.0),
+    ("L-threonine", 100.0),
+    ("L-tyrosine", 50.0),
+    ("L-valine", 140.0),
+)
+CSM_ROWS: tuple[SourcedValue, ...] = tuple(
+    _csm(
+        f"{amount:g} mg/l {label}", f"<td>{amount:g}</td><td>mg/l</td><td>{label}</td>"
+    )
+    for label, amount in _CSM_PRINTED
 )
 
 
@@ -451,11 +527,31 @@ def sm_medium(markers: tuple[str, ...]) -> Media:
     )
 
 
+def csm_components() -> list[MediaComponent]:
+    """The CSM (-Ade-His-Leu-Trp-Ura) expanded into its nine printed constituents.
+
+    Each label is stored as printed (``L-arginine HCl`` is the salt, not the free
+    base) through the shared compound table; each amount is the recipe's mg/l.
+    """
+    return [
+        _defined(
+            label,
+            MediaComponentRole.amino_acid,
+            amount,
+            _UG_ML,
+            row,
+            note=_MG_L_NOTE + "; a constituent of the complete supplement mixture "
+            "(CSM)(-Ade-His-Leu-Trp-Ura), MPBio 4550-122, as the recipe lists it",
+        )
+        for (label, amount), row in zip(_CSM_PRINTED, CSM_ROWS, strict=True)
+    ]
+
+
 def sc_medium() -> Media:
     """The paper's synthetic complete medium, as its SI recipe prints it."""
     return Media(
         name="SC (synthetic complete, Mulleder 2012: YNB + glucose + uracil + adenine "
-        "+ leucine + histidine + tryptophan + CSM -Ade-His-Leu-Trp-Ura)",
+        "+ leucine + histidine + tryptophan + CSM -Ade-His-Leu-Trp-Ura, 9 amino acids)",
         state="liquid",
         is_synthetic=True,
         base_medium="SC",
@@ -500,20 +596,9 @@ def sc_medium() -> Media:
                 _SC_TRYPTOPHAN_CSM_ROW,
                 note=_MG_L_NOTE + "; the OCR merges this row with the CSM line",
             ),
-            MediaComponent(
-                compound=Compound(
-                    name="complete supplement mixture (CSM)(-Ade-His-Leu-Trp-Ura)"
-                ),
-                role=MediaComponentRole.amino_acid,
-                definition=ComponentDefinition.composition_deferred,
-                provenance=[_SC_TRYPTOPHAN_CSM_ROW],
-                note="the SI lists the mixture's constituents after 'containing:', "
-                "but the OCR text carries those rows as empty cells, so neither the "
-                "constituents nor an amount is stored; a re-OCR of si/si1.pdf closes "
-                "this",
-            ),
+            *csm_components(),
         ],
-        provenance=[_SC_HEADER, MEDIA_COLUMNS],
+        provenance=[_SC_HEADER, MEDIA_COLUMNS, _CSM_HEADER],
     )
 
 
@@ -865,17 +950,21 @@ class AuxotrophyGrowthRateMulleder2012Dataset(ExperimentDataset):
             dropped_records=released - idx,
             rules=[
                 {
-                    "rule": "supplementary_table_2_hit_list",
+                    "rule": "supplementary_table_2_host_genotype_not_stated",
                     "scope": "table",
                     "description": (
                         "Supplementary Table 2 names the Tet-OFF essential-collection "
                         "genes whose lethal phenotype on SC + doxycycline was lost "
-                        "after transformation with pHLUM. A hit list with no "
-                        "per-record value; the genes are released as common names "
-                        "and ReleasedKind has no member for a titratable promoter "
-                        "replacement, so storing them needs a schema addition that "
-                        "is the owner's decision. Not an author withdrawal."
+                        "after transformation with pHLUM. The release does not state "
+                        "the strains' genotype (constitution principle 2): neither "
+                        "the paper nor the SI says which auxotrophic markers or "
+                        "promoter construct the Tet-OFF collection carries; both "
+                        "defer to Mnaimneh et al. 2004 (Cell 118, 31-44), which is "
+                        "not mirrored. Not an author withdrawal."
                     ),
+                    "quote": TABLE_2_HOST.quote,
+                    "source_uri": SI_MD_REL,
+                    "sha256": SI_MD_SHA256,
                     "n_records": len(held_out),
                     "items": held_out,
                 }

@@ -4311,8 +4311,9 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
         "root": "data/torchcell/auxotrophy_growth_rate_mulleder2012",
         # Supplementary Table 1: 16 marker strains (the prototroph and the 15
         # combinations of his3, leu2, met15 and ura3) x 2 media columns (SC, SM), every
-        # released cell. Supplementary Table 2 (a hit list with no per-record value) is
-        # counted as released and not stored: preprocess/dropped_records.json.
+        # released cell. Supplementary Table 2 (13 Tet-OFF genes; the release does not
+        # state their background genotype) is counted as released and not stored:
+        # preprocess/dropped_records.json.
         "expected_count": 32,
         "background_genes": frozenset(),
         # An ABSOLUTE readout (#776): each reference is the prototroph's own rate in the

@@ -35,15 +35,25 @@ The release therefore holds NO per-gene synthesis rate; only Table S2's global
 synthesis-rate fold. The time unit of the degradation rate, the level of the printed
 intervals and how they were made are typed gaps for the same reason.
 
-RECORD = one released comparison: a sample (a deletion strain, or wild type under a
-drug) against its reference, holding the three per-ORF vectors with their intervals,
-the released contrast statistics of each, and its Table S2 row. 53 comparisons are
-released; 50 are stored (46 kanMX deletions against wild type, and wild type under
-1,10-phenanthroline for 18 and 60 min and cycloheximide for 10 and 60 min against
-untreated wild type).
+TWO STORES, because a released comparison holds two kinds of statement (owner ruling
+of 2026-12-07: a contrast statistic does not live on the per-culture leaf, the rule
+``FitnessContrastPhenotype`` set):
 
-HELD OUT, pending an owner decision, written to ``preprocess/held_out.json``: three
-comparisons that pass the host-and-perturbation criterion only in part, or whose
+* ``MrnaTurnoverSun2013Dataset`` (``MRNATurnoverExperiment``): what was measured on
+  each arm. One record per comparison, the sample's three per-ORF vectors with their
+  intervals, and the reference's on the record's reference.
+* ``MrnaTurnoverContrastSun2013Dataset`` (``MRNATurnoverContrastExperiment``): what the
+  release states about the difference between the two arms. One record per comparison,
+  the eight contrast columns of each of the three tables and the comparison's Table S2
+  row. Its reference tests nothing and carries typed gaps.
+
+53 comparisons are released; each store holds 50 (46 kanMX deletions against wild
+type, and wild type under 1,10-phenanthroline for 18 and 60 min and cycloheximide for
+10 and 60 min against untreated wild type). Every released cell of a stored
+comparison is in exactly one of the two stores.
+
+HELD OUT of both stores, pending an owner decision, written to each store's
+``preprocess/held_out.json``: three comparisons that pass the host-and-perturbation criterion only in part, or whose
 typing needs a choice no served leaf makes. Each sample and reference column is
 checked against the release: all three are counted in the 53 released comparisons.
 
@@ -119,6 +129,9 @@ from torchcell.datamodels.schema import (
     MRNAContrastCall,
     MRNAContrastStatistics,
     MRNAGlobalFoldSummary,
+    MRNATurnoverContrastExperiment,
+    MRNATurnoverContrastExperimentReference,
+    MRNATurnoverContrastPhenotype,
     MRNATurnoverExperiment,
     MRNATurnoverExperimentReference,
     MRNATurnoverPhenotype,
@@ -155,6 +168,7 @@ DOI = "10.1016/j.molcel.2013.09.010"
 PMID = "24119399"
 RAW_DIR_REL = f"torchcell-raw/{CITATION_KEY}"
 DATASET_ROOT = "data/torchcell/mrna_turnover_sun2013"
+CONTRAST_DATASET_ROOT = "data/torchcell/mrna_turnover_contrast_sun2013"
 
 PAPER_MD = "paper.md"
 PAPER_MD_SHA256 = "f9be7b00aa2786b596acc709acfd871c70eabab68b4821991f7fdfd1e9843db7"
@@ -180,7 +194,7 @@ RAW_PINS: dict[str, str] = {
 TABLE_QUANTITY: dict[str, str] = {
     S3_RELPATH: "total_level",
     S4_RELPATH: "labeled_level",
-    S5_RELPATH: "degradation_rate",
+    S5_RELPATH: "mrna_degradation_rate",
 }
 
 #: ORF rows in each of Tables S3 to S5.
@@ -462,9 +476,36 @@ LABELING_GAP = ProvenanceGap(
     "nothing of the 60 min sample Table S2 lists",
 )
 
-MEASUREMENT_TYPE = (
-    "cdta_4su_labeling_microarray_median_over_replicates; log_fold_change is the "
-    "released logFC, whose base no mirrored source states"
+TEST_NAME_GAP = ProvenanceGap(
+    field="test_name",
+    reason=ProvenanceGapReason.not_reported_by_primary,
+    looked_in=_LOOKED_IN,
+    note="Tables S3 to S5 print 't', 'P.Value', 'adj.P.Val' and 'B' columns and no "
+    f"source in the mirror names the test that produced them; {_LEGEND_NOTE}",
+)
+P_VALUE_ADJUSTMENT_GAP = ProvenanceGap(
+    field="p_value_adjustment_method",
+    reason=ProvenanceGapReason.not_reported_by_primary,
+    looked_in=_LOOKED_IN,
+    note="the column is headed 'adj.P.Val' and no source in the mirror names the "
+    f"multiple-testing correction; {_LEGEND_NOTE}",
+)
+#: The reference arm of a contrast is one of its two sides and tests nothing.
+REFERENCE_CONTRAST_GAPS: tuple[ProvenanceGap, ...] = tuple(
+    ProvenanceGap(
+        field=f"{quantity}_contrast",
+        reason=ProvenanceGapReason.not_reported_by_primary,
+        looked_in=_LOOKED_IN,
+        note="the reference arm of a comparison is one of its two sides: the release "
+        "states its contrast columns for the sample against this reference only",
+    )
+    for quantity in TABLE_QUANTITY.values()
+)
+
+MEASUREMENT_TYPE = "cdta_4su_labeling_microarray_median_over_replicates"
+CONTRAST_MEASUREMENT_TYPE = (
+    "cdta_4su_labeling_microarray_sample_vs_reference_contrast; log_fold_change is "
+    "the released logFC, whose base no mirrored source states"
 )
 
 
@@ -653,6 +694,7 @@ class Side(BaseModel):
 class Block(BaseModel):
     """One comparison of one table: both sides and the released contrast columns."""
 
+    label: str
     reference: Side
     sample: Side
     contrast: dict[str, dict[str, float]]
@@ -666,7 +708,7 @@ _CONTRAST_COLUMNS: tuple[tuple[str, str], ...] = (
     ("logFC", "log_fold_change"),
     ("t", "t_statistic"),
     ("P.Value", "p_value"),
-    ("adj.P.Val", "adjusted_p_value"),
+    ("adj.P.Val", "p_value_adjusted"),
     ("B", "log_odds"),
 )
 _INTERVAL_RE = re.compile(r"^(\S+) - (\S+)$")
@@ -746,14 +788,19 @@ def read_table(path: str | Path, relpath: str) -> tuple[list[str], list[Block]]:
     _check_header(header, relpath)
     if len(lines) - 1 != N_ORFS:
         raise RuntimeError(f"{relpath}: {len(lines) - 1} ORF rows, expected {N_ORFS}")
+    prefix = f"{_CONTRAST_COLUMNS[0][0]} ("
     blocks = [
         Block(
+            # The header's own "<sample> vs <reference>", checked by _check_header.
+            label=header[6 + COLUMNS_PER_COMPARISON * comparison.index][
+                len(prefix) : -1
+            ],
             reference=Side(),
             sample=Side(),
             contrast={name: {} for _, name in _CONTRAST_COLUMNS},
             call={},
         )
-        for _ in DESIGN
+        for comparison in DESIGN
     ]
     orfs: list[str] = []
     for line in lines[1:]:
@@ -794,16 +841,12 @@ def _contrast(block: Block) -> MRNAContrastStatistics:
 
 
 def phenotype_of(
-    comparison: Comparison,
-    blocks: dict[str, Block],
-    summary: MRNAGlobalFoldSummary | None,
-    *,
-    reference: bool,
+    comparison: Comparison, blocks: dict[str, Block], *, reference: bool
 ) -> MRNATurnoverPhenotype:
-    """One side of one comparison: the three vectors, their intervals and the gaps.
+    """One arm of one comparison: the three vectors, their intervals and the gaps.
 
-    ``blocks`` maps each quantity to that table's block. The sample side carries the
-    contrast statistics and the Table S2 row; the reference side carries neither.
+    ``blocks`` maps each quantity to that table's block. Nothing about the contrast
+    is stored here; that is ``contrast_phenotype_of``.
     """
     fields: dict[str, Any] = {}
     for quantity, block in blocks.items():
@@ -811,8 +854,6 @@ def phenotype_of(
         fields[quantity] = side.center
         fields[f"{quantity}_lower"] = side.lower
         fields[f"{quantity}_upper"] = side.upper
-        if not reference:
-            fields[f"{quantity}_contrast"] = _contrast(block)
     gaps = [RATE_UNIT_GAP, CONFIDENCE_LEVEL_GAP, INTERVAL_METHOD_GAP]
     labeling: float | None = LABELING_MINUTES.value
     if not reference and comparison.kind == "cycloheximide":
@@ -822,12 +863,46 @@ def phenotype_of(
         gaps.append(LABELING_GAP)
     return MRNATurnoverPhenotype(
         **fields,
-        global_fold_summary=None if reference else summary,
         measurement_type=MEASUREMENT_TYPE,
         rate_time_unit=None,
         labeling_time_minutes=labeling,
         n_replicates=N_REPLICATES.value,
         provenance_gaps=gaps,
+    )
+
+
+def contrast_label_of(blocks: dict[str, Block]) -> str:
+    """The comparison's own ``<sample> vs <reference>``, one across the three tables."""
+    labels = {block.label for block in blocks.values()}
+    if len(labels) != 1:
+        raise RuntimeError(f"the three tables label one comparison {sorted(labels)}")
+    return labels.pop()
+
+
+def contrast_phenotype_of(
+    blocks: dict[str, Block], summary: MRNAGlobalFoldSummary | None, *, reference: bool
+) -> MRNATurnoverContrastPhenotype:
+    """The released contrast of one comparison, or its reference arm's typed gaps.
+
+    The sample side carries the eight contrast columns of each table and the Table S2
+    row; the reference side tests nothing and carries neither.
+    """
+    fields: dict[str, Any] = {
+        "measurement_type": CONTRAST_MEASUREMENT_TYPE,
+        "contrast_label": contrast_label_of(blocks),
+        "n_replicates_condition": N_REPLICATES.value,
+        "n_replicates_reference": N_REPLICATES.value,
+    }
+    for quantity, block in blocks.items():
+        fields[f"{quantity}_contrast"] = None if reference else _contrast(block)
+    if reference:
+        return MRNATurnoverContrastPhenotype(
+            **fields, provenance_gaps=list(REFERENCE_CONTRAST_GAPS)
+        )
+    return MRNATurnoverContrastPhenotype(
+        **fields,
+        global_fold_summary=summary,
+        provenance_gaps=[TEST_NAME_GAP, P_VALUE_ADJUSTMENT_GAP],
     )
 
 
@@ -888,6 +963,166 @@ def _census(side: Side) -> dict[str, int]:
     }
 
 
+def _link_raw(raw_dir: str) -> None:
+    """Link the four mirror files into ``raw_dir`` after verifying their sha256."""
+    root = raw_mirror_dir()
+    manifest = Manifest.model_validate_json((root / "manifest.json").read_text())
+    os.makedirs(raw_dir, exist_ok=True)
+    for relpath, sha256 in RAW_PINS.items():
+        check_manifest_pin(relpath, manifest_sha256(manifest, relpath), sha256)
+        src = root / relpath
+        if not src.exists():
+            raise RuntimeError(f"required raw artifact missing from mirror: {src}")
+        link_verified(src, osp.join(raw_dir, osp.basename(relpath)), sha256)
+
+
+def read_release(
+    raw_dir: str | Path,
+) -> tuple[list[MRNAGlobalFoldSummary], dict[str, list[Block]], int]:
+    """Table S2's rows, each quantity's blocks, and the ORF rows the tables share."""
+    summaries = read_table_s2(osp.join(raw_dir, osp.basename(S2_RELPATH)))
+    tables: dict[str, list[Block]] = {}
+    orfs: list[str] | None = None
+    for relpath, quantity in TABLE_QUANTITY.items():
+        table_orfs, blocks = read_table(
+            osp.join(raw_dir, osp.basename(relpath)), relpath
+        )
+        if orfs is not None and table_orfs != orfs:
+            raise RuntimeError(f"{relpath}: ORF rows differ from the other tables")
+        orfs = table_orfs
+        tables[quantity] = blocks
+    return summaries, tables, len(orfs or [])
+
+
+def _build_store(dataset: Any, *, contrast: bool) -> None:
+    """Write one record per stored comparison, then the ledgers.
+
+    ``contrast`` picks the leaf: the per-arm measurements (False) or the released
+    statistics of the difference between the arms (True). Genotype, environment,
+    genome reference and publication are the same for both.
+    """
+    verify_raw_files(
+        dataset.raw_dir, {osp.basename(rel): sha for rel, sha in RAW_PINS.items()}
+    )
+    summaries, tables, n_orfs = read_release(dataset.raw_dir)
+    genome_reference = ReferenceGenome(
+        species="Saccharomyces cerevisiae",
+        strain=PARENT_STRAIN.value,
+        assembly_set=SGD_S288C_R64,
+        assembly_accession=SGD_S288C_R64_GENBANK_ACCESSION,
+    )
+    publication = Publication(
+        pubmed_id=PMID,
+        pubmed_url=f"https://pubmed.ncbi.nlm.nih.gov/{PMID}/",
+        doi=DOI,
+        doi_url=f"https://doi.org/{DOI}",
+    )
+    os.makedirs(dataset.preprocess_dir, exist_ok=True)
+    os.makedirs(dataset.processed_dir, exist_ok=True)
+    env, interned_env = dataset._open_write_lmdb(
+        osp.join(dataset.processed_dir, "lmdb")
+    )
+    idx = 0
+    with env.begin(write=True) as txn, interned_env.begin(write=True) as itxn:
+        for comparison in tqdm(DESIGN, desc=dataset.name):
+            if comparison.held_out is not None:
+                continue
+            blocks = {q: tables[q][comparison.index] for q in tables}
+            experiment: Experiment
+            reference: ExperimentReference
+            if contrast:
+                experiment = MRNATurnoverContrastExperiment(
+                    dataset_name=dataset.name,
+                    genotype=genotype_of(comparison),
+                    environment=environment_of(comparison, reference=False),
+                    phenotype=contrast_phenotype_of(
+                        blocks, summaries[comparison.index], reference=False
+                    ),
+                )
+                reference = MRNATurnoverContrastExperimentReference(
+                    dataset_name=dataset.name,
+                    genome_reference=genome_reference,
+                    environment_reference=environment_of(comparison, reference=True),
+                    phenotype_reference=contrast_phenotype_of(
+                        blocks, None, reference=True
+                    ),
+                )
+            else:
+                experiment = MRNATurnoverExperiment(
+                    dataset_name=dataset.name,
+                    genotype=genotype_of(comparison),
+                    environment=environment_of(comparison, reference=False),
+                    phenotype=phenotype_of(comparison, blocks, reference=False),
+                )
+                reference = MRNATurnoverExperimentReference(
+                    dataset_name=dataset.name,
+                    genome_reference=genome_reference,
+                    environment_reference=environment_of(comparison, reference=True),
+                    phenotype_reference=phenotype_of(
+                        comparison, blocks, reference=True
+                    ),
+                )
+            txn.put(
+                f"{idx}".encode(),
+                dataset._intern_record(experiment, reference, publication, itxn),
+            )
+            idx += 1
+    env.close()
+    interned_env.close()
+    _write_ledgers(dataset, tables, n_orfs, idx)
+
+
+def _write_ledgers(
+    dataset: Any, tables: dict[str, list[Block]], n_orfs: int, n_written: int
+) -> None:
+    """The held-out comparisons and the per-table cell census, beside the LMDB."""
+    held = [c for c in DESIGN if c.held_out is not None]
+    if n_written + len(held) != len(DESIGN):
+        raise RuntimeError("stored plus held-out does not cover the release")
+    with open(osp.join(dataset.preprocess_dir, "held_out.json"), "w") as handle:
+        json.dump(
+            {
+                "dataset": dataset.name,
+                "released_comparisons": len(DESIGN),
+                "stored_comparisons": n_written,
+                "held_out_comparisons": len(held),
+                "orf_rows_per_table": n_orfs,
+                "held_out": [c.model_dump() for c in held],
+            },
+            handle,
+            indent=2,
+        )
+    census: dict[str, Any] = {}
+    for quantity, blocks in tables.items():
+        rows = []
+        for comparison, block in zip(DESIGN, blocks, strict=True):
+            rows.append(
+                {
+                    "index": comparison.index,
+                    "condition": comparison.condition,
+                    "reference": comparison.reference,
+                    "stored": comparison.held_out is None,
+                    "sample": _census(block.sample),
+                    "reference_side": _census(block.reference),
+                    "contrast_na": block.n_contrast_na,
+                    "unreadable_intervals": {
+                        "sample": block.sample.unreadable_intervals,
+                        "reference": block.reference.unreadable_intervals,
+                    },
+                }
+            )
+        census[quantity] = rows
+    with open(osp.join(dataset.preprocess_dir, "cell_census.json"), "w") as handle:
+        json.dump(census, handle, indent=2)
+    log.info(
+        "%s: wrote %d records, held out %d of %d released comparisons",
+        dataset.name,
+        n_written,
+        len(held),
+        len(DESIGN),
+    )
+
+
 @register_dataset
 class MrnaTurnoverSun2013Dataset(ExperimentDataset):
     """Sun 2013 cDTA: per-ORF total level, labeled level and degradation rate."""
@@ -922,130 +1157,62 @@ class MrnaTurnoverSun2013Dataset(ExperimentDataset):
 
     def download(self) -> None:
         """Link the four mirror files into ``raw/`` after verifying their sha256."""
-        root = raw_mirror_dir()
-        manifest = Manifest.model_validate_json((root / "manifest.json").read_text())
-        os.makedirs(self.raw_dir, exist_ok=True)
-        for relpath, sha256 in RAW_PINS.items():
-            check_manifest_pin(relpath, manifest_sha256(manifest, relpath), sha256)
-            src = root / relpath
-            if not src.exists():
-                raise RuntimeError(f"required raw artifact missing from mirror: {src}")
-            link_verified(src, osp.join(self.raw_dir, osp.basename(relpath)), sha256)
+        _link_raw(self.raw_dir)
 
     @post_process
     def process(self) -> None:
         """Build one record per stored comparison; write the LMDB and the ledgers."""
-        verify_raw_files(
-            self.raw_dir, {osp.basename(rel): sha for rel, sha in RAW_PINS.items()}
-        )
-        summaries = read_table_s2(osp.join(self.raw_dir, osp.basename(S2_RELPATH)))
-        tables: dict[str, list[Block]] = {}
-        orfs: list[str] | None = None
-        for relpath, quantity in TABLE_QUANTITY.items():
-            table_orfs, blocks = read_table(
-                osp.join(self.raw_dir, osp.basename(relpath)), relpath
-            )
-            if orfs is not None and table_orfs != orfs:
-                raise RuntimeError(f"{relpath}: ORF rows differ from the other tables")
-            orfs = table_orfs
-            tables[quantity] = blocks
-        genome_reference = ReferenceGenome(
-            species="Saccharomyces cerevisiae",
-            strain=PARENT_STRAIN.value,
-            assembly_set=SGD_S288C_R64,
-            assembly_accession=SGD_S288C_R64_GENBANK_ACCESSION,
-        )
-        publication = Publication(
-            pubmed_id=PMID,
-            pubmed_url=f"https://pubmed.ncbi.nlm.nih.gov/{PMID}/",
-            doi=DOI,
-            doi_url=f"https://doi.org/{DOI}",
-        )
-        os.makedirs(self.preprocess_dir, exist_ok=True)
-        os.makedirs(self.processed_dir, exist_ok=True)
-        env, interned_env = self._open_write_lmdb(osp.join(self.processed_dir, "lmdb"))
-        idx = 0
-        with env.begin(write=True) as txn, interned_env.begin(write=True) as itxn:
-            for comparison in tqdm(DESIGN, desc="sun2013"):
-                if comparison.held_out is not None:
-                    continue
-                by_quantity = {q: tables[q][comparison.index] for q in tables}
-                experiment = MRNATurnoverExperiment(
-                    dataset_name=self.name,
-                    genotype=genotype_of(comparison),
-                    environment=environment_of(comparison, reference=False),
-                    phenotype=phenotype_of(
-                        comparison,
-                        by_quantity,
-                        summaries[comparison.index],
-                        reference=False,
-                    ),
-                )
-                reference = MRNATurnoverExperimentReference(
-                    dataset_name=self.name,
-                    genome_reference=genome_reference,
-                    environment_reference=environment_of(comparison, reference=True),
-                    phenotype_reference=phenotype_of(
-                        comparison, by_quantity, None, reference=True
-                    ),
-                )
-                txn.put(
-                    f"{idx}".encode(),
-                    self._intern_record(experiment, reference, publication, itxn),
-                )
-                idx += 1
-        env.close()
-        interned_env.close()
-        self._write_ledgers(tables, len(orfs or []), idx)
+        _build_store(self, contrast=False)
 
-    def _write_ledgers(
-        self, tables: dict[str, list[Block]], n_orfs: int, n_written: int
+    def preprocess_raw(self, df: Any, preprocess: dict[str, Any] | None = None) -> Any:
+        """Preprocessing is handled inside process() for this dataset."""
+        return df
+
+    def create_experiment(self) -> None:
+        """Experiment construction is handled inline in process() for this dataset."""
+        raise NotImplementedError
+
+
+@register_dataset
+class MrnaTurnoverContrastSun2013Dataset(ExperimentDataset):
+    """Sun 2013 cDTA: the released sample-versus-reference contrast statistics."""
+
+    organism = Organism.scerevisiae
+
+    def __init__(
+        self,
+        root: str = CONTRAST_DATASET_ROOT,
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
     ) -> None:
-        """The held-out comparisons and the per-table cell census, beside the LMDB."""
-        held = [c for c in DESIGN if c.held_out is not None]
-        if n_written + len(held) != len(DESIGN):
-            raise RuntimeError("stored plus held-out does not cover the release")
-        with open(osp.join(self.preprocess_dir, "held_out.json"), "w") as handle:
-            json.dump(
-                {
-                    "dataset": self.name,
-                    "released_comparisons": len(DESIGN),
-                    "stored_comparisons": n_written,
-                    "held_out_comparisons": len(held),
-                    "orf_rows_per_table": n_orfs,
-                    "held_out": [c.model_dump() for c in held],
-                },
-                handle,
-                indent=2,
-            )
-        census: dict[str, Any] = {}
-        for quantity, blocks in tables.items():
-            rows = []
-            for comparison, block in zip(DESIGN, blocks, strict=True):
-                rows.append(
-                    {
-                        "index": comparison.index,
-                        "condition": comparison.condition,
-                        "reference": comparison.reference,
-                        "stored": comparison.held_out is None,
-                        "sample": _census(block.sample),
-                        "reference_side": _census(block.reference),
-                        "contrast_na": block.n_contrast_na,
-                        "unreadable_intervals": {
-                            "sample": block.sample.unreadable_intervals,
-                            "reference": block.reference.unreadable_intervals,
-                        },
-                    }
-                )
-            census[quantity] = rows
-        with open(osp.join(self.preprocess_dir, "cell_census.json"), "w") as handle:
-            json.dump(census, handle, indent=2)
-        log.info(
-            "Sun2013: wrote %d records, held out %d of %d released comparisons",
-            n_written,
-            len(held),
-            len(DESIGN),
-        )
+        """Initialize the dataset; ORFs are stored as released, so no genome is read."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
+    @property
+    def experiment_class(self) -> type[Experiment]:
+        """Experiment schema class produced by this dataset."""
+        return MRNATurnoverContrastExperiment
+
+    @property
+    def reference_class(self) -> type[ExperimentReference]:
+        """Experiment-reference schema class produced by this dataset."""
+        return MRNATurnoverContrastExperimentReference
+
+    @property
+    def raw_file_names(self) -> list[str]:
+        """Table S2 and the three per-ORF tables."""
+        return [osp.basename(relpath) for relpath in RAW_PINS]
+
+    def download(self) -> None:
+        """Link the four mirror files into ``raw/`` after verifying their sha256."""
+        _link_raw(self.raw_dir)
+
+    @post_process
+    def process(self) -> None:
+        """Build one contrast record per stored comparison, and the ledgers."""
+        _build_store(self, contrast=True)
 
     def preprocess_raw(self, df: Any, preprocess: dict[str, Any] | None = None) -> Any:
         """Preprocessing is handled inside process() for this dataset."""
@@ -1068,7 +1235,7 @@ def audit_quotes(library_root: str | Path) -> list[LevelResult]:
 S2_FOLD_FIELDS: dict[str, str] = {
     "total_level": "total_level_fold",
     "labeled_level": "labeled_level_fold",
-    "degradation_rate": "degradation_rate_fold",
+    "mrna_degradation_rate": "degradation_rate_fold",
 }
 #: Largest mean absolute difference, over the 46 deletion comparisons, between a Table
 #: S2 global fold and the median over ORFs of that quantity's per-ORF ``fold (real)``.
@@ -1077,18 +1244,33 @@ S2_FOLD_FIELDS: dict[str, str] = {
 #: (``experiments/database/scripts/sun2013_table_identity.py``), so 0.05 separates the
 #: assignment the loader uses from every other one.
 S2_FOLD_TOLERANCE = 0.05
+#: ``experiment_type`` of the contrast store; the other store is ``mrna_turnover``.
+CONTRAST_EXPERIMENT_TYPE = "mrna_turnover_contrast"
 
 
-def _pair(phenotype: Mapping[str, Any]) -> tuple[str, str]:
-    """The released (condition, reference) labels a stored sample phenotype carries."""
-    summary = phenotype["global_fold_summary"]
-    return str(summary["condition"]), str(summary["reference"])
+def _comparison_of(record: Mapping[str, Any]) -> Comparison | None:
+    """The stored comparison whose genotype and environment a record carries.
+
+    Both stores key a record by the sample arm, and the 50 stored comparisons differ
+    pairwise in genotype or environment, so the pair identifies the comparison.
+    """
+    genotype = Genotype.model_validate(record["experiment"]["genotype"])
+    environment = Environment.model_validate(record["experiment"]["environment"])
+    for comparison in DESIGN:
+        if (
+            comparison.held_out is None
+            and genotype_of(comparison) == genotype
+            and environment_of(comparison, reference=False) == environment
+        ):
+            return comparison
+    return None
 
 
 def _l1_released_design_accounted(records: Sequence[Mapping[str, Any]]) -> LevelResult:
     """L1: the stored comparisons are the released design minus the held-out ones."""
-    stored = sorted(_pair(rec["experiment"]["phenotype"]) for rec in records)
-    expected = sorted((c.condition, c.reference) for c in DESIGN if c.held_out is None)
+    found = [_comparison_of(rec) for rec in records]
+    stored = sorted(c.index for c in found if c is not None)
+    expected = [c.index for c in DESIGN if c.held_out is None]
     held = [c.index for c in DESIGN if c.held_out is not None]
     return LevelResult(
         level=Level.L1,
@@ -1102,42 +1284,47 @@ def _l1_released_design_accounted(records: Sequence[Mapping[str, Any]]) -> Level
             "released": len(DESIGN),
             "stored": len(stored),
             "held_out": held,
-            "unexpected": [list(p) for p in stored if p not in expected][:20],
-            "missing": [list(p) for p in expected if p not in stored][:20],
+            "unrecognized_records": sum(c is None for c in found),
+            "missing": [i for i in expected if i not in stored][:20],
         },
     )
 
 
-def _n_cells(phenotype: MRNATurnoverPhenotype) -> int:
+def _n_cells(phenotype: MRNATurnoverPhenotype | MRNATurnoverContrastPhenotype) -> int:
     """Released cells one phenotype holds: every per-ORF value and the summary row."""
     n = 0
     for quantity in TABLE_QUANTITY.values():
-        for name in (quantity, f"{quantity}_lower", f"{quantity}_upper"):
-            n += len(getattr(phenotype, name) or {})
+        if isinstance(phenotype, MRNATurnoverPhenotype):
+            for name in (quantity, f"{quantity}_lower", f"{quantity}_upper"):
+                n += len(getattr(phenotype, name) or {})
+            continue
         contrast = getattr(phenotype, f"{quantity}_contrast")
         if contrast is not None:
             n += sum(len(column) for column in contrast.model_dump().values())
-    if phenotype.global_fold_summary is not None:
+    if (
+        isinstance(phenotype, MRNATurnoverContrastPhenotype)
+        and phenotype.global_fold_summary is not None
+    ):
         n += len(S2_HEADER) - 2
     return n
 
 
 def _l2_stored_cells_are_the_released_cells(
-    records: Sequence[Mapping[str, Any]], raw_dir: str | Path
+    records: Sequence[Mapping[str, Any]], raw_dir: str | Path, *, contrast: bool
 ) -> LevelResult:
     """L2: both phenotypes of every record equal a re-read of the build's raw files."""
-    summaries = read_table_s2(osp.join(raw_dir, osp.basename(S2_RELPATH)))
-    tables = {
-        quantity: read_table(osp.join(raw_dir, osp.basename(relpath)), relpath)[1]
-        for relpath, quantity in TABLE_QUANTITY.items()
+    summaries, tables, _ = read_release(raw_dir)
+    by_index = {
+        comparison.index: rec
+        for rec in records
+        if (comparison := _comparison_of(rec)) is not None
     }
-    by_pair = {_pair(rec["experiment"]["phenotype"]): rec for rec in records}
     n_cells = 0
     differing: list[dict[str, Any]] = []
     for comparison in DESIGN:
         if comparison.held_out is not None:
             continue
-        record = by_pair.get((comparison.condition, comparison.reference))
+        record = by_index.get(comparison.index)
         if record is None:
             differing.append({"index": comparison.index, "side": "absent"})
             continue
@@ -1146,21 +1333,25 @@ def _l2_stored_cells_are_the_released_cells(
             ("sample", record["experiment"]["phenotype"]),
             ("reference", record["reference"]["phenotype_reference"]),
         ):
-            released = phenotype_of(
-                comparison,
-                blocks,
-                summaries[comparison.index],
-                reference=side == "reference",
-            )
+            is_reference = side == "reference"
+            released: MRNATurnoverPhenotype | MRNATurnoverContrastPhenotype
+            if contrast:
+                released = contrast_phenotype_of(
+                    blocks,
+                    None if is_reference else summaries[comparison.index],
+                    reference=is_reference,
+                )
+            else:
+                released = phenotype_of(comparison, blocks, reference=is_reference)
             n_cells += _n_cells(released)
-            if MRNATurnoverPhenotype.model_validate(stored) != released:
+            if type(released).model_validate(stored) != released:
                 differing.append({"index": comparison.index, "side": side})
     return LevelResult(
         level=Level.L2,
         name="stored_cells_are_the_released_cells",
         passed=n_cells > 0 and not differing,
         message=(
-            f"{n_cells} released cells re-read over {len(by_pair)} records; "
+            f"{n_cells} released cells re-read over {len(by_index)} records; "
             f"{len(differing)} phenotypes differ"
         ),
         details={"n_cells": n_cells, "differing": differing[:20]},
@@ -1182,7 +1373,7 @@ def _l2_rated_orfs_have_levels(records: Sequence[Mapping[str, Any]]) -> LevelRes
             ("sample", record["experiment"]["phenotype"]),
             ("reference", record["reference"]["phenotype_reference"]),
         ):
-            rated = set(phenotype["degradation_rate"])
+            rated = set(phenotype["mrna_degradation_rate"])
             n_rates += len(rated)
             for name in ("total_level", "labeled_level"):
                 for orf in sorted(rated - set(phenotype[name])):
@@ -1228,7 +1419,7 @@ def _l4_table_s2_folds_match_per_orf_medians(
         quantity: (sum(values) / len(values) if values else float("inf"))
         for quantity, values in differences.items()
     }
-    n = len(differences["degradation_rate"])
+    n = len(differences["mrna_degradation_rate"])
     return LevelResult(
         level=Level.L4,
         name="table_s2_folds_match_per_orf_median_folds",
@@ -1252,21 +1443,31 @@ def verify_build(
     data_root: str | None = None,
     expected_count: int = EXPECTED_RECORDS,
 ) -> VerificationReport:
-    """Run the L0-L4 gate on a built tree and write its report.
+    """Run the L0-L4 gate on either built tree and write its report.
 
-    The mRNA-turnover family gate (``torchcell.verification.mrna_turnover``) runs L0,
-    the count and the shape rules every such store shares. This release adds its
-    accounting against the 53 released comparisons (L1), a re-read of every stored
-    cell from the build's own ``raw/`` files and the row alignment of the three
-    per-ORF tables (L2), the verbatim quotes (L3, when the library mirror is present)
-    and the agreement of Table S2 with Tables S3 to S5 (L4).
+    The store's leaf is read from its records' ``experiment_type``. The mRNA-turnover
+    family gate (``torchcell.verification.mrna_turnover``) runs L0, the count and the
+    shape rules both leaves share. This release adds its accounting against the 53
+    released comparisons (L1), a re-read of every stored cell from the build's own
+    ``raw/`` files (L2) and the verbatim quotes (L3, when the library mirror is
+    present). The per-arm store adds the row alignment of the three per-ORF tables
+    (L2); the contrast store adds the agreement of Table S2 with Tables S3 to S5 (L4),
+    since it is the one that holds both.
     """
     from torchcell.verification.mrna_turnover import verify_mrna_turnover_dataset
     from torchcell.verification.runners import load_records
 
     records = load_records(dataset_root)
+    contrast = records[0]["experiment"]["experiment_type"] == CONTRAST_EXPERIMENT_TYPE
     raw_dir = osp.join(dataset_root, "raw")
     verify_raw_files(raw_dir, {osp.basename(rel): sha for rel, sha in RAW_PINS.items()})
+    stored = (
+        "the eight contrast columns of each table and the Table S2 global folds; one "
+        "MRNATurnoverContrastExperiment per stored comparison"
+        if contrast
+        else "per-ORF total level, labeled level and degradation rate of each arm "
+        "with their intervals; one MRNATurnoverExperiment per stored comparison"
+    )
     report = verify_mrna_turnover_dataset(
         records,
         dataset_name=osp.basename(osp.normpath(dataset_root)),
@@ -1274,24 +1475,23 @@ def verify_build(
             source_uri=f"$DATA_ROOT/{RAW_DIR_REL}/{S5_RELPATH}",
             citation_key=CITATION_KEY,
             sha256=S5_SHA256,
-            method=(
-                "cDTA (4sU labeling, microarrays): Tables S3 to S5 per-ORF total "
-                "level, labeled level and degradation rate with their intervals and "
-                "contrast statistics, Table S2 global folds; one MRNATurnoverExperiment "
-                "per stored comparison"
-            ),
+            method=f"cDTA (4sU labeling, microarrays), Tables S2 to S5: {stored}",
             page=f"Mol Cell 52:52 (doi:{DOI}); Tables S2 to S5",
         ),
         expected_count=expected_count,
     )
     report.add(_l1_released_design_accounted(records))
-    report.add(_l2_stored_cells_are_the_released_cells(records, raw_dir))
-    report.add(_l2_rated_orfs_have_levels(records))
+    report.add(
+        _l2_stored_cells_are_the_released_cells(records, raw_dir, contrast=contrast)
+    )
+    if not contrast:
+        report.add(_l2_rated_orfs_have_levels(records))
     library_root = osp.join(data_root or os.environ["DATA_ROOT"], "torchcell-library")
     if library_available(library_root):
         for result in audit_quotes(library_root):
             report.add(result)
-    report.add(_l4_table_s2_folds_match_per_orf_medians(records))
+    if contrast:
+        report.add(_l4_table_s2_folds_match_per_orf_medians(records))
     preprocess = osp.join(dataset_root, "preprocess")
     os.makedirs(preprocess, exist_ok=True)
     with open(osp.join(preprocess, "verification_report.json"), "w") as handle:

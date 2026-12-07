@@ -37,7 +37,10 @@ from torchcell.adapters.sun2013_adapter import MrnaTurnoverSun2013Adapter
 from torchcell.datasets.scerevisiae.sun2013 import (
     CONFIDENCE_LEVEL_GAP,
     INTERVAL_METHOD_GAP,
+    P_VALUE_ADJUSTMENT_GAP,
     RATE_UNIT_GAP,
+    REFERENCE_CONTRAST_GAPS,
+    TEST_NAME_GAP,
     MrnaTurnoverSun2013Dataset,
 )
 
@@ -78,57 +81,16 @@ def test_init_refuses_a_missing_conf_before_wandb(
 # --------------------------------------------------------------------------- #
 # the `mrna turnover phenotype` node class
 # --------------------------------------------------------------------------- #
-def _contrast() -> s.MRNAContrastStatistics:
-    return s.MRNAContrastStatistics(
-        fold_change={"YAL001C": 2.0},
-        fold_change_normalized={"YAL001C": 1.5},
-        log_fold_change={"YAL001C": 0.585},
-        t_statistic={"YAL001C": 3.25},
-        p_value={"YAL001C": 0.01},
-        adjusted_p_value={"YAL001C": 0.04},
-        log_odds={"YAL001C": -1.5},
-        call={"YAL001C": s.MRNAContrastCall.not_significant},
-    )
-
-
-def _summary() -> s.MRNAGlobalFoldSummary:
-    return s.MRNAGlobalFoldSummary(
-        condition="ccr4",
-        reference="WT",
-        theoretical_total_level_fold=1.25,
-        total_level_fold=1.5,
-        total_level_fold_sd=0.25,
-        labeled_level_fold=0.5,
-        labeled_level_fold_sd=0.125,
-        labeled_to_total_ratio_fold=0.375,
-        labeled_to_total_ratio_fold_sd=0.0625,
-        degradation_rate_fold=0.25,
-        degradation_rate_fold_sd=0.03125,
-        half_life_fold=4.0,
-        half_life_fold_sd=0.5,
-        synthesis_rate_fold=0.75,
-        synthesis_rate_fold_sd=0.125,
-    )
-
-
 def _phenotype(*, reference: bool, rate: float = 0.0625) -> s.MRNATurnoverPhenotype:
     """A two-gene phenotype shaped like a stored Sun 2013 side.
 
-    ``YAL002W`` has levels and no rate, the ragged key the leaf allows; the sample side
-    carries the three contrasts and the summary row, the reference side neither.
+    ``YAL002W`` has levels and no rate, the ragged key the leaf allows. Both sides
+    have one shape: the contrast statistics live on the contrast leaf, not here.
     """
-    fields: dict[str, Any] = {}
-    if not reference:
-        fields = {
-            "degradation_rate_contrast": _contrast(),
-            "total_level_contrast": _contrast(),
-            "labeled_level_contrast": _contrast(),
-            "global_fold_summary": _summary(),
-        }
     return s.MRNATurnoverPhenotype(
-        degradation_rate={"YAL001C": rate},
-        degradation_rate_lower={"YAL001C": 0.03125},
-        degradation_rate_upper={"YAL001C": 0.125},
+        mrna_degradation_rate={"YAL001C": rate},
+        mrna_degradation_rate_lower={"YAL001C": 0.03125},
+        mrna_degradation_rate_upper={"YAL001C": 0.125},
         total_level={"YAL001C": 8.0, "YAL002W": 2.0},
         total_level_lower={"YAL001C": 4.0},
         total_level_upper={"YAL001C": 16.0},
@@ -140,7 +102,6 @@ def _phenotype(*, reference: bool, rate: float = 0.0625) -> s.MRNATurnoverPhenot
         labeling_time_minutes=6.0,
         n_replicates=2,
         provenance_gaps=[RATE_UNIT_GAP, CONFIDENCE_LEVEL_GAP, INTERVAL_METHOD_GAP],
-        **fields,
     )
 
 
@@ -171,11 +132,11 @@ def _properties(node: Any) -> dict[str, Any]:
 
 _SHARED: dict[str, Any] = {
     "graph_level": "node",
-    "label_name": "degradation_rate",
+    "label_name": "mrna_degradation_rate",
     "label_statistic_name": None,
-    "degradation_rate": '{"YAL001C": 0.0625}',
-    "degradation_rate_lower": '{"YAL001C": 0.03125}',
-    "degradation_rate_upper": '{"YAL001C": 0.125}',
+    "mrna_degradation_rate": '{"YAL001C": 0.0625}',
+    "mrna_degradation_rate_lower": '{"YAL001C": 0.03125}',
+    "mrna_degradation_rate_upper": '{"YAL001C": 0.125}',
     "total_level": '{"YAL001C": 8.0, "YAL002W": 2.0}',
     "total_level_lower": '{"YAL001C": 4.0}',
     "total_level_upper": '{"YAL001C": 16.0}',
@@ -190,16 +151,10 @@ _SHARED: dict[str, Any] = {
     "n_replicates": 2,
     "replicate_id": None,
 }
-_CONTRAST_JSON = (
-    '{"fold_change": {"YAL001C": 2.0}, "fold_change_normalized": {"YAL001C": 1.5}, '
-    '"log_fold_change": {"YAL001C": 0.585}, "t_statistic": {"YAL001C": 3.25}, '
-    '"p_value": {"YAL001C": 0.01}, "adjusted_p_value": {"YAL001C": 0.04}, '
-    '"log_odds": {"YAL001C": -1.5}, "call": {"YAL001C": "not"}}'
-)
 
 
 def test_mrna_turnover_phenotype_node_projects_every_field_but_the_gaps() -> None:
-    """The sample side: dicts and nested models as JSON strings, scalars as they are."""
+    """The sample side: dicts as JSON strings, scalars as they are."""
     phenotype = _phenotype(reference=False)
     node = _chunked_node(phenotype)
     pid = _sha(phenotype)
@@ -209,23 +164,17 @@ def test_mrna_turnover_phenotype_node_projects_every_field_but_the_gaps() -> Non
         f"phenotype_{pid}",
     )
     properties = _properties(node)
-    assert properties == {
-        **_SHARED,
-        "degradation_rate_contrast": _CONTRAST_JSON,
-        "total_level_contrast": _CONTRAST_JSON,
-        "labeled_level_contrast": _CONTRAST_JSON,
-        "global_fold_summary": json.dumps(_summary().model_dump(mode="json")),
-    }
-    assert json.loads(properties["global_fold_summary"])["half_life_fold"] == 4.0
+    assert properties == _SHARED
+    assert not [name for name in properties if "contrast" in name or "fold" in name]
     assert set(properties) == set(s.MRNATurnoverPhenotype.model_fields) - {
         "provenance_gaps"
     }
 
 
 def test_mrna_turnover_phenotype_node_leaves_absent_fields_null() -> None:
-    """A rate-only phenotype: every optional vector, contrast and summary is ``None``."""
+    """A rate-only phenotype: every optional vector and interval is ``None``."""
     phenotype = s.MRNATurnoverPhenotype(
-        degradation_rate={"YAL001C": 0.0625},
+        mrna_degradation_rate={"YAL001C": 0.0625},
         measurement_type="m",
         rate_time_unit="per_minute",
         labeling_time_minutes=6.0,
@@ -235,11 +184,11 @@ def test_mrna_turnover_phenotype_node_leaves_absent_fields_null() -> None:
     properties = _properties(_chunked_node(phenotype))
     assert properties == {
         "graph_level": "node",
-        "label_name": "degradation_rate",
+        "label_name": "mrna_degradation_rate",
         "label_statistic_name": None,
-        "degradation_rate": '{"YAL001C": 0.0625}',
-        "degradation_rate_lower": None,
-        "degradation_rate_upper": None,
+        "mrna_degradation_rate": '{"YAL001C": 0.0625}',
+        "mrna_degradation_rate_lower": None,
+        "mrna_degradation_rate_upper": None,
         "total_level": None,
         "total_level_lower": None,
         "total_level_upper": None,
@@ -248,10 +197,6 @@ def test_mrna_turnover_phenotype_node_leaves_absent_fields_null() -> None:
         "labeled_level_upper": None,
         "confidence_level": None,
         "interval_method": None,
-        "degradation_rate_contrast": None,
-        "total_level_contrast": None,
-        "labeled_level_contrast": None,
-        "global_fold_summary": None,
         "measurement_type": "m",
         "rate_time_unit": "per_minute",
         "labeling_time_minutes": 6.0,
@@ -273,11 +218,140 @@ def test_mrna_turnover_reference_nodes_are_one_per_distinct_phenotype() -> None:
     assert {(node.get_label(), node.get_preferred_id()) for node in nodes} == {
         ("mrna turnover phenotype", "mrna turnover phenotype")
     }
+    assert _properties(nodes[0]) == _SHARED
+    assert _properties(nodes[1])["mrna_degradation_rate"] == '{"YAL001C": 0.09375}'
+
+
+# --------------------------------------------------------------------------- #
+# the `mrna turnover contrast phenotype` node class
+# --------------------------------------------------------------------------- #
+_BLOCKS = (
+    "mrna_degradation_rate_contrast",
+    "total_level_contrast",
+    "labeled_level_contrast",
+)
+_CONTRAST_JSON = (
+    '{"fold_change": {"YAL001C": 2.0}, "fold_change_normalized": {"YAL001C": 1.5}, '
+    '"log_fold_change": {"YAL001C": 0.585}, "t_statistic": {"YAL001C": 3.25}, '
+    '"p_value": {"YAL001C": 0.01}, "p_value_adjusted": {"YAL001C": 0.04}, '
+    '"log_odds": {"YAL001C": -1.5}, "call": {"YAL001C": "not"}}'
+)
+
+
+def _contrast() -> s.MRNAContrastStatistics:
+    return s.MRNAContrastStatistics(
+        fold_change={"YAL001C": 2.0},
+        fold_change_normalized={"YAL001C": 1.5},
+        log_fold_change={"YAL001C": 0.585},
+        t_statistic={"YAL001C": 3.25},
+        p_value={"YAL001C": 0.01},
+        p_value_adjusted={"YAL001C": 0.04},
+        log_odds={"YAL001C": -1.5},
+        call={"YAL001C": s.MRNAContrastCall.not_significant},
+    )
+
+
+def _summary() -> s.MRNAGlobalFoldSummary:
+    return s.MRNAGlobalFoldSummary(
+        condition="ccr4",
+        reference="WT",
+        theoretical_total_level_fold=1.25,
+        total_level_fold=1.5,
+        total_level_fold_sd=0.25,
+        labeled_level_fold=0.5,
+        labeled_level_fold_sd=0.125,
+        labeled_to_total_ratio_fold=0.375,
+        labeled_to_total_ratio_fold_sd=0.0625,
+        degradation_rate_fold=0.25,
+        degradation_rate_fold_sd=0.03125,
+        half_life_fold=4.0,
+        half_life_fold_sd=0.5,
+        synthesis_rate_fold=0.75,
+        synthesis_rate_fold_sd=0.125,
+    )
+
+
+def _contrast_phenotype(
+    *, reference: bool, label: str = "ccr4 vs WT"
+) -> s.MRNATurnoverContrastPhenotype:
+    """A stored Sun 2013 contrast side: blocks on the sample, gaps on the reference."""
+    if reference:
+        return s.MRNATurnoverContrastPhenotype(
+            measurement_type="toy_contrast",
+            contrast_label=label,
+            mrna_degradation_rate_contrast=None,
+            total_level_contrast=None,
+            labeled_level_contrast=None,
+            n_replicates_condition=2,
+            n_replicates_reference=2,
+            provenance_gaps=list(REFERENCE_CONTRAST_GAPS),
+        )
+    return s.MRNATurnoverContrastPhenotype(
+        measurement_type="toy_contrast",
+        contrast_label=label,
+        mrna_degradation_rate_contrast=_contrast(),
+        total_level_contrast=_contrast(),
+        labeled_level_contrast=_contrast(),
+        global_fold_summary=_summary(),
+        n_replicates_condition=2,
+        n_replicates_reference=2,
+        provenance_gaps=[TEST_NAME_GAP, P_VALUE_ADJUSTMENT_GAP],
+    )
+
+
+_CONTRAST_SHARED: dict[str, Any] = {
+    "graph_level": "node",
+    "label_name": "mrna_degradation_rate_contrast",
+    "label_statistic_name": None,
+    "measurement_type": "toy_contrast",
+    "contrast_label": "ccr4 vs WT",
+    "test_name": None,
+    "p_value_adjustment_method": None,
+    "n_replicates_condition": 2,
+    "n_replicates_reference": 2,
+}
+
+
+def test_contrast_phenotype_node_projects_every_field_but_the_gaps() -> None:
+    """The sample side: each block and the summary row as one JSON string."""
+    phenotype = _contrast_phenotype(reference=False)
+    handler = cast(Any, CellAdapter._mrna_turnover_contrast_phenotype_node).__wrapped__
+    record = {"experiment": SimpleNamespace(phenotype=phenotype)}
+    node = handler(_adapter(), record, "mrna turnover contrast phenotype (chunked)")
+    pid = _sha(phenotype)
+    assert (node.get_id(), node.get_label(), node.get_preferred_id()) == (
+        pid,
+        "mrna turnover contrast phenotype",
+        f"phenotype_{pid}",
+    )
+    properties = _properties(node)
+    assert properties == {
+        **_CONTRAST_SHARED,
+        **dict.fromkeys(_BLOCKS, _CONTRAST_JSON),
+        "global_fold_summary": json.dumps(_summary().model_dump(mode="json")),
+    }
+    assert json.loads(properties["global_fold_summary"])["half_life_fold"] == 4.0
+    assert set(properties) == set(s.MRNATurnoverContrastPhenotype.model_fields) - {
+        "provenance_gaps"
+    }
+
+
+def test_contrast_reference_nodes_carry_no_block_and_are_one_per_phenotype() -> None:
+    """Three index entries, two distinct reference phenotypes: two nodes, in order."""
+    first = _contrast_phenotype(reference=True)
+    second = _contrast_phenotype(reference=True, label="air1 vs WT")
+    index = [
+        SimpleNamespace(reference=SimpleNamespace(phenotype_reference=phenotype))
+        for phenotype in (first, second, _contrast_phenotype(reference=True))
+    ]
+    nodes = _adapter(index)._get_mrna_turnover_contrast_phenotype_reference_nodes()
+    assert [node.get_id() for node in nodes] == [_sha(first), _sha(second)]
+    assert {(node.get_label(), node.get_preferred_id()) for node in nodes} == {
+        ("mrna turnover contrast phenotype", "mrna turnover contrast phenotype")
+    }
     assert _properties(nodes[0]) == {
-        **_SHARED,
-        "degradation_rate_contrast": None,
-        "total_level_contrast": None,
-        "labeled_level_contrast": None,
+        **_CONTRAST_SHARED,
+        **dict.fromkeys(_BLOCKS),
         "global_fold_summary": None,
     }
-    assert _properties(nodes[1])["degradation_rate"] == '{"YAL001C": 0.09375}'
+    assert _properties(nodes[1])["contrast_label"] == "air1 vs WT"

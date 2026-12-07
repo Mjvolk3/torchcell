@@ -221,6 +221,9 @@ def _pins_from_constants(
         "MrnaTurnoverSun2013Dataset": lambda: {
             rel.rsplit("/", 1)[-1]: sha for rel, sha in m.RAW_PINS.items()
         },
+        "MrnaTurnoverContrastSun2013Dataset": lambda: {
+            rel.rsplit("/", 1)[-1]: sha for rel, sha in m.RAW_PINS.items()
+        },
     }
     return by_class[cls.__name__]()
 

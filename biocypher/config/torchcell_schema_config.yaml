@@ -629,9 +629,9 @@ protein turnover phenotype:
 # --- begin #1323: the mRNA turnover family ---
 # Per-mRNA turnover from metabolic RNA labeling (MRNATurnoverPhenotype; Sun 2013 cDTA):
 # the mRNA counterpart of `protein turnover phenotype`. Every dict keyed by the released
-# gene identifier is a JSON string; the three *_contrast blocks and global_fold_summary
-# are the JSON of their model_dump, null on a reference. Every field but
-# provenance_gaps is projected, named by its field.
+# gene identifier is a JSON string. Every field but provenance_gaps is projected, named
+# by its field. A release's contrast statistics are not on this node: they are an
+# MRNATurnoverContrastPhenotype.
 mrna turnover phenotype:
     is_a: phenotypic feature
     represented_as: node
@@ -639,9 +639,9 @@ mrna turnover phenotype:
         graph_level: str
         label_name: str
         label_statistic_name: str
-        degradation_rate: str
-        degradation_rate_lower: str
-        degradation_rate_upper: str
+        mrna_degradation_rate: str
+        mrna_degradation_rate_lower: str
+        mrna_degradation_rate_upper: str
         total_level: str
         total_level_lower: str
         total_level_upper: str
@@ -650,15 +650,35 @@ mrna turnover phenotype:
         labeled_level_upper: str
         confidence_level: float
         interval_method: str
-        degradation_rate_contrast: str
-        total_level_contrast: str
-        labeled_level_contrast: str
-        global_fold_summary: str
         measurement_type: str
         rate_time_unit: str
         labeling_time_minutes: float
         n_replicates: int
         replicate_id: str
+
+# The released statistics of an mRNA-turnover contrast between two culture arms
+# (MRNATurnoverContrastPhenotype; Sun 2013): the sibling of `fitness contrast
+# phenotype` for the mRNA turnover family. Each *_contrast block and
+# global_fold_summary is the JSON of its model_dump; the blocks are null on a
+# reference, which tests nothing. Every field but provenance_gaps is projected, named
+# by its field.
+mrna turnover contrast phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        measurement_type: str
+        contrast_label: str
+        test_name: str
+        mrna_degradation_rate_contrast: str
+        total_level_contrast: str
+        labeled_level_contrast: str
+        p_value_adjustment_method: str
+        global_fold_summary: str
+        n_replicates_condition: int
+        n_replicates_reference: int
 # --- end #1323 ---
 
 # --- begin #857: the protein synthesis-rate family ---
@@ -1053,6 +1073,7 @@ phenotype member of:
             product titer phenotype,
             protein turnover phenotype,
             mrna turnover phenotype,
+            mrna turnover contrast phenotype,
             protein synthesis rate phenotype,
             phosphosite intensity phenotype,
             flux phenotype,

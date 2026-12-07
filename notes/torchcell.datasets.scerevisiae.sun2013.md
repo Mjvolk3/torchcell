@@ -42,3 +42,25 @@ The earlier reason, "`ExperimentReference` carries a reference genome and no ref
 The row 48 duplication is pinned by `test_the_release_is_the_pinned_supplement`.
 
 Rebuilt after the review under slurm job 8402 (`--retire-existing --verify`, 37 s): L1 count observed 50, expected 50; released_design_accounted 53 released, 50 stored, 3 held out; L4 mean abs diff 0.0176 / 0.0085 / 0.0127; 0 genome-reference findings; verdict PASSED. Records are unchanged; only the `held_out.json` reasons changed.
+
+## 2026.12.07 - Owner ruling: mRNA label, and the contrast moves to its own leaf
+
+Owner ruling of 2026-12-07 on schema audit finding Q2: `MRNATurnoverPhenotype` stays a separate leaf from the served `ProteinTurnoverPhenotype`, with two fixes, both applied on this branch.
+
+1. The label says mRNA. `label_name` is `mrna_degradation_rate` (it was `degradation_rate`, the served protein leaf's label). `label_name` must name a field, so the field and its two bounds are `mrna_degradation_rate`, `mrna_degradation_rate_lower` and `mrna_degradation_rate_upper`.
+2. Contrast statistics left the leaf. The three `*_contrast` blocks and `global_fold_summary` are now on a sibling contrast leaf, `MRNATurnoverContrastPhenotype`, with its own experiment pair (`mrna_turnover_contrast`). `FitnessContrastPhenotype` was read first and does not fit: it is one scalar t, p and q of one gene's fitness per record, and this contrast is per-ORF maps of three mRNA quantities with folds, a log-odds and a call it has no field for, and no q-value. The adjusted p-value is `p_value_adjusted` with `p_value_adjustment_method` on the leaf, the naming of `ProteinFoldChangePhenotype` and `EnvironmentResponsePhenotype`.
+
+The loader now writes two stores from the same four pinned files:
+
+| Class | Leaf | Records | Released cells stored |
+|---|---|---|---|
+| `MrnaTurnoverSun2013Dataset` | `MRNATurnoverPhenotype` (both arms: medians and interval bounds) | 50 of 53 comparisons | 3,856,447 |
+| `MrnaTurnoverContrastSun2013Dataset` | `MRNATurnoverContrastPhenotype` (eight contrast columns per table, Table S2 row) | 50 of 53 comparisons | 5,074,131 |
+
+The two cell counts sum to 8,930,578, the count the 2026.12.04 build re-read from one store, so every released cell of a stored comparison is in exactly one store (pinned by `test_the_release_satisfies_its_own_verification_rules`, which counts with `_n_cells` on the pinned bytes). The three held-out comparisons (release rows 45, 47, 48) are held out of both stores with the same reasons as above; nothing about them changed.
+
+Typed gaps on the contrast leaf: `test_name` and `p_value_adjustment_method` (`not_reported_by_primary`). Tables S3 to S5 print `t`, `P.Value`, `adj.P.Val` and `B` columns, and neither `paper.md` nor `si/si1.md` names the test or the correction; the table legends are on the publisher page a script cannot fetch. The reference of a contrast record carries three typed gaps, one per block, because a reference arm tests nothing (the `FitnessContrastPhenotype` precedent). `contrast_label` is the tables' own header text, `<sample column> vs <reference column>`, identical across the three tables.
+
+Verification: `verify_build` reads the store's leaf from its records' `experiment_type`. The per-arm store keeps `rated_orfs_have_levels` (L2); the cross-table rule `table_s2_folds_match_per_orf_median_folds` (L4) moved to the contrast store, which holds both the per-ORF folds and the Table S2 row.
+
+The L0-L4 table of 2026.12.04 describes the single pre-ruling store and is superseded: both stores need a build under slurm (`--retire-existing --verify`) before a new table is appended here. Size estimate before any build, from a 400-ORF slice of the real release scaled by 4,305/400 (`du -sb` of each `processed/`): 0.036 GB for the per-arm store and 0.075 GB for the contrast store.

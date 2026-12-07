@@ -4,9 +4,11 @@
 # Test file: tests/torchcell/verification/test_mrna_turnover.py
 """L0-L3 record-level gate for mRNA-turnover datasets (#1323).
 
-For ``MRNATurnoverPhenotype`` stores: one record per released sample or contrast, each
-carrying per-gene degradation rates and, where the release has them, the total and
-labeled levels the rates were estimated from. The schema already refuses an empty rate
+For ``MRNATurnoverPhenotype`` stores (one record per released sample, each carrying
+per-gene degradation rates and, where the release has them, the total and labeled
+levels the rates were estimated from) and for ``MRNATurnoverContrastPhenotype`` stores
+(one record per released sample-versus-reference contrast, carrying the release's
+statistics of the difference). The schema already refuses an empty rate
 map, a negative or non-finite value, unordered bounds, an interval with no stated or
 gapped level and method, and a missing or ungapped time unit, so L0 subsumes those.
 The family rules are the ones only a store can break:
@@ -14,7 +16,8 @@ The family rules are the ones only a store can break:
 1. L1 ``one_record_per_contrast``: no two records share a genotype and an environment.
 2. L1 ``provenance_gaps``: the census of typed gaps the records carry (informational).
 3. L2 ``reference_side_carries_no_contrast``: a reference phenotype is one side of a
-   contrast, so it holds no contrast statistics and no global fold summary.
+   contrast, so it holds no contrast statistics and no global fold summary (on a
+   contrast store its blocks are typed gaps; a per-arm store has no such field).
 4. L3 ``measurement_type_consistent``: one measurement_type across the store.
 5. L3 ``reference_shares_measurement_basis``: each reference states the measurement
    type and rate time unit of the record it is the reference of.
@@ -47,7 +50,7 @@ from torchcell.verification.sourced import l1_provenance_gaps
 Record = dict[str, Any]
 
 CONTRAST_FIELDS = (
-    "degradation_rate_contrast",
+    "mrna_degradation_rate_contrast",
     "total_level_contrast",
     "labeled_level_contrast",
     "global_fold_summary",

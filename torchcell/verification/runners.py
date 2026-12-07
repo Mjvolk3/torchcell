@@ -5348,8 +5348,7 @@ MRNA_TURNOVER_DATASETS: dict[str, dict[str, Any]] = {
             sha256="e748ef78e406e4b8d49cf1a522eb3c210204c8920f3485415291b11fc8bf6289",
             method=(
                 "cDTA (4sU labeling, microarrays): per-ORF total level, labeled "
-                "level and degradation rate with their intervals and contrast "
-                "statistics, plus the Table S2 global folds; one "
+                "level and degradation rate of each arm with their intervals; one "
                 "MRNATurnoverExperiment per stored comparison"
             ),
             page="Mol Cell 52:52 (doi:10.1016/j.molcel.2013.09.010); Tables S2 to S5",

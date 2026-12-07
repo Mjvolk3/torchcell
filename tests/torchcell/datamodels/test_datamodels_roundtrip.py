@@ -374,11 +374,49 @@ EXAMPLES: dict[str, dict[str, Any]] = {
     # #1323: the rate's time unit and the labeling time are stated or carry a gap, and
     # the generic builder leaves both None.
     "torchcell.datamodels.schema.MRNATurnoverPhenotype": {
-        "degradation_rate": {"YAL001C": 0.062},
+        "mrna_degradation_rate": {"YAL001C": 0.062},
         "measurement_type": "cdta_4su_labeling_microarray_median_over_replicates",
         "rate_time_unit": "per_minute",
         "labeling_time_minutes": 6.0,
         "n_replicates": 2,
+    },
+    # #1323: a stored contrast block names its test and its correction (or gaps them),
+    # and the generic builder leaves both None.
+    "torchcell.datamodels.schema.MRNATurnoverContrastPhenotype": {
+        "measurement_type": "cdta_4su_labeling_microarray_sample_vs_reference_contrast",
+        "contrast_label": "air1 vs WT",
+        "test_name": "moderated t test",
+        "mrna_degradation_rate_contrast": {
+            "fold_change": {"YAL001C": 1.646},
+            "fold_change_normalized": {"YAL001C": 1.29},
+            "log_fold_change": {"YAL001C": 0.367},
+            "t_statistic": {"YAL001C": -2.908},
+            "p_value": {"YAL001C": 0.011},
+            "p_value_adjusted": {"YAL001C": 0.04},
+            "log_odds": {"YAL001C": -3.102},
+            "call": {"YAL001C": "not"},
+        },
+        "total_level_contrast": {
+            "fold_change": {"YAL001C": 1.646},
+            "fold_change_normalized": {"YAL001C": 1.29},
+            "log_fold_change": {"YAL001C": 0.367},
+            "t_statistic": {"YAL001C": -2.908},
+            "p_value": {"YAL001C": 0.011},
+            "p_value_adjusted": {"YAL001C": 0.04},
+            "log_odds": {"YAL001C": -3.102},
+            "call": {"YAL001C": "not"},
+        },
+        "labeled_level_contrast": {
+            "fold_change": {"YAL001C": 1.646},
+            "fold_change_normalized": {"YAL001C": 1.29},
+            "log_fold_change": {"YAL001C": 0.367},
+            "t_statistic": {"YAL001C": -2.908},
+            "p_value": {"YAL001C": 0.011},
+            "p_value_adjusted": {"YAL001C": 0.04},
+            "log_odds": {"YAL001C": -3.102},
+            "call": {"YAL001C": "not"},
+        },
+        "p_value_adjustment_method": "benjamini_hochberg",
     },
     # #921: a site's key must be its own (proteins|residue|positions) and its window
     # must center on its residue, so the phosphosite family carries a released row

@@ -1720,12 +1720,14 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # expression leaf (#991) and the biosensor fluorescence leaf (#990) sit directly
     # after the promoter-activity class they are siblings of; #921's phosphosite
     # intensity phenotype sits beside the protein synthesis-rate leaf, and
-    # #1323's mrna turnover phenotype directly after its protein counterpart.
-    # Gasch 2017's full length single cell expression phenotype (#1294) is appended.
-    assert sources[-16:] == [
+    # #1323's mrna turnover phenotype and its contrast leaf directly after its
+    # protein counterpart. Gasch 2017's full length single cell expression phenotype
+    # (#1294) is appended.
+    assert sources[-17:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "mrna turnover phenotype",
+        "mrna turnover contrast phenotype",
         "protein synthesis rate phenotype",
         "phosphosite intensity phenotype",
         "flux phenotype",

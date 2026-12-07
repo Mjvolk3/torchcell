@@ -55,7 +55,7 @@ for relpath, quantity in m.TABLE_QUANTITY.items():
 for index, side in ((0, "sample"), (0, "reference"), (46, "sample")):
     total = getattr(tables["total_level"][index], side).center
     labeled = getattr(tables["labeled_level"][index], side).center
-    rate = getattr(tables["degradation_rate"][index], side).center
+    rate = getattr(tables["mrna_degradation_rate"][index], side).center
     a = sorted(
         -math.log(1 - labeled[orf] / total[orf]) / 6 - rate[orf]
         for orf in rate

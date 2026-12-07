@@ -119,8 +119,8 @@ def synthetic(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(m, "N_ORFS", len(_ORFS))
 
 
-def _raw_root(tmp_path: Path) -> Path:
-    root = tmp_path / "mrna_turnover_sun2013"
+def _raw_root(tmp_path: Path, name: str = "mrna_turnover_sun2013") -> Path:
+    root = tmp_path / name
     _write_s2(root / "raw" / "si2.xlsx")
     for name, table, edits in (
         ("si3.txt", 3, _TOTAL_EDITS),
@@ -211,6 +211,10 @@ def test_read_table_reads_the_release_format_and_counts_what_is_empty(
     assert orfs == _ORFS
     assert len(blocks) == 53
     first = blocks[0]
+    assert first.label == "AIR1AIR1smpKO6 vs WILDrefKO6"
+    assert blocks[52].label == (
+        "WTCCxxxxxxxxmmmmppppeeeeaaaaaaaaaaaaaaaaCYCL60smpKO6 vs WTCCrefKO6"
+    )
     # block 0 of table 0: reference 0.000, sample 0.000; YAL002W's sample is NA and
     # YAL008W's reference is NaN, so neither is a key
     assert first.sample.center == {"YAL001C": 0.0, "YAL008W": 0.0}
@@ -308,6 +312,16 @@ def test_environment_and_genotype_state_the_drug_or_the_deletion() -> None:
         m.environment_of(untimed, reference=False)
 
 
+def _by_condition(records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Records keyed by the released condition their genotype and environment name."""
+    out: dict[str, dict[str, Any]] = {}
+    for record in records:
+        comparison = m._comparison_of(record)
+        assert comparison is not None
+        out[comparison.condition] = record
+    return out
+
+
 def test_process_stores_fifty_records_and_writes_both_ledgers(
     synthetic: None, tmp_path: Path, raw_pin_calls: list[Any]
 ) -> None:
@@ -338,16 +352,15 @@ def test_process_stores_fifty_records_and_writes_both_ledgers(
         "systematic_gene_name"
     ] == ("YIL079C")
     phenotype = air1["experiment"]["phenotype"]
-    assert phenotype["degradation_rate"] == {"YAL001C": 0.0, "YAL008W": 0.0}
+    assert phenotype["label_name"] == "mrna_degradation_rate"
+    assert phenotype["mrna_degradation_rate"] == {"YAL001C": 0.0, "YAL008W": 0.0}
     assert phenotype["total_level"] == dict.fromkeys(_ORFS, 6.0)
     assert phenotype["labeled_level"] == dict.fromkeys(_ORFS, 2.0)
     assert phenotype["total_level_lower"]["YAL002W"] == 5.5
     assert phenotype["total_level_upper"]["YAL002W"] == 6.5
-    assert phenotype["degradation_rate_contrast"]["fold_change"] == {"YAL001C": 1.646}
-    assert phenotype["degradation_rate_contrast"]["call"] == {"YAL001C": "induced"}
-    assert phenotype["total_level_contrast"]["p_value"] == dict.fromkeys(_ORFS, 0.011)
-    assert phenotype["global_fold_summary"]["condition"] == "air1"
-    assert phenotype["global_fold_summary"]["degradation_rate_fold"] == 0.7
+    # nothing about the contrast is on the per-arm leaf
+    assert not [name for name in phenotype if "contrast" in name or "fold" in name]
+    assert phenotype["measurement_type"] == m.MEASUREMENT_TYPE
     assert (phenotype["labeling_time_minutes"], phenotype["n_replicates"]) == (6.0, 2)
     assert phenotype["rate_time_unit"] is None
     assert sorted(g["field"] for g in phenotype["provenance_gaps"]) == [
@@ -358,21 +371,13 @@ def test_process_stores_fifty_records_and_writes_both_ledgers(
     reference = air1["reference"]
     assert reference["genome_reference"]["strain"] == "BY4741"
     ref_phenotype = reference["phenotype_reference"]
-    assert ref_phenotype["degradation_rate"] == {"YAL001C": 0.0, "YAL002W": 0.0}
+    assert ref_phenotype["mrna_degradation_rate"] == {"YAL001C": 0.0, "YAL002W": 0.0}
     assert ref_phenotype["total_level"] == dict.fromkeys(_ORFS, 3.0)
-    assert ref_phenotype["total_level_contrast"] is None
-    assert ref_phenotype["global_fold_summary"] is None
     # every stored comparison once (LMDB keys sort as text, so not in release order)
-    by_condition = {
-        r["experiment"]["phenotype"]["global_fold_summary"]["condition"]: r
-        for r in records
-    }
+    by_condition = _by_condition(records)
     assert sorted(by_condition) == sorted(
         c.condition for c in m.DESIGN if c.held_out is None
     )
-    assert by_condition["xrn1"]["experiment"]["phenotype"]["global_fold_summary"][
-        "reference"
-    ] == ("WT")
     phen60 = by_condition["phenanthrolin 60 min"]
     chx10 = by_condition["cycloheximide 10 min"]
     assert phen60["experiment"]["genotype"]["perturbations"] == []
@@ -398,8 +403,8 @@ def test_process_stores_fifty_records_and_writes_both_ledgers(
     ) == (53, 50, 3, 3)
     assert [h["index"] for h in held["held_out"]] == [45, 47, 48]
     census = json.loads((root / "preprocess" / "cell_census.json").read_text())
-    assert sorted(census) == ["degradation_rate", "labeled_level", "total_level"]
-    rate0 = census["degradation_rate"][0]
+    assert sorted(census) == ["labeled_level", "mrna_degradation_rate", "total_level"]
+    rate0 = census["mrna_degradation_rate"][0]
     assert rate0["sample"] == {
         "values": 2,
         "na": 1,
@@ -413,6 +418,92 @@ def test_process_stores_fifty_records_and_writes_both_ledgers(
         "YAL001C": "41598,000 "
     }
     assert [row["stored"] for row in census["total_level"]].count(False) == 3
+
+
+def test_process_stores_fifty_contrast_records_with_gapped_references(
+    synthetic: None, tmp_path: Path
+) -> None:
+    root = _raw_root(tmp_path, "mrna_turnover_contrast_sun2013")
+    dataset = m.MrnaTurnoverContrastSun2013Dataset(root=str(root))
+    assert len(dataset) == 50
+    assert dataset.experiment_class is s.MRNATurnoverContrastExperiment
+    assert dataset.reference_class is s.MRNATurnoverContrastExperimentReference
+    assert dataset.raw_file_names == ["si2.xlsx", "si3.txt", "si4.txt", "si5.txt"]
+    assert dataset.preprocess_raw(1) == 1
+    with pytest.raises(NotImplementedError):
+        dataset.create_experiment()
+    dataset.close_lmdb()
+    records = load_records(str(root))
+    assert len(records) == 50
+    by_condition = _by_condition(records)
+    assert sorted(by_condition) == sorted(
+        c.condition for c in m.DESIGN if c.held_out is None
+    )
+    air1 = by_condition["air1"]
+    assert air1["experiment"]["experiment_type"] == "mrna_turnover_contrast"
+    assert air1["experiment"]["genotype"]["perturbations"][0][
+        "systematic_gene_name"
+    ] == ("YIL079C")
+    phenotype = air1["experiment"]["phenotype"]
+    assert phenotype["label_name"] == "mrna_degradation_rate_contrast"
+    assert phenotype["contrast_label"] == "AIR1AIR1smpKO6 vs WILDrefKO6"
+    assert phenotype["measurement_type"] == m.CONTRAST_MEASUREMENT_TYPE
+    rate = phenotype["mrna_degradation_rate_contrast"]
+    assert rate["fold_change"] == {"YAL001C": 1.646}
+    assert rate["call"] == {"YAL001C": "induced"}
+    assert rate["p_value_adjusted"] == {"YAL001C": 0.04, "YAL008W": 0.04}
+    assert phenotype["total_level_contrast"]["p_value"] == dict.fromkeys(_ORFS, 0.011)
+    assert phenotype["labeled_level_contrast"]["log_odds"] == dict.fromkeys(
+        _ORFS, -3.102
+    )
+    assert phenotype["global_fold_summary"]["condition"] == "air1"
+    assert phenotype["global_fold_summary"]["degradation_rate_fold"] == 0.7
+    assert (phenotype["test_name"], phenotype["p_value_adjustment_method"]) == (
+        None,
+        None,
+    )
+    assert sorted(g["field"] for g in phenotype["provenance_gaps"]) == [
+        "p_value_adjustment_method",
+        "test_name",
+    ]
+    assert (
+        phenotype["n_replicates_condition"],
+        phenotype["n_replicates_reference"],
+    ) == (2, 2)
+    # the reference arm tests nothing: three typed gaps and no summary
+    reference = air1["reference"]["phenotype_reference"]
+    assert reference["contrast_label"] == phenotype["contrast_label"]
+    assert reference["global_fold_summary"] is None
+    assert [reference[f"{q}_contrast"] for q in m.TABLE_QUANTITY.values()] == [
+        None,
+        None,
+        None,
+    ]
+    assert sorted(g["field"] for g in reference["provenance_gaps"]) == [
+        "labeled_level_contrast",
+        "mrna_degradation_rate_contrast",
+        "total_level_contrast",
+    ]
+    xrn1 = by_condition["xrn1"]["experiment"]["phenotype"]["global_fold_summary"]
+    assert (xrn1["condition"], xrn1["reference"]) == ("xrn1", "WT")
+    chx10 = by_condition["cycloheximide 10 min"]
+    assert chx10["experiment"]["environment"]["duration_hours"] == 10 / 60
+    assert chx10["reference"]["environment_reference"]["perturbations"] == []
+    held = json.loads((root / "preprocess" / "held_out.json").read_text())
+    assert held["dataset"] == dataset.name
+    assert (held["stored_comparisons"], held["held_out_comparisons"]) == (50, 3)
+    assert [h["index"] for h in held["held_out"]] == [45, 47, 48]
+
+
+def test_contrast_label_refuses_tables_that_disagree(
+    synthetic: None, tmp_path: Path
+) -> None:
+    path = tmp_path / "si5.txt"
+    path.write_text(_table_text(0, _RATE_EDITS), newline="")
+    _, blocks = m.read_table(path, "si/si5.txt")
+    assert m.contrast_label_of({"a": blocks[0], "b": blocks[0]}) == blocks[0].label
+    with pytest.raises(RuntimeError, match="label one comparison"):
+        m.contrast_label_of({"a": blocks[0], "b": blocks[1]})
 
 
 def test_process_refuses_tables_whose_orf_rows_differ(
@@ -466,6 +557,20 @@ def test_download_links_the_pinned_files_and_refuses_a_manifest_off_the_pin(
     monkeypatch.setattr(m, "RAW_PINS", {**pins, "si/si2.xlsx": "0" * 64})
     with pytest.raises(ManifestPinMismatchError):
         m.MrnaTurnoverSun2013Dataset.download(dataset)
+    # the contrast store links the same four pinned files
+    monkeypatch.setattr(m, "RAW_PINS", pins)
+    (mirror / "si/gone.txt").rename(mirror / "si/si5.txt")
+    contrast = m.MrnaTurnoverContrastSun2013Dataset.__new__(
+        m.MrnaTurnoverContrastSun2013Dataset
+    )
+    contrast.root = str(tmp_path / "contrast_store")
+    m.MrnaTurnoverContrastSun2013Dataset.download(contrast)
+    assert sorted(os.listdir(tmp_path / "contrast_store" / "raw")) == [
+        "si2.xlsx",
+        "si3.txt",
+        "si4.txt",
+        "si5.txt",
+    ]
 
 
 # --------------------------------------------------------------------------- #
@@ -473,9 +578,9 @@ def test_download_links_the_pinned_files_and_refuses_a_manifest_off_the_pin(
 # --------------------------------------------------------------------------- #
 def _phenotype_fields() -> dict[str, Any]:
     return {
-        "degradation_rate": {"YAL001C": 0.06},
-        "degradation_rate_lower": {"YAL001C": 0.04},
-        "degradation_rate_upper": {"YAL001C": 0.09},
+        "mrna_degradation_rate": {"YAL001C": 0.06},
+        "mrna_degradation_rate_lower": {"YAL001C": 0.04},
+        "mrna_degradation_rate_upper": {"YAL001C": 0.09},
         "total_level": {"YAL001C": 2.8, "YAL002W": 1.0},
         "measurement_type": "cdta",
         "rate_time_unit": "per_minute",
@@ -488,26 +593,44 @@ def _phenotype_fields() -> dict[str, Any]:
 
 def test_mrna_turnover_phenotype_holds_rates_levels_and_an_interval() -> None:
     phenotype = s.MRNATurnoverPhenotype(**_phenotype_fields())
-    assert (phenotype.label_name, phenotype.graph_level) == ("degradation_rate", "node")
+    assert (phenotype.label_name, phenotype.graph_level) == (
+        "mrna_degradation_rate",
+        "node",
+    )
+    # the label is not the served protein leaf's (owner ruling of 2026-12-07)
+    assert (
+        s.ProteinTurnoverPhenotype.model_fields["label_name"].default
+        != phenotype.label_name
+    )
     assert phenotype.label_statistic_name is None
     assert phenotype.replicate_id is None
     restored = s.MRNATurnoverPhenotype.model_validate_json(phenotype.model_dump_json())
     assert restored == phenotype
     # the center need not lie inside its released interval
-    outside = {**_phenotype_fields(), "degradation_rate": {"YAL001C": 0.5}}
-    assert s.MRNATurnoverPhenotype(**outside).degradation_rate == {"YAL001C": 0.5}
+    outside = {**_phenotype_fields(), "mrna_degradation_rate": {"YAL001C": 0.5}}
+    assert s.MRNATurnoverPhenotype(**outside).mrna_degradation_rate == {"YAL001C": 0.5}
+    # a contrast statistic is not a field of the per-arm leaf
+    assert not [
+        name
+        for name in s.MRNATurnoverPhenotype.model_fields
+        if "contrast" in name or "fold" in name
+    ]
+    with pytest.raises(ValidationError):
+        s.MRNATurnoverPhenotype(
+            **{**_phenotype_fields(), "total_level_contrast": _contrast_fields()}
+        )
 
 
 @pytest.mark.parametrize(
     ("edit", "message"),
     [
-        ({"degradation_rate": {}}, "degradation_rate cannot be empty"),
+        ({"mrna_degradation_rate": {}}, "mrna_degradation_rate cannot be empty"),
         ({"n_replicates": 0}, "n_replicates must be >= 1"),
-        ({"degradation_rate": {"YAL001C": -0.1}}, "finite and non-negative"),
+        ({"mrna_degradation_rate": {"YAL001C": -0.1}}, "finite and non-negative"),
         ({"total_level": {"YAL001C": float("inf")}}, "finite and non-negative"),
-        ({"degradation_rate_upper": None}, "needs both bounds or neither"),
-        ({"degradation_rate_upper": {"YAL002W": 1.0}}, "keys differ"),
-        ({"degradation_rate_upper": {"YAL001C": 0.01}}, "are not ordered"),
+        ({"mrna_degradation_rate_upper": None}, "needs both bounds or neither"),
+        ({"mrna_degradation_rate_upper": {"YAL002W": 1.0}}, "keys differ"),
+        ({"mrna_degradation_rate_upper": {"YAL001C": 0.01}}, "are not ordered"),
         (
             {"total_level": None, "total_level_lower": {}, "total_level_upper": {}},
             "bounds are stored without total_level",
@@ -516,7 +639,7 @@ def test_mrna_turnover_phenotype_holds_rates_levels_and_an_interval() -> None:
         ({"interval_method": None}, "an interval states its interval_method"),
         ({"confidence_level": 95.0}, r"a fraction in \(0, 1\)"),
         (
-            {"degradation_rate_lower": None, "degradation_rate_upper": None},
+            {"mrna_degradation_rate_lower": None, "mrna_degradation_rate_upper": None},
             "confidence_level describes stored bounds",
         ),
         ({"rate_time_unit": None}, "rate_time_unit is set or carries"),
@@ -556,7 +679,7 @@ def _contrast_fields() -> dict[str, Any]:
         "log_fold_change": {"YAL001C": 0.37},
         "t_statistic": {"YAL001C": -2.9},
         "p_value": {"YAL001C": 0.011},
-        "adjusted_p_value": {"YAL001C": 0.04},
+        "p_value_adjusted": {"YAL001C": 0.04},
         "log_odds": {"YAL001C": -3.1},
         "call": {"YAL001C": "repressed"},
     }
@@ -572,8 +695,127 @@ def test_contrast_statistics_hold_the_released_columns_and_refuse_bad_ones() -> 
         )
     with pytest.raises(ValidationError, match="p_value for YAL001C must lie in"):
         s.MRNAContrastStatistics(**{**_contrast_fields(), "p_value": {"YAL001C": 1.5}})
+    with pytest.raises(ValidationError, match="p_value_adjusted for YAL001C must lie"):
+        s.MRNAContrastStatistics(
+            **{**_contrast_fields(), "p_value_adjusted": {"YAL001C": -0.1}}
+        )
     with pytest.raises(ValidationError):
         s.MRNAContrastStatistics(**{**_contrast_fields(), "call": {"YAL001C": "up"}})
+    # the adjusted p-value is named as the served leaves name theirs
+    assert "p_value_adjusted" in s.MRNAContrastStatistics.model_fields
+    assert "adjusted_p_value" not in s.MRNAContrastStatistics.model_fields
+    assert (
+        "protein_fold_change_p_value_adjusted"
+        in s.ProteinFoldChangePhenotype.model_fields
+    )
+
+
+def _contrast_phenotype_fields() -> dict[str, Any]:
+    return {
+        "measurement_type": "cdta_contrast",
+        "contrast_label": "air1 vs WT",
+        "test_name": "moderated t test",
+        "mrna_degradation_rate_contrast": _contrast_fields(),
+        "total_level_contrast": _contrast_fields(),
+        "labeled_level_contrast": _contrast_fields(),
+        "p_value_adjustment_method": "benjamini_hochberg",
+        "n_replicates_condition": 2,
+        "n_replicates_reference": 2,
+    }
+
+
+_NO_BLOCKS: dict[str, Any] = {
+    "mrna_degradation_rate_contrast": None,
+    "total_level_contrast": None,
+    "labeled_level_contrast": None,
+}
+
+
+def test_contrast_phenotype_holds_the_blocks_and_gaps_a_reference() -> None:
+    phenotype = s.MRNATurnoverContrastPhenotype(**_contrast_phenotype_fields())
+    assert (phenotype.label_name, phenotype.graph_level) == (
+        "mrna_degradation_rate_contrast",
+        "node",
+    )
+    assert phenotype.global_fold_summary is None
+    restored = s.MRNATurnoverContrastPhenotype.model_validate_json(
+        phenotype.model_dump_json()
+    )
+    assert restored == phenotype
+    # a source that names neither its test nor its correction: two typed gaps
+    unnamed = s.MRNATurnoverContrastPhenotype(
+        **{
+            **_contrast_phenotype_fields(),
+            "test_name": None,
+            "p_value_adjustment_method": None,
+            "provenance_gaps": [m.TEST_NAME_GAP, m.P_VALUE_ADJUSTMENT_GAP],
+        }
+    )
+    assert unnamed.gapped_fields() == {"test_name", "p_value_adjustment_method"}
+    # the reference arm: every block a typed gap, no test and no correction
+    reference = s.MRNATurnoverContrastPhenotype(
+        measurement_type="cdta_contrast",
+        contrast_label="air1 vs WT",
+        **_NO_BLOCKS,
+        provenance_gaps=list(m.REFERENCE_CONTRAST_GAPS),
+    )
+    assert reference.gapped_fields() == set(_NO_BLOCKS)
+    assert [gap.field for gap in m.REFERENCE_CONTRAST_GAPS] == [
+        "total_level_contrast",
+        "labeled_level_contrast",
+        "mrna_degradation_rate_contrast",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("edit", "message"),
+    [
+        ({"total_level_contrast": None}, "is unset and carries no ProvenanceGap"),
+        ({"test_name": None}, "a stored contrast states its test_name"),
+        (
+            {"p_value_adjustment_method": None},
+            "a stored contrast states its p_value_adjustment_method",
+        ),
+        ({"n_replicates_condition": 0}, "n_replicates_condition must be a positive"),
+        ({"n_replicates_reference": 0}, "n_replicates_reference must be a positive"),
+        ({"measurement_type": " "}, "measurement_type cannot be blank"),
+        ({"contrast_label": ""}, "contrast_label cannot be blank"),
+    ],
+)
+def test_contrast_phenotype_refuses(edit: dict[str, Any], message: str) -> None:
+    with pytest.raises(ValidationError, match=message):
+        s.MRNATurnoverContrastPhenotype(**{**_contrast_phenotype_fields(), **edit})
+
+
+@pytest.mark.parametrize(
+    ("edit", "message"),
+    [
+        ({"test_name": "t test"}, "test_name describes stored contrast blocks"),
+        (
+            {"p_value_adjustment_method": "benjamini_hochberg"},
+            "p_value_adjustment_method describes stored contrast blocks",
+        ),
+        (
+            {"global_fold_summary": "summary"},
+            "global_fold_summary summarizes a stored contrast",
+        ),
+    ],
+)
+def test_contrast_reference_phenotype_refuses(
+    edit: dict[str, Any], message: str, tmp_path: Path
+) -> None:
+    if "global_fold_summary" in edit:
+        edit = {
+            "global_fold_summary": m.read_table_s2(_write_s2(tmp_path / "s2.xlsx"))[0]
+        }
+    with pytest.raises(ValidationError, match=message):
+        s.MRNATurnoverContrastPhenotype(
+            measurement_type="cdta_contrast",
+            contrast_label="air1 vs WT",
+            **_NO_BLOCKS,
+            provenance_gaps=list(m.REFERENCE_CONTRAST_GAPS),
+            **edit,
+        )
 
 
 def test_the_experiment_pair_is_registered_under_mrna_turnover() -> None:
@@ -586,31 +828,74 @@ def test_the_experiment_pair_is_registered_under_mrna_turnover() -> None:
         ].default
         == "mrna_turnover"
     )
+    assert s.EXPERIMENT_TYPE_MAP["mrna_turnover"] is s.MRNATurnoverExperiment
+    assert (
+        s.EXPERIMENT_TYPE_MAP["mrna_turnover_contrast"]
+        is s.MRNATurnoverContrastExperiment
+    )
+    assert (
+        s.EXPERIMENT_REFERENCE_TYPE_MAP["mrna_turnover_contrast"]
+        is s.MRNATurnoverContrastExperimentReference
+    )
+    assert (
+        s.MRNATurnoverContrastExperiment.model_fields["phenotype"].annotation
+        is s.MRNATurnoverContrastPhenotype
+    )
 
 
 # --------------------------------------------------------------------------- #
 # verification: the family gate plus this release's pins, on the synthetic store
 # --------------------------------------------------------------------------- #
-#: Released cells the synthetic store holds. A full record is 3 quantities x (2 sides x
-#: 3 ORFs x (median, low, high) + 3 ORFs x 8 contrast columns) + 13 Table S2 cells = 139,
-#: so 50 records are 6,950; the edits remove 11 (YAL002W's sample median, interval and
-#: eight contrast cells in the air1 rate block), 6 (YAL008W's reference median and
-#: interval, two folds and the call) and 2 (the date-serial interval of ccr4).
-_SYNTHETIC_CELLS = 6950 - 11 - 6 - 2
+#: Released cells the synthetic stores hold. A full per-arm record is 3 quantities x 2
+#: sides x 3 ORFs x (median, low, high) = 54, so 50 are 2,700; the edits remove 3
+#: (YAL002W's sample median and interval in the air1 rate block), 3 (YAL008W's
+#: reference median and interval) and 2 (the date-serial interval of ccr4). A full
+#: contrast record is 3 quantities x 3 ORFs x 8 contrast columns + 13 Table S2 cells =
+#: 85, so 50 are 4,250; the edits remove 8 (YAL002W's contrast cells in the air1 rate
+#: block) and 3 (YAL008W's two folds and its call).
+_SYNTHETIC_ARM_CELLS = 2700 - 3 - 3 - 2
+_SYNTHETIC_CONTRAST_CELLS = 4250 - 8 - 3
 
 
-def _built(tmp_path: Path) -> tuple[Path, list[dict[str, Any]]]:
-    """The synthetic store under ``<tmp>/data/torchcell`` and its records."""
+def _built(
+    tmp_path: Path, *, contrast: bool = False
+) -> tuple[Path, list[dict[str, Any]]]:
+    """A synthetic store under ``<tmp>/data/torchcell`` and its records."""
     parent = tmp_path / "data" / "torchcell"
-    parent.mkdir(parents=True)
-    root = _raw_root(parent)
-    dataset = m.MrnaTurnoverSun2013Dataset(root=str(root))
+    parent.mkdir(parents=True, exist_ok=True)
+    dataset: Any
+    if contrast:
+        root = _raw_root(parent, "mrna_turnover_contrast_sun2013")
+        dataset = m.MrnaTurnoverContrastSun2013Dataset(root=str(root))
+    else:
+        root = _raw_root(parent)
+        dataset = m.MrnaTurnoverSun2013Dataset(root=str(root))
     dataset.close_lmdb()
     return root, load_records(str(root))
 
 
 def _by_name(report: Any) -> dict[str, Any]:
     return {result.name: result for result in report.results}
+
+
+_FAMILY_RESULTS = [
+    ("L0", "structural", True),
+    ("L1", "count", True),
+    ("L1", "one_record_per_contrast", True),
+    ("L1", "provenance_gaps", True),
+    ("L2", "reference_side_carries_no_contrast", True),
+    ("L3", "measurement_type_consistent", True),
+    ("L3", "reference_shares_measurement_basis", True),
+    ("L1", "released_design_accounted", True),
+    ("L2", "stored_cells_are_the_released_cells", True),
+]
+_ACCOUNTED = {
+    "released": 53,
+    "stored": 50,
+    "held_out": [45, 47, 48],
+    "unrecognized_records": 0,
+    "missing": [],
+}
 
 
 def test_verify_build_runs_the_family_gate_and_the_release_pins(
@@ -624,46 +909,30 @@ def test_verify_build_runs_the_family_gate_and_the_release_pins(
     assert raw_pin_calls[-1][1] == str(root / "raw")
     assert report.dataset_name == "mrna_turnover_sun2013"
     assert report.provenance.sha256 == m.S5_SHA256
+    assert report.provenance.method is not None
+    assert "one MRNATurnoverExperiment per stored comparison" in (
+        report.provenance.method
+    )
     # no library mirror under tmp_path, so no quote row is added
     assert [(r.level.name, r.name, r.passed) for r in report.results] == [
-        ("L0", "structural", True),
-        ("L1", "count", True),
-        ("L1", "one_record_per_contrast", True),
-        ("L1", "provenance_gaps", True),
-        ("L2", "reference_side_carries_no_contrast", True),
-        ("L3", "measurement_type_consistent", True),
-        ("L3", "reference_shares_measurement_basis", True),
-        ("L1", "released_design_accounted", True),
-        ("L2", "stored_cells_are_the_released_cells", True),
+        *_FAMILY_RESULTS,
         ("L2", "rated_orfs_have_levels", True),
-        ("L4", "table_s2_folds_match_per_orf_median_folds", False),
     ]
     results = _by_name(report)
     assert results["count"].details == {"observed": 50, "expected": 50}
-    assert results["released_design_accounted"].details == {
-        "released": 53,
-        "stored": 50,
-        "held_out": [45, 47, 48],
-        "unexpected": [],
-        "missing": [],
-    }
+    assert results["released_design_accounted"].details == _ACCOUNTED
     assert results["stored_cells_are_the_released_cells"].details == {
-        "n_cells": _SYNTHETIC_CELLS,
+        "n_cells": _SYNTHETIC_ARM_CELLS,
         "differing": [],
     }
     # 50 records x 2 sides x 3 ORFs, less the one rate each side of air1 leaves empty
     assert results["rated_orfs_have_levels"].details["n_rates"] == 300 - 2
-    # the synthetic Table S2 holds index + j/10, not a fold: the cross-table rule fails
-    cross = results["table_s2_folds_match_per_orf_median_folds"]
-    assert cross.details["n_deletion_records"] == 46
-    assert cross.details["tolerance"] == 0.05
-    assert not report.passed
+    assert report.passed
     written = json.loads((root / "preprocess" / "verification_report.json").read_text())
     assert written["dataset_name"] == "mrna_turnover_sun2013"
-    assert len(written["results"]) == 11
+    assert len(written["results"]) == 10
 
-    # with the cross-table tolerance lifted the same store passes, quotes included
-    monkeypatch.setattr(m, "S2_FOLD_TOLERANCE", 1e9)
+    # with a library mirror present the quotes are audited too
     library = tmp_path / "torchcell-library"
     library.mkdir()
     monkeypatch.setattr(
@@ -678,10 +947,42 @@ def test_verify_build_runs_the_family_gate_and_the_release_pins(
             )
         ],
     )
-    lifted = m.verify_build(str(root), data_root=str(tmp_path))
-    assert lifted.passed
-    assert _by_name(lifted)["quote_stub"].message == str(library)
-    assert len(lifted.results) == 12
+    quoted = m.verify_build(str(root), data_root=str(tmp_path))
+    assert quoted.passed
+    assert _by_name(quoted)["quote_stub"].message == str(library)
+    assert len(quoted.results) == 11
+
+
+def test_verify_build_reads_the_contrast_store_by_its_experiment_type(
+    synthetic: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, _ = _built(tmp_path, contrast=True)
+    report = m.verify_build(str(root), data_root=str(tmp_path))
+    assert report.dataset_name == "mrna_turnover_contrast_sun2013"
+    assert report.provenance.method is not None
+    assert "one MRNATurnoverContrastExperiment per stored comparison" in (
+        report.provenance.method
+    )
+    assert [(r.level.name, r.name, r.passed) for r in report.results] == [
+        *_FAMILY_RESULTS,
+        ("L4", "table_s2_folds_match_per_orf_median_folds", False),
+    ]
+    results = _by_name(report)
+    assert results["released_design_accounted"].details == _ACCOUNTED
+    assert results["stored_cells_are_the_released_cells"].details == {
+        "n_cells": _SYNTHETIC_CONTRAST_CELLS,
+        "differing": [],
+    }
+    # 50 samples with two gaps each and 50 references with three
+    assert results["reference_side_carries_no_contrast"].details["carrying"] == []
+    # the synthetic Table S2 holds index + j/10, not a fold: the cross-table rule fails
+    cross = results["table_s2_folds_match_per_orf_median_folds"]
+    assert cross.details["n_deletion_records"] == 46
+    assert cross.details["tolerance"] == 0.05
+    assert not report.passed
+    # with the cross-table tolerance lifted the same store passes
+    monkeypatch.setattr(m, "S2_FOLD_TOLERANCE", 1e9)
+    assert m.verify_build(str(root), data_root=str(tmp_path)).passed
 
 
 def test_runner_dispatches_to_the_loader_gate_and_pins_the_registry_count(
@@ -693,7 +994,6 @@ def test_runner_dispatches_to_the_loader_gate_and_pins_the_registry_count(
     from torchcell.verification import runners
 
     root, _ = _built(tmp_path)
-    monkeypatch.setattr(m, "S2_FOLD_TOLERANCE", 1e9)
     spec = runners.MRNA_TURNOVER_DATASETS["mrna_turnover_sun2013"]
     assert spec["root"] == "data/torchcell/mrna_turnover_sun2013"
     assert spec["expected_count"] == m.EXPECTED_RECORDS == 50
@@ -722,23 +1022,32 @@ def test_release_rules_name_what_a_broken_store_breaks(
     synthetic: None, tmp_path: Path
 ) -> None:
     root, records = _built(tmp_path)
-    by_condition = {
-        r["experiment"]["phenotype"]["global_fold_summary"]["condition"]: r
-        for r in records
-    }
+    by_condition = _by_condition(records)
 
     # a record dropped from the store is missing from the released design
     without = [r for r in records if r is not by_condition["air1"]]
     accounted = m._l1_released_design_accounted(without)
     assert not accounted.passed
-    assert accounted.details["missing"] == [["air1", "WT"]]
-    reread = m._l2_stored_cells_are_the_released_cells(without, root / "raw")
+    assert accounted.details["missing"] == [0]
+    reread = m._l2_stored_cells_are_the_released_cells(
+        without, root / "raw", contrast=False
+    )
     assert reread.details["differing"] == [{"index": 0, "side": "absent"}]
+
+    # a record whose genotype is no stored comparison's is counted, not matched
+    stray = json.loads(json.dumps(by_condition["air1"], default=str))
+    stray["experiment"]["genotype"]["perturbations"] = []
+    assert m._comparison_of(stray) is None
+    unrecognized = m._l1_released_design_accounted([*without, stray])
+    assert not unrecognized.passed
+    assert unrecognized.details["unrecognized_records"] == 1
 
     # one stored cell off the released bytes is found on its side of its comparison
     ccr4 = by_condition["ccr4"]
     ccr4["reference"]["phenotype_reference"]["total_level"]["YAL001C"] += 1.0
-    reread = m._l2_stored_cells_are_the_released_cells(records, root / "raw")
+    reread = m._l2_stored_cells_are_the_released_cells(
+        records, root / "raw", contrast=False
+    )
     assert not reread.passed
     assert reread.details["differing"] == [{"index": 3, "side": "reference"}]
 
@@ -752,7 +1061,24 @@ def test_release_rules_name_what_a_broken_store_breaks(
     ]
     assert not m._l2_rated_orfs_have_levels([]).passed
 
+
+def test_contrast_rules_name_what_a_broken_contrast_store_breaks(
+    synthetic: None, tmp_path: Path
+) -> None:
+    root, records = _built(tmp_path, contrast=True)
+    by_condition = _by_condition(records)
+
+    # one contrast cell off the released bytes is found on the sample side
+    ccr4 = by_condition["ccr4"]["experiment"]["phenotype"]
+    ccr4["total_level_contrast"]["t_statistic"]["YAL001C"] += 1.0
+    reread = m._l2_stored_cells_are_the_released_cells(
+        records, root / "raw", contrast=True
+    )
+    assert not reread.passed
+    assert reread.details["differing"] == [{"index": 3, "side": "sample"}]
+
     # the cross-table rule: 1.646 is every per-ORF fold of the synthetic release
+    air1 = by_condition["air1"]["experiment"]["phenotype"]
     for field in m.S2_FOLD_FIELDS.values():
         air1["global_fold_summary"][field] = 1.646 + 0.03
     cross = m._l4_table_s2_folds_match_per_orf_medians([by_condition["air1"]])
@@ -779,6 +1105,11 @@ def _data_root() -> str:
 
 
 _RAW = osp.join(_data_root(), m.RAW_DIR_REL)
+#: Released cells of the 50 stored comparisons on the pinned release, by store: the
+#: medians and interval bounds of both arms, and the contrast columns with the Table
+#: S2 rows. Their sum, 8,930,578, is every readable cell of a stored comparison.
+_REAL_ARM_CELLS = 3_856_447
+_REAL_CONTRAST_CELLS = 5_074_131
 _LIBRARY = osp.join(_data_root(), "torchcell-library")
 
 
@@ -803,7 +1134,7 @@ def test_the_release_is_the_pinned_supplement() -> None:
         assert (len(orfs), len(blocks)) == (4305, 53)
         assert orfs == tables["total_level"][0]
     total, labeled, rate = (
-        tables[q][1] for q in ("total_level", "labeled_level", "degradation_rate")
+        tables[q][1] for q in ("total_level", "labeled_level", "mrna_degradation_rate")
     )
     # YAL001C in air1 against wild type, the first data row of each table
     assert total[0].reference.center["YAL001C"] == 2.815
@@ -814,6 +1145,10 @@ def test_the_release_is_the_pinned_supplement() -> None:
     )
     assert total[0].contrast["fold_change"]["YAL001C"] == 1.646
     assert total[0].contrast["log_odds"]["YAL001C"] == -3.102
+    assert {t[0].label for t in (total, labeled, rate)} == {
+        "AIR1AIR1xxxxmmmmppppeeeeaaaaaaaaaaaaaaaassssttWILDKO6 vs "
+        "WILDxxxxxxxxmmmmppppeeeeaaaaaaaaaaaaaaaassssttrrrrKO6"
+    }
     assert labeled[0].sample.center["YAL001C"] == 1.384
     assert rate[0].sample.center["YAL001C"] == 0.057
     assert rate[0].reference.center["YAL001C"] == 0.062
@@ -831,7 +1166,7 @@ def test_the_release_is_the_pinned_supplement() -> None:
     assert unreadable == {
         "total_level": 239,
         "labeled_level": 14,
-        "degradation_rate": 0,
+        "mrna_degradation_rate": 0,
     }
     stored = [c for c in m.DESIGN if c.held_out is None]
     assert len(stored) == m.EXPECTED_RECORDS == 50
@@ -868,31 +1203,51 @@ def test_the_release_satisfies_its_own_verification_rules() -> None:
     The phenotypes are built from the mirror exactly as ``process`` builds them and
     dumped as a store holds them; only the fields the three rules read are kept.
     """
-    summaries = m.read_table_s2(osp.join(_RAW, m.S2_RELPATH))
-    tables = {
-        quantity: m.read_table(osp.join(_RAW, relpath), relpath)[1]
-        for relpath, quantity in m.TABLE_QUANTITY.items()
-    }
+    summaries, tables, n_orfs = m.read_release(_RAW + "/si")
+    assert n_orfs == 4305
     records: list[dict[str, Any]] = []
+    contrasts: list[dict[str, Any]] = []
     for comparison in m.DESIGN:
         if comparison.held_out is not None:
             continue
         blocks = {q: tables[q][comparison.index] for q in tables}
+        identity = {
+            "genotype": m.genotype_of(comparison).model_dump(),
+            "environment": m.environment_of(comparison, reference=False).model_dump(),
+        }
         sides = [
-            m.phenotype_of(
-                comparison, blocks, summaries[comparison.index], reference=reference
-            ).model_dump()
+            m.phenotype_of(comparison, blocks, reference=reference).model_dump()
             for reference in (False, True)
         ]
         records.append(
             {
-                "experiment": {
-                    "genotype": m.genotype_of(comparison).model_dump(),
-                    "phenotype": sides[0],
-                },
+                "experiment": {**identity, "phenotype": sides[0]},
                 "reference": {"phenotype_reference": sides[1]},
             }
         )
+        contrast = m.contrast_phenotype_of(
+            blocks, summaries[comparison.index], reference=False
+        )
+        contrasts.append(
+            {"experiment": {**identity, "phenotype": contrast.model_dump()}}
+        )
+    assert m._l1_released_design_accounted(contrasts).passed
+    # every released cell of a stored comparison is in exactly one of the two stores
+    n_arm = sum(
+        m._n_cells(s.MRNATurnoverPhenotype.model_validate(side))
+        for record in records
+        for side in (
+            record["experiment"]["phenotype"],
+            record["reference"]["phenotype_reference"],
+        )
+    )
+    n_contrast = sum(
+        m._n_cells(
+            s.MRNATurnoverContrastPhenotype.model_validate(c["experiment"]["phenotype"])
+        )
+        for c in contrasts
+    )
+    assert (n_arm, n_contrast) == (_REAL_ARM_CELLS, _REAL_CONTRAST_CELLS)
     accounted = m._l1_released_design_accounted(records)
     assert accounted.passed
     assert (accounted.details["stored"], accounted.details["held_out"]) == (
@@ -901,10 +1256,14 @@ def test_the_release_satisfies_its_own_verification_rules() -> None:
     )
     rated = m._l2_rated_orfs_have_levels(records)
     assert (rated.passed, rated.details["n_rates"]) == (True, 427985)
-    cross = m._l4_table_s2_folds_match_per_orf_medians(records)
+    cross = m._l4_table_s2_folds_match_per_orf_medians(contrasts)
     assert cross.passed
     assert cross.details["n_deletion_records"] == 46
     assert cross.details["mean_abs_difference"] == pytest.approx(
-        {"total_level": 0.0176, "labeled_level": 0.0085, "degradation_rate": 0.0127},
+        {
+            "total_level": 0.0176,
+            "labeled_level": 0.0085,
+            "mrna_degradation_rate": 0.0127,
+        },
         abs=5e-5,
     )

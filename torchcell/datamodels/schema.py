@@ -11899,7 +11899,8 @@ class MRNAContrastStatistics(ModelStrict):
 
     A turnover study that contrasts a strain with its wild type usually releases the
     contrast as well as the two levels: a fold change, a moderated test and a call.
-    They are stored as released, one ragged map per released column, because a column
+    One of these is one field of ``MRNATurnoverContrastPhenotype``, never of the
+    per-culture ``MRNATurnoverPhenotype``. They are stored as released, one ragged map per released column, because a column
     can be empty for a gene whose neighbor is not (a fold that needs both sides is
     absent where the test statistic of the fit is present). Nothing here is recomputed
     from the stored levels.
@@ -11924,8 +11925,10 @@ class MRNAContrastStatistics(ModelStrict):
     p_value: dict[str, float] = Field(
         description="gene -> the unadjusted p-value, a probability in [0, 1]"
     )
-    adjusted_p_value: dict[str, float] = Field(
-        description="gene -> the multiple-testing adjusted p-value, in [0, 1]"
+    p_value_adjusted: dict[str, float] = Field(
+        description="gene -> the multiple-testing-adjusted p-value, as a probability "
+        "in [0, 1] (Sun 2013 'adj.P.Val'); the leaf's p_value_adjustment_method names "
+        "the correction"
     )
     log_odds: dict[str, float] = Field(
         description="gene -> the log-odds of differential signal (Sun 2013 'B')"
@@ -11943,13 +11946,13 @@ class MRNAContrastStatistics(ModelStrict):
             "log_fold_change",
             "t_statistic",
             "p_value",
-            "adjusted_p_value",
+            "p_value_adjusted",
             "log_odds",
         ):
             for key, value in getattr(self, name).items():
                 if math.isnan(value) or math.isinf(value):
                     raise ValueError(f"{name} for {key} must be finite")
-        for name in ("p_value", "adjusted_p_value"):
+        for name in ("p_value", "p_value_adjusted"):
             for key, value in getattr(self, name).items():
                 if not 0.0 <= value <= 1.0:
                     raise ValueError(f"{name} for {key} must lie in [0, 1]")
@@ -11964,7 +11967,7 @@ class MRNAGlobalFoldSummary(ModelStrict):
     synthesis rate against the reference, each with a standard deviation. These are
     properties of the whole contrast, not of a gene, and the per-gene tables do not
     carry the synthesis-rate or half-life fold at all, so the row is stored on the
-    record it summarizes. ``condition`` and ``reference`` are the release's own labels.
+    contrast record it summarizes (``MRNATurnoverContrastPhenotype``). ``condition`` and ``reference`` are the release's own labels.
     """
 
     condition: str = Field(description="the release's label of the sample, verbatim")
@@ -12000,12 +12003,14 @@ class MRNATurnoverPhenotype(Phenotype, ModelStrict):
     estimated from the two. Two strains can hold the same total level through
     different synthesis and degradation, which is what the assay exists to resolve.
     The three are stored on one record because they are one measurement of one
-    culture; ``degradation_rate`` is the primary label and ``total_level`` /
+    culture; ``mrna_degradation_rate`` is the primary label and ``total_level`` /
     ``labeled_level`` are its companions, the shape ``ProteinTurnoverPhenotype`` set.
+    The label says mRNA because ``degradation_rate`` is the served protein leaf's
+    label, and one label name must not mean two molecules.
 
     Keys are the gene identifiers the release prints, with the ragged-key honesty of
     the other dict-valued families: a gene the release gives no rate (``NA`` / ``NaN``)
-    is not a key of ``degradation_rate`` while it stays a key of the levels.
+    is not a key of ``mrna_degradation_rate`` while it stays a key of the levels.
 
     A published interval is stored as an interval (``*_lower`` / ``*_upper`` with
     ``confidence_level`` and ``interval_method``, the lossless triple of
@@ -12014,23 +12019,24 @@ class MRNATurnoverPhenotype(Phenotype, ModelStrict):
     interval and 19,527 of its 1,361,045 intervals exclude their own median, which is
     stored as released.
 
-    The ``*_contrast`` fields hold the released sample-versus-reference statistics of
-    each quantity and are ``None`` on a reference phenotype, which is one side of the
-    contrast and not a contrast. ``global_fold_summary`` holds the release's
-    per-condition summary row, when it publishes one.
+    This leaf holds what was measured on ONE culture arm. A released
+    sample-versus-reference statistic (a fold, a test, a call, a global fold summary)
+    tests a difference between two arms and is filed on the sibling contrast leaf,
+    ``MRNATurnoverContrastPhenotype``, as ``FitnessContrastPhenotype`` does for
+    fitness.
     """
 
     graph_level: str = "node"
-    label_name: str = "degradation_rate"
+    label_name: str = "mrna_degradation_rate"
     label_statistic_name: str | None = None
 
-    degradation_rate: dict[str, float] = Field(
+    mrna_degradation_rate: dict[str, float] = Field(
         description="gene -> mRNA degradation rate, in rate_time_unit"
     )
-    degradation_rate_lower: dict[str, float] | None = Field(
+    mrna_degradation_rate_lower: dict[str, float] | None = Field(
         default=None, description="gene -> lower bound of the published interval"
     )
-    degradation_rate_upper: dict[str, float] | None = Field(
+    mrna_degradation_rate_upper: dict[str, float] | None = Field(
         default=None, description="gene -> upper bound of the published interval"
     )
     total_level: dict[str, float] | None = Field(
@@ -12064,27 +12070,13 @@ class MRNATurnoverPhenotype(Phenotype, ModelStrict):
         description="how the interval was produced; None when no interval is stored, "
         "or a typed gap when the source does not say",
     )
-    degradation_rate_contrast: MRNAContrastStatistics | None = Field(
-        default=None, description="released contrast statistics of the degradation rate"
-    )
-    total_level_contrast: MRNAContrastStatistics | None = Field(
-        default=None, description="released contrast statistics of the total level"
-    )
-    labeled_level_contrast: MRNAContrastStatistics | None = Field(
-        default=None, description="released contrast statistics of the labeled level"
-    )
-    global_fold_summary: MRNAGlobalFoldSummary | None = Field(
-        default=None,
-        description="the release's per-condition summary of global folds for this "
-        "contrast; None when it publishes none or on a reference phenotype",
-    )
     measurement_type: str = Field(
         description="what the numbers are and how they were obtained, e.g. "
         "'cdta_4su_labeling_microarray_median_over_replicates'"
     )
     rate_time_unit: str | None = Field(
         default=None,
-        description="the time unit of degradation_rate, e.g. 'per_minute'; None only "
+        description="the time unit of mrna_degradation_rate, e.g. 'per_minute'; None only "
         "with a typed gap when the source does not state it",
     )
     labeling_time_minutes: float | None = Field(
@@ -12105,12 +12097,12 @@ class MRNATurnoverPhenotype(Phenotype, ModelStrict):
     @model_validator(mode="after")
     def validate_mrna_turnover(self) -> "MRNATurnoverPhenotype":
         """Non-empty finite rates, ordered bounds, and gaps where a value is absent."""
-        if not self.degradation_rate:
-            raise ValueError("degradation_rate cannot be empty")
+        if not self.mrna_degradation_rate:
+            raise ValueError("mrna_degradation_rate cannot be empty")
         if self.n_replicates < 1:
             raise ValueError("n_replicates must be >= 1")
         has_bounds = False
-        for name in ("degradation_rate", "total_level", "labeled_level"):
+        for name in ("mrna_degradation_rate", "total_level", "labeled_level"):
             center = getattr(self, name)
             lower = getattr(self, f"{name}_lower")
             upper = getattr(self, f"{name}_upper")
@@ -12152,6 +12144,116 @@ class MRNATurnoverPhenotype(Phenotype, ModelStrict):
                 raise ValueError(f"{name} is set or carries a ProvenanceGap")
         if self.labeling_time_minutes is not None and self.labeling_time_minutes <= 0:
             raise ValueError("labeling_time_minutes must be positive")
+        return self
+
+
+class MRNATurnoverContrastPhenotype(Phenotype, ModelStrict):
+    """The released statistics of an mRNA-turnover contrast between two culture arms.
+
+    Sun 2013 releases, for every comparison of a sample with its reference and for
+    each of three per-gene quantities (total level, labeled level, degradation rate),
+    a fold, a normalized fold, a log fold change, a test statistic, its p-value, the
+    adjusted p-value, a log-odds and a call, plus one row of global folds per
+    comparison. Each of these states a DIFFERENCE between two arms, so none is a
+    property of either arm's culture; filing them on ``MRNATurnoverPhenotype`` would
+    misfile a statistic on one of its two arms, the rule ``FitnessContrastPhenotype``
+    set for fitness. The per-arm levels and rates stay on ``MRNATurnoverPhenotype``;
+    this leaf holds only what the release states about the contrast.
+
+    A separate leaf from ``FitnessContrastPhenotype`` because the measurement and the
+    shape differ: that leaf is one scalar test of one gene's fitness per record with a
+    required q-value, while this is three per-gene maps of a transcriptome-wide
+    contrast of one strain or treatment, with a fold, a log-odds and a call that leaf
+    has no field for, and no q-value.
+
+    The record's ``environment`` and ``genotype`` are the sample arm and its
+    reference's ``environment_reference`` the reference arm. ``contrast_label`` is the
+    source's own name for the comparison, verbatim. Each ``*_contrast`` block is
+    value-or-gap: the reference of a contrast tests nothing, so its blocks are typed
+    gaps, never invented null-test values. ``test_name`` and
+    ``p_value_adjustment_method`` (the name the served leaves use,
+    ``ProteinFoldChangePhenotype`` and ``EnvironmentResponsePhenotype``) are stated or
+    carried as typed gaps whenever a block is stored.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "mrna_degradation_rate_contrast"
+    label_statistic_name: str | None = None
+
+    measurement_type: str = Field(
+        description="what was compared and how, e.g. "
+        "'cdta_4su_labeling_microarray_sample_vs_reference_contrast'"
+    )
+    contrast_label: str = Field(
+        description="the source's own label for the comparison, verbatim"
+    )
+    test_name: str | None = Field(
+        default=None,
+        description="the test the source names, verbatim; None only with a typed gap "
+        "when a contrast block is stored and the source does not name its test",
+    )
+    mrna_degradation_rate_contrast: MRNAContrastStatistics | None = Field(
+        description="released contrast statistics of the mRNA degradation rate. None "
+        "ONLY with a ProvenanceGap"
+    )
+    total_level_contrast: MRNAContrastStatistics | None = Field(
+        description="released contrast statistics of the total mRNA level. None ONLY "
+        "with a ProvenanceGap"
+    )
+    labeled_level_contrast: MRNAContrastStatistics | None = Field(
+        description="released contrast statistics of the labeled (newly made) mRNA "
+        "level. None ONLY with a ProvenanceGap"
+    )
+    p_value_adjustment_method: str | None = Field(
+        default=None,
+        description="the multiple-testing correction behind every block's "
+        "p_value_adjusted, e.g. 'benjamini_hochberg' (the same vocabulary as "
+        "ProteinFoldChangePhenotype.p_value_adjustment_method). Set or carried as a "
+        "typed gap whenever a block is stored, and forbidden otherwise",
+    )
+    global_fold_summary: MRNAGlobalFoldSummary | None = Field(
+        default=None,
+        description="the release's per-condition summary of global folds for this "
+        "contrast; None when it publishes none or on a reference phenotype",
+    )
+    n_replicates_condition: int | None = Field(
+        default=None,
+        description="independent cultures of the sample arm the contrast is over",
+    )
+    n_replicates_reference: int | None = Field(
+        default=None,
+        description="independent cultures of the reference arm the contrast is over",
+    )
+
+    @model_validator(mode="after")
+    def validate_mrna_turnover_contrast(self) -> "MRNATurnoverContrastPhenotype":
+        """Value-or-gap blocks, a named or gapped test and correction, real counts."""
+        blocks = (
+            "mrna_degradation_rate_contrast",
+            "total_level_contrast",
+            "labeled_level_contrast",
+        )
+        _require_value_or_gap(self, blocks)
+        stored = any(getattr(self, name) is not None for name in blocks)
+        gapped = self.gapped_fields()
+        for name in ("test_name", "p_value_adjustment_method"):
+            value = getattr(self, name)
+            if stored and value is None and name not in gapped:
+                raise ValueError(
+                    f"a stored contrast states its {name}: set it or carry a "
+                    "ProvenanceGap"
+                )
+            if not stored and value is not None:
+                raise ValueError(f"{name} describes stored contrast blocks; none are")
+        if not stored and self.global_fold_summary is not None:
+            raise ValueError("global_fold_summary summarizes a stored contrast")
+        for name in ("n_replicates_condition", "n_replicates_reference"):
+            count = getattr(self, name)
+            if count is not None and count < 1:
+                raise ValueError(f"{name} must be a positive integer, got {count}")
+        for name in ("measurement_type", "contrast_label"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} cannot be blank")
         return self
 
 
@@ -12610,6 +12712,20 @@ class MRNATurnoverExperiment(Experiment, ModelStrict):
 
     experiment_type: str = "mrna_turnover"
     phenotype: MRNATurnoverPhenotype
+
+
+class MRNATurnoverContrastExperimentReference(ExperimentReference, ModelStrict):
+    """The reference arm of an mRNA-turnover contrast."""
+
+    experiment_reference_type: str = "mrna_turnover_contrast"
+    phenotype_reference: MRNATurnoverContrastPhenotype
+
+
+class MRNATurnoverContrastExperiment(Experiment, ModelStrict):
+    """One sample arm's mRNA turnover contrasted with its reference arm."""
+
+    experiment_type: str = "mrna_turnover_contrast"
+    phenotype: MRNATurnoverContrastPhenotype
 
 
 # --- end #1323 ------------------------------------------------------------------ #
@@ -13991,6 +14107,7 @@ PhenotypeType = (
     | ProteinTurnoverPhenotype
     | ProteinSynthesisRatePhenotype  # issue #857
     | MRNATurnoverPhenotype  # issue #1323
+    | MRNATurnoverContrastPhenotype  # issue #1323
     | PhosphositeIntensityPhenotype  # issue #921
     | FluxPhenotype
     | PromoterActivityPhenotype
@@ -14034,6 +14151,7 @@ ExperimentType = (
     | ProteinTurnoverExperiment
     | ProteinSynthesisRateExperiment  # issue #857
     | MRNATurnoverExperiment  # issue #1323
+    | MRNATurnoverContrastExperiment  # issue #1323
     | FluxExperiment
     | PromoterActivityExperiment
     | PooledSortSeqExpressionExperiment  # Vaishnav 2022 (#991)
@@ -14079,6 +14197,7 @@ ExperimentReferenceType = (
     | ProteinTurnoverExperimentReference
     | ProteinSynthesisRateExperimentReference  # issue #857
     | MRNATurnoverExperimentReference  # issue #1323
+    | MRNATurnoverContrastExperimentReference  # issue #1323
     | FluxExperimentReference
     | PromoterActivityExperimentReference
     | PooledSortSeqExpressionExperimentReference  # Vaishnav 2022 (#991)
@@ -14124,6 +14243,7 @@ EXPERIMENT_TYPE_MAP = {
     "protein_turnover": ProteinTurnoverExperiment,
     "protein_synthesis_rate": ProteinSynthesisRateExperiment,  # issue #857
     "mrna_turnover": MRNATurnoverExperiment,  # issue #1323
+    "mrna_turnover_contrast": MRNATurnoverContrastExperiment,  # issue #1323
     "flux": FluxExperiment,
     "promoter_activity": PromoterActivityExperiment,
     "pooled_sort_seq_expression": PooledSortSeqExpressionExperiment,  # #991
@@ -14178,6 +14298,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "protein_turnover": ProteinTurnoverExperimentReference,
     "protein_synthesis_rate": ProteinSynthesisRateExperimentReference,  # issue #857
     "mrna_turnover": MRNATurnoverExperimentReference,  # issue #1323
+    "mrna_turnover_contrast": MRNATurnoverContrastExperimentReference,  # issue #1323
     "flux": FluxExperimentReference,
     "promoter_activity": PromoterActivityExperimentReference,
     "pooled_sort_seq_expression": (  # #991

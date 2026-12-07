@@ -105,7 +105,8 @@ LANE_ROOTS: dict[str, tuple[str, ...]] = {
         "GeneEssentialityEvidence",
         "EssentialityStatement",
         # The released contrast columns and the per-condition fold row an mRNA-turnover
-        # phenotype carries (#1323): both are measured values, so the phenotype lane.
+        # contrast phenotype carries (#1323): both are released values, so the
+        # phenotype lane.
         "MRNAContrastStatistics",
         "MRNAGlobalFoldSummary",
     ),

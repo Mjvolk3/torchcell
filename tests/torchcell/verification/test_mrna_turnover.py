@@ -23,6 +23,7 @@ from torchcell.sequence.genome.registry import (
 )
 from torchcell.verification import mrna_turnover as v
 from torchcell.verification.report import Level, Provenance
+from torchcell.verification.sourced import ProvenanceGap, ProvenanceGapReason
 
 _PROVENANCE = Provenance(source_uri="toy://release", citation_key="toy2013")
 
@@ -34,18 +35,17 @@ def _contrast() -> s.MRNAContrastStatistics:
         log_fold_change={"YAL001C": 0.585},
         t_statistic={"YAL001C": 3.25},
         p_value={"YAL001C": 0.01},
-        adjusted_p_value={"YAL001C": 0.04},
+        p_value_adjusted={"YAL001C": 0.04},
         log_odds={"YAL001C": -1.5},
         call={"YAL001C": s.MRNAContrastCall.not_significant},
     )
 
 
-def _phenotype(*, contrast: bool, rate: float = 0.0625) -> s.MRNATurnoverPhenotype:
+def _phenotype(rate: float = 0.0625) -> s.MRNATurnoverPhenotype:
     return s.MRNATurnoverPhenotype(
-        degradation_rate={"YAL001C": rate},
+        mrna_degradation_rate={"YAL001C": rate},
         total_level={"YAL001C": 8.0, "YAL002W": 2.0},
         labeled_level={"YAL001C": 1.0, "YAL002W": 0.5},
-        degradation_rate_contrast=_contrast() if contrast else None,
         measurement_type="toy_labeling",
         rate_time_unit="per_minute",
         labeling_time_minutes=6.0,
@@ -65,7 +65,7 @@ def _record(orf: str, gene: str) -> dict[str, Any]:
             ]
         ),
         environment=environment,
-        phenotype=_phenotype(contrast=True),
+        phenotype=_phenotype(),
     )
     reference = s.MRNATurnoverExperimentReference(
         dataset_name="toy",
@@ -76,7 +76,7 @@ def _record(orf: str, gene: str) -> dict[str, Any]:
             assembly_accession=SGD_S288C_R64_GENBANK_ACCESSION,
         ),
         environment_reference=environment,
-        phenotype_reference=_phenotype(contrast=False),
+        phenotype_reference=_phenotype(),
     )
     return {"experiment": experiment.model_dump(), "reference": reference.model_dump()}
 
@@ -122,7 +122,7 @@ def test_a_clean_store_passes_every_family_rule_in_order() -> None:
 
 def test_a_count_off_its_oracle_and_a_schema_invalid_record_fail() -> None:
     records = _store()
-    records[1]["experiment"]["phenotype"]["degradation_rate"] = {}
+    records[1]["experiment"]["phenotype"]["mrna_degradation_rate"] = {}
     report = _verify(records, expected_count=3)
     by_name = {r.name: r for r in report.results}
     assert not report.passed
@@ -144,18 +144,85 @@ def test_two_records_of_one_genotype_and_environment_are_a_repeat() -> None:
     assert v._l1_one_record_per_contrast(records).passed
 
 
+def _gap(field: str) -> ProvenanceGap:
+    return ProvenanceGap(
+        field=field,
+        reason=ProvenanceGapReason.not_reported_by_primary,
+        looked_in=_PROVENANCE,
+        note="toy",
+    )
+
+
+_BLOCKS = (
+    "mrna_degradation_rate_contrast",
+    "total_level_contrast",
+    "labeled_level_contrast",
+)
+
+
+def _contrast_record(orf: str, gene: str) -> dict[str, Any]:
+    """One strain's contrast record: blocks on the sample, gaps on the reference."""
+    base = _record(orf, gene)
+    experiment = s.MRNATurnoverContrastExperiment(
+        dataset_name="toy",
+        genotype=s.Genotype.model_validate(base["experiment"]["genotype"]),
+        environment=s.Environment.model_validate(base["experiment"]["environment"]),
+        phenotype=s.MRNATurnoverContrastPhenotype(
+            measurement_type="toy_contrast",
+            contrast_label=f"{gene} vs WT",
+            test_name="moderated t test",
+            mrna_degradation_rate_contrast=_contrast(),
+            total_level_contrast=_contrast(),
+            labeled_level_contrast=_contrast(),
+            p_value_adjustment_method="benjamini_hochberg",
+        ),
+    )
+    reference = s.MRNATurnoverContrastExperimentReference(
+        dataset_name="toy",
+        genome_reference=s.ReferenceGenome.model_validate(
+            base["reference"]["genome_reference"]
+        ),
+        environment_reference=experiment.environment,
+        phenotype_reference=s.MRNATurnoverContrastPhenotype(
+            measurement_type="toy_contrast",
+            contrast_label=f"{gene} vs WT",
+            mrna_degradation_rate_contrast=None,
+            total_level_contrast=None,
+            labeled_level_contrast=None,
+            provenance_gaps=[_gap(name) for name in _BLOCKS],
+        ),
+    )
+    return {"experiment": experiment.model_dump(), "reference": reference.model_dump()}
+
+
+def _contrast_store() -> list[dict[str, Any]]:
+    return [_contrast_record("YIL079C", "air1"), _contrast_record("YAL021C", "ccr4")]
+
+
+def test_a_contrast_store_passes_the_same_family_gate() -> None:
+    report = _verify(_contrast_store())
+    assert report.passed
+    by_name = {r.name: r for r in report.results}
+    assert by_name["structural"].details["n_records"] == 2
+    assert by_name["reference_side_carries_no_contrast"].details == {
+        "n_references": 2,
+        "carrying": [],
+    }
+    assert v.CONTRAST_FIELDS == (*_BLOCKS, "global_fold_summary")
+
+
 def test_a_contrast_or_summary_on_a_reference_is_named_by_record_and_field() -> None:
-    records = _store()
+    records = _contrast_store()
     sample = records[1]["experiment"]["phenotype"]
     reference = records[1]["reference"]["phenotype_reference"]
-    reference["degradation_rate_contrast"] = copy.deepcopy(
-        sample["degradation_rate_contrast"]
+    reference["mrna_degradation_rate_contrast"] = copy.deepcopy(
+        sample["mrna_degradation_rate_contrast"]
     )
     reference["global_fold_summary"] = {"condition": "ccr4", "reference": "WT"}
     result = v._l2_reference_side_carries_no_contrast(records)
     assert not result.passed
     assert result.details["carrying"] == [
-        {"index": 1, "field": "degradation_rate_contrast"},
+        {"index": 1, "field": "mrna_degradation_rate_contrast"},
         {"index": 1, "field": "global_fold_summary"},
     ]
     assert result.message == "2 reference phenotypes; 2 contrast fields set"

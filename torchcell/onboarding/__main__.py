@@ -14,6 +14,7 @@
     python -m torchcell.onboarding report
     python -m torchcell.onboarding register --slug albert2018 [--check]
     python -m torchcell.onboarding register --resolve [--worktree .]
+    python -m torchcell.onboarding schema-grounding --worktree <path> [--compare-only]
 
 A batch file is a JSON list of ``{"row_name", "doi"}`` objects (``slug`` and
 ``organism`` optional). ``init`` creates one worktree and one state record per row;
@@ -27,6 +28,11 @@ at a JSON ``PipelineConfig``.
 (the state record's, or ``--worktree`` with ``--dataset-class``); ``--resolve`` runs
 inside a rebase that stopped on a conflict and rewrites each conflicted registry
 file whose change is only registry insertions, so the lander does not hand-resolve.
+``schema-grounding`` compares what a branch adds to ``schema.py`` with the whole main
+schema and the open pull requests' additions and prints the neighbor and difference
+tables; without ``--compare-only`` it then runs the grounding review session on the
+pinned model and writes the branch's grounding record (uncommitted). It needs no
+state record, so it grounds a branch that predates the schema stage.
 """
 
 import argparse
@@ -58,6 +64,7 @@ from torchcell.onboarding.issues import Status, ensure_labels, status_of, sync_i
 from torchcell.onboarding.orchestrator import (
     Context,
     advance_locked,
+    ground_worktree,
     init_run,
     main_repo,
     recapture_supplements,
@@ -283,6 +290,24 @@ def main() -> None:
     p_reg.add_argument(
         "--resolve", action="store_true", help="resolve a stopped rebase's registry"
     )
+    p_ground = sub.add_parser(
+        "schema-grounding",
+        help="ground a branch's schema additions against the whole schema",
+    )
+    p_ground.add_argument("--worktree", type=Path, required=True)
+    p_ground.add_argument(
+        "--compare-only",
+        action="store_true",
+        help="print the neighbor and difference tables; run no model session",
+    )
+    p_ground.add_argument(
+        "--no-open-prs",
+        action="store_true",
+        help="compare with main only; read no open pull request",
+    )
+    p_ground.add_argument(
+        "--json", type=Path, default=None, help="also write the comparison here"
+    )
     sub.add_parser("db", help="rebuild the SQLite database of all runs")
     sub.add_parser("usage", help="poll each saved subscription account's usage")
     sub.add_parser("status", help="one line per candidate")
@@ -373,6 +398,16 @@ def main() -> None:
             print(f"{run.candidate.slug:<22} {tags:<45} {done}", flush=True)
     elif args.command == "register":
         raise SystemExit(register_command(args))
+    elif args.command == "schema-grounding":
+        text, exit_status = ground_worktree(
+            args.worktree.resolve(),
+            config,
+            compare_only=args.compare_only,
+            open_prs=not args.no_open_prs,
+            comparison_json=args.json,
+        )
+        print(text, end="")
+        raise SystemExit(exit_status)
     elif args.command == "db":
         for table, count in sync().items():
             print(f"{table:<12} {count}")

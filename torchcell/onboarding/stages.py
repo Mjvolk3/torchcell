@@ -38,7 +38,38 @@ from torchcell.onboarding.evidence import (
     unanswered_message,
 )
 from torchcell.onboarding.registrar import discover, register
-from torchcell.onboarding.state import Candidate, CandidateRun, StageName, StatusTag
+from torchcell.onboarding.schema_digest import OpenSchema
+from torchcell.onboarding.schema_grounding import (
+    GROUNDING_RELPATH,
+    SCHEMA_RELPATH,
+    Comparison,
+    added_record_names,
+    added_symbols,
+    build_record,
+    compare_worktree,
+    decision_problems,
+    existing_grounding,
+    git,
+    grounding_relpath,
+    known_names,
+    load_record,
+    loader_instruction,
+    owner_questions,
+    parse_schema,
+    render_summary,
+    render_tables,
+    replacements,
+    schema_diff,
+    write_record,
+)
+from torchcell.onboarding.state import (
+    Candidate,
+    CandidateRun,
+    StageName,
+    StatusTag,
+    now,
+    run_dir,
+)
 from torchcell.onboarding.supplements import check_supplements, key_dir_for_doi
 
 PROMPTS = Path(__file__).parent / "prompts"
@@ -84,6 +115,10 @@ class CheckResult(BaseModel):
     ``ask_session`` is set only by an audit: the message goes back into the session
     once before its outcome stands; if the session's next outcome still draws it,
     the blockers are merged as usual.
+
+    ``send_back`` is set only by an audit: the named earlier stage is reopened with
+    the message as its instruction, a bounded number of times
+    (``limits.max_send_backs``); past the bound the blockers block the stage.
     """
 
     ok: bool
@@ -92,6 +127,7 @@ class CheckResult(BaseModel):
     blockers: list[str] = Field(default_factory=list)
     tags: list[StatusTag] = Field(default_factory=list)
     ask_session: bool = False
+    send_back: StageName | None = None
 
 
 Check = Callable[[CandidateRun], CheckResult]
@@ -124,13 +160,19 @@ class Stage(BaseModel):
     )
 
     def prompt(
-        self, run: CandidateRun, config: PipelineConfig, *, open_schema: str = ""
+        self,
+        run: CandidateRun,
+        config: PipelineConfig,
+        *,
+        open_schema: str = "",
+        grounding: str = "",
     ) -> str:
         """The candidate header, then this stage's instructions, both filled in.
 
         ``open_schema`` is the digest of schema symbols other open dataset pull
         requests add (:func:`torchcell.onboarding.schema_digest.digest`), which the
-        loader prompt lists.
+        loader and schema prompts list. ``grounding`` is what code computed about the
+        branch's schema additions (:func:`grounding_text`); it ends the prompt.
         """
         c = run.candidate
         sizes = run.store_size_gb()
@@ -162,6 +204,7 @@ class Stage(BaseModel):
         text = text.format(**fields)
         if self.name is StageName.pr:
             text += pinned(PR_TEMPLATE)
+        text += grounding
         if self.name is StageName.gate:
             text += render(load_evidence(c.slug))
         return text
@@ -927,6 +970,257 @@ def check_build(run: CandidateRun) -> CheckResult:
     return CheckResult(ok=True, message="\n".join(lines))
 
 
+# --------------------------------------------------------------------------- #
+# The schema stage: every schema addition is grounded against the whole schema
+# --------------------------------------------------------------------------- #
+COMPARISON_FILENAME = "schema_comparison.json"
+
+
+def comparison_path(slug: str) -> Path:
+    """Where a candidate's code-computed schema comparison is saved (runtime state)."""
+    return run_dir(slug) / COMPARISON_FILENAME
+
+
+def load_comparison(slug: str) -> Comparison:
+    """The comparison :func:`ensure_comparison` saved for this candidate."""
+    return Comparison.model_validate_json(comparison_path(slug).read_text())
+
+
+def ensure_comparison(run: CandidateRun, open_schemas: list[OpenSchema]) -> str:
+    """Compute and save the neighbor and difference tables; say what was found.
+
+    Runs before every session of the schema stage, so the tables a session reads and
+    the tables its decisions are held to are those of the commit it reviews.
+    """
+    comparison = compare_worktree(
+        Path(run.worktree),
+        {f"#{o.pr}": o.text for o in open_schemas if o.branch != run.candidate.branch},
+    )
+    path = comparison_path(run.candidate.slug)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(comparison.model_dump_json(indent=2) + "\n")
+    return (
+        f"schema comparison: {len(comparison.symbols)} added symbols against main "
+        f"{comparison.main_commit[:9]} and {len(comparison.open_prs)} open pull "
+        f"requests ({path})"
+    )
+
+
+def grounding_material(comparison: Comparison, diff: str) -> str:
+    """The part of the schema stage's prompt that code computes."""
+    return (
+        "\n## The comparison computed by code\n\n"
+        + render_tables(comparison)
+        + "\n## The branch's diff of `torchcell/datamodels/schema.py`\n\n```diff\n"
+        + diff
+        + "```\n"
+    )
+
+
+def grounding_text(name: StageName, run: CandidateRun) -> str:
+    """What the stage's prompt carries about the branch's schema additions.
+
+    The schema stage gets the saved comparison and the diff; the pr stage gets the
+    grounding record's summary to paste; every other stage gets nothing.
+    """
+    if name is StageName.schema:
+        return grounding_material(
+            load_comparison(run.candidate.slug), schema_diff(Path(run.worktree))
+        )
+    if name is StageName.pr:
+        return pr_grounding_note(run)
+    return ""
+
+
+def committed_grounding(run: CandidateRun) -> str | None:
+    """The grounding record the branch has committed, relative to the worktree."""
+    listed = in_worktree(
+        run,
+        [
+            "git", "diff", "--name-only", "--diff-filter=AM", "origin/main...HEAD",
+            "--", GROUNDING_RELPATH,
+        ],
+    ).stdout.split()  # fmt: skip
+    names = [n for n in listed if n.startswith(GROUNDING_RELPATH + "/")]
+    return names[0] if names else None
+
+
+def grounding_file(run: CandidateRun) -> str:
+    """The branch's grounding record path, relative to the worktree."""
+    root = Path(run.worktree)
+    return existing_grounding(root) or grounding_relpath(
+        run.candidate.branch, added_record_names(root)
+    )
+
+
+def check_schema(run: CandidateRun) -> CheckResult:
+    """Every schema symbol the branch adds has a committed, valid grounding decision.
+
+    Passes without a session when the branch does not touch ``schema.py``, when its
+    change adds no symbol, or when the committed grounding record already covers what
+    it adds. Local: it reads git and the committed record, never the network.
+    """
+    root = Path(run.worktree)
+    base = git(root, "merge-base", "origin/main", "HEAD").strip()
+    changed = git(root, "diff", "--name-only", f"{base}..HEAD", "--", SCHEMA_RELPATH)
+    relpath = existing_grounding(root)
+    if not changed.strip() and relpath is None:
+        return CheckResult(ok=True, message="schema.py untouched; nothing to ground")
+    added = added_symbols(
+        parse_schema(git(root, "show", f"{base}:{SCHEMA_RELPATH}")),
+        parse_schema(git(root, "show", f"HEAD:{SCHEMA_RELPATH}")),
+    )
+    if not added and relpath is None:
+        return CheckResult(
+            ok=True, message="schema.py changed but adds no symbol; nothing to ground"
+        )
+    names = ", ".join(a.symbol for a in added)
+    if relpath is None:
+        return CheckResult(
+            ok=False,
+            message=f"{len(added)} added schema symbols have no grounding decision: "
+            f"{names}",
+        )
+    record = load_record(root / relpath)
+    main = parse_schema(git(root, "show", f"origin/main:{SCHEMA_RELPATH}"))
+    known = known_names(main) | {
+        n.neighbor for s in record.symbols for n in s.neighbors
+    }
+    problems = decision_problems(record, added, known)
+    if problems:
+        return CheckResult(
+            ok=False,
+            message=f"schema grounding {relpath} does not hold:\n"
+            + "\n".join(f"- {p}" for p in problems),
+        )
+    still = {a.symbol for a in added}
+    gone = [s.symbol for s in record.symbols if s.present and s.symbol not in still]
+    if gone:
+        # A replacement the loader carried out: the record says so from here on.
+        symbols = [
+            s.model_copy(update={"present": s.symbol in still}) for s in record.symbols
+        ]
+        write_record(record.model_copy(update={"symbols": symbols}), root / relpath)
+        commit_grounding(
+            run, relpath, f"grounding record marks {len(gone)} replaced additions"
+        )
+    return CheckResult(
+        ok=True,
+        message=f"schema grounding {relpath}: {len(added)} added symbols grounded"
+        + (f" ({names})" if names else "")
+        + (f"; no longer on the branch: {', '.join(gone)}" if gone else ""),
+    )
+
+
+def commit_grounding(run: CandidateRun, relpath: str, subject: str) -> None:
+    """Commit the grounding record on the candidate's branch; a failure raises."""
+    in_worktree(run, ["git", "add", "--", relpath])
+    committed = in_worktree(
+        run, ["git", "commit", "-m", f"chore(schema): {subject}", "--", relpath]
+    )
+    if committed.returncode != 0:
+        raise RuntimeError(
+            f"commit of {relpath} failed: {tail(committed.stdout + committed.stderr)}"
+        )
+
+
+def audit_schema(run: CandidateRun, config: PipelineConfig) -> CheckResult:
+    """Write the grounding record from the session's decisions, then route them.
+
+    Code writes and commits the record (``database/schema_grounding/``) from the saved
+    comparison and the outcome's ``schema_decisions``. A ``needs_owner`` decision
+    blocks the stage with its question; a ``reuse_existing`` or ``expand_existing``
+    sends the candidate back to its loader session with the decision as the
+    instruction. Everything else is left to :func:`check_schema`.
+    """
+    stage = run.stages[StageName.schema]
+    if stage.outcome is None:
+        return CheckResult(ok=True, message="no outcome to read decisions from")
+    root = Path(run.worktree)
+    relpath = grounding_file(run)
+    path = root / relpath
+    record = build_record(
+        load_comparison(run.candidate.slug),
+        stage.outcome.schema_decisions,
+        previous=load_record(path) if path.exists() else None,
+        schema_change_records=added_record_names(root),
+        review_model=config.model_for(StageName.schema),
+        session_id=stage.session_id or "",
+        written_at=now(),
+    )
+    write_record(record, path)
+    commit_grounding(
+        run, relpath, f"grounding record for {len(record.symbols)} schema additions"
+    )
+    questions = owner_questions(record)
+    if questions:
+        return CheckResult(
+            ok=False,
+            message=f"schema grounding {relpath}: {len(questions)} owner question(s)",
+            blockers=questions,
+            tags=[StatusTag.needs_schema_change],
+        )
+    replaced = replacements(record)
+    if replaced:
+        return CheckResult(
+            ok=False,
+            message=loader_instruction(record, relpath),
+            blockers=[
+                f"{s.symbol}: the grounding review decided "
+                f"{s.decision.decision if s.decision else ''} "
+                f"({s.decision.target if s.decision else ''}) and the loader did not "
+                "carry it out"
+                for s in replaced
+            ],
+            tags=[StatusTag.needs_schema_change],
+            send_back=StageName.loader,
+        )
+    return CheckResult(ok=True, message=f"grounding record {relpath} written")
+
+
+def grounding_current(run: CandidateRun, config: PipelineConfig) -> CheckResult:
+    """Block the pr stage when the schema moved after its grounding.
+
+    A later stage (register, review) can still edit ``schema.py``. The schema stage has
+    passed by then, so the changed addition is grounded outside the batch.
+    """
+    if run.stages[StageName.schema].started_at is None:
+        # The stage never ran: the candidate passed register before the stage
+        # existed, and a record that predates the step is not required to have one.
+        return CheckResult(ok=True, message="the schema stage predates this candidate")
+    found = check_schema(run)
+    if found.ok:
+        return found
+    return CheckResult(
+        ok=False,
+        message=found.message,
+        blockers=[
+            "the branch's schema additions changed after the grounding review: "
+            f"{found.message.splitlines()[0]}; ground them with `python -m "
+            f"torchcell.onboarding schema-grounding --worktree {run.worktree}`, "
+            "commit the record, then retry"
+        ],
+        tags=[StatusTag.needs_schema_change],
+    )
+
+
+def pr_grounding_note(run: CandidateRun) -> str:
+    """What the pr prompt says about the grounding record, with its summary."""
+    root = Path(run.worktree)
+    relpath = committed_grounding(run)
+    if relpath is None:
+        return (
+            "\n\nSchema grounding: the branch carries no grounding record (it adds no "
+            'schema symbol), so "Ontology and schema changes" has no grounding '
+            "table.\n"
+        )
+    return (
+        "\n\nSchema grounding: paste the following, unedited, at the end of "
+        '"Ontology and schema changes".\n\n'
+        + render_summary(load_record(root / relpath), relpath)
+    )
+
+
 def pr_headings() -> list[str]:
     """The section headings every dataset pull request body must carry."""
     return [line for line in pinned(PR_TEMPLATE).splitlines() if line.startswith("## ")]
@@ -961,6 +1255,13 @@ def check_pr(run: CandidateRun) -> CheckResult:
             message=f"PR #{found[0]['number']} body lacks the template sections: "
             + "; ".join(missing),
         )
+    grounding = committed_grounding(run)
+    if grounding is not None and grounding not in body:
+        return CheckResult(
+            ok=False,
+            message=f"PR #{found[0]['number']} body lacks the schema grounding "
+            f'summary ({grounding}) under "Ontology and schema changes"',
+        )
     return CheckResult(ok=True, message=f"PR #{found[0]['number']}")
 
 
@@ -978,6 +1279,14 @@ STAGES: tuple[Stage, ...] = (
     Stage(
         name=StageName.loader, kind="model", max_turns=300, check=check_loader_estimated
     ),
+    Stage(
+        name=StageName.schema,
+        kind="model",
+        max_turns=80,
+        check=check_schema,
+        check_first=True,
+        audit=audit_schema,
+    ),
     Stage(name=StageName.register, kind="model", max_turns=200, check=check_register),
     Stage(
         name=StageName.build,
@@ -988,7 +1297,13 @@ STAGES: tuple[Stage, ...] = (
         audit=store_size_decision,
     ),
     Stage(name=StageName.review, kind="model", max_turns=120, check=check_loader),
-    Stage(name=StageName.pr, kind="model", max_turns=60, check=check_pr),
+    Stage(
+        name=StageName.pr,
+        kind="model",
+        max_turns=60,
+        check=check_pr,
+        precondition=grounding_current,
+    ),
     Stage(
         name=StageName.ci, kind="model", max_turns=150, check=check_ci, check_first=True
     ),

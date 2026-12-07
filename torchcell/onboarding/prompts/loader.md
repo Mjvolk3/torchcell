@@ -21,6 +21,13 @@ adapter is the next stage; do not do it here.
    If one of them is what this dataset needs, do not add a second one: build on
    that branch's symbol and state the dependency as `depends on #N`, in the
    blocker if you return `blocked` until #N lands, else in the PR body.
+   Before adding anything to `torchcell/datamodels/schema.py`, search the schema
+   itself for the released quantity, its unit and the technology (the families
+   under `Phenotype`, `Experiment`, the perturbation and environment classes, the
+   vocabularies), and read the closest classes in full. The next stage grounds
+   every addition against the whole schema and this list with code-computed
+   difference tables, on a separate review session; an addition it finds to be a
+   duplicate or an expansion of an existing class is sent back here to be replaced.
 3. Do not edit `torchcell/datasets/{organism}/__init__.py`; the register stage
    writes the export. Tests import the classes from the loader module.
 4. Tests must cover at least 80 percent of the lines you add (CI enforces it
@@ -39,4 +46,6 @@ adapter is the next stage; do not do it here.
 Return `done` with `dataset_classes` set to every dataset class name you added,
 `store_size_gb` giving the estimate in GB for each of them, and `artifacts`
 listing the loader and test paths. In `summary`, give released rows,
-stored records and each difference with its count.
+stored records and each difference with its count. When the branch changes
+`schema.py`, set `schema_considered`: one entry per added class, field, enum member
+or constant, naming the existing symbols you considered and why each did not fit.

@@ -33,6 +33,7 @@ class StageName(StrEnum):
     gate = "gate"
     raw = "raw"
     loader = "loader"
+    schema = "schema"
     register = "register"
     build = "build"
     review = "review"
@@ -79,6 +80,58 @@ class ReocrRequest(BaseModel):
     page: int = Field(ge=1, description="The 1-based PDF page that prints the value.")
     lost_value: str = Field(
         description="What the page prints and the OCR text lost, as read on the page."
+    )
+
+
+SchemaDecisionKind = Literal[
+    "reuse_existing", "expand_existing", "new_justified", "needs_owner"
+]
+
+
+class SymbolDecision(BaseModel):
+    """The schema grounding review's decision on one schema symbol a branch adds.
+
+    Returned by the ``schema`` stage's session, one per added symbol, and written by
+    code into the branch's grounding record
+    (:mod:`torchcell.onboarding.schema_grounding`), whose check holds it to the
+    difference tables. Nothing is validated here, so a malformed decision reaches that
+    check and its message instead of failing the session's result.
+    """
+
+    symbol: str = Field(
+        description="The added symbol exactly as the tables name it: a class, "
+        "vocabulary or constant name, or Owner.name for a field or a member."
+    )
+    decision: SchemaDecisionKind = Field(
+        description="reuse_existing: the addition duplicates an existing class, field "
+        "or member. expand_existing: an additive change to an existing class replaces "
+        "it. new_justified: a physical-measurement or semantic difference makes a "
+        "separate symbol necessary. needs_owner: a non-additive change or a real "
+        "judgment call."
+    )
+    target: str | None = Field(
+        default=None,
+        description="For reuse_existing and expand_existing: the existing symbol, "
+        "named as the schema names it (Owner.name for a field or a member).",
+    )
+    change: str | None = Field(
+        default=None,
+        description="For expand_existing: the exact additive change to the target "
+        "that replaces the new symbol (field name, annotation, default).",
+    )
+    justification: str = Field(
+        default="",
+        description="new_justified: the difference, in one or two sentences. "
+        "needs_owner: the question, in one sentence. Otherwise why the target fits.",
+    )
+    difference_rows: list[str] = Field(
+        default_factory=list,
+        description="For new_justified: the ids of the difference-table rows the "
+        "justification rests on, copied exactly.",
+    )
+    also_read: list[str] = Field(
+        default_factory=list,
+        description="Schema symbols read in full beyond the listed neighbors.",
     )
 
 
@@ -134,6 +187,16 @@ class StageOutcome(BaseModel):
         "any build: bytes per record measured on a small store times the class's "
         "record count. Empty until estimated.",
     )
+    schema_considered: list[str] = Field(
+        default_factory=list,
+        description="Loader stage, when the branch changes schema.py: one entry per "
+        "class, field, enum member or constant added, naming the existing schema "
+        "symbols considered for it and why each did not fit. Empty otherwise.",
+    )
+    schema_decisions: list[SymbolDecision] = Field(
+        default_factory=list,
+        description="Schema stage only: one decision per added schema symbol.",
+    )
 
     def with_blockers(
         self, blockers: list[str], tags: list[StatusTag]
@@ -172,6 +235,15 @@ class StageRecord(BaseModel):
         default=None,
         description="When a person last reopened the stage (``retry``); a check can "
         "require that the stage's output was rewritten after it.",
+    )
+    send_backs: int = Field(
+        default=0,
+        description="Times this stage sent an earlier stage back with an instruction.",
+    )
+    instruction: str = Field(
+        default="",
+        description="A later stage's instruction this stage must carry out; it joins "
+        "the stage's next prompt and is cleared when the stage passes.",
     )
 
 

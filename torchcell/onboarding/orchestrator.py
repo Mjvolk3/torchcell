@@ -4,7 +4,8 @@
 # Test file: tests/torchcell/onboarding/test_orchestrator.py
 """Drive one candidate through the stages, saving state and logging every step.
 
-The loop is deterministic. For each stage that has not passed: a ``code`` stage
+The loop is deterministic (one stage, the schema grounding review, can send a
+candidate back to its loader session a bounded number of times). For each stage that has not passed: a ``code`` stage
 runs its prepare steps and its check, and ends passed, blocked, or pending when
 the check waits on work under way (a slurm OCR job); a ``model`` stage runs a headless Claude session and then its
 check. A check that fails sends its message back into the same session, up to
@@ -20,6 +21,7 @@ import functools
 import os
 import shutil
 import subprocess
+import textwrap
 import threading
 import time
 from collections.abc import Callable
@@ -27,6 +29,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+from torchcell.onboarding import schema_grounding as grounding
 from torchcell.onboarding import stages as stage_defs
 from torchcell.onboarding.accounts import AccountPool
 from torchcell.onboarding.claude import ClaudeResult, poll_account, run_claude
@@ -42,7 +45,13 @@ from torchcell.onboarding.run_ledger import (
     new_event,
     sha256_text,
 )
-from torchcell.onboarding.schema_digest import OpenRecord, digest, open_schema_records
+from torchcell.onboarding.schema_digest import (
+    OpenRecord,
+    OpenSchema,
+    digest,
+    open_schema_records,
+    open_schema_texts,
+)
 from torchcell.onboarding.stages import Stage
 from torchcell.onboarding.state import (
     Candidate,
@@ -55,6 +64,7 @@ from torchcell.onboarding.state import (
     now,
     run_dir,
     save_run,
+    state_root,
 )
 from torchcell.onboarding.supplements import ensure_supplements
 
@@ -102,6 +112,7 @@ class Context:
         schema_records: Callable[[], list[OpenRecord]] = open_schema_records,
         evidence: Callable[[CandidateRun], str] | None = None,
         reocr: ReocrStep = request_reocr,
+        schema_texts: Callable[[], list[OpenSchema]] = open_schema_texts,
     ):
         """Stamp the invocation with a run id and the pipeline's git state.
 
@@ -136,9 +147,28 @@ class Context:
             )
         )
         self.reocr = reocr
+        self._schema_texts = schema_texts
+        self._open_schemas: list[OpenSchema] | None = None
+        self._schema_lock = threading.Lock()
         self.gate = LaunchGate(config.limits.launch_interval_s, sleep)
         self.commit, self.dirty = pipeline or git_head(PIPELINE_CHECKOUT)
         self.run_id = f"{now()}-{self.commit[:8]}"
+
+    def open_schemas(self) -> list[OpenSchema]:
+        """``schema.py`` of the open dataset pull requests, read once when first needed.
+
+        Most candidates never touch the schema, so the texts are not fetched with the
+        digest at start; the first schema stage that needs them reads them for the
+        batch.
+        """
+        with self._schema_lock:
+            if self._open_schemas is None:
+                self._open_schemas = self._schema_texts()
+            return self._open_schemas
+
+    def grounding(self, run: CandidateRun) -> str:
+        """The schema stage's prepare step: compute and save the comparison."""
+        return stage_defs.ensure_comparison(run, self.open_schemas())
 
 
 def main_repo(cwd: Path) -> Path:
@@ -242,6 +272,8 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
 
     def finish(status: StageStatus) -> StageStatus:
         record.status = status
+        if status is StageStatus.passed:
+            record.instruction = ""
         record.ended_at = now()
         save_run(run)
         log(
@@ -308,8 +340,15 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
     if stage.name is StageName.gate and not record.session_id:
         # The sweep the gate prompt carries; redone when the mirror changed.
         log("check", status="prepare", message=prepare(ctx.evidence, run))
+    if stage.name is StageName.schema:
+        # The tables the session reads and its decisions are held to, for this commit.
+        said = prepare(ctx.grounding, run)
+        log("check", status="prepare", message=said)
+        if said.startswith(PREPARE_RAISED):
+            record.check_message = said
+            return finish(StageStatus.failed)
     schema: dict[str, Any] = StageOutcome.model_json_schema()
-    model = ctx.config.models[stage.name]
+    model = ctx.config.model_for(stage.name)
     lean = ctx.config.lean(stage.name)
     system = stage_defs.system_prompt(lean=lean)
     prompt = (
@@ -319,8 +358,10 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             run,
             ctx.config,
             open_schema=digest(ctx.open_schema, exclude_branch=run.candidate.branch),
+            grounding=stage_defs.grounding_text(stage.name, run),
         )
         + reocr_note(run)
+        + instruction_note(record.instruction)
     )
     if stage.check_first and not record.session_id:
         prompt += "\n\nThe check's output:\n\n" + record.check_message
@@ -440,6 +481,10 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
                 save_run(run)
                 prompt = retry_prompt(found.message)
                 continue
+            if found.send_back is not None:
+                status = send_back(run, stage.name, found, limits.max_send_backs)
+                save_run(run)
+                return finish(status)
             if found.blockers:
                 record.outcome = record.outcome.with_blockers(
                     found.blockers, found.tags
@@ -484,6 +529,51 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
     return finish(StageStatus.failed)
 
 
+PREPARE_RAISED = "prepare step raised "
+
+
+def instruction_note(instruction: str) -> str:
+    """What a fresh prompt says when a later stage sent this stage back."""
+    if not instruction:
+        return ""
+    return (
+        "\n\nA later stage sent this stage back. Carry out its instruction as part "
+        "of the stage:\n\n" + instruction
+    )
+
+
+def send_back(
+    run: CandidateRun,
+    stage: StageName,
+    found: stage_defs.CheckResult,
+    max_send_backs: int,
+) -> StageStatus:
+    """Reopen the earlier stage an audit names, with the audit's message to act on.
+
+    The earlier stage keeps its session, so it resumes with the message as its retry
+    prompt (the same path a failed check takes) and a fresh set of attempts; the
+    sending stage starts a fresh session when the candidate returns to it. Bounded:
+    after ``max_send_backs`` the sending stage blocks on the audit's blockers.
+    """
+    record = run.stages[stage]
+    if found.send_back is None or record.outcome is None:
+        raise ValueError("send_back needs an audit that names a stage and an outcome")
+    if record.send_backs >= max_send_backs:
+        record.outcome = record.outcome.with_blockers(found.blockers, found.tags)
+        record.check_message = "; ".join(found.blockers)
+        return StageStatus.blocked
+    record.send_backs += 1
+    record.session_id = None
+    record.attempts = 0
+    record.check_message = f"sent back to {found.send_back}: {found.message}"
+    target = run.stages[found.send_back]
+    target.status = StageStatus.pending
+    target.attempts = 0
+    target.instruction = found.message
+    target.check_message = found.message
+    return StageStatus.pending
+
+
 def prepare(step: Callable[..., str], *args: Any) -> str:
     """Run a code stage's prepare step; one that raises is reported, not raised.
 
@@ -494,7 +584,7 @@ def prepare(step: Callable[..., str], *args: Any) -> str:
     try:
         return step(*args)
     except Exception as error:  # noqa: BLE001
-        return f"prepare step raised {type(error).__name__}: {error}"[:600]
+        return f"{PREPARE_RAISED}{type(error).__name__}: {error}"[:600]
 
 
 def reocr_gate(
@@ -556,13 +646,27 @@ def audited(
 def advance(
     run: CandidateRun, ctx: Context, *, until: StageName | None = None
 ) -> CandidateRun:
-    """Run stages in order until one does not pass, or ``until`` has passed."""
-    for stage in stage_defs.STAGES:
-        if run.stages[stage.name].status is StageStatus.passed:
-            continue
-        status = run_stage(run, stage, ctx)
-        if status is not StageStatus.passed or stage.name == until:
-            break
+    """Run stages in order until one does not pass, or ``until`` has passed.
+
+    A stage that sent an earlier stage back (:func:`send_back`) leaves that stage not
+    passed; the pass over the stages then starts again from it. The number of such
+    restarts is bounded by ``limits.max_send_backs`` per sending stage.
+    """
+    again = True
+    while again:
+        again = False
+        earlier: list[StageName] = []
+        for stage in stage_defs.STAGES:
+            if run.stages[stage.name].status is StageStatus.passed:
+                earlier.append(stage.name)
+                continue
+            status = run_stage(run, stage, ctx)
+            again = any(
+                run.stages[name].status is not StageStatus.passed for name in earlier
+            )
+            if again or status is not StageStatus.passed or stage.name == until:
+                break
+            earlier.append(stage.name)
     return run
 
 
@@ -582,6 +686,141 @@ def advance_locked(
         except BlockingIOError:
             return None
         return advance(load_run(slug), ctx, until=until)
+
+
+def ground_worktree(
+    worktree: Path,
+    config: PipelineConfig,
+    *,
+    compare_only: bool,
+    open_prs: bool = True,
+    runner: Runner = run_claude,
+    schema_texts: Callable[[], list[OpenSchema]] = open_schema_texts,
+    schema_records: Callable[[], list[OpenRecord]] = open_schema_records,
+    accounts: AccountPool | None = None,
+    comparison_json: Path | None = None,
+) -> tuple[str, int]:
+    """Ground one branch's schema additions outside a batch; ``(text, exit status)``.
+
+    The same comparison and, unless ``compare_only``, the same review session on the
+    pinned model as the schema stage, for a branch with no state record (an open
+    pull request that predates the stage). The grounding record is written into the
+    worktree and left uncommitted for the person who ran this. Status 1 means the
+    session returned no result or the record does not hold.
+    """
+    branch = grounding.git(worktree, "rev-parse", "--abbrev-ref", "HEAD").strip()
+    texts = [o for o in (schema_texts() if open_prs else []) if o.branch != branch]
+    comparison = grounding.compare_worktree(
+        worktree, {f"#{o.pr}": o.text for o in texts}
+    )
+    tables = grounding.render_tables(comparison)
+    if comparison_json is not None:
+        comparison_json.parent.mkdir(parents=True, exist_ok=True)
+        comparison_json.write_text(comparison.model_dump_json(indent=2) + "\n")
+    if compare_only or not comparison.symbols:
+        return tables, 0
+    relpath = grounding.existing_grounding(worktree) or grounding.grounding_relpath(
+        branch, grounding.added_record_names(worktree)
+    )
+    path = worktree / relpath
+    lean = config.lean(StageName.schema)
+    system = stage_defs.system_prompt(lean=lean)
+    prompt = (
+        f"# Branch\n\nBranch `{branch}`; worktree (your working directory): "
+        f"`{worktree}`.\n\n"
+        + stage_defs.pinned(stage_defs.PROMPTS / "schema.md").format(
+            worktree=worktree,
+            open_schema_changes=textwrap.indent(
+                digest(schema_records() if open_prs else [], exclude_branch=branch)
+                or "none",
+                "   ",
+            ),
+        )
+        + stage_defs.grounding_material(comparison, grounding.schema_diff(worktree))
+    )
+    pool = accounts or (
+        AccountPool(config.accounts, poll_account) if config.accounts else None
+    )
+    account = pool.pick() if pool else config.account
+    if pool and account is None:
+        return tables + "\nevery subscription account is at its usage cap\n", 1
+    commit, dirty = git_head(PIPELINE_CHECKOUT)
+    transcript = state_root() / "schema-grounding" / path.stem / f"{now()}.jsonl"
+    model = config.model_for(StageName.schema)
+    claude = runner(
+        prompt,
+        cwd=worktree,
+        schema=StageOutcome.model_json_schema(),
+        system_prompt=system,
+        max_turns=config.max_turns[StageName.schema],
+        transcript=transcript,
+        credential=config.credential,
+        account=account,
+        model=model,
+        resume=None,
+        lean=lean,
+    )
+    used = (
+        pool.observe(account, claude.rate_limit_info).utilization
+        if pool and account and claude.rate_limit_info
+        else None
+    )
+    append_event(
+        new_event(
+            f"{now()}-{commit[:8]}", path.stem, StageName.schema, "session"
+        ).model_copy(
+            update={
+                "status": claude.subtype,
+                "model": model,
+                "session_id": claude.session_id or "",
+                "turns": claude.num_turns,
+                "api_calls": claude.api_calls,
+                "lean": lean,
+                "account": account or "",
+                "account_used": used,
+                "cost_usd": claude.cost_usd,
+                "input_tokens": claude.input_tokens,
+                "output_tokens": claude.output_tokens,
+                "cache_read_tokens": claude.cache_read_tokens,
+                "cache_write_tokens": claude.cache_write_tokens,
+                "duration_s": claude.duration_s,
+                "pipeline_commit": commit,
+                "pipeline_dirty": dirty,
+                "prompt_sha256": sha256_text(system + prompt),
+                "transcript": str(transcript),
+            }
+        )
+    )
+    if claude.structured is None:
+        return (
+            tables + f"\nthe session ended without a result ({claude.subtype}): "
+            f"{claude.result_text[:400]}\n",
+            1,
+        )
+    outcome = StageOutcome.model_validate(claude.structured)
+    record = grounding.build_record(
+        comparison,
+        outcome.schema_decisions,
+        previous=grounding.load_record(path) if path.exists() else None,
+        schema_change_records=grounding.added_record_names(worktree),
+        review_model=model,
+        session_id=claude.session_id or "",
+        written_at=now(),
+    )
+    grounding.write_record(record, path)
+    main = grounding.parse_schema(
+        grounding.git(worktree, "show", f"origin/main:{grounding.SCHEMA_RELPATH}")
+    )
+    known = grounding.known_names(main) | {
+        n.neighbor for s in record.symbols for n in s.neighbors
+    }
+    problems = grounding.decision_problems(
+        record, [s.added for s in comparison.symbols], known
+    )
+    text = tables + "\n" + grounding.render_summary(record, relpath)
+    text += f"\nwrote {path} (not committed)\n"
+    text += "".join(f"problem: {p}\n" for p in problems)
+    return text, 1 if problems else 0
 
 
 def recapture_supplements(

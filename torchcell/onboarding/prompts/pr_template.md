@@ -35,6 +35,10 @@ row per change:
 | Change | Kind (new leaf / sibling / field / enum member) | Why no served class fits | Schema-change record | Served datasets that rebuild |
 |---|---|---|---|---|
 
+Then the schema grounding: the decision per added symbol with its difference-table
+summary and the path of the grounding record under `database/schema_grounding/`, as
+the pipeline prints them after this template, pasted unedited.
+
 ## Similar datasets
 
 The two or three served or in-progress datasets closest to this one (same

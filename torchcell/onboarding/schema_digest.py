@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict
 from torchcell.onboarding.issues import Gh, gh
 from torchcell.onboarding.state import Candidate
 
+SCHEMA_PATH = "torchcell/datamodels/schema.py"
 RECORD_PATH = re.compile(r"^database/schema_changes/\d{4}-\d{2}-\d{2}-[^/]+\.json$")
 #: Names a reason quotes after "added", e.g. "added member/const 'rnai_knockdown'".
 ADDED_NAME = re.compile(r"^added [^']*'([^']+)'")
@@ -61,6 +62,49 @@ class OpenRecord(BaseModel):
     branch: str
     slug: str
     symbols: list[OpenSymbol]
+
+
+class OpenSchema(BaseModel):
+    """``schema.py`` at the head of one open dataset pull request that changes it."""
+
+    pr: int
+    branch: str
+    text: str
+
+
+def open_schema_texts(run_gh: Gh = gh) -> list[OpenSchema]:
+    """``schema.py`` of every open dataset pull request that changes it, by PR number.
+
+    The definitions behind the digest: the schema grounding comparison
+    (:mod:`torchcell.onboarding.schema_grounding`) parses each text and ranks what it
+    adds to main beside main's own symbols. A pull request is read whether or not it
+    carries a schema-change record, since a new symbol no served closure holds needs
+    none.
+    """
+    prs = json.loads(
+        run_gh(
+            [
+                "pr", "list", "--state", "open", "--base", "main", "--limit", "500",
+                "--json", "number,headRefName",
+            ]
+        )
+    )  # fmt: skip
+    found = []
+    for pr in sorted(prs, key=lambda p: int(p["number"])):
+        branch = str(pr["headRefName"])
+        if not DATASET_BRANCH.match(branch):
+            continue
+        names = run_gh(["pr", "diff", str(pr["number"]), "--name-only"]).split()
+        if SCHEMA_PATH not in names:
+            continue
+        text = run_gh(
+            [
+                "api", "-H", "Accept: application/vnd.github.raw+json",
+                f"repos/{{owner}}/{{repo}}/contents/{SCHEMA_PATH}?ref={branch}",
+            ]
+        )  # fmt: skip
+        found.append(OpenSchema(pr=int(pr["number"]), branch=branch, text=text))
+    return found
 
 
 def open_schema_records(run_gh: Gh = gh) -> list[OpenRecord]:

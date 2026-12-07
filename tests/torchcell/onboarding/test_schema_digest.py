@@ -7,7 +7,12 @@ import json
 
 import pytest
 
-from torchcell.onboarding.schema_digest import OpenRecord, digest, open_schema_records
+from torchcell.onboarding.schema_digest import (
+    OpenRecord,
+    digest,
+    open_schema_records,
+    open_schema_texts,
+)
 
 PRS = [
     {"number": 1309, "headRefName": "feat/scerevisiae-crook2016"},
@@ -124,3 +129,42 @@ def test_digest_is_one_line_per_symbol_and_leaves_out_the_own_branch() -> None:
 def test_a_record_missing_a_field_the_digest_needs_is_refused() -> None:
     with pytest.raises(ValueError, match="symbols"):
         OpenRecord.model_validate({"pr": 1, "branch": "b", "slug": "s"})
+
+
+def test_schema_texts_are_read_for_open_dataset_prs_that_change_schema() -> None:
+    files = {
+        "1309": "torchcell/datamodels/schema.py\ntorchcell/datasets/x.py\n",
+        "1307": "database/schema_changes/2026-12-04-od-measurements.json\n",
+        "1388": "torchcell/datamodels/schema.py\n",
+    }
+    calls: list[list[str]] = []
+
+    def gh(args: list[str]) -> str:
+        calls.append(args)
+        if args[:2] == ["pr", "list"]:
+            return json.dumps(PRS)
+        if args[:2] == ["pr", "diff"]:
+            return files[args[2]]
+        return f"# schema at {args[-1].split('?ref=')[1]}\n"
+
+    found = open_schema_texts(gh)
+    # in pull request order; a record alone (#1307) and a non-dataset branch are not read
+    assert [(o.pr, o.branch, o.text) for o in found] == [
+        (
+            1309,
+            "feat/scerevisiae-crook2016",
+            "# schema at feat/scerevisiae-crook2016\n",
+        ),
+        (
+            1388,
+            "feat/scerevisiae-newman2006",
+            "# schema at feat/scerevisiae-newman2006\n",
+        ),
+    ]
+    api = [c for c in calls if c[0] == "api"]
+    assert [c[-1] for c in api] == [
+        "repos/{owner}/{repo}/contents/torchcell/datamodels/schema.py"
+        "?ref=feat/scerevisiae-crook2016",
+        "repos/{owner}/{repo}/contents/torchcell/datamodels/schema.py"
+        "?ref=feat/scerevisiae-newman2006",
+    ]

@@ -29,7 +29,14 @@ you report done" lists apply to the stage that does each step.
    to refuse a change or to block. Return `blocked` (`needs-owner-decision`) only
    for a removal, a rename, a loosened required field or a changed field meaning,
    which need the owner's sign-off, or for a change to a class a `supported`
-   query holds.
+   query holds. Every addition to `schema.py` (a class, a field, an enum member, a
+   constant; on a served class or not) is then grounded by a separate review stage
+   that compares it with the whole schema and with the open pull requests' additions
+   and decides: reuse an existing symbol, expand an existing class, or a justified
+   new one. So search the whole schema before adding (`grep` the quantity, the
+   unit and the technology, not only the class name you expect), and return in
+   `schema_considered` one entry per addition naming the existing symbols you
+   considered and why each did not fit. A duplicate comes back to you to remove.
 4. **Source every value from the paper or SI,** with a verbatim quote and sha256
    from the mirror. Comb the full Methods and SI before concluding a value is
    absent; a value the source does not state is a typed provenance gap, never a

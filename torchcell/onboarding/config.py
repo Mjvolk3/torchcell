@@ -20,13 +20,22 @@ from torchcell.onboarding.state import StageName
 
 Credential = Literal["api_key", "subscription"]
 
+#: The model of the schema grounding review, pinned. Owner, 2026-12-07: "The growth
+#: process of the ontology is extremely sensitive, and we should use the best model for
+#: such a task." A config that names another model for the stage is refused
+#: (``PipelineConfig.schema_model_is_pinned``), so the review is never downgraded by a
+#: config file; changing the model is an edit to this line.
+SCHEMA_GROUNDING_MODEL = "claude-fable-5-2"
+
 # Starting tiers, not measured optima: reading and bookkeeping stages on the
 # mid tier, the loader on the strongest model, the review on a different model
-# from the one that wrote the loader.
+# from the one that wrote the loader. The schema stage is not a tier: see
+# SCHEMA_GROUNDING_MODEL.
 DEFAULT_MODELS: dict[StageName, str] = {
     StageName.gate: "claude-sonnet-5-5",
     StageName.raw: "claude-sonnet-5-5",
     StageName.loader: "claude-fable-5-2",
+    StageName.schema: SCHEMA_GROUNDING_MODEL,
     StageName.register: "claude-fable-5-2",
     StageName.build: "claude-sonnet-5-5",
     StageName.review: "claude-opus-5-5",
@@ -37,6 +46,7 @@ DEFAULT_MAX_TURNS: dict[StageName, int] = {
     StageName.gate: 80,
     StageName.raw: 80,
     StageName.loader: 300,
+    StageName.schema: 80,
     StageName.register: 200,
     StageName.build: 120,
     StageName.review: 120,
@@ -49,6 +59,7 @@ DEFAULT_MAX_TURNS: dict[StageName, int] = {
 # web search to locate public data.
 DEFAULT_LEAN_STAGES: tuple[StageName, ...] = (
     StageName.loader,
+    StageName.schema,
     StageName.register,
     StageName.build,
     StageName.review,
@@ -79,6 +90,13 @@ class Limits(BaseModel):
     )
     max_attempts: int = Field(
         default=3, ge=1, description="Sessions per stage before it is marked failed."
+    )
+    max_send_backs: int = Field(
+        default=1,
+        ge=0,
+        description="Times the schema grounding review may send a candidate back to "
+        "its loader session to replace a schema addition; after that a review that "
+        "still replaces one blocks the candidate.",
     )
 
 
@@ -151,6 +169,23 @@ class PipelineConfig(BaseModel):
         if self.accounts and self.credential != "subscription":
             raise ValueError("'accounts' needs credential 'subscription'")
         return self
+
+    @model_validator(mode="after")
+    def schema_model_is_pinned(self) -> "PipelineConfig":
+        """The schema grounding review runs on SCHEMA_GROUNDING_MODEL, nothing else."""
+        named = self.models.get(StageName.schema, SCHEMA_GROUNDING_MODEL)
+        if named != SCHEMA_GROUNDING_MODEL:
+            raise ValueError(
+                f"models.schema is pinned to {SCHEMA_GROUNDING_MODEL}, got {named}: "
+                "the schema grounding review is not run on another model"
+            )
+        return self
+
+    def model_for(self, stage: StageName) -> str:
+        """The model a stage's session runs on; the schema stage's is the pinned one."""
+        if stage is StageName.schema:
+            return SCHEMA_GROUNDING_MODEL
+        return self.models[stage]
 
     def lean(self, stage: StageName) -> bool:
         """Whether the stage runs with --bare, which only an API key can use."""

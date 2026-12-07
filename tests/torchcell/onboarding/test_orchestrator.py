@@ -627,7 +627,13 @@ def test_a_store_estimated_above_the_threshold_blocks_the_build_unstarted(
         stages, "STAGES", (fake_stages({StageName.mirror: [True]})[0], build)
     )
     run = make_run()
-    for name in (StageName.gate, StageName.raw, StageName.loader, StageName.register):
+    for name in (
+        StageName.gate,
+        StageName.raw,
+        StageName.loader,
+        StageName.schema,
+        StageName.register,
+    ):
         run.stages[name].status = StageStatus.passed
     run.stages[StageName.loader].outcome = StageOutcome(
         status="done",

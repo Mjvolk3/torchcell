@@ -22,6 +22,7 @@ def test_defaults_give_every_model_stage_a_model_and_a_turn_limit() -> None:
     assert (config.min_free_gb, config.max_store_gb) == (15.0, 100.0)
     assert config.lean_stages == [
         StageName.loader,
+        StageName.schema,
         StageName.register,
         StageName.build,
         StageName.review,

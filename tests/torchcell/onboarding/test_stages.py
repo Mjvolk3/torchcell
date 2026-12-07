@@ -52,7 +52,7 @@ def make_run(worktree: str = "/wt") -> CandidateRun:
 
 def test_stages_cover_every_stage_name_in_order() -> None:
     assert [s.name for s in STAGES] == list(StageName)
-    assert [s.kind for s in STAGES] == ["code"] + ["model"] * 8
+    assert [s.kind for s in STAGES] == ["code"] + ["model"] * 9
 
 
 def test_every_model_stage_prompt_fills_without_leftover_fields(

@@ -26,6 +26,9 @@ follows the fixed template below, section for section, in this order.
    pull request number (`python -m torchcell.provenance.schema_change --help`),
    commit and push; CI fails a record that does not name its pull request.
 
+The schema grounding summary for "Ontology and schema changes" is printed after the
+template, computed by code from the branch's grounding record; paste it as given.
+
 Every number in the body is one you measured or the data card printed. Keep
 every heading even when its content is `None`.
 

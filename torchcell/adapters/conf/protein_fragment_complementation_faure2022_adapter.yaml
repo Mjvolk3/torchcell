@@ -1,9 +1,9 @@
 # Faure 2022 doubledeepPCA: 112,038 records, one per released Table S6 row of a yeast
 # library. Each record is one amino-acid variant of GRB2-SH3 or PSD95-PDZ3: a genotype
 # whose plasmid-borne domain variant is a first-class perturbation node (the released
-# aa_seq rides on it), an SC-Ura/Met/Ade environment at 30 C whose methotrexate
-# selection is an environment perturbation node, and a `protein fragment
-# complementation phenotype`.
+# aa_seq is part of the leaf content its node id hashes), an SC-Ura/Met/Ade environment
+# whose temperature and aerobicity are typed gaps and whose methotrexate selection is an
+# environment perturbation node, and a `protein fragment complementation phenotype`.
 cell_adapter:
   node_methods:
     - method_name: "experiment reference"

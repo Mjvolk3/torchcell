@@ -58,6 +58,7 @@
         "readable": true,
         "public": true,
         "member": null,
+        "isolate_name": null,
         "annotated": true
       }
     ]
@@ -78,6 +79,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-06",
-  "torchcell_commit": "fbba0ab919a113ef6f8e6188db99821637236a50"
+  "decided_at": "2026-12-07",
+  "torchcell_commit": "c66404820adf77c4c13e51f0ebed3c7fe291c978"
 }

@@ -149,3 +149,51 @@ Rebuilt under slurm job 8685 (`--retire-existing --verify`), COMPLETED in 18 s. 
 | L4 | unique_map_is_in_redundant_map | 67,543 of 67,543 |
 
 Report: `/scratch/projects/torchcell-scratch/data/torchcell/nucleosome_position_brogaard2012/preprocess/verification_report.json`
+
+## 2026.12.07 - Review: the Nature version-of-record tables are a second release
+
+An independent review found that Supplementary Tables 2 and 3 were deposited twice, with different rows, and that the loader stored only one deposit.
+
+| deposit | file in the raw mirror | original file | map | rows | smallest ratio |
+|---|---|---|---|---|---|
+| PMC author manuscript (NIHMS370046) | `si/si5.txt` | `NIHMS370046-supplement-5.txt` | unique | 67,543 | 0.404 |
+| PMC author manuscript (NIHMS370046) | `si/si4.txt` | `NIHMS370046-supplement-4.txt` | redundant | 351,264 | 0.400 |
+| Nature version of record (Springer ESM) | `si/si7.txt` | `41586_2012_BFnature11142_MOESM263_ESM.txt` | unique | 67,548 | 0.41 |
+| Nature version of record (Springer ESM) | `si/si8.txt` | `41586_2012_BFnature11142_MOESM264_ESM.txt` | redundant | 344,720 | 0.41 |
+
+Measured on the bytes: 64,041 unique-map rows and 326,454 redundant-map rows are printed alike, all four columns, in both deposits. The author manuscript's tables print 3,502 unique and 24,810 redundant rows the version of record does not (3,319 and 15,980 of them on chrX); the version of record prints 3,507 unique and 18,266 redundant rows the author manuscript does not, every one on chrX. Within each deposit every unique-map row is in the redundant map with the same scores (67,543 of 67,543; 67,548 of 67,548), and the closest unique-map neighbors are 107 bp apart in both.
+
+Both Supplementary Information PDFs print the same counts and threshold: "In total 351,264 positions were selected" with ratio ">=0.40" (version of record, `si/si6.md`, sha256 `51526c2d5d424e96081e7b4ff24053b7ec67473b39db352f55207a29dc60508d`). The author manuscript's tables match that text; the version of record's do not (344,720 rows, smallest ratio 0.41). The author manuscript's Supplementary Methods also print "67,517" and "355,923" in its 'Data' paragraph, where the version of record's prints 67,543 and 351,264. No correction notice was found. The disagreement is recorded, not reconciled.
+
+Fix (commit `102dafa8b`): both deposits are author releases, so both are stored, one record per deposited file.
+
+- The two version-of-record tables were added to the raw mirror from the literature mirror's `springer_esm` capture (retrieved 2026-12-07T20:29:19Z), with their retrieval records copied into the raw manifest.
+- `NucleosomePositionPhenotype.call_ref` (new, optional by construction, an `ArtifactRef`) names the sha256-pinned table a map's calls are read from; `map_kind` alone could not tell the two unique maps apart. The schema-change record was refreshed.
+- The verifier keys every rule by released table (`call_ref.path`); `one_record_per_map_kind` became `one_record_per_released_table`, and `unique_map_is_in_redundant_map` pairs each unique table with the redundant table of its deposit.
+
+Other checks, which found nothing to fix: every one of the 16 quotes reads back verbatim from its sha256-pinned OCR file; no row is filtered, collapsed or deduplicated; no annotation is consulted; the tests pin exact counts and named rows.
+
+Store size: estimated 0.0417 GB before the build (`experiments/database/scripts/brogaard2012_store_size_estimate.py`, 48,000-call slice, 50.23 bytes per call, scaled to 831,075 calls); measured 41,060,826 bytes processed.
+
+## 2026.12.07 - Dev store rebuild and L0-L4 verification (four released tables)
+
+Rebuilt under slurm job 8691 (`--retire-existing --verify`) from commit `102dafa8b`, COMPLETED in 26 s. Released rows: 831,075 (67,543 + 351,264 author manuscript, 67,548 + 344,720 version of record). Stored records: 4, holding 831,075 calls; difference 0, nothing withdrawn. This table replaces the earlier ones. Every rule is gate-class and passed; no genome-reference finding fires.
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | 4 records validated |
+| L1 | count | observed 4, expected 4 |
+| L1 | one_record_per_released_table | 4 records over 4 released tables |
+| L1 | call_count | 831,075 calls as released |
+| L1 | provenance_gaps | no phenotype gaps |
+| L2 | value_fidelity | 1,662,150 values checked |
+| L2 | released_calls | all 831,075 stored calls equal released rows, in release order |
+| L3 | map_is_described | build, experiment count, growth phase named on all 4 maps |
+| L3 | reference_map_is_gapped | typed gap on all 4 reference maps |
+| L3 | calls_ascend_within_chromosome | each chromosome once, positions ascending |
+| L3 | provenance_audit | 16 quoted values read back |
+| L4 | unique_map_neighbor_spacing | closest neighbors 107 bp (bound 107 bp) |
+| L4 | redundant_map_ratio_threshold | smallest ratio 0.4 (threshold 0.4) |
+| L4 | unique_map_is_in_redundant_map | 67,543 of 67,543 (si5 in si4); 67,548 of 67,548 (si7 in si8) |
+
+Report: `/scratch/projects/torchcell-scratch/data/torchcell/nucleosome_position_brogaard2012/preprocess/verification_report.json`

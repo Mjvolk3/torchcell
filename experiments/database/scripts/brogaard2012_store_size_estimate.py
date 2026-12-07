@@ -3,10 +3,11 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/experiments/database/scripts/brogaard2012_store_size_estimate
 """Estimate the dev store size of the Brogaard 2012 nucleosome maps before a build.
 
-Builds a slice store from the first rows of the two released tables in a scratch
-data root, measures the bytes on disk of its whole processed directory (``du -sb``)
-and scales the bytes per stored call to the release's 418,807 calls. One record is
-one map, so the per-record size scales with the calls a map carries.
+Builds a slice store from the first rows of the four released tables (the unique
+and redundant maps of the PMC author manuscript and of the Nature version of record)
+in a scratch data root, measures the bytes on disk of its whole processed directory
+(``du -sb``) and scales the bytes per stored call to the release's 831,075 calls. One
+record is one released table, so the per-record size scales with the calls it carries.
 
 Run from the repository root:
 
@@ -45,10 +46,12 @@ def main() -> None:
     mirror = slice_root / b.RAW_DIR_REL
     maps: list[b.ReleasedMap] = []
     records: list[ArtifactRecord] = []
-    for released, n_rows in (
-        (b.UNIQUE_MAP, args.unique_rows),
-        (b.REDUNDANT_MAP, args.redundant_rows),
-    ):
+    rows_by_kind = {
+        b.NucleosomeMapKind.unique: args.unique_rows,
+        b.NucleosomeMapKind.redundant: args.redundant_rows,
+    }
+    for released in b.RELEASED_MAPS:
+        n_rows = rows_by_kind[released.map_kind]
         lines = (source / released.relpath).read_text().splitlines(keepends=True)
         text = "".join(lines[:n_rows])
         dest = mirror / released.relpath

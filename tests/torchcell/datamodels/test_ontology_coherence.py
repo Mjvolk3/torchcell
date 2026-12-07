@@ -101,7 +101,15 @@ EXPERIMENT_KINDS: list[str] = sorted(EXPERIMENT_TYPES)
 #: it and a production run that makes it. The rejected alternative was a free-text
 #: product name, which joins nothing. Recorded in
 #: ``[[torchcell.datamodels.ontology-checks]]`` as the anticipated case.
-SHARED_IDENTITY_CLASSES: dict[str, list[str]] = {"environment&phenotype": ["Compound"]}
+#
+# ``ArtifactRef`` is shared by the genotype and phenotype lanes: it is the one sha256
+# pointer type from a record to bytes kept off the graph, used by
+# ``NaturalLossOfFunctionPerturbation.call_ref`` and ``NucleosomePositionPhenotype.call_ref``.
+# It names which file is meant and measures nothing.
+SHARED_IDENTITY_CLASSES: dict[str, list[str]] = {
+    "environment&phenotype": ["Compound"],
+    "genotype&phenotype": ["ArtifactRef"],
+}
 
 
 def test_record_lanes_share_only_identity_classes() -> None:

@@ -158,6 +158,29 @@ _CONSTRUCT_CALL_EXAMPLE: dict[str, Any] = {
 
 
 EXAMPLES: dict[str, dict[str, Any]] = {
+    # call_ref is set exactly when nucleosomes is, and the generic builder leaves the
+    # optional call_ref out.
+    "torchcell.datamodels.schema.NucleosomePositionPhenotype": {
+        "map_kind": "unique",
+        "genome_build": {
+            "name": "sacCer1",
+            "coordinate_convention": "one_based_closed",
+        },
+        "nucleosomes": [
+            {
+                "chromosome": "chrI",
+                "start": 100,
+                "ncp_score": 1.5,
+                "ncp_score_noise_ratio": 2.5,
+            }
+        ],
+        "call_ref": {
+            "tier": "raw",
+            "key": "brogaardMapNucleosomePositions2012",
+            "path": "nature11142-s2.txt",
+            "sha256": "a" * 64,
+        },
+    },
     # #924: a SourcedValue's value is Any, which the generic builder cannot fill, and
     # the evidence needs exactly one scoring rule and one call definition.
     "torchcell.datamodels.schema.EssentialityStatement": {

@@ -104,6 +104,7 @@ def _pins_from_constants(
             raw.name: raw.sha256 for raw in m.RAW_FILES
         },
         "AminoAcidCooper2010Dataset": lambda: {m.TABLE4_NAME: m.TABLE4_SHA256},
+        **{name: lambda: {m.XLSX_NAME: m.XLSX_SHA256} for name in SHARIFPOOR_CLASSES},
         **{
             name: lambda: {
                 m.TABLES_FILENAME: m.TABLES_SHA256,
@@ -446,6 +447,13 @@ TENGOLICS_CLASSES = (
     "AminoAcidTengolics2024Dataset",
     "UntargetedMetabolomeTengolics2024Dataset",
     "TcaMetaboliteTengolics2024Dataset",
+)
+
+#: The three Sharifpoor 2012 stores: one supplementary workbook pin shared by all.
+SHARIFPOOR_CLASSES = (
+    "SdlSharifpoor2012Dataset",
+    "SdlSpotAssaySharifpoor2012Dataset",
+    "DmiSharifpoor2012Dataset",
 )
 
 #: Classes whose pins are the raw-mirror manifest's records rather than constants.

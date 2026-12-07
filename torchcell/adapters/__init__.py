@@ -170,6 +170,9 @@ from .gasch2017_adapter import (
 from .gerdes2003_adapter import (
     GeneEssentialityGerdes2003Adapter as GeneEssentialityGerdes2003Adapter,
 )
+from .gibney2013_adapter import (
+    HeatShockSurvivalGibney2013Adapter as HeatShockSurvivalGibney2013Adapter,
+)
 from .girgis2009_adapter import (
     EnvChemgenGirgis2009Adapter as EnvChemgenGirgis2009Adapter,
 )
@@ -585,6 +588,8 @@ faure2022_adapters = ["ProteinFragmentComplementationFaure2022Adapter"]
 
 gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
+gibney2013_adapters = ["HeatShockSurvivalGibney2013Adapter"]
+
 sun2013_adapters = ["MrnaTurnoverContrastSun2013Adapter", "MrnaTurnoverSun2013Adapter"]
 
 valenti2025_adapters = [
@@ -721,6 +726,7 @@ __all__ = (
     + duveau2021_adapters
     + faure2022_adapters
     + gasch2017_adapters
+    + gibney2013_adapters
     + sun2013_adapters
     + valenti2025_adapters
     + ecoli_adapters

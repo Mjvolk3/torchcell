@@ -64,6 +64,8 @@ Round note: ``[[torchcell.datamodels.media]]``.
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 from torchcell.datamodels.compound_identity import resolved_compound
 from torchcell.datamodels.schema import (
     ComponentDefinition,
@@ -5952,6 +5954,234 @@ JACKSON2020_MEDIA: dict[str, Media] = {
 # --- end jackson2020 ---
 
 
+# --------------------------------------------------------------------------- #
+# Gibney 2013 (doi:10.1073/pnas.1318100110): the phosphate-limited chemostat medium of SI Appendix
+# Table S5, in which the pooled prototrophic deletion collection was grown before the
+# 50 C heat shock. Quotes are verbatim substrings of the mirrored MinerU ``paper.md``
+# and ``si/si1.md``; the loader (``datasets/scerevisiae/gibney2013.py``) re-exports the
+# sourced constants so its quote test covers them.
+# --------------------------------------------------------------------------- #
+# --- begin gibney2013 ---
+_GIBNEY2013 = "gibneyYeastMetabolicSignaling2013"
+GIBNEY2013_PAPER_MD_SHA256 = (
+    "2bf50541c616f9f948eb20c7e20aaec653607025888671de2758aa06287f0b58"
+)
+GIBNEY2013_SI_MD_SHA256 = (
+    "d9892696eefdfe9b4fad712651b0ad5ad1c3a472fa839c81f75f2bb3f75c21e4"
+)
+_GIBNEY2013_METHOD = "MinerU OCR of the publisher PDF (torchcell-library mirror)"
+
+
+def _gibney_paper(
+    value: object, quote: str, *, note: str | None = None
+) -> SourcedValue:
+    """Bind a value to a verbatim quote in the sha256-pinned Gibney 2013 paper OCR."""
+    return _cite(
+        Provenance(
+            source_uri="paper.md",
+            citation_key=_GIBNEY2013,
+            sha256=GIBNEY2013_PAPER_MD_SHA256,
+            method=_GIBNEY2013_METHOD,
+            page="Results / Materials and Methods",
+        ),
+        value,
+        quote,
+        note=note,
+    )
+
+
+def _gibney_si(value: object, quote: str, *, note: str | None = None) -> SourcedValue:
+    """Bind a value to a verbatim quote in the sha256-pinned Gibney 2013 SI OCR."""
+    return _cite(
+        Provenance(
+            source_uri="si/si1.md",
+            citation_key=_GIBNEY2013,
+            sha256=GIBNEY2013_SI_MD_SHA256,
+            method=_GIBNEY2013_METHOD,
+            page="SI Appendix tables",
+        ),
+        value,
+        quote,
+        note=note,
+    )
+
+
+GIBNEY2013_MEDIUM_STATEMENT = _gibney_paper(
+    "phosphate-limited chemostat medium",
+    "Continuous cultures were grown in 500-mL chemostat vessels at a final volume of "
+    "300 mL in phosphate-limited medium (10 mg/L potassium phosphate).",
+)
+GIBNEY2013_MEDIUM_DEFERRAL = _gibney_paper(
+    "SI Appendix Table S5",
+    "essentially as described in Brauer et al. (40).",
+    note="the sentence points at SI Appendix Table S5, which lists the recipe in full",
+)
+GIBNEY2013_TABLE_S5_TITLE = _gibney_si(
+    "PHOSPHATE-LIMITED CHEMOSTAT MEDIA",
+    '<td colspan="2">PHOSPHATE-LIMITED CHEMOSTAT MEDIA</td>',
+)
+GIBNEY2013_TABLE_S5_BASIS = _gibney_si(
+    "per liter", "<td>Compound</td><td>Amount per Liter of water</td>"
+)
+
+
+class Gibney2013Ingredient(NamedTuple):
+    """One weighed row of SI Table S5's first block.
+
+    A NamedTuple, not a pydantic model: it is a build-time row of this module, never a
+    stored record, and the ontology figure reads every model under ``datamodels``.
+    """
+
+    compound: str
+    role: MediaComponentRole
+    grams_per_liter: float
+    source: SourcedValue
+
+
+def _gibney_ingredient(
+    compound: str, role: MediaComponentRole, grams: float, quote: str
+) -> Gibney2013Ingredient:
+    return Gibney2013Ingredient(
+        compound=compound,
+        role=role,
+        grams_per_liter=grams,
+        source=_gibney_si(grams, quote, note="g per liter of water, as weighed"),
+    )
+
+
+#: SI Table S5, first block, in table order. Compound names are the resolver's names
+#: for the salts the table writes as formulas.
+GIBNEY2013_INGREDIENTS: tuple[Gibney2013Ingredient, ...] = (
+    _gibney_ingredient(
+        "potassium dihydrogen phosphate",
+        MediaComponentRole.bulk_salt,
+        0.01,
+        "<td> $KH_2PO_4$ </td><td>10 mg (75 μM)</td>",
+    ),
+    _gibney_ingredient(
+        "calcium chloride dihydrate",
+        MediaComponentRole.bulk_salt,
+        0.1,
+        "<td> $CaCl_2 \\times 2H_2O$ </td><td>100 mg</td>",
+    ),
+    _gibney_ingredient(
+        "magnesium sulfate heptahydrate",
+        MediaComponentRole.bulk_salt,
+        0.5,
+        "<td> $MgSO_4 \\times 7H_2O$ </td><td>500 mg</td>",
+    ),
+    _gibney_ingredient(
+        "potassium chloride",
+        MediaComponentRole.bulk_salt,
+        0.1,
+        "<td>KCl</td><td>100 mg</td>",
+    ),
+    _gibney_ingredient(
+        "ammonium sulfate",
+        MediaComponentRole.nitrogen_source,
+        5.0,
+        "<td> $(NH_4)_2SO_4$ </td><td>5 g</td>",
+    ),
+    _gibney_ingredient(
+        "sodium chloride",
+        MediaComponentRole.bulk_salt,
+        0.1,
+        "<td>NaCl</td><td>100 mg</td>",
+    ),
+    _gibney_ingredient(
+        "glucose",
+        MediaComponentRole.carbon_source,
+        5.0,
+        "<td>Dextrose</td><td>5 g (0.5%)</td>",
+    ),
+)
+GIBNEY2013_VITAMIN_STOCK = _gibney_si(
+    "1 mL of 1000X vitamins per liter", "<td>1000X vitamins</td><td>1 mL</td>"
+)
+GIBNEY2013_METAL_STOCK = _gibney_si(
+    "1 mL of 1000X metals per liter", "<td>1000X metals</td><td>1 mL</td>"
+)
+GIBNEY2013_VITAMIN_STOCK_RECIPE = _gibney_si(
+    "biotin, calcium pantothenate, folic acid, myo-inositol, nicotinic acid, "
+    "p-aminobenzoic acid, pyridoxine HCl, riboflavin, thiamine HCl",
+    '<td colspan="2">1000X VITAMINS</td></tr><tr><td>Biotin</td><td>1 mg</td>',
+    note="the stock's nine constituents and their amounts follow in the same table",
+)
+GIBNEY2013_METAL_STOCK_RECIPE = _gibney_si(
+    "boric acid, copper sulfate, potassium iodide, ferric chloride, manganese "
+    "sulfate, sodium molybdate, zinc sulfate",
+    '<td colspan="2">1000X METALS</td></tr><tr><td>Boric acid</td><td>500 mg</td>',
+    note="the stock's seven constituents and their amounts follow in the same table",
+)
+
+
+_GIBNEY2013_ML_PER_L_AS_PERCENT_V_V = 0.1  # 1 mL per liter
+
+
+def _gibney_stock(
+    name: str, role: MediaComponentRole, *sources: SourcedValue
+) -> MediaComponent:
+    """A 1000X stock added at 1 mL per liter, its constituents listed in Table S5."""
+    return MediaComponent(
+        compound=Compound(name=name),
+        role=role,
+        concentration=Concentration(
+            value=_GIBNEY2013_ML_PER_L_AS_PERCENT_V_V,
+            unit=ConcentrationUnit.percent_v_v,
+        ),
+        definition=ComponentDefinition.composition_deferred,
+        provenance=list(sources),
+        note="1 mL of the 1000X stock per liter (0.1% v/v). SI Table S5 lists the "
+        "stock's constituents and amounts but not the volume those amounts are "
+        "dissolved in, so they are not converted to final concentrations here",
+    )
+
+
+_GIBNEY2013_COMPONENTS = [
+    MediaComponent(
+        compound=resolved_compound(ingredient.compound),
+        role=ingredient.role,
+        concentration=Concentration(
+            value=ingredient.grams_per_liter, unit=ConcentrationUnit.g_per_l
+        ),
+        provenance=[ingredient.source, GIBNEY2013_TABLE_S5_BASIS],
+    )
+    for ingredient in GIBNEY2013_INGREDIENTS
+]
+_GIBNEY2013_COMPONENTS.append(
+    _gibney_stock(
+        "1000X vitamins (Gibney 2013 SI Table S5)",
+        MediaComponentRole.vitamin,
+        GIBNEY2013_VITAMIN_STOCK,
+        GIBNEY2013_VITAMIN_STOCK_RECIPE,
+    )
+)
+_GIBNEY2013_COMPONENTS.append(
+    _gibney_stock(
+        "1000X metals (Gibney 2013 SI Table S5)",
+        MediaComponentRole.trace_element,
+        GIBNEY2013_METAL_STOCK,
+        GIBNEY2013_METAL_STOCK_RECIPE,
+    )
+)
+CHEMOSTAT_P_LIMITED_GIBNEY2013 = Media(
+    name="phosphate-limited chemostat medium (Gibney 2013 SI Table S5), liquid",
+    state="liquid",
+    is_synthetic=True,
+    base_medium="CHEMOSTAT_P_LIMITED_GIBNEY2013",
+    components=_GIBNEY2013_COMPONENTS,
+    provenance=[
+        GIBNEY2013_MEDIUM_STATEMENT,
+        GIBNEY2013_MEDIUM_DEFERRAL,
+        GIBNEY2013_TABLE_S5_TITLE,
+    ],
+)
+"""SI Table S5: the phosphate-limited chemostat medium (glucose 5 g/L, potassium
+phosphate 10 mg/L). Its own base: the paper defers to Brauer et al. and states no
+identity with another library medium, so it joins the others at its compounds."""
+# --- end gibney2013 ---
+
+
 # Registry of the canonical media (name -> object), for discovery/migration.
 MEDIA_LIBRARY: dict[str, Media] = {
     "SD_MSG": SD_MSG,
@@ -6043,6 +6273,7 @@ MEDIA_LIBRARY: dict[str, Media] = {
     "MOPS_RICH_DEFINED_NOCARBON_PRICE2018": MOPS_RICH_DEFINED_NOCARBON_PRICE2018,
     "M9_AA_SCHMIDT2016": M9_AA_SCHMIDT2016,
     "LAKE_WATER": LAKE_WATER,
+    "CHEMOSTAT_P_LIMITED_GIBNEY2013": CHEMOSTAT_P_LIMITED_GIBNEY2013,
 } | {
     _hm_key(compound, partial): HILLENMEYER_DROPOUT_MEDIA[label]
     for label, compound, partial in _HILLENMEYER_DROPOUTS

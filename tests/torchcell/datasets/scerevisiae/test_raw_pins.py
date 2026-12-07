@@ -209,15 +209,15 @@ def _pins_from_constants(
         "EnvChemgenYoshikawa2009Dataset": lambda: {
             m.TABLE_S1.filename: m.TABLE_S1.sha256
         },
-        "HeatShockSurvivalGibney2013Dataset": lambda: {
-            spec.raw.filename: spec.raw.sha256 for spec in m.EXPERIMENTS
-        },
         "YeastPhenomeDataset": lambda: {
             f"{s['pmid']}_{s['stem']}_valuez.txt": s["valuez_sha256"] for s in m.SCREENS
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "DegronGrowthValenti2025Dataset": lambda: dict(m.RAW_PINS),
+        "HeatShockSurvivalGibney2013Dataset": lambda: {
+            spec.raw.filename: spec.raw.sha256 for spec in m.EXPERIMENTS
+        },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },

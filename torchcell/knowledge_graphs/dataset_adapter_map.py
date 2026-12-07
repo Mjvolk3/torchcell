@@ -94,6 +94,7 @@ from torchcell.adapters import (
     GrowthWang2015Adapter,
     GrowthYieldBaba2006Adapter,
     Hale2024Adapter,
+    HeatShockSurvivalGibney2013Adapter,
     HetHillenmeyer2008Adapter,
     HomHillenmeyer2008Adapter,
     InductionTimecourseHackett2020Adapter,
@@ -418,6 +419,7 @@ from torchcell.datasets.scerevisiae.faure2022 import (
     ProteinFragmentComplementationFaure2022Dataset,
 )
 from torchcell.datasets.scerevisiae.gasch2017 import SingleCellNaClGasch2017Dataset
+from torchcell.datasets.scerevisiae.gibney2013 import HeatShockSurvivalGibney2013Dataset
 from torchcell.datasets.scerevisiae.hackett2020 import (
     InductionTimecourseHackett2020Dataset,
 )
@@ -589,6 +591,7 @@ dataset_adapter_map: dict[type, type] = {
     DegronGrowthValenti2025Dataset: DegronGrowthValenti2025Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
+    HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
     PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,

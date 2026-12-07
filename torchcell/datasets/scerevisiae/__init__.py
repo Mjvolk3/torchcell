@@ -39,6 +39,9 @@ from .faure2022 import (
     ProteinFragmentComplementationFaure2022Dataset as ProteinFragmentComplementationFaure2022Dataset,
 )
 from .gasch2017 import SingleCellNaClGasch2017Dataset as SingleCellNaClGasch2017Dataset
+from .gibney2013 import (
+    HeatShockSurvivalGibney2013Dataset as HeatShockSurvivalGibney2013Dataset,
+)
 from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
 )
@@ -236,6 +239,8 @@ faure2022_datasets = ["ProteinFragmentComplementationFaure2022Dataset"]
 
 gasch2017_datasets = ["SingleCellNaClGasch2017Dataset"]
 
+gibney2013_datasets = ["HeatShockSurvivalGibney2013Dataset"]
+
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
 sun2013_datasets = ["MrnaTurnoverSun2013Dataset", "MrnaTurnoverContrastSun2013Dataset"]
@@ -294,6 +299,7 @@ __all__ = (
     + duveau2021_datasets
     + faure2022_datasets
     + gasch2017_datasets
+    + gibney2013_datasets
     + hale_datasets
     + sun2013_datasets
     + valenti2025_datasets

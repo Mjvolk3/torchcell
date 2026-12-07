@@ -110,6 +110,8 @@ PRE_EXISTING_MEDIA_DIGESTS: dict[str, str] = {
     "YNB_GLUCOSE_SOLID": "0ccb74b1348c87cd3360d0b08ff7d9025f306405e216d1b1377689949b153da7",
     # Boocock 2025's de novo segregant culture (added after the bacterial round).
     "YNB_SHEATH_FLUID_BOOCOCK2025": "c5c49d8732b1c9837990eae2dc2f4e502b23547d65bbb86d2a9a5498efa3d5b2",
+    # Gibney 2013 SI Table S5 phosphate-limited chemostat medium (additive).
+    "CHEMOSTAT_P_LIMITED_GIBNEY2013": "de77f4a042cb4d65fa714eb18def4ef9cda53064e84dc044744de3310b0ba395",
     # Hackett 2020 IDEA chemostat media (additive, 2026-10-11)
     "CHEMOSTAT_MINIMAL_HACKETT2020": "42b09aa68cb9eb97d96df1d839c959cebf6110315cd9c6e5001832f6508b61f2",
     "CHEMOSTAT_P_LIMITED_HACKETT2020": "f0c54fa8397091b101b1792452732e8fb007ee8fe02a6465292a40ea962dffb9",

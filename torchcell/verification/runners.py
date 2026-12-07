@@ -2811,6 +2811,58 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "heat_shock_survival_gibney2013": {
+        "root": "data/torchcell/heat_shock_survival_gibney2013",
+        # Datasets S1 + S2 release 3,875 + 3,910 = 7,785 rows; 3,548 + 3,669 = 7,217
+        # state a Death Rate and are stored, one record each. The other 568 rows state
+        # 'n/a' for it (no phenotype value released) and are held out, counted in
+        # preprocess/dropped_records.json.
+        "expected_count": 7217,
+        "background_genes": frozenset(),
+        # A RELATIVE readout: the death rate is the slope of a log2 barcode-frequency
+        # ratio, 0 for a strain that dies at the pool's rate, so the reference is 0.
+        "reference_centered": True,
+        # Every record is the same 50 C heat shock on the same medium; the two
+        # experiments differ in the pre-culture (30 C, or a further 1 h at 37 C), which
+        # the modal-baseline rule does not read. The dataset holds no unshocked arm, so
+        # all 7,217 records sit at its own modal temperature; declared, as measured on
+        # a scratch build of the release (2026-12-07).
+        "expected_unperturbed": 7217,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/gibneyYeastMetabolicSignaling2013/"
+                "si/si2.txt and si/si3.txt (raw mirror with manifest.json; the "
+                "publisher's Dataset S1 sd01.txt and Dataset S2 sd02.txt; the sha256 "
+                "below is si2.txt, si3.txt is "
+                "b1984e30aaaf1f5ef16b854a13e8d8047c2d893862064749744107533f0477e9)"
+            ),
+            citation_key="gibneyYeastMetabolicSignaling2013",
+            sha256="1444a5f0ff8cf3eea00c7d2a410e7ae30e152d103e9e887fac0cf06765fe0f27",
+            method=(
+                "released 'Death Rate' of one strain in one experiment per record: the "
+                "slope of log2(barcode frequency at t / at 0 min) on time in hours "
+                "over 0 to 15 min at 50 C, measurement_type relative_fitness, assay "
+                "pooled_survival_barcode, with the released bootstrap p-value where "
+                "the row has one; n_samples 1 (one pooled culture per experiment), no "
+                "error of the slope released (typed gaps). Environment: 1-mL aliquots "
+                "of a phosphate-limited chemostat culture (SI Table S5 medium, the "
+                "MEDIA_LIBRARY object CHEMOSTAT_P_LIMITED_GIBNEY2013) at 50 C for "
+                "0.25 h; pre-culture 15 h at 30 C (Dataset S1) or a further 1 h at "
+                "37 C (Dataset S2), on PreCulture.temperature. Reference per "
+                "experiment: the pooled population, death rate 0, on a "
+                "StrainReferenceGenome carrying the prototrophic collection's typed "
+                "background (S288C R64). Genotype: BarcodedKanMxDeletionPerturbation "
+                "under the released ORF (upper-cased) and name, barcodes deferred to "
+                "the collection paper, no genome lookup. Rows that share an ORF "
+                "within a file stay distinct by replicate_id (their row position). "
+                "Held out: 568 rows with no released death rate"
+            ),
+            page=(
+                "Proc Natl Acad Sci USA 2013 (doi:10.1073/pnas.1318100110); paper.md sha256="
+                "2bf50541c616f9f948eb20c7e20aaec653607025888671de2758aa06287f0b58"
+            ),
+        ),
+    },
 }
 
 

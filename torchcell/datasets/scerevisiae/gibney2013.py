@@ -91,14 +91,27 @@ from torchcell.data import (
     post_process,
     verify_raw_files,
 )
-from torchcell.datamodels.compound_identity import resolved_compound
+from torchcell.datamodels.media import (
+    CHEMOSTAT_P_LIMITED_GIBNEY2013,
+    GIBNEY2013_PAPER_MD_SHA256,
+    GIBNEY2013_SI_MD_SHA256,
+)
+from torchcell.datamodels.media import GIBNEY2013_INGREDIENTS as INGREDIENTS
+from torchcell.datamodels.media import GIBNEY2013_MEDIUM_DEFERRAL as MEDIUM_DEFERRAL
+from torchcell.datamodels.media import GIBNEY2013_MEDIUM_STATEMENT as MEDIUM_STATEMENT
+from torchcell.datamodels.media import GIBNEY2013_METAL_STOCK as METAL_STOCK
+from torchcell.datamodels.media import (
+    GIBNEY2013_METAL_STOCK_RECIPE as METAL_STOCK_RECIPE,
+)
+from torchcell.datamodels.media import GIBNEY2013_TABLE_S5_BASIS as TABLE_S5_BASIS
+from torchcell.datamodels.media import GIBNEY2013_TABLE_S5_TITLE as TABLE_S5_TITLE
+from torchcell.datamodels.media import GIBNEY2013_VITAMIN_STOCK as VITAMIN_STOCK
+from torchcell.datamodels.media import (
+    GIBNEY2013_VITAMIN_STOCK_RECIPE as VITAMIN_STOCK_RECIPE,
+)
 from torchcell.datamodels.schema import (
     AssayType,
     BarcodedKanMxDeletionPerturbation,
-    ComponentDefinition,
-    Compound,
-    Concentration,
-    ConcentrationUnit,
     CultureEnvironment,
     CultureFormat,
     EndpointRule,
@@ -110,8 +123,6 @@ from torchcell.datamodels.schema import (
     MatingType,
     MeasurementType,
     Media,
-    MediaComponent,
-    MediaComponentRole,
     PreCulture,
     PreCultureSource,
     Publication,
@@ -157,9 +168,9 @@ DATASET_ROOT_REL = "data/torchcell/heat_shock_survival_gibney2013"
 REGISTRY_NAME = "heat_shock_survival_gibney2013"
 
 PAPER_MD = "paper.md"
-PAPER_MD_SHA256 = "2bf50541c616f9f948eb20c7e20aaec653607025888671de2758aa06287f0b58"
+PAPER_MD_SHA256 = GIBNEY2013_PAPER_MD_SHA256
 SI_MD = "si/si1.md"
-SI_MD_SHA256 = "d9892696eefdfe9b4fad712651b0ad5ad1c3a472fa839c81f75f2bb3f75c21e4"
+SI_MD_SHA256 = GIBNEY2013_SI_MD_SHA256
 
 
 class RawFile(BaseModel):
@@ -265,16 +276,6 @@ COLLECTION = _paper(
 # --------------------------------------------------------------------------- #
 # Sourced constants: culture and heat shock
 # --------------------------------------------------------------------------- #
-MEDIUM_STATEMENT = _paper(
-    "phosphate-limited chemostat medium",
-    "Continuous cultures were grown in 500-mL chemostat vessels at a final volume of "
-    "300 mL in phosphate-limited medium (10 mg/L potassium phosphate).",
-)
-MEDIUM_DEFERRAL = _paper(
-    "SI Appendix Table S5",
-    "essentially as described in Brauer et al. (40).",
-    note="the sentence points at SI Appendix Table S5, which lists the recipe in full",
-)
 DILUTION_RATE_PER_HOUR = _paper(
     0.15,
     "The dilution rate, which is equivalent to the population growth rate at steady "
@@ -416,103 +417,6 @@ TABLE_S7_FILTERED = _si(
     (2954, 3160),
     "<td>≥ 40 CFU at t = 0</td><td>2954</td><td>61.8</td><td>46.8</td><td>3160</td>",
     note="the 'Significant' = YES counts of Datasets S1 and S2",
-)
-
-# --------------------------------------------------------------------------- #
-# Sourced constants: SI Table S5, the chemostat medium
-# --------------------------------------------------------------------------- #
-TABLE_S5_TITLE = _si(
-    "PHOSPHATE-LIMITED CHEMOSTAT MEDIA",
-    '<td colspan="2">PHOSPHATE-LIMITED CHEMOSTAT MEDIA</td>',
-)
-TABLE_S5_BASIS = _si("per liter", "<td>Compound</td><td>Amount per Liter of water</td>")
-
-
-class Ingredient(BaseModel):
-    """One weighed row of SI Table S5's first block."""
-
-    model_config = ConfigDict(frozen=True)
-
-    compound: str
-    role: MediaComponentRole
-    grams_per_liter: float
-    source: SourcedValue
-
-
-def _ingredient(
-    compound: str, role: MediaComponentRole, grams: float, quote: str
-) -> Ingredient:
-    return Ingredient(
-        compound=compound,
-        role=role,
-        grams_per_liter=grams,
-        source=_si(grams, quote, note="g per liter of water, as weighed"),
-    )
-
-
-#: SI Table S5, first block, in table order. Compound names are the resolver's names
-#: for the salts the table writes as formulas.
-INGREDIENTS: tuple[Ingredient, ...] = (
-    _ingredient(
-        "potassium dihydrogen phosphate",
-        MediaComponentRole.bulk_salt,
-        0.01,
-        "<td> $KH_2PO_4$ </td><td>10 mg (75 μM)</td>",
-    ),
-    _ingredient(
-        "calcium chloride dihydrate",
-        MediaComponentRole.bulk_salt,
-        0.1,
-        "<td> $CaCl_2 \\times 2H_2O$ </td><td>100 mg</td>",
-    ),
-    _ingredient(
-        "magnesium sulfate heptahydrate",
-        MediaComponentRole.bulk_salt,
-        0.5,
-        "<td> $MgSO_4 \\times 7H_2O$ </td><td>500 mg</td>",
-    ),
-    _ingredient(
-        "potassium chloride",
-        MediaComponentRole.bulk_salt,
-        0.1,
-        "<td>KCl</td><td>100 mg</td>",
-    ),
-    _ingredient(
-        "ammonium sulfate",
-        MediaComponentRole.nitrogen_source,
-        5.0,
-        "<td> $(NH_4)_2SO_4$ </td><td>5 g</td>",
-    ),
-    _ingredient(
-        "sodium chloride",
-        MediaComponentRole.bulk_salt,
-        0.1,
-        "<td>NaCl</td><td>100 mg</td>",
-    ),
-    _ingredient(
-        "glucose",
-        MediaComponentRole.carbon_source,
-        5.0,
-        "<td>Dextrose</td><td>5 g (0.5%)</td>",
-    ),
-)
-VITAMIN_STOCK = _si(
-    "1 mL of 1000X vitamins per liter", "<td>1000X vitamins</td><td>1 mL</td>"
-)
-METAL_STOCK = _si(
-    "1 mL of 1000X metals per liter", "<td>1000X metals</td><td>1 mL</td>"
-)
-VITAMIN_STOCK_RECIPE = _si(
-    "biotin, calcium pantothenate, folic acid, myo-inositol, nicotinic acid, "
-    "p-aminobenzoic acid, pyridoxine HCl, riboflavin, thiamine HCl",
-    '<td colspan="2">1000X VITAMINS</td></tr><tr><td>Biotin</td><td>1 mg</td>',
-    note="the stock's nine constituents and their amounts follow in the same table",
-)
-METAL_STOCK_RECIPE = _si(
-    "boric acid, copper sulfate, potassium iodide, ferric chloride, manganese "
-    "sulfate, sodium molybdate, zinc sulfate",
-    '<td colspan="2">1000X METALS</td></tr><tr><td>Boric acid</td><td>500 mg</td>',
-    note="the stock's seven constituents and their amounts follow in the same table",
 )
 
 SOURCED_VALUES: tuple[SourcedValue, ...] = (
@@ -717,63 +621,14 @@ def check_release(spec: ExperimentSpec, rows: list[ReleaseRow]) -> None:
 # --------------------------------------------------------------------------- #
 # Medium, environment, reference
 # --------------------------------------------------------------------------- #
-_ML_PER_L_AS_PERCENT_V_V = 0.1  # 1 mL per liter
-
-
-def _stock(
-    name: str, role: MediaComponentRole, *sources: SourcedValue
-) -> MediaComponent:
-    """A 1000X stock added at 1 mL per liter, its constituents listed in Table S5."""
-    return MediaComponent(
-        compound=Compound(name=name),
-        role=role,
-        concentration=Concentration(
-            value=_ML_PER_L_AS_PERCENT_V_V, unit=ConcentrationUnit.percent_v_v
-        ),
-        definition=ComponentDefinition.composition_deferred,
-        provenance=list(sources),
-        note="1 mL of the 1000X stock per liter (0.1% v/v). SI Table S5 lists the "
-        "stock's constituents and amounts but not the volume those amounts are "
-        "dissolved in, so they are not converted to final concentrations here",
-    )
-
-
 def chemostat_medium() -> Media:
-    """SI Table S5: the phosphate-limited chemostat medium (glucose 5 g/L)."""
-    components = [
-        MediaComponent(
-            compound=resolved_compound(ingredient.compound),
-            role=ingredient.role,
-            concentration=Concentration(
-                value=ingredient.grams_per_liter, unit=ConcentrationUnit.g_per_l
-            ),
-            provenance=[ingredient.source, TABLE_S5_BASIS],
-        )
-        for ingredient in INGREDIENTS
-    ]
-    components.append(
-        _stock(
-            "1000X vitamins (Gibney 2013 SI Table S5)",
-            MediaComponentRole.vitamin,
-            VITAMIN_STOCK,
-            VITAMIN_STOCK_RECIPE,
-        )
-    )
-    components.append(
-        _stock(
-            "1000X metals (Gibney 2013 SI Table S5)",
-            MediaComponentRole.trace_element,
-            METAL_STOCK,
-            METAL_STOCK_RECIPE,
-        )
-    )
-    return Media(
-        name="phosphate-limited chemostat medium (Gibney 2013 SI Table S5), liquid",
-        state="liquid",
-        is_synthetic=True,
-        components=components,
-        provenance=[MEDIUM_STATEMENT, MEDIUM_DEFERRAL, TABLE_S5_TITLE],
-    )
+    """SI Table S5: the phosphate-limited chemostat medium, the shared library object.
+
+    The recipe and its quotes live in ``torchcell/datamodels/media.py``
+    (``CHEMOSTAT_P_LIMITED_GIBNEY2013``), so the verifier's ``media_membership`` rule
+    reads the stored medium as a ``MEDIA_LIBRARY`` member rather than free text.
+    """
+    return CHEMOSTAT_P_LIMITED_GIBNEY2013
 
 
 #: The paper's own label of each experiment, written with its en dash.

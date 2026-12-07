@@ -1,0 +1,86 @@
+[
+ {
+  "row_name": "Kochanowski 2017",
+  "doi": "10.15252/msb.20167402",
+  "slug": "kochanowski2017",
+  "organism": "ecoli"
+ },
+ {
+  "row_name": "Silvis 2021 CRISPRi morphology",
+  "doi": "10.1128/mbio.02561-21",
+  "slug": "silvis2021",
+  "organism": "ecoli"
+ },
+ {
+  "row_name": "Valencia 2022 free fatty acids",
+  "doi": "10.1038/s42003-022-04336-2",
+  "slug": "valencia2022",
+  "organism": "pputida"
+ },
+ {
+  "row_name": "Mohamed 2020 hydroxycinnamic TALE",
+  "doi": "10.1016/j.mec.2020.e00143",
+  "slug": "mohamed2020",
+  "organism": "pputida"
+ },
+ {
+  "row_name": "Fang 2021 FFA CRISPRi",
+  "doi": "10.1038/s41467-021-25243-w",
+  "slug": "fang2021",
+  "organism": "ecoli"
+ },
+ {
+  "row_name": "Jones 2015 ePathOptimize",
+  "doi": "10.1038/srep11301",
+  "slug": "jones2015",
+  "organism": "ecoli"
+ },
+ {
+  "row_name": "Schmidt 2025 3-hydroxyacid PKS",
+  "doi": "10.1016/j.mec.2025.e00261",
+  "slug": "schmidt2025",
+  "organism": "pputida"
+ },
+ {
+  "row_name": "Farasat 2014 neurosporene (ActiveOpt case 2)",
+  "doi": "10.15252/msb.20134955",
+  "slug": "farasat2014",
+  "organism": "ecoli"
+ },
+ {
+  "row_name": "Zou 2022 P. putida furfural",
+  "doi": "10.3389/fmicb.2022.1035263",
+  "slug": "zou2022",
+  "organism": "pputida"
+ },
+ {
+  "row_name": "Ling 2022 muconate",
+  "doi": "10.1038/s41467-022-32296-y",
+  "slug": "ling2022",
+  "organism": "pputida"
+ },
+ {
+  "row_name": "Banerjee 2020 indigoidine",
+  "doi": "10.1038/s41467-020-19171-4",
+  "slug": "banerjee2020",
+  "organism": "pputida"
+ },
+ {
+  "row_name": "Czajka 2022",
+  "doi": "10.1016/j.mec.2022.e00206",
+  "slug": "czajka2022",
+  "organism": "pputida"
+ },
+ {
+  "row_name": "Reyes 2011 n-butanol library",
+  "doi": "10.1371/journal.pone.0017678",
+  "slug": "reyes2011",
+  "organism": "ecoli"
+ },
+ {
+  "row_name": "Yu 2016 PHBA",
+  "doi": "10.3389/fbioe.2016.00090",
+  "slug": "yu2016",
+  "organism": "pputida"
+ }
+]

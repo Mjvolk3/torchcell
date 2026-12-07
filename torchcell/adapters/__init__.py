@@ -137,10 +137,10 @@ from .desiqueira2025_titer_adapter import (
     IsoprenolTiterDeSiqueira2025Adapter as IsoprenolTiterDeSiqueira2025Adapter,
 )
 from .duveau2021_adapter import (
-    PromoterActivityEmsDuveau2021Adapter as PromoterActivityEmsDuveau2021Adapter,
-)
-from .duveau2021_adapter import (
     PromoterActivitySingleSiteDuveau2021Adapter as PromoterActivitySingleSiteDuveau2021Adapter,
+)
+from .duveau2021_ems_adapter import (
+    PromoterActivityEmsDuveau2021Adapter as PromoterActivityEmsDuveau2021Adapter,
 )
 from .fang2025_adapter import (
     CrispriGuideFfaEnrichmentFang2025Adapter as CrispriGuideFfaEnrichmentFang2025Adapter,

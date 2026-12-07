@@ -721,3 +721,126 @@ def test_the_mirrored_table_s1_parses_to_the_pinned_release() -> None:
     assert measured.degradation_rate["YGL256W"] == BOUND_RATE
     assert measured.half_life is not None
     assert measured.half_life["YML075C"] == 865.8558
+
+
+# --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+SGD = {"YMR028W", "YPR033C", "YKL134C", "Q0045", "YGL256W"}
+RULES = [
+    "structural",
+    "count",
+    "every_released_row_is_one_key",
+    "wild_type_has_no_perturbation",
+    "value_fidelity",
+    "stored_values_equal_table_s1",
+    "half_life_is_ln2_over_rate",
+    "censored_half_lives_are_the_printed_bound",
+    "record_is_its_own_reference",
+    "measurement_type_is_the_stated_assay",
+    "gene_containment_sgd",
+]
+
+
+@pytest.fixture
+def gate(built: Any, monkeypatch: pytest.MonkeyPatch) -> str:
+    """The built synthetic store, its workbook pinned, and a five-name S288C set."""
+    from torchcell.verification import runners
+
+    workbook = Path(built.raw_dir, c.TABLE_S1_FILENAME)
+    monkeypatch.setattr(
+        c, "TABLE_S1_SHA256", hashlib.sha256(workbook.read_bytes()).hexdigest()
+    )
+    monkeypatch.setattr(runners, "_sgd_gene_set", lambda root: set(SGD))
+    built.close_lmdb()
+    return str(built.root)
+
+
+def _records(root: str) -> list[dict[str, Any]]:
+    from torchcell.verification.runners import load_records
+
+    return load_records(root)
+
+
+def test_verify_build_passes_the_synthetic_store(gate: str) -> None:
+    report = c.verify_build(gate, data_root="unused")
+    assert [r.name for r in report.results] == RULES
+    # Four of the eight keys (a protein group and three row-keyed rows) are not S288C
+    # names; that L4 rule is a finding about the genome reference and gates nothing.
+    assert [r.name for r in report.results if not r.passed] == ["gene_containment_sgd"]
+    assert report.passed
+    assert report.dataset_name == "protein_turnover_christiano2014"
+    assert report.provenance.sha256 == c.TABLE_S1_SHA256
+    by_name = {r.name: r for r in report.results}
+    assert by_name["gene_containment_sgd"].details["n_inside"] == 4
+    assert by_name["gene_containment_sgd"].details["outside"] == [
+        "P38088-2 | Table S1 row 4",
+        "YKL163W;YKL164C",
+        "YPR033C | Table S1 row 5",
+        "YPR033C | Table S1 row 6",
+    ]
+    assert by_name["value_fidelity"].details["n_values"] == 16
+    assert by_name["stored_values_equal_table_s1"].message.startswith("0 of 8 ")
+    assert by_name["censored_half_lives_are_the_printed_bound"].message.startswith(
+        "2 right-censored keys"
+    )
+
+
+def test_verify_build_reads_the_data_root_from_the_environment(
+    gate: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[str] = []
+    from torchcell.verification import runners
+
+    monkeypatch.setattr(c, "_data_root", lambda: "from-env")
+
+    def universe(root: str) -> set[str]:
+        seen.append(root)
+        return set(SGD)
+
+    monkeypatch.setattr(runners, "_sgd_gene_set", universe)
+    assert c.verify_build(gate).passed
+    assert seen == ["from-env"]
+
+
+def test_the_checks_catch_a_changed_store(gate: str) -> None:
+    rows = _rows()
+    record = _records(gate)[0]
+    assert c.check_values_match_release([record], rows).passed
+
+    changed = json.loads(json.dumps(record, default=lambda v: v.value))
+    changed["experiment"]["phenotype"]["degradation_rate"]["YMR028W"] = 0.5
+    result = c.check_values_match_release([changed], rows)
+    assert not result.passed
+    assert result.message.startswith("1 of 8 ")
+    assert not c.check_half_life_identity([changed]).passed
+    assert not c.check_own_reference([changed]).passed
+
+    censored = json.loads(json.dumps(record, default=lambda v: v.value))
+    censored["experiment"]["phenotype"]["degradation_rate"]["Q0045"] = 1.0
+    result = c.check_censoring([censored])
+    assert not result.passed
+    assert "1 whose rate is not ln 2 over the stored bound" in result.message
+
+    missing = json.loads(json.dumps(record, default=lambda v: v.value))
+    del missing["experiment"]["phenotype"]["half_life"]["YGL256W"]
+    result = c.check_keys([missing], rows)
+    assert not result.passed
+    assert "1 of 8 stored maps depart" in result.message
+
+    perturbed = json.loads(json.dumps(record, default=lambda v: v.value))
+    perturbed["experiment"]["genotype"]["perturbations"] = [{"x": 1}]
+    assert not c.check_unperturbed([perturbed]).passed
+    assert c.check_unperturbed([record]).passed
+
+
+def test_verify_build_refuses_a_workbook_that_is_not_the_pinned_one(
+    gate: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.data import RawSha256MismatchError
+    from torchcell.data.experiment_dataset import verify_raw_files
+
+    monkeypatch.setattr(c, "verify_raw_files", verify_raw_files)
+    monkeypatch.setattr(c, "TABLE_S1_SHA256", "0" * 64)
+    with pytest.raises(RawSha256MismatchError):
+        c.verify_build(gate, data_root="unused")

@@ -31,6 +31,9 @@ from .cachera2023 import BetaxanthinCachera2023Dataset as BetaxanthinCachera2023
 from .caudal2024 import (
     CaudalPanTranscriptome2024Dataset as CaudalPanTranscriptome2024Dataset,
 )
+from .christiano2014 import (
+    ProteinTurnoverChristiano2014Dataset as ProteinTurnoverChristiano2014Dataset,
+)
 from .cooper2010 import AminoAcidCooper2010Dataset as AminoAcidCooper2010Dataset
 from .costanzo2016 import DmfCostanzo2016Dataset as DmfCostanzo2016Dataset
 from .costanzo2016 import SmfCostanzo2016Dataset as SmfCostanzo2016Dataset
@@ -401,6 +404,8 @@ bloom2013_datasets = ["SegregantGrowthBloom2013Dataset"]
 
 brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
+christiano2014_datasets = ["ProteinTurnoverChristiano2014Dataset"]
+
 dong_datasets = ["RnaseqDong2021Dataset"]
 
 douglas2012_datasets = [
@@ -526,6 +531,7 @@ __all__ = (
     + blank_datasets
     + bloom2013_datasets
     + brauer2008_datasets
+    + christiano2014_datasets
     + dong_datasets
     + douglas2012_datasets
     + dutta2026_datasets

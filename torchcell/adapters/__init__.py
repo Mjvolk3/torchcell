@@ -118,6 +118,9 @@ from .choe2019_tf_knockout_adapter import (
 from .choe2025_adapter import (
     CrispriChemgenChoe2025Adapter as CrispriChemgenChoe2025Adapter,
 )
+from .christiano2014_adapter import (
+    ProteinTurnoverChristiano2014Adapter as ProteinTurnoverChristiano2014Adapter,
+)
 from .cooper2010_adapter import AminoAcidCooper2010Adapter as AminoAcidCooper2010Adapter
 from .costanzo2016_adapter import DmfCostanzo2016Adapter as DmfCostanzo2016Adapter
 from .costanzo2016_adapter import DmiCostanzo2016Adapter as DmiCostanzo2016Adapter
@@ -738,6 +741,8 @@ bloom2013_adapters = ["SegregantGrowthBloom2013Adapter"]
 
 brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
+christiano2014_adapters = ["ProteinTurnoverChristiano2014Adapter"]
+
 domingo2018_adapters = ["TrnaFitnessDomingo2018Adapter"]
 
 douglas2012_adapters = [
@@ -942,6 +947,7 @@ __all__ = (
     + baryshnikova_adapters
     + bloom2013_adapters
     + brogaard2012_adapters
+    + christiano2014_adapters
     + domingo2018_adapters
     + douglas2012_adapters
     + duveau2021_adapters

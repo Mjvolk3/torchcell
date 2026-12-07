@@ -2589,6 +2589,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "protein_abundance_tef2pr_mcherry_weill2018": 5171,
         "protein_abundance_tkach2012": 12203,
         "protein_fold_change_tkach2012": 8125,
+        "protein_turnover_christiano2014": 1,
         "protein_turnover_lahtvee2017": 1,
         "protein_turnover_martinperez2017": 24,
         "proteome_detection30_teyssonniere2024": 941,
@@ -2610,7 +2611,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         if spec.get("natural_isolates")
     } == {"proteome_muenzner2024", "proteome_timecourse_muenzner2024"}
     # The wild-type drug screen's gate is its loader module's verify_build, which
-    # re-reads the deposited DIA-NN report and the paper's own counts.
+    # re-reads the deposited DIA-NN report and the paper's own counts; the wild-type
+    # turnover record's gate re-reads Table S1 the same way.
     assert {
         name: spec["verify_build_module"]
         for name, spec in runners.PROTEIN_DATASETS.items()
@@ -2618,6 +2620,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     } == {
         "protein_abundance_tkach2012": "torchcell.datasets.scerevisiae.tkach2012",
         "protein_fold_change_tkach2012": "torchcell.datasets.scerevisiae.tkach2012",
+        "protein_turnover_christiano2014": (
+            "torchcell.datasets.scerevisiae.christiano2014"
+        ),
         "protein_turnover_lahtvee2017": "torchcell.datasets.scerevisiae.lahtvee2017",
         "protein_turnover_martinperez2017": (
             "torchcell.datasets.scerevisiae.martinperez2017"
@@ -2909,7 +2914,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # EXPRESSION_RATIO_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
         + 15  # METABOLITE_DATASETS
-        + 20  # PROTEIN_DATASETS
+        + 21  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
         + 36  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS

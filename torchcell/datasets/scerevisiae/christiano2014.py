@@ -140,7 +140,12 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -330,6 +335,11 @@ ROW_SEPARATOR = " | Table S1 row "
 
 #: Counts of the pinned release, checked on every build (``check_release``).
 EXPECTED_ROWS = 3772
+#: The one wild-type record that holds every Table S1 row.
+EXPECTED_RECORDS = 1
+#: Share of the stored keys expected among the S288C systematic names (a finding, never
+#: a gate: protein-group rows and row-keyed rows are stored as released).
+MIN_SGD_CONTAINMENT = 0.99
 EXPECTED_CENSORED = 55
 EXPECTED_TWICE_FILED = 4
 EXPECTED_WITHOUT_ORF = 2
@@ -917,6 +927,228 @@ class ProteinTurnoverChristiano2014Dataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """The record is built inside ``process()``."""
         raise NotImplementedError("the record is built inside process()")
+
+
+# --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+VERIFICATION_NAME = "protein_turnover_christiano2014"
+
+
+def _gate(level: Level, name: str, passed: bool, message: str) -> LevelResult:
+    return LevelResult(level=level, name=name, passed=passed, message=message)
+
+
+def check_keys(records: list[dict[str, Any]], rows: list[ReleaseRow]) -> LevelResult:
+    """L1: every map of every record is keyed by exactly the released rows' keys."""
+    keys = set(stored_keys(rows))
+    maps = [
+        set(phenotype[field])
+        for record in records
+        for phenotype in (
+            record["experiment"]["phenotype"],
+            record["reference"]["phenotype_reference"],
+        )
+        for field in ("degradation_rate", "half_life", "censoring", "n_replicates")
+    ]
+    wrong = sum(1 for held in maps if held != keys)
+    return _gate(
+        Level.L1,
+        "every_released_row_is_one_key",
+        wrong == 0 and len(keys) == EXPECTED_ROWS,
+        f"{len(keys)} released rows (pinned {EXPECTED_ROWS}); {wrong} of {len(maps)} "
+        "stored maps depart from the released key set",
+    )
+
+
+def check_unperturbed(records: list[dict[str, Any]]) -> LevelResult:
+    """L1: the wild-type record carries no perturbation."""
+    perturbed = sum(
+        len(record["experiment"]["genotype"]["perturbations"]) for record in records
+    )
+    return _gate(
+        Level.L1,
+        "wild_type_has_no_perturbation",
+        perturbed == 0,
+        f"{perturbed} perturbations over {len(records)} records",
+    )
+
+
+def check_values_match_release(
+    records: list[dict[str, Any]], rows: list[ReleaseRow]
+) -> LevelResult:
+    """L2: stored rate, half-life and censoring equal the re-read Table S1, cell for cell."""
+    keys = stored_keys(rows)
+    released = {
+        key: (
+            stored_rate(row),
+            stored_half_life_min(row),
+            (Censoring.right if row.censored else Censoring.uncensored).value,
+        )
+        for key, row in zip(keys, rows, strict=True)
+    }
+    mismatched = 0
+    compared = 0
+    for record in records:
+        phenotype = record["experiment"]["phenotype"]
+        for key, expected in released.items():
+            compared += 1
+            censoring = phenotype["censoring"].get(key)
+            stored = (
+                phenotype["degradation_rate"].get(key),
+                phenotype["half_life"].get(key),
+                getattr(censoring, "value", censoring),
+            )
+            mismatched += stored != expected
+    return _gate(
+        Level.L2,
+        "stored_values_equal_table_s1",
+        mismatched == 0 and compared > 0,
+        f"{mismatched} of {compared} (key, rate, half-life, censoring) cells differ "
+        "from the re-read release",
+    )
+
+
+def check_censoring(records: list[dict[str, Any]]) -> LevelResult:
+    """L3: the pinned number of right-censored keys, each with ``ln 2`` over its bound."""
+    censored = 0
+    off_identity = 0
+    for record in records:
+        phenotype = record["experiment"]["phenotype"]
+        for key, state in phenotype["censoring"].items():
+            if getattr(state, "value", state) != Censoring.right.value:
+                continue
+            censored += 1
+            implied = math.log(2) / float(phenotype["half_life"][key])
+            off_identity += not math.isclose(
+                float(phenotype["degradation_rate"][key]), implied, rel_tol=1e-12
+            )
+    return _gate(
+        Level.L3,
+        "censored_half_lives_are_the_printed_bound",
+        censored == EXPECTED_CENSORED * len(records) and off_identity == 0,
+        f"{censored} right-censored keys (pinned {EXPECTED_CENSORED} per record); "
+        f"{off_identity} whose rate is not ln 2 over the stored bound",
+    )
+
+
+def check_half_life_identity(records: list[dict[str, Any]]) -> LevelResult:
+    """L3: ``t1/2 = ln 2 / rate`` within the release's own rounding, every key."""
+    worst = 0.0
+    pairs = 0
+    for record in records:
+        phenotype = record["experiment"]["phenotype"]
+        for key, rate in phenotype["degradation_rate"].items():
+            half_life = float(phenotype["half_life"][key])
+            worst = max(worst, abs(math.log(2) / float(rate) - half_life) / half_life)
+            pairs += 1
+    return _gate(
+        Level.L3,
+        "half_life_is_ln2_over_rate",
+        pairs > 0 and worst <= HALF_LIFE_IDENTITY_TOLERANCE,
+        f"max relative error {worst:.3g} over {pairs} (rate, half-life) pairs "
+        f"(tolerance {HALF_LIFE_IDENTITY_TOLERANCE})",
+    )
+
+
+def check_own_reference(records: list[dict[str, Any]]) -> LevelResult:
+    """L3: the record is its own reference (one wild type, one condition)."""
+    differing = sum(
+        1
+        for record in records
+        if record["reference"]["phenotype_reference"]
+        != record["experiment"]["phenotype"]
+        or record["reference"]["environment_reference"]
+        != record["experiment"]["environment"]
+    )
+    return _gate(
+        Level.L3,
+        "record_is_its_own_reference",
+        differing == 0,
+        f"{differing} of {len(records)} records differ from their reference",
+    )
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 report for a built ``protein_turnover_christiano2014`` store.
+
+    ``verify_protein_dataset`` reads ``phenotype['protein_abundance']`` and cannot see a
+    rate, so the gate is composed here from the shared primitives, as Gupta 2024 does.
+    L2 re-reads the pinned Table S1 from the store's ``raw/`` and compares every stored
+    cell. L4 reads the stored keys against the S288C systematic names: a finding about
+    our genome reference, never a gate.
+    """
+    from torchcell.verification.levels import (
+        l0_structural,
+        l1_count,
+        l2_value_fidelity,
+        l3_convention,
+        validate_by_type_tag,
+    )
+    from torchcell.verification.protein import _l4_containment, _measured_keys
+    from torchcell.verification.runners import _sgd_gene_set, load_records
+
+    root = data_root or _data_root()
+    records = load_records(dataset_root)
+    raw_dir = osp.join(dataset_root, "raw")
+    verify_raw_files(raw_dir, {TABLE_S1_FILENAME: TABLE_S1_SHA256})
+    rows = read_release(osp.join(raw_dir, TABLE_S1_FILENAME))
+
+    report = VerificationReport(
+        dataset_name=VERIFICATION_NAME,
+        provenance=Provenance(
+            source_uri=TABLE_S1_URL,
+            citation_key=CITATION_KEY,
+            sha256=TABLE_S1_SHA256,
+            method=(
+                "pulse SILAC (heavy-lysine chase), dilution-corrected first-order "
+                "degradation rate per minute; one wild-type BY4742 record holding "
+                "every Table S1 row, which is its own reference"
+            ),
+            page="Cell Rep 9:1959; Table S1 (mmc2.xlsx)",
+        ),
+    )
+    report.add(
+        l0_structural((rec["experiment"] for rec in records), validate_by_type_tag)
+    )
+    report.add(l1_count(len(records), EXPECTED_RECORDS))
+    report.add(check_keys(records, rows))
+    report.add(check_unperturbed(records))
+    report.add(
+        l2_value_fidelity(
+            [
+                float(value)
+                for rec in records
+                for field in ("degradation_rate", "half_life")
+                for value in rec["experiment"]["phenotype"][field].values()
+            ],
+            allow_nan=False,
+            minimum=0.0,
+        )
+    )
+    report.add(check_values_match_release(records, rows))
+    report.add(check_half_life_identity(records))
+    report.add(check_censoring(records))
+    report.add(check_own_reference(records))
+    types = {rec["experiment"]["phenotype"]["measurement_type"] for rec in records}
+    report.add(
+        l3_convention(
+            "measurement_type_is_the_stated_assay",
+            types == {MEASUREMENT_TYPE},
+            detail=f"measurement_type values: {sorted(types)}",
+        )
+    )
+    report.add(
+        _l4_containment(
+            _measured_keys(records, "degradation_rate"),
+            _sgd_gene_set(root),
+            MIN_SGD_CONTAINMENT,
+            "gene_containment_sgd",
+        )
+    )
+    return report
 
 
 def main() -> None:

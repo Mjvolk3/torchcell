@@ -1416,6 +1416,28 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="Nat Cell Biol 14:966; Supplementary Table S1",
         ),
     },
+    # Pulse-SILAC turnover of wild-type BY4742: one record holding every Table S1 row,
+    # which is its own reference. ``verify_protein_dataset`` reads protein abundance and
+    # cannot see a rate, so the gate is the loader module's ``verify_build``.
+    "protein_turnover_christiano2014": {
+        "root": "data/torchcell/protein_turnover_christiano2014",
+        "expected_count": 1,
+        "verify_build_module": "torchcell.datasets.scerevisiae.christiano2014",
+        "provenance": Provenance(
+            source_uri=(
+                "https://ars.els-cdn.com/content/image/"
+                "1-s2.0-S2211124714009346-mmc2.xlsx"
+            ),
+            citation_key="christianoGlobalProteomeTurnover2014",
+            sha256="b819e33c2fc84ee5c80c0207925e572131aac009ce13e408e45732162e546252",
+            method=(
+                "pulse SILAC (heavy-lysine chase), dilution-corrected first-order "
+                "degradation rate per minute; one wild-type BY4742 record holding all "
+                "3,772 Table S1 rows (55 right-censored half-lives at >= 100 h)"
+            ),
+            page="Cell Rep 9:1959; Table S1 (mmc2.xlsx)",
+        ),
+    },
     "protein_turnover_lahtvee2017": {
         "root": "data/torchcell/protein_turnover_lahtvee2017",
         "expected_count": 1,

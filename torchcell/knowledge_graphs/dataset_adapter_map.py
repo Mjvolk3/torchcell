@@ -177,6 +177,7 @@ from torchcell.adapters import (
     ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Adapter,
     ProteinSynthesisRateLi2014Adapter,
+    ProteinTurnoverChristiano2014Adapter,
     ProteinTurnoverGupta2024Adapter,
     ProteinTurnoverLahtvee2017Adapter,
     ProteinTurnoverMartinPerez2017Adapter,
@@ -457,6 +458,9 @@ from torchcell.datasets.scerevisiae.brogaard2012 import (
 )
 from torchcell.datasets.scerevisiae.cachera2023 import BetaxanthinCachera2023Dataset
 from torchcell.datasets.scerevisiae.caudal2024 import CaudalPanTranscriptome2024Dataset
+from torchcell.datasets.scerevisiae.christiano2014 import (
+    ProteinTurnoverChristiano2014Dataset,
+)
 from torchcell.datasets.scerevisiae.cooper2010 import AminoAcidCooper2010Dataset
 from torchcell.datasets.scerevisiae.costanzo2016 import (
     DmfCostanzo2016Dataset,
@@ -778,6 +782,7 @@ dataset_adapter_map: dict[type, type] = {
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeTkach2012Dataset: ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
+    ProteinTurnoverChristiano2014Dataset: ProteinTurnoverChristiano2014Adapter,
     ProteinTurnoverLahtvee2017Dataset: ProteinTurnoverLahtvee2017Adapter,
     ProteinTurnoverMartinPerez2017Dataset: ProteinTurnoverMartinPerez2017Adapter,
     ProteomeLahtvee2017Dataset: ProteomeLahtvee2017Adapter,

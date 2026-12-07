@@ -126,3 +126,26 @@ Store size, measured again with the new shape by `experiments/database/scripts/b
 | slice calls | processed bytes | bytes per call | scaled to 418,807 calls |
 |---|---|---|---|
 | 48,000 | 2,423,258 | 50.48 | 0.0211 GB |
+
+## 2026.12.07 - Dev store rebuild and L0-L4 verification (new record shape)
+
+Rebuilt under slurm job 8685 (`--retire-existing --verify`), COMPLETED in 18 s. Store: `$DATA_ROOT/data/torchcell/nucleosome_position_brogaard2012`, 20.7 MB processed (0.0207 GB). Released rows: 418,807 calls (67,543 unique map, 351,264 redundant map). Stored records: 2 (one per map kind), holding 418,807 calls; difference 0, nothing withdrawn. This table replaces the 2026.12.05 one. Every rule is gate-class and passed; no genome-reference finding fires.
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | 2 records validated |
+| L1 | count | observed 2, expected 2 |
+| L1 | one_record_per_map_kind | 2 records over 2 map kinds |
+| L1 | call_count | 418,807 calls as released |
+| L1 | provenance_gaps | no phenotype gaps |
+| L2 | value_fidelity | 837,614 values checked |
+| L2 | released_calls | all stored calls equal released rows, in release order |
+| L3 | map_is_described | build, experiment count, growth phase named on both maps |
+| L3 | reference_map_is_gapped | typed gap on both reference maps |
+| L3 | calls_ascend_within_chromosome | each chromosome once, positions ascending |
+| L3 | provenance_audit | 15 quoted values read back |
+| L4 | unique_map_neighbor_spacing | closest neighbors 107 bp (bound 107 bp) |
+| L4 | redundant_map_ratio_threshold | smallest ratio 0.4 (threshold 0.4) |
+| L4 | unique_map_is_in_redundant_map | 67,543 of 67,543 |
+
+Report: `/scratch/projects/torchcell-scratch/data/torchcell/nucleosome_position_brogaard2012/preprocess/verification_report.json`

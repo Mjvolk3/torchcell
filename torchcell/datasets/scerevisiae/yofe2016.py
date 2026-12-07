@@ -49,6 +49,7 @@ import logging
 import os
 import os.path as osp
 import pickle
+from collections import Counter
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
@@ -413,9 +414,11 @@ def _as_value(cell: object) -> float | None:
 def read_table_s4(path: str | Path) -> list[ReleaseRow]:
     """Parse Table S4 into one ``ReleaseRow`` per released strain.
 
-    The sheet is a one-line title, a header row, then one row per strain. A repeated ORF,
-    a blank ORF or gene, or an intensity cell that is neither numeric nor ``N/D`` raises:
-    the release is one row per ORF with two intensity columns each numeric or ``N/D``.
+    The sheet is a one-line title, a header row, then one row per strain. A fully empty
+    row is skipped (it carries nothing). A repeated ORF, a row with content but a blank
+    ORF, a blank gene, or an intensity cell that is neither numeric nor ``N/D`` raises:
+    the release is one row per ORF, every row naming its ORF and gene, with two intensity
+    columns each numeric or ``N/D``. No identifier is filled in for the release.
     """
     workbook = openpyxl.load_workbook(path, read_only=True, data_only=True)
     sheet = workbook[SHEET_NAME]
@@ -424,16 +427,18 @@ def read_table_s4(path: str | Path) -> list[ReleaseRow]:
     out: list[ReleaseRow] = []
     seen: set[str] = set()
     for raw in rows[2:]:
-        if raw[COL_ORF] in (None, ""):
+        if all(cell in (None, "") for cell in raw):
             continue
+        if raw[COL_ORF] in (None, ""):
+            raise ValueError(f"Table S4 row with content has a blank ORF: {raw!r}")
         orf = str(raw[COL_ORF]).strip()
         if orf in seen:
             raise ValueError(f"Table S4 repeats ORF {orf!r}")
         seen.add(orf)
         gene_cell = raw[COL_GENE]
-        gene = str(gene_cell).strip() if gene_cell not in (None, "") else orf
-        if gene == "":
+        if gene_cell in (None, "") or str(gene_cell).strip() == "":
             raise ValueError(f"Table S4 row {orf!r} has a blank gene")
+        gene = str(gene_cell).strip()
         library_type = str(raw[COL_LIBRARY_TYPE]).strip()
         out.append(
             ReleaseRow(
@@ -753,24 +758,28 @@ def check_values_match_release(
     records: list[dict[str, Any]], rows: list[ReleaseRow]
 ) -> LevelResult:
     """L2: the store is exactly the numeric cells of Table S4, names and values."""
-    # The LMDB key order is not the release order, so compare as sorted multisets.
-    released = sorted(release_cells(rows))
-    stored = sorted(stored_cells(records))
-    differing = sum(1 for a, b in zip(released, stored, strict=False) if a != b) + abs(
-        len(released) - len(stored)
-    )
+    # The LMDB key order is not the release order, so compare as multisets: a released
+    # cell the store lacks is missing, a stored cell the release lacks is unexpected (a
+    # changed value counts once on each side).
+    released = Counter(release_cells(rows))
+    stored = Counter(stored_cells(records))
+    n_missing = sum((released - stored).values())
+    n_unexpected = sum((stored - released).values())
+    n_stored = sum(stored.values())
+    n_released = sum(released.values())
     return LevelResult(
         level=Level.L2,
         name="values_match_table_s4",
-        passed=differing == 0,
+        passed=n_missing == 0 and n_unexpected == 0,
         message=(
-            f"{len(stored)} stored records vs {len(released)} released numeric cells, "
-            f"{differing} differing"
+            f"{n_stored} stored records vs {n_released} released numeric cells: "
+            f"{n_missing} released cells missing, {n_unexpected} stored cells unexpected"
         ),
         details={
-            "n_stored": len(stored),
-            "n_released": len(released),
-            "n_differing": differing,
+            "n_stored": n_stored,
+            "n_released": n_released,
+            "n_missing": n_missing,
+            "n_unexpected": n_unexpected,
         },
     )
 

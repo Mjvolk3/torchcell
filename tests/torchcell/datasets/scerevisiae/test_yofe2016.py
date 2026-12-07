@@ -134,10 +134,24 @@ def test_read_table_s4_refuses_a_repeated_orf(tmp_path: Path) -> None:
         m.read_table_s4(write_raw(tmp_path / "raw", rows))
 
 
-def test_read_table_s4_fills_a_blank_gene_with_the_orf(tmp_path: Path) -> None:
+def test_read_table_s4_refuses_a_blank_gene(tmp_path: Path) -> None:
+    # The release names every gene; a blank is not filled in with the ORF.
     row = ("YCR001W", None, "ER", "ER", "ER", "ER", 5.0, 6.0, "SWAT-GFP")
-    rows = m.read_table_s4(write_raw(tmp_path / "raw", [row]))
-    assert rows[0].gene == "YCR001W"
+    with pytest.raises(ValueError, match="blank gene"):
+        m.read_table_s4(write_raw(tmp_path / "raw", [row]))
+
+
+def test_read_table_s4_refuses_a_row_with_content_and_no_orf(tmp_path: Path) -> None:
+    # A row carrying values is never skipped silently for a missing identifier.
+    row = (None, "ABC1", "ER", "ER", "ER", "ER", 5.0, 6.0, "SWAT-GFP")
+    with pytest.raises(ValueError, match="blank ORF"):
+        m.read_table_s4(write_raw(tmp_path / "raw", [ROWS[0], row]))
+
+
+def test_read_table_s4_skips_only_a_fully_empty_row(tmp_path: Path) -> None:
+    empty: tuple[Any, ...] = (None,) * 9
+    rows = m.read_table_s4(write_raw(tmp_path / "raw", [ROWS[0], empty, ROWS[1]]))
+    assert [r.orf for r in rows] == ["YAL002W", "YAL007C"]
 
 
 def test_read_table_s4_refuses_a_non_numeric_intensity(tmp_path: Path) -> None:
@@ -348,6 +362,39 @@ def test_raw_table_s4_builds_the_whole_release(tmp_path: Path) -> None:
     assert records["YAL005C:" + m.NATIVE_MEASUREMENT_TYPE]["experiment"]["phenotype"][
         "protein_abundance"
     ]["YAL005C"] == pytest.approx(257.07407)
+    # Independent of the loader's parser: read Table S4 straight from the workbook and
+    # check that the store is exactly its numeric intensity cells, name and value.
+    sheet = openpyxl.load_workbook(
+        osp.join(store.raw_dir, m.SI4_FILENAME), read_only=True, data_only=True
+    )[m.SHEET_NAME]
+    body = list(sheet.iter_rows(values_only=True))[2:]
+    assert len(body) == 1759
+    columns = {6: m.GENERIC_MEASUREMENT_TYPE, 7: m.NATIVE_MEASUREMENT_TYPE}
+    released = {
+        (row[0], row[1], row[8], columns[col]): float(row[col])
+        for row in body
+        for col in columns
+        if isinstance(row[col], (int, float))
+    }
+    not_determined = sum(1 for row in body for col in columns if row[col] == "N/D")
+    assert len(released) == 3197
+    assert not_determined == 321
+    assert len(released) + not_determined == 2 * len(body)
+    stored = {cell[:4]: cell[4] for cell in m.stored_cells(m.read_store(store.root))}
+    assert stored == released
+    ledger = (Path(store.preprocess_dir) / "yofe2016_ledger.json").read_text()
+    assert m.YofeLedger.model_validate_json(ledger) == m.YofeLedger(
+        n_release_strains=1759,
+        n_release_cells=3518,
+        n_generic_measured=1629,
+        n_generic_not_determined=130,
+        n_native_measured=1568,
+        n_native_not_determined=191,
+        n_stored_records=3197,
+        n_held_out_not_determined=321,
+        library_counts={"SWAT-GFP": 1441, "SWAT-SP-GFP": 318},
+        n_reference_proteins=1568,
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -411,7 +458,8 @@ def test_verify_build_passes_every_rule_on_a_faithful_store(
     assert results["values_match_table_s4"].details == {
         "n_stored": 5,
         "n_released": 5,
-        "n_differing": 0,
+        "n_missing": 0,
+        "n_unexpected": 0,
     }
     assert results["reference_is_released_native_profile"].details == {
         "n_reference_proteins": 2,
@@ -452,7 +500,32 @@ def test_value_rule_counts_a_changed_value_and_a_missing_record(
     records[0]["experiment"]["phenotype"]["protein_abundance"]["YAL002W"] += 1.0
     result = m.check_values_match_release(records[:-1], rows)
     assert result.passed is False
-    assert result.details == {"n_stored": 4, "n_released": 5, "n_differing": 2}
+    # The changed value is one released cell missing and one stored cell unexpected; the
+    # dropped record is one more released cell missing.
+    assert result.details == {
+        "n_stored": 4,
+        "n_released": 5,
+        "n_missing": 2,
+        "n_unexpected": 1,
+    }
+
+
+def test_value_rule_counts_one_missing_record_once_wherever_it_sorts(
+    store: m.GfpAbundanceYofe2016Dataset,
+) -> None:
+    # A pairwise comparison of sorted lists would misalign every cell after the gap;
+    # the multiset comparison counts the one missing cell once.
+    rows = m.read_table_s4(osp.join(store.root, "raw", m.SI4_FILENAME))
+    first = min(m.release_cells(rows))
+    records = [r for r in _tampered(store) if m.stored_cells([r])[0] != first]
+    result = m.check_values_match_release(records, rows)
+    assert result.passed is False
+    assert result.details == {
+        "n_stored": 4,
+        "n_released": 5,
+        "n_missing": 1,
+        "n_unexpected": 0,
+    }
 
 
 def test_ledger_rule_fails_when_a_record_is_missing(

@@ -302,10 +302,9 @@ def test_the_prototroph_has_an_empty_genotype() -> None:
         (
             "DBY11167",
             "leu2",
-            "gene symbol of an allele designation whose suffix the OCR lost "
-            "(Materials and Methods)",
-            ProvenanceGapReason.deferred_pending_source_review,
-            "the control byte 0x08",
+            "gene symbol of the allele designation 'leu2Δ1' (Materials and Methods)",
+            ProvenanceGapReason.not_reported_by_primary,
+            "names the allele leu2Δ1; the delta marks a deletion allele",
         ),
         (
             "DBY7284",
@@ -333,15 +332,45 @@ def test_an_auxotroph_carries_the_gene_symbol_the_paper_writes(
     assert gap.note is not None and note_part in gap.note
 
 
-def test_the_lost_glyph_is_quoted_and_never_read_back_in() -> None:
-    """The strain quote keeps the OCR's control byte; no stored name carries a delta."""
+def test_the_leu2_allele_is_quoted_from_the_reocr_and_nothing_else_is() -> None:
+    """Owner ruling: the DBY11167 allele alone is pinned to the 300 DPI re-OCR."""
     assert "(MATa leu2\x081)" in module.STRAIN_QUOTE
     assert SOURCED_VALUES["strains"].quote == module.STRAIN_QUOTE
-    dumped = build_genotype("DBY11167").model_dump_json()
-    assert "Δ" not in dumped and "delta" not in dumped
+    assert SOURCED_VALUES["strains"].provenance.source_uri == "paper.md"
+    allele = SOURCED_VALUES["leu2_allele"]
+    assert allele.value == "leu2Δ1"
+    assert allele.quote == (
+        "for leucine limitation, the leucine auxotroph DBY11167 (MATa leu2 $\\Delta$ 1)"
+    )
+    assert (
+        allele.provenance.source_uri == "ocr/mineru-4.2.3-standard-ocr-dpi300/paper.md"
+    )
+    assert allele.provenance.sha256 == (
+        "23d2e419fec2eb7e2a03d4a66bb88586ac66f14ec6813380985a47c52bccb0b6"
+    )
+    reocr = [
+        key
+        for key, value in SOURCED_VALUES.items()
+        if value.provenance.source_uri == module.PAPER_REOCR_MD
+    ]
+    assert reocr == ["leu2_allele"]
+    (perturbation,) = build_genotype("DBY11167").perturbations
+    assert isinstance(perturbation, ReleasedIdentifierPerturbation)
+    assert perturbation.systematic_gene_name == "leu2"
+    assert perturbation.released_kind is None
     gap = module._RELEASED_KIND_GAPS["leu2"]
-    assert gap.resolve_with is not None
-    assert gap.resolve_with.source_uri == "paper.pdf"
+    assert gap.resolve_with is None
+    assert gap.looked_in is not None
+    assert gap.looked_in.source_uri == module.PAPER_REOCR_MD
+    assert gap.looked_in.sha256 == module.PAPER_REOCR_MD_SHA256
+
+
+def test_table_s2_is_held_out_with_its_count_and_legend() -> None:
+    held = SOURCED_VALUES["table_s2_held_out"]
+    assert held.value == 12
+    assert held.provenance.source_uri == "si/si2.md"
+    assert "using yeast growing exponentially in glucose minimal media" in held.quote
+    assert held.note is not None and "names no strain" in held.note
 
 
 # ---- environment ----------------------------------------------------------------- #
@@ -463,9 +492,13 @@ def _all_sourced() -> list[Any]:
 
 
 def test_every_sourced_value_names_a_pinned_mirror_file() -> None:
-    pins = {module.PAPER_MD: module.PAPER_MD_SHA256, module.SI_MD: module.SI_MD_SHA256}
+    pins = {
+        module.PAPER_MD: module.PAPER_MD_SHA256,
+        module.SI_MD: module.SI_MD_SHA256,
+        module.PAPER_REOCR_MD: module.PAPER_REOCR_MD_SHA256,
+    }
     sourced = _all_sourced()
-    assert len(sourced) == 87
+    assert len(sourced) == 89
     for value in sourced:
         assert value.provenance.citation_key == module.CITATION_KEY
         assert value.provenance.sha256 == pins[value.provenance.source_uri]
@@ -486,6 +519,7 @@ def test_every_quote_is_verbatim_in_the_mirrored_ocr_text() -> None:
     for name, pin in (
         (module.PAPER_MD, module.PAPER_MD_SHA256),
         (module.SI_MD, module.SI_MD_SHA256),
+        (module.PAPER_REOCR_MD, module.PAPER_REOCR_MD_SHA256),
     ):
         raw = (library / name).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == pin
@@ -747,6 +781,15 @@ def test_build_writes_the_csv_the_accounting_and_the_quotes(
         },
         "rows_by_strain": {"DBY11069": 10, "DBY11167": 1, "DBY7284": 1},
         "dropped_rows": 0,
+        "held_out": {
+            "table_s2_si4_xls": {
+                "released_profiles": 12,
+                "stored_records": 0,
+                "reason": "the legend names no strain (constitution principle 2: "
+                "an identity the release does not state)",
+                "quote": SOURCED_VALUES["table_s2_held_out"].quote,
+            }
+        },
     }
     quotes = json.loads((preprocess / "sourced_values.json").read_text())
     assert sorted(quotes) == sorted(SOURCED_VALUES)

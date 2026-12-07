@@ -52,17 +52,19 @@ GENOTYPE. ``SOURCED_VALUES["strains"]`` names the three strains. The prototroph 
 reference strain and its records carry an empty genotype. The leucine auxotroph DBY11167
 and the uracil auxotroph DBY7284 each carry one ``ReleasedIdentifierPerturbation`` on
 the gene symbol the paper writes (``leu2``, ``ura3``), with the strain name in
-``strain_label``. No genome or synonym table is consulted. The paper names an allele and
-states no edit, so ``released_kind`` is a typed gap.
+``strain_label`` and the allele designation (``leu2Δ1``, ``ura3-52``) in
+``identifier_kind``. No genome or synonym table is consulted. The paper names each
+allele and does not state what it removes or changes, so ``released_kind`` is a typed
+gap: the delta of ``leu2Δ1`` marks a deletion allele, and ``ReleasedKind.deletion``
+("the gene is deleted") would claim an extent the paper does not state.
 
-AN OCR LOSS, FLAGGED FOR THE OWNER. The MinerU text of the paper (``paper.md``) replaced
-every symbol-font glyph with a control byte, so the leucine strain reads
-``MATa leu2``, the byte 0x08, ``1``: the allele designation is ``leu2``, one lost glyph,
-``1`` (``STRAIN_QUOTE`` keeps the byte). The lost
-glyph is not read back in here. The record stores the gene symbol ``leu2``, which the
-text carries intact, and the ``released_kind`` gap of that perturbation names the lost
-glyph and the file to re-OCR. ``ura3-52`` survived and is carried in
-``identifier_kind``.
+THE LEU2 ALLELE COMES FROM A RE-OCR. The MinerU text of the paper (``paper.md``)
+replaced every symbol-font glyph with a control byte, so the leucine strain reads
+``MATa leu2``, the byte 0x08, ``1`` there (``STRAIN_QUOTE`` keeps the byte, and every
+other paper quote stays pinned to ``paper.md``). By owner ruling, the allele alone is
+quoted from the versioned re-OCR of ``paper.pdf`` (MinerU 4.2.3, image OCR, 300 DPI),
+``ocr/mineru-4.2.3-standard-ocr-dpi300/paper.md``, which prints the glyph as
+the LaTeX command for a capital delta (``SOURCED_VALUES["leu2_allele"]``).
 
 ENVIRONMENT. One ``Media`` per limiting nutrient from SI Table S4 (grams per liter),
 each component sourced to its table row in ``si/si2.md``; the vitamin and mineral mix is
@@ -81,8 +83,11 @@ WHAT THE RELEASE CARRIES THAT IS NOT STORED (counted by
   replicates. It is also the only file with KEGG ids, under partly different metabolite
   spellings, which is why ``target_metabolite_ids`` is a deferred gap.
 - Table S2 (``si4.xls``), 12 batch cultures by 125 compounds of raw ion counts comparing
-  extraction methods: the legend says "yeast growing exponentially in glucose minimal
-  media" and names no strain, so no genotype can be stated.
+  extraction methods: HELD OUT, 12 released profiles. The legend says "using yeast
+  growing exponentially in glucose minimal media" and names no strain, so no genotype
+  can be stated (constitution principle 2: an identity the release does not state).
+  ``SOURCED_VALUES["table_s2_held_out"]`` quotes the legend, and
+  ``release_accounting.json`` counts the held-out profiles.
 - Table S3 (``si5.xls``), 25 condition rows of culture properties (Klett, cell count,
   cell volume, residual nutrient) as average and SD: not metabolite levels.
 """
@@ -154,7 +159,12 @@ PAPER_MD = "paper.md"
 PAPER_MD_SHA256 = "454e2a04122c437665895fcb2ce2b47dacae1a8d3d28a77ae90f2f6e121bf701"
 SI_MD = "si/si2.md"
 SI_MD_SHA256 = "c257fdf93fdf42356d117233f68c5a9a1486ea3a901aa338df334d6e6072b138"
-PAPER_PDF = "paper.pdf"
+#: The versioned re-OCR of ``paper.pdf`` (MinerU 4.2.3, image OCR, 300 DPI), written
+#: beside ``paper.md``. Quoted for the DBY11167 allele only (owner ruling).
+PAPER_REOCR_MD = "ocr/mineru-4.2.3-standard-ocr-dpi300/paper.md"
+PAPER_REOCR_MD_SHA256 = (
+    "23d2e419fec2eb7e2a03d4a66bb88586ac66f14ec6813380985a47c52bccb0b6"
+)
 
 # Supplemental Data Set 2, the one raw file this loader consumes (raw mirror).
 DATASET2_NAME = "si7.txt"
@@ -196,6 +206,10 @@ STRAIN_BY_LIMITATION: dict[str, str] = {
     "uracil": "DBY7284",
 }
 
+#: Table S2 (``si4.xls``, ``Raw_data`` tab): 12 cultures (3 per harvest x solvent
+#: condition) by 125 compounds, held out because the legend names no strain.
+TABLE_S2_HELD_OUT_PROFILES = 12
+
 #: Reference samples each sample is paired to (``SOURCED_VALUES["reference_pairing"]``).
 REFERENCE_SAMPLES_PER_SAMPLE = 2
 CULTURE_PH = 5.0
@@ -215,6 +229,13 @@ _SI = Provenance(
     citation_key=CITATION_KEY,
     sha256=SI_MD_SHA256,
     method="MinerU OCR of the supporting-information PDF (mirrored artifact)",
+)
+_PAPER_REOCR = Provenance(
+    source_uri=PAPER_REOCR_MD,
+    citation_key=CITATION_KEY,
+    sha256=PAPER_REOCR_MD_SHA256,
+    method="MinerU 4.2.3 image OCR of the publisher PDF at 300 DPI (versioned re-OCR "
+    "beside paper.md)",
 )
 
 
@@ -236,6 +257,11 @@ STRAIN_QUOTE = (
     "(MATa); for leucine limitation, the leucine auxotroph DBY11167 (MATa leu2\x081); "
     "and for uracil limitation, the uracil auxotroph DBY7284 (MATa ura3-52)."
 )
+#: The DBY11167 allele, verbatim from the re-OCR (line 43), which keeps the glyph.
+LEU2_ALLELE = "leu2Δ1"
+LEU2_ALLELE_QUOTE = (
+    "for leucine limitation, the leucine auxotroph DBY11167 (MATa leu2 $\\Delta$ 1)"
+)
 
 SOURCED_VALUES: dict[str, SourcedValue] = {
     "strains": _sv(
@@ -243,8 +269,15 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         STRAIN_QUOTE,
         note="carbon = glucose, nitrogen = ammonium, phosphorus = phosphate; the "
         "reference chemostats are phosphate limited, so they are DBY11069. The "
-        "byte 0x08 between 'leu2' and '1' is a glyph the OCR lost; it is not read "
-        "back in, and the stored identifier is the gene symbol 'leu2'",
+        "byte 0x08 between 'leu2' and '1' is a glyph this OCR lost; the allele is "
+        "quoted from the re-OCR in SOURCED_VALUES['leu2_allele']",
+    ),
+    "leu2_allele": SourcedValue(
+        value=LEU2_ALLELE,
+        provenance=_PAPER_REOCR,
+        quote=LEU2_ALLELE_QUOTE,
+        note="the re-OCR writes the glyph paper.md lost as LaTeX '$\\Delta$'; the "
+        "allele designation is leu2, delta, 1",
     ),
     "culture": _sv(
         {"ph": CULTURE_PH, "aerobicity": "aerobic", "mode": "chemostat"},
@@ -303,6 +336,16 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         "300 normalized ion counts have been set to a floor of 300.",
     ),
     "table_s4_units": _si_sv("g/L", "Table S4. Media composition (in grams per liter)"),
+    "table_s2_held_out": _si_sv(
+        TABLE_S2_HELD_OUT_PROFILES,
+        "A two-by-two comparison of cell harvesting method (“MeOH quench” versus "
+        "“filters”) and extraction solvent composition (“MeOH” versus “ACN”) was "
+        "performed, using yeast growing exponentially in glucose minimal media (N = "
+        "3 independent cultures for each condition).",
+        note="Table S2 (si4.xls, Raw_data tab) releases 12 cultures by 125 compounds "
+        "of raw ion counts; the legend names no strain, so no genotype can be stated "
+        "and the 12 profiles are held out (constitution principle 2)",
+    ),
 }
 
 _TEMPERATURE_GAP = ProvenanceGap(
@@ -336,23 +379,18 @@ _RELEASED_KIND_GAPS: dict[str, ProvenanceGap] = {
     ),
     "leu2": ProvenanceGap(
         field="released_kind",
-        reason=ProvenanceGapReason.deferred_pending_source_review,
-        looked_in=_PAPER,
-        resolve_with=Provenance(
-            source_uri=PAPER_PDF,
-            citation_key=CITATION_KEY,
-            method="re-OCR of the publisher PDF that keeps symbol-font glyphs",
-        ),
-        note="the paper calls DBY11167 a leucine auxotroph and names an allele of "
-        "leu2; paper.md reads 'leu2', the control byte 0x08, '1', so one glyph of "
-        "the allele designation was lost by the OCR and neither the designation "
-        "nor what it says about the edit is stored",
+        reason=ProvenanceGapReason.not_reported_by_primary,
+        looked_in=_PAPER_REOCR,
+        note="the paper calls DBY11167 a leucine auxotroph and names the allele "
+        "leu2Δ1; the delta marks a deletion allele, and the paper does not state "
+        "what it removes (the whole gene or a segment), which released_kind "
+        "'deletion' would claim",
     ),
 }
 _IDENTIFIER_KINDS: dict[str, str] = {
     "ura3": "gene symbol of the allele designation 'ura3-52' (Materials and Methods)",
-    "leu2": "gene symbol of an allele designation whose suffix the OCR lost "
-    "(Materials and Methods)",
+    "leu2": f"gene symbol of the allele designation '{LEU2_ALLELE}' (Materials and "
+    "Methods)",
 }
 #: The gene symbol each auxotrophic strain's allele designation is written on.
 AUXOTROPHY_GENE: dict[str, str] = {"DBY11167": "leu2", "DBY7284": "ura3"}
@@ -909,6 +947,15 @@ class MetabolomeBoer2010Dataset(ExperimentDataset):
                 for strain in sorted(set(STRAIN_BY_LIMITATION.values()))
             },
             "dropped_rows": 0,
+            "held_out": {
+                "table_s2_si4_xls": {
+                    "released_profiles": TABLE_S2_HELD_OUT_PROFILES,
+                    "stored_records": 0,
+                    "reason": "the legend names no strain (constitution principle "
+                    "2: an identity the release does not state)",
+                    "quote": SOURCED_VALUES["table_s2_held_out"].quote,
+                }
+            },
         }
         out = osp.join(self.preprocess_dir, "release_accounting.json")
         with open(out, "w") as handle:

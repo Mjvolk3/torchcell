@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -569,6 +570,12 @@ def test_the_deposited_release_reproduces_the_counts_and_table_2() -> None:
         rows = g.read_release(path)
         g.check_release(spec, rows)
         by_key[spec.key] = {row.name: row for row in rows}
+        # Rows with a death rate that share an ORF in their file: every one is stored,
+        # each carrying a replicate_id (S1: YEL027W twice; S2: eight ORFs twice).
+        rated = [row for row in rows if row.has_death_rate]
+        occurrences = Counter(g.stored_orf(row.orf) for row in rated)
+        shared = sum(1 for row in rated if occurrences[g.stored_orf(row.orf)] > 1)
+        assert shared == {"30-50": 2, "37-50": 16}[spec.key]
     # The paper's Table 2 prints these death rates for the two experiments.
     table_2 = {
         "PFK1": ("-28.98", "-29.39"),

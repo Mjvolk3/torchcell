@@ -55,13 +55,18 @@ ACCOUNTING (counted from the files, asserted at build time).
 - released rows: 3,875 + 3,910 = 7,785.
 - stored records: 3,548 + 3,669 = 7,217, every row whose ``Death Rate`` is a number.
 - held out: 327 + 241 = 568 rows whose ``Death Rate`` cell is ``n/a``. The release
-  states no phenotype value for them (160 rows per file have no barcode count at
-  0 min at all), so there is no measurement to store; each is listed in
-  ``preprocess/dropped_records.json`` under ``death_rate_not_released``.
+  states no death rate for them, so there is no phenotype value to store; each is
+  listed in ``preprocess/dropped_records.json`` under ``death_rate_not_released``.
+  160 rows per file have no 0-min barcode frequency (the denominator of every ratio);
+  the other 167 (S1) and 81 (S2) carry a 0-min frequency, and all but 11 S2 rows carry
+  some released frequency, a column this loader stores for no row (NOT STORED below).
 - duplicates the release carries are stored, never collapsed: Dataset S1 lists
-  ``YEL027W`` twice (as ``TFP3`` and as ``CUP5``), Dataset S2 repeats seven ORFs with a
-  death rate in two identical rows each. Rows that share an ORF within a file carry
-  ``replicate_id`` = the file and the row's position in it, so they stay distinct.
+  ``YEL027W`` twice (as ``TFP3`` and as ``CUP5``); Dataset S2 lists eight ORFs with a
+  death rate twice each, seven as byte-identical rows and ``YML009c`` / ``YML009C``
+  differing only in the ORF's case (a ninth, ``YNL096C``, is repeated with no death
+  rate and held out). Rows that share an ORF within a file (2 records in S1, 16 in S2)
+  carry ``replicate_id`` = the file and the row's position in it, so they stay
+  distinct.
 
 NOT STORED (columns): the six barcode frequencies, the 0-min barcode count, the 0-min
 theoretical colony count, ``R-squared`` and the ``Significant`` flag (the paper's

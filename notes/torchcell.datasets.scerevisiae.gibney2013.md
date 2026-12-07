@@ -25,7 +25,7 @@ Counts: Datasets S1 + S2 release 3,875 + 3,910 = 7,785 rows; 7,217 stored (one p
 | L3 | environment_perturbed | 7217 carry no environmental edit, as declared | gate |
 | L3 | compound_identity, media_compound_identity, media_membership | 50519 media compound refs with structure identifier; 7217 on one shared MEDIA_LIBRARY medium | gate |
 | L1 | canonical_gene_names | 1 gene with conflicting spellings (2 records); 48 systematic names not current; 44 common names resolve elsewhere | finding |
-| L4 | gene_containment_sgd | 0.987 of 3684 genes are S288C reference genes | gate (>= 0.9) |
+| L4 | gene_containment_sgd | 0.987 of 3684 genes are S288C reference genes (>= 0.9) | finding |
 | L4 | current_genome_genes | 48 systematic names absent from the current genome over 97 records | finding |
 
 Genome-reference rows are findings, reported and never gated; the released names are stored as released.

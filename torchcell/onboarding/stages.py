@@ -30,6 +30,13 @@ from torchcell.candidates.verdict import BlockedKind, CandidateVerdict, GateResu
 from torchcell.literature.capture import capture_by_doi
 from torchcell.literature.zotero import ZoteroLibrary
 from torchcell.onboarding.config import PipelineConfig
+from torchcell.onboarding.evidence import (
+    lead_blockers,
+    load_evidence,
+    render,
+    unanswered_leads,
+    unanswered_message,
+)
 from torchcell.onboarding.registrar import discover, register
 from torchcell.onboarding.state import Candidate, CandidateRun, StageName, StatusTag
 from torchcell.onboarding.supplements import check_supplements, key_dir_for_doi
@@ -73,6 +80,10 @@ class CheckResult(BaseModel):
     ``blockers`` and ``tags`` are set only by a stage's ``precondition`` or ``audit``:
     each blocker is one thing the owner must clear, and a result that carries any
     blocks the stage instead of sending the message back into a session.
+
+    ``ask_session`` is set only by an audit: the message goes back into the session
+    once before its outcome stands; if the session's next outcome still draws it,
+    the blockers are merged as usual.
     """
 
     ok: bool
@@ -80,6 +91,7 @@ class CheckResult(BaseModel):
     waiting: bool = False
     blockers: list[str] = Field(default_factory=list)
     tags: list[StatusTag] = Field(default_factory=list)
+    ask_session: bool = False
 
 
 Check = Callable[[CandidateRun], CheckResult]
@@ -150,6 +162,8 @@ class Stage(BaseModel):
         text = text.format(**fields)
         if self.name is StageName.pr:
             text += pinned(PR_TEMPLATE)
+        if self.name is StageName.gate:
+            text += render(load_evidence(c.slug))
         return text
 
 
@@ -568,6 +582,32 @@ def audit_gate(run: CandidateRun, config: PipelineConfig) -> CheckResult:
     )
 
 
+def audit_gate_leads(run: CandidateRun, config: PipelineConfig) -> CheckResult:
+    """:func:`audit_gate`, then the evidence-sweep leads a no-data block leaves open.
+
+    A ``blocked`` outcome tagged ``no-per-record-data`` must name every lead of the
+    candidate's sweep (:mod:`torchcell.onboarding.evidence`) in its blockers. One
+    that does not is sent back to the session with the open leads; if the session
+    answers again without naming them, they join the blockers for the owner. With
+    no sweep recorded there is nothing to hold the outcome to.
+    """
+    found = audit_gate(run, config)
+    sweep = load_evidence(run.candidate.slug)
+    outcome = run.stages[StageName.gate].outcome
+    if sweep is None or outcome is None:
+        return found
+    open_leads = unanswered_leads(sweep, outcome)
+    if not open_leads:
+        return found
+    return CheckResult(
+        ok=False,
+        message=unanswered_message(open_leads),
+        blockers=found.blockers + lead_blockers(open_leads),
+        tags=list(dict.fromkeys([*found.tags, StatusTag.needs_owner_decision])),
+        ask_session=True,
+    )
+
+
 def store_size_decision(run: CandidateRun, config: PipelineConfig) -> CheckResult:
     """Block every class whose estimated store exceeds ``config.max_store_gb``.
 
@@ -932,7 +972,7 @@ STAGES: tuple[Stage, ...] = (
         max_turns=80,
         check=check_gate,
         check_blocked=True,
-        audit=audit_gate,
+        audit=audit_gate_leads,
     ),
     Stage(name=StageName.raw, kind="model", max_turns=80, check=check_raw),
     Stage(

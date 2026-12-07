@@ -896,3 +896,51 @@ def test_loader_check_runs_the_registry_tests_with_the_loader_imported(
     assert stages_module.check_loader(run) == CheckResult(
         ok=True, message="loader and registry tests pass"
     )
+
+
+def test_the_gate_prompt_ends_with_the_evidence_sweep(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.onboarding.evidence import (
+        AggregatorCheck,
+        EvidenceSweep,
+        Lead,
+        RowCheck,
+        evidence_path,
+    )
+
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    gate = next(s for s in STAGES if s.name is StageName.gate)
+    assert gate.prompt(make_run(), CONFIG).endswith(
+        "No evidence sweep is recorded for this candidate.\n"
+    )
+    raw = next(s for s in STAGES if s.name is StageName.raw)
+    assert "Evidence sweep" not in raw.prompt(make_run(), CONFIG)
+    path = evidence_path("albert2018")
+    assert path == tmp_path / "torchcell-onboarding/albert2018/evidence.json"
+    path.parent.mkdir(parents=True)
+    lead = Lead(id="EV1", kind="table", name="si/si3.xlsx", detail="6,271 rows {x}")
+    sweep = EvidenceSweep(
+        slug="albert2018",
+        row_name="Albert 2018 (eQTL)",
+        doi="d",
+        citation_key="k",
+        swept_at="2026-12-07T00:00:00+00:00",
+        mirror_fingerprint="0" * 64,
+        files=[],
+        accessions=[],
+        urls=[],
+        aggregator=AggregatorCheck(pmid="1", pmid_source="cache", yp_pin="a" * 40),
+        row_check=RowCheck(
+            row_author="albert", row_year="2018", key_author="albert",
+            key_year="2018", title="T", matches=True,
+        ),
+        leads=[lead],
+        budget_s=150.0,
+        network_s=1.0,
+        wall_s=1.0,
+    )  # fmt: skip
+    path.write_text(sweep.model_dump_json())
+    text = gate.prompt(make_run(), CONFIG)
+    assert text.rstrip().endswith("- EV1 [table] `si/si3.xlsx`: 6,271 rows {x}")
+    assert "names every lead it lists by id" in text

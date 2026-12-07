@@ -96,6 +96,7 @@ def context(
         free_gb=lambda: 100.0,
         root_free_gb=lambda: 100.0,
         schema_records=lambda: [],
+        evidence=lambda run: "evidence sweep: 0 leads",
     )
 
 
@@ -156,14 +157,16 @@ def test_every_step_reaches_the_ledger_with_the_pipeline_commit(
         ("mirror", "check", "prepare"),
         ("mirror", "check", "passed"),
         ("mirror", "stage_end", "passed"),
+        ("gate", "check", "prepare"),
         ("gate", "session", "success"),
         ("gate", "check", "passed"),
         ("gate", "stage_end", "passed"),
     ]
+    assert events[3].message == "evidence sweep: 0 leads"
     assert {e.pipeline_commit for e in events} == {"abc123def"}
     assert all(e.pipeline_dirty for e in events)
     assert len({e.run_id for e in events}) == 1
-    session = events[3]
+    session = events[4]
     assert (session.cache_read_tokens, session.cache_write_tokens) == (90, 10)
     assert len(session.prompt_sha256) == 64 and session.model == "claude-sonnet-5-5"
     assert session.transcript.endswith("albert2018/gate-1.jsonl")
@@ -324,6 +327,7 @@ def test_run_batch_starts_a_candidate_once_it_becomes_resumable_and_then_returns
         free_gb=lambda: 100.0,
         root_free_gb=lambda: 100.0,
         schema_records=lambda: [],
+        evidence=lambda run: "evidence sweep: 0 leads",
     )
     reported: list[str] = []
     orchestrator.run_batch(
@@ -405,6 +409,7 @@ def rotation(runner: FakeRunner, used: dict[str, float]) -> orchestrator.Context
         free_gb=lambda: 100.0,
         root_free_gb=lambda: 100.0,
         schema_records=lambda: [],
+        evidence=lambda run: "evidence sweep: 0 leads",
         accounts=AccountPool(
             budgets,
             lambda name: {
@@ -669,6 +674,7 @@ def test_an_audit_turns_a_done_session_into_a_blocked_stage_listing_every_blocke
     ]
     assert record.check_message == "; ".join(record.outcome.blockers)
     assert [(e.kind, e.status) for e in read_events() if e.stage == "gate"] == [
+        ("check", "prepare"),
         ("session", "success"),
         ("check", "audit"),
         ("stage_end", "blocked"),
@@ -729,6 +735,7 @@ def test_a_blocked_gate_without_a_current_verdict_is_sent_back_to_write_one(
     assert "no verdict at k.json; run the gate" in runner.calls[1]["prompt"]
     assert runner.calls[1]["resume"] == "s1"
     assert [(e.kind, e.status) for e in read_events() if e.stage == "gate"] == [
+        ("check", "prepare"),
         ("session", "success"),
         ("check", "failed"),
         ("session", "success"),
@@ -772,3 +779,117 @@ def test_the_loader_prompt_carries_the_digest_without_the_own_branch(
     prompt = runner.calls[0]["prompt"]
     assert "   - ReleasedKind +rnai_knockdown (enum_member_added): #1309\n" in prompt
     assert "own_member" not in prompt
+
+
+NODATA = {
+    "status": "blocked",
+    "summary": "nothing per record",
+    "blocker_tags": ["no-per-record-data"],
+}
+
+
+def lead_audit_stage() -> Stage:
+    """The real gate audit over a verdict-less run, with an always-passing check."""
+    return Stage(
+        name=StageName.gate,
+        kind="model",
+        max_turns=5,
+        check=lambda run: CheckResult(ok=True, message="validated"),
+        audit=stages.audit_gate_leads,
+    )
+
+
+def save_sweep(leads: list[tuple[str, str]]) -> None:
+    """An evidence.json for albert2018 holding the given (id, name) leads."""
+    from torchcell.onboarding.evidence import (
+        AggregatorCheck,
+        EvidenceSweep,
+        Lead,
+        RowCheck,
+        evidence_path,
+    )
+
+    sweep = EvidenceSweep(
+        slug="albert2018",
+        row_name="Albert 2018 (eQTL)",
+        doi="d",
+        citation_key="k",
+        swept_at="2026-12-07T00:00:00+00:00",
+        mirror_fingerprint="0" * 64,
+        files=[],
+        accessions=[],
+        urls=[],
+        aggregator=AggregatorCheck(pmid=None, pmid_source="x", yp_pin="a" * 40),
+        row_check=RowCheck(
+            row_author="albert", row_year="2018", key_author="albert",
+            key_year="2018", title=None, matches=True,
+        ),
+        leads=[Lead(id=i, kind="table", name=n, detail="d") for i, n in leads],
+        budget_s=150.0,
+        network_s=0.0,
+        wall_s=0.0,
+    )  # fmt: skip
+    path = evidence_path("albert2018")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(sweep.model_dump_json())
+
+
+def test_a_no_data_block_that_skips_a_lead_goes_back_to_the_session_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        (fake_stages({StageName.mirror: [True]})[0], lead_audit_stage()),
+    )
+    save_sweep([("EV1", "si/si3.xlsx"), ("EV2", "GSE1")])
+    first = {**NODATA, "blockers": ["EV2 is raw reads only"]}
+    second = {**NODATA, "blockers": ["EV1 is a plasmid design table", "EV2 raw reads"]}
+    runner = FakeRunner([result(first), result(second)])
+    run = orchestrator.advance(make_run(), context(runner))
+    record = run.stages[StageName.gate]
+    assert record.status is StageStatus.blocked and record.outcome is not None
+    assert record.outcome.blockers == second["blockers"]
+    assert record.outcome.blocker_tags == [StatusTag.no_per_record_data]
+    assert len(runner.calls) == 2 and runner.calls[1]["resume"] == "s1"
+    asked = runner.calls[1]["prompt"]
+    assert "- EV1 [table] `si/si3.xlsx`: d" in asked and "EV2 [" not in asked
+
+
+def test_leads_still_open_after_one_answer_become_blockers_for_the_owner(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        (fake_stages({StageName.mirror: [True]})[0], lead_audit_stage()),
+    )
+    save_sweep([("EV1", "si/si3.xlsx")])
+    silent = {**NODATA, "blockers": ["no per-record values anywhere"]}
+    runner = FakeRunner([result(silent), result(silent)])
+    run = orchestrator.advance(make_run(), context(runner))
+    record = run.stages[StageName.gate]
+    assert len(runner.calls) == 2 and record.status is StageStatus.blocked
+    assert record.outcome is not None
+    assert record.outcome.blockers == [
+        "evidence lead EV1 not ruled out by the gate session: table `si/si3.xlsx` (d)",
+        "no per-record values anywhere",
+    ]
+    assert record.outcome.blocker_tags == [
+        StatusTag.needs_owner_decision,
+        StatusTag.no_per_record_data,
+    ]
+
+
+def test_without_a_sweep_a_no_data_block_stands(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        (fake_stages({StageName.mirror: [True]})[0], lead_audit_stage()),
+    )
+    runner = FakeRunner([result({**NODATA, "blockers": ["nothing"]})])
+    run = orchestrator.advance(make_run(), context(runner))
+    assert len(runner.calls) == 1
+    assert run.stages[StageName.gate].status is StageStatus.blocked

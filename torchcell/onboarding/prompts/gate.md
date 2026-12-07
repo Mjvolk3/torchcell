@@ -64,6 +64,11 @@ inventory the release from the paper and the public deposits. Return `blocked`
 with `needs-manual-download` only when the per-record values, or a value the gate
 needs, live in that supplement; name its URL and the mirror folder in the blocker.
 
+The "Evidence sweep" section at the end of this prompt is what code found in the
+mirror, the deposits and YeastPhenome before you started. A `blocked` result
+tagged `no-per-record-data` names every lead it lists by id (`EV1`, ...) in a
+blocker, with why that lead holds no per-record values.
+
 Return `done` when the verdict is committed and its outcome is admissible or
 admissible with gaps. Return `blocked` when the verdict is refused or blocked,
 with one `blockers` entry and one tag for EVERY gate that fails and every file

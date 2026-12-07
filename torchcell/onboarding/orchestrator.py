@@ -30,6 +30,7 @@ from torchcell.onboarding import stages as stage_defs
 from torchcell.onboarding.accounts import AccountPool
 from torchcell.onboarding.claude import ClaudeResult, poll_account, run_claude
 from torchcell.onboarding.config import OcrConfig, PipelineConfig
+from torchcell.onboarding.evidence import ensure_evidence
 from torchcell.onboarding.paper_ocr import ensure_mirrored as ensure_mirrored_default
 from torchcell.onboarding.run_ledger import (
     append_event,
@@ -91,6 +92,7 @@ class Context:
         free_gb: Callable[[], float] | None = None,
         root_free_gb: Callable[[], float] | None = None,
         schema_records: Callable[[], list[OpenRecord]] = open_schema_records,
+        evidence: Callable[[CandidateRun], str] | None = None,
     ):
         """Stamp the invocation with a run id and the pipeline's git state.
 
@@ -117,6 +119,13 @@ class Context:
             lambda: shutil.disk_usage(os.environ["DATA_ROOT"]).free / 1e9
         )
         self.root_free_gb = root_free_gb or (lambda: shutil.disk_usage("/").free / 1e9)
+        self.evidence = evidence or (
+            lambda run: ensure_evidence(
+                run,
+                library_root=stage_defs.mirror_root(),
+                raw_root=stage_defs.raw_root(),
+            )
+        )
         self.gate = LaunchGate(config.limits.launch_interval_s, sleep)
         self.commit, self.dirty = pipeline or git_head(PIPELINE_CHECKOUT)
         self.run_id = f"{now()}-{self.commit[:8]}"
@@ -271,6 +280,9 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         log("check", status="passed" if first.ok else "failed", message=first.message)
         if first.ok:
             return finish(StageStatus.passed)
+    if stage.name is StageName.gate and not record.session_id:
+        # The sweep the gate prompt carries; redone when the mirror changed.
+        log("check", status="prepare", message=prepare(ctx.evidence, run))
     schema: dict[str, Any] = StageOutcome.model_json_schema()
     model = ctx.config.models[stage.name]
     lean = ctx.config.lean(stage.name)
@@ -288,6 +300,7 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         prompt += "\n\nThe check's output:\n\n" + record.check_message
     wait_s = limits.rate_limit_backoff_s
     waits_this_call = 0
+    asked = False
     while record.attempts < limits.max_attempts:
         free_gb = ctx.free_gb()
         if free_gb < ctx.config.min_free_gb:
@@ -389,6 +402,18 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         if stage.audit is not None:
             found = audited(stage.audit, run, ctx.config)
             log("check", status="audit", attempt=record.attempts, message=found.message)
+            if (
+                found.ask_session
+                and not asked
+                and record.attempts < limits.max_attempts
+            ):
+                # Once per call: the session answers the audit before its outcome
+                # stands; a second outcome that draws it takes the blockers.
+                asked = True
+                record.status = StageStatus.failed
+                save_run(run)
+                prompt = retry_prompt(found.message)
+                continue
             if found.blockers:
                 record.outcome = record.outcome.with_blockers(
                     found.blockers, found.tags

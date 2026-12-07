@@ -2650,6 +2650,49 @@ def test_the_rpkm_families_are_registered_under_their_experiment_types() -> None
     )
 
 
+def test_ribosome_profiling_parent_is_field_less_and_holds_the_rpkm_leaf() -> None:
+    """Owner ruling 2026-12-07: one ribosome-profiling parent, leaves by released
+    quantity. The parent is a direct child of ``Phenotype`` with no field of its own
+    and never a union member; the RPKM leaf is its direct child; the matched mRNA
+    library is an RNA-seq leaf and not under it.
+    """
+    parent = s.RibosomeProfilingPhenotype
+    leaf = s.RibosomeFootprintPhenotype
+    assert parent.__bases__[0] is s.Phenotype
+    assert set(parent.model_fields) == set(s.Phenotype.model_fields)
+    assert leaf.__bases__[0] is parent
+    assert [c.__name__ for c in parent.__subclasses__()] == [leaf.__name__]
+    assert leaf.model_fields["label_name"].default == "footprint_rpkm"
+    members = typing.get_args(s.PhenotypeType)
+    assert parent not in members
+    assert leaf in members
+    assert not issubclass(s.RNASeqRPKMExpressionPhenotype, parent)
+    assert parent.__annotations__ == {}
+    assert "__annotations__" in vars(parent)
+    with pytest.raises(ValidationError, match="must be a class attribute"):
+        parent(graph_level="node", label_name="graph_level")
+
+
+def test_rnaseq_rpkm_leaf_is_a_self_contained_sibling_of_the_served_tpm_leaf() -> None:
+    """Owner ruling 2026-12-07: the RPKM release is a unit sibling of the served TPM
+    leaf, which this branch leaves a direct child of ``Phenotype``. The sibling
+    declares its own fields, so a later RNA-seq parent is a change of base only.
+    """
+    rpkm = s.RNASeqRPKMExpressionPhenotype
+    tpm = s.RNASeqExpressionPhenotype
+    assert tpm.__bases__[0] is s.Phenotype
+    assert rpkm.__bases__[0] is s.Phenotype
+    assert not issubclass(tpm, rpkm)
+    own = set(rpkm.model_fields) - set(s.Phenotype.model_fields)
+    assert own == {
+        "expression_rpkm",
+        "rna_selection",
+        "measurement_type",
+        "replicate_id",
+    }
+    assert own <= set(rpkm.__annotations__)
+
+
 # --- end #1519 ---
 
 

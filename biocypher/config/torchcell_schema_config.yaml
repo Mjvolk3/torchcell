@@ -1076,6 +1076,9 @@ fitness contrast phenotype:
 # no TPM and no counts, with the mRNA enrichment (`rna_selection`) typed beside it
 # because the enrichment biases the abundance. Each per-gene dict serializes to a JSON
 # string, the multi-valued phenotype convention; every property is named by its field.
+# `ribosome footprint phenotype` is the RPKM leaf of the pydantic parent
+# RibosomeProfilingPhenotype (owner ruling 2026-12-07), which is not a graph class, as
+# TwoChannelMicroarrayExpressionPhenotype is not: a record is always one of its leaves.
 ribosome footprint phenotype:
     is_a: phenotypic feature
     represented_as: node

@@ -4,7 +4,7 @@
   "date": "2026-12-06",
   "pr": 1522,
   "author_kind": "agent",
-  "base_commit": "5c5d1025197dc9f3db537084dad9d5b741afea25",
+  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -144,7 +144,20 @@
         "additive_leaf"
       ],
       "fingerprint_before": null,
-      "fingerprint_after": "693616f60ac26415136b26805f0921227d2b10b1a2b76cfc21244b567b1828ad",
+      "fingerprint_after": "59992fc094046a9d10e17ecbd9fb67f49ff568881c8892975c43cad134a5bdaa",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RibosomeProfilingPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "908a735021267848da5b4f27db59cf6dbfba3f750ca83b5e3484cf8dff112a35",
       "impact": "stale",
       "reasons": [
         "new symbol"
@@ -164,7 +177,7 @@
       ]
     }
   ],
-  "correctness_argument": "Weinberg 2016 (Cell Rep 14:1787, GEO GSE75897) releases five per-gene RPKM tables from one BY4741 YPD culture: one ribosome-protected-fragment library (5,295 genes) and four RNA-seq libraries that differ only in mRNA enrichment (5,293 genes each), 26,467 values, counted from the mirrored files. No served class can hold either quantity (candidate gate G5, issue #1519). ProteinSynthesisRatePhenotype is a rate in molecules per generation or hour and requires a rate unit; a footprint density in RPKM is the measurement before that scaling and the paper releases no rate table. RNASeqExpressionPhenotype requires expression_tpm, and the release prints RPKM with no TPM and no counts; storing RPKM under a field named TPM would misstate the unit, and rescaling to TPM in the loader would store a value the authors did not release. The change is purely additive: two new leaf families (phenotype, experiment, reference each) and their registry entries. No existing class, field, validator or enum member changes, so no stored record serializes differently. Placement follows the physical measurement: ribosome-protected fragments and the transcript pool are different libraries, hence two leaves, and their ratio (translation efficiency, Equation S6) is derived by the consumer. The RNA-seq RPKM leaf is a sibling of RNASeqExpressionPhenotype (same technology, diverging in the released unit) with the conversion written in its docstring: tpm = 1e6 * rpkm / sum(rpkm). It is not made for one thin source: Choe 2019 (E. coli, Supplementary Data 6 and 7) releases RNA-seq and Ribo-seq as RPKM only and is held out of the store today for the same missing classes.",
+  "correctness_argument": "Weinberg 2016 (Cell Rep 14:1787, GEO GSE75897) releases five per-gene RPKM tables from one BY4741 YPD culture: one ribosome-protected-fragment library (5,295 genes) and four RNA-seq libraries that differ only in mRNA enrichment (5,293 genes each), 26,467 values, counted from the mirrored files. No served class can hold either quantity (candidate gate G5, issue #1519). ProteinSynthesisRatePhenotype is a rate in molecules per generation or hour and requires a rate unit; a footprint density in RPKM is the measurement before that scaling and the paper releases no rate table. RNASeqExpressionPhenotype requires expression_tpm, and the release prints RPKM with no TPM and no counts; storing RPKM under a field named TPM would misstate the unit, and rescaling to TPM in the loader would store a value the authors did not release. The change is purely additive: two new leaf families (phenotype, experiment, reference each) and their registry entries. No existing class, field, validator or enum member changes, so no stored record serializes differently. Placement follows the physical measurement: ribosome-protected fragments and the transcript pool are different libraries, hence two leaves, and their ratio (translation efficiency, Equation S6) is derived by the consumer. The owner ruled on the arrangement on 2026-12-07 (schema audit findings Q1 and P6): footprints and the matched mRNA library stay in separate leaves; the footprint leaf sits under a new abstract parent, RibosomeProfilingPhenotype, with siblings by released quantity, as TwoChannelMicroarrayExpressionPhenotype has (record 2026-10-12-two-channel-microarray-parent-and-ratio-leaf). RibosomeFootprintPhenotype is its RPKM leaf; an integer-count release (McManus 2014, pull request #1389) adds a count leaf beside it. The parent declares no field and is never a union member or a graph class, so the leaf's fields and serialization are those it had as a direct child of Phenotype. The RNA-seq RPKM leaf is a sibling of RNASeqExpressionPhenotype (same technology, diverging in the released unit) with the conversion written in its docstring: tpm = 1e6 * rpkm / sum(rpkm). The same ruling: an RNA-seq release with no TPM is stored in the unit it releases and converted at model time, and RNA-seq becomes a parent with unit siblings. This change adds the sibling only; the served RNASeqExpressionPhenotype is not re-parented or changed here. The RPKM leaf declares all of its fields itself, so placing it under an RNA-seq parent later is a change of base class that moves no field. Pull requests #1389, #1303, #1300 and #1304 depend on these two decisions. It is not made for one thin source: Choe 2019 (E. coli, Supplementary Data 6 and 7) releases RNA-seq and Ribo-seq as RPKM only and is held out of the store today for the same missing classes.",
   "measurement_type_decision": true,
   "source_quotes": [
     {
@@ -249,6 +262,14 @@
     {
       "alternative": "One 'read density in RPKM' leaf with a library-type field for both the RPF and the RNA-seq tables",
       "why_rejected": "Two different physical measurements would share one label; the schema places a different technology in its own leaf."
+    },
+    {
+      "alternative": "Introduce the RNA-seq parent now and re-parent the served RNASeqExpressionPhenotype under it",
+      "why_rejected": "The owner ruling of 2026-12-07 keeps the served leaf untouched in this change; re-parenting a served class is its own change with its own record."
+    },
+    {
+      "alternative": "One ribosome-profiling leaf holding the footprint value and an optional matched mRNA value (the shape of pull request #1389's RibosomeProfilingTranslationPhenotype)",
+      "why_rejected": "The owner ruling of 2026-12-07 places footprints and the matched mRNA library in separate leaves: they are different libraries, and Weinberg 2016 releases four mRNA libraries against one footprint library, which one paired record cannot hold."
     }
   ],
   "served_release": "2026.10.17-4295f7ca",
@@ -460,6 +481,7 @@
         "RibosomeFootprintExperiment",
         "RibosomeFootprintExperimentReference",
         "RibosomeFootprintPhenotype",
+        "RibosomeProfilingPhenotype",
         "_check_rpkm"
       ]
     }

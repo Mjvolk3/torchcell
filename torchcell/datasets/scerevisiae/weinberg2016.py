@@ -29,10 +29,16 @@ the 26,467 values, zeros included. Nothing is dropped, merged or renamed.
 
 TWO CLASSES, BY PHYSICAL MEASUREMENT.
 
-- ``RibosomeFootprintWeinberg2016Dataset`` (``RibosomeFootprintPhenotype``): the RPF
-  table, 1 record, 5,295 genes.
-- ``RnaSeqRpkmWeinberg2016Dataset`` (``RNASeqRPKMExpressionPhenotype``): the four
-  RNA-seq tables, 4 records of 5,293 genes each, told apart by ``rna_selection``.
+- ``RibosomeFootprintWeinberg2016Dataset`` (``RibosomeFootprintPhenotype``, the RPKM
+  leaf of the abstract ``RibosomeProfilingPhenotype``): the RPF table, 1 record,
+  5,295 genes.
+- ``RnaSeqRpkmWeinberg2016Dataset`` (``RNASeqRPKMExpressionPhenotype``, the RPKM
+  sibling of the served TPM leaf): the four RNA-seq tables, 4 records of 5,293 genes
+  each, told apart by ``rna_selection``.
+
+Owner ruling, 2026-12-07: footprints and the matched mRNA libraries stay in separate
+leaves, and each release is stored in the unit it prints (RPKM here); a conversion to
+TPM happens at model time.
 
 Translation efficiency ("TE = RPF RPKM / mRNA RPKM", Equation S6) and initiation
 efficiency are derived from these two and are not released per gene, so neither is

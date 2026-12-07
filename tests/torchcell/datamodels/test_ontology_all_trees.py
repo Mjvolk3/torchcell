@@ -77,8 +77,10 @@ from torchcell.verification.sourced import ProvenanceGap, ProvenanceGapReason
 # (test_ontology_invariants.py): never stored, never a union member, only a parent.
 # ``TwoChannelMicroarrayExpressionPhenotype`` (#1022 #989) names the two-channel array
 # technology its four leaves share; a record is always one of the leaves.
+# ``RibosomeProfilingPhenotype`` (#1519) names the ribosome-protected-fragment library
+# its leaves share, one leaf per released quantity.
 PHENOTYPE_ABSTRACT: frozenset[type[BaseModel]] = frozenset(
-    {s.TwoChannelMicroarrayExpressionPhenotype}
+    {s.TwoChannelMicroarrayExpressionPhenotype, s.RibosomeProfilingPhenotype}
 )
 
 

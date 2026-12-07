@@ -660,6 +660,10 @@ UNCONSTRUCTIBLE: dict[str, str] = {
         "abstract parent (#1022 #989): it declares no field, so no label_name can name "
         "one of its own"
     ),
+    "torchcell.datamodels.schema.RibosomeProfilingPhenotype": (
+        "abstract parent (#1519): it declares no field, so no label_name can name "
+        "one of its own"
+    ),
     "torchcell.datamodels.schema.Experiment": (
         "abstract base: its phenotype field is the abstract Phenotype"
     ),

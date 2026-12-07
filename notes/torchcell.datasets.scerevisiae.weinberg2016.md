@@ -34,3 +34,14 @@ Reports: `<store>/preprocess/verification_report.json`. The CLI reports `no_per_
 - Fix: `BuildAccounting.stored_values` counted the parsed tables, so it could not see a value lost between a table and its record. It now counts the vector each built record carries (`stored_vector`), with a test.
 - Quotes checked verbatim in `paper.md` (sha256 `d82ab3a3...`): "Aliquots of the same sample were subjected to either no enrichment", the Ribo-Zero Discussion sentence, the Dynabeads poly(A) sentence, and the culture sentence, whose degree sign the OCR prints as the byte 0x04.
 - SI Tables S1 to S5 (si1.md) are codon-level and summary analyses, not per-gene measurements, so the GEO tables are the whole per-record release.
+
+## 2026.12.07 - Owner ruling on RNA-seq units and the ribosome-profiling parent
+
+The owner ruled on schema audit findings Q1 and P6 (tables `rnaseq_rpkm`, `rnaseq_log` and `ribo` of the 2026-12-07 schema audit).
+
+- An RNA-seq release with no TPM is stored in the unit it releases; conversion happens at model time. RNA-seq becomes a parent with unit siblings, following the two-channel microarray precedent (record `2026-10-12-two-channel-microarray-parent-and-ratio-leaf`). This branch adds the RPKM sibling only, `RNASeqRPKMExpressionPhenotype`; the served `RNASeqExpressionPhenotype` is not re-parented or changed. The sibling declares all four of its fields itself, so a later re-parenting changes its base class and moves no field.
+- Ribosome footprints and the matched mRNA library go in separate leaves. The footprint leaf sits under a new abstract parent, `RibosomeProfilingPhenotype`, with siblings by released quantity. `RibosomeFootprintPhenotype` is its RPKM leaf; the integer-count leaf of McManus 2014 (pull request #1389) builds on the parent.
+- The parent declares no field, is never a union member and is not a graph class, so the stored records, the node labels and the adapter output are unchanged. The schema-change record `2026-12-06-ribosome-footprint-and-rnaseq-rpkm-leaves` was refreshed with the parent and the ruling.
+- Pull requests #1389, #1303, #1300 and #1304 depend on these decisions.
+
+Record counts are unchanged: 5 released tables, 26,467 values, 5 stored records (1 footprint, 4 RNA-seq), no difference.

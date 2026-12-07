@@ -12490,12 +12490,42 @@ def _check_rpkm(field: str, values: dict[str, float]) -> None:
             raise ValueError(f"{field} for {key} must be finite and non-negative")
 
 
-class RibosomeFootprintPhenotype(Phenotype, ModelStrict):
-    """Per-gene ribosome-protected-fragment (RPF) density from ribosome profiling.
+class RibosomeProfilingPhenotype(Phenotype, ModelStrict):
+    """Abstract parent of every ribosome-profiling footprint release.
 
     The physical measurement is the sequencing of mRNA fragments that a translating
-    ribosome shielded from nuclease digestion, so the value counts ribosomes on a
-    gene's mRNAs. It is its own leaf rather than a field on a neighbor:
+    ribosome shielded from nuclease digestion (ribosome-protected fragments, RPFs),
+    so each value a release carries counts ribosomes on a gene's mRNAs. The leaves
+    are siblings by RELEASED QUANTITY, the arrangement of
+    ``TwoChannelMicroarrayExpressionPhenotype`` (owner ruling, 2026-12-07):
+
+    - ``RibosomeFootprintPhenotype``: the footprint density a release prints as RPKM
+      (Weinberg 2016);
+    - a footprint COUNT leaf for a release that prints integer reads per gene belongs
+      here as a sibling (McManus 2014, pull request #1389), not as a field on the
+      RPKM leaf: a count becomes an RPKM only with the ORF length and the library's
+      mapped-read total, which a count table does not carry.
+
+    The matched mRNA library of a ribosome-profiling experiment is NOT a leaf of this
+    parent: it sequences the transcript pool, not ribosome-bound fragments, so it is
+    an RNA-seq leaf (``RNASeqRPKMExpressionPhenotype`` for an RPKM release).
+
+    Never instantiated: a record is always one of the leaves, because what was
+    released decides which fields exist. The parent declares no field of its own, so
+    ``Phenotype.validate_label_fields`` refuses any ``label_name`` it is given; the
+    empty ``__annotations__`` below pins that lookup to this class (the reason is in
+    ``TwoChannelMicroarrayExpressionPhenotype``'s docstring).
+    """
+
+    __annotations__ = {}  # its OWN (empty) annotations; see the class docstring
+
+
+class RibosomeFootprintPhenotype(RibosomeProfilingPhenotype, ModelStrict):
+    """Per-gene ribosome-protected-fragment (RPF) density, released as RPKM.
+
+    The RPKM leaf of ``RibosomeProfilingPhenotype``: the value counts ribosomes on a
+    gene's mRNAs, normalized by ORF length and library depth as the release prints
+    it. It is its own leaf rather than a field on a neighbor:
 
     - not a ``ProteinSynthesisRatePhenotype``: a synthesis rate (Li 2014, molecules per
       generation) is the footprint density AFTER the authors scaled it by a total
@@ -12546,7 +12576,13 @@ class RNASeqRPKMExpressionPhenotype(Phenotype, ModelStrict):
     """RNA-seq per-gene mRNA abundance released as RPKM, with no TPM and no counts.
 
     The same technology as ``RNASeqExpressionPhenotype`` and a sibling of it, diverging
-    in the released unit. That leaf's required label is ``expression_tpm``; a release
+    in the released unit: a release with no TPM is stored in the unit it releases and
+    converted at model time (owner ruling, 2026-12-07). RNA-seq is to become a parent
+    with one leaf per released unit, as ``TwoChannelMicroarrayExpressionPhenotype`` is
+    for arrays; the served TPM leaf is not re-parented by the change that adds this
+    class. This leaf declares every field it has and inherits none from a sibling, so
+    placing it under that parent later changes its base class and nothing a stored
+    record serializes. That leaf's required label is ``expression_tpm``; a release
     that prints RPKM only (Weinberg 2016, GEO GSE75897) cannot fill it without a
     conversion the authors did not make, and storing RPKM under a field named TPM
     would misstate the unit. RPKM and TPM differ per sample by one scale factor over

@@ -652,17 +652,74 @@ def probe_host(name: str, data_root: str, *, verify: bool = True) -> G2Host:
     )
 
 
+def isolate_key(name: str) -> str:
+    """An isolate name compared ignoring case, punctuation and whitespace."""
+    return re.sub(r"[\W_]+", "", name).casefold()
+
+
+def match_isolate(name: str, isolates: Isolates) -> str | None:
+    """The Peter 2018 isolate name ``name`` denotes, or None.
+
+    Exact first; else the one isolate whose name equals it ignoring case,
+    punctuation and whitespace (``UWOPS87_2421`` is ``UWOPS87-2421``). Two isolates
+    that compare equal that way match neither. Nothing is stripped: ``YJM975_1b``
+    is not ``YJM975``, because a suffix may name another isolate and identity is
+    not confirmed by spelling.
+    """
+    if name in isolates:
+        return name
+    key = isolate_key(name)
+    found = [isolate for isolate in isolates if isolate_key(isolate) == key]
+    return found[0] if len(found) == 1 else None
+
+
+def _isolate_host(
+    name: str, isolate: str, data_root: str, isolates: Isolates, *, verify: bool
+) -> G2Host:
+    """``name`` resolved as the Peter 2018 isolate ``isolate``, recording its member."""
+    panel = probe_host("RM11-1a", data_root, verify=verify)
+    return panel.model_copy(
+        update={
+            "name": name,
+            "member": isolates[isolate],
+            "isolate_name": isolate if isolate != name else None,
+        }
+    )
+
+
+def _probe_token(
+    token: HostToken, name: str, data_root: str, isolates: Isolates, *, verify: bool
+) -> G2Host:
+    """A host token's resolution, unless the name is a Peter 2018 isolate it shadows.
+
+    A token with no assembly set and a public genome (``W303``, ``SK1``) only says
+    the tier holds no set of its own; when the name is also an isolate name of
+    Peter 2018 Table S1, the isolate's assembly is the material (Causton 2001 states
+    W303). A token whose strain has no public genome still refuses.
+    """
+    if (
+        token.assembly_set is None
+        and token.public_assembly
+        and token.organism == "S. cerevisiae"
+    ):
+        isolate = match_isolate(name, isolates)
+        if isolate is not None:
+            return _isolate_host(name, isolate, data_root, isolates, verify=verify)
+    return probe_host(token.name, data_root, verify=verify)
+
+
 def probe_named(
     name: str, organism: str, data_root: str, isolates: Isolates, *, verify: bool = True
 ) -> G2Host:
     """Resolve one strain name the paper gives, stated outside the row's text.
 
-    A name a host token matches resolves as that token does; the match ignores
-    case, because papers write ``S288c`` and ``BY4741`` alike. A name that is exactly
-    an isolate name of Peter 2018 Table S1 resolves to that member of the 1,011
-    assemblies; the match is by name alone and the verdict records the member. Any
-    other name has no assembly set in the tier, so the row is blocked until one is
-    deposited: a strain the gate cannot place is never skipped.
+    A name a host token matches resolves as that token does (:func:`_probe_token`);
+    the match ignores case, because papers write ``S288c`` and ``BY4741`` alike. A
+    name that is an isolate name of Peter 2018 Table S1 (:func:`match_isolate`)
+    resolves to that member of the 1,011 assemblies; the match is by name alone and
+    the verdict records the member. Any other name has no assembly set in the tier,
+    so the row is blocked until one is deposited: a strain the gate cannot place is
+    never skipped.
     """
     token = next(
         (
@@ -673,10 +730,10 @@ def probe_named(
         None,
     )
     if token is not None:
-        return probe_host(token.name, data_root, verify=verify)
-    if organism == "S. cerevisiae" and name in isolates:
-        panel = probe_host("RM11-1a", data_root, verify=verify)
-        return panel.model_copy(update={"name": name, "member": isolates[name]})
+        return _probe_token(token, name, data_root, isolates, verify=verify)
+    isolate = match_isolate(name, isolates) if organism == "S. cerevisiae" else None
+    if isolate is not None:
+        return _isolate_host(name, isolate, data_root, isolates, verify=verify)
     return G2Host(name=name, assembly_set=None, resolvable=False, readable=False)
 
 
@@ -750,7 +807,12 @@ def _g2_with_stated_hosts(
     """
     branch = g2_branch(row)
     table = isolates if isolates is not None else {}
-    hosts = [probe_host(n, data_root, verify=verify) for n in row_names]
+    hosts = [
+        _probe_token(
+            next(h for h in HOSTS if h.name == n), n, data_root, table, verify=verify
+        )
+        for n in row_names
+    ]
     seen = {h.name for h in hosts}
     for name in stated:
         host = probe_named(name, row.organism, data_root, table, verify=verify)
@@ -792,9 +854,14 @@ def _host_phrase(host: G2Host) -> str:
             f"{host.name} -> {host.assembly_set} resolves but no genome class reads it"
         )
     if host.member is not None:
+        how = (
+            f"isolate name {host.isolate_name}, ignoring case and punctuation"
+            if host.isolate_name
+            else "isolate name"
+        )
         return (
             f"{host.name} -> {host.assembly_set} member {host.member} "
-            "(matched by isolate name) resolves and reads"
+            f"(matched by {how}) resolves and reads"
         )
     return f"{host.name} -> {host.assembly_set} resolves and reads"
 

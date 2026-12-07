@@ -422,6 +422,87 @@ def test_g2_a_stated_host_the_gate_cannot_place_blocks_and_is_named(tier: Path) 
     assert "DBY7286 has no assembly set" in run.result.reason
 
 
+LAB_ISOLATES = {
+    **ISOLATES,
+    "W303": "SACE_GAV",
+    "SK1": "SACE_GAL",
+    "UWOPS87-2421": "SACE_GAT",
+    "YS2": "SACE_ZZZ",
+}
+
+
+def test_g2_an_isolate_name_wins_over_a_token_without_an_assembly_set(
+    tier: Path,
+) -> None:
+    """Causton 2001 states W303, a token with no set of its own and an exact Peter
+    2018 isolate name: the isolate's assembly is the material. Sigma1278b is no
+    isolate name and still blocks; YS2 has no public genome and still refuses,
+    whatever the isolate table holds.
+    """
+    row = yeast_row(why="a lab strain", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("W303", "sk1", "Sigma1278b"),
+        isolates=LAB_ISOLATES,
+    )
+    assert [
+        (h.name, h.assembly_set, h.member, h.isolate_name) for h in run.record.hosts
+    ] == [
+        ("W303", PETER2018_1011, "SACE_GAV", None),
+        ("sk1", PETER2018_1011, "SACE_GAL", "SK1"),
+        ("Sigma1278b", None, None, None),
+    ]
+    assert run.result.reason == (
+        "assembly_set: W303 -> peter2018_1011_assemblies member SACE_GAV (matched by "
+        "isolate name) resolves and reads; sk1 -> peter2018_1011_assemblies member "
+        "SACE_GAL (matched by isolate name SK1, ignoring case and punctuation) "
+        "resolves and reads; Sigma1278b has no assembly set (genomes-tier deposit PR "
+        "first)"
+    )
+    refused = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("YS2",),
+        isolates=LAB_ISOLATES,
+    )
+    assert refused.record.outcome == "absent_no_public_genome"
+
+
+def test_g2_a_token_the_row_names_also_resolves_to_its_isolate(tier: Path) -> None:
+    """The row's own text names W303; with the isolate table loaded, it resolves."""
+    row = yeast_row(why="msn2 msn4 in W303", seq_basis="reference-only")
+    assert gates.hosts_named(row) == ("W303",)
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("W303",),
+        isolates=LAB_ISOLATES,
+    )
+    assert (run.result.outcome, [h.member for h in run.record.hosts]) == (
+        "pass",
+        ["SACE_GAV"],
+    )
+
+
+def test_isolate_names_match_ignoring_case_and_punctuation_but_never_a_suffix() -> None:
+    """Three Sardi 2018 and Warringer 2011 spellings differ from Peter 2018 only in
+    punctuation; a suffix is a different name, and two isolates that compare equal
+    once normalized match neither.
+    """
+    assert gates.match_isolate("UWOPS87_2421", LAB_ISOLATES) == "UWOPS87-2421"
+    assert gates.match_isolate("uwops87 2421", LAB_ISOLATES) == "UWOPS87-2421"
+    assert gates.match_isolate("YJM975", LAB_ISOLATES) == "YJM975"
+    assert gates.match_isolate("YJM975_1b", LAB_ISOLATES) is None
+    assert gates.match_isolate("W303a", LAB_ISOLATES) is None
+    twins = {"AB-1": "X", "AB_1": "Y"}
+    assert gates.match_isolate("ab1", twins) is None
+    assert gates.match_isolate("AB-1", twins) == "AB-1"
+
+
 def test_g2_a_mosaic_with_more_than_two_stated_parents_is_refused(tier: Path) -> None:
     row = yeast_row(why="four-founder cross", genotypes="g")
     run = gates.evaluate_g2(

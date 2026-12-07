@@ -383,6 +383,11 @@ class G2Host(_Frozen):
         description="the member of the set the host was matched to by name (a "
         "Peter 2018 standardized name), when the host is one member of a panel",
     )
+    isolate_name: str | None = Field(
+        default=None,
+        description="the Peter 2018 isolate name the host matched, when the stated "
+        "name differs from it only in case, punctuation or whitespace",
+    )
     annotated: bool | None = Field(
         default=None,
         description="the set holds a gene annotation (GFF) on its sequence (FASTA); "

@@ -76,3 +76,25 @@ Both stores were rebuilt under slurm with `--retire-existing --verify` (jobs 868
 | L4 | current_genome_genes (finding) | OsTIR1(F74G) x15447 absent from genome | OsTIR1(F74G) x41342 absent from genome |
 
 Genome-reference rules are findings, never gates.
+
+## 2026.12.07 - Second independent review: Table S6 was a silent hold-out
+
+Recounted Table S1 (`SupTable1`, 5,170 rows, 5,170 distinct systematic names, no blank rows) and Table S6 (`OCR`, sha256 `36908543...`) with openpyxl, independently of the loader. Table S1 counts match the loader and the earlier review: 15,447 growth ratios, 41,342 GFP triplets, 15,507 MitoTracker and mitochondria-count values, 2,695 + 2,651 `% reduction` numbers.
+
+Finding: Table S6 is in the raw mirror but the loader neither read nor counted it. It holds 378 Seahorse wells (20 library strains, the control strain and background wells; induced and uninduced; 3 repetitions x 3 wells), each with nine timed oxygen consumption readings (`Measurement 1` to `Measurement 9`), 3,402 released numbers, and the authors' per-phase averages after them. The Methods say "Raw measurements are listed in Table S6."
+
+Fix (commit `304e74c5e`): Table S6 is now a pinned raw file of both datasets (`RAW_PINS`), `oxygen_consumption_count` counts its readings from the sheet, and the ledger lists it under `held_out` with that Methods sentence. Every held-out ledger entry now carries its source quote (`SOURCED_VALUES` keys `held_out_mitotracker`, `held_out_percent_reduction`, `held_out_oxygen_consumption`, all verbatim in `paper.md`).
+
+Rebuilt under slurm with `--retire-existing --verify` (jobs 8689 and 8690, both COMPLETED, verification PASSED): 15,447 growth records and 41,342 fluorescence records, unchanged.
+
+| Source | Released per-record numbers | Stored | Reason not stored |
+|---|---|---|---|
+| Table S1 growth ratios | 15,447 | 15,447 | |
+| Table S1 GFP triplets | 41,342 | 41,342 | |
+| Table S1 MitoTracker mean, total, mitochondria count | 15,507 | 0 | dye signal and object count; no served leaf with per-cell SD and n |
+| Table S6 oxygen consumption readings | 3,402 | 0 | respirometry rate; no served leaf |
+| Total | 75,698 | 56,789 | |
+
+The 5,346 `% reduction` numbers are the authors' contrast of two stored sessions and are counted in the ledger, not as measurements. Storing the MitoTracker values and the Seahorse readings each needs an additive phenotype leaf; both are follow-ups.
+
+Quotes opened in the mirror and found verbatim: `tir1_integration`, `inducer_solvent`, `growth_normalization`, `short_induction`, `fluorescence_statistic`, `imaging_medium`, plus a programmatic check that every `paper.md` quote in `SOURCED_VALUES` is a substring of `paper.md` (sha256 `d570dbc6...`).

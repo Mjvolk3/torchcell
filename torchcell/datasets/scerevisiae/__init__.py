@@ -240,6 +240,9 @@ from .sharifpoor2012 import SdlSharifpoor2012Dataset as SdlSharifpoor2012Dataset
 from .sharifpoor2012 import (
     SdlSpotAssaySharifpoor2012Dataset as SdlSpotAssaySharifpoor2012Dataset,
 )
+from .sharifpoor2012_suppression import (
+    SynthRescueSharifpoor2012Dataset as SynthRescueSharifpoor2012Dataset,
+)
 from .smith2006 import FattyAcidSmith2006Dataset as FattyAcidSmith2006Dataset
 from .smith2008 import (
     MicroarrayRatioSmith2008Dataset as MicroarrayRatioSmith2008Dataset,
@@ -560,6 +563,7 @@ sharifpoor2012_datasets = [
     "SdlSharifpoor2012Dataset",
     "SdlSpotAssaySharifpoor2012Dataset",
     "DmiSharifpoor2012Dataset",
+    "SynthRescueSharifpoor2012Dataset",
 ]
 
 smith2008_datasets = ["MicroarrayRatioSmith2008Dataset"]

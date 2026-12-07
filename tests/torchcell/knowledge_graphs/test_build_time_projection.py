@@ -776,6 +776,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # renganaath2020
         + 1  # reyes2011
         + 1  # roy2018
+        + 4  # sharifpoor2012
         + 3  # sharifpoor2012
         + 1  # xiao2014
     )
@@ -906,6 +907,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "SmfODuibhir2014Dataset",
         "TagFitnessDeutschbauer2005Dataset",
         "TcaMetaboliteTengolics2024Dataset",
+        "SynthRescueSharifpoor2012Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",
         "ToleranceFactorKuroda2019Dataset",
         "TrnaFitnessDomingo2018Dataset",

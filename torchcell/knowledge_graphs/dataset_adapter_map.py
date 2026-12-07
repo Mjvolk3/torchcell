@@ -278,6 +278,7 @@ from torchcell.adapters import (
     Smith2016Adapter,
     SmMicroarraySameith2015Adapter,
     SynthLethalityYeastSynthLethDbAdapter,
+    SynthRescueSharifpoor2012Adapter,
     SynthRescueYeastSynthLethDbAdapter,
     TagFitnessDeutschbauer2005Adapter,
     TaleGrowthRateMohamed2020Adapter,
@@ -698,6 +699,9 @@ from torchcell.datasets.scerevisiae.sharifpoor2012 import (
     SdlSharifpoor2012Dataset,
     SdlSpotAssaySharifpoor2012Dataset,
 )
+from torchcell.datasets.scerevisiae.sharifpoor2012_suppression import (
+    SynthRescueSharifpoor2012Dataset,
+)
 from torchcell.datasets.scerevisiae.smith2006 import FattyAcidSmith2006Dataset
 from torchcell.datasets.scerevisiae.smith2008 import MicroarrayRatioSmith2008Dataset
 from torchcell.datasets.scerevisiae.smith2016 import CrispriChemgenSmith2016Dataset
@@ -938,6 +942,7 @@ dataset_adapter_map: dict[type, type] = {
     Sec14GrowthRoy2018Dataset: Sec14GrowthRoy2018Adapter,
     SegregantGrowthBloom2013Dataset: SegregantGrowthBloom2013Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
+    SynthRescueSharifpoor2012Dataset: SynthRescueSharifpoor2012Adapter,
     TagFitnessDeutschbauer2005Dataset: TagFitnessDeutschbauer2005Adapter,
     TcaMetaboliteTengolics2024Dataset: TcaMetaboliteTengolics2024Adapter,
     ToleranceFactorKuroda2019Dataset: ToleranceFactorKuroda2019Adapter,

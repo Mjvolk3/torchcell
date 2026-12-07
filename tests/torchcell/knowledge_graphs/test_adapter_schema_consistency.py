@@ -354,6 +354,9 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
         "SdlSpotAssaySharifpoor2012Dataset": (
             "sdl_spot_assay_sharifpoor2012_adapter.yaml"
         ),
+        "SynthRescueSharifpoor2012Dataset": (
+            "synth_rescue_sharifpoor2012_adapter.yaml"
+        ),
     },
     "synth_leth_db_adapter.py": {
         "SynthLethalityYeastSynthLethDbDataset": (

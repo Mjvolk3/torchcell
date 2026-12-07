@@ -572,6 +572,9 @@ from .sharifpoor2012_adapter import SdlSharifpoor2012Adapter as SdlSharifpoor201
 from .sharifpoor2012_adapter import (
     SdlSpotAssaySharifpoor2012Adapter as SdlSpotAssaySharifpoor2012Adapter,
 )
+from .sharifpoor2012_adapter import (
+    SynthRescueSharifpoor2012Adapter as SynthRescueSharifpoor2012Adapter,
+)
 from .shiver2016_adapter import (
     EnvChemgenShiver2016Adapter as EnvChemgenShiver2016Adapter,
 )
@@ -939,6 +942,7 @@ sharifpoor2012_adapters = [
     "SdlSharifpoor2012Adapter",
     "SdlSpotAssaySharifpoor2012Adapter",
     "DmiSharifpoor2012Adapter",
+    "SynthRescueSharifpoor2012Adapter",
 ]
 
 smith2008_adapters = ["MicroarrayRatioSmith2008Adapter"]

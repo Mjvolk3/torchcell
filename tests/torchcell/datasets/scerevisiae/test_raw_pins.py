@@ -449,11 +449,12 @@ TENGOLICS_CLASSES = (
     "TcaMetaboliteTengolics2024Dataset",
 )
 
-#: The three Sharifpoor 2012 stores: one supplementary workbook pin shared by all.
+#: The four Sharifpoor 2012 stores: one supplementary workbook pin shared by all.
 SHARIFPOOR_CLASSES = (
     "SdlSharifpoor2012Dataset",
     "SdlSpotAssaySharifpoor2012Dataset",
     "DmiSharifpoor2012Dataset",
+    "SynthRescueSharifpoor2012Dataset",
 )
 
 #: Classes whose pins are the raw-mirror manifest's records rather than constants.

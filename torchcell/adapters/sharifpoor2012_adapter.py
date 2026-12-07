@@ -2,7 +2,7 @@
 # [[torchcell.adapters.sharifpoor2012_adapter]]
 # https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/sharifpoor2012_adapter.py
 # Test file: tests/torchcell/adapters/test_sharifpoor2012_adapter.py
-"""BioCypher adapters exposing the three Sharifpoor 2012 stores as graph nodes and edges.
+"""BioCypher adapters exposing the four Sharifpoor 2012 stores as graph nodes and edges.
 
 Every record is a two-perturbation genotype with a ``GeneInteractionPhenotype`` at
 graph level "edge": a kinase deletion plus a GAL-induced GST-ORF overexpression plasmid
@@ -11,6 +11,11 @@ a deletion-array allele in the double-mutant SGA store (Table S7). Each perturba
 served as its own node. The SGA store states no temperature (a typed gap on the
 environment), so its temperature methods emit nothing; they stay enabled so the conf is
 the same graph shape as every other gene-interaction store.
+
+The fourth store (Table S9) is a ``SyntheticRescueExperiment`` per released yes/no
+call: two released-name deletions, YEPD with caffeine or calcofluor white as an
+environment perturbation, and a synthetic rescue phenotype. Its temperature is a typed
+gap, so its temperature methods emit nothing either.
 """
 
 import os.path as osp
@@ -23,6 +28,9 @@ from torchcell.datasets.scerevisiae.sharifpoor2012 import (
     DmiSharifpoor2012Dataset,
     SdlSharifpoor2012Dataset,
     SdlSpotAssaySharifpoor2012Dataset,
+)
+from torchcell.datasets.scerevisiae.sharifpoor2012_suppression import (
+    SynthRescueSharifpoor2012Dataset,
 )
 
 
@@ -37,6 +45,7 @@ class _Sharifpoor2012Adapter(CellAdapter):
             SdlSharifpoor2012Dataset
             | SdlSpotAssaySharifpoor2012Dataset
             | DmiSharifpoor2012Dataset
+            | SynthRescueSharifpoor2012Dataset
         ),
         process_workers: int,
         io_workers: int,
@@ -77,3 +86,9 @@ class DmiSharifpoor2012Adapter(_Sharifpoor2012Adapter):
     """Serves DmiSharifpoor2012Dataset (Table S7 kinome double-mutant SGA scores)."""
 
     conf_name = "dmi_sharifpoor2012_adapter.yaml"
+
+
+class SynthRescueSharifpoor2012Adapter(_Sharifpoor2012Adapter):
+    """Serves SynthRescueSharifpoor2012Dataset (Table S9 suppression calls)."""
+
+    conf_name = "synth_rescue_sharifpoor2012_adapter.yaml"

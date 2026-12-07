@@ -42,9 +42,14 @@ NOT STORED, AND WHY (each is in ``preprocess/release_accounting.json``):
   confirmed conditional SDL hits with no score, no p-value and no statement of the
   pairs that were tested and not hits. ``GeneInteractionPhenotype`` requires the
   interaction value, so a membership list is not a record of this family.
-* Tables S1, S2, S5, S8, S9 hold no per-strain measurement (kinase list, strains and
-  plasmids, the literature gold standard, motif instances derived from S3/S7, and a
-  yes/no suppression grid keyed by motif).
+* Tables S1, S2, S5, S8 hold no per-strain measurement (kinase list, strains and
+  plasmids, the literature gold standard, motif instances derived from S3/S7).
+
+Table S9 is a released measurement and has its own store,
+``SynthRescueSharifpoor2012Dataset`` in
+:mod:`torchcell.datasets.scerevisiae.sharifpoor2012_suppression`: 40 yes/no calls of
+whether a gene deletion suppresses the caffeine or calcofluor white sensitivity of
+``bck1Δ`` and ``slt2Δ``.
 
 RELEASED COLUMNS THAT ARE NOT RECORD FIELDS: Table S4's confidence bin
 (``High``/``Medium``/``Low``) and Table S7's ``Kinase query or array?`` flag have no
@@ -915,14 +920,7 @@ class _Sharifpoor2012Base(ExperimentDataset):
         return experiment, reference, _publication()
 
     def _write_store(
-        self,
-        records: Sequence[
-            tuple[
-                GeneInteractionExperiment,
-                GeneInteractionExperimentReference,
-                Publication,
-            ]
-        ],
+        self, records: Sequence[tuple[Experiment, ExperimentReference, Publication]]
     ) -> None:
         """Write the records LMDB, one key per released row in sheet order."""
         os.makedirs(self.processed_dir, exist_ok=True)
@@ -943,8 +941,13 @@ class _Sharifpoor2012Base(ExperimentDataset):
         accounting: ReleaseAccounting,
         header: Sequence[str],
         table: Sequence[Sequence[Any]],
+        sourced_values: dict[str, SourcedValue] | None = None,
     ) -> None:
-        """``preprocess/``: the stored rows as CSV, the accounting and the quotes."""
+        """``preprocess/``: the stored rows as CSV, the accounting and the quotes.
+
+        ``sourced_values`` defaults to this module's ``SOURCED_VALUES``; a store built
+        from another table of the workbook passes its own.
+        """
         os.makedirs(self.preprocess_dir, exist_ok=True)
         with open(osp.join(self.preprocess_dir, "data.csv"), "w", newline="") as handle:
             writer = csv.writer(handle)
@@ -954,7 +957,9 @@ class _Sharifpoor2012Base(ExperimentDataset):
             f.write(accounting.model_dump_json(indent=2))
         payload = {
             key: value.model_dump(mode="json")
-            for key, value in sorted(SOURCED_VALUES.items())
+            for key, value in sorted(
+                (SOURCED_VALUES if sourced_values is None else sourced_values).items()
+            )
         }
         with open(osp.join(self.preprocess_dir, "sourced_values.json"), "w") as f:
             json.dump(payload, f, indent=2, ensure_ascii=False)

@@ -2745,6 +2745,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "dna_damage_sensitivity_bennett2001": 828,
         "dun1_sdl_confirmation_douglas2012": 84,
         "env_chemgen_mira2010": 636,
+        "env_chemgen_sousa2013b": 2589,
         "env_metal_depletion_effect_aulakh2025": 80833,
         # Aulakh 2025 Table S15: every released row, once per stored column
         "env_metal_depletion_fitness_aulakh2025": 80833,
@@ -2917,7 +2918,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 15  # METABOLITE_DATASETS
         + 21  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
-        + 37  # ENVIRONMENT_RESPONSE_DATASETS
+        + 38  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

@@ -4323,6 +4323,66 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             page="G3 2:1279-1289 (doi:10.1534/g3.112.003400); Table S14",
         ),
     },
+    "env_chemgen_sousa2013b": {
+        "root": "data/torchcell/env_chemgen_sousa2013b",
+        # 2,583 screening calls (every strain row of Additional file 3) + the 6 '-'
+        # individual-test calls. The 32 '+' individual-test calls are held out (their
+        # dose and time are stated only in figure images) and listed in the ledger.
+        "expected_count": 2589,
+        # YML006C (GIS4) and YKR074W (AIM29) are each listed on two rows with the same
+        # gene name and the same '+' call; both rows are stored as released
+        "expected_duplicated_pairs": 2,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/sousaGenomewideIdentificationGenes2013/"
+                "si/si3.xlsx (raw mirror; Additional file 3, "
+                "12864_2013_5541_MOESM3_ESM.xlsx, from the PMC open-access bucket "
+                "https://pmc-oa-opendata.s3.amazonaws.com/PMC4046756.1/"
+                "12864_2013_5541_MOESM3_ESM.xlsx)"
+            ),
+            citation_key="sousaGenomewideIdentificationGenes2013",
+            sha256="3ae3ddc24cc7a11d5c35eeb40933a5263a7f097cc47a55322abc58bbd88a6f16",
+            method=(
+                "Additional file 3, sheet 'Folha2' (columns Gene, ORF name, Screening "
+                "result, Individual Test): 2,583 strain rows, 2,170 '+' and 413 '-'. One "
+                "record per screening call, under the 'ORF name' and 'Gene' cells "
+                "verbatim (surrounding whitespace stripped): 2,507 systematic ORF names "
+                "on KanMxDeletionPerturbation, 76 other spellings on "
+                "ReleasedIdentifierPerturbation(kind=deletion); no genome is consulted. "
+                "Twelve ORF names are listed on two rows each and every row is a record. "
+                "Categorical call vs the wild-type BY4741 (EUROSCARF deletion "
+                "collection), measurement_type=categorical, assay_type=other: '+' -> "
+                "ResponseCategory.resistant, '-' -> sensitive, category_label the sheet "
+                "symbol, screen_id the column header. Screen environment = the SHARED "
+                "media.YPD_LIQUID + acetic acid 400 mM (SmallMoleculePerturbation) + pH "
+                "3.0 set with HCl (EnvironmentPhysicalPerturbation(factor=ph)), "
+                "microaerobic (unagitated 96-well plates), temperature a typed gap (30 C "
+                "is stated for the inoculum and the recovery plates, never for the "
+                "treatment plate); duration 100 min for a '-' call and 350 min for a '+' "
+                "call ('Mutants that were not viable at a specific time point where the "
+                "control strain remained viable' ... 'were considered sensitive'). "
+                "n_samples and sample_unit are typed gaps on the screen records. "
+                "Reference = the wild type in the same environment, "
+                "ResponseCategory.no_change with category_label 'viable' (100 min) or "
+                "'no longer viable' (350 min). Individual Test column: 38 calls; the 6 "
+                "'-' calls are the six strains Figure 2 names as lower (100 mM acetic "
+                "acid, pH 3.0, 100 min, 30 C, 200 rpm, n_samples=3 from 'at least 3 "
+                "independent experiments') and are stored; the 32 '+' calls were run at "
+                "100 mM for 100 min (Figure 2) or 120 mM for 120 min (Additional file 2 "
+                "Figure S2C), neither caption names its '+' strains, and they are HELD "
+                "OUT, each listed in dropped_records.json. 2,621 released calls = 2,589 "
+                "stored + 32 held out"
+            ),
+            page=(
+                "BMC Genomics 2013 14:838 (doi:10.1186/1471-2164-14-838; PMC4046756), "
+                "Additional file 3; si3.xlsx "
+                "sha256=3ae3ddc24cc7a11d5c35eeb40933a5263a7f097cc47a55322abc58bbd88a6f16; "
+                "paper.md sha256=ddc6ab88eae4f688506d0dc3fe325798572dd0f4420246cbf93a67c011a599aa; "
+                "si2.docx sha256=81393d565b5b5507bfac1d2970b8c4cf490d231b79466b242508543efb11f0c2"
+            ),
+        ),
+    },
 }
 
 

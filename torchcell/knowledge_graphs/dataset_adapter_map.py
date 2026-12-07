@@ -79,6 +79,7 @@ from torchcell.adapters import (
     EnvChemgenParsons2006Adapter,
     EnvChemgenPiotrowski2017Adapter,
     EnvChemgenShiver2016Adapter,
+    EnvChemgenSousa2013bAdapter,
     EnvChemgenVanacloig2022Adapter,
     EnvChemgenWang2015Adapter,
     EnvChemgenWang2024Adapter,
@@ -606,6 +607,7 @@ from torchcell.datasets.scerevisiae.smith2016 import CrispriChemgenSmith2016Data
 from torchcell.datasets.scerevisiae.sopko2006 import (
     OverexpressionToxicitySopko2006Dataset,
 )
+from torchcell.datasets.scerevisiae.sousa2013b import EnvChemgenSousa2013bDataset
 from torchcell.datasets.scerevisiae.su2023 import (
     BulkDilutionRnaseqSu2023Dataset,
     ScRnaseqSu2023Dataset,
@@ -764,6 +766,7 @@ dataset_adapter_map: dict[type, type] = {
     Douglas2012Dun1SdlConfirmationDataset: Douglas2012Dun1SdlConfirmationAdapter,
     EnvChemgenMira2010Dataset: EnvChemgenMira2010Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
+    EnvChemgenSousa2013bDataset: EnvChemgenSousa2013bAdapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     EnvMetalDepletionEffectAulakh2025Dataset: EnvMetalDepletionEffectAulakh2025Adapter,
     EnvMetalDepletionFitnessAulakh2025Dataset: EnvMetalDepletionFitnessAulakh2025Adapter,

@@ -495,6 +495,9 @@ from .smith2016_adapter import Smith2016Adapter as Smith2016Adapter
 from .sopko2006_adapter import (
     OverexpressionToxicitySopko2006Adapter as OverexpressionToxicitySopko2006Adapter,
 )
+from .sousa2013b_adapter import (
+    EnvChemgenSousa2013bAdapter as EnvChemgenSousa2013bAdapter,
+)
 from .su2023_bulk_dilution_rnaseq_adapter import (
     BulkDilutionRnaseqSu2023Adapter as BulkDilutionRnaseqSu2023Adapter,
 )
@@ -792,6 +795,8 @@ mira2010_adapters = ["EnvChemgenMira2010Adapter"]
 
 sopko2006_adapters = ["OverexpressionToxicitySopko2006Adapter"]
 
+sousa2013b_adapters = ["EnvChemgenSousa2013bAdapter"]
+
 sun2013_adapters = ["MrnaTurnoverContrastSun2013Adapter", "MrnaTurnoverSun2013Adapter"]
 
 tengolics2024_adapters = [
@@ -969,6 +974,7 @@ __all__ = (
     + mavor2016_adapters
     + mira2010_adapters
     + sopko2006_adapters
+    + sousa2013b_adapters
     + sun2013_adapters
     + tengolics2024_adapters
     + tkach2012_adapters

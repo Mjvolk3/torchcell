@@ -4093,6 +4093,29 @@ PROMOTER_ACTIVITY_DATASETS: dict[str, dict[str, Any]] = {
             page=_DUVEAU2021_PAGE,
         ),
     },
+    "promoter_activity_ems_retest_duveau2021": {
+        "root": "data/torchcell/promoter_activity_ems_retest_duveau2021",
+        "dataset_class": "PromoterActivityEmsRetestDuveau2021Dataset",
+        # 41 Supplementary File 6 rows name 40 EMS strains (YPW54 heads two rows with
+        # one reading); YPW2100's File 2 list holds a MULTIGENIC row, so it is held
+        # out and listed in the store's dropped_records.json.
+        "expected_count": 39,
+        "provenance": Provenance(
+            source_uri=_DUVEAU2021_MIRROR
+            + "si11.xls (Supplementary File 6, EMS Mutants columns) and si7.xls "
+            "(Supplementary File 2, the strain's mutation list)",
+            citation_key="duveauMutationalSourcesTransregulatory2021",
+            sha256="84aa1806572828a268bfb533d3b4afdd4e966a98eea4a40aea02a6f0e6182e44",
+            method=(
+                "one record per EMS mutant strain re-measured beside the single-site "
+                "mutants: every File 2 mutation row of the strain as one variant call "
+                "on the progenitor its released Collection names, phenotype = the "
+                "File 6 median YFP fluorescence relative to the progenitor, with the "
+                "released SD and n"
+            ),
+            page=_DUVEAU2021_PAGE,
+        ),
+    },
 }
 
 

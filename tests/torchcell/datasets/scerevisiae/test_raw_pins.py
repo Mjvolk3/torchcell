@@ -219,6 +219,10 @@ def _pins_from_constants(
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
         "PromoterActivityEmsDuveau2021Dataset": lambda: {m.EMS_FILENAME: m.EMS_SHA256},
+        "PromoterActivityEmsRetestDuveau2021Dataset": lambda: {
+            m.SINGLE_SITE_FILENAME: m.SINGLE_SITE_SHA256,
+            m.EMS_FILENAME: m.EMS_SHA256,
+        },
         "PromoterActivitySingleSiteDuveau2021Dataset": lambda: {
             m.SINGLE_SITE_FILENAME: m.SINGLE_SITE_SHA256
         },

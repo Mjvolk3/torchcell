@@ -10,7 +10,7 @@ change expression of a ``PTDH3-YFP`` reporter in ethyl-methanesulfonate (EMS)
 mutants of two S288c-derived progenitors, then rebuilt single mutations in the
 progenitor ``YPW1139`` and read each strain's YFP level by flow cytometry.
 
-Two stores, one record per measured STRAIN, both ``PromoterActivityExperiment``:
+Three stores, one record per measured STRAIN, all ``PromoterActivityExperiment``:
 
 - ``PromoterActivitySingleSiteDuveau2021Dataset``: the 41 single-site mutants of
   Supplementary File 6 (``si/si11.xls``). GENOTYPE = the reporter plus the one
@@ -23,8 +23,18 @@ Two stores, one record per measured STRAIN, both ``PromoterActivityExperiment``:
   ``SiteVariantCallPerturbation`` for an INTERGENIC row, with the flanking genes the
   row names. The 16 strains whose rows read ``SANGER`` in ``SEQ.RUN`` had candidate
   genes sequenced only, so their list is what was found there, not a whole genome.
+- ``PromoterActivityEmsRetestDuveau2021Dataset``: the EMS mutants re-measured beside
+  the single-site mutants, the ``EMS Mutants`` columns of Supplementary File 6
+  (``si/si11.xls``; the Data availability statement deposits "the quantifications of
+  fluorescence in single site mutants and in the corresponding EMS mutants (Figure
+  2E–G)" as one flow experiment). 41 rows name 40 EMS strains (``YPW54`` heads two
+  rows that carry one identical reading), so one record per strain. GENOTYPE = the
+  reporter plus the strain's full Supplementary File 2 mutation list, as in the EMS
+  store; the progenitor is read from the released ``Collection`` cell. 39 of the 40
+  readings differ from File 2's; ``YPW54``'s equals it to every released digit, and is
+  stored because the release carries it here as this experiment's reading.
 
-PHENOTYPE (both): ``promoter_activity`` is the released ``Median Expr.`` /
+PHENOTYPE (all): ``promoter_activity`` is the released ``Median Expr.`` /
 ``MEDIAN.EXPR.MEAN.EMS`` cell, the strain's median YFP expression averaged over its
 replicate populations and expressed relative to the unmutagenized progenitor. The
 released SD among replicate populations is stored as ``sample_sd`` with the released
@@ -42,13 +52,16 @@ WHAT IS HELD OUT, counted (nothing is dropped silently):
   for a site that is neither intergenic nor a named locus. Storing those strains
   without the row would state a genotype the release contradicts, so the strain is
   held out whole and listed in ``preprocess/dropped_records.json`` until the owner
-  decides on an additive leaf.
+  decides on an additive leaf. The same rule holds ``YPW2100``'s Supplementary File 6
+  reading out of the retest store (1 of its 40 strains).
 - Supplementary File 16 (``si/si21.xls``): 504 RAP1 and 220 GCR1 mutants with
   expression, 62 of the GCR1 mutants with competitive fitness. 701 are random
   error-prone-PCR clones with no released sequence; the 23 directed RAP1 mutants name
   an amino-acid change with no genomic coordinate. Not loaded here.
 - Supplementary File 6 also releases ``CV Expr.`` (expression noise) and ``Median FSC``
-  per strain; ``PromoterActivityPhenotype`` has no field for either.
+  per strain, the EMS strain's ``Selection``, and the single-site versus EMS
+  comparison (``Absolute dif. SS vs EMS``, ``P-val SS vs EMS``, a function of two
+  stored readings); ``PromoterActivityPhenotype`` has no field for any of them.
 - Supplementary File 11 repeats the ``Median Expr.`` of the same 41 single-site
   strains and is not a second measurement.
 - Source Data 1 Figure 1B-E are fluorescence levels of 2,970 EMS lines with no released
@@ -73,7 +86,6 @@ import json
 import logging
 import os
 import os.path as osp
-import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -188,7 +200,28 @@ SINGLE_SITE_HEADER = (
     "SD Median Expr.",
     "N rep",
     "P-val WT",
+    "Strain",
+    "Collection",
+    "Selection",
+    "Median Expr.",
+    "CV Expr.",
+    "SD Median Expr.",
+    "N rep",
+    "Absolute dif. SS vs EMS",
+    "P-val SS vs EMS",
 )
+#: 0-based columns of Supplementary File 6's two strain blocks.
+SS_STRAIN, SS_MEDIAN, SS_SD, SS_N = 20, 23, 25, 26
+RETEST_STRAIN, RETEST_COLLECTION, RETEST_MEDIAN, RETEST_SD, RETEST_N = (
+    28,
+    29,
+    31,
+    33,
+    34,
+)
+#: Supplementary File 6 rows and the distinct EMS strains they name.
+RETEST_RELEASED_ROWS = 41
+RETEST_RELEASED_STRAINS = 40
 
 EMS_COLUMNS = (
     "STRAIN",
@@ -233,10 +266,6 @@ HELD_OUT_DESCRIPTION = (
 
 #: ``MUT.RUN`` of the six Gruber 2012 strains (see the module docstring, PROGENITOR).
 GRUBER_MUT_RUN = "EXP0"
-
-_SYSTEMATIC_RE = re.compile(
-    r"^(Y[A-P][LR]\d{3}[WC](-[A-Z])?|Q\d{4}|YNC[A-Q]\d{4}[WC])$"
-)
 
 
 def _paper(value: Any, quote: str, page: str) -> SourcedValue:
@@ -312,6 +341,29 @@ SINGLE_SITE_HOST = _paper(
     "were introduced individually in the genome of the progenitor strain YPW1139",
     "Materials and methods, 'Site-directed mutagenesis'",
 )
+METZGER_COLLECTION = _paper(
+    "YPW1139",
+    "Mutants from Metzger et al., 2016 were obtained by mutagenesis of the progenitor "
+    "strain YPW1139",
+    _STRAINS,
+)
+GRUBER_COLLECTION = _paper(
+    "YPW1",
+    "mutants from Gruber et al., 2012 were obtained by mutagenesis of the progenitor "
+    "strain YPW1 (MATa ura3d0 lys2d0)",
+    _STRAINS,
+)
+RETEST_EXPERIMENT = _paper(
+    "FR-FCM-Z3JY",
+    "FR-FCM-Z3JY for the quantifications of fluorescence in single site mutants and in "
+    "the corresponding EMS mutants (Figure 2E–G)",
+    "Materials and methods, 'Data archiving'",
+)
+#: Supplementary File 6 ``Collection`` cell -> the progenitor the Methods name for it.
+COLLECTION_PROGENITOR: dict[str, SourcedValue] = {
+    "Metzger et al. 2016": METZGER_COLLECTION,
+    "Gruber et al. 2012": GRUBER_COLLECTION,
+}
 
 PROMOTER_NAME = "TDH3"
 REPORTER_NAME = "PTDH3-YFP"
@@ -532,6 +584,88 @@ def read_data_sheet(path: str | Path) -> list[list[Any]]:
     return rows
 
 
+def single_site_rows(path: str | Path) -> list[list[Any]]:
+    """Supplementary File 6's data rows, after checking its full released header."""
+    rows = read_data_sheet(path)
+    header = tuple(_text(cell) for cell in rows[SINGLE_SITE_HEADER_ROW])
+    if header != SINGLE_SITE_HEADER:
+        raise ValueError(f"unexpected Supplementary File 6 header: {header}")
+    return [row for row in rows[SINGLE_SITE_HEADER_ROW + 1 :] if _text(row[SS_STRAIN])]
+
+
+def ems_mutation_lists(path: str | Path) -> dict[str, list[dict[str, Any]]]:
+    """Supplementary File 2's mutation rows grouped by strain, in released order."""
+    rows = read_data_sheet(path)
+    header = [_text(cell) for cell in rows[EMS_HEADER_ROW]]
+    missing = [name for name in EMS_COLUMNS if name not in header]
+    if missing:
+        raise ValueError(f"Supplementary File 2 lacks columns: {missing}")
+    by_strain: dict[str, list[dict[str, Any]]] = {}
+    for raw in rows[EMS_HEADER_ROW + 1 :]:
+        row = dict(zip(header, raw, strict=True))
+        if _text(row["STRAIN"]):
+            by_strain.setdefault(_text(row["STRAIN"]), []).append(row)
+    return by_strain
+
+
+def is_held_out(mutations: list[dict[str, Any]]) -> bool:
+    """Whether a strain's list holds a row no served leaf can hold (HELD_OUT_RULE)."""
+    return any(_text(row["CLASS"]) in HELD_OUT_CLASSES for row in mutations)
+
+
+def ems_progenitor(mutations: list[dict[str, Any]]) -> str:
+    """The progenitor of an EMS strain, read from its ``MUT.RUN`` (module docstring)."""
+    runs = {_text(row["MUT.RUN"]) for row in mutations}
+    return "YPW1" if runs == {GRUBER_MUT_RUN} else "YPW1139"
+
+
+def ems_variant(
+    row: dict[str, Any],
+) -> LocusVariantCallPerturbation | SiteVariantCallPerturbation:
+    """One Supplementary File 2 mutation row on the leaf its ``CLASS`` names."""
+    klass = _text(row["CLASS"])
+    codon = _opt(row["AA.POSITION"])
+    call = build_call(
+        chromosome=_text(row["CHROMOSOME"]),
+        position=int(row["POSITION"]),
+        ref=_text(row["REF"]),
+        alt=_text(row["ALT"]),
+        type_statement=f"{klass}; {_text(row['TYPE'])}",
+        ref_codon=_opt(row["REF.CODON"]),
+        alt_codon=_opt(row["ALT.CODON"]),
+        ref_aa=_opt(row["REF.AA"]),
+        alt_aa=_opt(row["ALT.AA"]),
+        codon_number=None if codon is None else int(codon),
+        frequency_note=_EMS_FREQ_NOTE,
+    )
+    if klass in LOCUS_CLASSES:
+        return LocusVariantCallPerturbation(
+            systematic_gene_name=_text(row["GENE.FOCAL"]),
+            perturbed_gene_name=_text(row["GENE.SHORT"]),
+            gene_namespace=SGD_S288C_NAMESPACE,
+            call=call,
+        )
+    if klass != SITE_CLASS:
+        raise ValueError(f"no leaf for a {klass!r} mutation row")
+    flanks = [
+        (_text(row[f"GENE.{side}"]), _text(row[f"LOCATION.{side}"]))
+        for side in ("UPSTREAM", "DOWNSTREAM")
+    ]
+    return SiteVariantCallPerturbation(
+        systematic_gene_name=SiteVariantCallPerturbation.site_id(call),
+        perturbed_gene_name=_text(row["MUTATION.ID"]),
+        gene_namespace=SGD_S288C_NAMESPACE,
+        call=call,
+        site_kind=VariantSiteKind.intergenic,
+        # The legend: GENE.UPSTREAM / GENE.DOWNSTREAM is "the systematic name of the
+        # nearest" gene; every released name is kept, and only the release's NA is not.
+        flanking_systematic_gene_names=tuple(gene for gene, _ in flanks if gene != NA),
+        flanking_gene_statement="; ".join(
+            f"{gene} ({location})" for gene, location in flanks
+        ),
+    )
+
+
 class DropRule(BaseModel):
     """One retention rule and the released items it holds out."""
 
@@ -555,9 +689,8 @@ class _Duveau2021Base(ExperimentDataset):
     """Shared retrieval, pinning and record writing of the two Duveau 2021 stores."""
 
     organism = Organism.scerevisiae
-    raw_rel: str
-    raw_filename: str
-    raw_sha256: str
+    #: The pinned supplementary workbooks this store reads, ``si/<name>`` in the mirror.
+    raw_pins: dict[str, str]
 
     def __init__(
         self,
@@ -582,22 +715,21 @@ class _Duveau2021Base(ExperimentDataset):
 
     @property
     def raw_file_names(self) -> list[str]:
-        """The one pinned supplementary workbook this store reads."""
-        return [self.raw_filename]
+        """The pinned supplementary workbooks this store reads."""
+        return list(self.raw_pins)
 
     def download(self) -> None:
-        """Link the workbook from the raw mirror after verifying it against its pin."""
+        """Link each workbook from the raw mirror after verifying it against its pin."""
         mirror = Path(os.environ["DATA_ROOT"]) / RAW_DIR_REL
         manifest = json.loads((mirror / "manifest.json").read_text())
         recorded = {record["path"]: record["sha256"] for record in manifest["files"]}
-        check_manifest_pin(self.raw_rel, recorded[self.raw_rel], self.raw_sha256)
+        for name, sha256 in self.raw_pins.items():
+            rel = f"si/{name}"
+            check_manifest_pin(rel, recorded[rel], sha256)
         os.makedirs(self.raw_dir, exist_ok=True)
-        link_verified(
-            mirror / self.raw_rel,
-            osp.join(self.raw_dir, self.raw_filename),
-            self.raw_sha256,
-        )
-        log.info("Duveau 2021 %s linked into %s", self.raw_filename, self.raw_dir)
+        for name, sha256 in self.raw_pins.items():
+            link_verified(mirror / "si" / name, osp.join(self.raw_dir, name), sha256)
+            log.info("Duveau 2021 %s linked into %s", name, self.raw_dir)
 
     def _experiment(
         self,
@@ -661,9 +793,7 @@ class PromoterActivitySingleSiteDuveau2021Dataset(_Duveau2021Base):
     """Duveau 2021 single-site mutants: PTDH3-YFP expression of 41 rebuilt mutations."""
 
     organism = Organism.scerevisiae
-    raw_rel = SINGLE_SITE_REL
-    raw_filename = SINGLE_SITE_FILENAME
-    raw_sha256 = SINGLE_SITE_SHA256
+    raw_pins = {SINGLE_SITE_FILENAME: SINGLE_SITE_SHA256}
 
     def __init__(
         self,
@@ -703,18 +833,19 @@ class PromoterActivitySingleSiteDuveau2021Dataset(_Duveau2021Base):
     @post_process
     def process(self) -> None:
         """Build one record per single-site mutant row; write LMDB."""
-        verify_raw_files(self.raw_dir, {self.raw_filename: self.raw_sha256})
-        rows = read_data_sheet(osp.join(self.raw_dir, self.raw_filename))
-        header = tuple(_text(cell) for cell in rows[SINGLE_SITE_HEADER_ROW][:28])
-        if header != SINGLE_SITE_HEADER:
-            raise ValueError(f"unexpected Supplementary File 6 header: {header}")
-        data = [row for row in rows[SINGLE_SITE_HEADER_ROW + 1 :] if _text(row[20])]
+        verify_raw_files(self.raw_dir, self.raw_pins)
+        data = single_site_rows(osp.join(self.raw_dir, SINGLE_SITE_FILENAME))
         progenitor = str(SINGLE_SITE_HOST.value)
         records = [
             self._experiment(
                 progenitor,
                 [self._variant(row)],
-                phenotype(float(row[23]), float(row[25]), int(row[26]), _text(row[20])),
+                phenotype(
+                    float(row[SS_MEDIAN]),
+                    float(row[SS_SD]),
+                    int(row[SS_N]),
+                    _text(row[SS_STRAIN]),
+                ),
             )
             for row in data
         ]
@@ -735,9 +866,7 @@ class PromoterActivityEmsDuveau2021Dataset(_Duveau2021Base):
     """Duveau 2021 EMS mutants: PTDH3-YFP expression with each strain's mutation list."""
 
     organism = Organism.scerevisiae
-    raw_rel = EMS_REL
-    raw_filename = EMS_FILENAME
-    raw_sha256 = EMS_SHA256
+    raw_pins = {EMS_FILENAME: EMS_SHA256}
 
     def __init__(
         self,
@@ -750,72 +879,15 @@ class PromoterActivityEmsDuveau2021Dataset(_Duveau2021Base):
         """Initialize; one record per Supplementary File 2 strain."""
         super().__init__(root, io_workers, transform, pre_transform, **kwargs)
 
-    @staticmethod
-    def _variant(
-        row: dict[str, Any],
-    ) -> LocusVariantCallPerturbation | SiteVariantCallPerturbation:
-        """One Supplementary File 2 mutation row on the leaf its ``CLASS`` names."""
-        klass = _text(row["CLASS"])
-        codon = _opt(row["AA.POSITION"])
-        call = build_call(
-            chromosome=_text(row["CHROMOSOME"]),
-            position=int(row["POSITION"]),
-            ref=_text(row["REF"]),
-            alt=_text(row["ALT"]),
-            type_statement=f"{klass}; {_text(row['TYPE'])}",
-            ref_codon=_opt(row["REF.CODON"]),
-            alt_codon=_opt(row["ALT.CODON"]),
-            ref_aa=_opt(row["REF.AA"]),
-            alt_aa=_opt(row["ALT.AA"]),
-            codon_number=None if codon is None else int(codon),
-            frequency_note=_EMS_FREQ_NOTE,
-        )
-        if klass in LOCUS_CLASSES:
-            return LocusVariantCallPerturbation(
-                systematic_gene_name=_text(row["GENE.FOCAL"]),
-                perturbed_gene_name=_text(row["GENE.SHORT"]),
-                gene_namespace=SGD_S288C_NAMESPACE,
-                call=call,
-            )
-        if klass != SITE_CLASS:
-            raise ValueError(f"no leaf for a {klass!r} mutation row")
-        flanks = [
-            (_text(row[f"GENE.{side}"]), _text(row[f"LOCATION.{side}"]))
-            for side in ("UPSTREAM", "DOWNSTREAM")
-        ]
-        return SiteVariantCallPerturbation(
-            systematic_gene_name=SiteVariantCallPerturbation.site_id(call),
-            perturbed_gene_name=_text(row["MUTATION.ID"]),
-            gene_namespace=SGD_S288C_NAMESPACE,
-            call=call,
-            site_kind=VariantSiteKind.intergenic,
-            flanking_systematic_gene_names=tuple(
-                gene for gene, _ in flanks if _SYSTEMATIC_RE.match(gene)
-            ),
-            flanking_gene_statement="; ".join(
-                f"{gene} ({location})" for gene, location in flanks
-            ),
-        )
-
     @post_process
     def process(self) -> None:
         """Build one record per EMS strain from its mutation rows; write LMDB."""
-        verify_raw_files(self.raw_dir, {self.raw_filename: self.raw_sha256})
-        rows = read_data_sheet(osp.join(self.raw_dir, self.raw_filename))
-        header = [_text(cell) for cell in rows[EMS_HEADER_ROW]]
-        missing = [name for name in EMS_COLUMNS if name not in header]
-        if missing:
-            raise ValueError(f"Supplementary File 2 lacks columns: {missing}")
-        by_strain: dict[str, list[dict[str, Any]]] = {}
-        for raw in rows[EMS_HEADER_ROW + 1 :]:
-            row = dict(zip(header, raw, strict=True))
-            if _text(row["STRAIN"]):
-                by_strain.setdefault(_text(row["STRAIN"]), []).append(row)
-
+        verify_raw_files(self.raw_dir, self.raw_pins)
+        by_strain = ems_mutation_lists(osp.join(self.raw_dir, EMS_FILENAME))
         records = []
         held_out: list[str] = []
         for strain, mutations in by_strain.items():
-            if any(_text(row["CLASS"]) in HELD_OUT_CLASSES for row in mutations):
+            if is_held_out(mutations):
                 held_out.append(strain)
                 continue
             measured = {
@@ -829,12 +901,10 @@ class PromoterActivityEmsDuveau2021Dataset(_Duveau2021Base):
             if len(measured) != 1:
                 raise ValueError(f"{strain} carries more than one expression value")
             ((value, sd, n),) = measured
-            runs = {_text(row["MUT.RUN"]) for row in mutations}
-            progenitor = "YPW1" if runs == {GRUBER_MUT_RUN} else "YPW1139"
             records.append(
                 self._experiment(
-                    progenitor,
-                    [self._variant(row) for row in mutations],
+                    ems_progenitor(mutations),
+                    [ems_variant(row) for row in mutations],
                     phenotype(value, sd, n, strain),
                 )
             )
@@ -857,8 +927,80 @@ class PromoterActivityEmsDuveau2021Dataset(_Duveau2021Base):
         )
 
 
+@register_dataset
+class PromoterActivityEmsRetestDuveau2021Dataset(_Duveau2021Base):
+    """Duveau 2021 EMS mutants re-measured beside the single-site mutants (File 6)."""
+
+    organism = Organism.scerevisiae
+    raw_pins = {SINGLE_SITE_FILENAME: SINGLE_SITE_SHA256, EMS_FILENAME: EMS_SHA256}
+
+    def __init__(
+        self,
+        root: str = "data/torchcell/promoter_activity_ems_retest_duveau2021",
+        io_workers: int = 0,
+        transform: Callable[..., Any] | None = None,
+        pre_transform: Callable[..., Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Initialize; one record per EMS strain Supplementary File 6 names."""
+        super().__init__(root, io_workers, transform, pre_transform, **kwargs)
+
+    @post_process
+    def process(self) -> None:
+        """Build one record per File 6 EMS strain on its File 2 genotype; write LMDB."""
+        verify_raw_files(self.raw_dir, self.raw_pins)
+        data = single_site_rows(osp.join(self.raw_dir, SINGLE_SITE_FILENAME))
+        lists = ems_mutation_lists(osp.join(self.raw_dir, EMS_FILENAME))
+        readings: dict[str, set[tuple[str, float, float, int]]] = {}
+        for row in data:
+            readings.setdefault(_text(row[RETEST_STRAIN]), set()).add(
+                (
+                    _text(row[RETEST_COLLECTION]),
+                    float(row[RETEST_MEDIAN]),
+                    float(row[RETEST_SD]),
+                    int(row[RETEST_N]),
+                )
+            )
+        records = []
+        held_out: list[str] = []
+        for strain, cells in readings.items():
+            if len(cells) != 1:
+                raise ValueError(f"{strain} carries more than one File 6 reading")
+            if strain not in lists:
+                raise ValueError(f"{strain} has no Supplementary File 2 mutation list")
+            mutations = lists[strain]
+            if is_held_out(mutations):
+                held_out.append(strain)
+                continue
+            ((collection, value, sd, n),) = cells
+            records.append(
+                self._experiment(
+                    str(COLLECTION_PROGENITOR[collection].value),
+                    [ems_variant(row) for row in mutations],
+                    phenotype(value, sd, n, strain),
+                )
+            )
+        self._write(
+            records,
+            DropLog(
+                dataset=self.name,
+                source_records=len(readings),
+                kept_records=len(records),
+                dropped_records=len(held_out),
+                rules=[
+                    DropRule(
+                        rule=HELD_OUT_RULE,
+                        description=HELD_OUT_DESCRIPTION,
+                        n_records=len(held_out),
+                        items=held_out,
+                    )
+                ],
+            ),
+        )
+
+
 def main() -> None:
-    """Build/load both stores for interactive debugging."""
+    """Build/load the three stores for interactive debugging."""
     from dotenv import load_dotenv
 
     load_dotenv()
@@ -869,6 +1011,10 @@ def main() -> None:
             "promoter_activity_single_site_duveau2021",
         ),
         (PromoterActivityEmsDuveau2021Dataset, "promoter_activity_ems_duveau2021"),
+        (
+            PromoterActivityEmsRetestDuveau2021Dataset,
+            "promoter_activity_ems_retest_duveau2021",
+        ),
     ):
         dataset = cls(root=osp.join(data_root, "data/torchcell", slug))
         print(f"{cls.__name__}: len = {len(dataset)}")

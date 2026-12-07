@@ -142,6 +142,9 @@ from .duveau2021_adapter import (
 from .duveau2021_ems_adapter import (
     PromoterActivityEmsDuveau2021Adapter as PromoterActivityEmsDuveau2021Adapter,
 )
+from .duveau2021_ems_retest_adapter import (
+    PromoterActivityEmsRetestDuveau2021Adapter as PromoterActivityEmsRetestDuveau2021Adapter,
+)
 from .fang2025_adapter import (
     CrispriGuideFfaEnrichmentFang2025Adapter as CrispriGuideFfaEnrichmentFang2025Adapter,
 )
@@ -575,6 +578,7 @@ baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 duveau2021_adapters = [
     "PromoterActivitySingleSiteDuveau2021Adapter",
     "PromoterActivityEmsDuveau2021Adapter",
+    "PromoterActivityEmsRetestDuveau2021Adapter",
 ]
 
 faure2022_adapters = ["ProteinFragmentComplementationFaure2022Adapter"]

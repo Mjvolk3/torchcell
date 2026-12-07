@@ -1,13 +1,14 @@
 # tests/torchcell/datasets/scerevisiae/test_duveau2021.py
 # [[tests.torchcell.datasets.scerevisiae.test_duveau2021]]
 # https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/datasets/scerevisiae/test_duveau2021.py
-"""Duveau 2021 loaders: single-site mutants (Supplementary File 6) and EMS mutants
-(Supplementary File 2).
+"""Duveau 2021 loaders: single-site mutants (Supplementary File 6), EMS mutants
+(Supplementary File 2) and the EMS mutants re-measured in Supplementary File 6.
 
 Each workbook is written synthetically with openpyxl under the release's ``.xls`` name
 into ``<root>/raw/`` so PyG never calls ``download()`` and ``process()`` runs for real.
 Every fixture row is a row of the release, copied cell for cell. The two ``slow`` tests
-build from the pinned mirror and assert the full released counts.
+build from the pinned mirror and assert the full released counts (three ``slow``
+tests, one per store).
 """
 
 from __future__ import annotations
@@ -33,14 +34,56 @@ _SS_ROWS: list[list[Any]] = [
         *[-132.2000082, 1.35e-30, 1, "Non synonymous", "YDR270W", "CCC2", 3015],
         *[1005, 720, "GGG", "GAG", "Gly", "Glu", "YPW3190", "CRISPR 1"],
         *[0.9957608435, 0.9349881645, 1.043167642, 0.00708449869678036, 4],
-        0.00016599152804778,
+        *[0.00016599152804778, "YPW2140", "Metzger et al. 2016", "Random"],
+        *[0.774831203, 1.047634384, 0.00421175936105496, 3, 0.1601569615],
+        0.00902406082737232,
     ],
     [
         *["Sanger", 7, 614605, "C", "T", "NA", "NA", "NA", "NA", 0],
         *["Non synonymous", "YGR061C", "ADE6", 4077, 1359, 454, "GGT", "GAT"],
         *["Gly", "Asp", "YPW2916", "Perfetto delitto", 1.01153631333333],
         *[1.45950274783333, 0.390294068833333, 0.0197461396718084, 6],
-        0.00016599152804778,
+        *[0.00016599152804778, "YPW2038", "Metzger et al. 2016", "Random"],
+        *[1.434028255, 0.386048311, 0.0157617123403372, 3, 0.0254744928333299],
+        0.244631050383604,
+    ],
+]
+
+#: Supplementary File 6 rows whose EMS strain is in ``_EMS_ROWS``: YPW1480, YPW54 on
+#: two rows with one reading, and YPW2100, whose File 2 list holds a MULTIGENIC row.
+_RETEST_ROWS: list[list[Any]] = [
+    [
+        *["BSA-Seq", 7, 414537, "C", "T", 0.718918919, 0.34337349399999995],
+        *[-50.07783564, 1.48e-12, 1, "Non sense", "YGL045W", "RIM8;PAL3", 1629, 543],
+        *[146, "CGA", "TGA", "Arg", "Stop", "YPW3088", "Perfetto delitto"],
+        *[0.998964934, 0.960833946, 1.047076048, 0.00262525102236897, 3],
+        *[0.00016599152804778, "YPW1480", "Metzger et al. 2016", "Random"],
+        *[0.965819814, 1.071587816, 0.00454711239295578, 3, 0.004985868],
+        0.500077128753599,
+    ],
+    [
+        *["BSA-Seq", 5, 506668, "G", "A", 0.11428571399999998, 0.55, 41.696],
+        *[1.07e-10, 1, "Non synonymous", "YER164W", "CHD1", 4407, 1469, 426, "GGA"],
+        *["GAA", "Gly", "Glu", "YPW2699", "Perfetto delitto", 1.002250291],
+        *[1.03061431, 1.017382966, 0.0111760346477219, 3, 0.0060192674435766],
+        *["YPW54", "Gruber et al. 2012", "High fluo.", 1.07842903, 0.832749787],
+        *[0.00474668627738392, 3, 0.0478147199999999, 0.0180925164761533],
+    ],
+    [
+        *["BSA-Seq", 5, 508114, "G", "A", 0.09821428600000004, 0.509433962, 46.408],
+        *[9.6e-12, 1, "Non synonymous", "YER164W", "CHD1", 4407, 1469, 908, "GGA"],
+        *["GAA", "Gly", "Glu", "YPW2522", "Perfetto delitto", 1.004607871],
+        *[1.0566622725, 0.9953935095, 0.00356701235935484, 4, 0.00016599152804778],
+        *["YPW54", "Gruber et al. 2012", "High fluo.", 1.07842903, 0.832749787],
+        *[0.00474668627738392, 3, 0.0217667574999998, 0.141130653266332],
+    ],
+    [
+        *["BSA-Seq", 5, 461476, "C", "T", 0.964912281, 0.09999999999999998],
+        *[-236.5408291, 2.23e-53, 0, "Non synonymous", "YER145C", "FTR1", 1215, 405],
+        *[89, "GAA", "AAA", "Glu", "Lys", "YPW3259", "CRISPR 1", 0.9968338675],
+        *[0.8987265025, 0.9807692515, 0.00195790178449302, 4, 0.00016599152804778],
+        *["YPW2100", "Metzger et al. 2016", "Random", 0.886537396, 0.923860313],
+        *[0.00769433411779763, 4, 0.0121891064999999, 0.402906673217501],
     ],
 ]
 
@@ -108,6 +151,22 @@ def _ems_root(
     columns = list(m.EMS_COLUMNS) if header is None else header
     filler = ["x"] * len(columns)
     _save(root / "raw" / m.EMS_FILENAME, [filler, filler, filler, columns], rows)
+    return root
+
+
+def _retest_root(
+    tmp_path: Path,
+    rows: list[list[Any]] = _RETEST_ROWS,
+    ems_rows: list[list[Any]] = _EMS_ROWS,
+) -> Path:
+    root = tmp_path / "retest"
+    (root / "raw").mkdir(parents=True)
+    filler = ["x"] * len(m.SINGLE_SITE_HEADER)
+    lead = [filler, filler, list(m.SINGLE_SITE_HEADER)]
+    _save(root / "raw" / m.SINGLE_SITE_FILENAME, lead, rows)
+    columns = list(m.EMS_COLUMNS)
+    ems_lead = [["x"] * len(columns)] * 3 + [columns]
+    _save(root / "raw" / m.EMS_FILENAME, ems_lead, ems_rows)
     return root
 
 
@@ -201,6 +260,73 @@ def test_reference_is_the_progenitor_at_one_in_ypd_at_30(tmp_path: Path) -> None
     assert environment["temperature"]["value"] == 30.0
     assert reference["environment_reference"] == environment
     assert record["publication"]["doi"] == "10.7554/eLife.67806"
+
+
+def test_retest_store_holds_one_record_per_file6_ems_strain_on_its_file2_list(
+    tmp_path: Path,
+) -> None:
+    root = _retest_root(tmp_path)
+    dataset = m.PromoterActivityEmsRetestDuveau2021Dataset(root=str(root))
+    assert len(dataset) == 2
+    first = dataset[0]
+    phenotype = first["experiment"]["phenotype"]
+    assert phenotype["well_id"] == "YPW1480"
+    assert phenotype["promoter_activity"] == 0.965819814
+    assert phenotype["promoter_activity_uncertainty"] == 0.00454711239295578
+    assert phenotype["promoter_activity_uncertainty_type"] == "sample_sd"
+    assert phenotype["n_samples"] == 3
+    assert first["reference"]["genome_reference"]["strain"] == "YPW1139"
+    perturbations = first["experiment"]["genotype"]["perturbations"]
+    assert [p["systematic_gene_name"] for p in perturbations] == [
+        "PTDH3-YFP",
+        "YGL065C",
+        "chr04:1518948",
+    ]
+    assert perturbations[0]["integration_locus"] == "ho"
+    assert perturbations[1]["provenance"] == "natural"
+    gruber = dataset[1]
+    assert gruber["experiment"]["phenotype"]["well_id"] == "YPW54"
+    assert gruber["experiment"]["phenotype"]["promoter_activity"] == 1.07842903
+    assert (
+        gruber["experiment"]["phenotype"]["promoter_activity_uncertainty"]
+        == 0.00474668627738392
+    )
+    assert gruber["reference"]["genome_reference"]["strain"] == "YPW1"
+    reporter = gruber["experiment"]["genotype"]["perturbations"][0]
+    assert reporter["integration_locus"] == "position 199270 on chromosome I"
+    log = json.loads((root / "preprocess" / "dropped_records.json").read_text())
+    assert log == {
+        "dataset": "PromoterActivityEmsRetestDuveau2021Dataset",
+        "source_records": 3,
+        "kept_records": 2,
+        "dropped_records": 1,
+        "rules": [
+            {
+                "rule": m.HELD_OUT_RULE,
+                "description": m.HELD_OUT_DESCRIPTION,
+                "n_records": 1,
+                "items": ["YPW2100"],
+            }
+        ],
+    }
+
+
+def test_retest_refuses_a_strain_with_two_file6_readings(tmp_path: Path) -> None:
+    rows = [list(row) for row in _RETEST_ROWS]
+    rows[2][31] = 0.5
+    with pytest.raises(ValueError, match="YPW54 carries more than one File 6 reading"):
+        m.PromoterActivityEmsRetestDuveau2021Dataset(
+            root=str(_retest_root(tmp_path, rows=rows))
+        )
+
+
+def test_retest_refuses_a_strain_with_no_file2_list(tmp_path: Path) -> None:
+    with pytest.raises(
+        ValueError, match="YPW1480 has no Supplementary File 2 mutation list"
+    ):
+        m.PromoterActivityEmsRetestDuveau2021Dataset(
+            root=str(_retest_root(tmp_path, ems_rows=_EMS_ROWS[2:]))
+        )
 
 
 def test_single_site_refuses_a_workbook_with_another_header(tmp_path: Path) -> None:
@@ -329,7 +455,11 @@ def test_hooks_the_base_class_requires(tmp_path: Path) -> None:
     assert dataset.preprocess_raw("frame") == "frame"
     with pytest.raises(NotImplementedError):
         dataset.create_experiment()
-    assert m.PromoterActivityEmsDuveau2021Dataset.raw_filename == "si7.xls"
+    assert m.PromoterActivityEmsDuveau2021Dataset.raw_pins == {"si7.xls": m.EMS_SHA256}
+    assert m.PromoterActivityEmsRetestDuveau2021Dataset.raw_pins == {
+        "si11.xls": m.SINGLE_SITE_SHA256,
+        "si7.xls": m.EMS_SHA256,
+    }
 
 
 def test_download_links_the_mirror_file_only_when_the_manifest_carries_the_pin(
@@ -351,28 +481,31 @@ def test_download_links_the_mirror_file_only_when_the_manifest_carries_the_pin(
     with pytest.raises(ManifestPinMismatchError):
         dataset.download()
     assert not osp.exists(dataset.raw_dir)
-    monkeypatch.setattr(cls, "raw_sha256", digest)
+    monkeypatch.setattr(cls, "raw_pins", {m.SINGLE_SITE_FILENAME: digest})
     dataset.download()
     linked = osp.join(dataset.raw_dir, m.SINGLE_SITE_FILENAME)
     assert osp.islink(linked)
     assert Path(linked).read_bytes() == payload
 
 
-def test_main_builds_both_stores_under_data_root(
+def test_main_builds_the_three_stores_under_data_root(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     data_root = tmp_path / "root"
     base = data_root / "data" / "torchcell"
     single = _single_root(tmp_path)
     ems = _ems_root(tmp_path)
+    retest = _retest_root(tmp_path)
     base.mkdir(parents=True)
     single.rename(base / "promoter_activity_single_site_duveau2021")
     ems.rename(base / "promoter_activity_ems_duveau2021")
+    retest.rename(base / "promoter_activity_ems_retest_duveau2021")
     monkeypatch.setenv("DATA_ROOT", str(data_root))
     m.main()
     out = capsys.readouterr().out
     assert "PromoterActivitySingleSiteDuveau2021Dataset: len = 2" in out
     assert "PromoterActivityEmsDuveau2021Dataset: len = 3" in out
+    assert "PromoterActivityEmsRetestDuveau2021Dataset: len = 2" in out
 
 
 def _library_root() -> str | None:
@@ -388,7 +521,7 @@ def test_every_sourced_value_is_backed_by_its_verbatim_quote() -> None:
     if root is None:
         pytest.skip("torchcell-library mirror not mounted")
     values = [value for value in vars(m).values() if isinstance(value, SourcedValue)]
-    assert len(values) == 12
+    assert len(values) == 15
     for value in values:
         result = audit_sourced_value(value, root)
         assert result.passed, f"{value.value!r}: {result.message}"
@@ -422,3 +555,26 @@ def test_real_ems_store_holds_93_of_the_97_released_strains(tmp_path: Path) -> N
         if r["reference"]["genome_reference"]["strain"] == "YPW1"
     )
     assert gruber == ["YPW102", "YPW134", "YPW135", "YPW54", "YPW89", "YPW94"]
+
+
+@pytest.mark.slow
+def test_real_retest_store_holds_39_of_the_40_file6_ems_strains(tmp_path: Path) -> None:
+    root = tmp_path / "r"
+    dataset = m.PromoterActivityEmsRetestDuveau2021Dataset(root=str(root))
+    log = json.loads((root / "preprocess" / "dropped_records.json").read_text())
+    assert log["source_records"] == m.RETEST_RELEASED_STRAINS == 40
+    assert (len(dataset), log["dropped_records"]) == (39, 1)
+    assert log["rules"][0]["items"] == ["YPW2100"]
+    records = [dataset[i] for i in range(len(dataset))]
+    assert records[0]["experiment"]["phenotype"]["well_id"] == "YPW2140"
+    assert records[0]["experiment"]["phenotype"]["promoter_activity"] == 0.774831203
+    # The released Collection agrees with the MUT.RUN reading of the EMS store.
+    lists = m.ems_mutation_lists(osp.join(root, "raw", m.EMS_FILENAME))
+    for record in records:
+        strain = record["experiment"]["phenotype"]["well_id"]
+        assert record["reference"]["genome_reference"]["strain"] == m.ems_progenitor(
+            lists[strain]
+        )
+        assert len(record["experiment"]["genotype"]["perturbations"]) == 1 + len(
+            lists[strain]
+        )

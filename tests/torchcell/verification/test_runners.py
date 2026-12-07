@@ -2560,7 +2560,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
-        + 2  # PROMOTER_ACTIVITY_DATASETS
+        + 3  # PROMOTER_ACTIVITY_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

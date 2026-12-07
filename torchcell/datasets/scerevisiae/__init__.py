@@ -30,6 +30,9 @@ from .duveau2021 import (
     PromoterActivityEmsDuveau2021Dataset as PromoterActivityEmsDuveau2021Dataset,
 )
 from .duveau2021 import (
+    PromoterActivityEmsRetestDuveau2021Dataset as PromoterActivityEmsRetestDuveau2021Dataset,
+)
+from .duveau2021 import (
     PromoterActivitySingleSiteDuveau2021Dataset as PromoterActivitySingleSiteDuveau2021Dataset,
 )
 from .faure2022 import (
@@ -226,6 +229,7 @@ dechiara_datasets = [
 duveau2021_datasets = [
     "PromoterActivitySingleSiteDuveau2021Dataset",
     "PromoterActivityEmsDuveau2021Dataset",
+    "PromoterActivityEmsRetestDuveau2021Dataset",
 ]
 
 faure2022_datasets = ["ProteinFragmentComplementationFaure2022Dataset"]

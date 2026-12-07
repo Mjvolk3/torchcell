@@ -117,3 +117,47 @@ From the 2026-12-07 investigation of manual-download blockers (`torchcell-onboar
 - **Manual routes.** When the publisher route ends `manual` on a page that lists the files (Springer, Atypon ASM/ACS/AAAS, Wiley) and PMC has none, the `archive` route reads the page's newest capture, which must name the DOI, parses it with the live parser (`springer_esm_files`, `atypon_files`, `wiley_files`, now separate from the fetching), and reads each file's earliest capture. A route with no listing page (OUP, `doi.org`) is not sent to the archive. An archive outage after the bounded retries raises, so the key is `failed` and retried on the next cycle.
 
 Dry run on scratch copies of three mirror manifests (no download, `--mirror-root` and `--report-dir` under `/scratch/projects/torchcell-scratch/tmp/archive-route-check/mirror-copy/`): Breslow 2008 would capture MOESM296 to MOESM301 as `si2` to `si7`; Kitzman 2015 routes `pmc_cloud:files`, `springer:files` and would capture MOESM305 and MOESM306; Pereira 2014 would capture MOESM1 to MOESM3 through the Springer route.
+
+## 2026.12.07 - Archive index by DOI suffix (HighWire supplement folders)
+
+Sharifpoor 2012 (`10.1101/gr.129213.111`, Genome Research) still ended `manual` ("no scripted route for Cold Spring Harbor Laboratory"): Cold Spring Harbor has no listing page the `archive` route can read. Its files are archived, and HighWire-style journals put them in a dated folder named by the DOI suffix, `<host>/content/suppl/<yyyy>/<mm>/<dd>/gr.129213.111.DC1/<file>`, so the archive index finds them from the DOI alone.
+
+- **Route `archive_index`** (`route_archive_index`), tried after `archive` when the publisher route is `manual` and PMC has no files, for a DOI whose prefix is in `ARCHIVE_INDEX_HOSTS`. One CDX query (`wayback.list_prefix`): `url=<host><suppl_root>`, `matchType=prefix`, the token in a `filter=original:` regex, `statuscode:200`, `collapse=urlkey` (the earliest HTTP 200 capture of each URL). Each kept file is an `internet_archive` candidate read through the existing fetcher, so byte validation, the capture timestamp in the record, and never overwriting a file all apply.
+- **Safety.** A URL is kept only when its host is the entry's, it has no query, and its path fullmatches `<suppl_root><date>/<folder>/<file>` with the folder matching the entry's pattern (`{token}\.DC\d+`, PNAS `{token}\.DCSupplemental`, MBoC `{token}(?:v\d+)?\.DC\d+`). A token inside another paper's folder or file name, a longer token (`gr.129213.1112`), the folder page and anything nested deeper are skipped; so is any HTML (by extension or archived type).
+- **Case.** DOIs are case-insensitive and the CDX filter is not; it refuses an inline `(?i)` with HTTP 500, so the token goes in as letter classes (`[gG][rR]\.129213\.111`, `wayback.caseless_pattern`). Measured: the class form returns the same four Sharifpoor rows, and `[mM][bB][cC]\.[eE]13\-05\-0264` the two Grant 2013 rows.
+- **Detail.** The route says how many files the index listed and how many other captures it skipped; after a capture the result adds `stored S of the N listed`.
+- **A rejected capture no longer fails the key.** An `internet_archive` candidate whose capture is an HTML stub or a redirect (`ArchivedStubError`) is named in `unretrieved` with the reason, like the dead-URL path, instead of making the whole key `failed`. This also applies to the `archive` route.
+- The manual branch of `capture_key` now collects `unretrieved` from every route tried (it took every second route, which assumed at most one archive route).
+
+### Host table, each entry tested live on 2026-12-07
+
+| journal | DOI prefix | host + root | tested DOI | index returned |
+|---|---|---|---|---|
+| Genome Research | `10.1101/gr.` | `genome.cshlp.org/content/suppl/` | Sharifpoor 2012 `gr.129213.111` | folder page + 2 PDFs + tables xlsx |
+| Genes & Development | `10.1101/gad.` | `genesdev.cshlp.org/content/suppl/` | Hieronymus 2004 `gad.1241204` | folder page + 3 xls + 1 PDF |
+| RNA | `10.1261/rna.` | `rnajournal.cshlp.org/content/suppl/` | Furic 2007 `rna.720308` | folder page + 7 PDFs |
+| PNAS | `10.1073/pnas.` | `pnas.org/content/pnas/suppl/` | Gibney 2013 `pnas.1318100110` | `sapp.pdf`, `sd01.txt`, `sd02.txt`, `sd03.xlsx` |
+| GENETICS | `10.1534/genetics.` | `genetics.org/content/suppl/` | Cubillos 2013 `genetics.113.155515` | 19 PDFs |
+| G3 | `10.1534/g3.` | `g3journal.org/content/suppl/` | Kofoed 2015 `g3.115.019174` | folder page + 2 PDFs |
+| Molecular Biology of the Cell | `10.1091/mbc.` | `molbiolcell.org/content/suppl/` | Grant 2013 `mbc.E13-05-0264` | 2 xlsx (folder `mbc.E13-05-0264v1.DC1`) |
+
+### Per-DOI probes (misses included)
+
+| paper | DOI | query | result |
+|---|---|---|---|
+| Melamed 2013 | `10.1261/rna.040709.113` | `rnajournal.cshlp.org/content/suppl/`, token and `040709` | 0 rows, twice (miss; RNA entry tested on Furic 2007 instead) |
+| Gibney 2013 | `10.1073/pnas.1318100110` | `pnas.org/content/suppl/` | folder page only |
+| Gibney 2013 | same | `pnas.org/content/pnas/suppl/` | 4 files (hit) |
+| Denervaud 2013 | `10.1073/pnas.1308265110` | `pnas.org/content/pnas/suppl/` | `pnas.201308265SI.pdf`, `sapp.pdf`, `sm01.mp4`, `sm02.mov` to `sm04.mov` (hit); `/content/suppl/` folder page only |
+| Giaever 2004 | `10.1073/pnas.0307490100` | both PNAS roots | `/content/suppl/`: only `07490SuppInfo.html`; `/content/pnas/suppl/`: 0 rows (miss) |
+| Causton 2001 | `10.1091/mbc.12.2.323` | `molbiolcell.org/content/suppl/`; `molbiolcell.org/cgi/content/full/12/2/323` | no folder; the cgi prefix holds the article page and two figure pages (miss) |
+| Li 2016 | `10.1126/science.aae0568` | `science.sciencemag.org` and `sciencemag.org`, `/content/suppl/` and `/content/sci/suppl/` | 0 rows (miss) |
+| Puchta 2016 | `10.1126/science.aaf0965` | same | folder page `science.aaf0965.DC1` only (miss) |
+| Braberg 2020 | `10.1126/science.aaz4910` | same | 0 rows (miss) |
+
+Science is not in the table: no tested paper's files were listed. Every probe went through the 1 s spacing with retries on 503/504 (several queries needed one to three retries); none ended on an outage, so the misses above are index answers, not archive failures.
+
+### Validation
+
+- Unit tests over a scripted transport: the CDX prefix query and its parsing, the host table and token, every entry against a URL its live index listed, folder-page and decoy exclusion (another paper's folder or file name holding the token, a longer token, a prefixed token, another journal's host, nested paths, a query string, MBoC neighboring folders), a capture plus an idempotent rerun with the manifest unchanged, an unrecorded `si/si1.xlsx` left untouched (the capture goes to `si2`), a stub capture named in `unretrieved`, and a miss leaving the key `manual` with no capture read.
+- Live, into a scratch mirror (`/scratch/projects/torchcell-scratch/tmp/archive-index-check/mirror/`, a stub key with only a manifest; no real mirror touched): `scripts/lit_capture_si.py --doi 10.1101/gr.129213.111 --mirror-root ... --report-dir ...` routed `pmc_cloud:not_found`, `publisher:manual`, `archive_index:files` and captured 3 of the 3 listed. `si3.xlsx` (`Supplementary_Tables_Sharifpoor_et_al_GR_Oct_2011.xlsx`, capture 20231123121452, 4,326,182 bytes) has sha256 `c80d9f8a82e6fdf0db1440da7a78dcf03890d7f26d57f89791b834a0c58ea327`, the value measured earlier. A second run was `present` and left `manifest.json` byte-identical.

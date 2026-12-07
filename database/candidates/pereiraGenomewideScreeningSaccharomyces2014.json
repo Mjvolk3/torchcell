@@ -21,8 +21,8 @@
     },
     {
       "gate": "G3",
-      "outcome": "unmeasured",
-      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "outcome": "pass",
+      "reason": "8 file(s) in library, 787 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -57,11 +57,135 @@
         "resolvable": true,
         "readable": true,
         "public": true,
+        "member": null,
+        "isolate_name": null,
         "annotated": true
       }
     ]
   },
-  "g3": null,
+  "g3": {
+    "citation_key": "pereiraGenomewideScreeningSaccharomyces2014",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.xlsx",
+        "role": "si_data",
+        "bytes": 80985,
+        "sha256_manifest": "c2f9673aa36a97735599b7dd193c3605b3fc7a503bc78dcc5439a219743f6eee",
+        "sha256_disk": "c2f9673aa36a97735599b7dd193c3605b3fc7a503bc78dcc5439a219743f6eee",
+        "retrieval_method": "springer_esm",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Table S1",
+            "rows": 398
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.xlsx",
+        "role": "si_data",
+        "bytes": 76328,
+        "sha256_manifest": "bbebf38759db762e100a1363c2df1760f1cc09f0a42fefee3ebaeed954fcf8c0",
+        "sha256_disk": "bbebf38759db762e100a1363c2df1760f1cc09f0a42fefee3ebaeed954fcf8c0",
+        "retrieval_method": "springer_esm",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Table S2",
+            "rows": 389
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.pdf",
+        "role": "si_pdf",
+        "bytes": 17940,
+        "sha256_manifest": "2942bcc01d56432f1c07682c193ec8ddd4e9c2b552cb839dca5af62ccaefe633",
+        "sha256_disk": "2942bcc01d56432f1c07682c193ec8ddd4e9c2b552cb839dca5af62ccaefe633",
+        "retrieval_method": "springer_esm",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si3/page_0_image_1.jpg",
+        "role": "ocr_image",
+        "bytes": 183507,
+        "sha256_manifest": "d8f2eac4da2412923c1fdb6e4f761ce7600f47aa907482849f0269147e5ca0cf",
+        "sha256_disk": "d8f2eac4da2412923c1fdb6e4f761ce7600f47aa907482849f0269147e5ca0cf",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.md",
+        "role": "si_ocr",
+        "bytes": 45,
+        "sha256_manifest": "d7cb9fa066d23802897cf2280644cb0278de3b8b8a2b35e2d84e309231eabfca",
+        "sha256_disk": "d7cb9fa066d23802897cf2280644cb0278de3b8b8a2b35e2d84e309231eabfca",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3_content_list.json",
+        "role": "ocr_layout",
+        "bytes": 236,
+        "sha256_manifest": "ecc98277087555e0f1afa9b8b7932b5fafdc7a9e63b926a225b0f580737249e4",
+        "sha256_disk": "ecc98277087555e0f1afa9b8b7932b5fafdc7a9e63b926a225b0f580737249e4",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3_middle.json",
+        "role": "ocr_layout",
+        "bytes": 1711,
+        "sha256_manifest": "35425570e15450533f7b8a85c75321cc3775e39c6b8c3b3fca29c2109d385023",
+        "sha256_disk": "35425570e15450533f7b8a85c75321cc3775e39c6b8c3b3fca29c2109d385023",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3_ocr_provenance.json",
+        "role": "ocr_provenance",
+        "bytes": 1697,
+        "sha256_manifest": "aadbcd7009c607faab0c4634dff19498ce34e2fc868207c29f6de1fd4552bb33",
+        "sha256_disk": "aadbcd7009c607faab0c4634dff19498ce34e2fc868207c29f6de1fd4552bb33",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
   "g4_key": {
     "doi": "10.1007/s10295-014-1519-z",
     "pmid": null,
@@ -77,6 +201,6 @@
     "proposed_class": "GrowthInhibitionScorePhenotype"
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-05",
-  "torchcell_commit": "959b79bdb0f0ba4eab8c4824e6a51edacacf41bc"
+  "decided_at": "2026-12-07",
+  "torchcell_commit": "3224fc0c9c3c58479c15cc6e710af76af5b204e6"
 }

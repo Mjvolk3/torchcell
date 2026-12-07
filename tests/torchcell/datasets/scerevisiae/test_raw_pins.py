@@ -209,6 +209,9 @@ def _pins_from_constants(
         "EnvChemgenYoshikawa2009Dataset": lambda: {
             m.TABLE_S1.filename: m.TABLE_S1.sha256
         },
+        "HeatShockSurvivalGibney2013Dataset": lambda: {
+            spec.raw.filename: spec.raw.sha256 for spec in m.EXPERIMENTS
+        },
         "YeastPhenomeDataset": lambda: {
             f"{s['pmid']}_{s['stem']}_valuez.txt": s["valuez_sha256"] for s in m.SCREENS
         },

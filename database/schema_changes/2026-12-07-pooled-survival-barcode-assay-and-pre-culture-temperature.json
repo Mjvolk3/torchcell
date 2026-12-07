@@ -1,0 +1,1123 @@
+{
+  "record_version": 1,
+  "slug": "pooled-survival-barcode-assay-and-pre-culture-temperature",
+  "date": "2026-12-07",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "0476be4f04da41af4fd3543b5a61ee13b8bb7220",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "AssayType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "151223348215d9964df1ca80df80b26fdcbfd7907c3592b95edf12ecbe5ddaf8",
+      "fingerprint_after": "de82df70e5efbfbabe6b2122b4ec5af078edccb0ca57da75f60c06d2a40055e5",
+      "impact": "stale",
+      "reasons": [
+        "added member/const 'pooled_survival_barcode'"
+      ]
+    },
+    {
+      "symbol": "PreCulture",
+      "status": "modified",
+      "kinds": [
+        "additive_field"
+      ],
+      "fingerprint_before": "10db4d3c2f41290549f89537d14fa9be8e5c92d42a4b8d2f6f7325b0d4b20096",
+      "fingerprint_after": "2ba8dede1a2a9956d7452f93e817adcac8650fe7e4d3c2529d89c6a24b3774f5",
+      "impact": "stale",
+      "reasons": [
+        "added optional field 'temperature'"
+      ]
+    }
+  ],
+  "correctness_argument": "Gibney 2013 (PNAS 110:E4393, Datasets S1 and S2) releases 7,785 strain rows of a pooled barcoded deletion collection heat-shocked at 50 C, 7,217 of them with a death rate: the slope of log2 barcode frequency on time over 0 to 15 min at 50 C, read from colonies of the survivors. Two facts of that experiment have no typed home. (1) AssayType has pooled_competitive_growth_barcode, defined as pooled competitive growth read out by barcodes; in this assay nothing grows during the treatment, the strains differ in how fast they die, and the barcodes are read from survivors recovered on a permissive plate. Constitution principle 9 places a readout by its physical measurement, so a survival readout is a sibling member, pooled_survival_barcode, and a consumer pooling Bar-seq growth screens does not mix a kill rate into them. (2) The two released experiments share medium, treatment temperature (50 C) and duration, and differ only in the step before it: steady-state growth at 30 C, or a further 1 h at 37 C (acquired thermotolerance). PreCulture states the step before a treatment and had no temperature, so the two experiments would be one environment, or be told apart only by a free-text source_label (principle 5: one fact, one typed field). PreCulture.temperature is optional, defaults to None and is excluded from the dump when None (the Environment.growth_phase precedent), so every stored pre-culture serializes byte for byte as before; the contract fingerprint of PreCulture moves, which is why the record names the stores that hold it. No supported query holds PreCulture or AssayType: the supported-query check reports the same 12 contract_changed findings with and without this change.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": 50.0,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "gibneyYeastMetabolicSignaling2013",
+        "sha256": "2bf50541c616f9f948eb20c7e20aaec653607025888671de2758aa06287f0b58",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Results / Materials and Methods",
+        "retrieved": null
+      },
+      "quote": "For the heat shock, tubes were immersed in a 50 \u00b0C water bath for 0, 3, 6, 9, 12, or 15 min and then were chilled on ice for the remaining duration of the time-course.",
+      "note": null
+    },
+    {
+      "value": "survivors recovered as colonies on YPD",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "gibneyYeastMetabolicSignaling2013",
+        "sha256": "2bf50541c616f9f948eb20c7e20aaec653607025888671de2758aa06287f0b58",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Results / Materials and Methods",
+        "retrieved": null
+      },
+      "quote": "To identify viable strains, cells were plated on rich medium (YPD) so that colonies were not confluent.",
+      "note": null
+    },
+    {
+      "value": 1000000.0,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "gibneyYeastMetabolicSignaling2013",
+        "sha256": "2bf50541c616f9f948eb20c7e20aaec653607025888671de2758aa06287f0b58",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Results / Materials and Methods",
+        "retrieved": null
+      },
+      "quote": "Enough plates were prepared to ensure collection of at least 1 million separate colonies from each time point",
+      "note": null
+    },
+    {
+      "value": "Death Rate",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "gibneyYeastMetabolicSignaling2013",
+        "sha256": "2bf50541c616f9f948eb20c7e20aaec653607025888671de2758aa06287f0b58",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Results / Materials and Methods",
+        "retrieved": null
+      },
+      "quote": "The slope of the linear regression was used to approximate the change in each strain\u2019s abundance in the population, which we refer to as \u201cdeath rate.\u201d",
+      "note": null
+    },
+    {
+      "value": 37.0,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "gibneyYeastMetabolicSignaling2013",
+        "sha256": "2bf50541c616f9f948eb20c7e20aaec653607025888671de2758aa06287f0b58",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Results / Materials and Methods",
+        "retrieved": null
+      },
+      "quote": "To screen for mutants with acquired defective thermotolerance, all steps were performed exactly as described as above, with the addition of a 1-h incubation at 37 \u00b0C in the chemostat vessel before the 50 \u00b0C heat shock.",
+      "note": null
+    },
+    {
+      "value": 30.0,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "gibneyYeastMetabolicSignaling2013",
+        "sha256": "2bf50541c616f9f948eb20c7e20aaec653607025888671de2758aa06287f0b58",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Results / Materials and Methods",
+        "retrieved": null
+      },
+      "quote": "This culture was grown in batch-growth mode (no fresh medium was pumped into the system) at 30 \u00b0C for 8 h.",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Reuse AssayType.pooled_competitive_growth_barcode for the heat-shock screen.",
+      "why_rejected": "Its definition is competitive growth; the 50 C exposure is lethal and lasts at most 15 min, so no strain grows during it. Reusing the member would give a field value a second meaning (principle 9)."
+    },
+    {
+      "alternative": "Use AssayType.other and describe the assay in units.",
+      "why_rejected": "The class docstring says units is not a substitute for the typed assay axis; other would erase that the readout is a pooled barcode count, which is known."
+    },
+    {
+      "alternative": "Keep the 30 C and 37 C pre-treatments apart with PreCulture.source_label alone ('30-50 C', '37-50 C').",
+      "why_rejected": "A free string is not queryable and cannot be featurized; the temperature is a stated physical quantity with an existing type (Temperature)."
+    },
+    {
+      "alternative": "Add temperature to PhysicalFactor and state the heat shock as a PhysicalExposurePerturbation.",
+      "why_rejected": "PhysicalFactor's docstring keeps temperature out on purpose (one canonical encoding on Environment.temperature), and that leaf has no field for the magnitude of a temperature; the 50 C treatment is stated on Environment.temperature, which is true for the whole exposure."
+    },
+    {
+      "alternative": "Put the 37 C on Environment.temperature for Dataset S2.",
+      "why_rejected": "The measured death happens at 50 C in both experiments; 37 C is the state the cells were brought to before it."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/baba2006_growth.py",
+      "dataset_classes": [
+        "GrowthYieldBaba2006Dataset"
+      ],
+      "served_classes": [
+        "GrowthYieldBaba2006Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/brunk2016.py",
+      "dataset_classes": [
+        "_MetaboliteBrunk2016Dataset",
+        "MetabolomeBrunk2016Dataset",
+        "ExometaboliteBrunk2016Dataset",
+        "ProteomeBrunk2016Dataset",
+        "BiofuelTiterBrunk2016Dataset"
+      ],
+      "served_classes": [
+        "BiofuelTiterBrunk2016Dataset",
+        "ExometaboliteBrunk2016Dataset",
+        "MetabolomeBrunk2016Dataset",
+        "ProteomeBrunk2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017_doubling_time.py",
+      "dataset_classes": [
+        "DoublingTimeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "DoublingTimeCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/campos2018.py",
+      "dataset_classes": [
+        "GrowthRateCampos2018Dataset",
+        "MorphologyCampos2018Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateCampos2018Dataset",
+        "MorphologyCampos2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/choe2019_growth_rate.py",
+      "dataset_classes": [
+        "GrowthRateChoe2019Dataset",
+        "AbsoluteGrowthRateChoe2019Dataset",
+        "MetaboliteChoe2019Dataset",
+        "TranscriptionFactorKnockoutChoe2019Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateChoe2019Dataset",
+        "TranscriptionFactorKnockoutChoe2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/choe2025.py",
+      "dataset_classes": [
+        "CrispriChemgenChoe2025Dataset"
+      ],
+      "served_classes": [
+        "CrispriChemgenChoe2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/cui2018.py",
+      "dataset_classes": [
+        "CrispriKnockdownCui2018Dataset"
+      ],
+      "served_classes": [
+        "CrispriKnockdownCui2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/fang2025.py",
+      "dataset_classes": [
+        "CrispriGuideFfaEnrichmentFang2025Dataset",
+        "FfaTiterFang2025Dataset"
+      ],
+      "served_classes": [
+        "CrispriGuideFfaEnrichmentFang2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/fitness_browser_ecoli.py",
+      "dataset_classes": [
+        "FitnessBrowserEcoliDataset"
+      ],
+      "served_classes": [
+        "FitnessBrowserEcoliDataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/foo2014.py",
+      "dataset_classes": [
+        "IsopentenolTiterFoo2014Dataset"
+      ],
+      "served_classes": [
+        "IsopentenolTiterFoo2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/girgis2009.py",
+      "dataset_classes": [
+        "EnvChemgenGirgis2009Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenGirgis2009Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/hawkins2020.py",
+      "dataset_classes": [
+        "MismatchCrispriFitnessHawkins2020Dataset"
+      ],
+      "served_classes": [
+        "MismatchCrispriFitnessHawkins2020Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/lamoureux2023_growth.py",
+      "dataset_classes": [
+        "GrowthRateLamoureux2023Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateLamoureux2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/mutalik2020.py",
+      "dataset_classes": [
+        "PhageRbTnseqMutalik2020Dataset"
+      ],
+      "served_classes": [
+        "PhageRbTnseqMutalik2020Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/nichols2011.py",
+      "dataset_classes": [
+        "EnvChemgenNichols2011Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenNichols2011Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/niu2019.py",
+      "dataset_classes": [
+        "CrisprPineneToleranceNiu2019Dataset",
+        "PineneFoldChangeNiu2019Dataset"
+      ],
+      "served_classes": [
+        "CrisprPineneToleranceNiu2019Dataset",
+        "PineneFoldChangeNiu2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/price2018.py",
+      "dataset_classes": [
+        "RbTnseqPrice2018EcoliDataset",
+        "GeneEssentialityPrice2018EcoliDataset"
+      ],
+      "served_classes": [
+        "GeneEssentialityPrice2018EcoliDataset",
+        "RbTnseqPrice2018EcoliDataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/rousset2018.py",
+      "dataset_classes": [
+        "CrispriScreenRousset2018Dataset"
+      ],
+      "served_classes": [
+        "CrispriScreenRousset2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schmidt2016_growth_rate.py",
+      "dataset_classes": [
+        "GrowthRateSchmidt2016Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateSchmidt2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schmidt2016_s23_growth_rate.py",
+      "dataset_classes": [
+        "GrowthRateS23Schmidt2016Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateS23Schmidt2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/shiver2016.py",
+      "dataset_classes": [
+        "EnvChemgenShiver2016Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenShiver2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/teteneva2024.py",
+      "dataset_classes": [
+        "RbTnseqTeteneva2024Dataset"
+      ],
+      "served_classes": [
+        "RbTnseqTeteneva2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/wang2015.py",
+      "dataset_classes": [
+        "EnvChemgenWang2015Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenWang2015Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/wang2018.py",
+      "dataset_classes": [
+        "CrispriGuideFitnessWang2018Dataset",
+        "CrispriGeneFitnessWang2018Dataset"
+      ],
+      "served_classes": [
+        "CrispriGeneFitnessWang2018Dataset",
+        "CrispriGuideFitnessWang2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/wang2024.py",
+      "dataset_classes": [
+        "EnvChemgenWang2024Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenWang2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/wetmore2015.py",
+      "dataset_classes": [
+        "RbTnseqWetmore2015Dataset"
+      ],
+      "served_classes": [
+        "RbTnseqWetmore2015Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/banerjee2024.py",
+      "dataset_classes": [
+        "IsoprenolTiterBanerjee2024Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterBanerjee2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023.py",
+      "dataset_classes": [
+        "RbTnseqBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "RbTnseqBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2024.py",
+      "dataset_classes": [
+        "RbTnseqBorchert2024Dataset"
+      ],
+      "served_classes": [
+        "RbTnseqBorchert2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/carruthers2025.py",
+      "dataset_classes": [
+        "IsoprenolTiterCarruthers2025Dataset",
+        "ProteomeCarruthers2025Dataset",
+        "CampaignProteomeCarruthers2025Dataset",
+        "ProteomeFoldChangeCarruthers2025Dataset"
+      ],
+      "served_classes": [
+        "CampaignProteomeCarruthers2025Dataset",
+        "IsoprenolTiterCarruthers2025Dataset",
+        "ProteomeCarruthers2025Dataset",
+        "ProteomeFoldChangeCarruthers2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/fitness_browser_putida.py",
+      "dataset_classes": [
+        "FitnessBrowserPutidaDataset"
+      ],
+      "served_classes": [
+        "FitnessBrowserPutidaDataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/kang2026.py",
+      "dataset_classes": [
+        "IsoprenylAcetateTiterKang2026Dataset"
+      ],
+      "served_classes": [
+        "IsoprenylAcetateTiterKang2026Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2025.py",
+      "dataset_classes": [
+        "IsoprenolToleranceLim2025Dataset",
+        "TaleGrowthRateLim2025Dataset",
+        "ProteomeLim2025Dataset",
+        "ProteomeFoldChangeLim2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolToleranceLim2025Dataset",
+        "ProteomeFoldChangeLim2025Dataset",
+        "ProteomeLim2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/menasalvas2025.py",
+      "dataset_classes": [
+        "IsoprenolSelectionMenasalvas2025Dataset",
+        "ProteomeMenasalvas2025Dataset",
+        "_MetabolitePhaseDataset",
+        "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+        "MetaboliteProductionPhaseMenasalvas2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolSelectionMenasalvas2025Dataset",
+        "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+        "MetaboliteProductionPhaseMenasalvas2025Dataset",
+        "ProteomeMenasalvas2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/royet2025.py",
+      "dataset_classes": [
+        "EnvMetalTnseqRoyet2025Dataset",
+        "GradedGeneEssentialityRoyet2025Dataset"
+      ],
+      "served_classes": [
+        "EnvMetalTnseqRoyet2025Dataset",
+        "GradedGeneEssentialityRoyet2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/thompson2019_valerolactam.py",
+      "dataset_classes": [
+        "_Thompson2019Dataset",
+        "ValerolactamTiterThompson2019Dataset",
+        "LactamGrowthRateThompson2019Dataset"
+      ],
+      "served_classes": [
+        "LactamGrowthRateThompson2019Dataset",
+        "ValerolactamTiterThompson2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/yunus2026.py",
+      "dataset_classes": [
+        "_Yunus2026Dataset",
+        "_Yunus2026BenchlingDataset",
+        "CrispriKnockdownYunus2026Dataset",
+        "CrispriArrayYunus2026Dataset",
+        "CrispriDifferentialProteomeYunus2026Dataset",
+        "IsoprenolTiterYunus2026Dataset",
+        "CrispriPanelProteomeYunus2026Dataset"
+      ],
+      "served_classes": [
+        "CrispriArrayYunus2026Dataset",
+        "CrispriDifferentialProteomeYunus2026Dataset",
+        "CrispriKnockdownYunus2026Dataset",
+        "CrispriPanelProteomeYunus2026Dataset",
+        "IsoprenolTiterYunus2026Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/auesukaree2009.py",
+      "dataset_classes": [
+        "EnvChemgenAuesukaree2009Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenAuesukaree2009Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/bloom2019.py",
+      "dataset_classes": [
+        "Bloom2019Dataset"
+      ],
+      "served_classes": [
+        "Bloom2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/costanzo2021.py",
+      "dataset_classes": [
+        "EnvChemgenCostanzo2021Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenCostanzo2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/gibney2013.py",
+      "dataset_classes": [
+        "HeatShockSurvivalGibney2013Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hackett2020.py",
+      "dataset_classes": [
+        "InductionTimecourseHackett2020Dataset"
+      ],
+      "served_classes": [
+        "InductionTimecourseHackett2020Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hale2024.py",
+      "dataset_classes": [
+        "CrispriSegregantHale2024Dataset"
+      ],
+      "served_classes": [
+        "CrispriSegregantHale2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hillenmeyer2008.py",
+      "dataset_classes": [
+        "HetHillenmeyer2008Dataset",
+        "HomHillenmeyer2008Dataset"
+      ],
+      "served_classes": [
+        "HetHillenmeyer2008Dataset",
+        "HomHillenmeyer2008Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/jackson2020.py",
+      "dataset_classes": [
+        "TfDeletionPseudobulkJackson2020Dataset"
+      ],
+      "served_classes": [
+        "TfDeletionPseudobulkJackson2020Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/lian2019.py",
+      "dataset_classes": [
+        "CrisprMagicLian2019Dataset"
+      ],
+      "served_classes": [
+        "CrisprMagicLian2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mormino2022.py",
+      "dataset_classes": [
+        "CrispriMormino2022Dataset"
+      ],
+      "served_classes": [
+        "CrispriMormino2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mota2024.py",
+      "dataset_classes": [
+        "EnvChemgenMota2024Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenMota2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/parsons2006.py",
+      "dataset_classes": [
+        "EnvChemgenParsons2006Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenParsons2006Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/peter2018.py",
+      "dataset_classes": [
+        "IsolateGrowthPeter2018Dataset"
+      ],
+      "served_classes": [
+        "IsolateGrowthPeter2018Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/puddu2019.py",
+      "dataset_classes": [
+        "GenomeArchitecturePuddu2019Dataset"
+      ],
+      "served_classes": [
+        "GenomeArchitecturePuddu2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/smith2006.py",
+      "dataset_classes": [
+        "FattyAcidSmith2006Dataset"
+      ],
+      "served_classes": [
+        "FattyAcidSmith2006Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/smith2016.py",
+      "dataset_classes": [
+        "CrispriChemgenSmith2016Dataset"
+      ],
+      "served_classes": [
+        "CrispriChemgenSmith2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/vanacloig2022.py",
+      "dataset_classes": [
+        "EnvChemgenVanacloig2022Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenVanacloig2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/wildenhain2015.py",
+      "dataset_classes": [
+        "EnvChemgenWildenhain2015Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenWildenhain2015Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yeastphenome.py",
+      "dataset_classes": [
+        "YeastPhenomeDataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "AssayType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yoshikawa2009.py",
+      "dataset_classes": [
+        "EnvChemgenYoshikawa2009Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenYoshikawa2009Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "AssayType",
+        "PreCulture"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "BiofuelTiterBrunk2016Dataset",
+    "Bloom2019Dataset",
+    "CampaignProteomeCarruthers2025Dataset",
+    "CellYieldDeChiara2022Dataset",
+    "CrisprMagicLian2019Dataset",
+    "CrisprPineneToleranceNiu2019Dataset",
+    "CrispriArrayYunus2026Dataset",
+    "CrispriChemgenChoe2025Dataset",
+    "CrispriChemgenSmith2016Dataset",
+    "CrispriDifferentialProteomeYunus2026Dataset",
+    "CrispriGeneFitnessWang2018Dataset",
+    "CrispriGuideFfaEnrichmentFang2025Dataset",
+    "CrispriGuideFitnessWang2018Dataset",
+    "CrispriKnockdownCui2018Dataset",
+    "CrispriKnockdownYunus2026Dataset",
+    "CrispriMormino2022Dataset",
+    "CrispriPanelProteomeYunus2026Dataset",
+    "CrispriScreenRousset2018Dataset",
+    "CrispriSegregantHale2024Dataset",
+    "DoublingTimeCaglar2017Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenAuesukaree2009Dataset",
+    "EnvChemgenCostanzo2021Dataset",
+    "EnvChemgenGirgis2009Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenMota2024Dataset",
+    "EnvChemgenNichols2011Dataset",
+    "EnvChemgenParsons2006Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "EnvChemgenShiver2016Dataset",
+    "EnvChemgenVanacloig2022Dataset",
+    "EnvChemgenWang2015Dataset",
+    "EnvChemgenWang2024Dataset",
+    "EnvChemgenWildenhain2015Dataset",
+    "EnvChemgenYoshikawa2009Dataset",
+    "EnvMetalTnseqRoyet2025Dataset",
+    "ExometaboliteBrunk2016Dataset",
+    "FattyAcidSmith2006Dataset",
+    "FitnessBrowserEcoliDataset",
+    "FitnessBrowserPutidaDataset",
+    "GeneEssentialityPrice2018EcoliDataset",
+    "GenomeArchitecturePuddu2019Dataset",
+    "GradedGeneEssentialityRoyet2025Dataset",
+    "GrowthRateCampos2018Dataset",
+    "GrowthRateChoe2019Dataset",
+    "GrowthRateLamoureux2023Dataset",
+    "GrowthRateS23Schmidt2016Dataset",
+    "GrowthRateSchmidt2016Dataset",
+    "GrowthYieldBaba2006Dataset",
+    "HetHillenmeyer2008Dataset",
+    "HomHillenmeyer2008Dataset",
+    "InductionTimecourseHackett2020Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsolateGrowthPeter2018Dataset",
+    "IsopentenolTiterFoo2014Dataset",
+    "IsoprenolSelectionMenasalvas2025Dataset",
+    "IsoprenolTiterBanerjee2024Dataset",
+    "IsoprenolTiterCarruthers2025Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "IsoprenolTiterYunus2026Dataset",
+    "IsoprenolToleranceLim2025Dataset",
+    "IsoprenylAcetateTiterKang2026Dataset",
+    "LactamGrowthRateThompson2019Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+    "MetaboliteProductionPhaseMenasalvas2025Dataset",
+    "MetabolomeBrunk2016Dataset",
+    "MismatchCrispriFitnessHawkins2020Dataset",
+    "MorphologyCampos2018Dataset",
+    "PhageRbTnseqMutalik2020Dataset",
+    "PineneFoldChangeNiu2019Dataset",
+    "ProteomeBrunk2016Dataset",
+    "ProteomeCarruthers2025Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeFoldChangeCarruthers2025Dataset",
+    "ProteomeFoldChangeLim2025Dataset",
+    "ProteomeLim2025Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomeMenasalvas2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "RbTnseqBorchert2023Dataset",
+    "RbTnseqBorchert2024Dataset",
+    "RbTnseqPrice2018EcoliDataset",
+    "RbTnseqTeteneva2024Dataset",
+    "RbTnseqWetmore2015Dataset",
+    "TfDeletionPseudobulkJackson2020Dataset",
+    "TranscriptionFactorKnockoutChoe2019Dataset",
+    "ValerolactamTiterThompson2019Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

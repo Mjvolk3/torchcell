@@ -6435,6 +6435,21 @@ class PreCulture(ProvenanceGapMixin):
         default_factory=list,
         description="sourced (quote + sha256) justifications for the stated fields",
     )
+    # --- begin ADDITIVE (Gibney 2013): the temperature of the pre-culture step ---- #
+    temperature: Temperature | None = Field(
+        default=None,
+        exclude_if=lambda v: v is None,
+        description="the temperature the pre-culture step was held at, when it is part "
+        "of the experimental design and differs from ``Environment.temperature``, which "
+        "states the treatment's own. Gibney 2013 heat-shocks the same pooled culture at "
+        "50 C after steady-state growth at 30 C (Dataset S1) or after a further 1 h at "
+        "37 C (Dataset S2, acquired thermotolerance): the two experiments share medium, "
+        "treatment temperature and duration and differ ONLY in this value, so without "
+        "it they are one environment. None when the source states none, and then left "
+        "out of the dump, so a pre-culture without it serializes exactly as it did "
+        "before the field existed (the Environment.growth_phase precedent).",
+    )
+    # --- end ADDITIVE (Gibney 2013) --------------------------------------------- #
 
     @model_validator(mode="after")
     def _check_preculture(self) -> "PreCulture":
@@ -9921,6 +9936,16 @@ class AssayType(StrEnum):
     - ``liquid_od_growth``: liquid-culture optical-density growth curve / MIC.
     - ``biosensor_readout``: a biosensor / reporter signal (e.g. fluorescence).
     - ``other``: a measured assay not covered above (record detail in ``units``).
+    - ``pooled_survival_barcode``: a pooled library exposed to a LETHAL treatment for a
+      stated time, the survivors recovered as colonies on a permissive plate, and each
+      strain's share of the survivors read out by its molecular barcode (Gibney 2013:
+      1-mL aliquots of the pooled prototrophic deletion collection held at 50 C for 0 to
+      15 min, plated on YPD, "at least 1 million separate colonies from each time
+      point", barcodes sequenced). Distinct from
+      ``pooled_competitive_growth_barcode``: there the strains differ in how fast they
+      GROW in the treated culture over generations; here nothing grows during the
+      treatment and the strains differ in how fast they DIE, so the number is a
+      survival, not a growth, difference.
     """
 
     pooled_competitive_growth_barcode = "pooled_competitive_growth_barcode"
@@ -9930,6 +9955,7 @@ class AssayType(StrEnum):
     liquid_od_growth = "liquid_od_growth"
     biosensor_readout = "biosensor_readout"
     other = "other"
+    pooled_survival_barcode = "pooled_survival_barcode"  # Gibney 2013 (additive)
 
 
 class MeasurementType(StrEnum):

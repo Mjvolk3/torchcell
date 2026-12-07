@@ -423,6 +423,8 @@ def built(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(f, "TABLE_S6_SHA256", sha)
     monkeypatch.setattr(f, "RAW_FILES", {f.TABLE_S6_NAME: sha})
     monkeypatch.setattr(f, "EXPECTED_ROWS", len(SYNTH_ROWS))
+    monkeypatch.setattr(f, "EXPECTED_RECORDS", len(SYNTH_ROWS) - 1)
+    monkeypatch.setattr(f, "EXPECTED_HELD_OUT_ROWS", 1)
     monkeypatch.setattr(
         f,
         "EXPECTED_BY_LIBRARY",

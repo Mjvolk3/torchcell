@@ -531,6 +531,16 @@ def rnaseq_phenotype(
     )
 
 
+def stored_vector(experiment: Experiment) -> dict[str, float]:
+    """The per-gene vector one built record carries, whichever leaf it is."""
+    phenotype = experiment.phenotype
+    if isinstance(phenotype, RibosomeFootprintPhenotype):
+        return phenotype.footprint_rpkm
+    if isinstance(phenotype, RNASeqRPKMExpressionPhenotype):
+        return phenotype.expression_rpkm
+    raise TypeError(f"{type(phenotype).__name__} is not a Weinberg 2016 phenotype")
+
+
 class BuildAccounting(BaseModel):
     """What one build read and stored: records, and values per library."""
 
@@ -619,14 +629,20 @@ class _Weinberg2016Dataset(ExperimentDataset):
         env.close()
         interned_env.close()
 
+        # Count what the records carry, not what was parsed, so a value lost between
+        # the table and the record is caught.
+        stored = {
+            spec.key: stored_vector(experiment)
+            for spec, experiment in zip(specs, experiments, strict=True)
+        }
         accounting = BuildAccounting(
             dataset=self.name,
             released_tables=len(specs),
             stored_records=len(experiments),
             released_values={spec.key: spec.rows for spec in specs},
-            stored_values={key: len(v) for key, v in values.items()},
+            stored_values={key: len(v) for key, v in stored.items()},
             stored_zero_values={
-                key: sum(1 for x in v.values() if x == 0.0) for key, v in values.items()
+                key: sum(1 for x in v.values() if x == 0.0) for key, v in stored.items()
             },
         )
         accounting.check()

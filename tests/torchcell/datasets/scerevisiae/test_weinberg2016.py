@@ -25,6 +25,9 @@ import pytest
 
 from torchcell.data import ManifestPinMismatchError, Organism
 from torchcell.datamodels.schema import (
+    Experiment,
+    Genotype,
+    Phenotype,
     RibosomeFootprintExperiment,
     RibosomeFootprintExperimentReference,
     RNASeqRPKMExpressionExperiment,
@@ -162,6 +165,29 @@ def test_the_phenotypes_carry_the_released_unit_and_the_selection() -> None:
     assert mrna.measurement_type == "rnaseq_rpkm"
     with pytest.raises(ValueError, match="rpf is not an RNA-seq library"):
         w.rnaseq_phenotype(w.LIBRARIES[0], {"YAL001C": 1.0})
+
+
+def test_the_accounting_counts_the_vector_each_built_record_carries() -> None:
+    env = w.environment()
+    footprint = RibosomeFootprintExperiment(
+        dataset_name="d",
+        genotype=Genotype(perturbations=[]),
+        environment=env,
+        phenotype=w.footprint_phenotype({"YAL001C": 18.12, "YAL034W-A": 0.0}),
+    )
+    assert w.stored_vector(footprint) == {"YAL001C": 18.12, "YAL034W-A": 0.0}
+    spec = w.libraries(w.LibraryKind.rnaseq)[0]
+    mrna = RNASeqRPKMExpressionExperiment(
+        dataset_name="d",
+        genotype=Genotype(perturbations=[]),
+        environment=env,
+        phenotype=w.rnaseq_phenotype(spec, {"YAL034WA": 14.47}),
+    )
+    assert w.stored_vector(mrna) == {"YAL034WA": 14.47}
+    # A base phenotype is never built by the loader; construct it unvalidated.
+    other = Experiment.model_construct(phenotype=Phenotype.model_construct())
+    with pytest.raises(TypeError, match="Phenotype is not a Weinberg 2016 phenotype"):
+        w.stored_vector(other)
 
 
 def test_the_accounting_refuses_a_lost_record_or_a_lost_value() -> None:

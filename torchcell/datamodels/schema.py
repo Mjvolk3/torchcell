@@ -10895,47 +10895,84 @@ class PseudobulkUmiCountExperiment(Experiment, ModelStrict):
 # Chromium 3' UMI leaf: its values are integer molecule counts and its docstring
 # sends every other platform to a sibling. A C1 library has no UMI, so its
 # de-duplicated fragment count is a different physical quantity from a UMI count
-# (coverage runs along the whole transcript and scales with its length), and the
-# release holds the SCnorm-normalized value, a non-integer. The leaf below is that
-# sibling, placed by the technology (principle 9), and the experiment pair above it
-# states the strain background and the culture protocol as Jackson 2020's does.
+# (coverage runs along the whole transcript and scales with its length). A single
+# cell is also a different measurement from a bulk library, so it never sits in
+# ``RNASeqExpressionPhenotype``.
+#
+# Owner ruling of 2026-12-07 (schema audit P4, P5, P9): full-length, plate-based
+# single-cell RNA-seq has ONE leaf, the one below. It holds the raw integer read
+# counts and the release's normalized values BOTH as a value or a typed gap (at least
+# one is a value), states the normalization with ONE enum, and names its cells ONE
+# way. Gasch 2017 (Fluidigm C1, normalized values only) is its first release; the
+# Smart-seq2 release of Wang 2022 (#1344), Su 2023 (#1343) and Nadal-Ribelles 2019
+# (#1293) build on it. The experiment pair above it states the strain background and
+# the culture protocol as Jackson 2020's does.
 # --------------------------------------------------------------------------- #
 class ReadCountNormalization(StrEnum):
     """How a release normalized its single-cell read counts across cells.
 
-    A closed vocabulary measured from the stored records; a member is added with the
-    first release that uses it.
+    The one normalization vocabulary of the single-cell expression leaves. It states
+    the scale of ``normalized_read_count``, so a consumer never reads it off a field
+    name; a member is added with the first release that uses it.
 
-    - ``scnorm``: the SCnorm R package (Gasch 2017: "Data were normalized by SCNorm").
+    - ``none``: the release carries raw integer counts and no normalized value
+      (``normalized_read_count`` is then a typed gap).
+    - ``scnorm``: the SCnorm R package, linear scale (Gasch 2017: "Data were
+      normalized by SCNorm").
+    - ``deseq2_median_ratio_size_factor``: the count divided by the cell's DESeq2
+      median-ratio size factor, linear scale (Nadal-Ribelles 2019).
+    - ``deseq2_median_ratio_size_factor_log2p1``: log2 of that size-factor
+      normalized count plus one (Wang 2022).
     """
 
+    none = "none"
     scnorm = "scnorm"
+    deseq2_median_ratio_size_factor = "deseq2_median_ratio_size_factor"
+    deseq2_median_ratio_size_factor_log2p1 = "deseq2_median_ratio_size_factor_log2p1"
 
 
 class FullLengthSingleCellExpressionPhenotype(Phenotype, ModelStrict):
-    """Normalized read counts per gene from full-length single-cell RNA-seq.
+    """Read counts per gene from full-length, plate-based single-cell RNA-seq.
 
-    The leaf for a single-cell platform that sequences full-length cDNA with no UMI
-    (the Fluidigm C1 in Gasch 2017). ``n_cells`` is how many cells
-    the values are summed over: 1 for a single cell, more for a pool of cells (the
-    reference of a culture is the sum over its cells).
+    The one leaf for a single-cell platform that sequences the full-length cDNA of
+    one isolated cell with no droplet barcode (the Fluidigm C1 in Gasch 2017,
+    Smart-seq2 in Wang 2022). ``n_cells`` is how many cells the values are taken
+    over: 1 for a single cell, more for a pool of cells (the reference of a culture
+    is the sum over its cells).
 
-    ``normalized_read_count`` holds EVERY gene feature the release quantifies, zeros
-    included, under the released feature id. A zero is a released value, and the
-    source treats a zero differently in different analyses (missing in one, a zero in
+    The leaf holds the two numbers such a release can carry, each a value or a typed
+    ``ProvenanceGap``, and at least one of them is a value:
+
+    - ``read_count``: the raw integer reads assigned to each feature, zeros included.
+    - ``normalized_read_count``: the release's own normalized value of those counts,
+      on the scale ``normalization`` names. ``normalization`` is ``none`` exactly
+      when this field is a gap.
+
+    Each dict keys EVERY feature the release quantifies in that file, zeros included,
+    under the released feature id. A zero is a released value, and a source may
+    treat a zero differently in different analyses (missing in one, a zero in
     another), so the record keeps it as released and leaves that choice to the model.
-    ``spike_in_normalized_read_count`` holds the synthetic spike-in features the
-    release carries beside the genes (the ERCC controls), every one keyed, zeros
-    included; they are not features of the organism, so they never enter
-    ``normalized_read_count``. A release with no spike-in rows stores ``None`` with a
-    ``ProvenanceGap``.
+    ``label_name`` names which of the two is the record's label, and that one is a
+    value.
 
-    ``cell_ids`` are the summed cells' names exactly as the release labels them, in
-    release order, unique. ``normalization`` names the across-cell normalization the
-    released values carry.
+    ``spike_in_normalized_read_count`` holds the synthetic spike-in features a
+    release carries beside the genes (the ERCC controls) on the normalized scale,
+    every one keyed, zeros included; they are not features of the organism, so they
+    never enter the gene dicts. ``total_reads``, ``spike_in_reads`` and
+    ``n_genes_detected`` are the source's own per-cell statistics (mapped reads over
+    every feature it counted, reads on the spike-in features, genes it calls
+    detected), stored as released and never recomputed from the dicts. These four
+    are optional: ``None`` where the release carries none.
+
+    ``cell_ids`` are the cells' names exactly as the release labels them, in release
+    order, unique. The served 10x leaf names a cell by a (library, droplet barcode)
+    pair; a plate platform has no droplet barcode and makes one library per cell, and
+    its releases print one label per cell (Gasch 2017's column names, whose inner
+    tokens neither the paper nor the GEO file defines), so the pair cannot be stated
+    and the released label is the cell's identity.
 
     ``measurement_type`` is the leaf's one assay tag,
-    ``full_length_scrnaseq_normalized_read_count``. A UMI platform is
+    ``full_length_scrnaseq_read_count``. A droplet UMI platform is
     ``SingleCellExpressionPhenotype``; converting between the two needs transcript
     lengths and a capture model, and is done at modeling time, never in a loader.
 
@@ -10947,44 +10984,92 @@ class FullLengthSingleCellExpressionPhenotype(Phenotype, ModelStrict):
     label_name: str = "normalized_read_count"
     label_statistic_name: str | None = None
 
-    normalized_read_count: dict[str, float] = Field(
+    read_count: dict[str, int] | None = Field(
         description=(
-            "SortedDict of per-gene normalized read counts summed over the n_cells "
-            "cells; every gene feature of the release is a key, zeros included"
+            "SortedDict of per-feature raw read counts summed over the n_cells "
+            "cells; every feature of the released count matrix is a key, zeros "
+            "included. None only with a ProvenanceGap"
         ),
         repr=False,
     )
-    spike_in_normalized_read_count: dict[str, float] | None = Field(
+    normalized_read_count: dict[str, float] | None = Field(
         description=(
-            "SortedDict of the normalized read counts of the synthetic spike-in "
-            "features the release carries beside the genes (e.g. ERCC-00002), summed "
-            "over the n_cells cells; every spike-in keyed, zeros included. None only "
-            "with a ProvenanceGap"
+            "SortedDict of the release's normalized value per feature, on the scale "
+            "`normalization` names; every feature of the released file is a key, "
+            "zeros included. None only with a ProvenanceGap"
         ),
-        repr=False,
-    )
-    n_cells: int = Field(description="number of cells the values are summed over")
-    cell_ids: list[str] = Field(
-        description="the summed cells' names as the release labels them, in release "
-        "order; unique",
         repr=False,
     )
     normalization: ReadCountNormalization = Field(
-        description="the across-cell normalization the released values carry"
+        description="the normalization (and scale) normalized_read_count carries; "
+        "`none` exactly when normalized_read_count is a gap"
     )
-    measurement_type: Literal["full_length_scrnaseq_normalized_read_count"] = Field(
-        default="full_length_scrnaseq_normalized_read_count",
-        description="the leaf's one assay tag: normalized read counts per feature "
-        "from full-length (no UMI) single-cell RNA-seq; a UMI platform is "
-        "SingleCellExpressionPhenotype, not another tag",
+    spike_in_normalized_read_count: dict[str, float] | None = Field(
+        default=None,
+        description=(
+            "SortedDict of the normalized values of the synthetic spike-in features "
+            "the release carries beside the genes (e.g. ERCC-00002), over the "
+            "n_cells cells; every spike-in keyed, zeros included. None where the "
+            "release has no spike-in rows"
+        ),
+        repr=False,
+    )
+    n_cells: int = Field(description="number of cells the values are taken over")
+    cell_ids: list[str] = Field(
+        description="the cells' names as the release labels them, in release order; "
+        "unique",
+        repr=False,
+    )
+    total_reads: int | None = Field(
+        default=None,
+        description="the source's total of mapped reads over every feature it "
+        "counted in the cells, spike-ins included; None where not released",
+    )
+    spike_in_reads: int | None = Field(
+        default=None,
+        description="the source's total of reads mapped to the spike-in features in "
+        "the cells; None where not released",
+    )
+    n_genes_detected: int | None = Field(
+        default=None,
+        description="the source's own count of genes detected in the cells; None "
+        "where not released",
+    )
+    measurement_type: Literal["full_length_scrnaseq_read_count"] = Field(
+        default="full_length_scrnaseq_read_count",
+        description="the leaf's one assay tag: read counts per feature (raw, "
+        "normalized or both) from full-length, plate-based single-cell RNA-seq; a "
+        "droplet UMI platform is SingleCellExpressionPhenotype, not another tag",
     )
 
     def __repr__(self) -> str:
-        """Summary repr instead of dumping the per-gene dict."""
+        """Summary repr instead of dumping the per-gene dicts."""
+        features = self.normalized_read_count or self.read_count or {}
         return (
             "FullLengthSingleCellExpressionPhenotype("
-            f"genes={len(self.normalized_read_count)}, n_cells={self.n_cells})"
+            f"genes={len(features)}, n_cells={self.n_cells}, "
+            f"normalization={self.normalization.value})"
         )
+
+    @field_validator("read_count", mode="before")
+    @classmethod
+    def convert_and_validate_read_count(cls, v: Any) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict of non-negative integers; None passes through."""
+        if v is None:
+            return v
+        if not isinstance(v, dict):
+            raise ValueError(
+                f"read_count must be a per-feature dict, got {type(v).__name__}"
+            )
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        for key, value in v.items():
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(
+                    f"read_count for {key} must be a non-negative integer, got "
+                    f"{value!r}"
+                )
+        return v
 
     @field_validator(
         "normalized_read_count", "spike_in_normalized_read_count", mode="before"
@@ -11016,15 +11101,41 @@ class FullLengthSingleCellExpressionPhenotype(Phenotype, ModelStrict):
 
     @model_validator(mode="after")
     def _check_cells(self) -> "FullLengthSingleCellExpressionPhenotype":
-        """The gene dict is populated, the cells are listed once each, spike-ins apart."""
-        if not self.normalized_read_count:
-            raise ValueError("normalized_read_count cannot be empty")
+        """One value at least, the label is a value, the cells are listed once each."""
+        _require_value_or_gap(self, ("read_count", "normalized_read_count"))
+        if self.read_count is None and self.normalized_read_count is None:
+            raise ValueError(
+                "read_count and normalized_read_count are both gaps; a record "
+                "stores at least one of them"
+            )
+        for name in ("read_count", "normalized_read_count"):
+            if getattr(self, name) == {}:
+                raise ValueError(f"{name} cannot be empty")
+        unnormalized = self.normalization is ReadCountNormalization.none
+        if unnormalized != (self.normalized_read_count is None):
+            raise ValueError(
+                f"normalization is {self.normalization.value!r} but "
+                "normalized_read_count is "
+                f"{'absent' if self.normalized_read_count is None else 'stored'}; "
+                "`none` goes with a gapped normalized_read_count and only with it"
+            )
+        if self.label_name not in ("read_count", "normalized_read_count"):
+            raise ValueError(
+                f"label_name {self.label_name!r} is neither read_count nor "
+                "normalized_read_count"
+            )
+        if getattr(self, self.label_name) is None:
+            raise ValueError(f"label_name names {self.label_name}, which is a gap")
         if self.n_cells < 1:
             raise ValueError(f"n_cells must be a positive integer, got {self.n_cells}")
-        _require_value_or_gap(self, ("spike_in_normalized_read_count",))
         spike_ins = self.spike_in_normalized_read_count or {}
-        if set(self.normalized_read_count) & set(spike_ins):
-            raise ValueError("a feature is keyed as both a gene and a spike-in")
+        for name in ("read_count", "normalized_read_count"):
+            if set(getattr(self, name) or {}) & set(spike_ins):
+                raise ValueError("a feature is keyed as both a gene and a spike-in")
+        for name in ("total_reads", "spike_in_reads", "n_genes_detected"):
+            statistic: int | None = getattr(self, name)
+            if statistic is not None and statistic < 0:
+                raise ValueError(f"{name} must be non-negative, got {statistic}")
         if len(self.cell_ids) != self.n_cells:
             raise ValueError(
                 f"cell_ids lists {len(self.cell_ids)} cells for n_cells {self.n_cells}"

@@ -3763,22 +3763,27 @@ class CellAdapter:
     ) -> dict[str, Any]:
         """Node properties of a ``FullLengthSingleCellExpressionPhenotype``.
 
-        The two dicts and the cell-id list serialize to JSON strings, the multi-valued
-        phenotype convention (a gapped dict is the JSON ``null``); ``n_cells`` stays
-        typed so a query can tell a single cell from a pool without parsing a dict.
+        The three dicts and the cell-id list serialize to JSON strings, the
+        multi-valued phenotype convention (a gapped or absent dict is the JSON
+        ``null``); ``n_cells`` and the three per-cell statistics stay typed, so a query
+        can tell a single cell from a pool without parsing a dict.
         Every field but ``provenance_gaps`` is one property named by its field.
         """
         return {
             "graph_level": phenotype.graph_level,
             "label_name": phenotype.label_name,
             "label_statistic_name": phenotype.label_statistic_name,
+            "read_count": json.dumps(phenotype.read_count),
             "normalized_read_count": json.dumps(phenotype.normalized_read_count),
+            "normalization": phenotype.normalization.value,
             "spike_in_normalized_read_count": json.dumps(
                 phenotype.spike_in_normalized_read_count
             ),
             "n_cells": phenotype.n_cells,
             "cell_ids": json.dumps(phenotype.cell_ids),
-            "normalization": phenotype.normalization.value,
+            "total_reads": phenotype.total_reads,
+            "spike_in_reads": phenotype.spike_in_reads,
+            "n_genes_detected": phenotype.n_genes_detected,
             "measurement_type": phenotype.measurement_type,
         }
 

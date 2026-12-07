@@ -488,7 +488,16 @@ EXAMPLES: dict[str, dict[str, Any]] = {
     # which the generic builder cannot arrange (Jackson 2020 shape: markers stored, the
     # stage partition a typed gap).
     # Gasch 2017 (#1294): a spike-in is never also a gene key, and the cell is named.
+    # The raw counts are the typed gap of a release with normalized values alone.
     "torchcell.datamodels.schema.FullLengthSingleCellExpressionPhenotype": {
+        "read_count": None,
+        "provenance_gaps": [
+            {"field": "read_count", "reason": "not_released_by_primary"}
+        ],
+        "label_name": "normalized_read_count",
+        "total_reads": None,
+        "spike_in_reads": None,
+        "n_genes_detected": None,
         "normalized_read_count": {"YAL001C": 3.5, "YAL002W": 0.0},
         "spike_in_normalized_read_count": {"ERCC-00002": 1.25},
         "n_cells": 1,

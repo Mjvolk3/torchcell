@@ -3,9 +3,11 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/datamodels/test_full_length_single_cell_expression_schema.py
 """``FullLengthSingleCellExpressionPhenotype`` and its experiment pair (#1294).
 
-The leaf holds normalized read counts of full-length single-cell RNA-seq (Gasch 2017,
-Fluidigm C1): every gene feature keyed with zeros included, spike-ins apart from the
-genes, and the released names of the cells the values are summed over.
+The one leaf of full-length, plate-based single-cell RNA-seq (owner ruling of
+2026-12-07; Gasch 2017, Fluidigm C1, is its first release): raw integer read counts
+and normalized values, each a value or a typed gap and at least one a value, one
+normalization enum, every feature keyed with zeros included, spike-ins apart from the
+genes, and the released names of the cells the values are taken over.
 """
 
 from __future__ import annotations
@@ -20,8 +22,17 @@ from torchcell.datamodels import schema as s
 from torchcell.verification.sourced import ProvenanceGap, ProvenanceGapReason
 
 
+def _gap(field: str) -> ProvenanceGap:
+    return ProvenanceGap(
+        field=field, reason=ProvenanceGapReason.not_released_by_primary
+    )
+
+
 def _kwargs(**update: Any) -> dict[str, Any]:
+    """A Gasch-shaped phenotype: normalized values, the raw counts a typed gap."""
     base: dict[str, Any] = dict(
+        read_count=None,
+        provenance_gaps=[_gap("read_count")],
         normalized_read_count={"YFL014W": 1545.08, "YAL001C": 0, "Q0045": 0.0},
         spike_in_normalized_read_count={"ERCC-00003": 0, "ERCC-00002": 2808.85},
         n_cells=1,
@@ -34,7 +45,7 @@ def _kwargs(**update: Any) -> dict[str, Any]:
 
 def test_the_leaf_keeps_zeros_sorts_its_keys_and_carries_one_tag() -> None:
     phenotype = s.FullLengthSingleCellExpressionPhenotype(**_kwargs())
-    assert list(phenotype.normalized_read_count.items()) == [
+    assert list((phenotype.normalized_read_count or {}).items()) == [
         ("Q0045", 0.0),
         ("YAL001C", 0.0),
         ("YFL014W", 1545.08),
@@ -49,11 +60,27 @@ def test_the_leaf_keeps_zeros_sorts_its_keys_and_carries_one_tag() -> None:
     )
     assert phenotype.label_statistic_name is None
     assert phenotype.normalization is s.ReadCountNormalization.scnorm
-    assert phenotype.measurement_type == "full_length_scrnaseq_normalized_read_count"
+    assert phenotype.measurement_type == "full_length_scrnaseq_read_count"
+    assert phenotype.read_count is None
+    assert phenotype.gapped_fields() == {"read_count"}
+    assert (
+        phenotype.total_reads,
+        phenotype.spike_in_reads,
+        phenotype.n_genes_detected,
+    ) == (None, None, None)
+    assert repr(phenotype) == (
+        "FullLengthSingleCellExpressionPhenotype(genes=3, n_cells=1, "
+        "normalization=scnorm)"
+    )
     assert phenotype["n_cells"] == 1
     dumped = phenotype.model_dump()
     assert s.FullLengthSingleCellExpressionPhenotype.model_validate(dumped) == phenotype
-    assert [m.value for m in s.ReadCountNormalization] == ["scnorm"]
+    assert [m.value for m in s.ReadCountNormalization] == [
+        "none",
+        "scnorm",
+        "deseq2_median_ratio_size_factor",
+        "deseq2_median_ratio_size_factor_log2p1",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -85,11 +112,24 @@ def test_the_leaf_keeps_zeros_sorts_its_keys_and_carries_one_tag() -> None:
         ({"n_cells": 2}, "cell_ids lists 1 cells for n_cells 2"),
         ({"n_cells": 2, "cell_ids": ["a", "a"]}, "a cell id repeats"),
         ({"cell_ids": [" "]}, "a cell id is empty"),
-        ({"normalization": "tpm"}, "Input should be 'scnorm'"),
+        ({"normalization": "tpm"}, "Input should be 'none', 'scnorm'"),
         (
             {"measurement_type": "scrnaseq_umi_count"},
-            "Input should be 'full_length_scrnaseq_normalized_read_count'",
+            "Input should be 'full_length_scrnaseq_read_count'",
         ),
+        (
+            {"normalization": "none"},
+            "normalization is 'none' but normalized_read_count is stored",
+        ),
+        ({"label_name": "read_count"}, "label_name names read_count, which is a gap"),
+        ({"label_name": "n_cells"}, "label_name 'n_cells' is neither read_count nor"),
+        ({"total_reads": -1}, "total_reads must be non-negative, got -1"),
+        ({"n_genes_detected": -2}, "n_genes_detected must be non-negative, got -2"),
+        (
+            {"read_count": {"YAL001C": 3}},
+            "field 'read_count' has a ProvenanceGap but is not None",
+        ),
+        ({"provenance_gaps": []}, "read_count is unset and carries no ProvenanceGap"),
     ],
 )
 def test_the_leaf_refuses(update: dict[str, Any], message: str) -> None:
@@ -97,27 +137,106 @@ def test_the_leaf_refuses(update: dict[str, Any], message: str) -> None:
         s.FullLengthSingleCellExpressionPhenotype(**_kwargs(**update))
 
 
-def test_absent_spike_ins_are_a_typed_gap_never_a_silent_none() -> None:
-    with pytest.raises(
-        ValidationError,
-        match="spike_in_normalized_read_count is unset and carries no ProvenanceGap",
-    ):
-        s.FullLengthSingleCellExpressionPhenotype(
-            **_kwargs(spike_in_normalized_read_count=None)
-        )
-    gapped = s.FullLengthSingleCellExpressionPhenotype(
-        **_kwargs(
-            spike_in_normalized_read_count=None,
-            provenance_gaps=[
-                ProvenanceGap(
-                    field="spike_in_normalized_read_count",
-                    reason=ProvenanceGapReason.not_reported_by_primary,
-                )
-            ],
+def _raw_kwargs(**update: Any) -> dict[str, Any]:
+    """A raw-count phenotype (the Smart-seq2 shape): integers, statistics, no gap."""
+    base: dict[str, Any] = dict(
+        label_name="read_count",
+        read_count={"YFL014W": 12, "YAL001C": 0, "ERCC-00002": 7},
+        normalized_read_count={"YFL014W": 3.7, "YAL001C": 0.0},
+        normalization="deseq2_median_ratio_size_factor_log2p1",
+        n_cells=1,
+        cell_ids=["cell_A1"],
+        total_reads=19,
+        spike_in_reads=7,
+        n_genes_detected=1,
+    )
+    base.update(update)
+    return base
+
+
+def test_the_leaf_holds_raw_counts_and_normalized_values_together() -> None:
+    phenotype = s.FullLengthSingleCellExpressionPhenotype(**_raw_kwargs())
+    assert list((phenotype.read_count or {}).items()) == [
+        ("ERCC-00002", 7),
+        ("YAL001C", 0),
+        ("YFL014W", 12),
+    ]
+    assert phenotype.normalized_read_count == {"YAL001C": 0.0, "YFL014W": 3.7}
+    assert phenotype.normalization is (
+        s.ReadCountNormalization.deseq2_median_ratio_size_factor_log2p1
+    )
+    assert phenotype.spike_in_normalized_read_count is None
+    assert (
+        phenotype.total_reads,
+        phenotype.spike_in_reads,
+        phenotype.n_genes_detected,
+    ) == (19, 7, 1)
+    assert phenotype.gapped_fields() == set()
+
+
+def test_raw_counts_alone_carry_normalization_none_and_a_gap() -> None:
+    raw_only = s.FullLengthSingleCellExpressionPhenotype(
+        **_raw_kwargs(
+            normalized_read_count=None,
+            normalization="none",
+            provenance_gaps=[_gap("normalized_read_count")],
         )
     )
-    assert gapped.spike_in_normalized_read_count is None
-    assert gapped.gapped_fields() == {"spike_in_normalized_read_count"}
+    assert raw_only.normalized_read_count is None
+    assert raw_only.normalization is s.ReadCountNormalization.none
+    assert repr(raw_only) == (
+        "FullLengthSingleCellExpressionPhenotype(genes=3, n_cells=1, "
+        "normalization=none)"
+    )
+
+
+@pytest.mark.parametrize(
+    ("update", "message"),
+    [
+        ({"read_count": {"YAL001C": 1.5}}, "must be a non-negative integer, got 1.5"),
+        ({"read_count": {"YAL001C": -1}}, "must be a non-negative integer, got -1"),
+        ({"read_count": {"YAL001C": True}}, "must be a non-negative integer"),
+        ({"read_count": [1]}, "read_count must be a per-feature dict, got list"),
+        ({"read_count": {}}, "read_count cannot be empty"),
+        (
+            {"normalized_read_count": None},
+            "normalized_read_count is unset and carries no ProvenanceGap",
+        ),
+        (
+            {
+                "normalized_read_count": None,
+                "provenance_gaps": [_gap("normalized_read_count")],
+            },
+            "normalization is 'deseq2_median_ratio_size_factor_log2p1' but "
+            "normalized_read_count is absent",
+        ),
+        (
+            {
+                "read_count": None,
+                "normalized_read_count": None,
+                "normalization": "none",
+                "provenance_gaps": [_gap("read_count"), _gap("normalized_read_count")],
+            },
+            "read_count and normalized_read_count are both gaps",
+        ),
+        (
+            {"spike_in_normalized_read_count": {"ERCC-00002": 1.0}},
+            "a feature is keyed as both a gene and a spike-in",
+        ),
+        ({"spike_in_reads": -3}, "spike_in_reads must be non-negative, got -3"),
+    ],
+)
+def test_the_raw_count_side_refuses(update: dict[str, Any], message: str) -> None:
+    with pytest.raises(ValidationError, match=message):
+        s.FullLengthSingleCellExpressionPhenotype(**_raw_kwargs(**update))
+
+
+def test_absent_spike_ins_are_a_plain_none() -> None:
+    bare = s.FullLengthSingleCellExpressionPhenotype(
+        **_kwargs(spike_in_normalized_read_count=None)
+    )
+    assert bare.spike_in_normalized_read_count is None
+    assert bare.gapped_fields() == {"read_count"}
 
 
 def test_a_pool_sums_over_several_named_cells() -> None:

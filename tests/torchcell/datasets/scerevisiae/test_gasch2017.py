@@ -148,7 +148,7 @@ def test_cell_phenotype_is_the_released_column_zeros_included(
 ) -> None:
     release = _release(tmp_path, monkeypatch)
     phenotype = g.cell_phenotype(release, 0)
-    assert dict(phenotype.normalized_read_count) == {
+    assert dict(phenotype.normalized_read_count or {}) == {
         "Q0045": 0.0,
         "YAL001C": 0.0,
         "YFL014W": 1545.08,
@@ -160,8 +160,28 @@ def test_cell_phenotype_is_the_released_column_zeros_included(
     assert phenotype.n_cells == 1
     assert phenotype.cell_ids == ["BY4741_Stressed_1784042160_C50_BY1"]
     assert phenotype.normalization is ReadCountNormalization.scnorm
-    assert phenotype.measurement_type == "full_length_scrnaseq_normalized_read_count"
-    assert phenotype.provenance_gaps == []
+    assert phenotype.measurement_type == "full_length_scrnaseq_read_count"
+    assert phenotype.label_name == "normalized_read_count"
+    # the GEO series carries the normalized matrix alone: the raw counts are a typed
+    # gap anchored to the pinned matrix, and no per-cell statistic is released
+    assert phenotype.read_count is None
+    assert phenotype.provenance_gaps == [g.READ_COUNT_GAP]
+    assert (g.READ_COUNT_GAP.field, g.READ_COUNT_GAP.reason) == (
+        "read_count",
+        ProvenanceGapReason.not_released_by_primary,
+    )
+    looked_in = g.READ_COUNT_GAP.looked_in
+    assert looked_in is not None
+    # built at import, so it pins the real matrix, not the fixture the test patches in
+    assert (looked_in.source_uri, looked_in.sha256) == (
+        "data/GSE102475_GASCH_NaCl-scRNAseq_NormData.txt.gz",
+        "7959f3fcebd73c2bc390a31f973891097e8273117d27082119a532891302c05d",
+    )
+    assert (
+        phenotype.total_reads,
+        phenotype.spike_in_reads,
+        phenotype.n_genes_detected,
+    ) == (None, None, None)
 
 
 def test_pooled_phenotype_sums_in_exact_decimal_arithmetic(
@@ -170,7 +190,7 @@ def test_pooled_phenotype_sums_in_exact_decimal_arithmetic(
     release = _release(tmp_path, monkeypatch)
     pooled = g.pooled_phenotype(release, release.columns_of("Unstressed"))
     # 0.1 + 0.2 is 0.30000000000000004 in binary floating point; the decimal sum is 0.3
-    assert dict(pooled.normalized_read_count) == {
+    assert dict(pooled.normalized_read_count or {}) == {
         "Q0045": 0.3,
         "YAL001C": 74.23,
         "YFL014W": 0.21,
@@ -524,15 +544,17 @@ def test_named_cells_and_both_references_hold_the_released_values() -> None:
     for cell, (genes, spike_ins, n_detected) in expected.items():
         phenotype = g.cell_phenotype(release, column[cell])
         assert phenotype.cell_ids == [cell]
-        assert len(phenotype.normalized_read_count) == 6697
+        normalized = phenotype.normalized_read_count
+        assert normalized is not None
+        assert len(normalized) == 6697
         assert len(phenotype.spike_in_normalized_read_count or {}) == 92
         for gene, value in genes.items():
-            assert phenotype.normalized_read_count[gene] == value
+            assert normalized[gene] == value
         for spike_in, value in spike_ins.items():
             assert (phenotype.spike_in_normalized_read_count or {})[spike_in] == value
-        assert sum(v > 0 for v in phenotype.normalized_read_count.values()) == (
-            n_detected
-        )
+        assert sum(v > 0 for v in normalized.values()) == n_detected
+        assert phenotype.read_count is None
+        assert phenotype.gapped_fields() == {"read_count"}
     references = {
         "Unstressed": (83, {"YAL001C": 3616.35, "YFL014W": 52.92, "Q0045": 439.45}),
         "Stressed": (80, {"YAL001C": 7963.83, "YFL014W": 112070.96, "Q0045": 319.27}),
@@ -541,7 +563,7 @@ def test_named_cells_and_both_references_hold_the_released_values() -> None:
         pooled = g.pooled_phenotype(release, release.columns_of(condition))
         assert pooled.n_cells == n_cells
         for gene, value in genes.items():
-            assert pooled.normalized_read_count[gene] == value
+            assert (pooled.normalized_read_count or {})[gene] == value
     unstressed = g.pooled_phenotype(release, release.columns_of("Unstressed"))
     assert (unstressed.spike_in_normalized_read_count or {})["ERCC-00002"] == 223215.87
 

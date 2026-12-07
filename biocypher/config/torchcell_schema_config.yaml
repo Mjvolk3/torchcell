@@ -839,10 +839,11 @@ single cell expression phenotype:
         cell_libraries: str
         cell_total_umis: str
         measurement_type: str
-# Normalized read counts of full-length single-cell RNA-seq with no UMI
-# (FullLengthSingleCellExpressionPhenotype, #1294: Gasch 2017, Fluidigm C1): every gene
-# feature of the release keyed, zeros included, the spike-in controls apart from the
-# genes, and the names of the cells the values are summed over. Each dict and list
+# Read counts of full-length, plate-based single-cell RNA-seq with no UMI
+# (FullLengthSingleCellExpressionPhenotype, #1294: Gasch 2017, Fluidigm C1): the raw
+# integer counts and the release's normalized values, each a value or a typed gap,
+# every feature of the release keyed, zeros included, the spike-in controls apart from
+# the genes, and the names of the cells the values are taken over. Each dict and list
 # serializes to a JSON string, the multi-valued phenotype convention; every property is
 # named by its field.
 full length single cell expression phenotype:
@@ -852,11 +853,15 @@ full length single cell expression phenotype:
         graph_level: str
         label_name: str
         label_statistic_name: str
+        read_count: str
         normalized_read_count: str
+        normalization: str
         spike_in_normalized_read_count: str
         n_cells: int
         cell_ids: str
-        normalization: str
+        total_reads: int
+        spike_in_reads: int
+        n_genes_detected: int
         measurement_type: str
 # A culture's life-cycle time course (LifeCyclePhenotype, De Chiara 2022): sporulation
 # efficiency, dyad fraction and stationary-phase viability as percentages keyed by

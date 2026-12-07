@@ -1,0 +1,221 @@
+{
+  "citation_key": "bennettGenesRequiredIonizing2001",
+  "table": "yeast",
+  "row_name": "Bennett 2001 (ionizing-radiation resistance)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Tolerance / robustness', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "10 file(s) in library, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "EnvironmentResponsePhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "member": null,
+        "annotated": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "bennettGenesRequiredIonizing2001",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.pdf",
+        "role": "si_pdf",
+        "bytes": 41530,
+        "sha256_manifest": "c50662a3f2f761d0cb46324b663c877e645b95884e9af1259780752e93e8bd48",
+        "sha256_disk": "c50662a3f2f761d0cb46324b663c877e645b95884e9af1259780752e93e8bd48",
+        "retrieval_method": "springer_esm",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_0_table_1.jpg",
+        "role": "ocr_image",
+        "bytes": 499244,
+        "sha256_manifest": "532f7fc75884b3f24735afb3b76f1daf4fd88f998ad7a0f590d14977920bef7b",
+        "sha256_disk": "532f7fc75884b3f24735afb3b76f1daf4fd88f998ad7a0f590d14977920bef7b",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_1_table_0.jpg",
+        "role": "ocr_image",
+        "bytes": 472571,
+        "sha256_manifest": "51a8612aad1a9744d55bebab945da66b1224bc8d941a8e4ae26b020940acd73b",
+        "sha256_disk": "51a8612aad1a9744d55bebab945da66b1224bc8d941a8e4ae26b020940acd73b",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_2_table_0.jpg",
+        "role": "ocr_image",
+        "bytes": 388952,
+        "sha256_manifest": "d09cd0da1664e145a912c45f0aaa9475821b90c0ed6b2e5a313e13120ee4c7f2",
+        "sha256_disk": "d09cd0da1664e145a912c45f0aaa9475821b90c0ed6b2e5a313e13120ee4c7f2",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_3_table_0.jpg",
+        "role": "ocr_image",
+        "bytes": 470953,
+        "sha256_manifest": "048c325832267854e8b56ae16d840393db3761c07d8ef0c010330c89f198806e",
+        "sha256_disk": "048c325832267854e8b56ae16d840393db3761c07d8ef0c010330c89f198806e",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/images/si1/page_4_table_0.jpg",
+        "role": "ocr_image",
+        "bytes": 485480,
+        "sha256_manifest": "0cb523d2f87dab25830458be378b20e60f0c6cbc99409ba738a1fd50b40c2ace",
+        "sha256_disk": "0cb523d2f87dab25830458be378b20e60f0c6cbc99409ba738a1fd50b40c2ace",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1.md",
+        "role": "si_ocr",
+        "bytes": 25964,
+        "sha256_manifest": "38e151f139500bd6476ea8da0aad59e7c046fd859358cb3a97d22459441d0907",
+        "sha256_disk": "38e151f139500bd6476ea8da0aad59e7c046fd859358cb3a97d22459441d0907",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1_content_list.json",
+        "role": "ocr_layout",
+        "bytes": 28733,
+        "sha256_manifest": "68c6cdc7741bfd17e6e2bcd770cb1522444493b9fd6fdd1d1d743649485301a1",
+        "sha256_disk": "68c6cdc7741bfd17e6e2bcd770cb1522444493b9fd6fdd1d1d743649485301a1",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1_middle.json",
+        "role": "ocr_layout",
+        "bytes": 36347,
+        "sha256_manifest": "f526058c5cf0b6e52dfe3b1b3b135ca85cc116e884aa1010ade980fcbbcb58f6",
+        "sha256_disk": "f526058c5cf0b6e52dfe3b1b3b135ca85cc116e884aa1010ade980fcbbcb58f6",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si1_ocr_provenance.json",
+        "role": "ocr_provenance",
+        "bytes": 1686,
+        "sha256_manifest": "42e7fe3f58c23bfb907f6be46390e65926402ccc0549e8ae1d49e6a3dee506f9",
+        "sha256_disk": "42e7fe3f58c23bfb907f6be46390e65926402ccc0549e8ae1d49e6a3dee506f9",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1038/ng778",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "EnvironmentResponsePhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": "EnvironmentResponsePhenotype"
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-06",
+  "torchcell_commit": "d87c58a3c9869000e4d205f0789e0a67713c15dd"
+}

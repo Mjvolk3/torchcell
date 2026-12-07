@@ -203,11 +203,13 @@ ALLELE_BEARING_PERTURBATION_TYPES: frozenset[str] = frozenset(
 #:   ``*_variant_call`` leaves, ``natural_loss_of_function``): the designation has its own
 #:   typed field, so ``perturbed_gene_name`` is the gene.
 #: - the natural-variation and copy-number leaves (``natural_gene_absence``,
-#:   ``natural_gene_presence``, ``copy_number_variant``, ``engineered_copy_number``) and
+#:   ``natural_gene_presence``, ``copy_number_variant``, ``engineered_copy_number``,
+#:   ``chromosome_copy_change_call``) and
 #:   ``transposon_insertion``: a presence, a copy count or an insertion is not an allele.
 PLAIN_GENE_NAME_PERTURBATION_TYPES: frozenset[str] = frozenset(
     {
         "barcoded_kanmx_deletion",
+        "chromosome_copy_change_call",
         "conditional_allele",
         "copy_number_variant",
         "crispr_activation",

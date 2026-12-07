@@ -30,6 +30,8 @@ from torchcell.datamodels.schema import (
     AllelePerturbation,
     ArtifactRef,
     BarcodedKanMxDeletionPerturbation,
+    ChromosomeCopyChange,
+    ChromosomeCopyChangeCallPerturbation,
     ConditionalAllelePerturbation,
     ConstructPlacement,
     ConstructSpan,
@@ -415,6 +417,16 @@ FACTORY: dict[type[GenePerturbation], dict[str, Any]] = {
         "reference_copy_number": 2.0,
         "marker": "KanMX",
     },
+    # Duveau 2021 Supplementary File 2's YPW2109 ANEUPLOIDY row: one extra chromosome I.
+    ChromosomeCopyChangeCallPerturbation: dict(
+        systematic_gene_name="chr01:gain_1",
+        perturbed_gene_name="chr01_1_230218",
+        gene_namespace=SGD_S288C_NAMESPACE,
+        reference_sequence="chr01",
+        copy_change=ChromosomeCopyChange(chromosome=1, change=1),
+        type_statement="ANEUPLOIDY; DUPLICATION",
+        released_designation="chr01_1_230218",
+    ),
     CrisprDeletionPerturbation: {
         **_SYS,
         "crispr": CrisprConstruct(

@@ -19,9 +19,12 @@ Three stores, one record per measured STRAIN, all ``PromoterActivityExperiment``
 - ``PromoterActivityEmsDuveau2021Dataset``: the EMS mutants of Supplementary File 2
   (``si/si7.xls``), 1,844 mutation rows over 97 strains. GENOTYPE = the reporter
   plus EVERY mutation the file lists for the strain: a ``LocusVariantCallPerturbation``
-  for a row that names a focal gene (EXONIC, INTRONIC, CHECK) and a
-  ``SiteVariantCallPerturbation`` for an INTERGENIC row, with the flanking genes the
-  row names. The 16 strains whose rows read ``SANGER`` in ``SEQ.RUN`` had candidate
+  for a row that names a focal gene (EXONIC, INTRONIC, CHECK), a
+  ``SiteVariantCallPerturbation`` for an INTERGENIC row (``site_kind`` intergenic, with
+  the flanking genes the row names) and for the one MULTIGENIC row (``site_kind``
+  multigenic: the row names no gene at all), and a
+  ``ChromosomeCopyChangeCallPerturbation`` for each of the three ANEUPLOIDY rows (a
+  ``DUPLICATION`` of a whole chromosome, one extra copy as the paper states). The 16 strains whose rows read ``SANGER`` in ``SEQ.RUN`` had candidate
   genes sequenced only, so their list is what was found there, not a whole genome.
 - ``PromoterActivityEmsRetestDuveau2021Dataset``: the EMS mutants re-measured beside
   the single-site mutants, the ``EMS Mutants`` columns of Supplementary File 6
@@ -34,34 +37,46 @@ Three stores, one record per measured STRAIN, all ``PromoterActivityExperiment``
   readings differ from File 2's; ``YPW54``'s equals it to every released digit, and is
   stored because the release carries it here as this experiment's reading.
 
+NOTHING IS HELD OUT: every released strain of both workbooks is stored. Until this
+review, four EMS strains (``YPW2109``, ``YPW2197``, ``YPW2223`` with one ANEUPLOIDY row
+each, ``YPW2100`` with one MULTIGENIC row) were held out because no served leaf held
+those rows; the additive ``ChromosomeCopyChangeCallPerturbation`` leaf and the
+``VariantSiteKind.multigenic`` member now hold them (schema-change record
+``database/schema_changes/2026-12-07-chromosome-copy-change-call-and-multigenic-site.json``).
+
 PHENOTYPE (all): ``promoter_activity`` is the released ``Median Expr.`` /
 ``MEDIAN.EXPR.MEAN.EMS`` cell, the strain's median YFP expression averaged over its
 replicate populations and expressed relative to the unmutagenized progenitor. The
 released SD among replicate populations is stored as ``sample_sd`` with the released
-replicate count. The reference is the progenitor, 1 by the construction of the ratio.
+replicate count. The workbooks' own legends define both columns: File 2's
+``MEDIAN.EXPR.SD.EMS`` is "Standard deviation of the median expression of PTDH3-YFP
+observed among replicate populations." and ``MEDIAN.EXPR.N.EMS`` is "Number of replicate
+populations of the EMS mutant for which PTDH3-YFP expression was quantified by flow
+cytometry."; File 6's ``SD Median Expr.`` is "Standard deviation of the median
+expression of PTDH3-YFP observed among replicate populations of the single site mutant." The reference is the progenitor, 1 by the construction of the ratio.
 
 ENVIRONMENT: liquid YPD at 30 C, as the flow-cytometry Methods state.
 
-WHAT IS HELD OUT, counted (nothing is dropped silently):
+WHAT THE RELEASE CARRIES AND IS NOT STORED (no measured strain is among it):
 
-- 4 of the 97 EMS strains. ``YPW2109``, ``YPW2197`` and ``YPW2223`` each carry one
-  ``ANEUPLOIDY`` row (a chromosome duplication with no reference or alternate allele)
-  and ``YPW2100`` carries one ``MULTIGENIC`` row (no focal gene, no flanking gene, and
-  not intergenic). Neither is expressible by a served leaf: a chromosome copy change
-  exists only on the natural-isolate descriptor, and ``VariantSiteKind`` has no member
-  for a site that is neither intergenic nor a named locus. Storing those strains
-  without the row would state a genotype the release contradicts, so the strain is
-  held out whole and listed in ``preprocess/dropped_records.json`` until the owner
-  decides on an additive leaf. The same rule holds ``YPW2100``'s Supplementary File 6
-  reading out of the retest store (1 of its 40 strains).
 - Supplementary File 16 (``si/si21.xls``): 504 RAP1 and 220 GCR1 mutants with
   expression, 62 of the GCR1 mutants with competitive fitness. 701 are random
   error-prone-PCR clones with no released sequence; the 23 directed RAP1 mutants name
   an amino-acid change with no genomic coordinate. Not loaded here.
 - Supplementary File 6 also releases ``CV Expr.`` (expression noise) and ``Median FSC``
-  per strain, the EMS strain's ``Selection``, and the single-site versus EMS
-  comparison (``Absolute dif. SS vs EMS``, ``P-val SS vs EMS``, a function of two
-  stored readings); ``PromoterActivityPhenotype`` has no field for any of them.
+  per strain, the single-site mutant's editing ``Method`` (``CRISPR 1``, ``CRISPR 2``,
+  ``Perfetto delitto``) and ``P-val WT``, the EMS strain's ``Selection``, the bulk
+  mapping statistics of the mutation (``Freq. Alt``, ``Signed G-value``, ``P-value of
+  G-test``, ``Linked Mut.``) and the single-site versus EMS comparison (``Absolute dif.
+  SS vs EMS``, ``P-val SS vs EMS``, a function of two stored readings); no field of
+  ``PromoterActivityPhenotype`` or ``LocusVariantCallPerturbation`` holds any of them.
+  File 2 likewise releases its bulk read counts, G-tests, ``COLLECTION``, ``MUTATION``
+  (causal or neutral) and ``LINKAGE`` columns, which describe the mapping, not the
+  strain's genotype or phenotype.
+- File 6's ``Codon`` legend reads "Distance in base pairs between the start codon and
+  the mutation in the open reading frame", but all 41 values equal File 2's
+  ``AA.POSITION`` ("Distance in codons ...") for the same strain and position, so the
+  cell is stored as ``codon_number``, exactly as File 2's is in the EMS stores.
 - Supplementary File 11 repeats the ``Median Expr.`` of the same 41 single-site
   strains and is not a second measurement.
 - Source Data 1 Figure 1B-E are fluorescence levels of 2,970 EMS lines with no released
@@ -105,6 +120,8 @@ from torchcell.data import (
 from torchcell.datamodels.media import YPD_LIQUID
 from torchcell.datamodels.schema import (
     SGD_S288C_NAMESPACE,
+    ChromosomeCopyChange,
+    ChromosomeCopyChangeCallPerturbation,
     Environment,
     Experiment,
     ExperimentReference,
@@ -211,7 +228,7 @@ SINGLE_SITE_HEADER = (
     "P-val SS vs EMS",
 )
 #: 0-based columns of Supplementary File 6's two strain blocks.
-SS_STRAIN, SS_MEDIAN, SS_SD, SS_N = 20, 23, 25, 26
+SS_CODON, SS_STRAIN, SS_MEDIAN, SS_SD, SS_N = 15, 20, 23, 25, 26
 RETEST_STRAIN, RETEST_COLLECTION, RETEST_MEDIAN, RETEST_SD, RETEST_N = (
     28,
     29,
@@ -250,19 +267,15 @@ EMS_COLUMNS = (
     "MEDIAN.EXPR.N.EMS",
 )
 
-#: ``CLASS`` values a served variant leaf can hold, and the two that none can.
+#: ``CLASS`` values and the leaf each is stored on.
 LOCUS_CLASSES = frozenset({"EXONIC", "INTRONIC", "CHECK"})
-SITE_CLASS = "INTERGENIC"
-HELD_OUT_CLASSES = frozenset({"ANEUPLOIDY", "MULTIGENIC"})
-HELD_OUT_RULE = "strain_carries_a_mutation_row_no_served_leaf_can_hold"
-HELD_OUT_DESCRIPTION = (
-    "the strain's released mutation list holds an ANEUPLOIDY row (a chromosome "
-    "duplication with no reference or alternate allele) or a MULTIGENIC row (no focal "
-    "gene, no flanking gene, not intergenic); no served perturbation leaf expresses "
-    "either, and storing the strain without the row would state a genotype the "
-    "release contradicts, so the strain is held out whole pending an owner decision "
-    "on an additive leaf"
-)
+SITE_KINDS = {
+    "INTERGENIC": VariantSiteKind.intergenic,
+    "MULTIGENIC": VariantSiteKind.multigenic,
+}
+ANEUPLOIDY_CLASS = "ANEUPLOIDY"
+#: The one ``TYPE`` an ANEUPLOIDY row carries in this release.
+ANEUPLOIDY_TYPE = "DUPLICATION"
 
 #: ``MUT.RUN`` of the six Gruber 2012 strains (see the module docstring, PROGENITOR).
 GRUBER_MUT_RUN = "EXP0"
@@ -352,6 +365,13 @@ GRUBER_COLLECTION = _paper(
     "mutants from Gruber et al., 2012 were obtained by mutagenesis of the progenitor "
     "strain YPW1 (MATa ura3d0 lys2d0)",
     _STRAINS,
+)
+#: The copies an ANEUPLOIDY row's ``DUPLICATION`` adds to its chromosome.
+EXTRA_CHROMOSOME_COPY = _paper(
+    1,
+    "two were found to have an extra copy of chromosome I and one was found to have an "
+    "extra copy of chromosome V",
+    "Results, 'Genetic mapping of trans-regulatory mutations'",
 )
 RETEST_EXPERIMENT = _paper(
     "FR-FCM-Z3JY",
@@ -608,22 +628,46 @@ def ems_mutation_lists(path: str | Path) -> dict[str, list[dict[str, Any]]]:
     return by_strain
 
 
-def is_held_out(mutations: list[dict[str, Any]]) -> bool:
-    """Whether a strain's list holds a row no served leaf can hold (HELD_OUT_RULE)."""
-    return any(_text(row["CLASS"]) in HELD_OUT_CLASSES for row in mutations)
-
-
 def ems_progenitor(mutations: list[dict[str, Any]]) -> str:
     """The progenitor of an EMS strain, read from its ``MUT.RUN`` (module docstring)."""
     runs = {_text(row["MUT.RUN"]) for row in mutations}
     return "YPW1" if runs == {GRUBER_MUT_RUN} else "YPW1139"
 
 
-def ems_variant(
-    row: dict[str, Any],
-) -> LocusVariantCallPerturbation | SiteVariantCallPerturbation:
+EmsVariant = (
+    LocusVariantCallPerturbation
+    | SiteVariantCallPerturbation
+    | ChromosomeCopyChangeCallPerturbation
+)
+
+
+def aneuploidy(row: dict[str, Any]) -> ChromosomeCopyChangeCallPerturbation:
+    """An ANEUPLOIDY row: one extra copy of the chromosome the row names."""
+    if _text(row["TYPE"]) != ANEUPLOIDY_TYPE:
+        raise ValueError(f"an ANEUPLOIDY row of type {_text(row['TYPE'])!r}")
+    chromosome = _text(row["CHROMOSOME"])
+    change = ChromosomeCopyChange(
+        chromosome=int(chromosome.removeprefix("chr")),
+        change=int(EXTRA_CHROMOSOME_COPY.value),
+    )
+    return ChromosomeCopyChangeCallPerturbation(
+        systematic_gene_name=ChromosomeCopyChangeCallPerturbation.event_id(
+            chromosome, change
+        ),
+        perturbed_gene_name=_text(row["MUTATION.ID"]),
+        gene_namespace=SGD_S288C_NAMESPACE,
+        reference_sequence=chromosome,
+        copy_change=change,
+        type_statement=f"{ANEUPLOIDY_CLASS}; {ANEUPLOIDY_TYPE}",
+        released_designation=_text(row["MUTATION.ID"]),
+    )
+
+
+def ems_variant(row: dict[str, Any]) -> EmsVariant:
     """One Supplementary File 2 mutation row on the leaf its ``CLASS`` names."""
     klass = _text(row["CLASS"])
+    if klass == ANEUPLOIDY_CLASS:
+        return aneuploidy(row)
     codon = _opt(row["AA.POSITION"])
     call = build_call(
         chromosome=_text(row["CHROMOSOME"]),
@@ -645,7 +689,7 @@ def ems_variant(
             gene_namespace=SGD_S288C_NAMESPACE,
             call=call,
         )
-    if klass != SITE_CLASS:
+    if klass not in SITE_KINDS:
         raise ValueError(f"no leaf for a {klass!r} mutation row")
     flanks = [
         (_text(row[f"GENE.{side}"]), _text(row[f"LOCATION.{side}"]))
@@ -656,7 +700,7 @@ def ems_variant(
         perturbed_gene_name=_text(row["MUTATION.ID"]),
         gene_namespace=SGD_S288C_NAMESPACE,
         call=call,
-        site_kind=VariantSiteKind.intergenic,
+        site_kind=SITE_KINDS[klass],
         # The legend: GENE.UPSTREAM / GENE.DOWNSTREAM is "the systematic name of the
         # nearest" gene; every released name is kept, and only the release's NA is not.
         flanking_systematic_gene_names=tuple(gene for gene, _ in flanks if gene != NA),
@@ -734,7 +778,7 @@ class _Duveau2021Base(ExperimentDataset):
     def _experiment(
         self,
         progenitor: str,
-        variants: list[LocusVariantCallPerturbation | SiteVariantCallPerturbation],
+        variants: list[EmsVariant],
         measured: PromoterActivityPhenotype,
     ) -> tuple[PromoterActivityExperiment, PromoterActivityExperimentReference]:
         """One strain's record and the progenitor reference it is relative to."""
@@ -819,7 +863,7 @@ class PromoterActivitySingleSiteDuveau2021Dataset(_Duveau2021Base):
             alt_codon=_opt(row[17]),
             ref_aa=_opt(row[18]),
             alt_aa=_opt(row[19]),
-            codon_number=None,
+            codon_number=int(row[SS_CODON]),
             frequency_note=_SINGLE_SITE_FREQ_NOTE,
         )
         return LocusVariantCallPerturbation(
@@ -885,11 +929,7 @@ class PromoterActivityEmsDuveau2021Dataset(_Duveau2021Base):
         verify_raw_files(self.raw_dir, self.raw_pins)
         by_strain = ems_mutation_lists(osp.join(self.raw_dir, EMS_FILENAME))
         records = []
-        held_out: list[str] = []
         for strain, mutations in by_strain.items():
-            if is_held_out(mutations):
-                held_out.append(strain)
-                continue
             measured = {
                 (
                     float(row["MEDIAN.EXPR.MEAN.EMS"]),
@@ -914,15 +954,8 @@ class PromoterActivityEmsDuveau2021Dataset(_Duveau2021Base):
                 dataset=self.name,
                 source_records=len(by_strain),
                 kept_records=len(records),
-                dropped_records=len(held_out),
-                rules=[
-                    DropRule(
-                        rule=HELD_OUT_RULE,
-                        description=HELD_OUT_DESCRIPTION,
-                        n_records=len(held_out),
-                        items=held_out,
-                    )
-                ],
+                dropped_records=len(by_strain) - len(records),
+                rules=[],
             ),
         )
 
@@ -962,16 +995,12 @@ class PromoterActivityEmsRetestDuveau2021Dataset(_Duveau2021Base):
                 )
             )
         records = []
-        held_out: list[str] = []
         for strain, cells in readings.items():
             if len(cells) != 1:
                 raise ValueError(f"{strain} carries more than one File 6 reading")
             if strain not in lists:
                 raise ValueError(f"{strain} has no Supplementary File 2 mutation list")
             mutations = lists[strain]
-            if is_held_out(mutations):
-                held_out.append(strain)
-                continue
             ((collection, value, sd, n),) = cells
             records.append(
                 self._experiment(
@@ -986,15 +1015,8 @@ class PromoterActivityEmsRetestDuveau2021Dataset(_Duveau2021Base):
                 dataset=self.name,
                 source_records=len(readings),
                 kept_records=len(records),
-                dropped_records=len(held_out),
-                rules=[
-                    DropRule(
-                        rule=HELD_OUT_RULE,
-                        description=HELD_OUT_DESCRIPTION,
-                        n_records=len(held_out),
-                        items=held_out,
-                    )
-                ],
+                dropped_records=len(readings) - len(records),
+                rules=[],
             ),
         )
 

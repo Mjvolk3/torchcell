@@ -68,8 +68,8 @@ def test_registry_pins_the_three_duveau_stores_and_their_released_counts() -> No
     registry = runners.PROMOTER_ACTIVITY_DATASETS
     assert {name: spec["expected_count"] for name, spec in registry.items()} == {
         SINGLE: 41,
-        EMS: 93,
-        RETEST: 39,
+        EMS: 97,
+        RETEST: 40,
     }
     assert {name: spec["dataset_class"] for name, spec in registry.items()} == {
         SINGLE: duveau.PromoterActivitySingleSiteDuveau2021Dataset.__name__,
@@ -141,11 +141,11 @@ def test_every_sourced_value_of_the_loader_is_audited_when_the_library_is_mounte
         for value in vars(duveau).values()
         if isinstance(value, SourcedValue)
     ]
-    assert len(expected) == 15
+    assert len(expected) == 16
     assert audited == [
         (quote, str(tmp_path / "torchcell-library")) for quote in expected
     ]
-    assert len(report.results) == 7 + 15
+    assert len(report.results) == 7 + 16
     assert report.passed
 
 
@@ -157,7 +157,7 @@ def test_run_promoter_activity_writes_one_report_per_store_and_ands_the_verdicts
     retest = tmp_path / "data/torchcell" / RETEST
     _write_store(single, [_record(f"S{i}", 1.0) for i in range(41)])
     _write_store(ems, [_record(f"E{i}", 1.0) for i in range(92)])
-    _write_store(retest, [_record(f"R{i}", 1.0) for i in range(39)])
+    _write_store(retest, [_record(f"R{i}", 1.0) for i in range(40)])
     assert runners.run_promoter_activity(str(tmp_path)) is False
     assert (single / "preprocess" / "verification_report.json").is_file()
     assert (ems / "preprocess" / "verification_report.json").is_file()
@@ -170,10 +170,10 @@ def test_run_promoter_activity_writes_one_report_per_store_and_ands_the_verdicts
     )
     _write_store(
         tmp_path / "second/data/torchcell" / EMS,
-        [_record(f"E{i}", 1.0) for i in range(93)],
+        [_record(f"E{i}", 1.0) for i in range(97)],
     )
     _write_store(
         tmp_path / "second/data/torchcell" / RETEST,
-        [_record(f"R{i}", 1.0) for i in range(39)],
+        [_record(f"R{i}", 1.0) for i in range(40)],
     )
     assert runners.run_promoter_activity(str(tmp_path / "second")) is True

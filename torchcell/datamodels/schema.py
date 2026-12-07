@@ -3595,6 +3595,105 @@ class EngineeredCopyNumberPerturbation(GenePerturbation, ModelStrict):
         return v
 
 
+class ChromosomeCopyChangeCallPerturbation(GenePerturbation, ModelStrict):
+    """A whole-chromosome gain or loss CALLED on one strain's genome (dosage axis).
+
+    The dosage axis held only gene-keyed leaves: ``CopyNumberVariantPerturbation`` and
+    ``EngineeredCopyNumberPerturbation`` each change the copies of ONE named gene. A
+    release can instead call a whole chromosome gained or lost in a lab strain, with no
+    gene list: Duveau 2021 Supplementary File 2 lists three ``ANEUPLOIDY`` rows
+    (``TYPE`` ``DUPLICATION``) among its EMS mutants' mutations, and the paper says
+    "two were found to have an extra copy of chromosome I and one was found to have an
+    extra copy of chromosome V". Writing one gene-keyed leaf per gene of the chromosome
+    would need the annotation to decide what the record holds, which a loader never
+    consults, so the event is ONE perturbation keyed on the chromosome.
+
+    ``NaturalIsolateDescriptor.chromosome_copy_changes`` states the same fact for a
+    natural isolate's whole-genome annotation, beside a basal ploidy, a zygosity and an
+    annotation row that a lab strain's mutation list does not carry; the copy change
+    itself is that block's ``ChromosomeCopyChange``, composed here unchanged, so the two
+    cannot disagree on what a gain is.
+
+    ``systematic_gene_name`` is the derived event id
+    ``<reference_sequence>:gain_<n>`` or ``<reference_sequence>:loss_<n>`` (e.g.
+    ``chr01:gain_1``), checked here against the leaf's own chromosome and copy change so
+    it cannot drift from them, and checked to be no host gene identifier: the event is
+    in no single gene. The direction and size are in the id because a genotype's content
+    identity is its sorted identifiers, and a gain and a loss of one chromosome are
+    different genotypes. ``perturbed_gene_name`` and ``released_designation`` keep
+    the release's own identifier cell verbatim (``chr01_1_230218``), and
+    ``type_statement`` its class and type cells. The mechanism is SO:0000550
+    ``aneuploid_chromosome``, "A chromosome structural variation whereby either a
+    chromosome exists in addition to the normal chromosome complement or is lacking."
+    """
+
+    description: str = "Called whole-chromosome copy change (aneuploidy) of a strain"
+    perturbation_type: Literal["chromosome_copy_change_call"] = (
+        "chromosome_copy_change_call"
+    )
+    provenance: str = "natural"
+    mechanism_so_id: str = "SO:0000550"
+    mechanism_so_name: str = "aneuploid_chromosome"
+    reference_sequence: str = Field(
+        description="the chromosome as the release names it, verbatim (e.g. 'chr01')"
+    )
+    copy_change: ChromosomeCopyChange = Field(
+        description="the chromosome number and the signed copies gained or lost"
+    )
+    type_statement: str = Field(
+        description="the release's own class / type cells, verbatim (e.g. "
+        "'ANEUPLOIDY; DUPLICATION')"
+    )
+    released_designation: str = Field(
+        description="the release's identifier cell for the event, verbatim (e.g. "
+        "'chr01_1_230218')"
+    )
+
+    @field_validator("systematic_gene_name", mode="after")
+    @classmethod
+    def validate_sys_gene_name(cls, v: str) -> str:
+        """An event id, never a host gene identifier (the event is in no gene)."""
+        if _namespace_of_identifier(v) is not None:
+            raise ValueError(
+                f"{v!r} is a gene identifier of a host namespace; a chromosome copy "
+                "change is keyed on its chromosome"
+            )
+        return v
+
+    @field_validator("mechanism_so_id", mode="after")
+    @classmethod
+    def validate_mechanism_so_id(cls, v: str) -> str:
+        """Mechanism SO id is well-formed."""
+        return _validate_so_id(v)
+
+    @model_validator(mode="after")
+    def _keyed_on_its_event(self) -> "ChromosomeCopyChangeCallPerturbation":
+        """The key is the event's own id; the statements are not blank."""
+        expected = self.event_id(self.reference_sequence, self.copy_change)
+        if self.systematic_gene_name != expected:
+            raise ValueError(
+                f"systematic_gene_name {self.systematic_gene_name!r} does not name "
+                f"this event ({expected!r})"
+            )
+        if not self.type_statement.strip():
+            raise ValueError(
+                "ChromosomeCopyChangeCallPerturbation needs a type_statement"
+            )
+        if not self.released_designation.strip():
+            raise ValueError(
+                "ChromosomeCopyChangeCallPerturbation needs a released_designation"
+            )
+        return self
+
+    @classmethod
+    def event_id(cls, reference_sequence: str, change: ChromosomeCopyChange) -> str:
+        """The id an event determines, so a loader never spells one by hand."""
+        if not reference_sequence.strip():
+            raise ValueError("a chromosome copy change needs its reference_sequence")
+        direction = "gain" if change.change > 0 else "loss"
+        return f"{reference_sequence}:{direction}_{abs(change.change)}"
+
+
 # --------------------------------------------------------------------------- #
 # AXIS 4 -- expression modulation. Engineered modulation of a gene's EXPRESSION
 # level while it stays PRESENT, sequence-unedited, and copy-number-unchanged --
@@ -4072,10 +4171,18 @@ class VariantSiteKind(StrEnum):
       assembly (GCA_000007565.2, ASM756v2) returns ``retired``, "not found in
       GCA_000007565.2_ASM756v2; retained as given", for both. Keying such a call to a
       neighboring locus would invent a mapping our own bytes refuse.
+    - ``multigenic``: the release classes the site ``MULTIGENIC`` and names no locus
+      and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's
+      1,844 rows (``YPW2100``, ``chr03_213674``, ``G`` -> ``A``), whose ``CLASS`` reads
+      ``MULTIGENIC`` and whose ``GENE.FOCAL``, ``GENE.UPSTREAM`` and
+      ``GENE.DOWNSTREAM`` all read ``NA``. The call is neither placed between loci nor
+      named in another identifier space, so neither member above states it, and keying
+      it to any gene would be our inference, not the release's.
     """
 
     intergenic = "intergenic"
     locus_not_in_assembly = "locus_not_in_assembly"
+    multigenic = "multigenic"
 
 
 class GenomeVariantCall(ProvenanceGapMixin):
@@ -4331,9 +4438,10 @@ class SiteVariantCallPerturbation(
 ):
     """A called variant keyed on its genomic SITE, because no locus tag holds it.
 
-    ``site_kind`` says why, and the two reasons are different claims (see
-    ``VariantSiteKind``): the caller placed the variant BETWEEN loci, or the release
-    named a locus in an identifier space the pinned assembly does not carry. Together
+    ``site_kind`` says why, and the reasons are different claims (see
+    ``VariantSiteKind``): the caller placed the variant BETWEEN loci, the release
+    named a locus in an identifier space the pinned assembly does not carry, or the
+    release classed the site ``MULTIGENIC`` and named no locus. The first two together
     they are 122 of de Siqueira 2025's 173 calls and 17 of Lim 2025's 159, so the
     carrier is not an edge case.
 
@@ -4347,8 +4455,8 @@ class SiteVariantCallPerturbation(
     the release names them, in released left-to-right order, so "which gene is this
     variant upstream of" stays answerable without claiming the variant is in either.
     ``released_locus_statement`` carries the unmappable identifier verbatim, and is
-    required for ``locus_not_in_assembly`` and forbidden for ``intergenic`` -- an
-    intergenic call names no locus to record.
+    required for ``locus_not_in_assembly`` and forbidden for the other kinds -- an
+    intergenic or multigenic call names no locus to record.
     """
 
     description: str = (
@@ -4411,7 +4519,7 @@ class SiteVariantCallPerturbation(
         if unmapped != (self.released_locus_statement is not None):
             raise ValueError(
                 "released_locus_statement is required for site_kind="
-                "locus_not_in_assembly and forbidden for site_kind=intergenic, got "
+                "locus_not_in_assembly and forbidden for every other site_kind, got "
                 f"site_kind={self.site_kind.value} with "
                 f"released_locus_statement={self.released_locus_statement!r}"
             )
@@ -5276,6 +5384,7 @@ GenePerturbationType = (
     | NaturalLossOfFunctionPerturbation  # #987
     | CopyNumberVariantPerturbation
     | EngineeredCopyNumberPerturbation
+    | ChromosomeCopyChangeCallPerturbation  # Duveau 2021 aneuploidies (additive)
     | CrisprActivationPerturbation
     | CrisprInterferencePerturbation
     | InduciblePromoterInsertionPerturbation  # Hackett 2020 (additive)

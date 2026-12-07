@@ -4077,9 +4077,9 @@ PROMOTER_ACTIVITY_DATASETS: dict[str, dict[str, Any]] = {
     "promoter_activity_ems_duveau2021": {
         "root": "data/torchcell/promoter_activity_ems_duveau2021",
         "dataset_class": "PromoterActivityEmsDuveau2021Dataset",
-        # 97 released EMS strains; the 4 whose mutation list holds an ANEUPLOIDY or
-        # MULTIGENIC row are held out and listed in the store's dropped_records.json.
-        "expected_count": 93,
+        # 97 released EMS strains, every one stored (the ANEUPLOIDY and MULTIGENIC
+        # rows of four of them on their own leaves).
+        "expected_count": 97,
         "provenance": Provenance(
             source_uri=_DUVEAU2021_MIRROR + "si7.xls (Supplementary File 2)",
             citation_key="duveauMutationalSourcesTransregulatory2021",
@@ -4097,9 +4097,8 @@ PROMOTER_ACTIVITY_DATASETS: dict[str, dict[str, Any]] = {
         "root": "data/torchcell/promoter_activity_ems_retest_duveau2021",
         "dataset_class": "PromoterActivityEmsRetestDuveau2021Dataset",
         # 41 Supplementary File 6 rows name 40 EMS strains (YPW54 heads two rows with
-        # one reading); YPW2100's File 2 list holds a MULTIGENIC row, so it is held
-        # out and listed in the store's dropped_records.json.
-        "expected_count": 39,
+        # one reading), every one stored.
+        "expected_count": 40,
         "provenance": Provenance(
             source_uri=_DUVEAU2021_MIRROR
             + "si11.xls (Supplementary File 6, EMS Mutants columns) and si7.xls "

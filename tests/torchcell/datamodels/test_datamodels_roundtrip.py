@@ -226,6 +226,17 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "sample_id": "SD0863b",
         "sample_accession": "ERS838232",
     },
+    # The generic builder fills every str field with one value, which the event-id rule
+    # of the chromosome copy-change leaf refuses; Duveau 2021's YPW2109 row, verbatim.
+    "torchcell.datamodels.schema.ChromosomeCopyChangeCallPerturbation": {
+        "systematic_gene_name": "chr01:gain_1",
+        "gene_namespace": "scerevisiae_s288c_sgd_systematic",
+        "perturbed_gene_name": "chr01_1_230218",
+        "reference_sequence": "chr01",
+        "copy_change": {"chromosome": 1, "change": 1},
+        "type_statement": "ANEUPLOIDY; DUPLICATION",
+        "released_designation": "chr01_1_230218",
+    },
     # The generic builder fills every str field with one value, which the #987 leaf's
     # keying rule refuses; a frameshift row released without a code is keyed by its
     # Gene, verbatim.

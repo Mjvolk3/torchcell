@@ -507,6 +507,12 @@ SO_ALLOWED: dict[str, str] = {
     # 92852576519db47e24a96dff36fddf8e49785863): SO:0002054 loss_of_function_variant "A
     # sequence variant whereby the gene product has diminished or abolished function."
     "SO:0002054": "loss_of_function_variant",
+    # The called whole-chromosome copy change (Duveau 2021), read from the EBI OLS 4 API
+    # (https://www.ebi.ac.uk/ols4/api/ontologies/so/terms?obo_id=SO:0000550, fetched
+    # 2026-12-07): SO:0000550 aneuploid_chromosome "A chromosome structural variation
+    # whereby either a chromosome exists in addition to the normal chromosome complement
+    # or is lacking."
+    "SO:0000550": "aneuploid_chromosome",
 }
 
 

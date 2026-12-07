@@ -50,7 +50,7 @@ _SS_ROWS: list[list[Any]] = [
 ]
 
 #: Supplementary File 6 rows whose EMS strain is in ``_EMS_ROWS``: YPW1480, YPW54 on
-#: two rows with one reading, and YPW2100, whose File 2 list holds a MULTIGENIC row.
+#: two rows with one reading, and YPW2100, whose File 2 list is one MULTIGENIC row.
 _RETEST_ROWS: list[list[Any]] = [
     [
         *["BSA-Seq", 7, 414537, "C", "T", 0.718918919, 0.34337349399999995],
@@ -219,7 +219,7 @@ def test_single_site_store_holds_one_record_per_released_row(tmp_path: Path) -> 
     assert call["type_statement"] == "Non synonymous"
     assert call["codon_change"] == "GGG -> GAG"
     assert call["amino_acid_change"] == "Gly -> Glu"
-    assert call["codon_number"] is None
+    assert call["codon_number"] == 720
     assert call["frequency_statement"] is None
     assert [gap["field"] for gap in call["provenance_gaps"]] == ["frequency_statement"]
     second = dataset[1]["experiment"]
@@ -267,7 +267,7 @@ def test_retest_store_holds_one_record_per_file6_ems_strain_on_its_file2_list(
 ) -> None:
     root = _retest_root(tmp_path)
     dataset = m.PromoterActivityEmsRetestDuveau2021Dataset(root=str(root))
-    assert len(dataset) == 2
+    assert len(dataset) == 3
     first = dataset[0]
     phenotype = first["experiment"]["phenotype"]
     assert phenotype["well_id"] == "YPW1480"
@@ -294,20 +294,22 @@ def test_retest_store_holds_one_record_per_file6_ems_strain_on_its_file2_list(
     assert gruber["reference"]["genome_reference"]["strain"] == "YPW1"
     reporter = gruber["experiment"]["genotype"]["perturbations"][0]
     assert reporter["integration_locus"] == "position 199270 on chromosome I"
+    multigenic = dataset[2]["experiment"]
+    assert multigenic["phenotype"]["well_id"] == "YPW2100"
+    assert multigenic["phenotype"]["promoter_activity"] == 0.886537396
+    assert multigenic["phenotype"]["n_samples"] == 4
+    site = multigenic["genotype"]["perturbations"][1]
+    assert (site["systematic_gene_name"], site["site_kind"]) == (
+        "chr03:213674",
+        "multigenic",
+    )
     log = json.loads((root / "preprocess" / "dropped_records.json").read_text())
     assert log == {
         "dataset": "PromoterActivityEmsRetestDuveau2021Dataset",
         "source_records": 3,
-        "kept_records": 2,
-        "dropped_records": 1,
-        "rules": [
-            {
-                "rule": m.HELD_OUT_RULE,
-                "description": m.HELD_OUT_DESCRIPTION,
-                "n_records": 1,
-                "items": ["YPW2100"],
-            }
-        ],
+        "kept_records": 3,
+        "dropped_records": 0,
+        "rules": [],
     }
 
 
@@ -342,7 +344,7 @@ def test_ems_store_holds_one_record_per_strain_with_every_mutation(
 ) -> None:
     root = _ems_root(tmp_path)
     dataset = m.PromoterActivityEmsDuveau2021Dataset(root=str(root))
-    assert len(dataset) == 3
+    assert len(dataset) == 5
     first = dataset[0]
     assert first["experiment"]["phenotype"]["promoter_activity"] == 0.958566775
     assert (
@@ -396,26 +398,63 @@ def test_ems_site_with_no_named_flank_and_the_gruber_progenitor(tmp_path: Path) 
     assert reporter["integration_locus"] == "position 199270 on chromosome I"
 
 
-def test_ems_strains_with_an_inexpressible_row_are_held_out_and_listed(
+def test_ems_aneuploid_and_multigenic_strains_are_stored_with_their_rows(
     tmp_path: Path,
 ) -> None:
     root = _ems_root(tmp_path)
-    m.PromoterActivityEmsDuveau2021Dataset(root=str(root))
+    dataset = m.PromoterActivityEmsDuveau2021Dataset(root=str(root))
+    aneuploid = dataset[3]["experiment"]
+    assert aneuploid["phenotype"]["well_id"] == "YPW2109"
+    assert aneuploid["phenotype"]["promoter_activity"] == 0.894100599
+    assert aneuploid["phenotype"]["promoter_activity_uncertainty"] == 0.004488983
+    assert dataset[3]["reference"]["genome_reference"]["strain"] == "YPW1139"
+    reporter, gain = aneuploid["genotype"]["perturbations"]
+    assert reporter["systematic_gene_name"] == "PTDH3-YFP"
+    assert gain == {
+        "systematic_gene_name": "chr01:gain_1",
+        "perturbed_gene_name": "chr01_1_230218",
+        "gene_namespace": "scerevisiae_s288c_sgd_systematic",
+        "identifier_mapping": None,
+        "provenance": "natural",
+        "description": "Called whole-chromosome copy change (aneuploidy) of a strain",
+        "perturbation_type": "chromosome_copy_change_call",
+        "mechanism_so_id": "SO:0000550",
+        "mechanism_so_name": "aneuploid_chromosome",
+        "reference_sequence": "chr01",
+        "copy_change": {"chromosome": 1, "change": 1},
+        "type_statement": "ANEUPLOIDY; DUPLICATION",
+        "released_designation": "chr01_1_230218",
+    }
+    multigenic = dataset[4]["experiment"]
+    assert multigenic["phenotype"]["well_id"] == "YPW2100"
+    assert multigenic["phenotype"]["promoter_activity"] == 0.805867328
+    site = multigenic["genotype"]["perturbations"][1]
+    assert site["perturbation_type"] == "site_variant_call"
+    assert site["site_kind"] == "multigenic"
+    assert site["systematic_gene_name"] == "chr03:213674"
+    assert site["perturbed_gene_name"] == "chr03_213674"
+    assert list(site["flanking_systematic_gene_names"]) == []
+    assert site["flanking_gene_statement"] == "NA (NA); NA (NA)"
+    assert site["released_locus_statement"] is None
+    call = site["call"]
+    assert (call["reference_allele"], call["alternate_allele"]) == ("G", "A")
+    assert call["type_statement"] == "MULTIGENIC; NA"
+    assert call["variant_type"] == "snv"
     log = json.loads((root / "preprocess" / "dropped_records.json").read_text())
     assert log == {
         "dataset": "PromoterActivityEmsDuveau2021Dataset",
         "source_records": 5,
-        "kept_records": 3,
-        "dropped_records": 2,
-        "rules": [
-            {
-                "rule": m.HELD_OUT_RULE,
-                "description": m.HELD_OUT_DESCRIPTION,
-                "n_records": 2,
-                "items": ["YPW2109", "YPW2100"],
-            }
-        ],
+        "kept_records": 5,
+        "dropped_records": 0,
+        "rules": [],
     }
+
+
+def test_ems_refuses_an_aneuploidy_that_is_not_a_duplication(tmp_path: Path) -> None:
+    rows = [list(_EMS_ROWS[4])]
+    rows[0][9] = "LOSS"
+    with pytest.raises(ValueError, match="an ANEUPLOIDY row of type 'LOSS'"):
+        m.PromoterActivityEmsDuveau2021Dataset(root=str(_ems_root(tmp_path, rows=rows)))
 
 
 def test_ems_refuses_a_workbook_missing_a_column(tmp_path: Path) -> None:
@@ -504,8 +543,8 @@ def test_main_builds_the_three_stores_under_data_root(
     m.main()
     out = capsys.readouterr().out
     assert "PromoterActivitySingleSiteDuveau2021Dataset: len = 2" in out
-    assert "PromoterActivityEmsDuveau2021Dataset: len = 3" in out
-    assert "PromoterActivityEmsRetestDuveau2021Dataset: len = 2" in out
+    assert "PromoterActivityEmsDuveau2021Dataset: len = 5" in out
+    assert "PromoterActivityEmsRetestDuveau2021Dataset: len = 3" in out
 
 
 def _library_root() -> str | None:
@@ -521,7 +560,7 @@ def test_every_sourced_value_is_backed_by_its_verbatim_quote() -> None:
     if root is None:
         pytest.skip("torchcell-library mirror not mounted")
     values = [value for value in vars(m).values() if isinstance(value, SourcedValue)]
-    assert len(values) == 15
+    assert len(values) == 16
     for value in values:
         result = audit_sourced_value(value, root)
         assert result.passed, f"{value.value!r}: {result.message}"
@@ -537,18 +576,24 @@ def test_real_single_site_store_holds_all_41_released_rows(tmp_path: Path) -> No
 
 
 @pytest.mark.slow
-def test_real_ems_store_holds_93_of_the_97_released_strains(tmp_path: Path) -> None:
+def test_real_ems_store_holds_all_97_released_strains(tmp_path: Path) -> None:
     root = tmp_path / "e"
     dataset = m.PromoterActivityEmsDuveau2021Dataset(root=str(root))
     log = json.loads((root / "preprocess" / "dropped_records.json").read_text())
     assert log["source_records"] == m.EMS_RELEASED_STRAINS == 97
-    assert (len(dataset), log["dropped_records"]) == (93, 4)
-    assert log["rules"][0]["items"] == ["YPW2100", "YPW2109", "YPW2223", "YPW2197"]
+    assert (len(dataset), log["dropped_records"], log["rules"]) == (97, 0, [])
     records = [dataset[i] for i in range(len(dataset))]
     mutations = sum(
         len(r["experiment"]["genotype"]["perturbations"]) - 1 for r in records
     )
-    assert mutations == 1761
+    assert mutations == m.EMS_RELEASED_MUTATION_ROWS == 1844
+    gains = sorted(
+        (r["experiment"]["phenotype"]["well_id"], p["copy_change"]["chromosome"])
+        for r in records
+        for p in r["experiment"]["genotype"]["perturbations"]
+        if p["perturbation_type"] == "chromosome_copy_change_call"
+    )
+    assert gains == [("YPW2109", 1), ("YPW2197", 1), ("YPW2223", 5)]
     gruber = sorted(
         r["experiment"]["phenotype"]["well_id"]
         for r in records
@@ -558,13 +603,12 @@ def test_real_ems_store_holds_93_of_the_97_released_strains(tmp_path: Path) -> N
 
 
 @pytest.mark.slow
-def test_real_retest_store_holds_39_of_the_40_file6_ems_strains(tmp_path: Path) -> None:
+def test_real_retest_store_holds_all_40_file6_ems_strains(tmp_path: Path) -> None:
     root = tmp_path / "r"
     dataset = m.PromoterActivityEmsRetestDuveau2021Dataset(root=str(root))
     log = json.loads((root / "preprocess" / "dropped_records.json").read_text())
     assert log["source_records"] == m.RETEST_RELEASED_STRAINS == 40
-    assert (len(dataset), log["dropped_records"]) == (39, 1)
-    assert log["rules"][0]["items"] == ["YPW2100"]
+    assert (len(dataset), log["dropped_records"], log["rules"]) == (40, 0, [])
     records = [dataset[i] for i in range(len(dataset))]
     assert records[0]["experiment"]["phenotype"]["well_id"] == "YPW2140"
     assert records[0]["experiment"]["phenotype"]["promoter_activity"] == 0.774831203

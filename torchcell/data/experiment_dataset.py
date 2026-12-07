@@ -447,6 +447,11 @@ def parse_organisms(text: str) -> frozenset[Organism]:
 #: dataset base and must not depend on which leaves exist.
 SITE_VARIANT_PERTURBATION_TYPE = "site_variant_call"
 
+#: ``perturbation_type`` of the called whole-chromosome copy change
+#: (``ChromosomeCopyChangeCallPerturbation``, Duveau 2021): its identifier is the
+#: chromosome the release names, which is no gene, so it stays out of the gene set.
+CHROMOSOME_COPY_CHANGE_PERTURBATION_TYPE = "chromosome_copy_change_call"
+
 
 class ExperimentDataset(Dataset, ABC):  # type: ignore[misc]  # Dataset is untyped (Any) in torch_geometric
     """Abstract PyG dataset storing experiment items in an LMDB store."""
@@ -830,7 +835,9 @@ class ExperimentDataset(Dataset, ABC):  # type: ignore[misc]  # Dataset is untyp
         point of that leaf is that no locus of the assembly holds the call, so putting
         it in the gene set would create a gene node for a place that is not a gene.
         The call's flanking loci, where the release names them, ARE loci and are
-        collected, so an intergenic variant still reaches the genes it sits between.
+        collected, so an intergenic variant still reaches the genes it sits between. A
+        called whole-chromosome copy change is left out for the same reason: its
+        identifier is a chromosome, not a gene.
         """
         gene_names: list[str] = []
         for perturbation in cast(list[dict[str, Any]], genotype.get("perturbations")):
@@ -841,6 +848,11 @@ class ExperimentDataset(Dataset, ABC):  # type: ignore[misc]  # Dataset is untyp
                         perturbation.get("flanking_systematic_gene_names") or [],
                     )
                 )
+                continue
+            if (
+                perturbation.get("perturbation_type")
+                == CHROMOSOME_COPY_CHANGE_PERTURBATION_TYPE
+            ):
                 continue
             gene_name = cast(str, perturbation.get("systematic_gene_name"))
             gene_names.append(gene_name)

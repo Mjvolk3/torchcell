@@ -309,7 +309,7 @@ def test_real_native_release_count_and_named_record() -> None:
         pytest.skip("native raw-mirror file not present")
     frame = c.read_native(path).set_index("sequence_id")
     assert len(frame) == 11856
-    row = frame.loc["YAL001C:38:0"]
+    row = frame.loc["YAL001C:38:0"].to_dict()
     assert row["utr_sequence"] == "AGAGGACGTTTGGTTGAAGCCAACTAGCCACAAGAAAA"
     assert row["log2_growth_rate"] == pytest.approx(0.298692484478)
     assert int(row["input_reads"]) == 317

@@ -202,17 +202,19 @@ def _build_store(root: Path, table: pd.DataFrame, dataset_name: str) -> None:
     reference_genome = cuperus._genome_reference()
     store = lmdb.open(str(root / "processed" / "lmdb"), map_size=int(1e8))
     with store.begin(write=True) as txn:
-        for index, row in enumerate(table.itertuples(index=False)):
+        for index, row in enumerate(table.to_dict("records")):
             measured = cuperus.phenotype(
-                float(row.log2_growth_rate),  # type: ignore[arg-type]
-                int(row.input_reads),  # type: ignore[arg-type]
-                int(row.selection_reads),  # type: ignore[arg-type]
-                str(row.sequence_id),
-                str(row.library_id),
+                float(row["log2_growth_rate"]),
+                int(row["input_reads"]),
+                int(row["selection_reads"]),
+                str(row["sequence_id"]),
+                str(row["library_id"]),
             )
             experiment = PooledGrowthSelectionReporterExperiment(
                 dataset_name=dataset_name,
-                genotype=cuperus.genotype(str(row.sequence_id), str(row.utr_sequence)),
+                genotype=cuperus.genotype(
+                    str(row["sequence_id"]), str(row["utr_sequence"])
+                ),
                 environment=env,
                 phenotype=measured,
             )

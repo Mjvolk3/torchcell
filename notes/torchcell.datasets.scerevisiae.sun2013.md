@@ -64,3 +64,22 @@ Typed gaps on the contrast leaf: `test_name` and `p_value_adjustment_method` (`n
 Verification: `verify_build` reads the store's leaf from its records' `experiment_type`. The per-arm store keeps `rated_orfs_have_levels` (L2); the cross-table rule `table_s2_folds_match_per_orf_median_folds` (L4) moved to the contrast store, which holds both the per-ORF folds and the Table S2 row.
 
 The L0-L4 table of 2026.12.04 describes the single pre-ruling store and is superseded: both stores need a build under slurm (`--retire-existing --verify`) before a new table is appended here. Size estimate before any build, from a 400-ORF slice of the real release scaled by 4,305/400 (`du -sb` of each `processed/`): 0.036 GB for the per-arm store and 0.075 GB for the contrast store.
+
+## 2026.12.07 - Dev builds after the owner ruling and L0-L4 verification
+
+Builds under slurm, `--retire-existing --verify`: job 8724 (`MrnaTurnoverSun2013Dataset`, 32.2 MB `processed/`) and job 8725 (`MrnaTurnoverContrastSun2013Dataset`, 72.1 MB `processed/`), both COMPLETED 0:0. Stores: `/scratch/projects/torchcell-scratch/data/torchcell/mrna_turnover_sun2013` and `/scratch/projects/torchcell-scratch/data/torchcell/mrna_turnover_contrast_sun2013`. Each store: 53 released comparisons, 50 stored records, 3 held out (release rows 45, 47, 48; ledger `preprocess/held_out.json`). This table supersedes that of 2026.12.04.
+
+| Level | Rule | Per-arm store | Contrast store |
+|---|---|---|---|
+| L0 | structural | 50 records validated | 50 records validated |
+| L1 | count | observed 50, expected 50 | observed 50, expected 50 |
+| L1 | one_record_per_contrast | 50 pairs, 0 repeated | 50 pairs, 0 repeated |
+| L1 | provenance_gaps | 301 gaps over 100/100 records | 250 gaps over 100/100 records |
+| L1 | released_design_accounted | 53 released, 50 stored, 3 held out | 53 released, 50 stored, 3 held out |
+| L2 | reference_side_carries_no_contrast | 50 references, 0 contrast fields set | 50 references, 0 contrast fields set |
+| L2 | stored_cells_are_the_released_cells | 3,856,447 cells re-read, 0 differ | 5,074,131 cells re-read, 0 differ |
+| L2 | rated_orfs_have_levels | 427,985 rates, 0 without a level | not applicable |
+| L3 | provenance_audit | 58 checks, all backed by a verbatim quote (paper.md, si1.md) | 58 checks, all backed by a verbatim quote |
+| L4 | table_s2_folds_match_per_orf_median_folds | not applicable | 46 deletion records; mean abs diff 0.0176 (total), 0.0085 (labeled) |
+
+Genome-reference findings: 0 non-gate findings in either report (reported, never gated). Verdict: PASSED for both.

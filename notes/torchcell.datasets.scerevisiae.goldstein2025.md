@@ -107,3 +107,15 @@ Built under slurm job 8641 (`--retire-existing --verify`, commit 4fc4895c5, 1210
 | L4 | parents_pinned | report | parents 3S and BY pinned |
 
 Genome-reference rules (`canonical_gene_names`, `gene_containment_sgd`, `current_genome_genes`, `variant_reference`, `parents_pinned`) are findings and gate nothing.
+
+## 2026.12.07 - Independent review
+
+Scripts: `recount.py`, `spot.py` and `overlap.py` in the onboarding scratch directory, run with `python -I` on the raw mirror (the strings are read with the `csv` module, so no NA coercion).
+
+- Released rows recounted from the two zips: 3,101,845 (`R_ATC`) and 3,039,903 (`R_CON`), 6,141,748 total. Literal `gene_orf` `NA`: 37,912 and 36,746, so 6,067,090 gene rows; the dev store's LMDB holds 6,067,090 entries and `dropped_records.json` ledgers 74,658 (85 guides). Released minus stored minus ledgered is 0 per assay. Every row is `guide_category` `E`, every `fitness` and `error` parses as a float, and no (`geno_bc`, `guide_bc`) pair repeats inside a table.
+- The lineage overlap of the Counts section (2,882,293 in both tables, 3,259,455 in either) is over all released rows; over the gene rows the store holds it is 2,847,103 and 3,219,987, the figures `summary.json` reports.
+- Ten stored records (five per assay, seeded random draws plus the first gene row) equal their raw rows: `replicate_id`, `fitness`, `error`, `screen_id`, background name and target ORF.
+- Quotes re-read verbatim in the mirror: the respiratory medium, the aTc dose and the CON-mean sentence in `paper.md` (sha256 `e1b9c18c...`); the allele coding in `READ_ME.txt`; `-t 0 2 4 6` in `code/EIGHT_fitseq.job`; the CON-mean line in `code/2_R_BAR_flasknorm_V20.R`. The candidate-table host names are in `paper.md` line 24: "BY4716 (BY) laboratory strain and the 322134S (3S) clinical isolate".
+- `verification_report.json`: 19 gate rules and 5 report rules, all passed; the genome-reference rules are report class.
+- The control-gRNA holdout follows Hale 2024; #1171 is closed and the open follow-up for both datasets is #1277 (a genotype shape for a guide aimed at an intergenic or noncoding locus). The 7,653,594 pre-QC `source_data` rows are lineages the authors removed before release (`QC_REMOVAL`, quoted); they are not stored.
+- No violation found; the loader and the store are unchanged by this review.

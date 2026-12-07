@@ -52,3 +52,44 @@ and are verbatim: the strain (paper.md, Reporting Summary), the competition medi
 Family runner `run_protein_fragment_complementation` on the rebuilt store: slurm job 8531,
 47 min, exit 0, every L0 to L3 check passed (112,038 records typed or gapped, 21 quotes
 verbatim); no genome-reference finding was raised.
+
+## 2026.12.07 - One leaf for DHFR complementation (owner ruling)
+
+Owner ruling of 2026-12-07 (schema audit finding P3): the DHFR protein-fragment
+complementation assay gets one leaf, `ProteinFragmentComplementationPhenotype`, and
+Diss 2018 (#1411) builds on it instead of adding `ProteinInteractionScorePhenotype`.
+
+Changes to the leaf:
+
+- `pca_fitness` is now `pca_score` (with `pca_score_se`, `pca_score_uncertainty`,
+  `pca_score_uncertainty_type`), `fitness_units` is `score_units`, and the scale is the
+  required enum `ProteinFragmentComplementationScoreScale`:
+  `log_enrichment_relative_to_wild_type` (Faure 2022, wild type = 0) or
+  `generations_relative_to_wild_type` (Diss 2018, wild type = 1).
+- `binding_partner` is now `interactor_b`; `interactor_a` (required) is the protein the
+  library varies, here the released `protein` column.
+- `input_count` and `output_count` are value-or-gap, `count_unit` is set exactly when
+  a count is stored, and `library_id` and `replicate_id` are optional. A record is one
+  replicate (`replicate_id`) or an aggregate (`n_samples`), never both.
+
+The two score definitions, quoted:
+
+- Faure 2022, Supplementary Methods (`si/si1.docx`, sha256 `2146fdb2...604f53`):
+  "DiMSum calculates fitness scores for each variant i in replicate r as the natural
+  logarithm of the enrichment score normalised to the wild-type or reference variant
+  (wt):" and "Growth rates and fitness scores can therefore be seen to be related by a
+  simple linear transformation:".
+- Diss 2018, Figure 1 legend (`paper.md`, sha256 `e3e7da92...d20b8d`): "a PPI score
+  that represents the number of generation of each variant relative to the wild-type
+  interaction".
+
+Both are a variant's growth in the DHFR selection, computed from input and output
+sequencing frequencies and normalized to the wild type; one is a difference of logs and
+the other a ratio of generations, so they share the leaf on two scales and are never
+converted on the record.
+
+For Faure 2022 the record count is unchanged (607,571 released rows, 112,038 stored,
+495,533 GB1 in vitro rows held out). Each record gains two typed gaps (`input_count`,
+`output_count`: Table S6 "contains DiMSum fitness estimates and associated errors for
+all experiments" and no read counts). The dev store built on 2026-12-05 predates the
+field renames and must be rebuilt before it is verified or admitted again.

@@ -16,7 +16,11 @@ from torchcell.datamodels.schema import (
     Phenotype,
     ProteinFragmentComplementationAssay,
     ProteinFragmentComplementationPhenotype,
+    SampleUnit,
     UncertaintyType,
+)
+from torchcell.datamodels.schema import (
+    ProteinFragmentComplementationScoreScale as SCALE,
 )
 from torchcell.datasets.scerevisiae import faure2022 as f
 
@@ -185,19 +189,20 @@ def test_a_named_binding_record_has_exact_values(
     ]
     assert len(match) == 1
     phenotype = match[0]["experiment"]["phenotype"]
-    assert phenotype["pca_fitness"] == -1.5
-    assert phenotype["pca_fitness_uncertainty"] == 0.08
-    assert phenotype["pca_fitness_uncertainty_type"] == "standard_error"
+    assert phenotype["pca_score"] == -1.5
+    assert phenotype["pca_score_uncertainty"] == 0.08
+    assert phenotype["pca_score_uncertainty_type"] == "standard_error"
     # standard_error is used as-is (no sqrt(n) division)
-    assert phenotype["pca_fitness_se"] == 0.08
+    assert phenotype["pca_score_se"] == 0.08
     assert phenotype["growth_rate"] == 0.2
     assert phenotype["growth_rate_uncertainty"] == 0.03
     assert phenotype["variant_hamming_distance"] == 1
-    assert phenotype["binding_partner"] == "GAB2"
+    assert phenotype["interactor_a"] == "GRB2-SH3"
+    assert phenotype["interactor_b"] == "GAB2"
     assert phenotype["reporter_enzyme"] == "DHFR"
 
 
-def test_an_abundance_record_has_no_binding_partner(
+def test_an_abundance_record_has_no_interactor_b(
     dataset: f.ProteinFragmentComplementationFaure2022Dataset,
 ) -> None:
     """AbundancePCA has one fusion, so there is no partner and the field is None."""
@@ -208,7 +213,7 @@ def test_an_abundance_record_has_no_binding_partner(
     ]
     assert abundance
     assert all(
-        rec["experiment"]["phenotype"]["binding_partner"] is None for rec in abundance
+        rec["experiment"]["phenotype"]["interactor_b"] is None for rec in abundance
     )
 
 
@@ -257,7 +262,7 @@ def test_the_reference_is_the_wild_type_of_the_same_library(
         assay = record["experiment"]["phenotype"]["assay"]
         pca = "Binding" if assay == "binding_pca" else "Abundance"
         reference = record["reference"]["phenotype_reference"]
-        assert reference["pca_fitness"] == wild_type_fitness[(protein, pca)]
+        assert reference["pca_score"] == wild_type_fitness[(protein, pca)]
         assert reference["assay"] == assay
         assert reference["variant_hamming_distance"] == 0
 
@@ -299,52 +304,111 @@ def test_the_leaf_is_a_phenotype_subclass() -> None:
     assert issubclass(ProteinFragmentComplementationPhenotype, Phenotype)
 
 
+def _leaf(**fields: Any) -> ProteinFragmentComplementationPhenotype:
+    """An AbundancePCA reading with gapped counts; ``fields`` override any of it."""
+    base: dict[str, Any] = {
+        "assay": ProteinFragmentComplementationAssay.abundance_pca,
+        "reporter_enzyme": "DHFR",
+        "interactor_a": "GRB2-SH3",
+        "score_scale": SCALE.log_enrichment_relative_to_wild_type,
+        "pca_score": -1.0,
+        "score_units": "x",
+        "provenance_gaps": [f._count_gap("input_count"), f._count_gap("output_count")],
+    }
+    base.update(fields)
+    return ProteinFragmentComplementationPhenotype(**base)
+
+
 def test_the_leaf_uses_a_standard_error_as_is() -> None:
     """A standard_error uncertainty is the SE directly (no sqrt(n))."""
-    phenotype = ProteinFragmentComplementationPhenotype(
-        assay=ProteinFragmentComplementationAssay.abundance_pca,
-        reporter_enzyme="DHFR",
-        pca_fitness=-1.0,
-        pca_fitness_uncertainty=0.2,
-        pca_fitness_uncertainty_type=UncertaintyType.standard_error,
-        fitness_units="x",
+    phenotype = _leaf(
+        pca_score_uncertainty=0.2,
+        pca_score_uncertainty_type=UncertaintyType.standard_error,
     )
-    assert phenotype.pca_fitness_se == 0.2
+    assert phenotype.pca_score_se == 0.2
 
 
 def test_the_leaf_requires_a_partner_for_binding_and_forbids_one_for_abundance() -> (
     None
 ):
-    """binding_partner is stated for binding_pca and None for abundance_pca."""
-    with pytest.raises(ValueError, match="binding_partner"):
-        ProteinFragmentComplementationPhenotype(
-            assay=ProteinFragmentComplementationAssay.binding_pca,
-            reporter_enzyme="DHFR",
-            binding_partner=None,
-            pca_fitness=-1.0,
-            fitness_units="x",
+    """interactor_b is stated for binding_pca and None for abundance_pca."""
+    with pytest.raises(ValueError, match="interactor_b"):
+        _leaf(assay=ProteinFragmentComplementationAssay.binding_pca)
+    with pytest.raises(ValueError, match="interactor_b"):
+        _leaf(interactor_b="GAB2")
+    with pytest.raises(ValueError, match="interactor_a cannot be empty"):
+        _leaf(interactor_a=" ")
+
+
+def test_the_leaf_holds_a_per_replicate_counted_generations_score() -> None:
+    """The deepPCA shape (Diss 2018): both partners, counts, one replicate, wt = 1."""
+    phenotype = _leaf(
+        assay=ProteinFragmentComplementationAssay.binding_pca,
+        interactor_a="Fos",
+        interactor_b="Jun",
+        score_scale=SCALE.generations_relative_to_wild_type,
+        pca_score=1.0,
+        input_count=812,
+        output_count=4021,
+        count_unit="unique UMIs",
+        library_id="trans",
+        replicate_id="1",
+        provenance_gaps=[],
+    )
+    assert phenotype.score_scale.value == "generations_relative_to_wild_type"
+    assert (phenotype.input_count, phenotype.output_count) == (812, 4021)
+    assert (phenotype.library_id, phenotype.replicate_id) == ("trans", "1")
+    assert phenotype.n_samples is None
+    assert phenotype.pca_score_se is None
+
+
+def test_the_leaf_takes_a_count_or_a_typed_gap_never_a_silent_none() -> None:
+    """input_count and output_count are value-or-gap, and a count carries its unit."""
+    with pytest.raises(ValueError, match="input_count is unset"):
+        _leaf(provenance_gaps=[f._count_gap("output_count")])
+    with pytest.raises(ValueError, match="output_count is unset"):
+        _leaf(provenance_gaps=[f._count_gap("input_count")])
+    with pytest.raises(ValueError, match="count_unit is set exactly when"):
+        _leaf(input_count=3, provenance_gaps=[f._count_gap("output_count")])
+    with pytest.raises(ValueError, match="count_unit is set exactly when"):
+        _leaf(count_unit="reads")
+    with pytest.raises(ValueError, match="output_count must be non-negative"):
+        _leaf(input_count=3, output_count=-1, count_unit="reads", provenance_gaps=[])
+
+
+def test_the_leaf_refuses_blank_labels_and_a_replicate_that_is_an_aggregate() -> None:
+    """A label is released text or None; one record is a replicate or an aggregate."""
+    with pytest.raises(ValueError, match="library_id is a released label"):
+        _leaf(library_id=" ")
+    with pytest.raises(ValueError, match="replicate_id is a released label"):
+        _leaf(replicate_id="")
+    with pytest.raises(ValueError, match="never both"):
+        _leaf(
+            replicate_id="1", n_samples=3, sample_unit=SampleUnit.biological_replicate
         )
-    with pytest.raises(ValueError, match="binding_partner"):
-        ProteinFragmentComplementationPhenotype(
-            assay=ProteinFragmentComplementationAssay.abundance_pca,
-            reporter_enzyme="DHFR",
-            binding_partner="GAB2",
-            pca_fitness=-1.0,
-            fitness_units="x",
-        )
+
+
+def test_the_released_score_states_its_scale_and_gaps_its_counts(
+    dataset: f.ProteinFragmentComplementationFaure2022Dataset,
+) -> None:
+    """Every record: log-enrichment scale, the library protein, gapped read counts."""
+    for record in _records(dataset):
+        phenotype = record["experiment"]["phenotype"]
+        assert phenotype["score_scale"] == "log_enrichment_relative_to_wild_type"
+        assert phenotype["interactor_a"] in {"GRB2-SH3", "PSD95-PDZ3"}
+        assert phenotype["input_count"] is None
+        assert phenotype["output_count"] is None
+        assert phenotype["count_unit"] is None
+        assert phenotype["library_id"] is None
+        assert phenotype["replicate_id"] is None
+        gaps = {g["field"] for g in phenotype["provenance_gaps"]}
+        assert {"input_count", "output_count"} <= gaps
 
 
 def test_the_leaf_couples_growth_rate_and_its_units() -> None:
     """A growth rate without its units is unreadable and is refused."""
     with pytest.raises(ValueError, match="growth_rate"):
-        ProteinFragmentComplementationPhenotype(
-            assay=ProteinFragmentComplementationAssay.abundance_pca,
-            reporter_enzyme="DHFR",
-            pca_fitness=-1.0,
-            fitness_units="x",
-            growth_rate=0.5,
-            growth_rate_units=None,
-        )
+        _leaf(growth_rate=0.5, growth_rate_units=None)
 
 
 # --------------------------------------------------------------------------- #

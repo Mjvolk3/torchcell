@@ -78,8 +78,8 @@ def _released(
     for record in records:
         p = record["experiment"]["phenotype"]
         out[pfc.variant_key(record)] = (
-            p["pca_fitness"],
-            p["pca_fitness_uncertainty"],
+            p["pca_score"],
+            p["pca_score_uncertainty"],
             p["growth_rate"],
             p["growth_rate_uncertainty"],
             p["variant_hamming_distance"],
@@ -127,21 +127,25 @@ def test_assay_fields_pass_on_both_assays_and_name_each_break() -> None:
     }
     bad = pfc._l3_assay_fields_declared(
         [
-            _record(fitness_units=" "),
+            _record(score_units=" "),
             _record(reporter_enzyme=""),
-            _record(binding_partner=None),
-            _record(pca_type="Abundance", binding_partner="GAB2"),
+            _record(score_scale=None),
+            _record(interactor_a=""),
+            _record(interactor_b=None),
+            _record(pca_type="Abundance", interactor_b="GAB2"),
             _record(growth_rate_units=None),
         ]
     )
     assert bad.passed is False
     assert bad.details["problems"] == {
-        "fitness_units unset": 1,
+        "score_units unset": 1,
         "reporter_enzyme unset": 1,
-        "binding_partner does not follow the assay": 2,
+        "score_scale unset": 1,
+        "interactor_a unset": 1,
+        "interactor_b does not follow the assay": 2,
         "growth_rate_units does not follow growth_rate": 1,
     }
-    assert bad.message == "5 of 5 records do not"
+    assert bad.message == "7 of 7 records do not"
 
 
 def test_the_variant_must_ride_on_exactly_one_perturbation() -> None:
@@ -203,17 +207,17 @@ def test_a_library_needs_exactly_one_wild_type() -> None:
 
 def test_an_uncertainty_is_typed_or_gapped_never_silent() -> None:
     gapped = _record(
-        pca_fitness_uncertainty=None,
-        pca_fitness_uncertainty_type=None,
-        provenance_gaps=[{"field": "pca_fitness_uncertainty"}],
+        pca_score_uncertainty=None,
+        pca_score_uncertainty_type=None,
+        provenance_gaps=[{"field": "pca_score_uncertainty"}],
     )
     good = pfc._l3_uncertainty_is_typed_or_gapped([_record(), gapped])
     assert good.passed is True
     assert (good.details["n_typed"], good.details["n_gapped"]) == (1, 1)
     bad = pfc._l3_uncertainty_is_typed_or_gapped(
         [
-            _record(pca_fitness_uncertainty_type=None),
-            _record(pca_fitness_uncertainty=None, provenance_gaps=[]),
+            _record(pca_score_uncertainty_type=None),
+            _record(pca_score_uncertainty=None, provenance_gaps=[]),
         ]
     )
     assert bad.passed is False

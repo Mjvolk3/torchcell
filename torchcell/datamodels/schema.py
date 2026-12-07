@@ -14106,6 +14106,13 @@ class GenomeArchitectureExperiment(Experiment, ModelStrict):
 # ``assay``, because BindingPCA and AbundancePCA are the same physical measurement
 # (growth-coupled DHFR complementation, read by sequencing) that differ in which
 # partner carries the second fragment.
+#
+# It is also the ONE leaf of the technology across sources (owner ruling, 2026-12-07):
+# deepPCA (Diss and Lehner 2018, #1411) is the same DHFR selection read by the same
+# sequencing, released per replicate with its input and output counts and scored as
+# generations relative to the wild type instead of as a log enrichment. So the scale is
+# a stated member (``ProteinFragmentComplementationScoreScale``), both partners are
+# fields, and the counts, the library label and the replicate label are optional.
 # --------------------------------------------------------------------------- #
 class ProteinFragmentComplementationAssay(StrEnum):
     """WHICH complementation design a growth-coupled PCA reading comes from.
@@ -14120,31 +14127,68 @@ class ProteinFragmentComplementationAssay(StrEnum):
     abundance_pca = "abundance_pca"
 
 
+class ProteinFragmentComplementationScoreScale(StrEnum):
+    """ON WHAT SCALE a growth-coupled complementation score is released.
+
+    Every score of this technology is one variant's growth in the selection, computed
+    from its frequency in the input and the output population and normalized to the
+    wild type. Sources differ in the arithmetic, so the scale is a stated member, never
+    a field name:
+
+    - ``log_enrichment_relative_to_wild_type``: the natural logarithm of the variant's
+      output/input frequency ratio minus the wild type's (DiMSum fitness, Faure 2022).
+      Signed; the wild type reads 0.
+    - ``generations_relative_to_wild_type``: the variant's number of generations in the
+      competition divided by the wild type's (the deepPCA PPI score, Diss and Lehner
+      2018). The wild type reads 1.
+
+    The two are monotone readings of the same growth, but one is a difference of logs
+    and the other a ratio of doublings, so converting between them needs the number of
+    wild-type generations of the competition and is never done on the record.
+    """
+
+    log_enrichment_relative_to_wild_type = "log_enrichment_relative_to_wild_type"
+    generations_relative_to_wild_type = "generations_relative_to_wild_type"
+
+
 class ProteinFragmentComplementationPhenotype(Phenotype, ModelStrict):
-    """Growth-coupled complementation fitness of ONE protein variant in a pooled library.
+    """Growth-coupled complementation score of ONE protein variant in a pooled library.
 
-    ``pca_fitness`` is the estimate AS RELEASED, in ``fitness_units`` (Faure 2022: the
-    DiMSum fitness, the natural log of the variant's output/input read-frequency ratio
-    normalised to the wild type, merged over replicates), and it is signed: 0 is the
-    wild type and a variant that loses binding or abundance is negative. Nothing is
-    rescaled. ``growth_rate`` is the source's own linear transform of that fitness into
-    a rate, stored beside it because the release carries both and states an error for
-    each; it is ``None`` when the release gives no rate.
+    ``pca_score`` is the estimate AS RELEASED, on ``score_scale`` and defined in words
+    by ``score_units`` (Faure 2022: the DiMSum fitness, the natural log of the variant's
+    output/input read-frequency ratio normalized to the wild type, merged over
+    replicates, 0 for the wild type; Diss and Lehner 2018: the number of generations of
+    the variant relative to the wild-type interaction, 1 for the wild type). Nothing is
+    rescaled. ``growth_rate`` is the source's own linear transform of the score into a
+    rate, stored beside it when the release carries both; it is ``None`` when the
+    release gives no rate.
 
-    ``binding_partner`` names what the variant binds in a ``binding_pca`` reading, in
-    the source's words, and is ``None`` for ``abundance_pca``, which has no partner.
+    ``interactor_a`` names the protein whose variants the library carries, and
+    ``interactor_b`` the partner carrying the second reporter fragment, both in the
+    source's words. ``interactor_b`` is ``None`` for ``abundance_pca``, which has no
+    partner. When both partners are mutated (a trans library) the order is the
+    source's; which variant of each the strain carries is the genotype's statement.
+
+    ``input_count`` and ``output_count`` are the released observations behind the
+    score, in ``count_unit`` (reads, or unique molecular identifiers). Each is a value
+    or a typed ``ProvenanceGap``: a release that carries only the merged score gaps
+    both, and a reference fixed by the score's normalization gaps them as well.
+    ``library_id`` is the source's own label for the variant library when a release
+    carries more than one under the same partners.
+
+    ``replicate_id`` says which ONE replicate selection the record is, when the release
+    is per replicate; ``n_samples`` and ``sample_unit`` state the replicate design of a
+    record that is an aggregate. A record is one or the other, never both.
     ``variant_hamming_distance`` is the released count of amino-acid differences from
-    the wild-type sequence (0 for the wild type, 1 for a single, 2 for a double): the
-    release states it per row, and it says which mutation order the reading belongs to
-    without re-deriving it from the sequence on the genotype.
+    the wild-type sequence (0 for the wild type, 1 for a single, 2 for a double).
 
     The uncertainty ontology is ``FitnessPhenotype``'s: the released number and its
-    type, the replicate design, and the derived ``pca_fitness_se``.
+    type, the replicate design, and the derived ``pca_score_se``.
     """
 
     graph_level: str = "global"
-    label_name: str = "pca_fitness"
-    label_statistic_name: str | None = "pca_fitness_se"
+    label_name: str = "pca_score"
+    label_statistic_name: str | None = "pca_score_se"
 
     assay: ProteinFragmentComplementationAssay = Field(
         description="which complementation design the reading comes from"
@@ -14153,27 +14197,33 @@ class ProteinFragmentComplementationPhenotype(Phenotype, ModelStrict):
         description="the split reporter whose reconstitution couples the trait to "
         "growth, verbatim (e.g. 'DHFR')"
     )
-    binding_partner: str | None = Field(
+    interactor_a: str = Field(
+        description="the protein whose variants the library carries, verbatim (e.g. "
+        "'GRB2-SH3', 'Fos')"
+    )
+    interactor_b: str | None = Field(
         default=None,
         description="the partner carrying the second reporter fragment in a binding_pca "
-        "reading, verbatim (e.g. 'GAB2'); None for abundance_pca",
+        "reading, verbatim (e.g. 'GAB2', 'Jun'); None for abundance_pca",
     )
-    pca_fitness: float | None = Field(
-        description="the released fitness estimate, signed, in fitness_units. None ONLY "
-        "with a ProvenanceGap"
+    score_scale: ProteinFragmentComplementationScoreScale = Field(
+        description="the scale pca_score is released on, and so what the wild type reads"
     )
-    pca_fitness_se: float | None = Field(
+    pca_score: float | None = Field(
+        description="the released score, on score_scale, defined by score_units. None "
+        "ONLY with a ProvenanceGap"
+    )
+    pca_score_se: float | None = Field(
         default=None,
-        description="standard error of pca_fitness (derived, ML-facing statistic)",
+        description="standard error of pca_score (derived, ML-facing statistic)",
     )
-    pca_fitness_uncertainty: float | None = Field(
+    pca_score_uncertainty: float | None = Field(
         default=None,
-        description="source-reported uncertainty of pca_fitness, verbatim (meaning "
-        "given by pca_fitness_uncertainty_type)",
+        description="source-reported uncertainty of pca_score, verbatim (meaning "
+        "given by pca_score_uncertainty_type)",
     )
-    pca_fitness_uncertainty_type: UncertaintyType | None = Field(
-        default=None,
-        description="what pca_fitness_uncertainty IS (standard_error, ...)",
+    pca_score_uncertainty_type: UncertaintyType | None = Field(
+        default=None, description="what pca_score_uncertainty IS (standard_error, ...)"
     )
     growth_rate: float | None = Field(
         default=None,
@@ -14199,16 +14249,43 @@ class ProteinFragmentComplementationPhenotype(Phenotype, ModelStrict):
         description="released number of amino-acid differences between the measured "
         "variant and the wild-type sequence (0 = wild type); None when unreleased",
     )
-    fitness_units: str = Field(
-        description="human-readable definition of pca_fitness, including what it is "
-        "normalised against"
+    score_units: str = Field(
+        description="human-readable definition of pca_score: what is counted, how the "
+        "input and output are combined, and what it is normalized against"
     )
     growth_rate_units: str | None = Field(
         default=None,
         description="units of growth_rate; required whenever growth_rate is set",
     )
+    input_count: int | None = Field(
+        default=None,
+        description="observations of this variant in the input (pre-selection) "
+        "population, as released, in count_unit. None ONLY with a ProvenanceGap",
+    )
+    output_count: int | None = Field(
+        default=None,
+        description="observations of this variant in the output (post-selection) "
+        "population, as released, in count_unit. None ONLY with a ProvenanceGap",
+    )
+    count_unit: str | None = Field(
+        default=None,
+        description="what input_count and output_count count, e.g. 'reads' or 'unique "
+        "UMIs'; set exactly when a count is stored",
+    )
+    library_id: str | None = Field(
+        default=None,
+        description="the source's own label for the variant library the record was "
+        "selected in, when one publication releases more than one; None otherwise",
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate selection this record is, when the release is "
+        "per replicate: the source's own replicate label where it prints one, otherwise "
+        "the replicate's position in the release. None on a record that states an "
+        "aggregate over replicates",
+    )
 
-    @field_validator("pca_fitness", "growth_rate")
+    @field_validator("pca_score", "growth_rate")
     def validate_finite(cls, v: float | None) -> float | None:
         """Reject a non-finite estimate (NaN or infinity is not a measurement)."""
         if v is not None and not math.isfinite(v):
@@ -14231,42 +14308,57 @@ class ProteinFragmentComplementationPhenotype(Phenotype, ModelStrict):
 
     @model_validator(mode="before")
     @classmethod
-    def _fill_pca_fitness_se(cls, data: Any) -> Any:
+    def _fill_pca_score_se(cls, data: Any) -> Any:
         """Derive the ML-facing SE from the reported uncertainty (frozen -> fill first)."""
         if not isinstance(data, dict):
             return data
-        unc = data.get("pca_fitness_uncertainty")
-        typ = data.get("pca_fitness_uncertainty_type")
-        if unc is None or typ is None or data.get("pca_fitness_se") is not None:
+        unc = data.get("pca_score_uncertainty")
+        typ = data.get("pca_score_uncertainty_type")
+        if unc is None or typ is None or data.get("pca_score_se") is not None:
             return data
         typ = UncertaintyType(typ)
         n = data.get("n_samples")
         if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and n is None:
             return data
-        data["pca_fitness_se"] = derive_se(unc, typ, n)
+        data["pca_score_se"] = derive_se(unc, typ, n)
         return data
 
     @model_validator(mode="after")
     def _check(self) -> "ProteinFragmentComplementationPhenotype":
         """Value-or-gap, labelled uncertainties, a partner exactly when one is read."""
-        _require_value_or_gap(self, ("pca_fitness",))
-        if not self.reporter_enzyme.strip():
-            raise ValueError("reporter_enzyme cannot be empty")
-        if not self.fitness_units.strip():
-            raise ValueError("fitness_units cannot be empty")
-        binding = self.assay is ProteinFragmentComplementationAssay.binding_pca
-        if binding != (self.binding_partner is not None):
+        _require_value_or_gap(self, ("pca_score", "input_count", "output_count"))
+        for name in ("reporter_enzyme", "score_units", "interactor_a"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} cannot be empty")
+        for name in ("input_count", "output_count"):
+            count = getattr(self, name)
+            if count is not None and count < 0:
+                raise ValueError(f"{name} must be non-negative, got {count}")
+        counted = self.input_count is not None or self.output_count is not None
+        if counted != (self.count_unit is not None):
+            raise ValueError("count_unit is set exactly when a count is stored")
+        for name in ("count_unit", "library_id", "replicate_id"):
+            label = getattr(self, name)
+            if label is not None and not label.strip():
+                raise ValueError(f"{name} is a released label or None, never blank")
+        if self.replicate_id is not None and self.n_samples is not None:
             raise ValueError(
-                "binding_partner is stated for binding_pca and None for abundance_pca, "
-                f"got assay={self.assay.value!r} partner={self.binding_partner!r}"
+                "a record is one replicate (replicate_id) or an aggregate (n_samples), "
+                "never both"
             )
-        if self.binding_partner is not None and not self.binding_partner.strip():
-            raise ValueError("binding_partner is a released name or None, never blank")
+        binding = self.assay is ProteinFragmentComplementationAssay.binding_pca
+        if binding != (self.interactor_b is not None):
+            raise ValueError(
+                "interactor_b is stated for binding_pca and None for abundance_pca, "
+                f"got assay={self.assay.value!r} partner={self.interactor_b!r}"
+            )
+        if self.interactor_b is not None and not self.interactor_b.strip():
+            raise ValueError("interactor_b is a released name or None, never blank")
         if (self.growth_rate is None) != (self.growth_rate_units is None):
             raise ValueError("growth_rate and growth_rate_units are set together")
         if self.growth_rate is None and self.growth_rate_uncertainty is not None:
             raise ValueError("growth_rate_uncertainty needs a growth_rate")
-        for name in ("pca_fitness", "growth_rate"):
+        for name in ("pca_score", "growth_rate"):
             unc = getattr(self, f"{name}_uncertainty")
             typ = getattr(self, f"{name}_uncertainty_type")
             if (unc is None) != (typ is None):

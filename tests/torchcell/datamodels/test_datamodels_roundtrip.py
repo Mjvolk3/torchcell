@@ -327,17 +327,22 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "variable_region_end": 97,
     },
     # #1457: the generic builder picks the first assay enum member (binding_pca) but
-    # leaves the optional binding_partner None, which the leaf refuses (binding needs a
+    # leaves the optional interactor_b None, which the leaf refuses (binding needs a
     # partner). The example is a real GRB2-SH3 BindingPCA reading (Faure 2022).
     "torchcell.datamodels.schema.ProteinFragmentComplementationPhenotype": {
         "assay": "binding_pca",
         "reporter_enzyme": "DHFR",
-        "binding_partner": "GAB2",
-        "pca_fitness": -1.5,
-        "pca_fitness_uncertainty": 0.08,
-        "pca_fitness_uncertainty_type": "standard_error",
+        "interactor_a": "GRB2-SH3",
+        "interactor_b": "GAB2",
+        "score_scale": "log_enrichment_relative_to_wild_type",
+        "pca_score": -1.5,
+        "input_count": 120,
+        "output_count": 30,
+        "count_unit": "reads",
+        "pca_score_uncertainty": 0.08,
+        "pca_score_uncertainty_type": "standard_error",
         "variant_hamming_distance": 1,
-        "fitness_units": "DiMSum log enrichment normalised to the wild type",
+        "score_units": "DiMSum log enrichment normalised to the wild type",
     },
     "torchcell.datamodels.schema.Concentration": {"value": 1.0, "unit": "mM"},
     "torchcell.datamodels.schema.EnvironmentResponsePhenotype": {

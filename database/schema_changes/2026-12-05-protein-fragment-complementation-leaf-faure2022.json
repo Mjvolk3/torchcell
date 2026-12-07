@@ -118,14 +118,27 @@
         "additive_leaf"
       ],
       "fingerprint_before": null,
-      "fingerprint_after": "681760a0c4ae2fc75876111c966d308ba9a7b1394baf539892b24a9f8695e9a6",
+      "fingerprint_after": "cf05e4455031a59cb061662dfb3ac8f83d5aac4fe31111b763e614489e0d7b82",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinFragmentComplementationScoreScale",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "6b87a0636220280d2e4b26c9b73d9f93974f195b1d55bad16c731f5ceb9e23cd",
       "impact": "stale",
       "reasons": [
         "new symbol"
       ]
     }
   ],
-  "correctness_argument": "Faure 2022 (doubledeepPCA, #1457) reads a protein variant's binding and abundance by GROWTH coupled to reconstitution of a split methotrexate-resistant DHFR reporter, sequenced in a pooled selection (a DiMSum log enrichment normalised to the wild-type sequence). No served Phenotype leaf holds that physical measurement. Placement is by the physical measurement, not the analysis: FitnessPhenotype is a strictly positive ko/wt growth-rate RATIO that clamps non-positive values to 0, while this number is a natural-log enrichment that is negative for most variants; EnvironmentResponsePhenotype scores a strain's response to an environmental edit, but here the methotrexate selection is identical on every record and the independent variable is the protein sequence, so the growth reports a molecular quantity (complex or free-protein concentration), not drug sensitivity; PooledSortSeqExpressionPhenotype is the same pooled-library shape read by a DIFFERENT instrument (a sorter and bins, not a growth selection), so the two numbers are not convertible without the conversion being written down. The new leaf keeps BindingPCA and AbundancePCA on ONE class and separates them by ProteinFragmentComplementationAssay, because they are the same technology (growth-coupled DHFR complementation, read by sequencing) differing only in which partner carries the second fragment. The change is additive: a new Phenotype leaf, its Experiment and ExperimentReference, and the five fingerprinted union/map symbols gaining the new members. No served class, field or enum member changes meaning, so no served store's records serialize differently; the genotype reuses the served GeneAdditionPerturbation unchanged (its variant field holds the released aa_seq).",
+  "correctness_argument": "Faure 2022 (doubledeepPCA, #1457) reads a protein variant's binding and abundance by GROWTH coupled to reconstitution of a split methotrexate-resistant DHFR reporter, sequenced in a pooled selection (a DiMSum log enrichment normalised to the wild-type sequence). No served Phenotype leaf holds that physical measurement. Placement is by the physical measurement, not the analysis: FitnessPhenotype is a strictly positive ko/wt growth-rate RATIO that clamps non-positive values to 0, while this number is a natural-log enrichment that is negative for most variants; EnvironmentResponsePhenotype scores a strain's response to an environmental edit, but here the methotrexate selection is identical on every record and the independent variable is the protein sequence, so the growth reports a molecular quantity (complex or free-protein concentration), not drug sensitivity; PooledSortSeqExpressionPhenotype is the same pooled-library shape read by a DIFFERENT instrument (a sorter and bins, not a growth selection), so the two numbers are not convertible without the conversion being written down. The new leaf keeps BindingPCA and AbundancePCA on ONE class and separates them by ProteinFragmentComplementationAssay, because they are the same technology (growth-coupled DHFR complementation, read by sequencing) differing only in which partner carries the second fragment. The change is additive: a new Phenotype leaf, its Experiment and ExperimentReference, and the five fingerprinted union/map symbols gaining the new members. No served class, field or enum member changes meaning, so no served store's records serialize differently; the genotype reuses the served GeneAdditionPerturbation unchanged (its variant field holds the released aa_seq). Owner ruling of 2026-12-07 (schema audit finding P3): the DHFR protein-fragment complementation assay gets ONE leaf, this one, and Diss and Lehner 2018 deepPCA (#1411) builds on it instead of adding ProteinInteractionScorePhenotype. The leaf therefore states the score's SCALE by an enum (ProteinFragmentComplementationScoreScale) rather than by a field name: the released number is pca_score, defined in words by score_units; Faure 2022 is log_enrichment_relative_to_wild_type (natural log of the output/input frequency ratio minus the wild type's, wild type = 0) and Diss 2018 is generations_relative_to_wild_type (the variant's generations divided by the wild type's, wild type = 1). Both are the variant's growth in the same selection computed from input and output sequencing frequencies and normalized to the wild type (the Faure methods state that fitness and growth rate are related by a linear transformation), so they are one kind of quantity on two scales and share the leaf; the conversion needs the wild-type generation count and is never done on the record. Both partners are fields (interactor_a required, interactor_b None exactly for abundance_pca), input_count and output_count are value-or-gap with count_unit set exactly when a count is stored, and library_id and replicate_id are optional, with a record being one replicate or an aggregate (n_samples), never both. The class is not served yet, so these field changes move no served closure beyond the additive members already recorded.",
   "measurement_type_decision": true,
   "source_quotes": [
     {
@@ -166,6 +179,45 @@
       },
       "quote": "DiMSum calculates fitness scores for each variant i in replicate r as the natural logarithm of the enrichment score normalised to the wild-type or reference variant (wt):",
       "note": "why it is a signed log enrichment, not a ko/wt ratio"
+    },
+    {
+      "value": "log_enrichment_relative_to_wild_type",
+      "provenance": {
+        "source_uri": "si/si1.docx",
+        "citation_key": "faureMappingEnergeticAllosteric2022",
+        "sha256": "2146fdb27d824293f4dc5f902d4f142153699ecf5fa378ad16ea812016604f53",
+        "method": "paragraph text of word/document.xml (the w:t runs of each w:p concatenated); the Supplementary Methods",
+        "page": "Protein fitness estimation",
+        "retrieved": null
+      },
+      "quote": "DiMSum calculates fitness scores for each variant i in replicate r as the natural logarithm of the enrichment score normalised to the wild-type or reference variant (wt):",
+      "note": "the scale of the Faure 2022 score: a difference of natural-log enrichments, wild type = 0"
+    },
+    {
+      "value": "the score is linear in the variant's growth rate",
+      "provenance": {
+        "source_uri": "si/si1.docx",
+        "citation_key": "faureMappingEnergeticAllosteric2022",
+        "sha256": "2146fdb27d824293f4dc5f902d4f142153699ecf5fa378ad16ea812016604f53",
+        "method": "paragraph text of word/document.xml (the w:t runs of each w:p concatenated); the Supplementary Methods",
+        "page": "Protein fitness estimation",
+        "retrieved": null
+      },
+      "quote": "Growth rates and fitness scores can therefore be seen to be related by a simple linear transformation:",
+      "note": "why the DiMSum fitness and a generations-relative-to-wild-type score are the same kind of quantity: both read the variant's growth in the DHFR selection from input and output frequencies"
+    },
+    {
+      "value": "generations_relative_to_wild_type",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "dissGeneticLandscapePhysical2018",
+        "sha256": "e3e7da929aea49c71a78b8c5acf96ca120882a7e6ab56934e1d49cfe7cd20b8d",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Figure 1 legend",
+        "retrieved": null
+      },
+      "quote": "a PPI score that represents the number of generation of each variant relative to the wild-type interaction",
+      "note": "the scale of the Diss and Lehner 2018 deepPCA score (#1411), wild type = 1"
     }
   ],
   "alternatives_rejected": [
@@ -184,6 +236,14 @@
     {
       "alternative": "Two separate leaves for BindingPCA and AbundancePCA.",
       "why_rejected": "They are the same technology (growth-coupled DHFR complementation read by sequencing), differing only in which partner carries the second fragment; same technology diverges in a typed field (the assay enum), not in a second leaf."
+    },
+    {
+      "alternative": "A second leaf (ProteinInteractionScorePhenotype, #1411) for the deepPCA PPI score.",
+      "why_rejected": "Same technology (DHFR complementation selection read by sequencing input and output) and the same kind of quantity on a different scale; the owner ruled one leaf on 2026-12-07. The scale is a typed enum member, the counts and replicate label are optional fields."
+    },
+    {
+      "alternative": "Keep the scale in the field name (pca_fitness) and add a second score field for the generations scale.",
+      "why_rejected": "Two score fields would make one of them None on every record and let a consumer mix scales by reading the wrong one; one score with a required scale enum cannot be read without its scale."
     }
   ],
   "served_release": "2026.10.17-4295f7ca",
@@ -364,7 +424,8 @@
         "ProteinFragmentComplementationAssay",
         "ProteinFragmentComplementationExperiment",
         "ProteinFragmentComplementationExperimentReference",
-        "ProteinFragmentComplementationPhenotype"
+        "ProteinFragmentComplementationPhenotype",
+        "ProteinFragmentComplementationScoreScale"
       ]
     },
     {

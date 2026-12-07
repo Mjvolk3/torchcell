@@ -58,15 +58,20 @@ stop character). ``construct_name`` is the wild-type assay plasmid the library w
 cloned into the backbone of (pGJJ034, pGJJ046, pGJJ072, pGJJ068). The same plasmid
 carries the second DHFR fragment: fused to the ligand in BindingPCA (GAB2 residues
 498 to 530; full-length CRIPT), free and driven by the GPD promoter in AbundancePCA.
-That constant partner is named on the phenotype (``binding_partner``) and in
+That constant partner is named on the phenotype (``interactor_b``) and in
 ``SOURCED_VALUES`` rather than repeated as a second perturbation on 112,038 records.
 No plasmid sequence is deposited, so ``placement`` is a typed gap.
 
 PHENOTYPE
 ---------
-``pca_fitness`` is ``fitness`` and ``pca_fitness_uncertainty`` is ``sigma``, which the
+``pca_score`` is ``fitness`` and ``pca_score_uncertainty`` is ``sigma``, which the
 workbook's README names "Fitness standard error" (``UncertaintyType.standard_error``).
 ``growth_rate`` and its error are ``growthrate`` and ``growthrate_sigma``, per hour.
+``score_scale`` is ``log_enrichment_relative_to_wild_type``: the leaf is shared with
+scores released as generations relative to the wild type (Diss and Lehner 2018), so the
+scale is stated, never implied by a field name. ``interactor_a`` is the release's
+``protein``. ``input_count`` and ``output_count`` are typed gaps: Table S6 carries the
+merged estimate and no read count.
 ``n_samples`` and ``sample_unit`` are typed gaps: every assay was run in biological
 triplicate, but DiMSum merges the replicates a variant was observed in and the
 release carries no per-variant replicate count, so stating 3 on every record would
@@ -131,6 +136,7 @@ from torchcell.datamodels.schema import (
     ProteinFragmentComplementationExperiment,
     ProteinFragmentComplementationExperimentReference,
     ProteinFragmentComplementationPhenotype,
+    ProteinFragmentComplementationScoreScale,
     Publication,
     ReferenceGenome,
     SmallMoleculePerturbation,
@@ -210,12 +216,15 @@ REPLICON_STATEMENT = (
 INPUT_CYCLE_TEMPERATURE_C = 30.0
 METHOTREXATE_UG_PER_ML = 200.0
 DMSO_PERCENT = 2.0
-FITNESS_UNITS = (
+SCORE_UNITS = (
     "DiMSum fitness: natural logarithm of the variant's Output/Input read-frequency "
     "ratio normalised to the wild-type sequence, merged over replicates by weighted "
     "averaging (0 = wild type)"
 )
 GROWTH_RATE_UNITS = "per hour"
+SCORE_SCALE = (
+    ProteinFragmentComplementationScoreScale.log_enrichment_relative_to_wild_type
+)
 
 ASSAYS: dict[str, ProteinFragmentComplementationAssay] = {
     "Binding": ProteinFragmentComplementationAssay.binding_pca,
@@ -231,7 +240,7 @@ class Library(BaseModel):
     protein: str
     pca_type: str
     construct_name: str
-    binding_partner: str | None
+    interactor_b: str | None
 
 
 LIBRARIES: dict[tuple[str, str], Library] = {
@@ -241,25 +250,25 @@ LIBRARIES: dict[tuple[str, str], Library] = {
             protein="GRB2-SH3",
             pca_type="Binding",
             construct_name="pGJJ034",
-            binding_partner="GAB2",
+            interactor_b="GAB2",
         ),
         Library(
             protein="GRB2-SH3",
             pca_type="Abundance",
             construct_name="pGJJ046",
-            binding_partner=None,
+            interactor_b=None,
         ),
         Library(
             protein="PSD95-PDZ3",
             pca_type="Binding",
             construct_name="pGJJ072",
-            binding_partner="CRIPT",
+            interactor_b="CRIPT",
         ),
         Library(
             protein="PSD95-PDZ3",
             pca_type="Abundance",
             construct_name="pGJJ068",
-            binding_partner=None,
+            interactor_b=None,
         ),
     )
 }
@@ -385,12 +394,39 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         note="binding partner CRIPT: the entire human gene CRIPT was fused to the "
         "DHFR1,2 half of the BindingPCA plasmid pGJJ001",
     ),
-    "fitness_units": SourcedValue(
-        value=FITNESS_UNITS,
+    "score_units": SourcedValue(
+        value=SCORE_UNITS,
         provenance=_METHODS,
         quote="DiMSum calculates fitness scores for each variant i in replicate r as "
         "the natural logarithm of the enrichment score normalised to the wild-type "
         "or reference variant (wt):",
+    ),
+    "score_scale": SourcedValue(
+        value=SCORE_SCALE.value,
+        provenance=_METHODS,
+        quote="DiMSum calculates fitness scores for each variant i in replicate r as "
+        "the natural logarithm of the enrichment score normalised to the wild-type "
+        "or reference variant (wt):",
+        note="a difference of natural-log enrichments, so the wild type reads 0; the "
+        "enrichment score is defined one sentence earlier as 'the ratio between its "
+        "frequency before and after selection'",
+    ),
+    "score_is_growth": SourcedValue(
+        value="linear in the growth rate",
+        provenance=_METHODS,
+        quote="Growth rates and fitness scores can therefore be seen to be related "
+        "by a simple linear transformation:",
+        note="why the score shares a leaf with a generations-relative-to-wild-type "
+        "score (Diss and Lehner 2018): both read the variant's growth in the DHFR "
+        "selection from input and output frequencies, on different scales",
+    ),
+    "read_counts": SourcedValue(
+        value="not released in Table S6",
+        provenance=_METHODS,
+        quote="Supplementary Table 6 contains DiMSum fitness estimates and "
+        "associated errors for all experiments",
+        note="the table carries the merged estimate and its error, no Input or "
+        "Output read count, so input_count and output_count are typed gaps",
     ),
     "replicate_merge": SourcedValue(
         value="weighted average over replicates",
@@ -655,6 +691,20 @@ def _sample_gap(field: str) -> ProvenanceGap:
     )
 
 
+def _count_gap(field: str) -> ProvenanceGap:
+    """The typed absence of an Input or Output read count in the release."""
+    return ProvenanceGap(
+        field=field,
+        reason=ProvenanceGapReason.not_reported_by_primary,
+        looked_in=_README,
+        note=(
+            "Table S6 releases the DiMSum fitness merged over replicates and its "
+            "error; it has no column of Input or Output read counts, and a merged "
+            "estimate has no single count pair"
+        ),
+    )
+
+
 def phenotype(row: Row, library: Library) -> ProteinFragmentComplementationPhenotype:
     """One row's released PCA fitness, with its standard errors and a gapped n."""
     growth_rate_type = (
@@ -663,17 +713,24 @@ def phenotype(row: Row, library: Library) -> ProteinFragmentComplementationPheno
     return ProteinFragmentComplementationPhenotype(
         assay=ASSAYS[row.pca_type],
         reporter_enzyme=REPORTER_ENZYME,
-        binding_partner=library.binding_partner,
-        pca_fitness=row.fitness,
-        pca_fitness_uncertainty=row.sigma,
-        pca_fitness_uncertainty_type=UncertaintyType.standard_error,
+        interactor_a=library.protein,
+        interactor_b=library.interactor_b,
+        score_scale=SCORE_SCALE,
+        pca_score=row.fitness,
+        pca_score_uncertainty=row.sigma,
+        pca_score_uncertainty_type=UncertaintyType.standard_error,
         growth_rate=row.growth_rate,
         growth_rate_uncertainty=row.growth_rate_sigma,
         growth_rate_uncertainty_type=growth_rate_type,
         variant_hamming_distance=row.nham_aa,
-        fitness_units=FITNESS_UNITS,
+        score_units=SCORE_UNITS,
         growth_rate_units=GROWTH_RATE_UNITS if row.growth_rate is not None else None,
-        provenance_gaps=[_sample_gap("n_samples"), _sample_gap("sample_unit")],
+        provenance_gaps=[
+            _sample_gap("n_samples"),
+            _sample_gap("sample_unit"),
+            _count_gap("input_count"),
+            _count_gap("output_count"),
+        ],
     )
 
 

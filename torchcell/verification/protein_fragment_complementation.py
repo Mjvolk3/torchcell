@@ -19,8 +19,8 @@ and the genotype beside each one, which no single record can check:
 4. L2 ``released_values`` (caller) -- the stored fitness, its error, the growth rate,
    its error and the mutation order equal the released row's own, and every released
    row is stored: the bit-for-bit check that the loader transformed and lost nothing.
-5. L3 ``assay_fields_declared`` -- every record names its ``fitness_units`` and
-   ``reporter_enzyme``; a ``binding_pca`` record names its partner and an
+5. L3 ``assay_fields_declared`` -- every record names its ``score_units``,
+   ``reporter_enzyme``, ``score_scale`` and ``interactor_a``; a ``binding_pca`` record names its partner and an
    ``abundance_pca`` record names none; ``growth_rate_units`` is set exactly when a
    growth rate is.
 6. L3 ``variant_is_the_genotype`` -- each record's genotype carries exactly one
@@ -67,8 +67,8 @@ ReleasedValues = tuple[
 ]
 
 _VALUE_FIELDS = (
-    "pca_fitness",
-    "pca_fitness_uncertainty",
+    "pca_score",
+    "pca_score_uncertainty",
     "growth_rate",
     "growth_rate_uncertainty",
     "variant_hamming_distance",
@@ -132,12 +132,16 @@ def _l3_assay_fields_declared(records: Iterable[Record]) -> LevelResult:
         assay = str(phenotype.get("assay") or "")
         assays[assay] = assays.get(assay, 0) + 1
         why = None
-        if not str(phenotype.get("fitness_units") or "").strip():
-            why = "fitness_units unset"
+        if not str(phenotype.get("score_units") or "").strip():
+            why = "score_units unset"
         elif not str(phenotype.get("reporter_enzyme") or "").strip():
             why = "reporter_enzyme unset"
-        elif (assay == "binding_pca") != bool(phenotype.get("binding_partner")):
-            why = "binding_partner does not follow the assay"
+        elif not str(phenotype.get("score_scale") or "").strip():
+            why = "score_scale unset"
+        elif not str(phenotype.get("interactor_a") or "").strip():
+            why = "interactor_a unset"
+        elif (assay == "binding_pca") != bool(phenotype.get("interactor_b")):
+            why = "interactor_b does not follow the assay"
         elif (phenotype.get("growth_rate") is not None) != bool(
             phenotype.get("growth_rate_units")
         ):
@@ -250,11 +254,11 @@ def _l3_uncertainty_is_typed_or_gapped(records: Iterable[Record]) -> LevelResult
     for record in records:
         n += 1
         phenotype = record["experiment"]["phenotype"]
-        stated = phenotype.get("pca_fitness_uncertainty") is not None
-        typed = phenotype.get("pca_fitness_uncertainty_type") is not None
+        stated = phenotype.get("pca_score_uncertainty") is not None
+        typed = phenotype.get("pca_score_uncertainty_type") is not None
         if stated and typed:
             n_typed += 1
-        elif not stated and "pca_fitness_uncertainty" in _gapped_fields(phenotype):
+        elif not stated and "pca_score_uncertainty" in _gapped_fields(phenotype):
             n_gapped += 1
         else:
             n_silent += 1
@@ -447,7 +451,7 @@ def verify_protein_fragment_complementation_dataset_streaming(
             (
                 float(fitness)
                 for record in records()
-                if (fitness := record["experiment"]["phenotype"]["pca_fitness"])
+                if (fitness := record["experiment"]["phenotype"]["pca_score"])
                 is not None
             ),
             allow_nan=False,

@@ -133,23 +133,30 @@ def test_the_phenotype_node_projects_every_field_as_a_scalar() -> None:
     }
     assert props == {
         "graph_level": "global",
-        "label_name": "pca_fitness",
-        "label_statistic_name": "pca_fitness_se",
+        "label_name": "pca_score",
+        "label_statistic_name": "pca_score_se",
         "assay": "binding_pca",
         "reporter_enzyme": "DHFR",
-        "binding_partner": "GAB2",
-        "pca_fitness": -1.5,
-        "pca_fitness_se": 0.08,
-        "pca_fitness_uncertainty": 0.08,
-        "pca_fitness_uncertainty_type": "standard_error",
+        "interactor_a": "GRB2-SH3",
+        "interactor_b": "GAB2",
+        "score_scale": "log_enrichment_relative_to_wild_type",
+        "pca_score": -1.5,
+        "pca_score_se": 0.08,
+        "pca_score_uncertainty": 0.08,
+        "pca_score_uncertainty_type": "standard_error",
         "growth_rate": 0.2,
         "growth_rate_uncertainty": 0.03,
         "growth_rate_uncertainty_type": "standard_error",
         "n_samples": None,
         "sample_unit": None,
         "variant_hamming_distance": 1,
-        "fitness_units": faure.FITNESS_UNITS,
+        "score_units": faure.SCORE_UNITS,
         "growth_rate_units": "per hour",
+        "input_count": None,
+        "output_count": None,
+        "count_unit": None,
+        "library_id": None,
+        "replicate_id": None,
     }
     schema = yaml.safe_load((REPO_ROOT / SCHEMA_CONFIG_RELPATH).read_text("utf-8"))
     declared = schema["protein fragment complementation phenotype"]["properties"]
@@ -183,6 +190,6 @@ def test_the_reference_nodes_are_one_per_distinct_reference_phenotype() -> None:
         "protein fragment complementation phenotype"
     }
     props = nodes[1].get_properties()
-    assert (props["assay"], props["binding_partner"]) == ("abundance_pca", None)
+    assert (props["assay"], props["interactor_b"]) == ("abundance_pca", None)
     assert props["growth_rate_uncertainty_type"] is None
     assert props["growth_rate_units"] is None

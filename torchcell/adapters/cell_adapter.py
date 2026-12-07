@@ -3664,7 +3664,7 @@ class CellAdapter:
         variant's sequence stays on the genotype's perturbation node, so it is not
         duplicated here; ``variant_hamming_distance`` is the released mutation order.
         """
-        fitness_type = phenotype.pca_fitness_uncertainty_type
+        fitness_type = phenotype.pca_score_uncertainty_type
         rate_type = phenotype.growth_rate_uncertainty_type
         sample_unit = phenotype.sample_unit
         return {
@@ -3673,11 +3673,13 @@ class CellAdapter:
             "label_statistic_name": phenotype.label_statistic_name,
             "assay": phenotype.assay.value,
             "reporter_enzyme": phenotype.reporter_enzyme,
-            "binding_partner": phenotype.binding_partner,
-            "pca_fitness": phenotype.pca_fitness,
-            "pca_fitness_se": phenotype.pca_fitness_se,
-            "pca_fitness_uncertainty": phenotype.pca_fitness_uncertainty,
-            "pca_fitness_uncertainty_type": (
+            "interactor_a": phenotype.interactor_a,
+            "interactor_b": phenotype.interactor_b,
+            "score_scale": phenotype.score_scale.value,
+            "pca_score": phenotype.pca_score,
+            "pca_score_se": phenotype.pca_score_se,
+            "pca_score_uncertainty": phenotype.pca_score_uncertainty,
+            "pca_score_uncertainty_type": (
                 fitness_type.value if fitness_type is not None else None
             ),
             "growth_rate": phenotype.growth_rate,
@@ -3688,8 +3690,13 @@ class CellAdapter:
             "n_samples": phenotype.n_samples,
             "sample_unit": sample_unit.value if sample_unit is not None else None,
             "variant_hamming_distance": phenotype.variant_hamming_distance,
-            "fitness_units": phenotype.fitness_units,
+            "score_units": phenotype.score_units,
             "growth_rate_units": phenotype.growth_rate_units,
+            "input_count": phenotype.input_count,
+            "output_count": phenotype.output_count,
+            "count_unit": phenotype.count_unit,
+            "library_id": phenotype.library_id,
+            "replicate_id": phenotype.replicate_id,
         }
 
     @data_chunker

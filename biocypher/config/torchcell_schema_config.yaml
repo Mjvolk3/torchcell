@@ -853,19 +853,26 @@ protein fragment complementation phenotype:
         label_statistic_name: str
         assay: str
         reporter_enzyme: str
-        binding_partner: str
-        pca_fitness: float
-        pca_fitness_se: float
-        pca_fitness_uncertainty: float
-        pca_fitness_uncertainty_type: str
+        interactor_a: str
+        interactor_b: str
+        score_scale: str
+        pca_score: float
+        pca_score_se: float
+        pca_score_uncertainty: float
+        pca_score_uncertainty_type: str
         growth_rate: float
         growth_rate_uncertainty: float
         growth_rate_uncertainty_type: str
         n_samples: int
         sample_unit: str
         variant_hamming_distance: int
-        fitness_units: str
+        score_units: str
         growth_rate_units: str
+        input_count: int
+        output_count: int
+        count_unit: str
+        library_id: str
+        replicate_id: str
 # --- end #1457 ---
 
 # A bacterial strain's cell-morphology profile from one microscopy assay

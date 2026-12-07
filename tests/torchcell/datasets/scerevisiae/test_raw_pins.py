@@ -218,6 +218,7 @@ def _pins_from_constants(
             m.CarotenoidOzaydin2013Dataset.si_filename: m._SI_SHA256
         },
         "FattyAcidSmith2006Dataset": lambda: {m.XLS_FILENAME: m.XLS_SHA256},
+        "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
         # Smith 2016 (#1178): the effect table, the guide table, the sequenced-sample
         # sheet and the two per-replicate workbooks, each against its own constant.
         "CrispriChemgenSmith2016Dataset": lambda: {

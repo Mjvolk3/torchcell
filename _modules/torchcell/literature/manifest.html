@@ -219,6 +219,12 @@
 <span class="sd">    ``path_in_repo``. A private repository needs the owner's ``gh`` authentication, so</span>
 <span class="sd">    for one the deposited bytes are the rebuild source and the clone re-checks them</span>
 <span class="sd">    only where that authentication is available.</span>
+<span class="sd">    ``internet_archive`` is the unmodified bytes of one Wayback Machine capture</span>
+<span class="sd">    (``https://web.archive.org/web/&lt;timestamp&gt;id_/&lt;original-url&gt;``), used when the</span>
+<span class="sd">    URL the paper or the publisher names no longer resolves: the record's</span>
+<span class="sd">    ``source_url`` is that ``id_`` URL and its params name the original URL and the</span>
+<span class="sd">    capture timestamp, so a rebuild reads the same capture</span>
+<span class="sd">    (:mod:`torchcell.literature.wayback`).</span>
 <span class="sd">    """</span>
 
     <span class="n">springer_esm</span> <span class="o">=</span> <span class="s2">"springer_esm"</span>
@@ -233,6 +239,7 @@
     <span class="n">local_archive</span> <span class="o">=</span> <span class="s2">"local_archive"</span>
     <span class="n">globus</span> <span class="o">=</span> <span class="s2">"globus"</span>
     <span class="n">git_repository</span> <span class="o">=</span> <span class="s2">"git_repository"</span>
+    <span class="n">internet_archive</span> <span class="o">=</span> <span class="s2">"internet_archive"</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">SourceCheck</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>

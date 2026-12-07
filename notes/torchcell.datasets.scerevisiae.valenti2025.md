@@ -59,3 +59,20 @@ Changes on this branch:
 - The adapter projection, the graph yaml and the verifier follow the rename and carry the four new properties.
 
 Record counts are unchanged (15,447 growth records, 41,342 fluorescence records). The dev store of `ProteinFluorescenceValenti2025Dataset` built on 2026-12-06 holds the old field name, so the L0-L4 table above describes a store that must be rebuilt with `--retire-existing --verify` before it is read again.
+
+## 2026.12.07 - Dev store rebuild after the schema ruling (L0-L4)
+
+Both stores were rebuilt under slurm with `--retire-existing --verify` (jobs 8681 and 8682, both COMPLETED, verification PASSED). Stored records: 15,447 growth records and 41,342 fluorescence records, equal to the released row counts.
+
+| Level | Rule | DegronGrowthValenti2025Dataset | ProteinFluorescenceValenti2025Dataset |
+|---|---|---|---|
+| L0 | structural | 15447 records validated | 41342 records validated |
+| L1 | count | observed 15447, expected 15447 | observed 41342, expected 41342 |
+| L2 | value_fidelity | 15447 values checked | 41342 values checked |
+| L2 | uncertainty | none labeled; 15447 records with n_samples >= 2 and no uncertainty | 41342 of 41342 state a spread with type, n_samples and sample_unit; released_values: every released triplet stored |
+| L3 | measurement and reference | single measurement_type condition_growth_ratio; reference response == 1 | units_declared 41342; reference is the untagged control 41342 |
+| L3 | media_membership | 15447 on a derived medium (3 media) | 41342 on a derived medium (1 medium) |
+| L4 | gene_containment_sgd (finding) | 1.000 of 5162 measured genes | 1.000 of 5171 measured genes |
+| L4 | current_genome_genes (finding) | OsTIR1(F74G) x15447 absent from genome | OsTIR1(F74G) x41342 absent from genome |
+
+Genome-reference rules are findings, never gates.

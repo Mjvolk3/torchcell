@@ -22,11 +22,16 @@ def get(url: str) -> object:
 
 
 out: dict = {"pride": [], "zenodo": []}
-for page in range(10):
+page = 0
+while True:
+    batch = get(PRIDE.format(page))
+    if not batch:
+        break
     out["pride"] += [
         {"name": f["fileName"], "bytes": f["fileSizeBytes"], "category": f["fileCategory"]["value"]}
-        for f in get(PRIDE.format(page))  # type: ignore[union-attr]
+        for f in batch  # type: ignore[union-attr]
     ]
+    page += 1
 out["zenodo"] = [
     {"name": f["key"], "bytes": f["size"], "checksum": f["checksum"]}
     for f in get(ZENODO)["files"]  # type: ignore[index]

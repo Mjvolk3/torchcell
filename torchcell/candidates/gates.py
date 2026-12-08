@@ -399,6 +399,13 @@ class HostToken(_Frozen):
         description="False when no public genome exists for the strain anywhere: "
         "naming it refuses the row (owner rule, 2026-12-04)",
     )
+    reference_spellings: str | None = Field(
+        default=None,
+        description="regex, anchored whole, of the names that ARE this reference "
+        "strain. None means every name the pattern matches is the reference itself, "
+        "spelled differently (BY4716 and S288C). When set, any other name the pattern "
+        "matches is that reference plus edits the loader states.",
+    )
 
 
 #: Hosts a row can name. ``assembly_set`` None: a public strain with no set in the tier
@@ -436,21 +443,21 @@ HOSTS: Final[tuple[HostToken, ...]] = (
         pattern=r"\bKT2440\b",
         assembly_set=PPUTIDA_KT2440,
     ),
-    # BL21(DE3) written as such ("BL21(DE3)", "BL21 (DE3)", "BL21-DE3") resolves to the
-    # Jeong 2009 assembly. Any other BL21 name ("BL21", "BL21-AI", "BL21-trxB(DE3)",
-    # "BL21 Star (DE3)") stays on the BL21 token with no set: a derivative is not mapped
-    # onto the BL21(DE3) assembly without a strain ruling from the owner.
+    # Every BL21-family strain is written against the BL21(DE3) reference (Jeong 2009,
+    # ASM2266v1), the way every CEN.PK strain is written against CEN.PK113-7D and every
+    # BY47xx strain against S288C (owner, 2026-12-08: "pert on ref is more general").
+    # The name a paper writes ("BL21star(DE3)", "BL21-trxB(DE3)", "BL21(DE3)pLysS",
+    # "BL21DE3C43", "C41(DE3)", a bare "BL21") is an annotation kept for verification,
+    # not a strain definition: the gate records it as ``G2Host.written_as``, and whatever
+    # separates that strain from the reference (rne131, a trxB allele, a plasmid, an
+    # absent DE3 prophage) is stated by the loader as edits on the reference, each
+    # sourced or gapped. No table of derivative strains is kept here.
     HostToken(
         name="BL21(DE3)",
         organism="E. coli",
-        pattern=r"\bBL21\s*(?:\(DE3\)|-DE3\b)",
+        pattern=r"\bBL21|\bC4[13]\s?\(DE3\)",
         assembly_set=ECOLI_B_BL21_DE3,
-    ),
-    HostToken(
-        name="BL21",
-        organism="E. coli",
-        pattern=r"\bBL21\b(?!\s*(?:\(DE3\)|-DE3\b))",
-        assembly_set=None,
+        reference_spellings=r"BL21\s?(?:\(DE3\)|-DE3)",
     ),
     HostToken(name="DH1", organism="E. coli", pattern=r"\bDH1\b", assembly_set=None),
     HostToken(
@@ -623,6 +630,59 @@ def peter2018_isolates(data_root: str, *, verify: bool = True) -> dict[str, str]
     }
 
 
+#: What a written strain name runs on through after a host token's match: the letters,
+#: digits and punctuation strain names carry, a parenthesized part, and one space before
+#: a ``Star`` or a ``(DE3)`` the source spaced out.
+_NAME_TAIL: Final = re.compile(
+    r"(?:[\w.\-\u2122\u0394]|\([\w.\-]+\)|[ ](?=star\b|\(DE3\)))*", re.IGNORECASE
+)
+
+
+def written_name(token: HostToken, text: str) -> str | None:
+    """The strain name ``text`` writes where ``token`` matches, or None for no match.
+
+    The match extended over the rest of the written name, so the ``BL21`` of "E. coli
+    BL21star(DE3) cells" reads ``BL21star(DE3)``. This is the source's own label, kept
+    for verification; it never selects a strain definition, because a definition is a
+    reference plus edits and the label is neither.
+    """
+    found = re.search(token.pattern, text, re.IGNORECASE)
+    if found is None:
+        return None
+    tail = _NAME_TAIL.match(text, found.end())
+    end = found.end() if tail is None else tail.end()
+    return text[found.start() : end].strip()
+
+
+def is_reference_name(token: HostToken, written: str) -> bool:
+    """True when the written name is the token's reference strain itself.
+
+    A token with no ``reference_spellings`` names one strain, so every name it matched
+    is that strain. A token that declares them is a family: a name those spellings
+    match whole is the reference (``BL21 (DE3)`` and ``BL21-DE3`` both are), and any
+    other is the reference plus edits the loader states.
+    """
+    if token.reference_spellings is None:
+        return True
+    return (
+        re.fullmatch(token.reference_spellings, written.strip(), re.IGNORECASE)
+        is not None
+    )
+
+
+def _with_written(host: G2Host, token: HostToken, text: str) -> G2Host:
+    """``host`` carrying the name the text writes, and whether that is the reference."""
+    written = written_name(token, text)
+    if written is None or host.assembly_set is None:
+        return host
+    return host.model_copy(
+        update={
+            "written_as": written,
+            "edits_on_reference": not is_reference_name(token, written),
+        }
+    )
+
+
 def hosts_named(row: CandidateRow) -> tuple[str, ...]:
     """Host names the row's text names, in :data:`HOSTS` order, for the row's organism."""
     if row.organism not in _ORGANISM_OF_TABLE_ROW:
@@ -750,7 +810,8 @@ def probe_named(
         None,
     )
     if token is not None:
-        return _probe_token(token, name, data_root, isolates, verify=verify)
+        host = _probe_token(token, name, data_root, isolates, verify=verify)
+        return host if host.member is not None else _with_written(host, token, name)
     isolate = match_isolate(name, isolates) if organism == "S. cerevisiae" else None
     if isolate is not None:
         return _isolate_host(name, isolate, data_root, isolates, verify=verify)
@@ -801,7 +862,14 @@ def evaluate_g2(
             f"({', '.join(names) or 'none'}); refused like Excluded.rule='no-sequence'"
         )
     else:
-        hosts = tuple(probe_host(n, data_root, verify=verify) for n in names)
+        hosts = tuple(
+            _with_written(
+                probe_host(n, data_root, verify=verify),
+                next(h for h in HOSTS if h.name == n),
+                row.text,
+            )
+            for n in names
+        )
         record = G2Record(branch=branch, outcome=worst_g2_outcome(hosts), hosts=hosts)
         reason = f"{branch}: " + "; ".join(_host_phrase(h) for h in hosts)
     outcome, kind = G2_GATE[record.outcome]
@@ -828,10 +896,11 @@ def _g2_with_stated_hosts(
     branch = g2_branch(row)
     table = isolates if isolates is not None else {}
     hosts = [
-        _probe_token(
-            next(h for h in HOSTS if h.name == n), n, data_root, table, verify=verify
+        _with_written(
+            _probe_token(token, n, data_root, table, verify=verify), token, row.text
         )
         for n in row_names
+        for token in (next(h for h in HOSTS if h.name == n),)
     ]
     seen = {h.name for h in hosts}
     for name in stated:
@@ -858,6 +927,17 @@ def _g2_with_stated_hosts(
 
 
 def _host_phrase(host: G2Host) -> str:
+    """How one host resolved, plus the written name when it is not the reference."""
+    phrase = _resolution_phrase(host)
+    if not host.edits_on_reference:
+        return phrase
+    return (
+        f"{phrase}; the source writes {host.written_as!r}, which is that reference "
+        "plus the edits the loader states"
+    )
+
+
+def _resolution_phrase(host: G2Host) -> str:
     if not host.public:
         return f"{host.name} has no public genome (refused: FASTA and GFF required)"
     if host.assembly_set is None:

@@ -393,6 +393,17 @@ class G2Host(_Frozen):
         description="the set holds a gene annotation (GFF) on its sequence (FASTA); "
         "None in a verdict written before the gate asked",
     )
+    written_as: str | None = Field(
+        default=None,
+        description="the strain name the row or the paper writes where a host token "
+        "matched it; an annotation kept for verification, never a strain definition",
+    )
+    edits_on_reference: bool | None = Field(
+        default=None,
+        description="True when 'written_as' is not the reference strain's own name, so "
+        "the material is that reference plus edits the loader states as "
+        "StrainBackground alleles; None in a verdict written before the gate asked",
+    )
 
     @model_validator(mode="after")
     def _readable_implies_resolvable(self) -> G2Host:
@@ -404,6 +415,8 @@ class G2Host(_Frozen):
             raise ValueError(f"{self.name}: readable but not resolvable")
         if self.resolvable and self.assembly_set is None:
             raise ValueError(f"{self.name}: resolvable without an assembly set")
+        if self.edits_on_reference is not None and self.written_as is None:
+            raise ValueError(f"{self.name}: edits_on_reference without a written name")
         return self
 
 

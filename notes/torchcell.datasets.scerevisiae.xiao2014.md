@@ -142,3 +142,19 @@ The registry entry declares four counts, each an oracle the verifier holds the s
 `expected_zero_dispersion` is new in the shared rules ([[torchcell.verification.common]]). A trial store built from the committed loader in the onboarding scratch directory passes L0 to L3 with these declarations; the three genome-reference rows (canonical names, containment, current genome) are reported findings, since the store keys genes by the released symbols (SIZ1, GCN4, URA3, ago1, dcr1).
 
 Follow-up, not done here: the HZ848 and W303a rows would key apart without a declaration if their references named a strain background.
+
+## 2026.12.07 - Dev store build and L0-L4 verification
+
+Built under slurm job 8803 (`--retire-existing --verify`): 26 records stored of 26 released rows, gene set 5, 6 references, nothing dropped. Verifier: `verify_build` -> `verify_environment_response_entry` (family runner). Report: `/scratch/projects/torchcell-scratch/data/torchcell/furfural_tolerance_xiao2014/preprocess/verification_report.json`.
+
+| Level | Rule | Result | Class |
+| --- | --- | --- | --- |
+| L0 | structural | pass | gate |
+| L1 | count, pair_uniqueness, provenance_gaps | pass | gate |
+| L1 | construct_placement_states | pass | report |
+| L1 | canonical_gene_names | finding | report |
+| L2 | value_fidelity, se_nonnegative, interval_orientation, uncertainty_sanity | pass | gate |
+| L3 | measurement_type_consistent, reference_zero, environment_perturbed, compound_identity, media_compound_identity, media_membership | pass | gate |
+| L4 | gene_containment_sgd, current_genome_genes | finding (genome reference) | report |
+
+The three genome-reference findings are reported, not gated.

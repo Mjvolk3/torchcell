@@ -837,12 +837,17 @@ def read_phenotypes(path: str | Path) -> PhenotypeTable:
     )
 
 
+POSTERIOR_TOLERANCE = 1e-6
+
+
 def iter_genotype_rows(
     path: str | Path, n_markers: int
 ) -> Iterator[tuple[int, np.ndarray[Any, Any]]]:
     """Stream ``geno_data_*.txt.gz``: (``Number``, P(RM) per SNP in file column order).
 
-    A row of the wrong length, a non-finite value or a value outside [0, 1] raises.
+    A row of the wrong length, a non-finite value or a value outside [0, 1] by more
+    than ``POSTERIOR_TOLERANCE`` raises; the release prints float noise such as
+    1.00000000001, stored as released.
     """
     with gzip.open(path, "rt") as handle:
         for line in handle:
@@ -856,8 +861,8 @@ def iter_genotype_rows(
                 )
             if (
                 not np.isfinite(values).all()
-                or (values < 0).any()
-                or (values > 1).any()
+                or (values < -POSTERIOR_TOLERANCE).any()
+                or (values > 1 + POSTERIOR_TOLERANCE).any()
             ):
                 raise ValueError(
                     f"{path}: strain {number} holds a value outside [0, 1]"

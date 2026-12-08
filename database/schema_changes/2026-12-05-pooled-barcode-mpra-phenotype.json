@@ -4,7 +4,7 @@
   "date": "2026-12-05",
   "pr": 1440,
   "author_kind": "agent",
-  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "base_commit": "83fe0f02c0960c960cc1498499efe65b6d26d8b2",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
-      "fingerprint_after": "1d8a1736b2cf82192f9d6964c0a3a0feab21d1b050648ca75953141fb886efb9",
+      "fingerprint_before": "4d773bf5f07541ad9dac4bef236225a6c9d9e6d2bafcaed1726df0d71e2c980a",
+      "fingerprint_after": "2f59947c54d4266159c4f380b0f35e2a1e54a847709d7b281a8e3b77e960cb26",
       "impact": "stale",
       "reasons": [
         "gained members [\"'pooled_barcode_mpra': PooledBarcodeMpraExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
-      "fingerprint_after": "8203cfd7ea429df446f15340306e5eaa4a5b6f7eb88747261939e220a801ab78",
+      "fingerprint_before": "2e2d83f2afac580143e53efd9346bf08f1c1014a2ec5f1f357414586fb42cb3a",
+      "fingerprint_after": "3efd8a30731096d2aa2ca3a8ee4971642ce37bd17254586d78f857918a62b1b4",
       "impact": "stale",
       "reasons": [
         "gained members [\"'pooled_barcode_mpra': PooledBarcodeMpraExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
-      "fingerprint_after": "1c54d803f841d49a60a98e232c101cbf129e71e5e74585002bb3526a7866bf12",
+      "fingerprint_before": "c0b2d53eac5c32973ed02ca5ea93831f5448b37f84c3432895e7b34888ebfffe",
+      "fingerprint_after": "51c8e561ef70df47d7a37f4575a3b8a27eaddeae0767fb4f30649620f6989765",
       "impact": "stale",
       "reasons": [
         "gained members ['PooledBarcodeMpraExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
-      "fingerprint_after": "be06fb5f553efd7e01bd35bee5af4aac7ba9d65759ecd0e74a06cd95eca684d8",
+      "fingerprint_before": "def6578b1ba67d826d17fbb74c7436fa7799a1255a3ad6f32121b875fdee726d",
+      "fingerprint_after": "602a7c566bea8acb1ed262a7a87511e5565867d918b5ea048dbdb0f1dc7a1b0a",
       "impact": "stale",
       "reasons": [
         "gained members ['PooledBarcodeMpraExperiment']"
@@ -65,8 +65,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
-      "fingerprint_after": "1d1dcc941d5267f5d70f56f48e97a254b57ef2a2c046f69524164c2860e021c2",
+      "fingerprint_before": "84b588879ede485ed563d9c67cc31cef3df5d9621dd81180405d702ec5aa68b1",
+      "fingerprint_after": "282c25ea7b078fc65552008fe6a329ff969fd21b122383d2c9a578c6c10d9ba1",
       "impact": "stale",
       "reasons": [
         "gained members ['PooledBarcodeMpraPhenotype']"
@@ -334,6 +334,28 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/scerevisiae/blank2005.py",
+      "dataset_classes": [
+        "FluxBlank2005Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brauer2008.py",
+      "dataset_classes": [
+        "MicroarrayBrauer2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
       "dataset_classes": [
         "_DeChiara2022Dataset",
@@ -390,6 +412,17 @@
         "PooledBarcodeMpraExperiment",
         "PooledBarcodeMpraExperimentReference",
         "PooledBarcodeMpraPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yofe2016.py",
+      "dataset_classes": [
+        "GfpAbundanceYofe2016Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
       ]
     }
   ],

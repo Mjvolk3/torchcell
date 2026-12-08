@@ -24,6 +24,9 @@ from .babu2014_adapter import (
 from .balakrishnan2022_adapter import (
     MrnaFractionBalakrishnan2022Adapter as MrnaFractionBalakrishnan2022Adapter,
 )
+from .banerjee2020_titer_adapter import (
+    IndigoidineTiterBanerjee2020Adapter as IndigoidineTiterBanerjee2020Adapter,
+)
 from .banerjee2024_titer_adapter import (
     IsoprenolTiterBanerjee2024Adapter as IsoprenolTiterBanerjee2024Adapter,
 )
@@ -987,6 +990,7 @@ pputida_adapters = [
     "CrispriDifferentialProteomeYunus2026Adapter",
     "CrispriKnockdownYunus2026Adapter",
     "CrispriPanelProteomeYunus2026Adapter",
+    "IndigoidineTiterBanerjee2020Adapter",
     "IsoprenolTiterYunus2026Adapter",
     "RelativeGrowthRateMohamed2020Adapter",
     "TaleGrowthRateMohamed2020Adapter",

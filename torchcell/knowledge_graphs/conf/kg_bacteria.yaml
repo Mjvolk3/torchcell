@@ -161,6 +161,7 @@ datasets:
   - BiofuelTiterBrunk2016Dataset
   - EnvChemgenNichols2011Dataset
   - MorphologySilvis2021Dataset
+  - IndigoidineTiterBanerjee2020Dataset
   - PhosphositeIntensityPotel2018Dataset
   - ThreeHydroxyacidTiterSchmidt2025Dataset
   - RelativeGrowthRateMohamed2020Dataset

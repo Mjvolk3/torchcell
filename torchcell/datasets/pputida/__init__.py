@@ -43,6 +43,9 @@ What this package holds:
   subsumed by ``RbTnseqBorchert2024Dataset`` and is deliberately not a loader.
 """
 
+from .banerjee2020 import (
+    IndigoidineTiterBanerjee2020Dataset as IndigoidineTiterBanerjee2020Dataset,
+)
 from .banerjee2024 import (
     IsoprenolTiterBanerjee2024Dataset as IsoprenolTiterBanerjee2024Dataset,
 )

@@ -123,6 +123,7 @@ from torchcell.adapters import (
     HeatShockSurvivalGibney2013Adapter,
     HetHillenmeyer2008Adapter,
     HomHillenmeyer2008Adapter,
+    IndigoidineTiterBanerjee2020Adapter,
     InductionTimecourseHackett2020Adapter,
     IsobutanolScreenLopez2024Adapter,
     IsobutanolValidatedLopez2024Adapter,
@@ -401,6 +402,7 @@ from torchcell.datasets.ecoli.wang2018 import (
 )
 from torchcell.datasets.ecoli.wang2024 import EnvChemgenWang2024Dataset
 from torchcell.datasets.ecoli.wetmore2015 import RbTnseqWetmore2015Dataset
+from torchcell.datasets.pputida.banerjee2020 import IndigoidineTiterBanerjee2020Dataset
 from torchcell.datasets.pputida.banerjee2024 import IsoprenolTiterBanerjee2024Dataset
 from torchcell.datasets.pputida.banerjee2025 import ProteomeBanerjee2025Dataset
 from torchcell.datasets.pputida.borchert2023 import RbTnseqBorchert2023Dataset
@@ -979,6 +981,7 @@ dataset_adapter_map: dict[type, type] = {
     ThreeHydroxyacidTiterSchmidt2025Dataset: ThreeHydroxyacidTiterSchmidt2025Adapter,
     RelativeGrowthRateMohamed2020Dataset: RelativeGrowthRateMohamed2020Adapter,
     TaleGrowthRateMohamed2020Dataset: TaleGrowthRateMohamed2020Adapter,
+    IndigoidineTiterBanerjee2020Dataset: IndigoidineTiterBanerjee2020Adapter,
 }
 
 #: The PRIVATE datasets' adapters (``torchcell/datasets/private_torchcell/``). A private

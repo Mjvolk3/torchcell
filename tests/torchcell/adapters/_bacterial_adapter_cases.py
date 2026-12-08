@@ -103,6 +103,7 @@ from torchcell.adapters import (
     GrowthRateSchmidt2016Adapter,
     GrowthWang2015Adapter,
     GrowthYieldBaba2006Adapter,
+    IndigoidineTiterBanerjee2020Adapter,
     IsopentenolTiterFoo2014Adapter,
     IsoprenolSelectionMenasalvas2025Adapter,
     IsoprenolTiterBanerjee2024Adapter,
@@ -283,6 +284,7 @@ from torchcell.datasets.ecoli.wang2018 import (
 )
 from torchcell.datasets.ecoli.wang2024 import EnvChemgenWang2024Dataset
 from torchcell.datasets.ecoli.wetmore2015 import RbTnseqWetmore2015Dataset
+from torchcell.datasets.pputida.banerjee2020 import IndigoidineTiterBanerjee2020Dataset
 from torchcell.datasets.pputida.banerjee2024 import IsoprenolTiterBanerjee2024Dataset
 from torchcell.datasets.pputida.banerjee2025 import ProteomeBanerjee2025Dataset
 from torchcell.datasets.pputida.borchert2023 import RbTnseqBorchert2023Dataset
@@ -1260,6 +1262,14 @@ BACTERIAL: list[Bacterial] = [
         "ecoli_morphology_silvis2021",
         MorphologySilvis2021Dataset,
         "bacterial morphology phenotype",
+        crispr=True,
+    ),
+    _case(
+        IndigoidineTiterBanerjee2020Adapter,
+        "banerjee2020_titer",
+        "indigoidine_titer_banerjee2020",
+        IndigoidineTiterBanerjee2020Dataset,
+        TITER,
         crispr=True,
     ),
     # Potel 2018 (#921): twelve wild-type W3110 records, one per released sample; the

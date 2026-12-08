@@ -7503,6 +7503,15 @@ def _verify_werner_beta_ketoadipate_titer(
     return werner2023.verify_build(dataset_root, data_root)
 
 
+def _verify_banerjee_indigoidine_titer(
+    dataset_root: str, data_root: str
+) -> VerificationReport:
+    """Banerjee 2020: the six prose-stated indigoidine titers and their quote audit."""
+    from torchcell.datasets.pputida import banerjee2020
+
+    return banerjee2020.verify_build(dataset_root, data_root)
+
+
 def _verify_thompson_valerolactam_titer(
     dataset_root: str, data_root: str
 ) -> VerificationReport:
@@ -7594,6 +7603,12 @@ PRODUCT_TITER_DATASETS: dict[str, dict[str, Any]] = {
     "isoprenyl_acetate_titer_kang2026": {
         "root": "data/torchcell/isoprenyl_acetate_titer_kang2026",
         "verify": _verify_kang_titer,
+    },
+    "indigoidine_titer_banerjee2020": {
+        "root": "data/torchcell/indigoidine_titer_banerjee2020",
+        # 6 records: one per indigoidine titer the article body states numerically;
+        # the count is checked inside verify_build (EXPECTED_RECORDS).
+        "verify": _verify_banerjee_indigoidine_titer,
     },
     "beta_ketoadipate_titer_werner2023": {
         "root": "data/torchcell/beta_ketoadipate_titer_werner2023",

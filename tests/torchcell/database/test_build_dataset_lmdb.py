@@ -1237,6 +1237,12 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "ecoli_growth_rate_campos2018",
             "ecoli_morphology_campos2018",
         ],
+        "torchcell.datasets.ecoli.kochanowski2017.verify_build": [
+            "growth_rate_kochanowski2017",
+            "metabolite_kochanowski2017",
+            "metabolite_relative_kochanowski2017",
+            "promoter_activity_kochanowski2017",
+        ],
         "torchcell.datasets.ecoli.wang2018.verify_build": [
             "crispri_gene_fitness_wang2018",
             "crispri_guide_fitness_wang2018",

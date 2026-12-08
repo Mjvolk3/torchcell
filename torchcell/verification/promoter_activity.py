@@ -141,8 +141,14 @@ def _l3_promoter_gene_is_a_locus(
     )
 
 
-def _l3_reference_is_the_control_reading(records: Iterable[Record]) -> LevelResult:
-    """L3: the reference reads the same promoter at the same time as the record."""
+def _l3_reference_is_the_control_reading(
+    records: Iterable[Record], *, same_time: bool = True
+) -> LevelResult:
+    """L3: the reference reads the same promoter at the same time as the record.
+
+    ``same_time=False`` drops the time half of the rule for a store whose time course
+    is read against its own first time point, so no reference shares the record's hour.
+    """
     mismatched: list[dict[str, Any]] = []
     n = 0
     for record in records:
@@ -152,11 +158,11 @@ def _l3_reference_is_the_control_reading(records: Iterable[Record]) -> LevelResu
         own = experiment["phenotype"]
         control = reference["phenotype_reference"]
         same_promoter = own["promoter_name"] == control["promoter_name"]
-        same_time = (
+        at_same_time = not same_time or (
             experiment["environment"]["duration_hours"]
             == reference["environment_reference"]["duration_hours"]
         )
-        if not (same_promoter and same_time):
+        if not (same_promoter and at_same_time):
             if len(mismatched) < 20:
                 mismatched.append(
                     {
@@ -190,6 +196,7 @@ def verify_promoter_activity_dataset_streaming(
     expected_count: int,
     resolve_gene_name: Callable[[str], Any],
     minimum: float | None = 0.0,
+    reference_at_same_time: bool = True,
 ) -> VerificationReport:
     """Run the L0-L3 record-level gate for a promoter-activity dataset.
 
@@ -236,7 +243,11 @@ def verify_promoter_activity_dataset_streaming(
             resolve_gene_name,
         )
     )
-    report.add(_l3_reference_is_the_control_reading(records()))
+    report.add(
+        _l3_reference_is_the_control_reading(
+            records(), same_time=reference_at_same_time
+        )
+    )
     return report
 
 

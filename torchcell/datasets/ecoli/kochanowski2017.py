@@ -136,7 +136,7 @@ from torchcell.datasets.bacteria_common import (
 from torchcell.datasets.dataset_registry import register_dataset
 from torchcell.literature.manifest import Manifest
 from torchcell.sequence.genome.ecoli.k12 import EcoliK12StrainName
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import Provenance, VerificationReport
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -515,8 +515,7 @@ M9_KOCHANOWSKI2017 = Media(
     name="M9 minimal medium, no carbon source, composition deferred to Kochanowski et "
     "al. 2013 (Kochanowski 2017)",
     state="liquid",
-    is_synthetic=True,
-    base_medium="M9_DEFERRED_KOCHANOWSKI2017",
+    is_synthetic=None,
     components=[
         MediaComponent(
             compound=Compound(
@@ -535,6 +534,15 @@ M9_KOCHANOWSKI2017 = Media(
         )
     ],
     provenance=[SOURCED_VALUES["medium"]],
+    provenance_gaps=[
+        ProvenanceGap(
+            field="is_synthetic",
+            reason=ProvenanceGapReason.not_reported_by_primary,
+            note="the paper names M9 minimal medium and states no recipe, and no "
+            "shared-library medium carries that label, so the medium is stored as "
+            "released and joins nothing",
+        )
+    ],
 )
 
 
@@ -1700,7 +1708,7 @@ def promoter_records(release: Release, dataset_name: str) -> list[Record]:
                 steady.value(promoter, REFERENCE_CONDITION),
                 promoter,
                 release.promoters[promoter],
-                f"{SHEET_STEADY}|{REFERENCE_CONDITION}",
+                f"{SHEET_STEADY}|{promoter}|{REFERENCE_CONDITION}",
                 n_samples=N_STEADY_REPLICATES,
             ),
         )
@@ -1712,6 +1720,7 @@ def promoter_records(release: Release, dataset_name: str) -> list[Record]:
         environment: Environment,
         phenotype: PromoterActivityPhenotype,
         table: str,
+        reference: PromoterActivityExperimentReference | None = None,
     ) -> None:
         info = release.promoters[promoter]
         experiment = PromoterActivityExperiment(
@@ -1723,7 +1732,7 @@ def promoter_records(release: Release, dataset_name: str) -> list[Record]:
         out.append(
             (
                 experiment,
-                references[promoter],
+                references[promoter] if reference is None else reference,
                 {
                     "table": table,
                     "promoter": promoter,
@@ -1745,7 +1754,7 @@ def promoter_records(release: Release, dataset_name: str) -> list[Record]:
                     steady.value(promoter, label),
                     promoter,
                     release.promoters[promoter],
-                    f"{SHEET_STEADY}|{label}",
+                    f"{SHEET_STEADY}|{promoter}|{label}",
                     n_samples=(
                         N_STEADY_REPLICATES
                         if number <= TWO_REPLICATE_CONDITIONS
@@ -1765,7 +1774,7 @@ def promoter_records(release: Release, dataset_name: str) -> list[Record]:
                     release.stress.value(promoter, label),
                     promoter,
                     release.promoters[promoter],
-                    f"{SHEET_STRESS}|{label}",
+                    f"{SHEET_STRESS}|{promoter}|{label}",
                 ),
                 SHEET_STRESS,
             )
@@ -1803,6 +1812,25 @@ def promoter_records(release: Release, dataset_name: str) -> list[Record]:
                 SHEET_CRP_CARBON,
             )
     series = release.diauxic
+    # A time course is read against its own first time point, the same promoter at the
+    # first hour, as the growth records of the same shift are.
+    first_hour = diauxic_environment(series.hours[0])
+    diauxic_references = {
+        promoter: PromoterActivityExperimentReference(
+            dataset_name=dataset_name,
+            genome_reference=genome,
+            environment_reference=first_hour,
+            phenotype_reference=activity_phenotype(
+                value,
+                promoter,
+                release.promoters[promoter],
+                f"{SHEET_DIAUXIC}|{promoter}|t={series.hours[0]!r}",
+                n_samples=N_DIAUXIC_REPLICATES,
+                sd=sd,
+            ),
+        )
+        for promoter, value, sd in zip(series.promoters, series.mean[0], series.sd[0])
+    }
     for hour, means, sds in zip(series.hours, series.mean, series.sd):
         environment = diauxic_environment(hour)
         for promoter, value, sd in zip(series.promoters, means, sds):
@@ -1814,11 +1842,12 @@ def promoter_records(release: Release, dataset_name: str) -> list[Record]:
                     value,
                     promoter,
                     release.promoters[promoter],
-                    f"{SHEET_DIAUXIC}|t={hour!r}",
+                    f"{SHEET_DIAUXIC}|{promoter}|t={hour!r}",
                     n_samples=N_DIAUXIC_REPLICATES,
                     sd=sd,
                 ),
                 SHEET_DIAUXIC,
+                diauxic_references[promoter],
             )
     return out
 
@@ -2384,6 +2413,51 @@ class GrowthRateKochanowski2017Dataset(_Common, ExperimentDataset):
             },
         )
         log.info("Kochanowski 2017 growth: %d records", count)
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 for whichever Kochanowski 2017 store ``dataset_root`` is, by its basename.
+
+    ``build_dataset_lmdb --verify`` resolves all four stores to this entry point by
+    module. The promoter-activity store runs the streaming promoter-activity gate with
+    the host's own gene universe; the two metabolite stores and the growth-rate store
+    run their registered family entries in :mod:`torchcell.verification.runners`. A
+    root that is none of the four is refused before any record is read.
+    """
+    from torchcell.verification import runners
+    from torchcell.verification.promoter_activity import (
+        verify_promoter_activity_dataset_streaming,
+    )
+
+    name = osp.basename(osp.normpath(dataset_root))
+    base = data_root or os.environ["DATA_ROOT"]
+    if name == osp.basename(PROMOTER_ROOT_REL):
+        abs_root = osp.join(base, PROMOTER_ROOT_REL)
+        first = next(iter(runners.stream_records(abs_root)))
+        genome = runners._genome_for_reference(
+            first["reference"]["genome_reference"], base
+        )
+        return verify_promoter_activity_dataset_streaming(
+            lambda: runners.stream_records(abs_root),
+            dataset_name=PromoterActivityKochanowski2017Dataset.__name__,
+            provenance=_source(EV2),
+            expected_count=EXPECTED_PROMOTER_RECORDS,
+            resolve_gene_name=genome.resolve_gene_name,
+            # The release is background-subtracted: negative activities are released.
+            minimum=None,
+            # The diauxic time course is read against its own first time point.
+            reference_at_same_time=False,
+        )
+    if name in (
+        osp.basename(METABOLITE_ROOT_REL),
+        osp.basename(METABOLITE_RELATIVE_ROOT_REL),
+    ):
+        return runners.verify_metabolite_entry(name, base)
+    if name == osp.basename(GROWTH_ROOT_REL):
+        return runners.verify_environment_response_entry(name, base)
+    raise ValueError(f"{dataset_root}: not a Kochanowski 2017 store")
 
 
 DATASETS: dict[str, type[ExperimentDataset]] = {

@@ -1221,6 +1221,60 @@ METABOLITE_DATASETS: dict[str, dict[str, Any]] = {
 }
 
 
+def _ohya_gene_set(data_root: str) -> set[str]:
+    """The Ohya 2005 deletion genes the S288C L4 rule compares against (empty if unbuilt)."""
+    ohya_abs = osp.join(data_root, OHYA_SOURCE_ROOT)
+    if osp.exists(osp.join(ohya_abs, "processed", "lmdb")):
+        return perturbed_gene_set(load_records(ohya_abs))
+    return set()
+
+
+def verify_metabolite_entry(
+    name: str, data_root: str, *, ohya_genes: set[str] | None = None
+) -> VerificationReport:
+    """Verify ONE ``METABOLITE_DATASETS`` entry (L0-L4) by the family's shared rules.
+
+    The generic body of :func:`run_metabolite`'s loop, so a single registered store can
+    be verified the way the family run verifies it (Kochanowski 2017's ``verify_build``
+    calls this for its metabolite store). An entry with ``verify_build_module`` is
+    dispatched to that module by :func:`run_metabolite`, not here. ``ohya_genes`` is the
+    Ohya 2005 gene set a family run reads once; a single call reads its own.
+    """
+    spec = METABOLITE_DATASETS[name]
+    if ohya_genes is None:
+        ohya_genes = _ohya_gene_set(data_root)
+    abs_root = osp.join(data_root, spec["root"])
+    records = load_records(abs_root)
+    report = verify_metabolite_dataset(
+        records,
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec.get("expected_count", len(records)),
+        reference_centered=spec.get("reference_centered", True),
+        protocol_measurement_types=spec.get("protocol_measurement_types"),
+        environment_keyed=spec.get("environment_keyed", False),
+        allow_duplicate_strains=spec.get("allow_duplicate_strains", False),
+    )
+    assembly_sets = _dataset_assembly_sets(records)
+    if assembly_sets != (SGD_S288C_R64,):
+        universe, _ = _dataset_gene_universe(records, data_root)
+        report.add(
+            _l4_assembly_gene_containment(
+                universe,
+                assembly_sets,
+                metabolite_gene_set(records),
+                min_containment=1.0,
+            )
+        )
+    elif ohya_genes:
+        report.add(
+            _l4_gene_containment(
+                ohya_genes, "scmd_ohya2005", metabolite_gene_set(records)
+            )
+        )
+    return report
+
+
 def run_metabolite(data_root: str) -> bool:
     """Verify metabolite datasets (L0-L4) and write reports. True if all pass.
 
@@ -1231,10 +1285,7 @@ def run_metabolite(data_root: str) -> bool:
     ORFs, so the Ohya rule would fail it by construction and would say nothing about its
     identifiers.
     """
-    ohya_abs = osp.join(data_root, OHYA_SOURCE_ROOT)
-    ohya_genes: set[str] = set()
-    if osp.exists(osp.join(ohya_abs, "processed", "lmdb")):
-        ohya_genes = perturbed_gene_set(load_records(ohya_abs))
+    ohya_genes = _ohya_gene_set(data_root)
 
     all_passed = True
     for name, spec in METABOLITE_DATASETS.items():
@@ -1247,34 +1298,7 @@ def run_metabolite(data_root: str) -> bool:
             print(f"  -> wrote {out}\n")
             all_passed = all_passed and report.passed
             continue
-        records = load_records(abs_root)
-        report = verify_metabolite_dataset(
-            records,
-            dataset_name=name,
-            provenance=spec["provenance"],
-            expected_count=spec.get("expected_count", len(records)),
-            reference_centered=spec.get("reference_centered", True),
-            protocol_measurement_types=spec.get("protocol_measurement_types"),
-            environment_keyed=spec.get("environment_keyed", False),
-            allow_duplicate_strains=spec.get("allow_duplicate_strains", False),
-        )
-        assembly_sets = _dataset_assembly_sets(records)
-        if assembly_sets != (SGD_S288C_R64,):
-            universe, _ = _dataset_gene_universe(records, data_root)
-            report.add(
-                _l4_assembly_gene_containment(
-                    universe,
-                    assembly_sets,
-                    metabolite_gene_set(records),
-                    min_containment=1.0,
-                )
-            )
-        elif ohya_genes:
-            report.add(
-                _l4_gene_containment(
-                    ohya_genes, "scmd_ohya2005", metabolite_gene_set(records)
-                )
-            )
+        report = verify_metabolite_entry(name, data_root, ohya_genes=ohya_genes)
         out = _write_report(report, osp.join(abs_root, "preprocess"))
         print(report.summary())
         print(f"  -> wrote {out}\n")
@@ -4004,6 +4028,7 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
         # growth rates + 54 diauxic growth rates + 54 diauxic optical densities = 199.
         "expected_count": 199,
         "reference_centered": False,
+        "allowed_measurement_types": frozenset({"growth_rate", "optical_density"}),
         "expected_unperturbed": 0,
         "background_genes": frozenset(),
         "provenance": Provenance(
@@ -5316,6 +5341,7 @@ def verify_environment_response_entry(
                 expected_gapped_reference=declared.get("expected_gapped_reference", 0),
                 expected_zero_dispersion=declared.get("expected_zero_dispersion", 0),
                 expected_duplicated_pairs=declared.get("expected_duplicated_pairs", 0),
+                allowed_measurement_types=declared.get("allowed_measurement_types"),
             )
 
         if "readouts" in spec:

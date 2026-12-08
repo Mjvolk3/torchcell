@@ -595,6 +595,29 @@ def _l3_measurement_type_consistent(records: Sequence[Record]) -> LevelResult:
     )
 
 
+def _l3_measurement_types_declared(
+    records: Sequence[Record], allowed: frozenset[str]
+) -> LevelResult:
+    """L3 ``measurement_type_consistent`` for a store that declares several readouts.
+
+    A store that holds two readouts of one culture family (a growth rate and the optical
+    density of the same shift) names them, and every record's type must be one of them.
+    """
+    types = {str(rec["experiment"]["phenotype"]["measurement_type"]) for rec in records}
+    outside = sorted(types - allowed)
+    return LevelResult(
+        level=Level.L3,
+        name="measurement_type_consistent",
+        passed=not outside,
+        message=(
+            f"{len(types)} measurement_types, all declared: {sorted(types)}"
+            if not outside
+            else f"measurement_types outside the declared set: {outside}"
+        ),
+        details={"measurement_types": sorted(types), "declared": sorted(allowed)},
+    )
+
+
 def _reference_baseline_result(
     *,
     n_numeric: int,
@@ -1174,6 +1197,7 @@ def verify_environment_response_dataset(
     expected_gapped_reference: int = 0,
     expected_duplicated_pairs: int = 0,
     expected_zero_dispersion: int = 0,
+    allowed_measurement_types: frozenset[str] | None = None,
 ) -> VerificationReport:
     """Run the L0-L4 record-level gate for an environment-response dataset.
 
@@ -1270,7 +1294,10 @@ def verify_environment_response_dataset(
         intervals.add(i, rec)
     report.add(intervals.result(expected_non_bracketing))
 
-    report.add(_l3_measurement_type_consistent(records))
+    if allowed_measurement_types is None:
+        report.add(_l3_measurement_type_consistent(records))
+    else:
+        report.add(_l3_measurement_types_declared(records, allowed_measurement_types))
     report.add(
         _l3_reference_ratio(records)
         if reference_unit_scaled

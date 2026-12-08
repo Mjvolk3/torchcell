@@ -800,7 +800,7 @@ def test_process_builds_one_record_per_promoter_activity(
     }
     assert len(by_well) == len(items)
 
-    record = by_well[("pck", "EV table 3 - 1|gluconate")]
+    record = by_well[("pck", "EV table 3 - 1|pck|gluconate")]
     phenotype = record["experiment"].phenotype
     assert phenotype.promoter_activity == steady(1, 2)
     assert phenotype.n_samples == 2
@@ -808,12 +808,12 @@ def test_process_builds_one_record_per_promoter_activity(
     assert phenotype.promoter_activity_uncertainty is None
     reference = record["reference"].phenotype_reference
     assert reference.promoter_activity == steady(1, 0)
-    assert reference.well_id == "EV table 3 - 1|glucose"
+    assert reference.well_id == "EV table 3 - 1|pck|glucose"
 
-    late = by_well[("talA", "EV table 3 - 1|mannose")]["experiment"].phenotype
+    late = by_well[("talA", "EV table 3 - 1|talA|mannose")]["experiment"].phenotype
     assert late.n_samples is None
 
-    stressed = by_well[("acs", "EV table 3 - 4|42°C")]["experiment"]
+    stressed = by_well[("acs", "EV table 3 - 4|acs|42°C")]["experiment"]
     assert stressed.phenotype.promoter_activity == stress(2, 4)
     assert stressed.environment.temperature.value == 42.0
 
@@ -831,13 +831,13 @@ def test_process_builds_one_record_per_promoter_activity(
     assert carbon.phenotype.promoter_activity == 13.0
     assert not any("EV table 3 - 6|WT" in well for _, well in by_well)
 
-    shift = by_well[("epd-const", "EV table 5 - 1|t=4.5")]["experiment"]
+    shift = by_well[("epd-const", "EV table 5 - 1|epd-const|t=4.5")]["experiment"]
     assert shift.phenotype.promoter_activity == 300.0
     assert shift.phenotype.promoter_activity_uncertainty == 10.0
     assert shift.phenotype.n_samples == 3
     assert shift.phenotype.promoter_gene is None
     assert shift.environment.duration_hours == 4.5
-    assert by_well[("talA", "EV table 5 - 1|t=4.5")][
+    assert by_well[("talA", "EV table 5 - 1|talA|t=4.5")][
         "experiment"
     ].phenotype.promoter_activity == (-300.0)
 

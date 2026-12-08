@@ -444,8 +444,12 @@ class SharedRecordRules:
         n_samples = phenotype.get("n_samples")
         if kind is not None:
             self._n_uncertainty_checked += 1
-            if str(kind) in self._dispersion_types and (
-                se == 0.0 or uncertainty == 0.0
+            if (
+                str(kind) in self._dispersion_types
+                and (se == 0.0 or uncertainty == 0.0)
+                # A culture that does not grow reads 0 with a dispersion of 0: a real
+                # zero, not a pseudocount artifact.
+                and phenotype.get(label) != 0.0
             ):
                 self._n_zero_dispersion += 1
                 if len(self._zero_dispersion_examples) < 20:

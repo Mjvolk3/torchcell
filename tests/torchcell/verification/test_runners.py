@@ -3063,7 +3063,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # EXPRESSION_SCORE_DATASETS
         + 1  # EXPRESSION_RATIO_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
-        + 16  # METABOLITE_DATASETS
+        + 18  # METABOLITE_DATASETS
         + 26  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
         + 55  # ENVIRONMENT_RESPONSE_DATASETS

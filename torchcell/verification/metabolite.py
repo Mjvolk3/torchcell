@@ -226,7 +226,12 @@ def _l3_reference_finite(records: Sequence[Record]) -> LevelResult:
     n = 0
     bad = 0
     for rec in records:
-        exp_keys = set(rec["experiment"]["phenotype"]["metabolite_level"])
+        phenotype = rec["experiment"]["phenotype"]
+        exp_keys = set(phenotype["metabolite_level"])
+        # A metabolite the experiment withholds under a typed gap is still a metabolite
+        # of this record, so a reference that carries it has its baseline defined.
+        for gap in phenotype.get("provenance_gaps") or []:
+            exp_keys.update(gap.get("keys") or [])
         levels = rec["reference"]["phenotype_reference"]["metabolite_level"]
         if not levels or not set(levels) <= exp_keys:
             bad += 1

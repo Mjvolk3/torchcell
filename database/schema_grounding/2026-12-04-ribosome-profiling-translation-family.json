@@ -1,0 +1,2492 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-mcmanus2014",
+  "schema_change_records": [
+    "2026-12-04-ribosome-profiling-translation-family.json"
+  ],
+  "base_commit": "467e9bcda2b92cce00a2d44024b840b9e3bf25ed",
+  "main_commit": "467e9bcda2b92cce00a2d44024b840b9e3bf25ed",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "63643b53-ded0-479c-a097-232b1511a659"
+  ],
+  "written_at": "2026-12-08T18:33:15+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains RibosomeProfilingTranslationPhenotype",
+    "binding ExperimentType changed; gains RibosomeProfilingTranslationExperiment",
+    "binding ExperimentReferenceType changed; gains RibosomeProfilingTranslationExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains RibosomeProfilingTranslationExperiment, ribosome_profiling_translation",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains RibosomeProfilingTranslationExperimentReference, ribosome_profiling_translation"
+  ],
+  "symbols": [
+    {
+      "symbol": "RibosomeProfilingTranslationPhenotype",
+      "kind": "class",
+      "definition_sha256": "bf42c62ee8f2acb0979347fc14bd1120856bd0d2d50f7616acf49fdc9b071f70",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "RibosomeFootprintPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.401,
+            "fields": 0.5489,
+            "names": 0.235,
+            "bases": 0.5,
+            "doc": 0.3006
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'ribosome_footprint_count'",
+              "neighbor": "str = 'footprint_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|only_new|ribosome_footprint_count",
+              "category": "only_new",
+              "name": "ribosome_footprint_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|only_new|mrna_count",
+              "category": "only_new",
+              "name": "mrna_count",
+              "new": "dict[str, int] | None",
+              "neighbor": "",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str = 'ribosome_profiling_rpf_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|only_neighbor|footprint_rpkm",
+              "category": "only_neighbor",
+              "name": "footprint_rpkm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene name as released -> ribosome-protected-fragment density in reads per kilobase per million mapped reads (RPKM); non-negative"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "RibosomeProfilingPhenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_counts",
+              "neighbor": "validate_footprint_rpkm",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeProfilingPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3489,
+            "fields": 0.0,
+            "names": 0.6498,
+            "bases": 1.0,
+            "doc": 0.1459
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeProfilingPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeProfilingPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeProfilingPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'ribosome_footprint_count'",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeProfilingPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeProfilingPhenotype|only_new|ribosome_footprint_count",
+              "category": "only_new",
+              "name": "ribosome_footprint_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeProfilingPhenotype|only_new|mrna_count",
+              "category": "only_new",
+              "name": "mrna_count",
+              "new": "dict[str, int] | None",
+              "neighbor": "",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeProfilingPhenotype|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and the count normalization the release applies, e.g. 'ribosome_profiling_allele_specific_downsampled_read_count'"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeProfilingPhenotype|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate: the source's own replicate label where it prints one. ..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeProfilingPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_counts",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqLogExpressionPhenotype",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3409,
+            "fields": 0.4695,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1064
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'ribosome_footprint_count'",
+              "neighbor": "str = 'expression_log2'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|ribosome_footprint_count",
+              "category": "only_new",
+              "name": "ribosome_footprint_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|mrna_count",
+              "category": "only_new",
+              "name": "mrna_count",
+              "new": "dict[str, int] | None",
+              "neighbor": "",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|expression_log2",
+              "category": "only_neighbor",
+              "name": "expression_log2",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene id as released -> normalized log2 expression in this sample"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqLogExpressionPhenotype@#1303|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_counts",
+              "neighbor": "_check_expression",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3313,
+            "fields": 0.4068,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1557
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'ribosome_footprint_count'",
+              "neighbor": "str = 'expression_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|only_new|ribosome_footprint_count",
+              "category": "only_new",
+              "name": "ribosome_footprint_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|only_new|mrna_count",
+              "category": "only_new",
+              "name": "mrna_count",
+              "new": "dict[str, int] | None",
+              "neighbor": "",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str = 'rnaseq_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|expression_rpkm",
+              "category": "only_neighbor",
+              "name": "expression_rpkm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene name as released -> mRNA abundance in reads per kilobase per million mapped reads (RPKM); non-negative"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|rna_selection",
+              "category": "only_neighbor",
+              "name": "rna_selection",
+              "new": "",
+              "neighbor": "str",
+              "note": "how mRNA was enriched before library preparation, as the source names it, e.g. 'total_rna_unselected', 'poly_a_selected', 'rrna_depleted'"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqRPKMExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_counts",
+              "neighbor": "validate_expression_rpkm",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3213,
+            "fields": 0.3953,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1316
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'ribosome_footprint_count'",
+              "neighbor": "str = 'expression_tpm'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|only_new|ribosome_footprint_count",
+              "category": "only_new",
+              "name": "ribosome_footprint_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|only_new|mrna_count",
+              "category": "only_new",
+              "name": "mrna_count",
+              "new": "dict[str, int] | None",
+              "neighbor": "",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str = 'rnaseq_tpm'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+              "category": "only_neighbor",
+              "name": "expression_tpm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene absolute expression in transcripts per million (TPM). Non-negative. A gene absent from the isolate's genome is omi..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_count",
+              "category": "only_neighbor",
+              "name": "expression_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-gene raw mapped-read counts; same keys as expression_tpm. None ONLY with a ProvenanceGap on 'expression_count' (a relea..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|only_neighbor|n_mapped_reads",
+              "category": "only_neighbor",
+              "name": "n_mapped_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "Total clean mapped reads for the isolate (per-sample QC; Caudal kept isolates with >= 1e6 mapped reads). Per-isolate scalar, not per-gene."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RNASeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_counts",
+              "neighbor": "convert_and_validate_tpm, convert_and_validate_count, validate_matching_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PhosphopeptideAbundancePhenotype",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3156,
+            "fields": 0.4159,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.08
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'ribosome_footprint_count'",
+              "neighbor": "str = 'phosphopeptide_abundance'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|only_new|ribosome_footprint_count",
+              "category": "only_new",
+              "name": "ribosome_footprint_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|only_new|mrna_count",
+              "category": "only_new",
+              "name": "mrna_count",
+              "new": "dict[str, int] | None",
+              "neighbor": "",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|only_neighbor|phosphopeptide_abundance",
+              "category": "only_neighbor",
+              "name": "phosphopeptide_abundance",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "trait name -> the released abundance, for the traits this sample carries"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|only_neighbor|phosphopeptides",
+              "category": "only_neighbor",
+              "name": "phosphopeptides",
+              "new": "",
+              "neighbor": "dict[str, Phosphopeptide]",
+              "note": "trait name -> its sequence, phosphogroup count, index and protein, for every trait the release quantifies"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|PhosphopeptideAbundancePhenotype@#1303|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_counts",
+              "neighbor": "_check_abundance",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundancePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3052,
+            "fields": 0.3827,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.085
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'ribosome_footprint_count'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'protein_abundance_se'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|only_new|ribosome_footprint_count",
+              "category": "only_new",
+              "name": "ribosome_footprint_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|only_new|mrna_count",
+              "category": "only_new",
+              "name": "mrna_count",
+              "new": "dict[str, int] | None",
+              "neighbor": "",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance",
+              "category": "only_neighbor",
+              "name": "protein_abundance",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "protein systematic ORF -> abundance (batch-corrected label-free signal)"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance_se",
+              "category": "only_neighbor",
+              "name": "protein_abundance_se",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein ORF -> standard error across replicates"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "protein ORF -> number of independent samples/replicates"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|ProteinAbundancePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_counts",
+              "neighbor": "validate_protein_abundance",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SubcellularLocalizationPhenotype",
+          "origin": "#1460",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2737,
+            "fields": 0.292,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0859
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'ribosome_footprint_count'",
+              "neighbor": "str = 'localization_score'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|only_new|ribosome_footprint_count",
+              "category": "only_new",
+              "name": "ribosome_footprint_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|only_new|mrna_count",
+              "category": "only_new",
+              "name": "mrna_count",
+              "new": "dict[str, int] | None",
+              "neighbor": "",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and the count normalization the release applies, e.g. 'ribosome_profiling_allele_specific_downsampled_read_count'"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|only_neighbor|protein",
+              "category": "only_neighbor",
+              "name": "protein",
+              "new": "",
+              "neighbor": "str",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|only_neighbor|localization_score",
+              "category": "only_neighbor",
+              "name": "localization_score",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|only_neighbor|score_type",
+              "category": "only_neighbor",
+              "name": "score_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|only_neighbor|n_cells",
+              "category": "only_neighbor",
+              "name": "n_cells",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "number of cells the scores were computed over; None only beside a ProvenanceGap, when the release prints scores without their denominator"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|SubcellularLocalizationPhenotype@#1460|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_counts",
+              "neighbor": "_check_localization",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeFootprintExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0706,
+            "fields": 0.0,
+            "names": 0.235,
+            "bases": 0.0,
+            "doc": 0.0474
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'ribosome_footprint_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_new|ribosome_footprint_count",
+              "category": "only_new",
+              "name": "ribosome_footprint_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_new|mrna_count",
+              "category": "only_new",
+              "name": "mrna_count",
+              "new": "dict[str, int] | None",
+              "neighbor": "",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and the count normalization the release applies, e.g. 'ribosome_profiling_allele_specific_downsampled_read_count'"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate: the source's own replicate label where it prints one. ..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'ribosome_footprint'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "RibosomeFootprintPhenotype",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperiment|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_counts",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeFootprintExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0665,
+            "fields": 0.0,
+            "names": 0.235,
+            "bases": 0.0,
+            "doc": 0.0312
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'ribosome_footprint_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_new|ribosome_footprint_count",
+              "category": "only_new",
+              "name": "ribosome_footprint_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_new|mrna_count",
+              "category": "only_new",
+              "name": "mrna_count",
+              "new": "dict[str, int] | None",
+              "neighbor": "",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and the count normalization the release applies, e.g. 'ribosome_profiling_allele_specific_downsampled_read_count'"
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate: the source's own replicate label where it prints one. ..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'ribosome_footprint'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "RibosomeFootprintPhenotype",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationPhenotype|RibosomeFootprintExperimentReference|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_counts",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "RibosomeProfilingTranslationPhenotype",
+        "decision": "needs_owner",
+        "target": null,
+        "change": null,
+        "justification": "Main's RibosomeProfilingPhenotype docstring (owner ruling 2026-12-07, naming McManus 2014 and pull request #1389) places a footprint count leaf under that parent and the matched mRNA library in an RNA-seq leaf, but this class bases on Phenotype and carries mrna_count itself: should it be reshaped into a footprint-count leaf under RibosomeProfilingPhenotype plus a new bulk RNA-seq count leaf for the mRNA library (none exists), or is the paired footprint-plus-mRNA record accepted as written?",
+        "difference_rows": [],
+        "also_read": [
+          "ProteinSynthesisRatePhenotype",
+          "SynthesisRateUnit",
+          "RNASeqExpressionExperiment",
+          "RNASeqExpressionExperimentReference",
+          "RNASeqRPKMExpressionExperiment",
+          "RNASeqRPKMExpressionExperimentReference",
+          "ProteinSynthesisRateExperiment",
+          "ProteinSynthesisRateExperimentReference",
+          "ReadCountNormalization"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "RibosomeProfilingTranslationExperimentReference",
+      "kind": "class",
+      "definition_sha256": "50cbecebd9726a5ce5f57b800cdc65b83251e02ac55feefdaff60fbed54a5c51",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "RibosomeFootprintExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3838,
+            "fields": 0.2158,
+            "names": 0.235,
+            "bases": 1.0,
+            "doc": 0.398
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'ribosome_footprint'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "RibosomeFootprintPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FitnessExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3034,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3116
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|FitnessExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'fitness'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|FitnessExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|FitnessExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|FitnessExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|FitnessExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "FitnessPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "CalMorphExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.299,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.294
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|CalMorphExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'calmorph'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|CalMorphExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|CalMorphExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|CalMorphExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|CalMorphExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "CalMorphPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2959,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2814
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|GeneInteractionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'gene interaction'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|GeneInteractionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|GeneInteractionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|GeneInteractionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|GeneInteractionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "GeneInteractionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneEssentialityExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2951,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2783
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|GeneEssentialityExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'gene essentiality'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|GeneEssentialityExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|GeneEssentialityExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|GeneEssentialityExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|GeneEssentialityExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "GeneEssentialityPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2922,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2668
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|ProteinLocalizationExperimentReference@#1471|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|ProteinLocalizationExperimentReference@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|ProteinLocalizationExperimentReference@#1471|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|ProteinLocalizationExperimentReference@#1471|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|ProteinLocalizationExperimentReference@#1471|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoiseExperimentReference",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2858,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2412
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|ProteinNoiseExperimentReference@#1388|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'protein_noise'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|ProteinNoiseExperimentReference@#1388|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|ProteinNoiseExperimentReference@#1388|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|ProteinNoiseExperimentReference@#1388|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|ProteinNoiseExperimentReference@#1388|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "ProteinNoisePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SubcellularLocalizationExperimentReference",
+          "origin": "#1460",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2856,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2401
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|SubcellularLocalizationExperimentReference@#1460|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'subcellular_localization'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|SubcellularLocalizationExperimentReference@#1460|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|SubcellularLocalizationExperimentReference@#1460|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|SubcellularLocalizationExperimentReference@#1460|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|SubcellularLocalizationExperimentReference@#1460|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "SubcellularLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeProfilingPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1702,
+            "fields": 0.0,
+            "names": 0.6498,
+            "bases": 0.0,
+            "doc": 0.0308
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeProfilingPhenotype|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeProfilingPhenotype|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeProfilingPhenotype|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeProfilingPhenotype|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeProfilingPhenotype|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeProfilingPhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeProfilingPhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str",
+              "note": "most natural level of graph at which phenotype is observed"
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeProfilingPhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str",
+              "note": "name of label"
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeProfilingPhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "name of error or confidence statistic related to label"
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeProfilingPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeFootprintExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1007,
+            "fields": 0.0,
+            "names": 0.235,
+            "bases": 0.0,
+            "doc": 0.1679
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'ribosome_footprint'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "RibosomeFootprintPhenotype",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperimentReference|RibosomeFootprintExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "RibosomeProfilingTranslationExperimentReference",
+        "decision": "needs_owner",
+        "target": null,
+        "change": null,
+        "justification": "Follows RibosomeProfilingTranslationPhenotype: does the reference class stand as written, or is it replaced by the reference classes of a footprint-count leaf under RibosomeProfilingPhenotype and an RNA-seq count leaf?",
+        "difference_rows": [],
+        "also_read": [
+          "ProteinSynthesisRateExperimentReference",
+          "RNASeqRPKMExpressionExperimentReference",
+          "RNASeqExpressionExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "RibosomeProfilingTranslationExperiment",
+      "kind": "class",
+      "definition_sha256": "0fad88bbec577d2c3bbc7aed02392f055c1b7f37753780844166c3e57a25aea7",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "RibosomeFootprintExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5525,
+            "fields": 0.7825,
+            "names": 0.235,
+            "bases": 1.0,
+            "doc": 0.2794
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'ribosome_footprint'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "RibosomeFootprintPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4881,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2567
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RNASeqRPKMExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'rnaseq_rpkm_expression'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RNASeqRPKMExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RNASeqRPKMExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RNASeqRPKMExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RNASeqRPKMExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "RNASeqRPKMExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4772,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2132
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperiment|GeneInteractionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'gene interaction'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|GeneInteractionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|GeneInteractionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|GeneInteractionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|GeneInteractionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "GeneInteractionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneEssentialityExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4768,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2115
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperiment|GeneEssentialityExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'gene essentiality'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|GeneEssentialityExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|GeneEssentialityExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|GeneEssentialityExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|GeneEssentialityExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "GeneEssentialityPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MrnaNumberFractionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4702,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1854
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperiment|MrnaNumberFractionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'mrna_number_fraction'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|MrnaNumberFractionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|MrnaNumberFractionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|MrnaNumberFractionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|MrnaNumberFractionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "MrnaNumberFractionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoiseExperiment",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4595,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1423
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperiment|ProteinNoiseExperiment@#1388|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'protein_noise'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|ProteinNoiseExperiment@#1388|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|ProteinNoiseExperiment@#1388|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|ProteinNoiseExperiment@#1388|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|ProteinNoiseExperiment@#1388|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "ProteinNoisePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperiment",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4539,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1201
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|PooledGrowthSelectionReporterExperiment@#1458|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SubcellularLocalizationExperiment",
+          "origin": "#1460",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4361,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0489
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperiment|SubcellularLocalizationExperiment@#1460|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "str = 'subcellular_localization'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|SubcellularLocalizationExperiment@#1460|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|SubcellularLocalizationExperiment@#1460|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|SubcellularLocalizationExperiment@#1460|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|SubcellularLocalizationExperiment@#1460|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "SubcellularLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeProfilingPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1812,
+            "fields": 0.0,
+            "names": 0.6498,
+            "bases": 0.0,
+            "doc": 0.0751
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeProfilingPhenotype|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeProfilingPhenotype|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeProfilingPhenotype|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeProfilingPhenotype|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeProfilingPhenotype|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeProfilingPhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeProfilingPhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str",
+              "note": "most natural level of graph at which phenotype is observed"
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeProfilingPhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str",
+              "note": "name of label"
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeProfilingPhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "name of error or confidence statistic related to label"
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeProfilingPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeFootprintExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1285,
+            "fields": 0.0,
+            "names": 0.235,
+            "bases": 0.0,
+            "doc": 0.2789
+          },
+          "rows": [
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'ribosome_profiling_translation'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "RibosomeProfilingTranslationPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'ribosome_footprint'",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "RibosomeFootprintPhenotype",
+              "note": ""
+            },
+            {
+              "id": "RibosomeProfilingTranslationExperiment|RibosomeFootprintExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "RibosomeProfilingTranslationExperiment",
+        "decision": "needs_owner",
+        "target": null,
+        "change": null,
+        "justification": "Follows RibosomeProfilingTranslationPhenotype: does the experiment class stand as written, or is it replaced by the experiment classes of a footprint-count leaf under RibosomeProfilingPhenotype and an RNA-seq count leaf?",
+        "difference_rows": [],
+        "also_read": [
+          "ProteinSynthesisRateExperiment",
+          "RNASeqRPKMExpressionExperiment",
+          "RNASeqExpressionExperiment"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

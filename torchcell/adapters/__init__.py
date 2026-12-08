@@ -481,6 +481,7 @@ from .reyes2011_adapter import (
 from .rousset2018_adapter import (
     CrispriScreenRousset2018Adapter as CrispriScreenRousset2018Adapter,
 )
+from .roy2018_adapter import Sec14GrowthRoy2018Adapter as Sec14GrowthRoy2018Adapter
 from .royet2025_adapter import (
     EnvMetalTnseqRoyet2025Adapter as EnvMetalTnseqRoyet2025Adapter,
 )
@@ -856,6 +857,8 @@ mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
 
 pereira2014_adapters = ["EnvChemgenPereira2014Adapter"]
 
+roy2018_adapters = ["Sec14GrowthRoy2018Adapter"]
+
 smith2008_adapters = ["MicroarrayRatioSmith2008Adapter"]
 
 sopko2006_adapters = ["OverexpressionToxicitySopko2006Adapter"]
@@ -1055,6 +1058,7 @@ __all__ = (
     + mira2010_adapters
     + mulleder2012_adapters
     + pereira2014_adapters
+    + roy2018_adapters
     + smith2008_adapters
     + sopko2006_adapters
     + sousa2013b_adapters

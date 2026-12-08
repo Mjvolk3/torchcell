@@ -218,7 +218,6 @@ def _pins_from_constants(
             m.CarotenoidOzaydin2013Dataset.si_filename: m._SI_SHA256
         },
         "FattyAcidSmith2006Dataset": lambda: {m.XLS_FILENAME: m.XLS_SHA256},
-        "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
         # Smith 2016 (#1178): the effect table, the guide table, the sequenced-sample
         # sheet and the two per-replicate workbooks, each against its own constant.
         "CrispriChemgenSmith2016Dataset": lambda: {
@@ -388,6 +387,7 @@ def _pins_from_constants(
         "ProteomeLahtvee2017Dataset": lambda: {m.TABLE_S3.filename: m.TABLE_S3.sha256},
         "MetabolomeBoer2010Dataset": lambda: {m.DATASET2_NAME: m.DATASET2_SHA256},
         "TagFitnessDeutschbauer2005Dataset": lambda: {m.TAG_FILENAME: m.TAG_SHA256},
+        "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
     }
     return by_class[cls.__name__]()
 

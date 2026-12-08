@@ -2762,6 +2762,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "optical_density_kuroda2019": 8902,
         "overexpression_toxicity_sopko2006": 1537,
         "relative_growth_rate_mohamed2020": 10,
+        "sec14_growth_roy2018": 7476,
         "tag_fitness_deutschbauer2005": 105832,
         "tale_growth_rate_mohamed2020": 26,
         "tolerance_factor_kuroda2019": 4833,
@@ -2930,7 +2931,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 16  # METABOLITE_DATASETS
         + 22  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
-        + 45  # ENVIRONMENT_RESPONSE_DATASETS
+        + 46  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

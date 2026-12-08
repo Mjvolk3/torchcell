@@ -4730,6 +4730,41 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "sec14_growth_roy2018": {
+        "root": "data/torchcell/sec14_growth_roy2018",
+        # Supplementary Table 2's 'OD measurements' sheet: 84 wells x 89 plate-reader
+        # cycles, one record per released OD600 cell (the well is the replicate_id, the
+        # cycle's elapsed time the environment's duration_hours).
+        "expected_count": 7476,
+        "background_genes": frozenset(),
+        # An ABSOLUTE readout (#776): raw OD600. The 42 wells without NPPM are a measured
+        # base condition (42 x 89), and the DHY214 parent's own reading is not released,
+        # so every record's reference value is a typed gap (#927).
+        "reference_centered": False,
+        "expected_unperturbed": 3738,
+        "expected_gapped_reference": 7476,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/royMultiplexedPrecisionGenome2018/"
+                "si/si3.xlsx (raw mirror with manifest.json; Supplementary Table 2 of "
+                "doi:10.1038/nbt.4137)"
+            ),
+            citation_key="royMultiplexedPrecisionGenome2018",
+            sha256="4bd0ea6c79a2b07d1391e0f69c48388430f4199a6f5522878964e0dea8c248c1",
+            method=(
+                "one EnvironmentResponseExperiment per released OD600 cell of the 'OD "
+                "measurements' sheet (MeasurementType.optical_density, n_samples 1, "
+                "replicate_id = the plate well), stored verbatim. Genotype: a "
+                "NamedAllelePerturbation on SEC14 (YMR079W) under the released variant "
+                "name, or the empty genotype for an EV well, on DHY214. Environment: "
+                "liquid YPD, duration_hours = the cycle's elapsed seconds / 3600, 8 uM "
+                "NPPM 4130-1276 (vendor code, typed inchikey gap) on the '-8uM' wells; "
+                "the growth temperature is a typed gap. Reference per (cycle, NPPM): "
+                "the parent's reading is not released, a typed gap on the value"
+            ),
+            page="Supplementary Table 2, sheet 'OD measurements'",
+        ),
+    },
 }
 
 
@@ -4752,6 +4787,10 @@ def verify_environment_response_entry(
     An entry may instead declare a RATIO readout: ``reference_unit_scaled: True`` runs
     the ratio branch, whose reference is exactly 1.0 (the unit control of a readout that
     divides by a control of the same run).
+
+    ``expected_gapped_reference`` (#927, absolute readouts only) is how many records
+    reference a control whose reading the source does not release (a typed gap on the
+    reference value); it defaults to 0.
     """
     spec = ENVIRONMENT_RESPONSE_DATASETS[name]
     hosts = {} if hosts is None else hosts
@@ -4780,6 +4819,7 @@ def verify_environment_response_entry(
             reference_centered=spec.get("reference_centered", True),
             reference_unit_scaled=spec.get("reference_unit_scaled", False),
             expected_unperturbed=spec.get("expected_unperturbed", 0),
+            expected_gapped_reference=spec.get("expected_gapped_reference", 0),
             expected_duplicated_pairs=spec.get("expected_duplicated_pairs", 0),
         )
     else:

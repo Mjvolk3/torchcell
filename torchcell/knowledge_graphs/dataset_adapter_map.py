@@ -246,6 +246,7 @@ from torchcell.adapters import (
     ScmdOhnuki2022Adapter,
     ScRnaSeqLagPhaseJariani2020Adapter,
     ScRnaseqSu2023Adapter,
+    Sec14GrowthRoy2018Adapter,
     SegregantGrowthBloom2013Adapter,
     SingleCellNaClGasch2017Adapter,
     SmfBaryshnikova2010Adapter,
@@ -643,6 +644,7 @@ from torchcell.datasets.scerevisiae.piotrowski2017 import (
     EnvChemgenPiotrowski2017Dataset,
 )
 from torchcell.datasets.scerevisiae.puddu2019 import GenomeArchitecturePuddu2019Dataset
+from torchcell.datasets.scerevisiae.roy2018 import Sec14GrowthRoy2018Dataset
 from torchcell.datasets.scerevisiae.sameith2015 import (
     DmMicroarraySameith2015Dataset,
     SmMicroarraySameith2015Dataset,
@@ -861,6 +863,7 @@ dataset_adapter_map: dict[type, type] = {
     # Jariani 2020: one record per released wild-type cell through a carbon shift
     ScRnaSeqLagPhaseJariani2020Dataset: ScRnaSeqLagPhaseJariani2020Adapter,
     ScRnaseqSu2023Dataset: ScRnaseqSu2023Adapter,
+    Sec14GrowthRoy2018Dataset: Sec14GrowthRoy2018Adapter,
     SegregantGrowthBloom2013Dataset: SegregantGrowthBloom2013Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     TagFitnessDeutschbauer2005Dataset: TagFitnessDeutschbauer2005Adapter,

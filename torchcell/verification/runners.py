@@ -6946,12 +6946,20 @@ def verify_promoter_activity_dataset(
     spec = PROMOTER_ACTIVITY_DATASETS[name]
     loader = importlib.import_module(spec["loader_module"])
     root = abs_root or osp.join(data_root, spec["root"])
+    opened: list[Any] = []
+
+    def resolve_gene_name(gene: str) -> Any:
+        """Open the genome on the first gene to resolve, once for the whole store."""
+        if not opened:
+            opened.append(_genome(data_root))
+        return opened[0].resolve_gene_name(gene)
+
     report = verify_promoter_activity_dataset_streaming(
         lambda: stream_records(root),
         dataset_name=spec["dataset_class"],
         provenance=spec["provenance"],
         expected_count=spec["expected_count"],
-        resolve_gene_name=lambda gene: _genome(data_root).resolve_gene_name(gene),
+        resolve_gene_name=resolve_gene_name,
         minimum=spec.get("minimum", 0.0),
     )
     if spec.get("released_values", False):

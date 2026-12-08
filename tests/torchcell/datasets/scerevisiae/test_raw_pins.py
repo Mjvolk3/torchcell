@@ -261,6 +261,7 @@ def _pins_from_constants(
             f"{s['pmid']}_{s['stem']}_valuez.txt": s["valuez_sha256"] for s in m.SCREENS
         },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
+        "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         # Xiao 2014 furfural tolerance: the publisher PDF, its OCR (Tables 1-2) and
         # the SI docx (Tables S3-S4).
         "FurfuralToleranceXiao2014Dataset": lambda: {
@@ -268,7 +269,6 @@ def _pins_from_constants(
             m.PAPER_MD: m.PAPER_MD_SHA256,
             m.SI_DOCX: m.SI_DOCX_SHA256,
         },
-        "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "GfpAbundanceYofe2016Dataset": lambda: {m.SI4_FILENAME: m.SI4_SHA256},
         "DegronGrowthValenti2025Dataset": lambda: dict(m.RAW_PINS),
         "HeatShockSurvivalGibney2013Dataset": lambda: {

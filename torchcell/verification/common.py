@@ -284,8 +284,15 @@ class SharedRecordRules:
         sgd_genes: set[str] | None = None,
         gene_universe_label: str = "reference",
         min_containment: float = 0.90,
+        expected_zero_dispersion: int = 0,
     ) -> None:
-        """Start an empty accumulation for one dataset."""
+        """Start an empty accumulation for one dataset.
+
+        ``expected_zero_dispersion`` (default 0) is how many labeled dispersions the
+        source RELEASES as exactly 0 (a printed ``0.15 +/- 0.00``: a spread below the
+        table's print resolution, stored as released). It is an oracle, so the observed
+        count must EQUAL it and an undeclared zero still fails.
+        """
         from torchcell.datamodels.media import MEDIA_LIBRARY
         from torchcell.datamodels.ontology_checks import IDENTITY_FIELDS
         from torchcell.datamodels.schema import ComponentDefinition
@@ -295,6 +302,7 @@ class SharedRecordRules:
         self.sgd_genes = sgd_genes
         self.gene_universe_label = gene_universe_label
         self.min_containment = min_containment
+        self.expected_zero_dispersion = expected_zero_dispersion
 
         self._census = CarrierGapCensus(n_records=0, n_records_with_gaps=0, n_gaps=0)
         self._carrier_index = gap_carrier_fields()
@@ -742,24 +750,43 @@ class SharedRecordRules:
         )
 
     def _uncertainty_result(self) -> LevelResult:
-        """L2: a labeled dispersion is never exactly 0; unreported ones are counted."""
-        passed = self._n_zero_dispersion == 0
+        """L2: a labeled dispersion is exactly 0 only where the loader declares it."""
+        expected = self.expected_zero_dispersion
+        passed = self._n_zero_dispersion == expected
+        if passed and expected == 0:
+            message = (
+                f"{self._n_uncertainty_checked} labeled uncertainties, none a zero "
+                f"dispersion; {self._n_unreported_uncertainty} records report "
+                "n_samples >= 2 with no uncertainty"
+            )
+        elif passed:
+            message = (
+                f"{self._n_uncertainty_checked} labeled uncertainties, "
+                f"{self._n_zero_dispersion} a sample dispersion of exactly 0 as declared "
+                "(released as 0 by the source and stored as released); "
+                f"{self._n_unreported_uncertainty} records report n_samples >= 2 with "
+                "no uncertainty"
+            )
+        elif expected == 0:
+            message = (
+                f"{self._n_zero_dispersion}/{self._n_uncertainty_checked} labeled "
+                "uncertainties are a sample dispersion of exactly 0 (a pseudocount "
+                "artifact, not perfect precision)"
+            )
+        else:
+            message = (
+                f"{self._n_zero_dispersion}/{self._n_uncertainty_checked} labeled "
+                f"uncertainties are a sample dispersion of exactly 0; {expected} declared"
+            )
         return LevelResult(
             level=Level.L2,
             name="uncertainty_sanity",
             passed=passed,
-            message=(
-                f"{self._n_uncertainty_checked} labeled uncertainties, none a zero "
-                f"dispersion; {self._n_unreported_uncertainty} records report "
-                "n_samples >= 2 with no uncertainty"
-                if passed
-                else f"{self._n_zero_dispersion}/{self._n_uncertainty_checked} labeled "
-                "uncertainties are a sample dispersion of exactly 0 (a pseudocount "
-                "artifact, not perfect precision)"
-            ),
+            message=message,
             details={
                 "n_checked": self._n_uncertainty_checked,
                 "n_zero_dispersion": self._n_zero_dispersion,
+                "expected_zero_dispersion": expected,
                 "n_no_uncertainty_with_replicates": self._n_unreported_uncertainty,
                 "examples": self._zero_dispersion_examples,
             },

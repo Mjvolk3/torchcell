@@ -676,6 +676,9 @@ from .wildenhain2015_adapter import (
     EnvChemgenWildenhain2015Adapter as EnvChemgenWildenhain2015Adapter,
 )
 from .xia2022_adapter import ProteomeXia2022Adapter as ProteomeXia2022Adapter
+from .xiao2014_adapter import (
+    FurfuralToleranceXiao2014Adapter as FurfuralToleranceXiao2014Adapter,
+)
 from .xue2025_adapter import FattyAcidXue2025Adapter as FattyAcidXue2025Adapter
 from .yofe2016_adapter import GfpAbundanceYofe2016Adapter as GfpAbundanceYofe2016Adapter
 from .yoshida2012_adapter import (
@@ -956,6 +959,8 @@ weinberg2016_adapters = [
 
 xia2022_adapters = ["ProteomeXia2022Adapter"]
 
+xiao2014_adapters = ["FurfuralToleranceXiao2014Adapter"]
+
 yofe2016_adapters = ["GfpAbundanceYofe2016Adapter"]
 
 ecoli_adapters = [
@@ -1131,6 +1136,7 @@ __all__ = (
     + weill2018_adapters
     + weinberg2016_adapters
     + xia2022_adapters
+    + xiao2014_adapters
     + yofe2016_adapters
     + ecoli_adapters
     + pputida_adapters

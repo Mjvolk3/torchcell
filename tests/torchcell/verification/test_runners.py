@@ -2841,6 +2841,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # 10,654 culture records, one per replicate culture Additional files 6 and 7
         # release (7,216 + 3,438)
         "crispri_chemgen_smith2016": 17707,
+        "furfural_tolerance_xiao2014": 26,
         # Mukherjee 2021: every released Data1 colony value with a named strain
         # (147,456 cells - 1,644 at unnamed positions - 1,733 blank), one store per
         # quantity, and every Data5 culture generation time, growth lag and growth
@@ -3051,7 +3052,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 16  # METABOLITE_DATASETS
         + 26  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
-        + 54  # ENVIRONMENT_RESPONSE_DATASETS
+        + 55  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

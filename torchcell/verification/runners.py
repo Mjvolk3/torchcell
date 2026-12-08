@@ -5099,6 +5099,64 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
         ),
         absolute=True,
     ),
+    "furfural_tolerance_xiao2014": {
+        "root": "data/torchcell/furfural_tolerance_xiao2014",
+        # 26 released maximum-specific-growth-rate rows (Table 1: 5, Table 2: 4,
+        # Table S3: 7, Table S4: 10), one record each; nothing is dropped. Three are
+        # the 2.0 g/L furfural no-growth dashes, stored as a qualitative call.
+        "expected_count": 26,
+        # Absolute rates (h^-1). The release gives each strain's own rate and no
+        # separate reference reading, so every reference carries a typed gap on
+        # environment_response (the wild-type's rate is itself a record).
+        "reference_centered": False,
+        "expected_gapped_reference": 26,
+        # Table S3 is the no-inhibitor control condition (SC + 20 g/L glucose): 7
+        # measured rows with no environmental edit.
+        "expected_unperturbed": 7,
+        # Table 2 measures two unedited parent strains, HZ848 and W303a, at 0.8 g/L
+        # furfural. Both genotypes are empty and they differ only in
+        # genome_reference.strain, which the pair key does not read, so the second is
+        # counted against the first. They are two released rows of two strains.
+        "expected_duplicated_pairs": 1,
+        # Six rows print an SD of 0.00 at the tables' two-decimal resolution (Table 1:
+        # BAD, siz1D, siz1D-SIZ1; Table 2: HZ848-siz1D; Table S4 1.2 g/L: BAD, siz1D).
+        # The released 0 is stored as released.
+        "expected_zero_dispersion": 6,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/xiaoGenomewideRNAiScreen2014/paper.md (the "
+                "sha256-pinned OCR of the publisher PDF, Tables 1-2) + si/si1.docx (the "
+                "released Additional file 1, Tables S3-S4); https://doi.org/10.1186/"
+                "1754-6834-7-78"
+            ),
+            citation_key="xiaoGenomewideRNAiScreen2014",
+            sha256="3ac3d99f39323a1fdcf823b41e7b04c52907922d39848d5d1a6884c62694a77e",
+            method=(
+                "Maximum specific growth rates (h^-1) of BAD (BY4741 with the S. "
+                "castellii ago1/dcr1 RNAi pathway at the delta-site) and its deletion, "
+                "RNAi-knockdown, complementation and empty-vector strains, plus HZ848 "
+                "and W303a with and without siz1 deleted, in SC at 30 C with 0, 0.8, 1.2 "
+                "or 2.0 g/L furfural. The rows are a module literal that the build "
+                "audits cell by cell against paper.md and si1.docx before any record is "
+                "written. Each value is mean +/- SD of n = 3 ('Results are presented as "
+                "mean \u00b1 SD (n = 3).'), stored as sample_sd with "
+                "sample_unit=biological_replicate. A deletion or knockdown is a "
+                "ReleasedIdentifierPerturbation (released_kind deletion / "
+                "rnai_knockdown) under the Table 3 name; the machinery and plasmids are "
+                "GeneAdditionPerturbations. A dash at 2.0 g/L ('no obvious cell growth "
+                "observed after 72 h incubation') is category=severely_reduced with a "
+                "typed gap on the value. Table S5's fermentation parameters are a "
+                "different measurement family and are not in this store"
+            ),
+            page=(
+                "Biotechnol Biofuels 2014 7:78, Tables 1-3; Additional file 1 Tables "
+                "S3-S4; paper.md sha256=3ac3d99f39323a1fdcf823b41e7b04c52907922d39848d5d"
+                "1a6884c62694a77e; si1.docx sha256=e0fb2efbc3b4088ecca09f2b9b726b8511b44"
+                "a341f9dd4b2e37f69021be6c4da"
+            ),
+        ),
+    },
 }
 
 
@@ -5154,6 +5212,7 @@ def verify_environment_response_entry(
             reference_unit_scaled=spec.get("reference_unit_scaled", False),
             expected_unperturbed=spec.get("expected_unperturbed", 0),
             expected_gapped_reference=spec.get("expected_gapped_reference", 0),
+            expected_zero_dispersion=spec.get("expected_zero_dispersion", 0),
             expected_duplicated_pairs=spec.get("expected_duplicated_pairs", 0),
         )
     else:
@@ -5183,6 +5242,7 @@ def verify_environment_response_entry(
                 reference_unit_scaled=declared.get("reference_unit_scaled", False),
                 expected_unperturbed=declared.get("expected_unperturbed", 0),
                 expected_gapped_reference=declared.get("expected_gapped_reference", 0),
+                expected_zero_dispersion=declared.get("expected_zero_dispersion", 0),
                 expected_duplicated_pairs=declared.get("expected_duplicated_pairs", 0),
             )
 

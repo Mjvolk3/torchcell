@@ -35,6 +35,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
+import pytest
+
 from tests.torchcell.datamodels._essentiality_evidence import curated_evidence
 from torchcell.datamodels import schema as s
 from torchcell.datamodels.media import MEDIA_LIBRARY
@@ -521,6 +523,7 @@ def test_uncertainty_passes_and_counts_replicated_records_without_uncertainty() 
     assert result.details == {
         "n_checked": 1,
         "n_zero_dispersion": 0,
+        "expected_zero_dispersion": 0,
         "n_no_uncertainty_with_replicates": 1,
         "examples": [],
     }
@@ -574,6 +577,45 @@ def test_uncertainty_fails_on_a_zero_sample_dispersion_with_examples() -> None:
             "n_samples": None,
         },
     ]
+
+
+def _zero_sd_records(n: int) -> list[dict[str, Any]]:
+    return [
+        _record(
+            phenotype=_fitness(
+                fitness_uncertainty=0.0,
+                fitness_uncertainty_type="sample_sd",
+                n_samples=3,
+            )
+        )
+        for _ in range(n)
+    ]
+
+
+def test_a_declared_released_zero_dispersion_passes_at_exactly_its_count() -> None:
+    """A source that prints ``+/- 0.00`` releases a 0; the declared count is an oracle."""
+    result = _run(_zero_sd_records(2), expected_zero_dispersion=2)["uncertainty_sanity"]
+    assert result.passed is True
+    assert result.message == (
+        "2 labeled uncertainties, 2 a sample dispersion of exactly 0 as declared "
+        "(released as 0 by the source and stored as released); 0 records report "
+        "n_samples >= 2 with no uncertainty"
+    )
+    assert result.details["n_zero_dispersion"] == 2
+    assert result.details["expected_zero_dispersion"] == 2
+
+
+@pytest.mark.parametrize("observed", [1, 3])
+def test_a_zero_dispersion_count_off_its_declaration_fails(observed: int) -> None:
+    """One fewer or one more zero than declared fails and names both counts."""
+    result = _run(_zero_sd_records(observed), expected_zero_dispersion=2)[
+        "uncertainty_sanity"
+    ]
+    assert result.passed is False
+    assert result.message == (
+        f"{observed}/{observed} labeled uncertainties are a sample dispersion of "
+        "exactly 0; 2 declared"
+    )
 
 
 def test_uncertainty_examples_stop_at_twenty() -> None:

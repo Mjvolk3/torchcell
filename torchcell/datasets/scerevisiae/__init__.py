@@ -113,6 +113,9 @@ from .hackett2020 import (
     InductionTimecourseHackett2020Dataset as InductionTimecourseHackett2020Dataset,
 )
 from .hale2024 import CrispriSegregantHale2024Dataset as CrispriSegregantHale2024Dataset
+from .handfield2013 import (
+    ObjectFeaturesHandfield2013Dataset as ObjectFeaturesHandfield2013Dataset,
+)
 from .hillenmeyer2008 import HetHillenmeyer2008Dataset as HetHillenmeyer2008Dataset
 from .hillenmeyer2008 import HomHillenmeyer2008Dataset as HomHillenmeyer2008Dataset
 from .hoepfner2014 import EnvChemgenHoepfner2014Dataset as EnvChemgenHoepfner2014Dataset
@@ -525,6 +528,7 @@ guo2018_datasets = [
 ]
 
 keren2013_datasets = ["PromoterReporterKeren2013Dataset"]
+handfield2013_datasets = ["ObjectFeaturesHandfield2013Dataset"]
 
 kuroda2019_datasets = [
     "ToleranceFactorKuroda2019Dataset",
@@ -682,6 +686,7 @@ __all__ = (
     + gameiro2025_datasets
     + guo2018_datasets
     + keren2013_datasets
+    + handfield2013_datasets
     + kuroda2019_datasets
     + lahtvee2017_datasets
     + mavor2016_datasets

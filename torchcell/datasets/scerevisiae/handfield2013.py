@@ -761,6 +761,32 @@ class ObjectFeaturesHandfield2013Dataset(ExperimentDataset):
         raise NotImplementedError
 
 
+def released_object_counts(summary_path: str | Path) -> dict[tuple[str, str], int]:
+    """``{(PlateId, Cell_type letter): objects}`` of the named wells of the summary."""
+    return {
+        (well.plate_id, letter): count
+        for well in read_summary(summary_path).values()
+        if well.named
+        for letter, count in well.class_counts.items()
+    }
+
+
+def well_of(label: str) -> str:
+    """The ``PlateId`` of a record's ``replicate_id`` (``replicate_id`` above)."""
+    return label.split(":", 1)[0]
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """L0-L4 report for a built store (``build_dataset_lmdb --verify`` calls this)."""
+    from torchcell.verification import runners
+
+    return runners.verify_object_morphology_dataset(
+        "object_features_handfield2013",
+        data_root or os.environ["DATA_ROOT"],
+        abs_root=dataset_root,
+    )
+
+
 def main() -> None:
     """Build or load the dataset for interactive debugging."""
     from dotenv import load_dotenv

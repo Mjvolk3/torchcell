@@ -272,6 +272,9 @@ from .hackett2020_adapter import (
     InductionTimecourseHackett2020Adapter as InductionTimecourseHackett2020Adapter,
 )
 from .hale2024_adapter import Hale2024Adapter as Hale2024Adapter
+from .handfield2013_adapter import (
+    ObjectFeaturesHandfield2013Adapter as ObjectFeaturesHandfield2013Adapter,
+)
 from .hawkins2020_adapter import (
     MismatchCrispriFitnessHawkins2020Adapter as MismatchCrispriFitnessHawkins2020Adapter,
 )
@@ -925,6 +928,8 @@ gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
 gibney2013_adapters = ["HeatShockSurvivalGibney2013Adapter"]
 
+handfield2013_adapters = ["ObjectFeaturesHandfield2013Adapter"]
+
 jakobson2025_adapters = ["ProteomeSegregantJakobson2025Adapter"]
 
 keren2013_adapters = ["PromoterReporterKeren2013Adapter"]
@@ -1161,6 +1166,7 @@ __all__ = (
     + gameiro2025_adapters
     + gasch2017_adapters
     + gibney2013_adapters
+    + handfield2013_adapters
     + jakobson2025_adapters
     + keren2013_adapters
     + kofoed2015_adapters

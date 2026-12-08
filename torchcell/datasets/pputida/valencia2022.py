@@ -92,7 +92,8 @@ from torchcell.datamodels.schema import (
 )
 from torchcell.datasets.bacteria_common import assembly_reference
 from torchcell.datasets.dataset_registry import register_dataset
-from torchcell.verification.report import Provenance
+from torchcell.verification.levels import l3_convention, l4_cross_source
+from torchcell.verification.report import Provenance, VerificationReport
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1172,7 +1173,9 @@ class FreeFattyAcidDegradationValencia2022Dataset(_Valencia2022Dataset):
                 dataset_name=self.name,
                 genome_reference=reference_genome,
                 environment_reference=environment,
-                phenotype_reference=_degradation_reference_phenotype(code, values),
+                phenotype_reference=_degradation_reference_phenotype(
+                    _FFA_NAMES[code], values
+                ),
             )
             for code, values in blank_values.items()
         }
@@ -1237,3 +1240,300 @@ class FreeFattyAcidDegradationValencia2022Dataset(_Valencia2022Dataset):
                 f"wrote {idx}"
             )
         self._write_ledger(ledger, "degradation_rows.csv")
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4)
+# --------------------------------------------------------------------------- #
+#: The tolerance of the workbook join: a stored float is the released cell itself.
+_L4_TOL: Final = 1e-12
+TITER_ROOT: Final = "data/torchcell/free_fatty_acid_titer_valencia2022"
+DEGRADATION_ROOT: Final = "data/torchcell/free_fatty_acid_degradation_valencia2022"
+
+
+def _mirror_workbook(data_root: str) -> str:
+    """The pinned workbook in the raw mirror under ``data_root``, sha256-verified."""
+    path = osp.join(data_root, RAW_DIR_REL, RAW_XLSX_RELPATH)
+    verify_sha256(path, RAW_XLSX_SHA256)
+    return path
+
+
+def _workbook_provenance(page: str, method: str) -> Provenance:
+    """A report ``Provenance`` pointing at the pinned Supplementary Data 1 workbook."""
+    return _provenance(
+        source_uri=RAW_XLSX_RELPATH, sha256=RAW_XLSX_SHA256, page=page, method=method
+    )
+
+
+def _deleted_loci(experiment: dict[str, Any]) -> tuple[str, ...]:
+    """The deleted locus tags one stored genotype carries, sorted."""
+    return tuple(
+        sorted(
+            str(perturbation["systematic_gene_name"])
+            for perturbation in experiment["genotype"]["perturbations"]
+            if perturbation["perturbation_type"] == "deletion_strain"
+        )
+    )
+
+
+def _plasmid_symbols(experiment: dict[str, Any]) -> tuple[str, ...]:
+    """The plasmid gene symbols one stored genotype carries, sorted."""
+    return tuple(
+        sorted(
+            str(perturbation["systematic_gene_name"])
+            for perturbation in experiment["genotype"]["perturbations"]
+            if perturbation["perturbation_type"] == "heterologous_pathway"
+        )
+    )
+
+
+def _released_titer_rows(path: str) -> list[tuple[tuple[Any, ...], float]]:
+    """Every non-blank titer row of the workbook, in release order: ``(identity, g/L)``.
+
+    The identity is what the row states: deletions, plasmid genes, product name and
+    replicate label.
+    """
+    released: list[tuple[tuple[Any, ...], float]] = []
+    for sheet, is_fame, _ in _TITER_SHEETS:
+        _, rows = _sheet_records(path, sheet)
+        for row in rows:
+            strain = str(row["Strain"]).strip()
+            if strain == BLANK_MEDIA:
+                continue
+            plasmid = _normalize_plasmid(row["Plasmid"])
+            code = str(row["FAMES" if is_fame else "FFA"]).strip()
+            identity = (
+                tuple(sorted(STRAIN_DELETIONS[strain])),
+                tuple(sorted(gene.symbol for gene in _plasmid_genes(plasmid))),
+                _product_compound(code, is_fame=is_fame).name,
+                str(row["Triplicate"]).strip(),
+            )
+            released.append((identity, float(row["Titer (g/L)"])))
+    return released
+
+
+def titer_report(records: list[dict[str, Any]], data_root: str) -> VerificationReport:
+    """The titer family's L0-L4 report over already-loaded records."""
+    from torchcell.verification.product_titer import verify_product_titer_dataset
+
+    products = {_product_compound(code, is_fame=False).name for code in _FFA_NAMES} | {
+        _product_compound(code, is_fame=True).name for code in _FAME_NAMES
+    }
+    report = verify_product_titer_dataset(
+        records,
+        dataset_name="free_fatty_acid_titer_valencia2022",
+        provenance=_workbook_provenance(
+            "Figures 3a-6b and Supplementary Figure 3a-b sheets",
+            "FFA and FAME titer in g/L by GC/MS, one record per released replicate "
+            "culture (Triplicate A/B/C), the Blank Media rows held out",
+        ),
+        expected_count=EXPECTED_TITER_STORED,
+        titer_unit=ConcentrationUnit.g_per_l.value,
+        titer_unit_detail="the workbook column is 'Titer (g/L)', stored verbatim",
+        se_tol=1e-9,
+        pathway_gene_counts={1, 2},
+        product_names=products,
+    )
+    released = sorted(_released_titer_rows(_mirror_workbook(data_root)))
+    stored = sorted(
+        (
+            (
+                _deleted_loci(record["experiment"]),
+                _plasmid_symbols(record["experiment"]),
+                str(record["experiment"]["phenotype"]["product"]["name"]),
+                str(record["experiment"]["phenotype"]["replicate_id"]),
+            ),
+            float(record["experiment"]["phenotype"]["titer"]),
+        )
+        for record in records
+    )
+    report.add(
+        l3_convention(
+            "every_record_is_one_workbook_row",
+            len(stored) == len(released)
+            and all(s[0] == r[0] for s, r in zip(stored, released, strict=False)),
+            detail=f"{len(stored)} stored records against {len(released)} non-blank "
+            "rows; deletions, plasmid genes, product and replicate label compared "
+            "as sorted multisets (the store's key order is not the release order)",
+        )
+    )
+    report.add(
+        l3_convention(
+            "the_reference_titer_is_a_declared_absence",
+            all(
+                record["reference"]["phenotype_reference"]["titer"] is None
+                and "titer"
+                in {
+                    gap["field"]
+                    for gap in record["reference"]["phenotype_reference"][
+                        "provenance_gaps"
+                    ]
+                }
+                for record in records
+            ),
+            detail="no parental titer is released as a denominator, so the reference "
+            "titer is None with a typed gap",
+        )
+    )
+    report.add(
+        l4_cross_source(
+            (
+                ((index, *r[0]), s[1], r[1])
+                for index, (s, r) in enumerate(zip(stored, released, strict=False))
+            ),
+            tol=_L4_TOL,
+        ).model_copy(update={"name": "stored_titer_is_the_mirror_workbook_cell"})
+    )
+    return report
+
+
+def degradation_report(
+    records: list[dict[str, Any]], data_root: str
+) -> VerificationReport:
+    """The Figure 2 degradation family's L0-L4 report over already-loaded records.
+
+    The shared yeast metabolite gate keys uniqueness on (strain, replicate), and here
+    one culture is released once per fatty acid, so the levels are assembled directly
+    with the fatty acid in the key.
+    """
+    from torchcell.verification.levels import l0_structural, l1_count, l2_value_fidelity
+    from torchcell.verification.report import Level, LevelResult
+
+    experiments = [record["experiment"] for record in records]
+    phenotypes = [experiment["phenotype"] for experiment in experiments]
+    report = VerificationReport(
+        dataset_name="free_fatty_acid_degradation_valencia2022",
+        provenance=_workbook_provenance(
+            _DEGRADATION_SHEET,
+            "residual FFA concentration in uM by GC/MS 48 h after a 250 uM spike, one "
+            "record per released replicate culture and fatty acid; the Blank Media "
+            "rows are the per-FFA reference (mean and SE of three)",
+        ),
+    )
+    report.add(l0_structural(experiments, MetaboliteExperiment.model_validate))
+    report.add(l1_count(len(records), EXPECTED_DEGRADATION_STORED))
+    keys = [
+        (
+            _deleted_loci(experiment),
+            next(iter(experiment["phenotype"]["metabolite_level"])),
+            str(experiment["phenotype"]["replicate_id"]),
+        )
+        for experiment in experiments
+    ]
+    report.add(
+        LevelResult(
+            level=Level.L1,
+            name="one_record_per_strain_fatty_acid_and_replicate",
+            passed=len(set(keys)) == len(keys),
+            message=f"{len(set(keys))} unique (strain, fatty acid, replicate) keys "
+            f"over {len(keys)} records",
+            details={"n_keys": len(set(keys)), "n_records": len(keys)},
+        )
+    )
+    report.add(
+        l2_value_fidelity(
+            [float(v) for p in phenotypes for v in p["metabolite_level"].values()],
+            minimum=0.0,
+        )
+    )
+    report.add(
+        l3_convention(
+            "every_record_is_one_fatty_acid_of_one_culture",
+            all(
+                len(p["metabolite_level"]) == 1
+                and p["n_replicates"] == dict.fromkeys(p["metabolite_level"], 1)
+                and p["metabolite_level_se"] is None
+                and p["measurement_type"] == _DEGRADATION_MEASUREMENT
+                for p in phenotypes
+            ),
+            detail="a labeled replicate carries one value, n = 1 and no dispersion",
+        )
+    )
+
+    _, rows = _sheet_records(_mirror_workbook(data_root), _DEGRADATION_SHEET)
+    blanks: dict[str, list[float]] = {}
+    released: list[tuple[tuple[Any, ...], float]] = []
+    for row in rows:
+        name = _FFA_NAMES[str(row["FFA"]).strip()]
+        value = float(row["Concentration (uM)"])
+        strain = str(row["Strain"]).strip()
+        if strain == BLANK_MEDIA:
+            blanks.setdefault(name, []).append(value)
+            continue
+        released.append(
+            (
+                (
+                    tuple(sorted(STRAIN_DELETIONS[strain])),
+                    name,
+                    str(row["Triplicate"]).strip(),
+                ),
+                value,
+            )
+        )
+    released_by_key = dict(released)
+    report.add(
+        l3_convention(
+            "the_reference_is_the_blank_media_mean_of_the_same_fatty_acid",
+            all(
+                set(record["reference"]["phenotype_reference"]["metabolite_level"])
+                == {key[1]}
+                and abs(
+                    record["reference"]["phenotype_reference"]["metabolite_level"][
+                        key[1]
+                    ]
+                    - statistics.fmean(blanks[key[1]])
+                )
+                <= 1e-9
+                and record["reference"]["phenotype_reference"]["n_replicates"]
+                == {key[1]: len(blanks[key[1]])}
+                for record, key in zip(records, keys, strict=True)
+            ),
+            detail="each record's reference is keyed by its own fatty acid and equals "
+            "the mean of the three Blank Media cultures re-read from the mirror",
+        )
+    )
+    report.add(
+        l3_convention(
+            "every_record_is_one_workbook_row",
+            sorted(keys) == sorted(released_by_key),
+            detail=f"{len(keys)} stored records against {len(released)} non-blank "
+            "Figure 2 rows, joined on deletions, fatty acid and replicate label",
+        )
+    )
+    report.add(
+        l4_cross_source(
+            (
+                (
+                    key,
+                    float(next(iter(p["metabolite_level"].values()))),
+                    released_by_key[key],
+                )
+                for key, p in zip(keys, phenotypes, strict=True)
+                if key in released_by_key
+            ),
+            tol=_L4_TOL,
+        ).model_copy(update={"name": "stored_level_is_the_mirror_workbook_cell"})
+    )
+    return report
+
+
+def verify_build(dataset_root: str, data_root: str, family: str) -> VerificationReport:
+    """Run one family's L0-L4 gate over a built tree and write the report.
+
+    ``family`` is ``"titer"`` or ``"degradation"``. The report is written to
+    ``<dataset_root>/preprocess/verification_report.json``.
+    """
+    from torchcell.verification.runners import load_records
+
+    records = [dict(record) for record in load_records(dataset_root)]
+    if family == "titer":
+        report = titer_report(records, data_root)
+    elif family == "degradation":
+        report = degradation_report(records, data_root)
+    else:
+        raise ValueError(f"unknown Valencia 2022 family {family!r}")
+    out = osp.join(dataset_root, "preprocess", "verification_report.json")
+    os.makedirs(osp.dirname(out), exist_ok=True)
+    with open(out, "w") as handle:
+        handle.write(report.model_dump_json(indent=2))
+    return report

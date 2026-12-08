@@ -100,6 +100,8 @@ from torchcell.adapters import (
     FluxBlank2005Adapter,
     FluxIshii2007Adapter,
     FluxLi2021Adapter,
+    FreeFattyAcidDegradationValencia2022Adapter,
+    FreeFattyAcidTiterValencia2022Adapter,
     GeneEssentialityBaba2006Adapter,
     GeneEssentialityGerdes2003Adapter,
     GeneEssentialityGoodall2018Adapter,
@@ -453,6 +455,10 @@ from torchcell.datasets.pputida.schmidt2025 import (
 from torchcell.datasets.pputida.thompson2019_valerolactam import (
     LactamGrowthRateThompson2019Dataset,
     ValerolactamTiterThompson2019Dataset,
+)
+from torchcell.datasets.pputida.valencia2022 import (
+    FreeFattyAcidDegradationValencia2022Dataset,
+    FreeFattyAcidTiterValencia2022Dataset,
 )
 from torchcell.datasets.pputida.werner2023 import BetaKetoadipateTiterWerner2023Dataset
 from torchcell.datasets.pputida.yunus2026 import (
@@ -982,6 +988,8 @@ dataset_adapter_map: dict[type, type] = {
     RelativeGrowthRateMohamed2020Dataset: RelativeGrowthRateMohamed2020Adapter,
     TaleGrowthRateMohamed2020Dataset: TaleGrowthRateMohamed2020Adapter,
     IndigoidineTiterBanerjee2020Dataset: IndigoidineTiterBanerjee2020Adapter,
+    FreeFattyAcidDegradationValencia2022Dataset: FreeFattyAcidDegradationValencia2022Adapter,
+    FreeFattyAcidTiterValencia2022Dataset: FreeFattyAcidTiterValencia2022Adapter,
 }
 
 #: The PRIVATE datasets' adapters (``torchcell/datasets/private_torchcell/``). A private

@@ -162,6 +162,8 @@ datasets:
   - EnvChemgenNichols2011Dataset
   - MorphologySilvis2021Dataset
   - IndigoidineTiterBanerjee2020Dataset
+  - FreeFattyAcidDegradationValencia2022Dataset
+  - FreeFattyAcidTiterValencia2022Dataset
   - PhosphositeIntensityPotel2018Dataset
   - ThreeHydroxyacidTiterSchmidt2025Dataset
   - RelativeGrowthRateMohamed2020Dataset

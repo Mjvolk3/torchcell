@@ -7528,6 +7528,22 @@ def _verify_schmidt_titer(dataset_root: str, data_root: str) -> VerificationRepo
     return schmidt2025.verify_build(dataset_root, data_root)
 
 
+def _verify_valencia_titer(dataset_root: str, data_root: str) -> VerificationReport:
+    """Valencia 2022 FFA and FAME titers: the shared titer gate and the workbook join."""
+    from torchcell.datasets.pputida import valencia2022
+
+    return valencia2022.verify_build(dataset_root, data_root, family="titer")
+
+
+def _verify_valencia_degradation(
+    dataset_root: str, data_root: str
+) -> VerificationReport:
+    """Valencia 2022 Figure 2 residual fatty acids, joined back to the workbook."""
+    from torchcell.datasets.pputida import valencia2022
+
+    return valencia2022.verify_build(dataset_root, data_root, family="degradation")
+
+
 def _verify_lim_proteome(dataset_root: str, data_root: str) -> VerificationReport:
     """Lim 2025 proteome: the shared protein gate, its containment and quote audits.
 
@@ -7603,6 +7619,11 @@ PRODUCT_TITER_DATASETS: dict[str, dict[str, Any]] = {
     "isoprenyl_acetate_titer_kang2026": {
         "root": "data/torchcell/isoprenyl_acetate_titer_kang2026",
         "verify": _verify_kang_titer,
+    },
+    "free_fatty_acid_titer_valencia2022": {
+        "root": "data/torchcell/free_fatty_acid_titer_valencia2022",
+        "verify": _verify_valencia_titer,
+        "expected_count": 2373,
     },
     "indigoidine_titer_banerjee2020": {
         "root": "data/torchcell/indigoidine_titer_banerjee2020",
@@ -7704,6 +7725,11 @@ BACTERIAL_METABOLITE_DATASETS: dict[str, dict[str, Any]] = {
     "exometabolite_brunk2016": {
         "root": "data/torchcell/exometabolite_brunk2016",
         "verify": _verify_brunk_exometabolite,
+    },
+    "free_fatty_acid_degradation_valencia2022": {
+        "root": "data/torchcell/free_fatty_acid_degradation_valencia2022",
+        "verify": _verify_valencia_degradation,
+        "expected_count": 108,
     },
     "metabolite_growth_menasalvas2025": {
         "root": "data/torchcell/metabolite_growth_menasalvas2025",

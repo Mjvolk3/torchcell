@@ -35,6 +35,7 @@ from torchcell.datamodels.schema import (
     ProductTiterExperiment,
     SampleUnit,
 )
+from torchcell.verification.runners import load_records
 
 DATA_ROOT = os.environ.get("DATA_ROOT", "")
 _MIRROR_XLSX = Path(DATA_ROOT, v.RAW_DIR_REL, v.RAW_XLSX_RELPATH) if DATA_ROOT else None
@@ -271,6 +272,19 @@ def test_synthetic_titer_build(
     exp = ProductTiterExperiment.model_validate(rec["experiment"])
     assert exp.phenotype.titer == 0.073
     assert exp.phenotype.titer_unit == ConcentrationUnit.g_per_l
+    report = v.verify_build(ds.root, str(synthetic_env), family="titer")
+    assert report.passed, report.summary()
+    assert osp.exists(osp.join(ds.preprocess_dir, "verification_report.json"))
+    by_name = {result.name: result for result in report.results}
+    assert by_name["stored_titer_is_the_mirror_workbook_cell"].details["n_overlap"] == 2
+    # a store that no longer matches the mirror's cells fails the join, not the count
+    records = [dict(record) for record in load_records(ds.root)]
+    records[0]["experiment"]["phenotype"]["titer"] += 0.5
+    tampered = v.titer_report(records, str(synthetic_env))
+    failed = {result.name for result in tampered.results if not result.passed}
+    assert failed == {"stored_titer_is_the_mirror_workbook_cell"}
+    with pytest.raises(ValueError, match="unknown Valencia 2022 family"):
+        v.verify_build(ds.root, str(synthetic_env), family="proteome")
 
 
 @requires_genome_tier
@@ -288,6 +302,18 @@ def test_synthetic_degradation_build(
     rec = ds[0]
     mex = MetaboliteExperiment.model_validate(rec["experiment"])
     assert list(mex.phenotype.metabolite_level.values())[0] in (184.0, 389.0)
+    ref = rec["reference"]["phenotype_reference"]
+    assert set(ref["metabolite_level"]) == set(mex.phenotype.metabolite_level)
+    report = v.verify_build(ds.root, str(synthetic_env), family="degradation")
+    assert report.passed, report.summary()
+    by_name = {result.name: result for result in report.results}
+    assert by_name["stored_level_is_the_mirror_workbook_cell"].details["n_overlap"] == 2
+    records = [dict(record) for record in load_records(ds.root)]
+    level = records[0]["experiment"]["phenotype"]["metabolite_level"]
+    level[next(iter(level))] += 1.0
+    tampered = v.degradation_report(records, str(synthetic_env))
+    failed = {result.name for result in tampered.results if not result.passed}
+    assert failed == {"stored_level_is_the_mirror_workbook_cell"}
 
 
 # --------------------------------------------------------------------------- #

@@ -580,6 +580,12 @@ from .tong2020_adapter import CarbonSourceTong2020Adapter as CarbonSourceTong202
 from .vaishnav2022_adapter import (
     PooledPromoterExpressionVaishnav2022Adapter as PooledPromoterExpressionVaishnav2022Adapter,
 )
+from .valencia2022_degradation_adapter import (
+    FreeFattyAcidDegradationValencia2022Adapter as FreeFattyAcidDegradationValencia2022Adapter,
+)
+from .valencia2022_titer_adapter import (
+    FreeFattyAcidTiterValencia2022Adapter as FreeFattyAcidTiterValencia2022Adapter,
+)
 from .valenti2025_fluorescence_adapter import (
     ProteinFluorescenceValenti2025Adapter as ProteinFluorescenceValenti2025Adapter,
 )
@@ -990,6 +996,8 @@ pputida_adapters = [
     "CrispriDifferentialProteomeYunus2026Adapter",
     "CrispriKnockdownYunus2026Adapter",
     "CrispriPanelProteomeYunus2026Adapter",
+    "FreeFattyAcidDegradationValencia2022Adapter",
+    "FreeFattyAcidTiterValencia2022Adapter",
     "IndigoidineTiterBanerjee2020Adapter",
     "IsoprenolTiterYunus2026Adapter",
     "RelativeGrowthRateMohamed2020Adapter",

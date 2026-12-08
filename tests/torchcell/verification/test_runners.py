@@ -3724,6 +3724,9 @@ def test_the_bioproduction_registries_name_every_landed_store() -> None:
         "three_hydroxyacid_titer_schmidt2025": (
             "data/torchcell/three_hydroxyacid_titer_schmidt2025"
         ),
+        "free_fatty_acid_titer_valencia2022": (
+            "data/torchcell/free_fatty_acid_titer_valencia2022"
+        ),
     }
     assert {
         name: spec["root"]
@@ -3761,6 +3764,9 @@ def test_the_bioproduction_registries_name_every_landed_store() -> None:
         ),
         "metabolite_production_menasalvas2025": (
             "data/torchcell/metabolite_production_menasalvas2025"
+        ),
+        "free_fatty_acid_degradation_valencia2022": (
+            "data/torchcell/free_fatty_acid_degradation_valencia2022"
         ),
     }
     # #770: the relative axis, a separate family because an absolute level and a ratio

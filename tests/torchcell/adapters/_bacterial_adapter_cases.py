@@ -87,6 +87,8 @@ from torchcell.adapters import (
     FitnessContrastBorchert2023Adapter,
     FluxIshii2007Adapter,
     FluxLi2021Adapter,
+    FreeFattyAcidDegradationValencia2022Adapter,
+    FreeFattyAcidTiterValencia2022Adapter,
     GeneEssentialityBaba2006Adapter,
     GeneEssentialityGerdes2003Adapter,
     GeneEssentialityGoodall2018Adapter,
@@ -335,6 +337,10 @@ from torchcell.datasets.pputida.schmidt2025 import (
 from torchcell.datasets.pputida.thompson2019_valerolactam import (
     LactamGrowthRateThompson2019Dataset,
     ValerolactamTiterThompson2019Dataset,
+)
+from torchcell.datasets.pputida.valencia2022 import (
+    FreeFattyAcidDegradationValencia2022Dataset,
+    FreeFattyAcidTiterValencia2022Dataset,
 )
 from torchcell.datasets.pputida.werner2023 import BetaKetoadipateTiterWerner2023Dataset
 from torchcell.datasets.pputida.yunus2026 import (
@@ -1271,6 +1277,20 @@ BACTERIAL: list[Bacterial] = [
         IndigoidineTiterBanerjee2020Dataset,
         TITER,
         crispr=True,
+    ),
+    _case(
+        FreeFattyAcidDegradationValencia2022Adapter,
+        "valencia2022_degradation",
+        "free_fatty_acid_degradation_valencia2022",
+        FreeFattyAcidDegradationValencia2022Dataset,
+        METABOLITE,
+    ),
+    _case(
+        FreeFattyAcidTiterValencia2022Adapter,
+        "valencia2022_titer",
+        "free_fatty_acid_titer_valencia2022",
+        FreeFattyAcidTiterValencia2022Dataset,
+        TITER,
     ),
     # Potel 2018 (#921): twelve wild-type W3110 records, one per released sample; the
     # two media differ by their carbon-source component, so no environment

@@ -110,6 +110,12 @@ from .thompson2019_valerolactam import (
 from .werner2023 import (
     BetaKetoadipateTiterWerner2023Dataset as BetaKetoadipateTiterWerner2023Dataset,
 )
+from .valencia2022 import (
+    FreeFattyAcidDegradationValencia2022Dataset as FreeFattyAcidDegradationValencia2022Dataset,
+)
+from .valencia2022 import (
+    FreeFattyAcidTiterValencia2022Dataset as FreeFattyAcidTiterValencia2022Dataset,
+)
 from .yunus2026 import CrispriArrayYunus2026Dataset as CrispriArrayYunus2026Dataset
 from .yunus2026 import (
     CrispriDifferentialProteomeYunus2026Dataset as CrispriDifferentialProteomeYunus2026Dataset,

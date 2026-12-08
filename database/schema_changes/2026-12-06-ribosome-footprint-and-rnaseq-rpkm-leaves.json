@@ -4,7 +4,7 @@
   "date": "2026-12-06",
   "pr": 1522,
   "author_kind": "agent",
-  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "base_commit": "abf7f7163e95e87af2279b7f5290e1045f424bd3",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
-      "fingerprint_after": "d4460411676ff5bfecfb754d2ad8dfa7e8f7fc14128578a05e251d339a0b3c58",
+      "fingerprint_before": "710535590226009747c89b458046b090a2cbd2ad00abacf7fedaff0361d179a8",
+      "fingerprint_after": "6e0e8388b62607b04256597d33fa59614591289e2f0ab8ab08e04e48095549dd",
       "impact": "stale",
       "reasons": [
         "gained members [\"'ribosome_footprint': RibosomeFootprintExperimentReference\", \"'rnaseq_rpkm_expression': RNASeqRPKMExpressionExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
-      "fingerprint_after": "f7bbdeb8513c01bdb4882bc96dd46f78449e270800222a4947f1d3f8588bd4ea",
+      "fingerprint_before": "629af472977d01dfe2fb88886faff33f0c754975a7705717b5018445359dc158",
+      "fingerprint_after": "d1088eda04f86a184a4c004289ad8d4e2fcf06959e6e45df6741b886ae952312",
       "impact": "stale",
       "reasons": [
         "gained members [\"'ribosome_footprint': RibosomeFootprintExperiment\", \"'rnaseq_rpkm_expression': RNASeqRPKMExpressionExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
-      "fingerprint_after": "b030301b41c6e45ab33f7e31d5d01a312441172a0beba8cf9d770873e3cd25e8",
+      "fingerprint_before": "ab4c29ee90f99583cb2e0ab5d5e18bb1103e87f4f107bcf6190b10bab2d80d84",
+      "fingerprint_after": "e05370360da10894acee57acab8ad0921778705c3d6c816fa58afb710071c3c9",
       "impact": "stale",
       "reasons": [
         "gained members ['RNASeqRPKMExpressionExperimentReference', 'RibosomeFootprintExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
-      "fingerprint_after": "a062eefdd1fdfc4bf7a54df55ad86ba15da4d2fef2490a698409160343826fd1",
+      "fingerprint_before": "cdd8a76ec3f4772af65fa0263da1b77b511395b936d660ffa6fb41d7da5950a9",
+      "fingerprint_after": "36af3bf2726c509de89731eeb5e233ab820ccea1c3f0e6154863bf7fce8f800a",
       "impact": "stale",
       "reasons": [
         "gained members ['RNASeqRPKMExpressionExperiment', 'RibosomeFootprintExperiment']"
@@ -65,8 +65,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
-      "fingerprint_after": "8bced1fc3eb51ea41b614af3d458666b9f66342e3255e1c5bc8d58665c423b2e",
+      "fingerprint_before": "a9b582de449c5af129b9ebb50189ab5fc9a11c7cb0043e636137ad9db87a57c0",
+      "fingerprint_after": "7d94b0782c2e9d12cc1462fd2e028cbde67744348331b1dae1b218a56b5a5f84",
       "impact": "stale",
       "reasons": [
         "gained members ['RNASeqRPKMExpressionPhenotype', 'RibosomeFootprintPhenotype']"

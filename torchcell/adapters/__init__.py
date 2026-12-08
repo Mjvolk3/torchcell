@@ -424,6 +424,12 @@ from .mutalik2020_adapter import (
 from .nadal_ribelles2025_adapter import (
     NadalRibellesPerturbSeq2025Adapter as NadalRibellesPerturbSeq2025Adapter,
 )
+from .newman2006_adapter import (
+    ProteinAbundanceNewman2006Adapter as ProteinAbundanceNewman2006Adapter,
+)
+from .newman2006_noise_adapter import (
+    ProteinNoiseNewman2006Adapter as ProteinNoiseNewman2006Adapter,
+)
 from .nguessan2025_adapter import Nguessan2025Adapter as Nguessan2025Adapter
 from .nichols2011_adapter import (
     EnvChemgenNichols2011Adapter as EnvChemgenNichols2011Adapter,
@@ -863,6 +869,11 @@ mira2010_adapters = ["EnvChemgenMira2010Adapter"]
 
 mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
 
+newman2006_adapters = [
+    "ProteinAbundanceNewman2006Adapter",
+    "ProteinNoiseNewman2006Adapter",
+]
+
 pereira2014_adapters = ["EnvChemgenPereira2014Adapter"]
 
 roy2018_adapters = ["Sec14GrowthRoy2018Adapter"]
@@ -1065,6 +1076,7 @@ __all__ = (
     + mavor2016_adapters
     + mira2010_adapters
     + mulleder2012_adapters
+    + newman2006_adapters
     + pereira2014_adapters
     + roy2018_adapters
     + smith2008_adapters

@@ -767,6 +767,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # valencia2022
         + 1  # Urbonaite 2021 yeastDrop-Seq single cells
         + 1  # ling2022
+        + 2  # newman2006
         + 1  # reyes2011
         + 1  # roy2018
     )
@@ -875,6 +876,8 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "Sec14GrowthRoy2018Dataset",
         "SegregantGrowthBloom2013Dataset",
         "DrugTreatmentDropSeqUrbonaite2021Dataset",
+        "ProteinAbundanceNewman2006Dataset",
+        "ProteinNoiseNewman2006Dataset",
         "RnaiToleranceCrook2016Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",

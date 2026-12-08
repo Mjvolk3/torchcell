@@ -396,6 +396,8 @@ def _pins_from_constants(
             m.SI_OCR: m.SI_OCR_SHA256,
         },
         "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
+        "ProteinAbundanceNewman2006Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
+        "ProteinNoiseNewman2006Dataset": lambda: {m.S1_FILENAME: m.S1_SHA256},
     }
     return by_class[cls.__name__]()
 

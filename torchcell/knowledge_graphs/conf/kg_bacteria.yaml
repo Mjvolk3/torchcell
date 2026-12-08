@@ -162,3 +162,4 @@ datasets:
   - EnvChemgenNichols2011Dataset
   - MorphologySilvis2021Dataset
   - PhosphositeIntensityPotel2018Dataset
+  - ThreeHydroxyacidTiterSchmidt2025Dataset

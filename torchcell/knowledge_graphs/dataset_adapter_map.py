@@ -256,6 +256,7 @@ from torchcell.adapters import (
     TargetedMetabolomeRapp2026Adapter,
     TcaMetaboliteTengolics2024Adapter,
     TfDeletionPseudobulkJackson2020Adapter,
+    ThreeHydroxyacidTiterSchmidt2025Adapter,
     TmfKuzmin2018Adapter,
     TmfKuzmin2020Adapter,
     TmiKuzmin2018Adapter,
@@ -437,6 +438,9 @@ from torchcell.datasets.pputida.menasalvas2025 import (
 from torchcell.datasets.pputida.royet2025 import (
     EnvMetalTnseqRoyet2025Dataset,
     GradedGeneEssentialityRoyet2025Dataset,
+)
+from torchcell.datasets.pputida.schmidt2025 import (
+    ThreeHydroxyacidTiterSchmidt2025Dataset,
 )
 from torchcell.datasets.pputida.thompson2019_valerolactam import (
     LactamGrowthRateThompson2019Dataset,
@@ -966,6 +970,7 @@ dataset_adapter_map: dict[type, type] = {
     IsoprenolTiterYunus2026Dataset: IsoprenolTiterYunus2026Adapter,
     BetaKetoadipateTiterWerner2023Dataset: BetaKetoadipateTiterWerner2023Adapter,
     CrispriPanelProteomeYunus2026Dataset: CrispriPanelProteomeYunus2026Adapter,
+    ThreeHydroxyacidTiterSchmidt2025Dataset: ThreeHydroxyacidTiterSchmidt2025Adapter,
 }
 
 #: The PRIVATE datasets' adapters (``torchcell/datasets/private_torchcell/``). A private

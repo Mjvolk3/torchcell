@@ -584,6 +584,7 @@ BACTERIAL_DATASETS = {
     "RnaseqLamoureux2023Dataset",
     "RnaseqPublicK12Lamoureux2023Dataset",
     "TargetedMetabolomeRapp2026Dataset",
+    "ThreeHydroxyacidTiterSchmidt2025Dataset",
     "TranscriptionFactorKnockoutChoe2019Dataset",
     "ValerolactamTiterThompson2019Dataset",
 }
@@ -749,6 +750,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # weinberg2016
         + 1  # xia2022
         + 1  # yofe2016
+        + 1  # schmidt2025
         + 1  # werner2023
     )
     served = {d.__name__ for d in dataset_adapter_map}

@@ -7434,6 +7434,13 @@ def _verify_thompson_valerolactam_titer(
     return thompson2019_valerolactam.verify_titer_build(dataset_root, data_root)
 
 
+def _verify_schmidt_titer(dataset_root: str, data_root: str) -> VerificationReport:
+    """Schmidt 2025: the three 3-hydroxyacid titers and their L4 join to the prose."""
+    from torchcell.datasets.pputida import schmidt2025
+
+    return schmidt2025.verify_build(dataset_root, data_root)
+
+
 def _verify_lim_proteome(dataset_root: str, data_root: str) -> VerificationReport:
     """Lim 2025 proteome: the shared protein gate, its containment and quote audits.
 
@@ -7522,6 +7529,10 @@ PRODUCT_TITER_DATASETS: dict[str, dict[str, Any]] = {
     "isoprenol_titer_yunus2026": {
         "root": "data/torchcell/isoprenol_titer_yunus2026",
         "verify": _verify_yunus_titer,
+    },
+    "three_hydroxyacid_titer_schmidt2025": {
+        "root": "data/torchcell/three_hydroxyacid_titer_schmidt2025",
+        "verify": _verify_schmidt_titer,
     },
     "valerolactam_titer_thompson2019": {
         "root": "data/torchcell/valerolactam_titer_thompson2019",

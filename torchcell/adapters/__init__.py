@@ -499,6 +499,9 @@ from .schmidt2016_srm_set1_adapter import (
 from .schmidt2016_srm_set2_adapter import (
     ProteomeSrmSet2Schmidt2016Adapter as ProteomeSrmSet2Schmidt2016Adapter,
 )
+from .schmidt2025_adapter import (
+    ThreeHydroxyacidTiterSchmidt2025Adapter as ThreeHydroxyacidTiterSchmidt2025Adapter,
+)
 from .segregant_growth_bloom2013_adapter import (
     SegregantGrowthBloom2013Adapter as SegregantGrowthBloom2013Adapter,
 )
@@ -979,6 +982,7 @@ pputida_adapters = [
     "CrispriKnockdownYunus2026Adapter",
     "CrispriPanelProteomeYunus2026Adapter",
     "IsoprenolTiterYunus2026Adapter",
+    "ThreeHydroxyacidTiterSchmidt2025Adapter",
 ]
 
 

@@ -86,6 +86,7 @@ def test_every_registered_bacterial_dataset_is_mapped_to_its_adapter() -> None:
         + 1  # #1178 Schmidt 2016 Table S8 per-culture intensities
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
+        + 1  # schmidt2025
         + 1  # silvis2021
         + 1  # werner2023
     )
@@ -133,6 +134,7 @@ def test_each_adapter_has_its_own_module() -> None:
         + 1  # #1178 Schmidt 2016 Table S8 per-culture intensities
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
+        + 1  # schmidt2025
         + 1  # silvis2021
         + 1  # werner2023
     )
@@ -183,6 +185,7 @@ def test_kg_bacteria_names_exactly_the_registered_bacterial_datasets() -> None:
         + 1  # #1178 Schmidt 2016 Table S8 per-culture intensities
         + 1  # #1178 Lim 2025 TALE lineages' initial growth rates
         + 1  # #1178 Fang 2025's per-replicate FFA titers
+        + 1  # schmidt2025
         + 1  # silvis2021
         + 1  # werner2023
     )

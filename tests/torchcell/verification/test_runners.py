@@ -3716,6 +3716,9 @@ def test_the_bioproduction_registries_name_every_landed_store() -> None:
         "beta_ketoadipate_titer_werner2023": (
             "data/torchcell/beta_ketoadipate_titer_werner2023"
         ),
+        "three_hydroxyacid_titer_schmidt2025": (
+            "data/torchcell/three_hydroxyacid_titer_schmidt2025"
+        ),
     }
     assert {
         name: spec["root"]

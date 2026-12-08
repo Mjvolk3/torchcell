@@ -76,8 +76,9 @@ import hashlib
 import logging
 import os
 import os.path as osp
+import re
 import shutil
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any, ClassVar, Literal
 
@@ -131,7 +132,14 @@ from torchcell.literature.manifest import (
     Manifest,
     ProcessingRecord,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.levels import (
+    l0_structural,
+    l1_count,
+    l2_value_fidelity,
+    l3_convention,
+    l4_cross_source,
+)
+from torchcell.verification.report import Provenance, VerificationReport
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1035,3 +1043,167 @@ class ThreeHydroxyacidTiterSchmidt2025Dataset(ExperimentDataset):
         raise NotImplementedError(
             "ThreeHydroxyacidTiterSchmidt2025Dataset writes its records in process()"
         )
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0 to L4)
+# --------------------------------------------------------------------------- #
+#: Each stored titer, keyed by the (product, perturbation count) its record carries,
+#: is traced back to the article-body sentence that states it numerically.
+_TITER_QUOTE_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*±\s*[0-9.]+\s*mg/L")
+
+
+def _row_titer_from_quote(quote: str) -> float:
+    """Re-read a row's titer out of the sentence it quotes, in mg/L."""
+    match = _TITER_QUOTE_RE.search(quote)
+    if match is None:
+        raise AssertionError(f"no 'N +/- M mg/L' figure in the quote: {quote!r}")
+    return float(match.group(1))
+
+
+def _results_prose_l4(records: Sequence[dict[str, Any]], data_root: str | None) -> Any:
+    """L4: the stored titers re-derived from the pinned paper.md Results sentences.
+
+    This is a genuine cross-source join: the number stored in LMDB is matched to its
+    record's released sentence, which is then re-read verbatim out of the sha256-pinned
+    article-body OCR and its ``N +/- M mg/L`` figure extracted independently. A stored
+    titer that does not equal the figure its own source sentence states is a mismatch.
+    """
+    library = library_mirror_dir(data_root)
+    paper_path = library / PAPER_MD
+    digest = _sha256(paper_path)
+    if digest != PAPER_MD_SHA256:
+        raise RuntimeError(
+            f"{paper_path} hashes {digest}, not the pinned {PAPER_MD_SHA256}; the OCR "
+            "mirror moved and L4 cannot trust it"
+        )
+    text = paper_path.read_text(encoding="utf-8")
+    by_shape = {
+        (row.product_name, len(strain_genotype(row.acdh_deletions))): row
+        for row in TITER_ROWS
+    }
+    shared: list[tuple[Any, float, float]] = []
+    for record in records:
+        experiment = record["experiment"]
+        phenotype = experiment["phenotype"]
+        shape = (
+            phenotype["product"]["name"],
+            len(experiment["genotype"]["perturbations"]),
+        )
+        row = by_shape[shape]
+        if row.quote not in text:
+            raise AssertionError(
+                f"the row {row.key} sentence is not verbatim in the pinned paper.md"
+            )
+        shared.append(
+            (row.key, float(phenotype["titer"]), _row_titer_from_quote(row.quote))
+        )
+    if len(shared) != len(TITER_ROWS):
+        raise AssertionError(
+            f"{len(shared)} records for {len(TITER_ROWS)} stated titers"
+        )
+    return l4_cross_source(shared, tol=1e-9).model_copy(
+        update={"name": "stored_titer_vs_results_prose"}
+    )
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """Run L0 to L4 over the built titer tree and write its report.
+
+    There is no ``run_product_titer`` runner in this module, so the levels are assembled
+    here as the sibling Kang 2026 and Thompson 2019 loaders do. L4 re-reads the pinned
+    article-body OCR and joins each stored titer back to the Results sentence that states
+    it, which is the only release these numbers have (the figures have no source-data
+    file).
+    """
+    from torchcell.verification.runners import load_records
+
+    records = load_records(dataset_root)
+    experiments = [record["experiment"] for record in records]
+    phenotypes = [exp["phenotype"] for exp in experiments]
+    report = VerificationReport(
+        dataset_name=ThreeHydroxyacidTiterSchmidt2025Dataset.__name__,
+        provenance=Provenance(
+            source_uri=PAPER_MD,
+            citation_key=CITATION_KEY,
+            sha256=PAPER_MD_SHA256,
+            method=(
+                "single-product 3-hydroxyacid titer in mg/L by LC-MS, stored verbatim "
+                "as ug/mL: the three titers the article body states numerically, each a "
+                "sourced constant quoting the pinned paper.md OCR"
+            ),
+            page=_RESULTS_MEDIA,
+            retrieved=OCR_RETRIEVED_AT,
+        ),
+    )
+    report.add(l0_structural(experiments, ProductTiterExperiment.model_validate))
+    report.add(l1_count(len(records), EXPECTED_RECORDS))
+    report.add(l2_value_fidelity([p["titer"] for p in phenotypes], minimum=0.0))
+    report.add(
+        l3_convention(
+            "titer_unit_is_the_sources_mg_per_l_as_ug_per_ml",
+            all(
+                p["titer_unit"] == ConcentrationUnit.ug_per_ml.value for p in phenotypes
+            ),
+            detail="1 mg/L == 1 ug/mL exactly, so the released number is stored verbatim",
+        )
+    )
+    report.add(
+        l3_convention(
+            "every_uncertainty_is_a_released_sample_sd_over_three_replicates",
+            all(
+                p["titer_uncertainty"] is not None
+                and p["titer_uncertainty_type"] == UncertaintyType.sample_sd.value
+                and p["n_samples"] == N_REPLICATES
+                and p["sample_unit"] == SampleUnit.biological_replicate.value
+                for p in phenotypes
+            ),
+            detail="each stated titer prints a +- number over n = 3 biological "
+            "replicates (Figs. 1 and 4 captions)",
+        )
+    )
+    report.add(
+        l3_convention(
+            "yield_and_productivity_are_typed_gaps_not_guesses",
+            all(
+                {
+                    "product_yield",
+                    "product_yield_unit",
+                    "productivity",
+                    "productivity_unit",
+                }
+                <= {gap["field"] for gap in p["provenance_gaps"]}
+                for p in phenotypes
+            ),
+            detail="no yield on substrate and no volumetric productivity is released "
+            "for any strain or condition",
+        )
+    )
+    report.add(
+        l3_convention(
+            "every_genotype_carries_the_lippks_and_two_chassis_deletions",
+            all(
+                sum(
+                    1
+                    for pert in exp["genotype"]["perturbations"]
+                    if pert["perturbation_type"] == "heterologous_pathway"
+                )
+                == 1
+                and sum(
+                    1
+                    for pert in exp["genotype"]["perturbations"]
+                    if pert["perturbation_type"] == "deletion"
+                )
+                >= 2
+                for exp in experiments
+            ),
+            detail="the AnsM8-AT LipPKS is one chromosomally integrated heterologous "
+            "perturbation; the two attB-cassette chassis deletions carry forward",
+        )
+    )
+    report.add(_results_prose_l4(records, data_root))
+    out = osp.join(dataset_root, "preprocess", "verification_report.json")
+    os.makedirs(osp.dirname(out), exist_ok=True)
+    with open(out, "w") as handle:
+        handle.write(report.model_dump_json(indent=2))
+    return report

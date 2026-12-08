@@ -163,6 +163,7 @@ from torchcell.adapters import (
     RnaseqPublicK12Lamoureux2023Adapter,
     TaleGrowthRateLim2025Adapter,
     TargetedMetabolomeRapp2026Adapter,
+    ThreeHydroxyacidTiterSchmidt2025Adapter,
     TranscriptionFactorKnockoutChoe2019Adapter,
     ValerolactamTiterThompson2019Adapter,
 )
@@ -319,6 +320,9 @@ from torchcell.datasets.pputida.menasalvas2025 import (
 from torchcell.datasets.pputida.royet2025 import (
     EnvMetalTnseqRoyet2025Dataset,
     GradedGeneEssentialityRoyet2025Dataset,
+)
+from torchcell.datasets.pputida.schmidt2025 import (
+    ThreeHydroxyacidTiterSchmidt2025Dataset,
 )
 from torchcell.datasets.pputida.thompson2019_valerolactam import (
     LactamGrowthRateThompson2019Dataset,
@@ -1263,6 +1267,13 @@ BACTERIAL: list[Bacterial] = [
         PHOSPHOSITE,
         perturbation=False,
         env_perturbation=False,
+    ),
+    _case(
+        ThreeHydroxyacidTiterSchmidt2025Adapter,
+        "schmidt2025",
+        "three_hydroxyacid_titer_schmidt2025",
+        ThreeHydroxyacidTiterSchmidt2025Dataset,
+        TITER,
     ),
 ]
 IDS = [b.case.adapter_cls.__name__ for b in BACTERIAL]

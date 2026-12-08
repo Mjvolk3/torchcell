@@ -89,6 +89,9 @@ from .menasalvas2025 import (
     IsoprenolSelectionMenasalvas2025Dataset as IsoprenolSelectionMenasalvas2025Dataset,
 )
 from .royet2025 import EnvMetalTnseqRoyet2025Dataset as EnvMetalTnseqRoyet2025Dataset
+from .schmidt2025 import (
+    ThreeHydroxyacidTiterSchmidt2025Dataset as ThreeHydroxyacidTiterSchmidt2025Dataset,
+)
 from .thompson2019_valerolactam import (
     LactamGrowthRateThompson2019Dataset as LactamGrowthRateThompson2019Dataset,
 )

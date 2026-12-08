@@ -72,3 +72,11 @@ Four stores built under slurm with `--retire-existing --verify` (jobs 8816-8820)
 | L4 | current_genome_genes | no (finding) | 2 systematic names are absent from the current genome over 176 records: Crp x24, gfp x176 |
 
 Gate options added to make the shared rules fit this release: a declared readout set for the growth store (rate and optical density), a zero dispersion allowed when the value itself is 0 (no growth), the reference key rule counting typed-gap metabolites, and an optional same-time reference rule for a first-time-point time course.
+
+## 2026.12.07 - Independent review: released SDs stored
+
+Recount from the raw workbooks (openpyxl, independent of the loader): EV3-1 64 x 26 = 1664, EV3-4 64 x 6 = 384, EV3-5 3 promoters x 2 strains x 12 doses = 72, EV3-6 3 x 12 = 36 (the wild-type columns are the EV3-1 reprint the sheet names), EV5-1 64 x 54 = 3456: 5612 promoter records. EV6-1 35 absolute metabolites x 23 = 805 cells, 10 marked -1: 795 values; EV6-2 12 relative-only metabolites x 23 = 276, 2 marked -1: 274 values; 23 records each. Growth 26 + 6 + 24 + 12 + 23 + 54 + 54 = 199. Stored counts equal these in every store (jobs 8822, 8823 rebuilt with `--retire-existing --verify`; the metabolite stores were unchanged).
+
+Fixed: the SD blocks of EV3-1 and EV3-4 were left out as derivable, with a typed gap saying no dispersion was printed. They are the authors' released uncertainty (Appendix Figure S4, "Error denote standard deviation"), so each is now the record's `sample_sd`: n = 2 for EV3-1 conditions 1-9 (576 records), n = 1, the conservative lower end, for the other 17 conditions and the six stress conditions (1472 records). With the diauxic SDs (3456, n = 3) that is 5504 records with an uncertainty; the 108 cAMP and Crp-carbon records have none in the release.
+
+Fixed: the `uncertainty_sanity` exemption for a value of 0 with an SD of 0 applied to every store; it is now opt-in (`zero_dispersion_at_zero_value`) and on only for the growth store.

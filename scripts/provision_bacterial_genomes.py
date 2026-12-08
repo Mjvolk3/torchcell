@@ -23,6 +23,9 @@ ontology, plus the E. coli B REL606 set the Caglar 2017 row needs:
   which no other set needs, because the GCA report still names the 2006 RefSeq release.
   The GCA flat file carries NO ``locus_tag``, so this set is deposited but is not yet
   readable by ``BacterialGenome`` (``torchcell/datasets/ecoli/teteneva2024.py``).
+- ``ecoli_B_BL21-DE3_ASM2266v1``: NCBI GCA_000022665.2 and GCF_000022665.1 with the
+  RefSeq GAF, the Jeong 2009 assembly (CP001509.3, ``ECD_`` locus tags), for the Fang 2021
+  and Jones 2015 rows whose host is BL21(DE3). Deposited; no genome class reads it yet.
 
 ``--set`` (repeatable) provisions only the named sets; without it every set is
 provisioned. A set whose manifest already exists in the tier stops the run, so adding a
@@ -76,6 +79,7 @@ from torchcell.literature.manifest import (
 )
 from torchcell.literature.retrieve import RETRIEVERS
 from torchcell.sequence.genome.registry import (
+    ECOLI_B_BL21_DE3,
     ECOLI_B_REL606,
     ECOLI_K12_BW25113,
     ECOLI_K12_MG1655,
@@ -315,6 +319,45 @@ PLAN_DIGESTS: dict[str, tuple[int, str]] = {
         1200,
         "98015272fe4acd3171174109f666137bd310885f580100e11c2ed1ae132b8c1c",
     ),
+    # E. coli B BL21(DE3) (ASM2266v1), measured on 2026-12-07 for the Fang 2021 and
+    # Jones 2015 rows, whose G2 named BL21. Every md5 below was matched against the
+    # directory's own md5checksums.txt on retrieval.
+    "GCA_000022665.2_ASM2266v1_genomic.gbff.gz": (
+        3233358,
+        "88c19144417f52e7ae0fa44ab293c888ef5a6b9bb94020c464334544dc3127e1",
+    ),
+    "GCA_000022665.2_ASM2266v1_genomic.fna.gz": (
+        1354563,
+        "7033cf3db794f591941eba314e3b52e88197f73800a2890140c2a323eb0b04d0",
+    ),
+    "GCA_000022665.2_ASM2266v1_genomic.gff.gz": (
+        298946,
+        "3c78335b7554ba73964c0c8361c310963544467dd71e3284d427565435bbe0e2",
+    ),
+    "GCA_000022665.2_ASM2266v1_protein.faa.gz": (
+        896883,
+        "463dfa6f7899bb4309eaa718dca10f2cd2f3f9cc55c1f8d4feeee506ad5d9dfd",
+    ),
+    "GCA_000022665.2_ASM2266v1_feature_table.txt.gz": (
+        195625,
+        "d65d20d78b92512c1de5f71bf3778f72448481413b1f706c8e05d6762caec929",
+    ),
+    "GCA_000022665.2_ASM2266v1_assembly_report.txt": (
+        1193,
+        "fc305cf924d083fc7a6687ffe4333c0f8946d5813f4490b4eb16d2d31a38f051",
+    ),
+    "GCF_000022665.1_ASM2266v1_genomic.gbff.gz": (
+        3376964,
+        "e4e7329a8f1dfca4c13387363aacf146bbb2fca9f186d627ec9b5449a11e1264",
+    ),
+    "GCF_000022665.1_ASM2266v1_genomic.gff.gz": (
+        429040,
+        "5aa6ae370caedc3f970a81e7c1089a5b59cc58dc9982dcc7dc5b31e9b1f70733",
+    ),
+    "GCF_000022665.1_ASM2266v1_gene_ontology.gaf.gz": (
+        155348,
+        "462ab5ee6de688fc4fafa4442e9e6070091e862a91ca6df7ed3b854f00048bd0",
+    ),
 }
 
 #: Header keys worth recording from the annotation and ontology files themselves.
@@ -383,7 +426,7 @@ def ncbi_members(name: str, suffixes: dict[str, str]) -> list[MemberSpec]:
 
 
 def set_specs() -> list[SetSpec]:
-    """The four sets of plan section 1, then REL606 and W3110, in deposit order."""
+    """The sets in deposit order: plan section 1, then REL606, W3110, BL21(DE3)."""
     go_ref = (
         f"The GO ontology is pinned by set id {GO_RELEASE_20260805} (go-basic.obo), "
         "not copied here."
@@ -393,6 +436,7 @@ def set_specs() -> list[SetSpec]:
     kt_gca, kt_gcf = "GCA_000007565.2_ASM756v2", "GCF_000007565.2_ASM756v2"
     rel_gca, rel_gcf = "GCA_000017985.1_ASM1798v1", "GCF_000017985.1_ASM1798v1"
     w3110_gca, w3110_gcf = "GCA_000010245.1_ASM1024v1", "GCF_000010245.2_ASM1024v1"
+    bl21_gca, bl21_gcf = "GCA_000022665.2_ASM2266v1", "GCF_000022665.1_ASM2266v1"
     ecoli_gaf = f"{GO_RELEASE_URL}/annotations/gaf/ECOLI-uniprot.gaf.gz"
     kt_goa = f"{EBI_GOA_PROTEOMES}/109.P_putida_KT2440.goa"
     gaf_with_refseq = {**GCF_SUFFIXES, NCBI_GAF_SUFFIX: ROLE_ANNOTATION}
@@ -548,6 +592,43 @@ def set_specs() -> list[SetSpec]:
                 "(GCF_000010245.1, RefSeq-Accn AC_000091.1) while the current RefSeq "
                 "release is GCF_000010245.2 (RefSeq-Accn NC_007779.1), so the "
                 "accession PAIR can only be read off the GCF report. " + go_ref
+            ),
+        ),
+        SetSpec(
+            assembly_set=ECOLI_B_BL21_DE3,
+            organism="Escherichia coli",
+            strain_or_population="B BL21(DE3)",
+            source="NCBI",
+            release="ASM2266v1",
+            source_url=ncbi_dir(bl21_gca),
+            members=[
+                *ncbi_members(bl21_gca, GCA_SUFFIXES),
+                *ncbi_members(bl21_gcf, gaf_with_refseq),
+            ],
+            notes=(
+                "E. coli B BL21(DE3), the KRIBB assembly whose GenBank record cites "
+                "Jeong et al. 2009, 'Genome sequences of Escherichia coli B strains "
+                "REL606 and BL21(DE3)', J. Mol. Biol. 394 (4), 644-652, PMID "
+                "19786035, as REFERENCE 1, with the comment 'Bacteria available from "
+                "F. William Studier'. A B strain with the DE3 insertion (the GCA flat "
+                "file annotates a 'T7 DNA-directed RNA polymerase' CDS), so neither "
+                "REL606 nor a K-12 set is its genome. Three other complete "
+                "annotated BL21(DE3) assemblies exist on NCBI (GCF_000009565.1 "
+                "ASM956v1, AM946981.2; GCF_013167015.1 ASM1316701v1, CP053602.1; "
+                "GCF_019754155.1 ASM1975415v1, CP081489.1) and are not deposited. "
+                "GenBank (GCA) and RefSeq (GCF) annotations of one sequence, "
+                "CP001509.3 / NC_012971.2; the GCA and GCF assembly reports are "
+                "byte-identical, so the report is deposited once, from GCA. GCA "
+                "carries the ECD_ locus tags the papers report (ECD_NNNNN, ECD_tNNNNN, "
+                "ECD_rNNNNN, ECD_nNNNNN); GCF retags to ECD_RS with old_locus_tag. "
+                "The FASTA is deposited once, from GCA. GO (measured 2026-12-07): the "
+                "RefSeq GFF carries 2,302 rows with an inline Ontology_term, and "
+                "NCBI's GAF (5,140 rows, every one keyed on a WP_ protein, no locus "
+                "tag) is a member because the GCF listing names it. Whether an EBI "
+                "GOA proteome file covers taxon 469008 was not checked (ftp.ebi.ac.uk "
+                "refused the connection that day), and which GO source a loader reads "
+                "is not decided here. Deposited but not yet read by a genome class "
+                "and not in the schema's BacterialAssemblySet vocabulary. " + go_ref
             ),
         ),
     ]

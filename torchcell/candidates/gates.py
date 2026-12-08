@@ -94,6 +94,7 @@ from torchcell.literature.manifest import (
     scan_mirror,
 )
 from torchcell.sequence.genome.registry import (
+    ECOLI_B_BL21_DE3,
     ECOLI_B_REL606,
     ECOLI_K12_BW25113,
     ECOLI_K12_MG1655,
@@ -435,7 +436,22 @@ HOSTS: Final[tuple[HostToken, ...]] = (
         pattern=r"\bKT2440\b",
         assembly_set=PPUTIDA_KT2440,
     ),
-    HostToken(name="BL21", organism="E. coli", pattern=r"\bBL21\b", assembly_set=None),
+    # BL21(DE3) written as such ("BL21(DE3)", "BL21 (DE3)", "BL21-DE3") resolves to the
+    # Jeong 2009 assembly. Any other BL21 name ("BL21", "BL21-AI", "BL21-trxB(DE3)",
+    # "BL21 Star (DE3)") stays on the BL21 token with no set: a derivative is not mapped
+    # onto the BL21(DE3) assembly without a strain ruling from the owner.
+    HostToken(
+        name="BL21(DE3)",
+        organism="E. coli",
+        pattern=r"\bBL21\s*(?:\(DE3\)|-DE3\b)",
+        assembly_set=ECOLI_B_BL21_DE3,
+    ),
+    HostToken(
+        name="BL21",
+        organism="E. coli",
+        pattern=r"\bBL21\b(?!\s*(?:\(DE3\)|-DE3\b))",
+        assembly_set=None,
+    ),
     HostToken(name="DH1", organism="E. coli", pattern=r"\bDH1\b", assembly_set=None),
     HostToken(
         name="DH5alpha",
@@ -577,6 +593,10 @@ ANNOTATED_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
         HALE2024_3S_VARIANTS,
         # FASTA with its GFF in the deposit.
         PKUDRIAVZEVII_SD108,
+        # NCBI deposit, GCA_000022665.2 fna.gz with gff.gz (and the GCF gff.gz),
+        # checked on disk 2026-12-07. No genome class reads it yet, so a host naming
+        # it is not ingestible.
+        ECOLI_B_BL21_DE3,
     )
 )
 

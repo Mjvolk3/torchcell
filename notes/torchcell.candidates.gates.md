@@ -48,3 +48,16 @@ A second crash on the same scan is a data defect, not this function's: `torchcel
 ## 2026.10.12 - G2 checks the background, not the records
 
 G2 asks one question of a candidate: does the strain BACKGROUND it names resolve to a genomes-tier assembly (`assembly_set`), or, for a segregant panel, to a declared probabilistic representation over its parents (`haplotype_mosaic`)? It is run once per candidate row and is not a per-record gate. Owner, 2026-10-12: "the genome is separate.. it doesn't gate anything... we do that at modeling time if it is an issue." Once a dataset is admitted, no record is dropped, refused or failed because a released gene name or position disagrees with that assembly; that comparison is a `report`-class verification finding ([[torchcell.verification.report]]). Only the docstrings of `gates.py` changed.
+
+## 2026.12.07 - BL21(DE3) host token
+
+`HOSTS` gains a `BL21(DE3)` token (pattern `\bBL21\s*(?:\(DE3\)|-DE3\b)`, so "BL21(DE3)",
+"BL21 (DE3)" and "BL21-DE3") pinned to `ecoli_B_BL21-DE3_ASM2266v1`, and the `BL21` token
+no longer matches a name it covers (negative lookahead). Any other BL21 name stays on `BL21`
+with no set ("BL21-trxB(DE3)", "BL21 Star (DE3)") or matches no token ("BL21star(DE3)"):
+a derivative is not mapped onto the BL21(DE3) assembly without the owner's strain ruling.
+The set joins `ANNOTATED_ASSEMBLY_SETS` (FASTA and GFF on disk) but not
+`READABLE_ASSEMBLY_SETS` (no genome class), so a BL21(DE3) host is `resolvable_not_ingestible`.
+Run read-only on 2026-12-07: Fang 2021 with `--host "BL21(DE3)"` moves from
+`blocked:provision` to `blocked:ingest`; Jones 2015 with `--host "BL21star(DE3)"` stays
+`blocked:provision`. The `HOSTS` table is the owner's; this change awaits approval.

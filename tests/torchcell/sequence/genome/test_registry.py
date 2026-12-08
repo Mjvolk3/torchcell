@@ -17,6 +17,9 @@ bytes. Expected values, derived from the source: every resolved path is
 pinned to their literal strings, and each one is exercised against its own tmp tier
 holding one fake member named like the real deposit (``<filename>`` plus a newline as the
 bytes), so no test reads the deposited tier or touches the network.
+
+2026.12.07. ``ecoli_B_BL21-DE3_ASM2266v1`` (the Jeong 2009 BL21(DE3) assembly) joins the
+pinned ids and the per-set cases, with one fake GCA GFF member.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ from torchcell.literature.manifest import ArtifactRecord
 from torchcell.sequence.genome.registry import (
     BW25113_BACKGROUND_GENOTYPE,
     BW25113_BACKGROUND_LESIONS,
+    ECOLI_B_BL21_DE3,
     ECOLI_B_REL606,
     ECOLI_K12_BW25113,
     ECOLI_K12_MG1655,
@@ -310,6 +314,7 @@ BACTERIAL_MEMBERS = [
     (ECOLI_K12_BW25113, "GCA_000750555.1_ASM75055v1_genomic.fna.gz", ROLE_SEQUENCE),
     (PPUTIDA_KT2440, "109.P_putida_KT2440.goa", ROLE_ANNOTATION),
     (ECOLI_K12_W3110, "GCF_000010245.2_ASM1024v1_assembly_report.txt", ROLE_INDEX),
+    (ECOLI_B_BL21_DE3, "GCA_000022665.2_ASM2266v1_genomic.gff.gz", ROLE_ANNOTATION),
     (GO_RELEASE_20260805, "go-basic.obo", ROLE_ONTOLOGY),
 ]
 
@@ -347,6 +352,7 @@ def test_bacterial_set_ids_are_the_deposited_directory_names() -> None:
     assert PPUTIDA_KT2440 == "pputida_KT2440_ASM756v2"
     assert ECOLI_B_REL606 == "ecoli_B_REL606_ASM1798v1"
     assert ECOLI_K12_W3110 == "ecoli_K12_W3110_ASM1024v1"
+    assert ECOLI_B_BL21_DE3 == "ecoli_B_BL21-DE3_ASM2266v1"
     assert GO_RELEASE_20260805 == "go_release_2026-08-05"
     assert ROLE_ONTOLOGY == "ontology"
 

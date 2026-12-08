@@ -12046,6 +12046,202 @@
 
 
 <span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># --- begin urbonaite2021: Drop-seq single-cell UMI counts ---</span>
+<span class="c1">#</span>
+<span class="c1"># Urbonaite 2021 (Commun Biol 4:822, doi 10.1038/s42003-021-02320-w) profiles BY4741</span>
+<span class="c1"># cells grown with DMSO, mycophenolic acid, guanine, or both, by yeastDrop-Seq: "a</span>
+<span class="c1"># yeast-optimized table-top scRNA-seq technology based on the original Drop-Seq</span>
+<span class="c1"># platform". ``SingleCellExpressionPhenotype`` is the 10x Chromium 3' leaf and holds one</span>
+<span class="c1"># tag; its docstring and the schema-change policy (Rule 6, case 2) place a non-10x</span>
+<span class="c1"># single-cell UMI platform in a sibling leaf under the same parent. The leaf below is</span>
+<span class="c1"># that sibling: UMI counts per feature against a pinned feature universe, the cells'</span>
+<span class="c1"># bead barcodes, libraries and totals. Its label field is ``dropseq_umi_count``, its own</span>
+<span class="c1"># name, so the graph node class maps to this leaf alone (the phenotype &lt;-&gt; node class</span>
+<span class="c1"># bijection is read off the property names) and a label vocabulary never mixes the two</span>
+<span class="c1"># platforms' counts; the other fields keep the 10x leaf's names. It does not carry the</span>
+<span class="c1"># 10x leaf's two</span>
+<span class="c1"># source-specific value-or-gap fields (``marker_umi_count``,</span>
+<span class="c1"># ``cell_cycle_stage_counts``): no Drop-seq release held here counts a cassette</span>
+<span class="c1"># transcript or labels a stage, and a field that could only ever be a gap states</span>
+<span class="c1"># nothing. The experiment pair is the wild-type-under-treatment design: a gene-keyed</span>
+<span class="c1"># ``Genotype`` (empty for the unperturbed background), the background on a</span>
+<span class="c1"># ``StrainReferenceGenome`` and the culture on a ``CultureEnvironment``.</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DropSeqExpressionPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Drop-seq single-cell RNA-seq UMI counts per feature, over one or more cells.</span>
+
+<span class="sd">    The sibling of ``SingleCellExpressionPhenotype`` for the Drop-seq platform (Macosko</span>
+<span class="sd">    2015: a cell and a barcoded bead co-encapsulated in a nanoliter droplet, the bead's</span>
+<span class="sd">    primers carrying a cell barcode and a UMI). ``n_cells`` is how many cells the counts</span>
+<span class="sd">    are summed over: 1 for a single cell, more for a pooled reference.</span>
+
+<span class="sd">    ``dropseq_umi_count`` holds every feature with a NONZERO count, keyed by the feature name</span>
+<span class="sd">    the release gives. The quantified feature universe is pinned by ``n_features`` and</span>
+<span class="sd">    ``feature_universe_sha256`` (sha256 of the sorted feature names joined by</span>
+<span class="sd">    newlines), so a feature of that universe that is not a key had zero UMIs in these</span>
+<span class="sd">    cells.</span>
+
+<span class="sd">    ``total_umis`` is the UMI total over every feature of the release's count matrix</span>
+<span class="sd">    in these cells, never smaller than the stored counts and equal to them when the</span>
+<span class="sd">    universe is the release's every feature. ``cell_barcodes``, ``cell_libraries`` and</span>
+<span class="sd">    ``cell_total_umis`` say which cells were summed: each cell's bead barcode as</span>
+<span class="sd">    released, the library (the source's sample) it was captured in, and its own UMI</span>
+<span class="sd">    total, aligned and in release order. The (library, barcode) pair identifies a</span>
+<span class="sd">    cell; the per-cell totals sum to ``total_umis``. ``library_cell_counts`` is the</span>
+<span class="sd">    count of ``cell_libraries``.</span>
+
+<span class="sd">    ``measurement_type`` is the leaf's one assay tag, ``dropseq_umi_count``, the same</span>
+<span class="sd">    word as the label field. A comparison with the 10x leaf's ``umi_count`` is an</span>
+<span class="sd">    explicit conversion between two platforms, never a second tag on either leaf.</span>
+
+<span class="sd">    Provenance: Urbonaite et al. 2021, Commun Biol. See</span>
+<span class="sd">    ``[[torchcell.datasets.scerevisiae.urbonaite2021]]``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"node"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"dropseq_umi_count"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">dropseq_umi_count</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"SortedDict of per-feature UMI counts summed over the n_cells cells; only "</span>
+            <span class="s2">"nonzero counts are keys, a pinned-universe feature that is not a key had 0"</span>
+        <span class="p">),</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">total_umis</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"UMI total over every feature of the release's count matrix in the "</span>
+            <span class="s2">"cells; never smaller than the stored dropseq_umi_count"</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">n_features</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"size of the quantified feature universe the counts are taken over"</span>
+    <span class="p">)</span>
+    <span class="n">feature_universe_sha256</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"sha256 of the sorted feature names of that universe, newline-joined"</span>
+    <span class="p">)</span>
+    <span class="n">n_cells</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"number of cells the counts are summed over"</span><span class="p">)</span>
+    <span class="n">library_cell_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"cells per library (the source's sample); sums to n_cells and "</span>
+        <span class="s2">"equals the count of cell_libraries"</span>
+    <span class="p">)</span>
+    <span class="n">cell_barcodes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the summed cells' bead barcodes as released, in release order; "</span>
+        <span class="s2">"unique within a library"</span><span class="p">,</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">cell_libraries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"each summed cell's library, aligned with cell_barcodes; the "</span>
+        <span class="s2">"(library, barcode) pair identifies the cell"</span><span class="p">,</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">cell_total_umis</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"per-cell UMI totals over every feature of the release's count "</span>
+        <span class="s2">"matrix, aligned with cell_barcodes; sums to total_umis"</span><span class="p">,</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">measurement_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dropseq_umi_count"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"dropseq_umi_count"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the leaf's one assay tag: Drop-seq single-cell RNA-seq UMI counts "</span>
+        <span class="s2">"per feature"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Summary repr instead of dumping the per-feature dict."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"DropSeqExpressionPhenotype(features=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dropseq_umi_count</span><span class="p">)</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"total_umis=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">total_umis</span><span class="si">}</span><span class="s2">, n_cells=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"dropseq_umi_count"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convert_and_validate_umi_count</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>  <span class="c1"># raw pre-validation input</span>
+<span class="w">        </span><span class="sd">"""Coerce to a SortedDict; refuse empty input and any count that is not &gt;= 1."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"dropseq_umi_count must be a per-feature dict, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">v</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"dropseq_umi_count cannot be empty"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">SortedDict</span><span class="p">):</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">v</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"dropseq_umi_count for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be a positive integer (zeros are "</span>
+                    <span class="sa">f</span><span class="s2">"omitted, not stored), got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_totals</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"DropSeqExpressionPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Totals, the library partition, per-cell lists and the universe pin agree."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_cells must be a positive integer, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">stored</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dropseq_umi_count</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">total_umis</span> <span class="o">&lt;</span> <span class="n">stored</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"total_umis </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">total_umis</span><span class="si">}</span><span class="s2"> is smaller than the stored counts "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stored</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_features</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dropseq_umi_count</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"n_features </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_features</span><span class="si">}</span><span class="s2"> is smaller than the </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dropseq_umi_count</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
+                <span class="s2">"keyed features"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[0-9a-f]</span><span class="si">{64}</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature_universe_sha256</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"feature_universe_sha256 must be 64 lowercase hex digits"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">n</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">library_cell_counts</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"library_cell_counts holds a non-positive count"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">list_name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"cell_barcodes"</span><span class="p">,</span> <span class="s2">"cell_libraries"</span><span class="p">,</span> <span class="s2">"cell_total_umis"</span><span class="p">):</span>
+            <span class="n">n_listed</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">list_name</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">n_listed</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">list_name</span><span class="si">}</span><span class="s2"> lists </span><span class="si">{</span><span class="n">n_listed</span><span class="si">}</span><span class="s2"> cells for n_cells </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+        <span class="n">cells</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cell_libraries</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell_barcodes</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a (library, barcode) cell repeats"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">dict</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cell_libraries</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">library_cell_counts</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"library_cell_counts is not the count of cell_libraries"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell_total_umis</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"cell_total_umis holds a negative or boolean count"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cell_total_umis</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">total_umis</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"cell_total_umis sums to </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cell_total_umis</span><span class="p">)</span><span class="si">}</span><span class="s2">, not total_umis "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">total_umis</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DropSeqExpressionExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference for a Drop-seq expression experiment (typed strain background).</span>
+
+<span class="sd">    ``genome_reference`` is a ``StrainReferenceGenome`` (the background the cells</span>
+<span class="sd">    carry); ``environment_reference`` is the control culture as a</span>
+<span class="sd">    ``CultureEnvironment``; ``phenotype_reference`` is the control sample's cells.</span>
+<span class="sd">    """</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"dropseq_expression"</span>
+    <span class="c1"># Narrowed to subclasses: this family states its background and culture protocol.</span>
+    <span class="n">genome_reference</span><span class="p">:</span> <span class="n">StrainReferenceGenome</span>
+    <span class="n">environment_reference</span><span class="p">:</span> <span class="n">CultureEnvironment</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">DropSeqExpressionPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DropSeqExpressionExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Drop-seq UMI counts of one cell (or pooled cells) of one genotype in one culture."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"dropseq_expression"</span>
+    <span class="n">environment</span><span class="p">:</span> <span class="n">CultureEnvironment</span>  <span class="c1"># narrowed: this family states its culture protocol</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">DropSeqExpressionPhenotype</span>
+
+
+<span class="c1"># --- end urbonaite2021 ---</span>
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
 <span class="c1"># begin ADDITIVE (Hale 2024): an ENGINEERED perturbation on a SEGREGANT background.</span>
 <span class="c1">#</span>
 <span class="c1"># Hale 2024 integrates a CRISPRi guide into each of 169 barcoded segregants of a</span>
@@ -16098,6 +16294,7 @@
     <span class="o">|</span> <span class="n">FitnessContrastPhenotype</span>  <span class="c1"># issue #913</span>
     <span class="o">|</span> <span class="n">SingleCellExpressionPhenotype</span>  <span class="c1"># boocock2025</span>
     <span class="o">|</span> <span class="n">FullLengthSingleCellExpressionPhenotype</span>  <span class="c1"># gasch2017 (#1294)</span>
+    <span class="o">|</span> <span class="n">DropSeqExpressionPhenotype</span>  <span class="c1"># urbonaite2021</span>
     <span class="o">|</span> <span class="n">LifeCyclePhenotype</span>  <span class="c1"># De Chiara 2022</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitecturePhenotype</span>
@@ -16152,6 +16349,7 @@
     <span class="o">|</span> <span class="n">LifeCycleExperiment</span>  <span class="c1"># De Chiara 2022</span>
     <span class="o">|</span> <span class="n">PseudobulkUmiCountExperiment</span>  <span class="c1"># jackson2020</span>
     <span class="o">|</span> <span class="n">FullLengthSingleCellExpressionExperiment</span>  <span class="c1"># gasch2017 (#1294)</span>
+    <span class="o">|</span> <span class="n">DropSeqExpressionExperiment</span>  <span class="c1"># urbonaite2021</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitectureExperiment</span>
     <span class="o">|</span> <span class="n">ProteinFragmentComplementationExperiment</span>  <span class="c1"># Faure 2022 (#1457)</span>
@@ -16205,6 +16403,7 @@
     <span class="o">|</span> <span class="n">LifeCycleExperimentReference</span>  <span class="c1"># De Chiara 2022</span>
     <span class="o">|</span> <span class="n">PseudobulkUmiCountExperimentReference</span>  <span class="c1"># jackson2020</span>
     <span class="o">|</span> <span class="n">FullLengthSingleCellExpressionExperimentReference</span>  <span class="c1"># gasch2017 (#1294)</span>
+    <span class="o">|</span> <span class="n">DropSeqExpressionExperimentReference</span>  <span class="c1"># urbonaite2021</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitectureExperimentReference</span>
     <span class="o">|</span> <span class="n">ProteinFragmentComplementationExperimentReference</span>  <span class="c1"># Faure 2022 (#1457)</span>
@@ -16262,6 +16461,7 @@
     <span class="s2">"life_cycle"</span><span class="p">:</span> <span class="n">LifeCycleExperiment</span><span class="p">,</span>  <span class="c1"># De Chiara 2022</span>
     <span class="s2">"pseudobulk_umi_count"</span><span class="p">:</span> <span class="n">PseudobulkUmiCountExperiment</span><span class="p">,</span>  <span class="c1"># jackson2020</span>
     <span class="s2">"full_length_single_cell_expression"</span><span class="p">:</span> <span class="n">FullLengthSingleCellExpressionExperiment</span><span class="p">,</span>  <span class="c1"># gasch2017 (#1294)</span>
+    <span class="s2">"dropseq_expression"</span><span class="p">:</span> <span class="n">DropSeqExpressionExperiment</span><span class="p">,</span>  <span class="c1"># urbonaite2021</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="s2">"genome_architecture"</span><span class="p">:</span> <span class="n">GenomeArchitectureExperiment</span><span class="p">,</span>
     <span class="s2">"protein_fragment_complementation"</span><span class="p">:</span> <span class="p">(</span>  <span class="c1"># Faure 2022 (#1457)</span>
@@ -16332,6 +16532,7 @@
     <span class="s2">"life_cycle"</span><span class="p">:</span> <span class="n">LifeCycleExperimentReference</span><span class="p">,</span>  <span class="c1"># De Chiara 2022</span>
     <span class="s2">"pseudobulk_umi_count"</span><span class="p">:</span> <span class="n">PseudobulkUmiCountExperimentReference</span><span class="p">,</span>  <span class="c1"># jackson2020</span>
     <span class="s2">"full_length_single_cell_expression"</span><span class="p">:</span> <span class="n">FullLengthSingleCellExpressionExperimentReference</span><span class="p">,</span>  <span class="c1"># gasch2017 (#1294)</span>
+    <span class="s2">"dropseq_expression"</span><span class="p">:</span> <span class="n">DropSeqExpressionExperimentReference</span><span class="p">,</span>  <span class="c1"># urbonaite2021</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="s2">"genome_architecture"</span><span class="p">:</span> <span class="n">GenomeArchitectureExperimentReference</span><span class="p">,</span>
     <span class="s2">"protein_fragment_complementation"</span><span class="p">:</span> <span class="p">(</span>  <span class="c1"># Faure 2022 (#1457)</span>

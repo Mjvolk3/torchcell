@@ -6397,6 +6397,228 @@
 <span class="c1"># --- end gibney2013 ---</span>
 
 
+<span class="c1"># --- begin aulakh2025 ---</span>
+<span class="c1"># =========================================================================== #</span>
+<span class="c1"># Aulakh 2025 (Cell Systems 16:101319) grew the prototrophic deletion collection on a</span>
+<span class="c1"># synthetic minimal (SM) agarose made from single-reagent stocks, so that one metal</span>
+<span class="c1"># salt at a time can be omitted or reduced. Methods Table S9 (sheet ``ST_M9`` of</span>
+<span class="c1"># ``metallica_manuscript_supplementary_tables_M.xlsx``, Zenodo record 18428635) states</span>
+<span class="c1"># every reagent in mg/L; ``SM_ALLELE_AULAKH2025`` is the complete recipe (row</span>
+<span class="c1"># ``SM_AllEle``, the control medium ``AE``), and the sixteen depletion media the loader</span>
+<span class="c1"># derives from it name it as ``base_medium``, so all seventeen join at this one object.</span>
+<span class="c1"># Quotes are verbatim cells of the workbook.</span>
+<span class="c1"># =========================================================================== #</span>
+<span class="n">AULAKH2025_CITATION_KEY</span> <span class="o">=</span> <span class="s2">"aulakhMolecularLandscapeCellular2025"</span>
+<span class="n">AULAKH2025_PAPER_MD</span> <span class="o">=</span> <span class="s2">"paper.md"</span>
+<span class="n">AULAKH2025_PAPER_MD_SHA256</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"a1887a24dcb38e28797b05f8d1bea23e5d421e7f246e27f054a9197d2913b5f6"</span>
+<span class="p">)</span>
+<span class="n">AULAKH2025_METHODS_RAW_RELPATH</span> <span class="o">=</span> <span class="s2">"si/metallica_manuscript_supplementary_tables_M.xlsx"</span>
+<span class="n">AULAKH2025_METHODS_SHA256</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"806c6d1ed6f56c170a632368d736fa41d2264fa072f44606133c6f0754eb2a40"</span>
+<span class="p">)</span>
+<span class="n">AULAKH2025_RECIPE_SHEET</span> <span class="o">=</span> <span class="s2">"ST_M9"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">aulakh2025_paper_sv</span><span class="p">(</span>
+    <span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">quote</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">note</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SourcedValue</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A value sourced from the mirrored OCR of the paper (STAR Methods)."""</span>
+    <span class="k">return</span> <span class="n">SourcedValue</span><span class="p">(</span>
+        <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span>
+        <span class="n">quote</span><span class="o">=</span><span class="n">quote</span><span class="p">,</span>
+        <span class="n">note</span><span class="o">=</span><span class="n">note</span><span class="p">,</span>
+        <span class="n">provenance</span><span class="o">=</span><span class="n">Provenance</span><span class="p">(</span>
+            <span class="n">source_uri</span><span class="o">=</span><span class="n">AULAKH2025_PAPER_MD</span><span class="p">,</span>
+            <span class="n">citation_key</span><span class="o">=</span><span class="n">AULAKH2025_CITATION_KEY</span><span class="p">,</span>
+            <span class="n">sha256</span><span class="o">=</span><span class="n">AULAKH2025_PAPER_MD_SHA256</span><span class="p">,</span>
+            <span class="n">method</span><span class="o">=</span><span class="s2">"MinerU OCR of the publisher PDF (library mirror)"</span><span class="p">,</span>
+            <span class="n">page</span><span class="o">=</span><span class="s2">"Cell Systems 16, 101319, STAR Methods"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">aulakh2025_recipe_sv</span><span class="p">(</span>
+    <span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">quote</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">cell</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">note</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SourcedValue</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A value sourced from a verbatim cell of Methods Table S9 (sheet ST_M9)."""</span>
+    <span class="k">return</span> <span class="n">SourcedValue</span><span class="p">(</span>
+        <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span>
+        <span class="n">quote</span><span class="o">=</span><span class="n">quote</span><span class="p">,</span>
+        <span class="n">note</span><span class="o">=</span><span class="n">note</span><span class="p">,</span>
+        <span class="n">provenance</span><span class="o">=</span><span class="n">Provenance</span><span class="p">(</span>
+            <span class="n">source_uri</span><span class="o">=</span><span class="n">AULAKH2025_METHODS_RAW_RELPATH</span><span class="p">,</span>
+            <span class="n">citation_key</span><span class="o">=</span><span class="n">AULAKH2025_CITATION_KEY</span><span class="p">,</span>
+            <span class="n">sha256</span><span class="o">=</span><span class="n">AULAKH2025_METHODS_SHA256</span><span class="p">,</span>
+            <span class="n">method</span><span class="o">=</span><span class="s2">"openpyxl cell read (raw mirror)"</span><span class="p">,</span>
+            <span class="n">page</span><span class="o">=</span><span class="sa">f</span><span class="s2">"sheet </span><span class="si">{</span><span class="n">AULAKH2025_RECIPE_SHEET</span><span class="si">!r}</span><span class="s2">, </span><span class="si">{</span><span class="n">cell</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+
+
+<span class="n">AULAKH2025_MEDIA_SET</span> <span class="o">=</span> <span class="n">aulakh2025_paper_sv</span><span class="p">(</span>
+    <span class="mi">20</span><span class="p">,</span>
+    <span class="s2">"These media included two types of depletion for Ca and Fe [Ca omission, Ca "</span>
+    <span class="s2">"omission with chelator EGTA (Ethylene glycol tetraacetic acid), Fe omission and "</span>
+    <span class="s2">"Fe omission combined with the chelator dipyridyl (DiP)], three concentrations of "</span>
+    <span class="s2">"K, Mg and Zn and three controls (SM media, SM with DiP and SM with EGTA)."</span><span class="p">,</span>
+    <span class="n">note</span><span class="o">=</span><span class="s2">"17 of the 20 reach ST_15; the label 'Ca' is read as the omission without "</span>
+    <span class="s2">"EGTA because the chelator arm of Fe is labeled 'Fe_DiP' and no label names EGTA"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1">#: Row 3 of ST_M9 ("Conc. (in mg/L) in SM"): (column header, compound, role, mg/L, cell).</span>
+<span class="n">AULAKH2025_SM_RECIPE</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">(</span><span class="s2">"H3BO3"</span><span class="p">,</span> <span class="s2">"boric acid"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">trace_element</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"0.5"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"CaCl2"</span><span class="p">,</span> <span class="s2">"calcium chloride"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">bulk_salt</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="s2">"100"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"CuSO4"</span><span class="p">,</span> <span class="s2">"copper sulfate"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">trace_element</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">,</span> <span class="s2">"0.04"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"FeCl3"</span><span class="p">,</span> <span class="s2">"iron(III) chloride"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">trace_element</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="s2">"0.2"</span><span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"KH2PO4"</span><span class="p">,</span>
+        <span class="s2">"potassium dihydrogen phosphate"</span><span class="p">,</span>
+        <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">bulk_salt</span><span class="p">,</span>
+        <span class="mf">1000.0</span><span class="p">,</span>
+        <span class="s2">"1000"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span><span class="s2">"MgSO4"</span><span class="p">,</span> <span class="s2">"magnesium sulfate"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">bulk_salt</span><span class="p">,</span> <span class="mf">500.0</span><span class="p">,</span> <span class="s2">"500"</span><span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"MnCl2.4H2O (original media has MnSO4.4H2O - 0.4 mg/L )"</span><span class="p">,</span>
+        <span class="s2">"manganese(II) chloride tetrahydrate"</span><span class="p">,</span>
+        <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">trace_element</span><span class="p">,</span>
+        <span class="mf">0.4</span><span class="p">,</span>
+        <span class="s2">"0.4 ( change to account for difference in Cl and SO4)"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"(NH4)6Mo7O24 </span><span class="se">\xb7</span><span class="s2"> 4H2O"</span><span class="p">,</span>
+        <span class="s2">"ammonium heptamolybdate tetrahydrate"</span><span class="p">,</span>
+        <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">trace_element</span><span class="p">,</span>
+        <span class="mf">0.2</span><span class="p">,</span>
+        <span class="s2">"0.2 ( Change to account for different in Na and and NH4 molybdate)"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span><span class="s2">"NaCl"</span><span class="p">,</span> <span class="s2">"sodium chloride"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">bulk_salt</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="s2">"100"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"ZnSO4"</span><span class="p">,</span> <span class="s2">"zinc sulfate"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">trace_element</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="s2">"0.4"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"KI"</span><span class="p">,</span> <span class="s2">"potassium iodide"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">trace_element</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"0.1"</span><span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"(NH4)2SO4"</span><span class="p">,</span>
+        <span class="s2">"ammonium sulfate"</span><span class="p">,</span>
+        <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">nitrogen_source</span><span class="p">,</span>
+        <span class="mf">5000.0</span><span class="p">,</span>
+        <span class="s2">"5000"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Biotin"</span><span class="p">,</span> <span class="s2">"biotin"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">vitamin</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">,</span> <span class="s2">"0.002"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Ca Pantothenate"</span><span class="p">,</span> <span class="s2">"calcium pantothenate"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">vitamin</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="s2">"0.4"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Folic Acid"</span><span class="p">,</span> <span class="s2">"folic acid"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">vitamin</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">,</span> <span class="s2">"0.002"</span><span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"p-Amino Benzoic Acid"</span><span class="p">,</span>
+        <span class="s2">"4-aminobenzoic acid"</span><span class="p">,</span>
+        <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">vitamin</span><span class="p">,</span>
+        <span class="mf">0.2</span><span class="p">,</span>
+        <span class="s2">"0.2"</span><span class="p">,</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="c1">#: The one ST_M9 column that holds five vitamins, and its row-3 cell.</span>
+<span class="n">AULAKH2025_BASE_HEADER</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Base minimal media (myinositol + nicotinic acid + pyridoxine HCl + riboflavin + "</span>
+    <span class="s2">"thiamine HCl)"</span>
+<span class="p">)</span>
+<span class="n">AULAKH2025_BASE_CELL</span> <span class="o">=</span> <span class="s2">"(2 + 0.4 + 0.4 +0.2 + 0.4)"</span>
+<span class="n">AULAKH2025_BASE_VITAMINS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">(</span><span class="s2">"myo-inositol"</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"nicotinic acid"</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"pyridoxine hydrochloride"</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"riboflavin"</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"thiamine hydrochloride"</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">AULAKH2025_GLUCOSE_CELL</span> <span class="o">=</span> <span class="s2">"2% ( 20g/L)"</span>
+<span class="n">AULAKH2025_AGAROSE_CELL</span> <span class="o">=</span> <span class="s2">"1% (1g/100mL)"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">aulakh2025_mg_per_l</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Concentration</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A released mg/L amount in the numerically equal ug/mL unit."""</span>
+    <span class="k">return</span> <span class="n">Concentration</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">ConcentrationUnit</span><span class="o">.</span><span class="n">ug_per_ml</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_aulakh2025_sm_components</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">MediaComponent</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The complete SM agarose of ST_M9 row ``SM_AllEle``, one component per reagent."""</span>
+    <span class="n">vitamins</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">MediaComponent</span><span class="p">(</span>
+            <span class="n">compound</span><span class="o">=</span><span class="n">resolved_compound</span><span class="p">(</span><span class="n">name</span><span class="p">),</span>
+            <span class="n">role</span><span class="o">=</span><span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">vitamin</span><span class="p">,</span>
+            <span class="n">concentration</span><span class="o">=</span><span class="n">aulakh2025_mg_per_l</span><span class="p">(</span><span class="n">amount</span><span class="p">),</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span>
+                <span class="n">aulakh2025_recipe_sv</span><span class="p">(</span>
+                    <span class="n">amount</span><span class="p">,</span>
+                    <span class="n">AULAKH2025_BASE_CELL</span><span class="p">,</span>
+                    <span class="sa">f</span><span class="s2">"column </span><span class="si">{</span><span class="n">AULAKH2025_BASE_HEADER</span><span class="si">!r}</span><span class="s2">, row 'Conc. (in mg/L) in SM'"</span><span class="p">,</span>
+                    <span class="n">note</span><span class="o">=</span><span class="s2">"the cell lists five amounts in the order the column header "</span>
+                    <span class="s2">"names the five vitamins"</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">],</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">amount</span> <span class="ow">in</span> <span class="n">AULAKH2025_BASE_VITAMINS</span>
+    <span class="p">]</span>
+    <span class="n">salts</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">MediaComponent</span><span class="p">(</span>
+            <span class="n">compound</span><span class="o">=</span><span class="n">resolved_compound</span><span class="p">(</span><span class="n">name</span><span class="p">),</span>
+            <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span>
+            <span class="n">concentration</span><span class="o">=</span><span class="n">aulakh2025_mg_per_l</span><span class="p">(</span><span class="n">amount</span><span class="p">),</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span>
+                <span class="n">aulakh2025_recipe_sv</span><span class="p">(</span>
+                    <span class="n">amount</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"column </span><span class="si">{</span><span class="n">header</span><span class="si">!r}</span><span class="s2">, row 'Conc. (in mg/L) in SM'"</span>
+                <span class="p">)</span>
+            <span class="p">],</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">header</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">role</span><span class="p">,</span> <span class="n">amount</span><span class="p">,</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">AULAKH2025_SM_RECIPE</span>
+    <span class="p">]</span>
+    <span class="n">glucose</span> <span class="o">=</span> <span class="n">MediaComponent</span><span class="p">(</span>
+        <span class="n">compound</span><span class="o">=</span><span class="n">resolved_compound</span><span class="p">(</span><span class="s2">"D-glucose"</span><span class="p">),</span>
+        <span class="n">role</span><span class="o">=</span><span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">carbon_source</span><span class="p">,</span>
+        <span class="n">concentration</span><span class="o">=</span><span class="n">Concentration</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">ConcentrationUnit</span><span class="o">.</span><span class="n">percent_w_v</span><span class="p">),</span>
+        <span class="n">provenance</span><span class="o">=</span><span class="p">[</span>
+            <span class="n">aulakh2025_recipe_sv</span><span class="p">(</span>
+                <span class="mf">2.0</span><span class="p">,</span>
+                <span class="n">AULAKH2025_GLUCOSE_CELL</span><span class="p">,</span>
+                <span class="s2">"column 'Glucose', row 'Conc. (in mg/L) in SM'"</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
+    <span class="n">agarose</span> <span class="o">=</span> <span class="n">MediaComponent</span><span class="p">(</span>
+        <span class="n">compound</span><span class="o">=</span><span class="n">resolved_compound</span><span class="p">(</span><span class="s2">"agarose"</span><span class="p">),</span>
+        <span class="n">role</span><span class="o">=</span><span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">gelling_agent</span><span class="p">,</span>
+        <span class="n">concentration</span><span class="o">=</span><span class="n">Concentration</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">ConcentrationUnit</span><span class="o">.</span><span class="n">percent_w_v</span><span class="p">),</span>
+        <span class="n">provenance</span><span class="o">=</span><span class="p">[</span>
+            <span class="n">aulakh2025_recipe_sv</span><span class="p">(</span>
+                <span class="mf">1.0</span><span class="p">,</span>
+                <span class="n">AULAKH2025_AGAROSE_CELL</span><span class="p">,</span>
+                <span class="s2">"column 'Agarose', row 'Conc. (in mg/L) in SM'"</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="o">*</span><span class="n">vitamins</span><span class="p">,</span> <span class="o">*</span><span class="n">salts</span><span class="p">,</span> <span class="n">glucose</span><span class="p">,</span> <span class="n">agarose</span><span class="p">]</span>
+
+
+<span class="n">SM_ALLELE_AULAKH2025</span> <span class="o">=</span> <span class="n">Media</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"SM agarose, SM_AllEle (Aulakh 2025 Methods Table S9)"</span><span class="p">,</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">"solid"</span><span class="p">,</span>
+    <span class="n">is_synthetic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">base_medium</span><span class="o">=</span><span class="s2">"SM_ALLELE_AULAKH2025"</span><span class="p">,</span>
+    <span class="n">components</span><span class="o">=</span><span class="n">_aulakh2025_sm_components</span><span class="p">(),</span>
+    <span class="n">provenance</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">aulakh2025_recipe_sv</span><span class="p">(</span>
+            <span class="s2">"SM_AllEle"</span><span class="p">,</span>
+            <span class="s2">"SM_AllEle"</span><span class="p">,</span>
+            <span class="s2">"column 'Media Name'"</span><span class="p">,</span>
+            <span class="n">note</span><span class="o">=</span><span class="s2">"the complete synthetic minimal agarose, made from single-reagent "</span>
+            <span class="s2">"stocks so that one metal salt at a time can be left out; ST_15 calls it "</span>
+            <span class="s2">"AE"</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">AULAKH2025_MEDIA_SET</span><span class="p">,</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="sd">"""The control medium ``AE``: every reagent of ST_M9 at its 'Conc. (in mg/L) in SM'."""</span>
+<span class="c1"># --- end aulakh2025 ---</span>
+
+
 <span class="c1"># Registry of the canonical media (name -&gt; object), for discovery/migration.</span>
 <span class="n">MEDIA_LIBRARY</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Media</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"SD_MSG"</span><span class="p">:</span> <span class="n">SD_MSG</span><span class="p">,</span>
@@ -6486,6 +6708,7 @@
     <span class="s2">"MOPS_CASAMINO_WANG2018"</span><span class="p">:</span> <span class="n">MOPS_CASAMINO_WANG2018</span><span class="p">,</span>
     <span class="s2">"M9_MODIFIED_FANG2025"</span><span class="p">:</span> <span class="n">M9_MODIFIED_FANG2025</span><span class="p">,</span>
     <span class="o">**</span><span class="n">JACKSON2020_MEDIA</span><span class="p">,</span>  <span class="c1"># jackson2020: Supplementary file 1, Table 4</span>
+    <span class="s2">"SM_ALLELE_AULAKH2025"</span><span class="p">:</span> <span class="n">SM_ALLELE_AULAKH2025</span><span class="p">,</span>  <span class="c1"># aulakh2025: Methods Table S9</span>
     <span class="s2">"RCH2_DEFINED_NOCARBON_PRICE2018"</span><span class="p">:</span> <span class="n">RCH2_DEFINED_NOCARBON_PRICE2018</span><span class="p">,</span>
     <span class="s2">"MOPS_RICH_DEFINED_NOCARBON_PRICE2018"</span><span class="p">:</span> <span class="n">MOPS_RICH_DEFINED_NOCARBON_PRICE2018</span><span class="p">,</span>
     <span class="s2">"M9_AA_SCHMIDT2016"</span><span class="p">:</span> <span class="n">M9_AA_SCHMIDT2016</span><span class="p">,</span>

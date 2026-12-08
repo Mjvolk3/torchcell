@@ -29,6 +29,7 @@ from torchcell.datamodels.morphology_features import (
     CAMPOS2018_MORPHOLOGY_ASSAY,
     CAMPOS2018_MORPHOLOGY_FEATURES,
     MORPHOLOGY_ASSAYS,
+    SILVIS2021_MORPHOLOGY_ASSAY,
     MorphologyAssay,
     MorphologyFeature,
     MorphologyFeatureGroup,
@@ -92,6 +93,7 @@ def test_the_campos_assay_is_table_s1_minus_its_growth_rows_in_order() -> None:
     assert len(CAMPOS2018_MORPHOLOGY_FEATURES) == 26
     assert CAMPOS2018_MORPHOLOGY_ASSAY.features == CAMPOS2018_MORPHOLOGY_FEATURES
     assert MORPHOLOGY_ASSAYS["campos2018"] is CAMPOS2018_MORPHOLOGY_ASSAY
+    assert MORPHOLOGY_ASSAYS["silvis2021"] is SILVIS2021_MORPHOLOGY_ASSAY
 
 
 def test_the_growth_symbols_are_absent_because_they_are_not_morphology() -> None:
@@ -196,7 +198,7 @@ def test_morphology_assay_resolves_a_registered_name_and_names_the_rest() -> Non
         morphology_assay("ohya2005")
     with pytest.raises(
         KeyError,
-        match=r"registered assays are \['campos2018', 'kofoed2015_lsm1_gfp_pbody'\]",
+        match=r"registered assays are \['campos2018', 'kofoed2015_lsm1_gfp_pbody', 'silvis2021'\]",
     ):
         morphology_assay("ohya2005")
 
@@ -268,7 +270,7 @@ def test_a_record_names_its_assay_and_reads_its_vocabulary_back() -> None:
 def test_an_unregistered_assay_is_refused_with_the_registered_ones_named() -> None:
     with pytest.raises(
         KeyError,
-        match=r"registered assays are \['campos2018', 'kofoed2015_lsm1_gfp_pbody'\]",
+        match=r"registered assays are \['campos2018', 'kofoed2015_lsm1_gfp_pbody', 'silvis2021'\]",
     ):
         _phenotype(assay="no_such_assay2030")
 

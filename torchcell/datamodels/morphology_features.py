@@ -103,6 +103,12 @@ class MorphologyStatistic(StrEnum):
     consumer refuse to average across them.
 
     - ``mean``: the arithmetic mean of a per-cell quantity over the strain's cells.
+    - ``median``: the median of a per-cell quantity over the strain's cells. A robust
+      location distinct from ``mean``: Silvis 2021 reports a median cell length and
+      width ("calculating the median cell length and width"), not an arithmetic mean,
+      and filing a median under ``mean`` would misstate which location statistic the
+      number is. It shares the ``morphology`` dict with ``mean`` (both are locations,
+      not CVs), and the assay says which one each symbol is.
     - ``coefficient_of_variation``: the standard deviation of that per-cell quantity
       divided by its mean, over the same cells. Non-negative by construction.
     - ``pearson_correlation``: a Pearson correlation coefficient between two per-cell
@@ -117,6 +123,7 @@ class MorphologyStatistic(StrEnum):
     """
 
     mean = "mean"
+    median = "median"
     coefficient_of_variation = "coefficient_of_variation"
     pearson_correlation = "pearson_correlation"
     regression_intercept = "regression_intercept"
@@ -500,11 +507,79 @@ KOFOED2015_PBODY_ASSAY = MorphologyAssay(
     features=KOFOED2015_PBODY_FEATURES,
 )
 
+# --------------------------------------------------------------------------- #
+# Silvis 2021: the E. coli CRISPRi essential-gene morphology screen
+# --------------------------------------------------------------------------- #
+_MEDIAN = MorphologyStatistic.median
+
+#: The four shape symbols Silvis 2021 Table S3 (si7.xlsx) releases per strain, in the
+#: sheet's own column order. They are a MEDIAN length and width (not a mean: "calculating
+#: the median cell length and width") and a robust CV of each, so the two locations go in
+#: ``morphology`` and the two CVs go in ``morphology_coefficient_of_variation``. The
+#: ``name`` of each is the si7.xlsx "Key" sheet's own column description, verbatim.
+SILVIS2021_MORPHOLOGY_FEATURES: tuple[MorphologyFeature, ...] = (
+    MorphologyFeature(
+        symbol="length",
+        name="Median length",
+        group=_MORPH,
+        statistic=_MEDIAN,
+        unit="µm",
+        note="the robust median cell length over the strain's cells passing "
+        "segmentation, after eliminating cells with widths below 0.6 or above 2.0 µm; "
+        "pole-to-pole midline length (Morphometrics)",
+    ),
+    MorphologyFeature(
+        symbol="width",
+        name="Median width",
+        group=_MORPH,
+        statistic=_MEDIAN,
+        unit="µm",
+        note="the robust median cell width over the same cells; mean perpendicular "
+        "distance between contour points across the midline, excluding poles and septa",
+    ),
+    MorphologyFeature(
+        symbol="length.CV",
+        name=(
+            "Coefficient of variation of length, calculated as "
+            "﻿1.4826*median absolute deviation divided by the median length"
+        ),
+        group=_MORPH,
+        statistic=_CV,
+        note="a ROBUST CV: 1.4826 * median absolute deviation / median length, over the "
+        "strain's cells (the authors estimate the standard deviation robustly)",
+    ),
+    MorphologyFeature(
+        symbol="width.CV",
+        name=(
+            "Coefficient of variation of width, calculated as "
+            "﻿1.4826*median absolute deviation divided by the median width"
+        ),
+        group=_MORPH,
+        statistic=_CV,
+        note="a ROBUST CV: 1.4826 * median absolute deviation / median width, over the "
+        "same cells",
+    ),
+)
+
+SILVIS2021_MORPHOLOGY_ASSAY = MorphologyAssay(
+    name="silvis2021",
+    description=(
+        "Phase-contrast imaging of an arrayed E. coli BW25113 CRISPRi library targeting "
+        "essential genes, segmented with Morphometrics (Silvis et al. 2021, mBio "
+        "12:e02561-21). Each strain's cells are summarized by a robust median length and "
+        "width and a robust coefficient of variation of each, over the cells passing "
+        "segmentation after a 0.6-2.0 µm width filter. The vocabulary is Table S3's "
+        "(si7.xlsx) four shape columns, keyed by their column header."
+    ),
+    features=SILVIS2021_MORPHOLOGY_FEATURES,
+)
+
 #: Every morphology assay a phenotype record may name. An assay is added here
 #: with its own vocabulary; nothing widens an existing one.
 MORPHOLOGY_ASSAYS: dict[str, MorphologyAssay] = {
     CAMPOS2018_MORPHOLOGY_ASSAY.name: CAMPOS2018_MORPHOLOGY_ASSAY,
     KOFOED2015_PBODY_ASSAY.name: KOFOED2015_PBODY_ASSAY,
+    SILVIS2021_MORPHOLOGY_ASSAY.name: SILVIS2021_MORPHOLOGY_ASSAY,
 }
 
 
@@ -525,6 +600,8 @@ __all__ = [
     "KOFOED2015_PBODY_ASSAY",
     "KOFOED2015_PBODY_FEATURES",
     "KOFOED2015_PBODY_SYMBOL",
+    "SILVIS2021_MORPHOLOGY_ASSAY",
+    "SILVIS2021_MORPHOLOGY_FEATURES",
     "MORPHOLOGY_ASSAYS",
     "MorphologyAssay",
     "MorphologyFeature",

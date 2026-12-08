@@ -74,6 +74,7 @@ Record = dict[str, Any]
 #: bound, so none is asserted for it.
 STATISTIC_BOUNDS: dict[MorphologyStatistic, tuple[float, float] | None] = {
     MorphologyStatistic.mean: (0.0, math.inf),
+    MorphologyStatistic.median: (0.0, math.inf),
     MorphologyStatistic.coefficient_of_variation: (0.0, math.inf),
     MorphologyStatistic.pearson_correlation: (-1.0, 1.0),
     MorphologyStatistic.regression_intercept: None,

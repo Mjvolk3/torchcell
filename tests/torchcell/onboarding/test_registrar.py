@@ -42,6 +42,11 @@ A = _registration(
     "fakea2099", ["ProteomeFakea2099Dataset", "AminoAcidFakea2099Dataset"]
 )
 B = _registration("airfake2001", ["MicroarrayAirfake2001Dataset"])
+# A registration whose keys sort directly after A's in every container, so the two
+# always insert at the same place and a rebase of one over the other conflicts. B's
+# keys sort far from A's, so whether B collides with A depends on which served
+# datasets happen to sort between them (Duveau 2021 now does).
+B_NEXT = _registration("fakeb2099", ["MicroarrayFakeb2099Dataset"])
 
 
 @pytest.fixture(scope="module")
@@ -275,6 +280,14 @@ def _fake_modules(root: Path) -> None:
             "torchcell/adapters/airfake2001_adapter.py",
             "class MicroarrayAirfake2001Adapter:\n    pass\n",
         ),
+        (
+            "torchcell/datasets/scerevisiae/fakeb2099.py",
+            "class MicroarrayFakeb2099Dataset:\n    pass\n",
+        ),
+        (
+            "torchcell/adapters/fakeb2099_adapter.py",
+            "class MicroarrayFakeb2099Adapter:\n    pass\n",
+        ),
     ]:
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_text(body)
@@ -303,8 +316,9 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 def test_a_conflicted_rebase_is_resolved_by_the_registrar(
-    tmp_path: Path, after_ab: dict[str, str]
+    tmp_path: Path, after_a: dict[str, str]
 ) -> None:
+    after_a_next = r.registered(B_NEXT, after_a, after_a, ROOT)
     for path in [*r.REGISTRY_FILES, "pyproject.toml"]:
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / path, tmp_path / path)
@@ -313,7 +327,7 @@ def test_a_conflicted_rebase_is_resolved_by_the_registrar(
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-qm", "main")
     _git(tmp_path, "update-ref", "refs/remotes/origin/main", "HEAD")
-    for branch, registration in (("a", A), ("b", B)):
+    for branch, registration in (("a", A), ("b", B_NEXT)):
         _git(tmp_path, "checkout", "-qb", branch, "main")
         assert r.register(tmp_path, registration)
         _git(tmp_path, "commit", "-qam", branch)
@@ -326,8 +340,8 @@ def test_a_conflicted_rebase_is_resolved_by_the_registrar(
     done, left = r.resolve(tmp_path)
     assert left == [] and done
     assert _git(tmp_path, "rebase", "--continue").returncode == 0
-    assert r.worktree_texts(tmp_path) == after_ab
-    assert r.register(tmp_path, B, write=False) == []
+    assert r.worktree_texts(tmp_path) == after_a_next
+    assert r.register(tmp_path, B_NEXT, write=False) == []
 
 
 # --------------------------------------------------------------------------- #

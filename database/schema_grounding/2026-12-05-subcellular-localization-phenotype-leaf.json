@@ -1,0 +1,2809 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-chong2015cyclops",
+  "schema_change_records": [
+    "2026-12-05-subcellular-localization-phenotype-leaf.json"
+  ],
+  "base_commit": "83fe0f02c0960c960cc1498499efe65b6d26d8b2",
+  "main_commit": "83fe0f02c0960c960cc1498499efe65b6d26d8b2",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "52ee96c0-28fa-4799-a76e-0df22990fa4b"
+  ],
+  "written_at": "2026-12-08T18:45:19+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains SubcellularLocalizationPhenotype",
+    "binding ExperimentType changed; gains SubcellularLocalizationExperiment",
+    "binding ExperimentReferenceType changed; gains SubcellularLocalizationExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains SubcellularLocalizationExperiment, subcellular_localization",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains SubcellularLocalizationExperimentReference, subcellular_localization"
+  ],
+  "symbols": [
+    {
+      "symbol": "SubcellularLocalizationPhenotype",
+      "kind": "class",
+      "definition_sha256": "d0866cc0c8d5b248fc175229bc711ea5509cad31744cb1fa57f43f92fe47d9c4",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "ProteinLocalizationPhenotype",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3899,
+            "fields": 0.3236,
+            "names": 0.3498,
+            "bases": 1.0,
+            "doc": 0.1567
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'localization_score'",
+              "neighbor": "str = 'localization'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_new|protein",
+              "category": "only_new",
+              "name": "protein",
+              "new": "str",
+              "neighbor": "",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_new|localization_score",
+              "category": "only_new",
+              "name": "localization_score",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_new|score_type",
+              "category": "only_new",
+              "name": "score_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of cells the scores were computed over; None only beside a ProvenanceGap, when the release prints scores without their denominator"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|localization",
+              "category": "only_neighbor",
+              "name": "localization",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the released localization terms, verbatim, in released order (one member per term of a multi-compartment call)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|tagged_protein",
+              "category": "only_neighbor",
+              "name": "tagged_protein",
+              "new": "",
+              "neighbor": "str",
+              "note": "released identifier of the protein carrying the fluorophore (e.g. the systematic ORF), verbatim"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|fluorophore",
+              "category": "only_neighbor",
+              "name": "fluorophore",
+              "new": "",
+              "neighbor": "str",
+              "note": "the fluorescent protein fused to the observed protein, verbatim (e.g. 'GFP')"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the signal was read (microscopy for an imaged library)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|assignment_method",
+              "category": "only_neighbor",
+              "name": "assignment_method",
+              "new": "",
+              "neighbor": "str",
+              "note": "how the call was made, in the source's terms (e.g. 'manual assignment from images')"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_localization",
+              "neighbor": "_check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundancePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3155,
+            "fields": 0.3574,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1617
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'localization_score'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'protein_abundance_se'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|only_new|protein",
+              "category": "only_new",
+              "name": "protein",
+              "new": "str",
+              "neighbor": "",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|only_new|localization_score",
+              "category": "only_new",
+              "name": "localization_score",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|only_new|score_type",
+              "category": "only_new",
+              "name": "score_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of cells the scores were computed over; None only beside a ProvenanceGap, when the release prints scores without their denominator"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance",
+              "category": "only_neighbor",
+              "name": "protein_abundance",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "protein systematic ORF -> abundance (batch-corrected label-free signal)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance_se",
+              "category": "only_neighbor",
+              "name": "protein_abundance_se",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein ORF -> standard error across replicates"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "protein ORF -> number of independent samples/replicates"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the level is, e.g. 'swath_ms_label_free_log_signal_sva'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_localization",
+              "neighbor": "validate_protein_abundance",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqLogExpressionPhenotype",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2778,
+            "fields": 0.3307,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0481
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'localization_score'",
+              "neighbor": "str = 'expression_log2'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|protein",
+              "category": "only_new",
+              "name": "protein",
+              "new": "str",
+              "neighbor": "",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|localization_score",
+              "category": "only_new",
+              "name": "localization_score",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|score_type",
+              "category": "only_new",
+              "name": "score_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of cells the scores were computed over; None only beside a ProvenanceGap, when the release prints scores without their denominator"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|expression_log2",
+              "category": "only_neighbor",
+              "name": "expression_log2",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene id as released -> normalized log2 expression in this sample"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "the normalization chain, e.g. 'rnaseq_deseq2_rlog_combat_gene_length_log2'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqLogExpressionPhenotype@#1303|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_localization",
+              "neighbor": "_check_expression",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "CalMorphPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2763,
+            "fields": 0.2803,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1127
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'global'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'localization_score'",
+              "neighbor": "str = 'calmorph'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|different|label_statistic_name",
+              "category": "different",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str = 'calmorph_coefficient_of_variation'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|only_new|protein",
+              "category": "only_new",
+              "name": "protein",
+              "new": "str",
+              "neighbor": "",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|only_new|localization_score",
+              "category": "only_new",
+              "name": "localization_score",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|only_new|score_type",
+              "category": "only_new",
+              "name": "score_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of cells the scores were computed over; None only beside a ProvenanceGap, when the release prints scores without their denominator"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|only_neighbor|calmorph",
+              "category": "only_neighbor",
+              "name": "calmorph",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "Dictionary of CalMorph base morphological measurements (281 parameters)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|only_neighbor|calmorph_coefficient_of_variation",
+              "category": "only_neighbor",
+              "name": "calmorph_coefficient_of_variation",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "Dictionary of coefficient of variation values for CalMorph parameters (220 parameters)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|CalMorphPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_localization",
+              "neighbor": "validate_calmorph, validate_cv",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MetabolitePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2761,
+            "fields": 0.2825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.109
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'metabolism'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'localization_score'",
+              "neighbor": "str = 'metabolite_level'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'metabolite_level_se'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|only_new|protein",
+              "category": "only_new",
+              "name": "protein",
+              "new": "str",
+              "neighbor": "",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|only_new|localization_score",
+              "category": "only_new",
+              "name": "localization_score",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|only_new|score_type",
+              "category": "only_new",
+              "name": "score_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of cells the scores were computed over; None only beside a ProvenanceGap, when the release prints scores without their denominator"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|only_neighbor|metabolite_level",
+              "category": "only_neighbor",
+              "name": "metabolite_level",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "metabolite_id -> measured level (Yeast9 s_NNNN id, or product name)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|only_neighbor|metabolite_level_se",
+              "category": "only_neighbor",
+              "name": "metabolite_level_se",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "metabolite_id -> standard error of the level"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "metabolite_id -> number of independent replicates"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the level number is, e.g. 'cri_spa_corrected_hsv_yellowness_24h' or 'ms_abundance'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|only_neighbor|target_metabolite_ids",
+              "category": "only_neighbor",
+              "name": "target_metabolite_ids",
+              "new": "",
+              "neighbor": "dict[str, str] | None = None",
+              "note": "metabolite key -> Yeast9 s_NNNN id for CBM linkage; None until decided"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|MetabolitePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_localization",
+              "neighbor": "validate_metabolite_level",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2759,
+            "fields": 0.2887,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0993
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'localization_score'",
+              "neighbor": "str = 'expression_tpm'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|only_new|protein",
+              "category": "only_new",
+              "name": "protein",
+              "new": "str",
+              "neighbor": "",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|only_new|localization_score",
+              "category": "only_new",
+              "name": "localization_score",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|only_new|score_type",
+              "category": "only_new",
+              "name": "score_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of cells the scores were computed over; None only beside a ProvenanceGap, when the release prints scores without their denominator"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+              "category": "only_neighbor",
+              "name": "expression_tpm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene absolute expression in transcripts per million (TPM). Non-negative. A gene absent from the isolate's genome is omi..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_count",
+              "category": "only_neighbor",
+              "name": "expression_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-gene raw mapped-read counts; same keys as expression_tpm. None ONLY with a ProvenanceGap on 'expression_count' (a relea..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_tpm'",
+              "note": "assay/normalization tag, e.g. 'rnaseq_tpm' (batch-normalized TPM)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|only_neighbor|n_mapped_reads",
+              "category": "only_neighbor",
+              "name": "n_mapped_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "Total clean mapped reads for the isolate (per-sample QC; Caudal kept isolates with >= 1e6 mapped reads). Per-isolate scalar, not per-gene."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|RNASeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_localization",
+              "neighbor": "convert_and_validate_tpm, convert_and_validate_count, validate_matching_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2757,
+            "fields": 0.3155,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0611
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'localization_score'",
+              "neighbor": "str = 'expression_log2_ratio'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'dispersion'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|only_new|protein",
+              "category": "only_new",
+              "name": "protein",
+              "new": "str",
+              "neighbor": "",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|only_new|localization_score",
+              "category": "only_new",
+              "name": "localization_score",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|only_new|score_type",
+              "category": "only_new",
+              "name": "score_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE screen or replicate this record is, as the source labels it (Chong 2015: 'WT1', 'WT2', 'rpd3D_3'). It joins the uniqueness key ..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|only_neighbor|expression_log2_ratio",
+              "category": "only_neighbor",
+              "name": "expression_log2_ratio",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene pseudobulk log2 fold-change vs the WT profiled in the SAME condition (log2(genotype/WT); positive = up-, negative ..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|only_neighbor|dispersion",
+              "category": "only_neighbor",
+              "name": "dispersion",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "per-genotype transcriptional heterogeneity: the standard deviation of the scaled (WT-z-scored) SVD leverage score across the genotype's c..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str = 'pseudobulk_scrnaseq_log2fc'",
+              "note": "assay/normalization tag: single-cell RNA-seq collapsed to pseudobulk, log2 fold-change vs same-condition WT (Wilcoxon DE on SCTransform l..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|PseudobulkExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_localization",
+              "neighbor": "convert_and_validate_log2_ratio, validate_dispersion, validate_n_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoisePhenotype",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2738,
+            "fields": 0.2602,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.131
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'localization_score'",
+              "neighbor": "str = 'protein_noise_cv'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'protein_noise_cv_se'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|only_new|protein",
+              "category": "only_new",
+              "name": "protein",
+              "new": "str",
+              "neighbor": "",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|only_new|localization_score",
+              "category": "only_new",
+              "name": "localization_score",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|only_new|score_type",
+              "category": "only_new",
+              "name": "score_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of cells the scores were computed over; None only beside a ProvenanceGap, when the release prints scores without their denominator"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|only_neighbor|protein_noise_cv",
+              "category": "only_neighbor",
+              "name": "protein_noise_cv",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "protein id as released -> coefficient of variation of its single-cell level (standard deviation over mean), on cv_scale"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|only_neighbor|cv_scale",
+              "category": "only_neighbor",
+              "name": "cv_scale",
+              "new": "",
+              "neighbor": "CoefficientOfVariationScale",
+              "note": "whether the released coefficient of variation is a fraction or a percentage"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|only_neighbor|protein_noise_cv_se",
+              "category": "only_neighbor",
+              "name": "protein_noise_cv_se",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein id -> standard error of the coefficient of variation across replicate cultures, on cv_scale"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|only_neighbor|cv_distance_to_median",
+              "category": "only_neighbor",
+              "name": "cv_distance_to_median",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein id -> the source's signed distance of this coefficient of variation from a running median over proteins of similar abundance (New..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "protein id -> number of independent cultures whose coefficients of variation the stored value summarizes"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the number is: reporter, instrument and cell gate, e.g. 'gfp_fusion_flow_cytometry_gated_cv'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinNoisePhenotype@#1388|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_localization",
+              "neighbor": "validate_protein_noise",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperiment",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0923,
+            "fields": 0.0,
+            "names": 0.3498,
+            "bases": 0.0,
+            "doc": 0.0194
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'localization_score'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_new|protein",
+              "category": "only_new",
+              "name": "protein",
+              "new": "str",
+              "neighbor": "",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_new|localization_score",
+              "category": "only_new",
+              "name": "localization_score",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_new|score_type",
+              "category": "only_new",
+              "name": "score_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of cells the scores were computed over; None only beside a ProvenanceGap, when the release prints scores without their denominator"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE screen or replicate this record is, as the source labels it (Chong 2015: 'WT1', 'WT2', 'rpd3D_3'). It joins the uniqueness key ..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperiment@#1471|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_localization",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.092,
+            "fields": 0.0,
+            "names": 0.3498,
+            "bases": 0.0,
+            "doc": 0.0181
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'localization_score'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_new|protein",
+              "category": "only_new",
+              "name": "protein",
+              "new": "str",
+              "neighbor": "",
+              "note": "the tagged protein whose localization this is, under the identifier the release gives (Chong 2015: the systematic ORF)"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_new|localization_score",
+              "category": "only_new",
+              "name": "localization_score",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "localization class, verbatim from the release -> score of that class for ``protein``; a class the release scores 0 is stored as 0"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_new|score_type",
+              "category": "only_new",
+              "name": "score_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the score is, e.g. 'fraction_of_cells_assigned_to_class'"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of cells the scores were computed over; None only beside a ProvenanceGap, when the release prints scores without their denominator"
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE screen or replicate this record is, as the source labels it (Chong 2015: 'WT1', 'WT2', 'rpd3D_3'). It joins the uniqueness key ..."
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationPhenotype|ProteinLocalizationExperimentReference@#1471|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_localization",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SubcellularLocalizationPhenotype",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The released quantity is a numeric score per localization class (the proportion of a strain's segmented cells a classifier ensemble assigns to each class) with its cell-count denominator, on the tagged protein's node. #1471's ProteinLocalizationPhenotype stores a categorical list of called terms with an assignment method and no score, and the main classes that share the microscopy technology store how much signal (ProteinFluorescencePhenotype, a scalar intensity; ProteinAbundancePhenotype, a mass-spectrometry proteome) or strain-level cell shape under a registered assay vocabulary (MorphologyPhenotype, CalMorphPhenotype, graph_level global), so none can carry where the signal is without changing a field's meaning.",
+        "difference_rows": [
+          "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_new|localization_score",
+          "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_new|score_type",
+          "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_new|n_cells",
+          "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|localization",
+          "SubcellularLocalizationPhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|assignment_method",
+          "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|only_new|localization_score",
+          "SubcellularLocalizationPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance",
+          "SubcellularLocalizationPhenotype|CalMorphPhenotype|only_neighbor|calmorph",
+          "SubcellularLocalizationPhenotype|CalMorphPhenotype|only_new|protein"
+        ],
+        "also_read": [
+          "Phenotype",
+          "ProteinFluorescencePhenotype",
+          "MorphologyPhenotype",
+          "ReporterReadout",
+          "SampleUnit",
+          "GenomeArchitecturePhenotype",
+          "ProteinFoldChangePhenotype"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SubcellularLocalizationExperimentReference",
+      "kind": "class",
+      "definition_sha256": "f13785097f2494b51e77da71528302288b58d5173894ac4d6988bad8ad1a1a3e",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "ProteinLocalizationExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4606,
+            "fields": 0.2158,
+            "names": 0.3498,
+            "bases": 1.0,
+            "doc": 0.5904
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperimentReference@#1471|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperimentReference@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperimentReference@#1471|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperimentReference@#1471|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperimentReference@#1471|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FitnessExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3157,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3609
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperimentReference|FitnessExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'fitness'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|FitnessExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|FitnessExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|FitnessExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|FitnessExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "FitnessPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "CalMorphExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3099,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3375
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperimentReference|CalMorphExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'calmorph'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|CalMorphExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|CalMorphExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|CalMorphExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|CalMorphExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "CalMorphPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3058,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.321
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperimentReference|GeneInteractionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'gene interaction'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GeneInteractionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GeneInteractionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GeneInteractionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GeneInteractionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "GeneInteractionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneEssentialityExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3048,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3171
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperimentReference|GeneEssentialityExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'gene essentiality'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GeneEssentialityExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GeneEssentialityExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GeneEssentialityExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GeneEssentialityExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "GeneEssentialityPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3026,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3081
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperimentReference|MicroarrayExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|MicroarrayExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|MicroarrayExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|MicroarrayExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|MicroarrayExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoiseExperimentReference",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.293,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2697
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinNoiseExperimentReference@#1388|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'protein_noise'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinNoiseExperimentReference@#1388|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinNoiseExperimentReference@#1388|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinNoiseExperimentReference@#1388|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinNoiseExperimentReference@#1388|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "ProteinNoisePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GfpFluorescenceAbundanceExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2912,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2627
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperimentReference|GfpFluorescenceAbundanceExperimentReference@#1471|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'gfp_fluorescence_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GfpFluorescenceAbundanceExperimentReference@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GfpFluorescenceAbundanceExperimentReference@#1471|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GfpFluorescenceAbundanceExperimentReference@#1471|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|GfpFluorescenceAbundanceExperimentReference@#1471|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "GfpFluorescenceAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperiment",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1016,
+            "fields": 0.0,
+            "names": 0.3498,
+            "bases": 0.0,
+            "doc": 0.0566
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperiment@#1471|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperiment@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperiment@#1471|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperiment@#1471|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperiment@#1471|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperiment@#1471|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperiment@#1471|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperiment@#1471|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperiment@#1471|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationExperiment@#1471|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationPhenotype",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0906,
+            "fields": 0.0,
+            "names": 0.3498,
+            "bases": 0.0,
+            "doc": 0.0127
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str = 'localization'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_neighbor|localization",
+              "category": "only_neighbor",
+              "name": "localization",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the released localization terms, verbatim, in released order (one member per term of a multi-compartment call)"
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_neighbor|tagged_protein",
+              "category": "only_neighbor",
+              "name": "tagged_protein",
+              "new": "",
+              "neighbor": "str",
+              "note": "released identifier of the protein carrying the fluorophore (e.g. the systematic ORF), verbatim"
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_neighbor|fluorophore",
+              "category": "only_neighbor",
+              "name": "fluorophore",
+              "new": "",
+              "neighbor": "str",
+              "note": "the fluorescent protein fused to the observed protein, verbatim (e.g. 'GFP')"
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the signal was read (microscopy for an imaged library)"
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_neighbor|assignment_method",
+              "category": "only_neighbor",
+              "name": "assignment_method",
+              "new": "",
+              "neighbor": "str",
+              "note": "how the call was made, in the source's terms (e.g. 'manual assignment from images')"
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate observation this record is, under the source's own label; None on a call combined over replicates or made once"
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperimentReference|ProteinLocalizationPhenotype@#1471|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "",
+              "neighbor": "_check",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SubcellularLocalizationExperimentReference",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows SubcellularLocalizationPhenotype: the reference class exists only to type phenotype_reference to the new leaf, which no existing reference class does (#1471's types it to the categorical-call phenotype).",
+        "difference_rows": [
+          "SubcellularLocalizationExperimentReference|ProteinLocalizationExperimentReference@#1471|different|phenotype_reference",
+          "SubcellularLocalizationExperimentReference|FitnessExperimentReference|different|phenotype_reference",
+          "SubcellularLocalizationExperimentReference|CalMorphExperimentReference|different|phenotype_reference"
+        ],
+        "also_read": [
+          "ProteinAbundanceExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SubcellularLocalizationExperiment",
+      "kind": "class",
+      "definition_sha256": "0c216be052fdfe34706c7ab8b016d18d87f18cbb7a7c63d015b3a0700ec91731",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "ProteinLocalizationExperiment",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5562,
+            "fields": 0.7825,
+            "names": 0.3498,
+            "bases": 1.0,
+            "doc": 0.1795
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperiment@#1471|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperiment@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperiment@#1471|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperiment@#1471|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperiment@#1471|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4644,
+            "fields": 0.7861,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1571
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinAbundanceExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinAbundanceExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinAbundanceExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinAbundanceExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinAbundanceExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinSynthesisRateExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4602,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1453
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinSynthesisRateExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'protein_synthesis_rate'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinSynthesisRateExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinSynthesisRateExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinSynthesisRateExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinSynthesisRateExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "ProteinSynthesisRatePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinTurnoverExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4601,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1447
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinTurnoverExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'protein_turnover'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinTurnoverExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinTurnoverExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinTurnoverExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinTurnoverExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "ProteinTurnoverPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoiseExperiment",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4593,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1418
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinNoiseExperiment@#1388|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'protein_noise'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinNoiseExperiment@#1388|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinNoiseExperiment@#1388|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinNoiseExperiment@#1388|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinNoiseExperiment@#1388|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "ProteinNoisePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinFoldChangeExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4559,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1282
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinFoldChangeExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'protein_fold_change'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinFoldChangeExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinFoldChangeExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinFoldChangeExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinFoldChangeExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "ProteinFoldChangePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinFluorescenceExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4558,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1277
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinFluorescenceExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'protein_fluorescence'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinFluorescenceExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinFluorescenceExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinFluorescenceExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinFluorescenceExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "ProteinFluorescencePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GfpFluorescenceAbundanceExperiment",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4544,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1219
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperiment|GfpFluorescenceAbundanceExperiment@#1471|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "str = 'gfp_fluorescence_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|GfpFluorescenceAbundanceExperiment@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|GfpFluorescenceAbundanceExperiment@#1471|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|GfpFluorescenceAbundanceExperiment@#1471|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|GfpFluorescenceAbundanceExperiment@#1471|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "GfpFluorescenceAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1266,
+            "fields": 0.0,
+            "names": 0.3498,
+            "bases": 0.0,
+            "doc": 0.1565
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperimentReference@#1471|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperimentReference@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperimentReference@#1471|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperimentReference@#1471|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperimentReference@#1471|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperimentReference@#1471|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperimentReference@#1471|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperimentReference@#1471|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperimentReference@#1471|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationExperimentReference@#1471|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationPhenotype",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0911,
+            "fields": 0.0,
+            "names": 0.3498,
+            "bases": 0.0,
+            "doc": 0.0147
+          },
+          "rows": [
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'subcellular_localization'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "SubcellularLocalizationPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str = 'localization'",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_neighbor|localization",
+              "category": "only_neighbor",
+              "name": "localization",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the released localization terms, verbatim, in released order (one member per term of a multi-compartment call)"
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_neighbor|tagged_protein",
+              "category": "only_neighbor",
+              "name": "tagged_protein",
+              "new": "",
+              "neighbor": "str",
+              "note": "released identifier of the protein carrying the fluorophore (e.g. the systematic ORF), verbatim"
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_neighbor|fluorophore",
+              "category": "only_neighbor",
+              "name": "fluorophore",
+              "new": "",
+              "neighbor": "str",
+              "note": "the fluorescent protein fused to the observed protein, verbatim (e.g. 'GFP')"
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the signal was read (microscopy for an imaged library)"
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_neighbor|assignment_method",
+              "category": "only_neighbor",
+              "name": "assignment_method",
+              "new": "",
+              "neighbor": "str",
+              "note": "how the call was made, in the source's terms (e.g. 'manual assignment from images')"
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate observation this record is, under the source's own label; None on a call combined over replicates or made once"
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SubcellularLocalizationExperiment|ProteinLocalizationPhenotype@#1471|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "",
+              "neighbor": "_check",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SubcellularLocalizationExperiment",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows SubcellularLocalizationPhenotype: the experiment class exists only to type phenotype to the new leaf, which no existing experiment class does (#1471's types it to the categorical-call phenotype, ProteinFluorescenceExperiment to a scalar intensity).",
+        "difference_rows": [
+          "SubcellularLocalizationExperiment|ProteinLocalizationExperiment@#1471|different|phenotype",
+          "SubcellularLocalizationExperiment|ProteinAbundanceExperiment|different|phenotype",
+          "SubcellularLocalizationExperiment|ProteinFluorescenceExperiment|different|phenotype"
+        ],
+        "also_read": [
+          "ProteinFluorescenceExperiment",
+          "ProteinAbundanceExperiment"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

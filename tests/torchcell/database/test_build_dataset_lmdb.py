@@ -1245,6 +1245,10 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "env_metal_depletion_effect_aulakh2025",
             "env_metal_depletion_fitness_aulakh2025",
         ],
+        "torchcell.datasets.pputida.mohamed2020.verify_build": [
+            "relative_growth_rate_mohamed2020",
+            "tale_growth_rate_mohamed2020",
+        ],
         "torchcell.datasets.scerevisiae.dechiara2022.verify_build": [
             "cell_yield_dechiara2022",
             "doubling_time_dechiara2022",

@@ -27,6 +27,7 @@ from torchcell.adapters import (
     AminoAcidYu2021Adapter,
     AuxotrophyGrowthRateMulleder2012Adapter,
     BarcodeIntensityKofoed2015Adapter,
+    BetaKetoadipateTiterWerner2023Adapter,
     BetaxanthinCachera2023Adapter,
     BiofuelTiterBrunk2016Adapter,
     Bloom2019Adapter,
@@ -441,6 +442,7 @@ from torchcell.datasets.pputida.thompson2019_valerolactam import (
     LactamGrowthRateThompson2019Dataset,
     ValerolactamTiterThompson2019Dataset,
 )
+from torchcell.datasets.pputida.werner2023 import BetaKetoadipateTiterWerner2023Dataset
 from torchcell.datasets.pputida.yunus2026 import (
     CrispriArrayYunus2026Dataset,
     CrispriDifferentialProteomeYunus2026Dataset,
@@ -962,6 +964,7 @@ dataset_adapter_map: dict[type, type] = {
     ),
     CrispriKnockdownYunus2026Dataset: CrispriKnockdownYunus2026Adapter,
     IsoprenolTiterYunus2026Dataset: IsoprenolTiterYunus2026Adapter,
+    BetaKetoadipateTiterWerner2023Dataset: BetaKetoadipateTiterWerner2023Adapter,
     CrispriPanelProteomeYunus2026Dataset: CrispriPanelProteomeYunus2026Adapter,
 }
 

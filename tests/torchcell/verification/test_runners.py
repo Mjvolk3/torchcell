@@ -3713,6 +3713,9 @@ def test_the_bioproduction_registries_name_every_landed_store() -> None:
         "valerolactam_titer_thompson2019": (
             "data/torchcell/valerolactam_titer_thompson2019"
         ),
+        "beta_ketoadipate_titer_werner2023": (
+            "data/torchcell/beta_ketoadipate_titer_werner2023"
+        ),
     }
     assert {
         name: spec["root"]

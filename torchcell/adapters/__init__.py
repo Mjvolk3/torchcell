@@ -601,6 +601,9 @@ from .weinberg2016_adapter import (
 from .weinberg2016_rnaseq_adapter import (
     RnaSeqRpkmWeinberg2016Adapter as RnaSeqRpkmWeinberg2016Adapter,
 )
+from .werner2023_titer_adapter import (
+    BetaKetoadipateTiterWerner2023Adapter as BetaKetoadipateTiterWerner2023Adapter,
+)
 from .wetmore2015_adapter import RbTnseqWetmore2015Adapter as RbTnseqWetmore2015Adapter
 from .wildenhain2015_adapter import (
     EnvChemgenWildenhain2015Adapter as EnvChemgenWildenhain2015Adapter,
@@ -970,6 +973,7 @@ pputida_adapters = [
     "ProteomeMenasalvas2025Adapter",
     "EnvMetalTnseqRoyet2025Adapter",
     "GradedGeneEssentialityRoyet2025Adapter",
+    "BetaKetoadipateTiterWerner2023Adapter",
     "CrispriArrayYunus2026Adapter",
     "CrispriDifferentialProteomeYunus2026Adapter",
     "CrispriKnockdownYunus2026Adapter",

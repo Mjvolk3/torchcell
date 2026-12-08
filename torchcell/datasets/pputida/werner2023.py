@@ -39,7 +39,7 @@ from __future__ import annotations
 import logging
 import os
 import os.path as osp
-from collections.abc import Callable
+from collections.abc import Callable, Hashable, Sequence
 from pathlib import Path
 from typing import Any, ClassVar, Literal
 
@@ -91,7 +91,14 @@ from torchcell.datamodels.schema import (
 from torchcell.datasets.bacteria_common import assembly_reference
 from torchcell.datasets.dataset_registry import register_dataset
 from torchcell.literature.manifest import Manifest
-from torchcell.verification.report import Provenance
+from torchcell.verification.levels import (
+    l0_structural,
+    l1_count,
+    l2_value_fidelity,
+    l3_convention,
+    l4_cross_source,
+)
+from torchcell.verification.report import LevelResult, Provenance, VerificationReport
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1081,6 +1088,165 @@ class BetaKetoadipateTiterWerner2023Dataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """Experiment construction is handled inline in process()."""
         raise NotImplementedError
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0 to L4)
+# --------------------------------------------------------------------------- #
+_Signature = tuple[tuple[str, str], ...]
+_RowKey = tuple[str, str, float]
+
+
+def _genotype_signature(perturbations: Sequence[Any]) -> _Signature:
+    """The (released token, leaf) pairs of one genotype, order-free."""
+    return tuple(
+        sorted(
+            (str(p["systematic_gene_name"]), str(p["perturbation_type"]))
+            for p in perturbations
+        )
+    )
+
+
+def _strain_by_signature() -> dict[_Signature, str]:
+    """Each strain's genotype signature, asserted distinct across the strain table."""
+    out: dict[_Signature, str] = {}
+    for strain in STRAIN_SPECS:
+        dumped = strain_genotype(strain).model_dump(mode="json")
+        signature = _genotype_signature(dumped["perturbations"])
+        if signature in out:
+            raise AssertionError(
+                f"{strain} and {out[signature]} hold the same genotype, so a stored "
+                "record cannot be joined back to its released strain"
+            )
+        out[signature] = strain
+    return out
+
+
+def _workbook_l4(records: Sequence[dict[str, Any]], data_root: str) -> LevelResult:
+    """L4: every stored number against the released workbook, re-read from the mirror.
+
+    The mirror bytes are checked against the loader's sha256 first. The join key is the
+    released identity ``(strain, replicate_id, time)``, which the build asserts unique;
+    the strain is recovered from the stored genotype, whose signature is distinct for
+    every strain of the table. The titer, the molar yield and the volumetric
+    productivity are each joined.
+    """
+    mirror = raw_mirror_dir(data_root) / "data"
+    verify_raw_files(str(mirror), {DATA_FILENAME: DATA_SHA256})
+    released: dict[_RowKey, TiterRow] = {
+        (row.strain, row.replicate_id, row.time_h): row
+        for row in read_titer_rows(mirror / DATA_FILENAME)
+    }
+    strains = _strain_by_signature()
+    shared: list[tuple[Hashable, float, float]] = []
+    seen: set[_RowKey] = set()
+    for record in records:
+        experiment = record["experiment"]
+        phenotype = experiment["phenotype"]
+        key: _RowKey = (
+            strains[_genotype_signature(experiment["genotype"]["perturbations"])],
+            str(phenotype["replicate_id"]),
+            float(experiment["environment"]["duration_hours"]),
+        )
+        if key not in released or key in seen:
+            raise AssertionError(
+                f"stored record {key} is not one distinct row of the released workbook"
+            )
+        seen.add(key)
+        row = released[key]
+        shared.append(((*key, "titer"), float(phenotype["titer"]), row.titer))
+        for field, value in (
+            ("product_yield", row.product_yield),
+            ("productivity", row.productivity),
+        ):
+            stored = phenotype[field]
+            if (stored is None) != (value is None):
+                raise AssertionError(
+                    f"{key}: {field} is stored as {stored} and released as {value}"
+                )
+            if value is not None:
+                shared.append(((*key, field), float(stored), value))
+    if seen != set(released):
+        raise AssertionError(
+            f"{len(set(released) - seen)} released rows have no stored record"
+        )
+    return l4_cross_source(shared, tol=0.0).model_copy(
+        update={"name": "stored_values_vs_the_released_workbook"}
+    )
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """Run L0 to L4 over a built tree and write ``preprocess/verification_report.json``.
+
+    L4 joins every stored titer, yield and productivity to the sha256-checked Data S1
+    workbook in the raw mirror. No rule here reads a genome: the genotypes are released
+    symbols, and the family runner adds its report-class genome comparison on its own.
+    """
+    from torchcell.verification.runners import load_records
+
+    root = data_root or _data_root()
+    records = load_records(dataset_root)
+    experiments = [record["experiment"] for record in records]
+    phenotypes = [exp["phenotype"] for exp in experiments]
+    units = sorted({str(p["titer_unit"]) for p in phenotypes})
+    report = VerificationReport(
+        dataset_name=BetaKetoadipateTiterWerner2023Dataset.__name__,
+        provenance=Provenance(
+            source_uri=DATA_RELPATH,
+            citation_key=CITATION_KEY,
+            sha256=DATA_SHA256,
+            method=(
+                "beta-ketoadipate titer per culture and sampling time, stored in the "
+                "unit each Data S1 worksheet releases (g/L in the bioreactor sheets, "
+                "mM in the shake-flask sheet), with the released molar yield and "
+                "volumetric productivity where the sheet carries them"
+            ),
+        ),
+    )
+    report.add(l0_structural(experiments, ProductTiterExperiment.model_validate))
+    report.add(l1_count(len(records), EXPECTED_RECORDS))
+    report.add(l2_value_fidelity([p["titer"] for p in phenotypes], minimum=0.0))
+    report.add(
+        l3_convention(
+            "every_titer_is_on_the_unit_its_worksheet_released",
+            set(units)
+            <= {ConcentrationUnit.g_per_l.value, ConcentrationUnit.millimolar.value},
+            detail=f"units {units}; no released value was scaled",
+        )
+    )
+    report.add(
+        l3_convention(
+            "every_record_is_one_culture_at_one_time_with_no_dispersion",
+            all(
+                p["n_samples"] == 1
+                and p["titer_uncertainty"] is None
+                and p["titer_uncertainty_type"] is None
+                and {"titer_uncertainty", "titer_uncertainty_type"}
+                <= {gap["field"] for gap in p["provenance_gaps"]}
+                for p in phenotypes
+            ),
+            detail="a single measurement has no spread, so both uncertainty fields "
+            "carry a typed gap",
+        )
+    )
+    report.add(
+        l3_convention(
+            "an_absent_yield_or_productivity_is_a_typed_gap",
+            all(
+                (p[field] is not None and p[f"{field}_unit"] is not None)
+                or {field, f"{field}_unit"}
+                <= {gap["field"] for gap in p["provenance_gaps"]}
+                for p in phenotypes
+                for field in ("product_yield", "productivity")
+            ),
+            detail="the shake-flask sheet releases neither, the lignin sheet no yield",
+        )
+    )
+    report.add(_workbook_l4(records, root))
+    out = osp.join(dataset_root, "preprocess", "verification_report.json")
+    with open(out, "w") as handle:
+        handle.write(report.model_dump_json(indent=2))
+    return report
 
 
 def main() -> None:

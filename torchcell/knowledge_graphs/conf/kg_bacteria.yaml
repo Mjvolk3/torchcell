@@ -157,6 +157,7 @@ datasets:
   - MetabolomeBrunk2016Dataset
   - ExometaboliteBrunk2016Dataset
   - ProteomeBrunk2016Dataset
+  - BetaKetoadipateTiterWerner2023Dataset
   - BiofuelTiterBrunk2016Dataset
   - EnvChemgenNichols2011Dataset
   - MorphologySilvis2021Dataset

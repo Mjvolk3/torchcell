@@ -788,6 +788,45 @@ def test_a_full_build_stores_one_record_per_row_and_reconciles(
     assert '"stored_records": 13' in accounting
     assert '"held_out_aldehyde_rows": 8' in accounting
 
+    # The L0-L4 gate over the same store: every level holds, and the L4 join pairs
+    # every stored titer, yield and productivity with its released workbook cell.
+    report = w.verify_build(dataset.root, str(data_root))
+    assert report.passed
+    assert [r.name for r in report.results if not r.passed] == []
+    l4 = next(
+        r for r in report.results if r.name == "stored_values_vs_the_released_workbook"
+    )
+    assert l4.passed
+    assert (Path(dataset.preprocess_dir) / "verification_report.json").exists()
+
+    # A stored value that is not the released one is a disagreement, not a pass.
+    records = [{"experiment": dataset[i]["experiment"]} for i in range(FIXTURE_RECORDS)]
+    records[0]["experiment"]["phenotype"]["titer"] += 1.0
+    assert not w._workbook_l4(records, str(data_root)).passed
+    # A record that is not a distinct released row is refused outright.
+    with pytest.raises(AssertionError, match="not one distinct row"):
+        w._workbook_l4([*records, records[0]], str(data_root))
+    with pytest.raises(AssertionError, match="have no stored record"):
+        w._workbook_l4(records[1:], str(data_root))
+    records[1]["experiment"]["phenotype"]["product_yield"] = (
+        None
+        if records[1]["experiment"]["phenotype"]["product_yield"] is not None
+        else 1.0
+    )
+    with pytest.raises(AssertionError, match="product_yield is stored as"):
+        w._workbook_l4(records, str(data_root))
+
+
+def test_two_strains_with_one_genotype_cannot_be_joined(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first = next(iter(w.STRAIN_SPECS))
+    monkeypatch.setattr(
+        w, "STRAIN_SPECS", {**w.STRAIN_SPECS, "twin": w.STRAIN_SPECS[first]}
+    )
+    with pytest.raises(AssertionError, match="hold the same genotype"):
+        w._strain_by_signature()
+
 
 # --------------------------------------------------------------------------- #
 # Real mirror (skipped unless $DATA_ROOT holds the deposit)

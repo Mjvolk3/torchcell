@@ -7416,6 +7416,15 @@ def _verify_kang_titer(dataset_root: str, data_root: str) -> VerificationReport:
     return kang2026.verify_build(dataset_root, data_root)
 
 
+def _verify_werner_beta_ketoadipate_titer(
+    dataset_root: str, data_root: str
+) -> VerificationReport:
+    """Werner 2023: the Data S1 titers, yields and productivities, joined to the workbook."""
+    from torchcell.datasets.pputida import werner2023
+
+    return werner2023.verify_build(dataset_root, data_root)
+
+
 def _verify_thompson_valerolactam_titer(
     dataset_root: str, data_root: str
 ) -> VerificationReport:
@@ -7500,6 +7509,11 @@ PRODUCT_TITER_DATASETS: dict[str, dict[str, Any]] = {
     "isoprenyl_acetate_titer_kang2026": {
         "root": "data/torchcell/isoprenyl_acetate_titer_kang2026",
         "verify": _verify_kang_titer,
+    },
+    "beta_ketoadipate_titer_werner2023": {
+        "root": "data/torchcell/beta_ketoadipate_titer_werner2023",
+        "verify": _verify_werner_beta_ketoadipate_titer,
+        "expected_count": 549,
     },
     "isoprenol_titer_banerjee2024": {
         "root": "data/torchcell/isoprenol_titer_banerjee2024",

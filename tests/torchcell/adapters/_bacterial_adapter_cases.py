@@ -59,6 +59,7 @@ from tests.torchcell.adapters._adapter_init_harness import (
 )
 from torchcell.adapters import (
     AbsoluteGrowthRateChoe2019Adapter,
+    BetaKetoadipateTiterWerner2023Adapter,
     BiofuelTiterBrunk2016Adapter,
     CampaignProteomeCarruthers2025Adapter,
     CarbonSourceTong2020Adapter,
@@ -323,6 +324,7 @@ from torchcell.datasets.pputida.thompson2019_valerolactam import (
     LactamGrowthRateThompson2019Dataset,
     ValerolactamTiterThompson2019Dataset,
 )
+from torchcell.datasets.pputida.werner2023 import BetaKetoadipateTiterWerner2023Dataset
 from torchcell.datasets.pputida.yunus2026 import (
     CrispriArrayYunus2026Dataset,
     CrispriDifferentialProteomeYunus2026Dataset,
@@ -1218,6 +1220,13 @@ BACTERIAL: list[Bacterial] = [
         "proteome_brunk2016",
         ProteomeBrunk2016Dataset,
         "protein abundance phenotype",
+    ),
+    _case(
+        BetaKetoadipateTiterWerner2023Adapter,
+        "werner2023_titer",
+        "beta_ketoadipate_titer_werner2023",
+        BetaKetoadipateTiterWerner2023Dataset,
+        TITER,
     ),
     _case(
         BiofuelTiterBrunk2016Adapter,

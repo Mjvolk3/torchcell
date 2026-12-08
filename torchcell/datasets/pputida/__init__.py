@@ -95,6 +95,9 @@ from .thompson2019_valerolactam import (
 from .thompson2019_valerolactam import (
     ValerolactamTiterThompson2019Dataset as ValerolactamTiterThompson2019Dataset,
 )
+from .werner2023 import (
+    BetaKetoadipateTiterWerner2023Dataset as BetaKetoadipateTiterWerner2023Dataset,
+)
 from .yunus2026 import CrispriArrayYunus2026Dataset as CrispriArrayYunus2026Dataset
 from .yunus2026 import (
     CrispriDifferentialProteomeYunus2026Dataset as CrispriDifferentialProteomeYunus2026Dataset,

@@ -12544,6 +12544,386 @@
 <span class="c1"># --- end #857 ------------------------------------------------------------------- #</span>
 
 
+<span class="c1"># --- begin #1323: the mRNA turnover family ------------------------------------- #</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MRNAContrastCall</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The per-gene call a release attaches to a sample-versus-reference contrast.</span>
+
+<span class="sd">    The members are the three tokens Sun 2013 prints in its ``significance</span>
+<span class="sd">    (normalized)`` columns, verbatim. A gene the release gives no call (``NA``) is not</span>
+<span class="sd">    a key of the map that holds these.</span>
+<span class="sd">    """</span>
+
+    <span class="n">not_significant</span> <span class="o">=</span> <span class="s2">"not"</span>
+    <span class="n">induced</span> <span class="o">=</span> <span class="s2">"induced"</span>
+    <span class="n">repressed</span> <span class="o">=</span> <span class="s2">"repressed"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MRNAContrastStatistics</span><span class="p">(</span><span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The released per-gene statistics of ONE quantity, sample against reference.</span>
+
+<span class="sd">    A turnover study that contrasts a strain with its wild type usually releases the</span>
+<span class="sd">    contrast as well as the two levels: a fold change, a moderated test and a call.</span>
+<span class="sd">    One of these is one field of ``MRNATurnoverContrastPhenotype``, never of the</span>
+<span class="sd">    per-culture ``MRNATurnoverPhenotype``. They are stored as released, one ragged map per released column, because a column</span>
+<span class="sd">    can be empty for a gene whose neighbor is not (a fold that needs both sides is</span>
+<span class="sd">    absent where the test statistic of the fit is present). Nothing here is recomputed</span>
+<span class="sd">    from the stored levels.</span>
+<span class="sd">    """</span>
+
+    <span class="n">fold_change</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; sample/reference fold on the released absolute scale "</span>
+        <span class="s2">"(Sun 2013 'fold (real)')"</span>
+    <span class="p">)</span>
+    <span class="n">fold_change_normalized</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; the fold after the source's between-sample "</span>
+        <span class="s2">"normalization (Sun 2013 'fold (normalized)')"</span>
+    <span class="p">)</span>
+    <span class="n">log_fold_change</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; the log fold change the test was run on (Sun 2013 "</span>
+        <span class="s2">"'logFC'); the base is the source's and is stated on the record's "</span>
+        <span class="s2">"measurement_type or carried as a gap there"</span>
+    <span class="p">)</span>
+    <span class="n">t_statistic</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; the test statistic of the contrast (Sun 2013 't')"</span>
+    <span class="p">)</span>
+    <span class="n">p_value</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; the unadjusted p-value, a probability in [0, 1]"</span>
+    <span class="p">)</span>
+    <span class="n">p_value_adjusted</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; the multiple-testing-adjusted p-value, as a probability "</span>
+        <span class="s2">"in [0, 1] (Sun 2013 'adj.P.Val'); the leaf's p_value_adjustment_method names "</span>
+        <span class="s2">"the correction"</span>
+    <span class="p">)</span>
+    <span class="n">log_odds</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; the log-odds of differential signal (Sun 2013 'B')"</span>
+    <span class="p">)</span>
+    <span class="n">call</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MRNAContrastCall</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; the released call (not / induced / repressed)"</span>
+    <span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_contrast</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"MRNAContrastStatistics"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Finite values everywhere; the two p-value maps hold probabilities."""</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="s2">"fold_change"</span><span class="p">,</span>
+            <span class="s2">"fold_change_normalized"</span><span class="p">,</span>
+            <span class="s2">"log_fold_change"</span><span class="p">,</span>
+            <span class="s2">"t_statistic"</span><span class="p">,</span>
+            <span class="s2">"p_value"</span><span class="p">,</span>
+            <span class="s2">"p_value_adjusted"</span><span class="p">,</span>
+            <span class="s2">"log_odds"</span><span class="p">,</span>
+        <span class="p">):</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">math</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be finite"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"p_value"</span><span class="p">,</span> <span class="s2">"p_value_adjusted"</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must lie in [0, 1]"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MRNAGlobalFoldSummary</span><span class="p">(</span><span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One row of a per-condition summary of global folds against the reference.</span>
+
+<span class="sd">    Sun 2013 Table S2 gives, for each strain or treatment, the fold of the total</span>
+<span class="sd">    level, the labeled level, their ratio, the degradation rate, the half-life and the</span>
+<span class="sd">    synthesis rate against the reference, each with a standard deviation. These are</span>
+<span class="sd">    properties of the whole contrast, not of a gene, and the per-gene tables do not</span>
+<span class="sd">    carry the synthesis-rate or half-life fold at all, so the row is stored on the</span>
+<span class="sd">    contrast record it summarizes (``MRNATurnoverContrastPhenotype``). ``condition`` and ``reference`` are the release's own labels.</span>
+<span class="sd">    """</span>
+
+    <span class="n">condition</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"the release's label of the sample, verbatim"</span><span class="p">)</span>
+    <span class="n">reference</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"the release's label of the reference, verbatim"</span><span class="p">)</span>
+    <span class="n">theoretical_total_level_fold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"total-level fold computed from the measured synthesis and "</span>
+        <span class="s2">"degradation rates (Sun 2013 'theoretical.TE.folds')"</span>
+    <span class="p">)</span>
+    <span class="n">total_level_fold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"measured total-level fold"</span><span class="p">)</span>
+    <span class="n">total_level_fold_sd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"its standard deviation"</span><span class="p">)</span>
+    <span class="n">labeled_level_fold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"measured labeled-level fold"</span><span class="p">)</span>
+    <span class="n">labeled_level_fold_sd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"its standard deviation"</span><span class="p">)</span>
+    <span class="n">labeled_to_total_ratio_fold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"fold of the labeled/total ratio"</span>
+    <span class="p">)</span>
+    <span class="n">labeled_to_total_ratio_fold_sd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"its standard deviation"</span><span class="p">)</span>
+    <span class="n">degradation_rate_fold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"degradation-rate fold"</span><span class="p">)</span>
+    <span class="n">degradation_rate_fold_sd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"its standard deviation"</span><span class="p">)</span>
+    <span class="n">half_life_fold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"half-life fold"</span><span class="p">)</span>
+    <span class="n">half_life_fold_sd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"its standard deviation"</span><span class="p">)</span>
+    <span class="n">synthesis_rate_fold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"synthesis-rate fold"</span><span class="p">)</span>
+    <span class="n">synthesis_rate_fold_sd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"its standard deviation"</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MRNATurnoverPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Per-mRNA turnover from metabolic RNA labeling: a degradation RATE per gene.</span>
+
+<span class="sd">    The mRNA counterpart of ``ProteinTurnoverPhenotype`` and distinct from every</span>
+<span class="sd">    expression leaf, which hold a STANDING level: a pulse of a nucleoside analog (4sU)</span>
+<span class="sd">    marks the RNA made during the pulse, the labeled fraction is purified, and total</span>
+<span class="sd">    and labeled RNA are each quantified, so one culture yields three per-gene vectors:</span>
+<span class="sd">    the total level, the labeled (newly made) level, and the degradation rate</span>
+<span class="sd">    estimated from the two. Two strains can hold the same total level through</span>
+<span class="sd">    different synthesis and degradation, which is what the assay exists to resolve.</span>
+<span class="sd">    The three are stored on one record because they are one measurement of one</span>
+<span class="sd">    culture; ``mrna_degradation_rate`` is the primary label and ``total_level`` /</span>
+<span class="sd">    ``labeled_level`` are its companions, the shape ``ProteinTurnoverPhenotype`` set.</span>
+<span class="sd">    The label says mRNA because ``degradation_rate`` is the served protein leaf's</span>
+<span class="sd">    label, and one label name must not mean two molecules.</span>
+
+<span class="sd">    Keys are the gene identifiers the release prints, with the ragged-key honesty of</span>
+<span class="sd">    the other dict-valued families: a gene the release gives no rate (``NA`` / ``NaN``)</span>
+<span class="sd">    is not a key of ``mrna_degradation_rate`` while it stays a key of the levels.</span>
+
+<span class="sd">    A published interval is stored as an interval (``*_lower`` / ``*_upper`` with</span>
+<span class="sd">    ``confidence_level`` and ``interval_method``, the lossless triple of</span>
+<span class="sd">    ``FluxPhenotype``), never inverted into a standard deviation. The stored center is</span>
+<span class="sd">    NOT required to lie inside its interval: Sun 2013 prints a median beside an</span>
+<span class="sd">    interval and 19,527 of its 1,361,045 intervals exclude their own median, which is</span>
+<span class="sd">    stored as released.</span>
+
+<span class="sd">    This leaf holds what was measured on ONE culture arm. A released</span>
+<span class="sd">    sample-versus-reference statistic (a fold, a test, a call, a global fold summary)</span>
+<span class="sd">    tests a difference between two arms and is filed on the sibling contrast leaf,</span>
+<span class="sd">    ``MRNATurnoverContrastPhenotype``, as ``FitnessContrastPhenotype`` does for</span>
+<span class="sd">    fitness.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"node"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mrna_degradation_rate"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">mrna_degradation_rate</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; mRNA degradation rate, in rate_time_unit"</span>
+    <span class="p">)</span>
+    <span class="n">mrna_degradation_rate_lower</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; lower bound of the published interval"</span>
+    <span class="p">)</span>
+    <span class="n">mrna_degradation_rate_upper</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; upper bound of the published interval"</span>
+    <span class="p">)</span>
+    <span class="n">total_level</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; total mRNA level on the release's absolute scale"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">total_level_lower</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; lower bound of the published interval"</span>
+    <span class="p">)</span>
+    <span class="n">total_level_upper</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; upper bound of the published interval"</span>
+    <span class="p">)</span>
+    <span class="n">labeled_level</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; level of the mRNA labeled during the pulse (newly made "</span>
+        <span class="s2">"RNA), on the same scale as total_level"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">labeled_level_lower</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; lower bound of the published interval"</span>
+    <span class="p">)</span>
+    <span class="n">labeled_level_upper</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"gene -&gt; upper bound of the published interval"</span>
+    <span class="p">)</span>
+    <span class="n">confidence_level</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the level the bounds are stated at, as a fraction; None when no "</span>
+        <span class="s2">"interval is stored, or a typed gap when the source does not say"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">interval_method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"how the interval was produced; None when no interval is stored, "</span>
+        <span class="s2">"or a typed gap when the source does not say"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">measurement_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"what the numbers are and how they were obtained, e.g. "</span>
+        <span class="s2">"'cdta_4su_labeling_microarray_median_over_replicates'"</span>
+    <span class="p">)</span>
+    <span class="n">rate_time_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the time unit of mrna_degradation_rate, e.g. 'per_minute'; None only "</span>
+        <span class="s2">"with a typed gap when the source does not state it"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">labeling_time_minutes</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"length of the labeling pulse in minutes; None only with a typed "</span>
+        <span class="s2">"gap"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">n_replicates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"independent cultures behind this record's values (a record-level "</span>
+        <span class="s2">"count; the release does not resolve it per gene)"</span>
+    <span class="p">)</span>
+    <span class="n">replicate_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which ONE replicate measurement this record is, when the release "</span>
+        <span class="s2">"is per replicate; None on a record that states an aggregate over replicates"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_mrna_turnover</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"MRNATurnoverPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Non-empty finite rates, ordered bounds, and gaps where a value is absent."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">mrna_degradation_rate</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mrna_degradation_rate cannot be empty"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_replicates</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"n_replicates must be &gt;= 1"</span><span class="p">)</span>
+        <span class="n">has_bounds</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"mrna_degradation_rate"</span><span class="p">,</span> <span class="s2">"total_level"</span><span class="p">,</span> <span class="s2">"labeled_level"</span><span class="p">):</span>
+            <span class="n">center</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="n">lower</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_lower"</span><span class="p">)</span>
+            <span class="n">upper</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_upper"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">center</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">lower</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">upper</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> bounds are stored without </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">center</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">math</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be finite and non-negative"</span>
+                    <span class="p">)</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">lower</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">upper</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> needs both bounds or neither"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">lower</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">upper</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">has_bounds</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">lower</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">upper</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_lower and </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_upper keys differ"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">low</span> <span class="ow">in</span> <span class="n">lower</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">high</span> <span class="o">=</span> <span class="n">upper</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">low</span><span class="p">)</span> <span class="ow">or</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">high</span><span class="p">)</span> <span class="ow">or</span> <span class="n">low</span> <span class="o">&gt;</span> <span class="n">high</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> bounds for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> are not ordered"</span><span class="p">)</span>
+        <span class="n">gapped</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gapped_fields</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"confidence_level"</span><span class="p">,</span> <span class="s2">"interval_method"</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">has_bounds</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">gapped</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"an interval states its </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: set it or carry a ProvenanceGap"</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">has_bounds</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> describes stored bounds; none are stored"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">confidence_level</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">confidence_level</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"confidence_level is a fraction in (0, 1), got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">confidence_level</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"rate_time_unit"</span><span class="p">,</span> <span class="s2">"labeling_time_minutes"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">gapped</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is set or carries a ProvenanceGap"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">labeling_time_minutes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">labeling_time_minutes</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"labeling_time_minutes must be positive"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MRNATurnoverContrastPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The released statistics of an mRNA-turnover contrast between two culture arms.</span>
+
+<span class="sd">    Sun 2013 releases, for every comparison of a sample with its reference and for</span>
+<span class="sd">    each of three per-gene quantities (total level, labeled level, degradation rate),</span>
+<span class="sd">    a fold, a normalized fold, a log fold change, a test statistic, its p-value, the</span>
+<span class="sd">    adjusted p-value, a log-odds and a call, plus one row of global folds per</span>
+<span class="sd">    comparison. Each of these states a DIFFERENCE between two arms, so none is a</span>
+<span class="sd">    property of either arm's culture; filing them on ``MRNATurnoverPhenotype`` would</span>
+<span class="sd">    misfile a statistic on one of its two arms, the rule ``FitnessContrastPhenotype``</span>
+<span class="sd">    set for fitness. The per-arm levels and rates stay on ``MRNATurnoverPhenotype``;</span>
+<span class="sd">    this leaf holds only what the release states about the contrast.</span>
+
+<span class="sd">    A separate leaf from ``FitnessContrastPhenotype`` because the measurement and the</span>
+<span class="sd">    shape differ: that leaf is one scalar test of one gene's fitness per record with a</span>
+<span class="sd">    required q-value, while this is three per-gene maps of a transcriptome-wide</span>
+<span class="sd">    contrast of one strain or treatment, with a fold, a log-odds and a call that leaf</span>
+<span class="sd">    has no field for, and no q-value.</span>
+
+<span class="sd">    The record's ``environment`` and ``genotype`` are the sample arm and its</span>
+<span class="sd">    reference's ``environment_reference`` the reference arm. ``contrast_label`` is the</span>
+<span class="sd">    source's own name for the comparison, verbatim. Each ``*_contrast`` block is</span>
+<span class="sd">    value-or-gap: the reference of a contrast tests nothing, so its blocks are typed</span>
+<span class="sd">    gaps, never invented null-test values. ``test_name`` and</span>
+<span class="sd">    ``p_value_adjustment_method`` (the name the served leaves use,</span>
+<span class="sd">    ``ProteinFoldChangePhenotype`` and ``EnvironmentResponsePhenotype``) are stated or</span>
+<span class="sd">    carried as typed gaps whenever a block is stored.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"node"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mrna_degradation_rate_contrast"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">measurement_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"what was compared and how, e.g. "</span>
+        <span class="s2">"'cdta_4su_labeling_microarray_sample_vs_reference_contrast'"</span>
+    <span class="p">)</span>
+    <span class="n">contrast_label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the source's own label for the comparison, verbatim"</span>
+    <span class="p">)</span>
+    <span class="n">test_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the test the source names, verbatim; None only with a typed gap "</span>
+        <span class="s2">"when a contrast block is stored and the source does not name its test"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">mrna_degradation_rate_contrast</span><span class="p">:</span> <span class="n">MRNAContrastStatistics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"released contrast statistics of the mRNA degradation rate. None "</span>
+        <span class="s2">"ONLY with a ProvenanceGap"</span>
+    <span class="p">)</span>
+    <span class="n">total_level_contrast</span><span class="p">:</span> <span class="n">MRNAContrastStatistics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"released contrast statistics of the total mRNA level. None ONLY "</span>
+        <span class="s2">"with a ProvenanceGap"</span>
+    <span class="p">)</span>
+    <span class="n">labeled_level_contrast</span><span class="p">:</span> <span class="n">MRNAContrastStatistics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"released contrast statistics of the labeled (newly made) mRNA "</span>
+        <span class="s2">"level. None ONLY with a ProvenanceGap"</span>
+    <span class="p">)</span>
+    <span class="n">p_value_adjustment_method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the multiple-testing correction behind every block's "</span>
+        <span class="s2">"p_value_adjusted, e.g. 'benjamini_hochberg' (the same vocabulary as "</span>
+        <span class="s2">"ProteinFoldChangePhenotype.p_value_adjustment_method). Set or carried as a "</span>
+        <span class="s2">"typed gap whenever a block is stored, and forbidden otherwise"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">global_fold_summary</span><span class="p">:</span> <span class="n">MRNAGlobalFoldSummary</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the release's per-condition summary of global folds for this "</span>
+        <span class="s2">"contrast; None when it publishes none or on a reference phenotype"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">n_replicates_condition</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"independent cultures of the sample arm the contrast is over"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">n_replicates_reference</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"independent cultures of the reference arm the contrast is over"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_mrna_turnover_contrast</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"MRNATurnoverContrastPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Value-or-gap blocks, a named or gapped test and correction, real counts."""</span>
+        <span class="n">blocks</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"mrna_degradation_rate_contrast"</span><span class="p">,</span>
+            <span class="s2">"total_level_contrast"</span><span class="p">,</span>
+            <span class="s2">"labeled_level_contrast"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">_require_value_or_gap</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocks</span><span class="p">)</span>
+        <span class="n">stored</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">)</span>
+        <span class="n">gapped</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gapped_fields</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"test_name"</span><span class="p">,</span> <span class="s2">"p_value_adjustment_method"</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">stored</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">gapped</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"a stored contrast states its </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: set it or carry a "</span>
+                    <span class="s2">"ProvenanceGap"</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">stored</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> describes stored contrast blocks; none are"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">stored</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">global_fold_summary</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"global_fold_summary summarizes a stored contrast"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"n_replicates_condition"</span><span class="p">,</span> <span class="s2">"n_replicates_reference"</span><span class="p">):</span>
+            <span class="n">count</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">count</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">count</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be a positive integer, got </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"measurement_type"</span><span class="p">,</span> <span class="s2">"contrast_label"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> cannot be blank"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="c1"># --- end #1323 ------------------------------------------------------------------ #</span>
+
+
 <span class="k">class</span><span class="w"> </span><span class="nc">FluxPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Per-reaction net metabolic flux, with the confidence interval of the fit.</span>
 
@@ -12981,6 +13361,38 @@
 
 
 <span class="c1"># --- end #857 ------------------------------------------------------------------- #</span>
+
+
+<span class="c1"># --- begin #1323: the mRNA turnover family ------------------------------------- #</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MRNATurnoverExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference (control) context for an mRNA-turnover experiment."""</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mrna_turnover"</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">MRNATurnoverPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MRNATurnoverExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Experiment measuring per-mRNA degradation rates by metabolic RNA labeling."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mrna_turnover"</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">MRNATurnoverPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MRNATurnoverContrastExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The reference arm of an mRNA-turnover contrast."""</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mrna_turnover_contrast"</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">MRNATurnoverContrastPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MRNATurnoverContrastExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One sample arm's mRNA turnover contrasted with its reference arm."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mrna_turnover_contrast"</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">MRNATurnoverContrastPhenotype</span>
+
+
+<span class="c1"># --- end #1323 ------------------------------------------------------------------ #</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">FluxExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
@@ -14358,6 +14770,8 @@
     <span class="o">|</span> <span class="n">ProductTiterPhenotype</span>
     <span class="o">|</span> <span class="n">ProteinTurnoverPhenotype</span>
     <span class="o">|</span> <span class="n">ProteinSynthesisRatePhenotype</span>  <span class="c1"># issue #857</span>
+    <span class="o">|</span> <span class="n">MRNATurnoverPhenotype</span>  <span class="c1"># issue #1323</span>
+    <span class="o">|</span> <span class="n">MRNATurnoverContrastPhenotype</span>  <span class="c1"># issue #1323</span>
     <span class="o">|</span> <span class="n">PhosphositeIntensityPhenotype</span>  <span class="c1"># issue #921</span>
     <span class="o">|</span> <span class="n">FluxPhenotype</span>
     <span class="o">|</span> <span class="n">PromoterActivityPhenotype</span>
@@ -14400,6 +14814,8 @@
     <span class="o">|</span> <span class="n">ProductTiterExperiment</span>
     <span class="o">|</span> <span class="n">ProteinTurnoverExperiment</span>
     <span class="o">|</span> <span class="n">ProteinSynthesisRateExperiment</span>  <span class="c1"># issue #857</span>
+    <span class="o">|</span> <span class="n">MRNATurnoverExperiment</span>  <span class="c1"># issue #1323</span>
+    <span class="o">|</span> <span class="n">MRNATurnoverContrastExperiment</span>  <span class="c1"># issue #1323</span>
     <span class="o">|</span> <span class="n">FluxExperiment</span>
     <span class="o">|</span> <span class="n">PromoterActivityExperiment</span>
     <span class="o">|</span> <span class="n">PooledSortSeqExpressionExperiment</span>  <span class="c1"># Vaishnav 2022 (#991)</span>
@@ -14444,6 +14860,8 @@
     <span class="o">|</span> <span class="n">ProductTiterExperimentReference</span>
     <span class="o">|</span> <span class="n">ProteinTurnoverExperimentReference</span>
     <span class="o">|</span> <span class="n">ProteinSynthesisRateExperimentReference</span>  <span class="c1"># issue #857</span>
+    <span class="o">|</span> <span class="n">MRNATurnoverExperimentReference</span>  <span class="c1"># issue #1323</span>
+    <span class="o">|</span> <span class="n">MRNATurnoverContrastExperimentReference</span>  <span class="c1"># issue #1323</span>
     <span class="o">|</span> <span class="n">FluxExperimentReference</span>
     <span class="o">|</span> <span class="n">PromoterActivityExperimentReference</span>
     <span class="o">|</span> <span class="n">PooledSortSeqExpressionExperimentReference</span>  <span class="c1"># Vaishnav 2022 (#991)</span>
@@ -14488,6 +14906,8 @@
     <span class="s2">"product_titer"</span><span class="p">:</span> <span class="n">ProductTiterExperiment</span><span class="p">,</span>
     <span class="s2">"protein_turnover"</span><span class="p">:</span> <span class="n">ProteinTurnoverExperiment</span><span class="p">,</span>
     <span class="s2">"protein_synthesis_rate"</span><span class="p">:</span> <span class="n">ProteinSynthesisRateExperiment</span><span class="p">,</span>  <span class="c1"># issue #857</span>
+    <span class="s2">"mrna_turnover"</span><span class="p">:</span> <span class="n">MRNATurnoverExperiment</span><span class="p">,</span>  <span class="c1"># issue #1323</span>
+    <span class="s2">"mrna_turnover_contrast"</span><span class="p">:</span> <span class="n">MRNATurnoverContrastExperiment</span><span class="p">,</span>  <span class="c1"># issue #1323</span>
     <span class="s2">"flux"</span><span class="p">:</span> <span class="n">FluxExperiment</span><span class="p">,</span>
     <span class="s2">"promoter_activity"</span><span class="p">:</span> <span class="n">PromoterActivityExperiment</span><span class="p">,</span>
     <span class="s2">"pooled_sort_seq_expression"</span><span class="p">:</span> <span class="n">PooledSortSeqExpressionExperiment</span><span class="p">,</span>  <span class="c1"># #991</span>
@@ -14541,6 +14961,8 @@
     <span class="s2">"product_titer"</span><span class="p">:</span> <span class="n">ProductTiterExperimentReference</span><span class="p">,</span>
     <span class="s2">"protein_turnover"</span><span class="p">:</span> <span class="n">ProteinTurnoverExperimentReference</span><span class="p">,</span>
     <span class="s2">"protein_synthesis_rate"</span><span class="p">:</span> <span class="n">ProteinSynthesisRateExperimentReference</span><span class="p">,</span>  <span class="c1"># issue #857</span>
+    <span class="s2">"mrna_turnover"</span><span class="p">:</span> <span class="n">MRNATurnoverExperimentReference</span><span class="p">,</span>  <span class="c1"># issue #1323</span>
+    <span class="s2">"mrna_turnover_contrast"</span><span class="p">:</span> <span class="n">MRNATurnoverContrastExperimentReference</span><span class="p">,</span>  <span class="c1"># issue #1323</span>
     <span class="s2">"flux"</span><span class="p">:</span> <span class="n">FluxExperimentReference</span><span class="p">,</span>
     <span class="s2">"promoter_activity"</span><span class="p">:</span> <span class="n">PromoterActivityExperimentReference</span><span class="p">,</span>
     <span class="s2">"pooled_sort_seq_expression"</span><span class="p">:</span> <span class="p">(</span>  <span class="c1"># #991</span>

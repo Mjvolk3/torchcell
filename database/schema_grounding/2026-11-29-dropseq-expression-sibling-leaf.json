@@ -1,0 +1,3196 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-urbonaite2021",
+  "schema_change_records": [
+    "2026-11-29-dropseq-expression-sibling-leaf.json"
+  ],
+  "base_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
+  "main_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "6df340ba-5082-43dd-9d22-d28270b15347"
+  ],
+  "written_at": "2026-12-08T18:16:44+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains DropSeqExpressionPhenotype",
+    "binding ExperimentType changed; gains DropSeqExpressionExperiment",
+    "binding ExperimentReferenceType changed; gains DropSeqExpressionExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains DropSeqExpressionExperiment, dropseq_expression",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains DropSeqExpressionExperimentReference, dropseq_expression"
+  ],
+  "symbols": [
+    {
+      "symbol": "DropSeqExpressionPhenotype",
+      "kind": "class",
+      "definition_sha256": "459b65cf2ffa7b0005af5dd708cc637944e7cf5819205cd6ba266005dda97491",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SingleCellExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5301,
+            "fields": 0.7348,
+            "names": 0.1434,
+            "bases": 1.0,
+            "doc": 0.3483
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dropseq_umi_count'",
+              "neighbor": "str = 'umi_count'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|dropseq_umi_count",
+              "category": "only_new",
+              "name": "dropseq_umi_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|total_umis",
+              "category": "same",
+              "name": "total_umis",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|n_features",
+              "category": "same",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|feature_universe_sha256",
+              "category": "same",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|library_cell_counts",
+              "category": "same",
+              "name": "library_cell_counts",
+              "new": "dict[str, int]",
+              "neighbor": "dict[str, int]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|cell_barcodes",
+              "category": "same",
+              "name": "cell_barcodes",
+              "new": "list[str]",
+              "neighbor": "list[str]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|cell_libraries",
+              "category": "same",
+              "name": "cell_libraries",
+              "new": "list[str]",
+              "neighbor": "list[str]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|cell_total_umis",
+              "category": "same",
+              "name": "cell_total_umis",
+              "new": "list[int]",
+              "neighbor": "list[int]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "neighbor": "Literal['scrnaseq_umi_count'] = 'scrnaseq_umi_count'",
+              "note": "the leaf's one assay tag: 10x Chromium 3' single-cell RNA-seq UMI counts per feature; a non-10x platform is a sibling leaf, not another tag"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|umi_count",
+              "category": "only_neighbor",
+              "name": "umi_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-gene UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a ke..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|marker_umi_count",
+              "category": "only_neighbor",
+              "name": "marker_umi_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of summed UMI counts of the cassette marker transcripts the release counts beside the genes (e.g. KANMX, NATMX); every marker ..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_cycle_stage_counts",
+              "category": "only_neighbor",
+              "name": "cell_cycle_stage_counts",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "cells per source cell-cycle stage label; sums to n_cells. None only with a ProvenanceGap, for a source that labels no stage (required, so..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "convert_and_validate_umi_count, convert_marker_count, _check_totals",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3345,
+            "fields": 0.1643,
+            "names": 0.4198,
+            "bases": 1.0,
+            "doc": 0.0883
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dropseq_umi_count'",
+              "neighbor": "str = 'expression_tpm'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|dropseq_umi_count",
+              "category": "only_new",
+              "name": "dropseq_umi_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "int",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|library_cell_counts",
+              "category": "only_new",
+              "name": "library_cell_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|cell_barcodes",
+              "category": "only_new",
+              "name": "cell_barcodes",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|cell_libraries",
+              "category": "only_new",
+              "name": "cell_libraries",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|cell_total_umis",
+              "category": "only_new",
+              "name": "cell_total_umis",
+              "new": "list[int]",
+              "neighbor": "",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "neighbor": "str = 'rnaseq_tpm'",
+              "note": "assay/normalization tag, e.g. 'rnaseq_tpm' (batch-normalized TPM)"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+              "category": "only_neighbor",
+              "name": "expression_tpm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene absolute expression in transcripts per million (TPM). Non-negative. A gene absent from the isolate's genome is omi..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_count",
+              "category": "only_neighbor",
+              "name": "expression_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-gene raw mapped-read counts; same keys as expression_tpm. None ONLY with a ProvenanceGap on 'expression_count' (a relea..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|n_mapped_reads",
+              "category": "only_neighbor",
+              "name": "n_mapped_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "Total clean mapped reads for the isolate (per-sample QC; Caudal kept isolates with >= 1e6 mapped reads). Per-isolate scalar, not per-gene."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "convert_and_validate_tpm, convert_and_validate_count, validate_matching_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqLogExpressionPhenotype",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.305,
+            "fields": 0.1514,
+            "names": 0.3414,
+            "bases": 1.0,
+            "doc": 0.0668
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dropseq_umi_count'",
+              "neighbor": "str = 'expression_log2'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|dropseq_umi_count",
+              "category": "only_new",
+              "name": "dropseq_umi_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "int",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|library_cell_counts",
+              "category": "only_new",
+              "name": "library_cell_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|cell_barcodes",
+              "category": "only_new",
+              "name": "cell_barcodes",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|cell_libraries",
+              "category": "only_new",
+              "name": "cell_libraries",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|cell_total_umis",
+              "category": "only_new",
+              "name": "cell_total_umis",
+              "new": "list[int]",
+              "neighbor": "",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "neighbor": "str",
+              "note": "the normalization chain, e.g. 'rnaseq_deseq2_rlog_combat_gene_length_log2'"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|expression_log2",
+              "category": "only_neighbor",
+              "name": "expression_log2",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene id as released -> normalized log2 expression in this sample"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE sample (culture) this record is, the release's own label; None on an aggregate such as a phenotype_reference"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "_check_expression",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3047,
+            "fields": 0.1415,
+            "names": 0.3231,
+            "bases": 1.0,
+            "doc": 0.0978
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dropseq_umi_count'",
+              "neighbor": "str = 'expression_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|dropseq_umi_count",
+              "category": "only_new",
+              "name": "dropseq_umi_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "int",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|library_cell_counts",
+              "category": "only_new",
+              "name": "library_cell_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|cell_barcodes",
+              "category": "only_new",
+              "name": "cell_barcodes",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|cell_libraries",
+              "category": "only_new",
+              "name": "cell_libraries",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|cell_total_umis",
+              "category": "only_new",
+              "name": "cell_total_umis",
+              "new": "list[int]",
+              "neighbor": "",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "neighbor": "str = 'rnaseq_rpkm'",
+              "note": "assay and normalization tag, e.g. 'rnaseq_rpkm'"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|expression_rpkm",
+              "category": "only_neighbor",
+              "name": "expression_rpkm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene name as released -> mRNA abundance in reads per kilobase per million mapped reads (RPKM); non-negative"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|rna_selection",
+              "category": "only_neighbor",
+              "name": "rna_selection",
+              "new": "",
+              "neighbor": "str",
+              "note": "how mRNA was enriched before library preparation, as the source names it, e.g. 'total_rna_unselected', 'poly_a_selected', 'rrna_depleted'"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate library this record is, when the release is per replicate: the source's own label where it prints one, otherwise the ..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "validate_expression_rpkm",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2996,
+            "fields": 0.2023,
+            "names": 0.0953,
+            "bases": 1.0,
+            "doc": 0.2199
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dropseq_umi_count'",
+              "neighbor": "str = 'normalized_read_count'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|dropseq_umi_count",
+              "category": "only_new",
+              "name": "dropseq_umi_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "int",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|library_cell_counts",
+              "category": "only_new",
+              "name": "library_cell_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|cell_barcodes",
+              "category": "only_new",
+              "name": "cell_barcodes",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|cell_libraries",
+              "category": "only_new",
+              "name": "cell_libraries",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|cell_total_umis",
+              "category": "only_new",
+              "name": "cell_total_umis",
+              "new": "list[int]",
+              "neighbor": "",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "neighbor": "Literal['full_length_scrnaseq_read_count'] = 'full_length_scrnaseq_read_count'",
+              "note": "the leaf's one assay tag: read counts per feature (raw, normalized or both) from full-length, plate-based single-cell RNA-seq; a droplet ..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-feature raw read counts summed over the n_cells cells; every feature of the released count matrix is a key, zeros inclu..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|normalized_read_count",
+              "category": "only_neighbor",
+              "name": "normalized_read_count",
+              "new": "",
+              "neighbor": "dict[str, float] | None",
+              "note": "SortedDict of the release's normalized value per feature, on the scale `normalization` names; every feature of the released file is a key..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|normalization",
+              "category": "only_neighbor",
+              "name": "normalization",
+              "new": "",
+              "neighbor": "ReadCountNormalization",
+              "note": "the normalization (and scale) normalized_read_count carries; `none` exactly when normalized_read_count is a gap"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|spike_in_normalized_read_count",
+              "category": "only_neighbor",
+              "name": "spike_in_normalized_read_count",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "SortedDict of the normalized values of the synthetic spike-in features the release carries beside the genes (e.g. ERCC-00002), over the n..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|cell_ids",
+              "category": "only_neighbor",
+              "name": "cell_ids",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the cells' names as the release labels them, in release order; unique"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|total_reads",
+              "category": "only_neighbor",
+              "name": "total_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included; None where not released"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|spike_in_reads",
+              "category": "only_neighbor",
+              "name": "spike_in_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the source's total of reads mapped to the spike-in features in the cells; None where not released"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|n_genes_detected",
+              "category": "only_neighbor",
+              "name": "n_genes_detected",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the source's own count of genes detected in the cells; None where not released"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "convert_and_validate_read_count, convert_and_validate_counts, _check_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionPhenotype",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2987,
+            "fields": 0.2207,
+            "names": 0.1172,
+            "bases": 1.0,
+            "doc": 0.1685
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dropseq_umi_count'",
+              "neighbor": "str = 'normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|dropseq_umi_count",
+              "category": "only_new",
+              "name": "dropseq_umi_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "int",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|library_cell_counts",
+              "category": "only_new",
+              "name": "library_cell_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|cell_barcodes",
+              "category": "only_new",
+              "name": "cell_barcodes",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|cell_libraries",
+              "category": "only_new",
+              "name": "cell_libraries",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|cell_total_umis",
+              "category": "only_new",
+              "name": "cell_total_umis",
+              "new": "list[int]",
+              "neighbor": "",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "neighbor": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "note": "the leaf's one assay tag: yscRNA-seq (plate-sorted single cells, 5' UMI libraries) UMI counts per transcript feature after cell-wise norm..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|normalized_expression",
+              "category": "only_neighbor",
+              "name": "normalized_expression",
+              "new": "",
+              "neighbor": "dict[str, list[float]]",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|cell_ids",
+              "category": "only_neighbor",
+              "name": "cell_ids",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|normalization",
+              "category": "only_neighbor",
+              "name": "normalization",
+              "new": "",
+              "neighbor": "Literal['deseq2_median_ratio_size_factor']",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "convert_and_validate_expression, _check_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledSortSeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2877,
+            "fields": 0.1242,
+            "names": 0.3208,
+            "bases": 1.0,
+            "doc": 0.0562
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dropseq_umi_count'",
+              "neighbor": "str = 'expression_level'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'expression_level_se'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|dropseq_umi_count",
+              "category": "only_new",
+              "name": "dropseq_umi_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "int",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|library_cell_counts",
+              "category": "only_new",
+              "name": "library_cell_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|cell_barcodes",
+              "category": "only_new",
+              "name": "cell_barcodes",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|cell_libraries",
+              "category": "only_new",
+              "name": "cell_libraries",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|cell_total_umis",
+              "category": "only_new",
+              "name": "cell_total_umis",
+              "new": "list[int]",
+              "neighbor": "",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "neighbor": "",
+              "note": "the leaf's one assay tag: Drop-seq single-cell RNA-seq UMI counts per feature"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level",
+              "category": "only_neighbor",
+              "name": "expression_level",
+              "new": "",
+              "neighbor": "float | None",
+              "note": "the expression estimate as released, in expression_units; None only beside a ProvenanceGap, for a release row whose estimate cell is empt..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level_se",
+              "category": "only_neighbor",
+              "name": "expression_level_se",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "standard error of the estimate (primary uncertainty statistic)"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level_uncertainty",
+              "category": "only_neighbor",
+              "name": "expression_level_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty number, verbatim (meaning given by expression_level_uncertainty_type)"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "expression_level_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what expression_level_uncertainty IS (sample_sd, ...)"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|n_samples",
+              "category": "only_neighbor",
+              "name": "n_samples",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "number of independent replicate measurements of the estimate; a read is NOT a replicate (see read_count)"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|sequence_id",
+              "category": "only_neighbor",
+              "name": "sequence_id",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|library_id",
+              "category": "only_neighbor",
+              "name": "library_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the source's own label for the library or sort this reading came from (e.g. Vaishnav 2022 expt 'NBT_S288CdU_SCUra'); None when unreleased"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "observations (reads) the estimate averaged over, as released; None when the release carries no per-sequence count"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the reporter signal was read (sort_seq_fluorescence, ...)"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|reporter_gene",
+              "category": "only_neighbor",
+              "name": "reporter_gene",
+              "new": "",
+              "neighbor": "str",
+              "note": "the reporter the library sequence drives, verbatim (e.g. 'YFP')"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_units",
+              "category": "only_neighbor",
+              "name": "expression_units",
+              "new": "",
+              "neighbor": "str",
+              "note": "human-readable definition and units of the estimate, including the bin scale and what it is normalized against"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "validate_expression_level, validate_n_samples, validate_read_count, _fill_expression_se, _check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellReadCountPhenotype",
+          "origin": "#1344",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2727,
+            "fields": 0.1959,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2166
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dropseq_umi_count'",
+              "neighbor": "str = 'read_count'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|dropseq_umi_count",
+              "category": "only_new",
+              "name": "dropseq_umi_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "int",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|library_cell_counts",
+              "category": "only_new",
+              "name": "library_cell_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|cell_barcodes",
+              "category": "only_new",
+              "name": "cell_barcodes",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|cell_libraries",
+              "category": "only_new",
+              "name": "cell_libraries",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|cell_total_umis",
+              "category": "only_new",
+              "name": "cell_total_umis",
+              "new": "list[int]",
+              "neighbor": "",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "neighbor": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "note": "the leaf's one assay tag: full-length (non-UMI) single-cell RNA-seq read counts per feature; a UMI platform is a sibling leaf"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|log2_normalized_count",
+              "category": "only_neighbor",
+              "name": "log2_normalized_count",
+              "new": "",
+              "neighbor": "dict[str, float] | None",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|total_reads",
+              "category": "only_neighbor",
+              "name": "total_reads",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|spike_in_reads",
+              "category": "only_neighbor",
+              "name": "spike_in_reads",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|n_genes_detected",
+              "category": "only_neighbor",
+              "name": "n_genes_detected",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE cell this record is, when the record stores that cell's own counts rather than an aggregate: the source's own cell label. It jo..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1102,
+            "fields": 0.0,
+            "names": 0.4198,
+            "bases": 0.0,
+            "doc": 0.0211
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'dropseq_umi_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|dropseq_umi_count",
+              "category": "only_new",
+              "name": "dropseq_umi_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "int",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|library_cell_counts",
+              "category": "only_new",
+              "name": "library_cell_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|cell_barcodes",
+              "category": "only_new",
+              "name": "cell_barcodes",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|cell_libraries",
+              "category": "only_new",
+              "name": "cell_libraries",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|cell_total_umis",
+              "category": "only_new",
+              "name": "cell_total_umis",
+              "new": "list[int]",
+              "neighbor": "",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "neighbor": "",
+              "note": "the leaf's one assay tag: Drop-seq single-cell RNA-seq UMI counts per feature"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperimentReference|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1088,
+            "fields": 0.0,
+            "names": 0.4198,
+            "bases": 0.0,
+            "doc": 0.0156
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'dropseq_umi_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|dropseq_umi_count",
+              "category": "only_new",
+              "name": "dropseq_umi_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "int",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|library_cell_counts",
+              "category": "only_new",
+              "name": "library_cell_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|cell_barcodes",
+              "category": "only_new",
+              "name": "cell_barcodes",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|cell_libraries",
+              "category": "only_new",
+              "name": "cell_libraries",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|cell_total_umis",
+              "category": "only_new",
+              "name": "cell_total_umis",
+              "new": "list[int]",
+              "neighbor": "",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "neighbor": "",
+              "note": "the leaf's one assay tag: Drop-seq single-cell RNA-seq UMI counts per feature"
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionPhenotype|RNASeqExpressionExperiment|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "DropSeqExpressionPhenotype",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Drop-seq (Macosko bead-in-droplet) is a single-cell UMI platform other than 10x Chromium 3', and the served leaf pins its one tag to 10x and states that a non-10x platform is a sibling leaf under Phenotype, never a second tag (policy Rule 6 case 2). The sibling carries its own tag and label field and omits the 10x leaf's cassette-marker and cell-cycle value-or-gap fields, so counts of the two platforms meet only through an explicit conversion.",
+        "difference_rows": [
+          "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|different|measurement_type",
+          "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|dropseq_umi_count",
+          "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|umi_count",
+          "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|marker_umi_count",
+          "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_cycle_stage_counts",
+          "DropSeqExpressionPhenotype|SingleCellExpressionPhenotype|validators|validators",
+          "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|different|measurement_type",
+          "DropSeqExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|read_count",
+          "DropSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|normalized_expression",
+          "DropSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|read_count",
+          "DropSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm"
+        ],
+        "also_read": [
+          "PseudobulkExpressionPhenotype",
+          "PseudobulkUmiCountExperiment",
+          "PseudobulkUmiCountExperimentReference",
+          "SegregantExpressionExperiment",
+          "FullLengthSingleCellExpressionExperimentReference",
+          "FullLengthSingleCellExpressionExperiment"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "DropSeqExpressionExperimentReference",
+      "kind": "class",
+      "definition_sha256": "ce5dc0f3c8e1b2653e8be9705e70e2d8d2b949d620c9d388e1905db7e01c4bb2",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5488,
+            "fields": 0.8486,
+            "names": 0.0953,
+            "bases": 1.0,
+            "doc": 0.3121
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "InductionTimecourseExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5232,
+            "fields": 0.8486,
+            "names": 0.1305,
+            "bases": 1.0,
+            "doc": 0.1745
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'induction_timecourse_expression'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "InductionTimecourseExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkUmiCountExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.518,
+            "fields": 0.8516,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2798
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'pseudobulk_umi_count'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "StrainEnvironmentResponseExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.447,
+            "fields": 0.8556,
+            "names": 0.0,
+            "bases": 0.5,
+            "doc": 0.2903
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'strain_environment_response'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "EnvironmentResponseExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TranscriptIsoformExperimentReference",
+          "origin": "#1515",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3727,
+            "fields": 0.4977,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1941
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperimentReference|TranscriptIsoformExperimentReference@#1515|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'transcript_isoform'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|TranscriptIsoformExperimentReference@#1515|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|TranscriptIsoformExperimentReference@#1515|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|TranscriptIsoformExperimentReference@#1515|different|environment_reference",
+              "category": "different",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|TranscriptIsoformExperimentReference@#1515|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "TranscriptIsoformPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NucleosomePositionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3675,
+            "fields": 0.4977,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1732
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperimentReference|NucleosomePositionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'nucleosome_position'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|NucleosomePositionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|NucleosomePositionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|NucleosomePositionExperimentReference|different|environment_reference",
+              "category": "different",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|NucleosomePositionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "NucleosomePositionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinDnaBindingExperimentReference",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3465,
+            "fields": 0.4657,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1341
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperimentReference|ProteinDnaBindingExperimentReference@#1455|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'protein_dna_binding'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|ProteinDnaBindingExperimentReference@#1455|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|ProteinDnaBindingExperimentReference@#1455|different|genome_reference",
+              "category": "different",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|ProteinDnaBindingExperimentReference@#1455|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|ProteinDnaBindingExperimentReference@#1455|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "ProteinDnaBindingPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SpecificProductivityExperimentReference",
+          "origin": "#1584",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3292,
+            "fields": 0.4657,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0649
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperimentReference|SpecificProductivityExperimentReference@#1584|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'specific_productivity'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|SpecificProductivityExperimentReference@#1584|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|SpecificProductivityExperimentReference@#1584|different|genome_reference",
+              "category": "different",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|SpecificProductivityExperimentReference@#1584|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|SpecificProductivityExperimentReference@#1584|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "SpecificProductivityPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1455,
+            "fields": 0.0,
+            "names": 0.4198,
+            "bases": 0.0,
+            "doc": 0.1621
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|RNASeqExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|RNASeqExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "StrainEnvironmentResponseExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1186,
+            "fields": 0.2351,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.1453
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'strain_environment_response'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperimentReference|StrainEnvironmentResponseExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "EnvironmentResponseExperiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "DropSeqExpressionExperimentReference",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows DropSeqExpressionPhenotype: a reference class pins its phenotype leaf, and the nearest references (PseudobulkUmiCount, FullLengthSingleCellExpression) pin the 10x and full-length leaves, so none can hold a Drop-seq reference phenotype.",
+        "difference_rows": [
+          "DropSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|different|phenotype_reference",
+          "DropSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|different|phenotype_reference",
+          "DropSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|different|phenotype_reference"
+        ],
+        "also_read": [
+          "PseudobulkUmiCountExperimentReference",
+          "FullLengthSingleCellExpressionExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "DropSeqExpressionExperiment",
+      "kind": "class",
+      "definition_sha256": "bb03b74c79d1774914f5439aa5b8e316b8c41df05bbafd6c3587732cdf6c6b2e",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "InductionTimecourseExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4769,
+            "fields": 0.8018,
+            "names": 0.1305,
+            "bases": 1.0,
+            "doc": 0.0545
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperiment|InductionTimecourseExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'induction_timecourse_expression'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|InductionTimecourseExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|InductionTimecourseExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|InductionTimecourseExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|InductionTimecourseExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "InductionTimecourseExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinDnaBindingExperiment",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4306,
+            "fields": 0.8018,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperiment@#1455|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'protein_dna_binding'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperiment@#1455|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperiment@#1455|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperiment@#1455|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperiment@#1455|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "ProteinDnaBindingPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4213,
+            "fields": 0.5259,
+            "names": 0.0953,
+            "bases": 1.0,
+            "doc": 0.2537
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkUmiCountExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4094,
+            "fields": 0.5282,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2982
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperiment|PseudobulkUmiCountExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'pseudobulk_umi_count'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|PseudobulkUmiCountExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|PseudobulkUmiCountExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|PseudobulkUmiCountExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|PseudobulkUmiCountExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "StrainEnvironmentResponseExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3751,
+            "fields": 0.8098,
+            "names": 0.0,
+            "bases": 0.5,
+            "doc": 0.0669
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperiment|StrainEnvironmentResponseExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'strain_environment_response'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|StrainEnvironmentResponseExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|StrainEnvironmentResponseExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|StrainEnvironmentResponseExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|StrainEnvironmentResponseExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|StrainEnvironmentResponseExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "EnvironmentResponseExperiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "LifeCycleExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3393,
+            "fields": 0.5259,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0211
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'life_cycle'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "LifeCyclePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SpecificProductivityExperiment",
+          "origin": "#1584",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3341,
+            "fields": 0.5259,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperiment|SpecificProductivityExperiment@#1584|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'specific_productivity'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|SpecificProductivityExperiment@#1584|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|SpecificProductivityExperiment@#1584|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|SpecificProductivityExperiment@#1584|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|SpecificProductivityExperiment@#1584|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "SpecificProductivityPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqLogExpressionExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2904,
+            "fields": 0.1189,
+            "names": 0.2864,
+            "bases": 1.0,
+            "doc": 0.1088
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "str = 'segregant_rnaseq_log_expression'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|environment",
+              "category": "different",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "RNASeqLogExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinDnaBindingExperimentReference",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1791,
+            "fields": 0.5,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0163
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperimentReference@#1455|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperimentReference@#1455|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperimentReference@#1455|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperimentReference@#1455|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperimentReference@#1455|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperimentReference@#1455|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'protein_dna_binding'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperimentReference@#1455|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperimentReference@#1455|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperimentReference@#1455|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "ProteinDnaBindingPhenotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|ProteinDnaBindingExperimentReference@#1455|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "LifeCycleExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.175,
+            "fields": 0.5,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'dropseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "DropSeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'life_cycle'",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "LifeCyclePhenotype",
+              "note": ""
+            },
+            {
+              "id": "DropSeqExpressionExperiment|LifeCycleExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "DropSeqExpressionExperiment",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows DropSeqExpressionPhenotype: an experiment class pins its phenotype leaf, and the nearest experiment classes (PseudobulkUmiCount, FullLengthSingleCellExpression) pin the 10x and full-length leaves, so none can hold a Drop-seq phenotype.",
+        "difference_rows": [
+          "DropSeqExpressionExperiment|PseudobulkUmiCountExperiment|different|phenotype",
+          "DropSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|different|phenotype",
+          "DropSeqExpressionExperiment|InductionTimecourseExpressionExperiment|different|phenotype"
+        ],
+        "also_read": [
+          "PseudobulkUmiCountExperiment",
+          "FullLengthSingleCellExpressionExperiment",
+          "SegregantExpressionExperiment"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

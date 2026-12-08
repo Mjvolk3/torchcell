@@ -2189,6 +2189,412 @@ CANDIDATES: list[Candidate] = [
         ],
     ),
     Candidate(
+        name="Yim 2011 1,4-butanediol",
+        organism="E. coli",
+        citation="Yim H, Haselbeck R, Niu W, Pujol-Baxley C, Burgard A, Boldt J, "
+        "Khandurina J, Trawick JD, Osterhout RE, Stephen R, Estadilla J, "
+        "Teisan S, Schreyer HB, Andrae S, Yang TH, Lee SY, Burk MJ, Van "
+        "Dien S. Metabolic engineering of Escherichia coli for direct "
+        "production of 1,4-butanediol. Nature Chemical Biology 2011",
+        url="https://doi.org/10.1038/nchembio.580",
+        klass="Production campaign",
+        tier=4,
+        genotypes_n=6,
+        genotypes="6 engineered strains",
+        env_n=7,
+        env="7 conditions",
+        instances_n=25,
+        instances_basis="estimate",
+        phenotype="1,4-butanediol, 4-hydroxybutyrate and gamma-butyrolactone titer (mM)",
+        dim=3,
+        dim_basis="estimate",
+        seq_basis="engineered-chassis",
+        modality="heterologous pathway plus chromosomal deletion",
+        why="The design is algorithmic but not learned: OptKnock over a "
+        "genome-scale E. coli model chose the deletions and the "
+        "reaction-operator Biopathway Predictor chose the pathway, and the "
+        "build is a staged lineage rather than iterated design-build-test "
+        "rounds. Table 1 names eight K-12 strains and the chassis is MG1655 "
+        "lacIQ (ATCC 47076), carried through delta-ldhA, AB3 (delta-adhE "
+        "delta-ldhA delta-pflB), ECKh-138 (lpdA D354K from K. pneumoniae), "
+        "ECKh-401 (delta-mdh delta-arcA) and ECKh-422 (gltA R163L); the "
+        "sucrose strain is written ECKh-463 in Table 1 and ECKh-436 in the "
+        "supplementary methods and the Figure 4 axis, which the paper does "
+        "not reconcile. Six of those genotypes carry a measured butanediol "
+        "value, the best 18 g/L in a 2 L fed batch, each point an average of "
+        "three replicate cultures. BLOCKED because every titer is a bar or a "
+        "time course: Table 1 releases genotypes only, the four supplementary "
+        "data files hold the model reactions, the metabolite names, 203 "
+        "PREDICTED OptKnock designs and the reaction operators, and no "
+        "measured strain-to-titer table exists, so genotypes 6, conditions 7 "
+        "and instances 25 were read off the figure panels and captions and "
+        "are estimates. Whether the model was re-solved after a test round is "
+        "not stated on the pages served without a subscription.",
+        accession="https://doi.org/10.1038/nchembio.580 (Table 1 is genotypes only; Supplementary Data 1-4 are the genome-scale model reactions, the metabolite names, 203 predicted OptKnock designs and the Biopathway Predictor reaction operators, none of them measured titers; the titers themselves are only in Figures 2, 4 and 5 and Supplementary Figures 5, 6, 9 and 12)",
+        accession_confirmed=False,
+        status="blocked",
+        confidence="sourced",
+        time_axis="endpoint titers 24 h and 40 h after induction, plus two fed-batch "
+        "time courses released as figures",
+        analog=Analog(
+            dataset="Lopez 2024 isobutanol screen",
+            why="both carry an alcohol titer per perturbed strain, which is the "
+            "same record shape with a different reference genome",
+        ),
+        synergy=[
+            Synergy(
+                partner="Lopez 2024 isobutanol screen",
+                partner_status="supported",
+                join="succinyl-CoA to alcohol pathway",
+                yields="both carry an alcohol titer per perturbed strain, which is "
+                "the same record shape with a different reference genome",
+            )
+        ],
+    ),
+    Candidate(
+        name="Hanke 2023 L-threonine",
+        organism="E. coli",
+        citation="Hanke P, Parrello B, Vasieva O, Akins C, Chlenski P, Babnigg G, "
+        "Henry C, Foflonker F, Brettin T, Antonopoulos D, Stevens R, "
+        "Fonstein M. Engineering of increased L-threonine production in "
+        "bacteria by combinatorial cloning and machine learning. "
+        "Metabolic Engineering Communications 2023",
+        url="https://doi.org/10.1016/j.mec.2023.e00225",
+        klass="Combinatorial design",
+        tier=4,
+        genotypes_n=1028,
+        genotypes="1,028 constructs",
+        env_n=12,
+        env="12 conditions",
+        instances_n=3887,
+        instances_basis="reported",
+        phenotype="L-threonine titer (g/L) plus culture density",
+        dim=2,
+        dim_basis="reported",
+        seq_basis="engineered-chassis",
+        modality="gene deletion plus plasmid overexpression",
+        why="Sixteen genes and operons chosen on pathway relevance, combined as "
+        "chromosomal deletions of eight negative genes, plasmid "
+        "overexpression of seven positive genes, a redesigned threonine "
+        "operon with a wild-type or feedback-resistant thrA, and two hosts: "
+        "MG1655 as the wild type and ATCC 21277 as an early production "
+        "strain, both stated to derive from K-12. The paper reports 385 "
+        "combinatorial clones and 1,998 samples for the first round of three, "
+        "4,077 sample runs in all. The released spreadsheet is the per-record "
+        "artifact and is the number this row carries: 3,887 rows over 1,028 "
+        "distinct constructs, each row an encoded construct plus condition "
+        "with a threonine titer and the individual replicate titers behind "
+        "its trimean, and a density column on 2,906 of them. Yield and "
+        "glucose utilization are described for a Supplementary Table 1 served "
+        "only from rnaseq.theseed.org, which returned HTTP 502 when fetched "
+        "on 2026-12-08, so the recoverable panel is two values and not four. "
+        "IPTG is one concentration, 1 mM at 5 h, induced against uninduced "
+        "rather than a ladder, and conditions 12 is that pair against the six "
+        "time tokens the released sheet carries. The sheet's replicate "
+        "distribution does not match the one the text quotes, so a loader "
+        "counts replicates from the file.",
+        accession="https://doi.org/10.1016/j.mec.2023.e00225 (Appendix A, Multimedia component 1, mmc1.xlsx, sheet big_run_master_v15: 3,887 rows of encoded sample id, threonine titer, density and per-replicate titers, decoded by Supplementary Table 2 inside Multimedia component 2); the richer Supplementary Table 1 is served only at http://rnaseq.theseed.org/threonine/big_production.html, HTTP 502 on 2026-12-08",
+        accession_confirmed=True,
+        status="candidate",
+        confidence="sourced",
+        time_axis="sampled at 4.5, 5.5, 6, 9, 12 and 24 h in the released sheet, "
+        "against the 0, 4, 9, 12, 15, 18 and 24 h plus mid-log list its decoding "
+        "key declares",
+        analog=Analog(
+            dataset="Mulleder 2016 amino-acid metabolome",
+            why="both carry an amino acid concentration per perturbed strain as a "
+            "quantitative label",
+        ),
+        synergy=[
+            Synergy(
+                partner="Mulleder 2016 amino-acid metabolome",
+                partner_status="supported",
+                join="aspartate and threonine pathway gene set",
+                yields="both carry an amino acid concentration per perturbed strain "
+                "as a quantitative label",
+            )
+        ],
+    ),
+    Candidate(
+        name="Van Brempt 2022 naringenin biosensor",
+        organism="E. coli",
+        citation="Van Brempt M, Peeters AI, Duchi D, De Wannemaeker L, Maertens J, "
+        "De Paepe B, De Mey M. Biosensor-driven, model-based optimization "
+        "of the orthogonally expressed naringenin biosynthesis pathway. "
+        "Microbial Cell Factories 2022",
+        url="https://doi.org/10.1186/s12934-022-01775-8",
+        klass="Combinatorial design",
+        tier=4,
+        genotypes_n=35,
+        genotypes="35 pathway variants",
+        env_n=1,
+        env="1 condition",
+        instances_n=35,
+        instances_basis="reported",
+        phenotype="naringenin titer (mg/L) by UPLC plus biosensor fluorescence over OD600 (a.u.)",
+        dim=2,
+        dim_basis="reported",
+        seq_basis="engineered-chassis+promoter",
+        modality="promoter variant plus isozyme choice",
+        why="Each of the four naringenin pathway steps takes one of ten "
+        "sigma-B-dependent promoters and one of two isozymes, a design space "
+        "the paper puts at 160,000; 190 colonies were screened in microtiter "
+        "plates on a naringenin-responsive biosensor and 35 were sequenced "
+        "and quantified. The host is E. coli MG1655 carrying Bacillus "
+        "subtilis sigma factor B in the genome at the rpoS operon, a K-12 "
+        "background with no precursor-pathway engineering, plus the pathway "
+        "plasmid and the pSynSens1.100 biosensor plasmid, so a genotype here "
+        "is the chromosome and both plasmids. Table S1 releases all 35 "
+        "strains with a titer and a fluorescence over OD600 at n = 1 each, "
+        "and one strain's chalcone synthase coding sequence failed "
+        "sequencing, so 34 genotypes are complete and the set the paper "
+        "trains its models on is 30. Per-colony fluorescence for the 155 "
+        "colonies that were not selected is not released, and OD600 appears "
+        "only inside the ratio. The text gives the titer range as 1.52 to "
+        "27.03 mg/L while Table S1's lowest value is 1.4, which the paper "
+        "does not reconcile.",
+        accession="https://doi.org/10.1186/s12934-022-01775-8 (Additional file 1, Table S1: 35 strains with the promoter and the coding sequence at each of the four pathway steps, naringenin in mg/L and fluorescence over OD600)",
+        accession_confirmed=True,
+        status="candidate",
+        confidence="sourced",
+        time_axis="single endpoint at 24 h",
+        analog=Analog(
+            dataset="Ozaydin 2013 beta-carotene screen",
+            why="both score a small-molecule product per engineered strain as a "
+            "quantitative label",
+        ),
+        synergy=[
+            Synergy(
+                partner="Ozaydin 2013 beta-carotene screen",
+                partner_status="supported",
+                join="flavonoid and carotenoid product titer per designed strain",
+                yields="both score a small-molecule product per engineered strain "
+                "as a quantitative label",
+            ),
+            Synergy(
+                partner="Deng 2024 naringenin promoter balancing",
+                partner_status="candidate",
+                join="naringenin pathway in E. coli",
+                yields="two independent promoter libraries over the same four-step "
+                "pathway, one in a K-12 and one in a B-strain background",
+            ),
+        ],
+    ),
+    Candidate(
+        name="Deng 2024 naringenin promoter balancing",
+        organism="E. coli",
+        citation="Deng H, Yu H, Deng Y, Qiu Y, Li F, Wang X, He J, Liang W, Lan Y, "
+        "Qiao L, Zhang Z, Zhang Y, Keasling JD, Luo X. Pathway Evolution "
+        "Through a Bottlenecking-Debottlenecking Strategy and Machine "
+        "Learning-Aided Flux Balancing. Advanced Science 2024",
+        url="https://doi.org/10.1002/advs.202306935",
+        klass="Combinatorial design",
+        tier=4,
+        genotypes_n=226,
+        genotypes="226 promoter combinations",
+        env_n=1,
+        env="1 condition",
+        instances_n=226,
+        instances_basis="reported",
+        phenotype="naringenin titer (mg/L) by HPLC",
+        dim=1,
+        dim_basis="reported",
+        seq_basis="engineered-chassis+promoter",
+        modality="promoter variant",
+        why="Twelve promoters, selected from 42 characterized against an mKate2 "
+        "reporter and binned weak, medium and strong, drive the four "
+        "naringenin pathway genes independently. The paper never prints the "
+        "design space; it states that 267,000 clones would be needed for 95% "
+        "coverage, and the authors' own prediction file carries 20,736 rows, "
+        "which is 12 to the fourth. Round one pre-screened about 960 clones "
+        "on a borrowed aluminum-ion absorbance assay at 373 nm and sent 158 "
+        "to HPLC, titers 50.8 to 1044 mg/L; round two screened another 1,500 "
+        "and sent 68, so 226 promoter clones carry an HPLC titer, and the "
+        "color assay is a pre-screen gated at absorbance 0.2 and 0.3 rather "
+        "than the stored label. The host is E. coli BL21(DE3), a B-strain "
+        "background and NOT K-12, with DH5alpha used only for cloning, so the "
+        "row waits on a BL21(DE3) assembly in the genomes tier. Every library "
+        "member also carries the three directed-evolution variants TAL-26E7, "
+        "4CL-11C1 and CHS-9H9, so the perturbation is a promoter set on an "
+        "evolved pathway and not on wild-type genes. Each clone's promoter "
+        "combination was Sanger sequenced, so the genotype is addressable. No "
+        "replicate count is stated for the library HPLC measurements, "
+        "triplicates being stated only for the individual-strain figures, so "
+        "this row assumes none.",
+        accession="https://github.com/Luo-SynBioLab/ProEnsemble (combinations.xlsx: one row per clone with the promoter at each of the four pathway steps and the naringenin titer in mg/L; 196 rows, fetched and read 2026-12-08, its top row reproducing the paper's 1044 mg/L NAR1.0 combination). The paper's own per-clone table is Extended Data Table S1, served as Supplemental Data1 ADVS-11-2306935-s005.xlsx, which Wiley returned HTTP 403 for and which could not be opened, so the repository's 196 rows do not reconcile with the 158 and 68 the text reports and the deposit is an unlicensed snapshot pushed before the paper's revision",
+        accession_confirmed=True,
+        status="candidate",
+        confidence="sourced",
+        time_axis="single endpoint after 2 days in 96-deep wells",
+        analog=Analog(
+            dataset="Ozaydin 2013 beta-carotene screen",
+            why="both score a small-molecule product per engineered strain as a "
+            "quantitative label",
+        ),
+        synergy=[
+            Synergy(
+                partner="Ozaydin 2013 beta-carotene screen",
+                partner_status="supported",
+                join="flavonoid and carotenoid product titer per designed strain",
+                yields="both score a small-molecule product per engineered strain "
+                "as a quantitative label",
+            ),
+            Synergy(
+                partner="Van Brempt 2022 naringenin biosensor",
+                partner_status="candidate",
+                join="naringenin pathway in E. coli",
+                yields="two independent promoter libraries over the same four-step "
+                "pathway, one in a B-strain and one in a K-12 background",
+            ),
+        ],
+    ),
+    Candidate(
+        name="Mey 2025 chitooligosaccharide",
+        organism="E. coli",
+        citation="Mey F, De Waele G, Demeester W, Guidi C, Duchi D, Diederen T, "
+        "Kochuyt H, Van Huffel K, Zamboni N, Waegeman W, De Mey M. "
+        "Machine learning reveals novel compound for the improved "
+        "production of chitooligosaccharides in Escherichia coli. New "
+        "Biotechnology 2025",
+        url="https://doi.org/10.1016/j.nbt.2025.01.005",
+        klass="Combinatorial design",
+        tier=4,
+        genotypes_n=288,
+        genotypes="288 library mutants",
+        env_n=1,
+        env="1 condition",
+        instances_n=2352,
+        instances_basis="reported",
+        phenotype="untargeted flow-injection QTOF-MS metabolome, 299 annotated features in log arbitrary units, chitopentaose one of them",
+        dim=299,
+        dim_basis="reported",
+        seq_basis="engineered-chassis+promoter",
+        modality="degenerate promoter and RBS replacement at crp, nagC and nac",
+        why="The native expression system of each of three global regulators, crp, "
+        "nagC and nac, was replaced on the genome by a degenerate promoter "
+        "and ribosome binding site library, and 96 positive colonies were "
+        "picked per regulator, 288 in all. The host is E. coli K-12 MG1655 "
+        "carrying the pCOS chitopentaose production plasmid and no "
+        "knockouts; the in-house triple knockout MG1655 delta-chbBCARFG "
+        "delta-nagZ delta-chiA and a plain MG1655 are controls, two wells on "
+        "each of 12 plates, so 312 wells at 12 samples apiece give the 3,744 "
+        "samples the paper reports, cut to 2,352 by an OD600 window of 0.7 to "
+        "1.3. The label is the log chitopentaose signal in arbitrary units "
+        "and not a titer, and the model input is the other 295 features of "
+        "the same single mass-spectrometry run rather than a separate assay. "
+        "BLOCKED on both halves of a record. The values: the supporting file "
+        "carries only group quartiles, model feature importances and eleven "
+        "condition means for a separate iron ladder on the triple knockout, "
+        'and the data availability statement reads "Data will be made '
+        'available on request", so no per-sample matrix is published. The '
+        "genotype: at least one colony per library was sequenced to confirm "
+        "insertion, so an individual mutant's promoter and RBS sequence was "
+        "never determined and cannot be recovered from the release.",
+        accession='https://doi.org/10.1016/j.nbt.2025.01.005 (Appendix A, Supporting information, mmc1.docx: Tables S1-S12 and Figures S1-S8, of which S7 is per-regulator quartiles, S9 is model feature importances and S10 is eleven condition means for the FeCl2 ladder; there is no per-sample file and the data availability statement reads "Data will be made available on request")',
+        accession_confirmed=False,
+        status="blocked",
+        confidence="sourced",
+        time_axis="two harvests triggered by the population reaching about OD600 1.0, "
+        "with the clock times not reported",
+        schema_need="a metabolome record whose perturbation is a degenerate promoter "
+        "and ribosome binding site replacement that was never sequenced per mutant, "
+        "so the genotype axis is library membership rather than an edit",
+        analog=Analog(
+            dataset="Zelezniak 2018 metabolome",
+            why="both put a metabolite panel on one perturbed-strain axis",
+        ),
+        synergy=[
+            Synergy(
+                partner="Zelezniak 2018 metabolome",
+                partner_status="supported",
+                join="central carbon metabolite panel",
+                yields="both put a metabolite panel on one perturbed-strain axis",
+            )
+        ],
+    ),
+    Candidate(
+        name="HamediRad 2019 automated lycopene DBTL",
+        organism="E. coli",
+        citation="HamediRad M, Chao R, Weisberg S, Lian J, Sinha S, Zhao H. "
+        "Towards a fully automated algorithm driven platform for "
+        "biosystems design. Nature Communications 2019",
+        url="https://doi.org/10.1038/s41467-019-13189-z",
+        klass="Combinatorial design",
+        tier=4,
+        genotypes_n=136,
+        genotypes="136 expression designs",
+        env_n=1,
+        env="1 condition",
+        instances_n=136,
+        instances_basis="reported",
+        phenotype="lycopene content (mg per g cell dry weight) from A472 of a DMSO extract",
+        dim=1,
+        dim_basis="reported",
+        seq_basis="engineered-chassis+RBS",
+        modality="joint T7 promoter and RBS expression level per pathway gene",
+        why="Twelve T7 promoter variants crossed with two ribosome binding sites "
+        "give 24 expression levels spanning about 1000-fold, applied "
+        "independently to crtE, crtB and crtI, so the space is 24 cubed, the "
+        "13,824 the paper names. Three Bayesian-optimization rounds each "
+        "chose 46 points, of which the NEW designs were 46, 45 and 45, "
+        "because rounds two and three re-ran the (12,12,12) center as a batch "
+        "control; 136 new designs is 0.98% of the space, so under 1% holds "
+        "while 46 per round holds only for round one. Four biological "
+        "replicates per design, each a separate picked colony, and all four "
+        "values plus their mean are released. The host is E. coli BL21(DE3), "
+        "a B-strain background and NOT K-12, with DH5alpha used only for "
+        "plasmid amplification, so the row waits on a BL21(DE3) assembly in "
+        "the genomes tier. The readout is A472 of a DMSO extract reported per "
+        "gram dry cell weight, with dry weight derived from OD600 at 0.36 g "
+        "per OD unit; the unit appears only on the Figure 4 axis and no "
+        "standard curve for the absorbance-to-mass conversion is given. "
+        "BLOCKED on the join rather than on the values: the Source Data file "
+        "puts the designs and the titers in SEPARATE sheets with no design "
+        "id, well or plasmid column in either, the design sheet carrying 138 "
+        "level triples and the measurement sheet 46, 45, 45, 46 and 136 rows, "
+        "so the only available join is positional and the counts for rounds "
+        "two and three disagree by the control row. A smoothness permutation "
+        "test and a duplicate-design test on the positional join were both "
+        "inconclusive, and the two random comparator sets of 46 and 136 "
+        "measurements carry no design identity at all. The expression-level "
+        "decoder IS released, Supplementary Data 1 mapping each rank 1 to 24 "
+        "to its primer sequence and Supplementary Data 2 naming the 72 part "
+        "plasmids, but nothing states that the sheet's Promoter 1, 2 and 3 "
+        "columns are crtE, crtB and crtI in that order. The data availability "
+        'statement adds that "The datasets generated and analyzed during the '
+        "current study are available from the corresponding author upon "
+        'request".',
+        accession="https://doi.org/10.1038/s41467-019-13189-z (Source Data, 41467_2019_13189_MOESM5_ESM.xlsx: sheet 'Figure 3' holds 138 promoter-level triples and sheet 'Figure 4' holds 46, 45, 45, 46 and 136 rows of four replicate lycopene values plus their mean, with no design id, well or plasmid column in either sheet to join them; Supplementary Data 1 and 2 inside 41467_2019_13189_MOESM4_ESM.zip map each expression rank to its primer sequence and name the 72 part plasmids)",
+        accession_confirmed=False,
+        status="blocked",
+        confidence="sourced",
+        time_axis="single endpoint after 24 h at 28 C",
+        schema_need="a design whose perturbation is an expression rank per pathway "
+        "gene, which resolves to a promoter and RBS sequence pair through a released "
+        "decoder rather than naming the part directly",
+        analog=Analog(
+            dataset="Ozaydin 2013 beta-carotene screen",
+            why="both score a carotenoid product per engineered strain as a "
+            "quantitative label",
+        ),
+        synergy=[
+            Synergy(
+                partner="Ozaydin 2013 beta-carotene screen",
+                partner_status="supported",
+                join="carotenoid (crtEBI) pathway",
+                yields="both score a carotenoid product per engineered strain as a "
+                "quantitative label",
+            ),
+            Synergy(
+                partner="Alper 2005 lycopene",
+                partner_status="candidate",
+                join="lycopene pathway in E. coli",
+                yields="the same product reached by two different perturbation "
+                "classes, host deletions against pathway expression levels",
+            ),
+        ],
+    ),
+    Candidate(
         name="MCF2Chem 2023",
         organism="E. coli",
         citation="Cai P, Liu S, Zhang D, Hu QN. MCF2Chem: A manually curated "

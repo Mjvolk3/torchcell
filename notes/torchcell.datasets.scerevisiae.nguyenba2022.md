@@ -41,3 +41,26 @@ No schema change. `SegregantGrowthExperiment` with `SegregantGenotype` (the Bloo
 ### Store size estimate
 
 A trial store of the first 300 strains of the real release (4,684 records, mean 907 haplotype blocks per strain) takes 32,262,618 bytes of `processed/` (`du -sb`), 6,888 bytes per record, so 1,760,473 records come to about 12.1 GB. Script: scratch `slice_build.py` (a truncated copy of the release; not committed, because it writes files that fail the pins by construction).
+
+## 2026.12.08 - Dev store build and L0-L4 verification
+
+Slurm job 8827 (`--retire-existing --verify`), COMPLETED. First attempt (job 8826) failed because the release prints float noise in the haplotype posteriors (strain 4833 of `geno_data_1.txt.gz` holds 1.00000000001 at 61 columns); the range check now allows 1e-6 and the value is stored as released. Released rows 1,799,100; stored records 1,760,473; not stored 38,627 rows with a nan fitness (no fitness released). `processed/` is 9.6 GB (estimate 12.1 GB).
+
+| Level | Rule | Class | Result |
+|---|---|---|---|
+| L0 | structural | gate | pass, 1,760,473 records validate as SegregantGrowthExperiment |
+| L1 | count | gate | pass, 1,760,473 stored vs 1,760,473 expected (38,627 nan rows not stored) |
+| L1 | pair_uniqueness | gate | pass |
+| L1 | condition_counts | gate | pass, 18 conditions |
+| L1 | strain_membership | gate | pass, 99,704 strains in segregant_info.txt |
+| L1 | provenance_gaps | gate | pass |
+| L1 | canonical_gene_names | report | no gene perturbations to check |
+| L2 | uncertainty_sanity | gate | pass |
+| L2 | value_fidelity | gate | pass, 1,760,473 records |
+| L2 | mosaic_invariants | gate | pass, 99,704 mosaics over 41,594 SNPs |
+| L2 | mosaic_round_trip | gate | pass, 99 of 100 re-read strains stored |
+| L3 | compound_identity, media_compound_identity, media_membership | gate | pass |
+| L3 | conditions_documented, phenotype_statement, reference_zero, sourced_values | gate | pass, 48/48 quotes |
+| L4 | parents_pinned | report | pass |
+| L4 | marker_reference | report | finding: 0.6500 of 2000 sampled SNPs carry the S288C base as their BY allele (threshold 0.95); a finding, not a gate |
+| L4 | gene_containment_sgd | report | 6326/6326 |

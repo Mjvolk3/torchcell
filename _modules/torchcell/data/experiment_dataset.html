@@ -598,6 +598,11 @@
 <span class="c1">#: dataset base and must not depend on which leaves exist.</span>
 <span class="n">SITE_VARIANT_PERTURBATION_TYPE</span> <span class="o">=</span> <span class="s2">"site_variant_call"</span>
 
+<span class="c1">#: ``perturbation_type`` of the called whole-chromosome copy change</span>
+<span class="c1">#: (``ChromosomeCopyChangeCallPerturbation``, Duveau 2021): its identifier is the</span>
+<span class="c1">#: chromosome the release names, which is no gene, so it stays out of the gene set.</span>
+<span class="n">CHROMOSOME_COPY_CHANGE_PERTURBATION_TYPE</span> <span class="o">=</span> <span class="s2">"chromosome_copy_change_call"</span>
+
 
 <div class="viewcode-block" id="ExperimentDataset">
 <a class="viewcode-back" href="../../../generated/torchcell.data.ExperimentDataset.html#torchcell.data.ExperimentDataset">[docs]</a>
@@ -1009,7 +1014,9 @@
 <span class="sd">        point of that leaf is that no locus of the assembly holds the call, so putting</span>
 <span class="sd">        it in the gene set would create a gene node for a place that is not a gene.</span>
 <span class="sd">        The call's flanking loci, where the release names them, ARE loci and are</span>
-<span class="sd">        collected, so an intergenic variant still reaches the genes it sits between.</span>
+<span class="sd">        collected, so an intergenic variant still reaches the genes it sits between. A</span>
+<span class="sd">        called whole-chromosome copy change is left out for the same reason: its</span>
+<span class="sd">        identifier is a chromosome, not a gene.</span>
 <span class="sd">        """</span>
         <span class="n">gene_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">perturbation</span> <span class="ow">in</span> <span class="n">cast</span><span class="p">(</span><span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">genotype</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"perturbations"</span><span class="p">)):</span>
@@ -1020,6 +1027,11 @@
                         <span class="n">perturbation</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"flanking_systematic_gene_names"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[],</span>
                     <span class="p">)</span>
                 <span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="n">perturbation</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"perturbation_type"</span><span class="p">)</span>
+                <span class="o">==</span> <span class="n">CHROMOSOME_COPY_CHANGE_PERTURBATION_TYPE</span>
+            <span class="p">):</span>
                 <span class="k">continue</span>
             <span class="n">gene_name</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">perturbation</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"systematic_gene_name"</span><span class="p">))</span>
             <span class="n">gene_names</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">gene_name</span><span class="p">)</span>

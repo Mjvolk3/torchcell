@@ -3905,6 +3905,105 @@
 
 
 
+<span class="k">class</span><span class="w"> </span><span class="nc">ChromosomeCopyChangeCallPerturbation</span><span class="p">(</span><span class="n">GenePerturbation</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A whole-chromosome gain or loss CALLED on one strain's genome (dosage axis).</span>
+
+<span class="sd">    The dosage axis held only gene-keyed leaves: ``CopyNumberVariantPerturbation`` and</span>
+<span class="sd">    ``EngineeredCopyNumberPerturbation`` each change the copies of ONE named gene. A</span>
+<span class="sd">    release can instead call a whole chromosome gained or lost in a lab strain, with no</span>
+<span class="sd">    gene list: Duveau 2021 Supplementary File 2 lists three ``ANEUPLOIDY`` rows</span>
+<span class="sd">    (``TYPE`` ``DUPLICATION``) among its EMS mutants' mutations, and the paper says</span>
+<span class="sd">    "two were found to have an extra copy of chromosome I and one was found to have an</span>
+<span class="sd">    extra copy of chromosome V". Writing one gene-keyed leaf per gene of the chromosome</span>
+<span class="sd">    would need the annotation to decide what the record holds, which a loader never</span>
+<span class="sd">    consults, so the event is ONE perturbation keyed on the chromosome.</span>
+
+<span class="sd">    ``NaturalIsolateDescriptor.chromosome_copy_changes`` states the same fact for a</span>
+<span class="sd">    natural isolate's whole-genome annotation, beside a basal ploidy, a zygosity and an</span>
+<span class="sd">    annotation row that a lab strain's mutation list does not carry; the copy change</span>
+<span class="sd">    itself is that block's ``ChromosomeCopyChange``, composed here unchanged, so the two</span>
+<span class="sd">    cannot disagree on what a gain is.</span>
+
+<span class="sd">    ``systematic_gene_name`` is the derived event id</span>
+<span class="sd">    ``&lt;reference_sequence&gt;:gain_&lt;n&gt;`` or ``&lt;reference_sequence&gt;:loss_&lt;n&gt;`` (e.g.</span>
+<span class="sd">    ``chr01:gain_1``), checked here against the leaf's own chromosome and copy change so</span>
+<span class="sd">    it cannot drift from them, and checked to be no host gene identifier: the event is</span>
+<span class="sd">    in no single gene. The direction and size are in the id because a genotype's content</span>
+<span class="sd">    identity is its sorted identifiers, and a gain and a loss of one chromosome are</span>
+<span class="sd">    different genotypes. ``perturbed_gene_name`` and ``released_designation`` keep</span>
+<span class="sd">    the release's own identifier cell verbatim (``chr01_1_230218``), and</span>
+<span class="sd">    ``type_statement`` its class and type cells. The mechanism is SO:0000550</span>
+<span class="sd">    ``aneuploid_chromosome``, "A chromosome structural variation whereby either a</span>
+<span class="sd">    chromosome exists in addition to the normal chromosome complement or is lacking."</span>
+<span class="sd">    """</span>
+
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Called whole-chromosome copy change (aneuploidy) of a strain"</span>
+    <span class="n">perturbation_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"chromosome_copy_change_call"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"chromosome_copy_change_call"</span>
+    <span class="p">)</span>
+    <span class="n">provenance</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"natural"</span>
+    <span class="n">mechanism_so_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"SO:0000550"</span>
+    <span class="n">mechanism_so_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"aneuploid_chromosome"</span>
+    <span class="n">reference_sequence</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the chromosome as the release names it, verbatim (e.g. 'chr01')"</span>
+    <span class="p">)</span>
+    <span class="n">copy_change</span><span class="p">:</span> <span class="n">ChromosomeCopyChange</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the chromosome number and the signed copies gained or lost"</span>
+    <span class="p">)</span>
+    <span class="n">type_statement</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the release's own class / type cells, verbatim (e.g. "</span>
+        <span class="s2">"'ANEUPLOIDY; DUPLICATION')"</span>
+    <span class="p">)</span>
+    <span class="n">released_designation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the release's identifier cell for the event, verbatim (e.g. "</span>
+        <span class="s2">"'chr01_1_230218')"</span>
+    <span class="p">)</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"systematic_gene_name"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_sys_gene_name</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""An event id, never a host gene identifier (the event is in no gene)."""</span>
+        <span class="k">if</span> <span class="n">_namespace_of_identifier</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">!r}</span><span class="s2"> is a gene identifier of a host namespace; a chromosome copy "</span>
+                <span class="s2">"change is keyed on its chromosome"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"mechanism_so_id"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_mechanism_so_id</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Mechanism SO id is well-formed."""</span>
+        <span class="k">return</span> <span class="n">_validate_so_id</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_keyed_on_its_event</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ChromosomeCopyChangeCallPerturbation"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The key is the event's own id; the statements are not blank."""</span>
+        <span class="n">expected</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reference_sequence</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">copy_change</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">systematic_gene_name</span> <span class="o">!=</span> <span class="n">expected</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"systematic_gene_name </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">systematic_gene_name</span><span class="si">!r}</span><span class="s2"> does not name "</span>
+                <span class="sa">f</span><span class="s2">"this event (</span><span class="si">{</span><span class="n">expected</span><span class="si">!r}</span><span class="s2">)"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">type_statement</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"ChromosomeCopyChangeCallPerturbation needs a type_statement"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">released_designation</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"ChromosomeCopyChangeCallPerturbation needs a released_designation"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">event_id</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">reference_sequence</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">change</span><span class="p">:</span> <span class="n">ChromosomeCopyChange</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The id an event determines, so a loader never spells one by hand."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">reference_sequence</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a chromosome copy change needs its reference_sequence"</span><span class="p">)</span>
+        <span class="n">direction</span> <span class="o">=</span> <span class="s2">"gain"</span> <span class="k">if</span> <span class="n">change</span><span class="o">.</span><span class="n">change</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"loss"</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">reference_sequence</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">direction</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">change</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+
+
 <span class="c1"># --------------------------------------------------------------------------- #</span>
 <span class="c1"># AXIS 4 -- expression modulation. Engineered modulation of a gene's EXPRESSION</span>
 <span class="c1"># level while it stays PRESENT, sequence-unedited, and copy-number-unchanged --</span>
@@ -4397,10 +4496,18 @@
 <span class="sd">      assembly (GCA_000007565.2, ASM756v2) returns ``retired``, "not found in</span>
 <span class="sd">      GCA_000007565.2_ASM756v2; retained as given", for both. Keying such a call to a</span>
 <span class="sd">      neighboring locus would invent a mapping our own bytes refuse.</span>
+<span class="sd">    - ``multigenic``: the release classes the site ``MULTIGENIC`` and names no locus</span>
+<span class="sd">      and no flanking locus for it. Measured: 1 of Duveau 2021 Supplementary File 2's</span>
+<span class="sd">      1,844 rows (``YPW2100``, ``chr03_213674``, ``G`` -&gt; ``A``), whose ``CLASS`` reads</span>
+<span class="sd">      ``MULTIGENIC`` and whose ``GENE.FOCAL``, ``GENE.UPSTREAM`` and</span>
+<span class="sd">      ``GENE.DOWNSTREAM`` all read ``NA``. The call is neither placed between loci nor</span>
+<span class="sd">      named in another identifier space, so neither member above states it, and keying</span>
+<span class="sd">      it to any gene would be our inference, not the release's.</span>
 <span class="sd">    """</span>
 
     <span class="n">intergenic</span> <span class="o">=</span> <span class="s2">"intergenic"</span>
     <span class="n">locus_not_in_assembly</span> <span class="o">=</span> <span class="s2">"locus_not_in_assembly"</span>
+    <span class="n">multigenic</span> <span class="o">=</span> <span class="s2">"multigenic"</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">GenomeVariantCall</span><span class="p">(</span><span class="n">ProvenanceGapMixin</span><span class="p">):</span>
@@ -4656,9 +4763,10 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""A called variant keyed on its genomic SITE, because no locus tag holds it.</span>
 
-<span class="sd">    ``site_kind`` says why, and the two reasons are different claims (see</span>
-<span class="sd">    ``VariantSiteKind``): the caller placed the variant BETWEEN loci, or the release</span>
-<span class="sd">    named a locus in an identifier space the pinned assembly does not carry. Together</span>
+<span class="sd">    ``site_kind`` says why, and the reasons are different claims (see</span>
+<span class="sd">    ``VariantSiteKind``): the caller placed the variant BETWEEN loci, the release</span>
+<span class="sd">    named a locus in an identifier space the pinned assembly does not carry, or the</span>
+<span class="sd">    release classed the site ``MULTIGENIC`` and named no locus. The first two together</span>
 <span class="sd">    they are 122 of de Siqueira 2025's 173 calls and 17 of Lim 2025's 159, so the</span>
 <span class="sd">    carrier is not an edge case.</span>
 
@@ -4672,8 +4780,8 @@
 <span class="sd">    the release names them, in released left-to-right order, so "which gene is this</span>
 <span class="sd">    variant upstream of" stays answerable without claiming the variant is in either.</span>
 <span class="sd">    ``released_locus_statement`` carries the unmappable identifier verbatim, and is</span>
-<span class="sd">    required for ``locus_not_in_assembly`` and forbidden for ``intergenic`` -- an</span>
-<span class="sd">    intergenic call names no locus to record.</span>
+<span class="sd">    required for ``locus_not_in_assembly`` and forbidden for the other kinds -- an</span>
+<span class="sd">    intergenic or multigenic call names no locus to record.</span>
 <span class="sd">    """</span>
 
     <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="p">(</span>
@@ -4736,7 +4844,7 @@
         <span class="k">if</span> <span class="n">unmapped</span> <span class="o">!=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">released_locus_statement</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"released_locus_statement is required for site_kind="</span>
-                <span class="s2">"locus_not_in_assembly and forbidden for site_kind=intergenic, got "</span>
+                <span class="s2">"locus_not_in_assembly and forbidden for every other site_kind, got "</span>
                 <span class="sa">f</span><span class="s2">"site_kind=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">site_kind</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2"> with "</span>
                 <span class="sa">f</span><span class="s2">"released_locus_statement=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">released_locus_statement</span><span class="si">!r}</span><span class="s2">"</span>
             <span class="p">)</span>
@@ -5601,6 +5709,7 @@
     <span class="o">|</span> <span class="n">NaturalLossOfFunctionPerturbation</span>  <span class="c1"># #987</span>
     <span class="o">|</span> <span class="n">CopyNumberVariantPerturbation</span>
     <span class="o">|</span> <span class="n">EngineeredCopyNumberPerturbation</span>
+    <span class="o">|</span> <span class="n">ChromosomeCopyChangeCallPerturbation</span>  <span class="c1"># Duveau 2021 aneuploidies (additive)</span>
     <span class="o">|</span> <span class="n">CrisprActivationPerturbation</span>
     <span class="o">|</span> <span class="n">CrisprInterferencePerturbation</span>
     <span class="o">|</span> <span class="n">InduciblePromoterInsertionPerturbation</span>  <span class="c1"># Hackett 2020 (additive)</span>

@@ -4,7 +4,7 @@
   "date": "2026-12-06",
   "pr": 1526,
   "author_kind": "agent",
-  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "base_commit": "1a8a2792ca56e1d105122d9b30a50a616611cd0e",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
-      "fingerprint_after": "443ec6f72cf8c8ea0397f3e290b8598c3460333b0a2b1a068faaf9305679460c",
+      "fingerprint_before": "1da7d2afa6ef26b1f89d82a4223dce609f5f00cc8afe5ea580ba4198f37590b8",
+      "fingerprint_after": "d9bb1a330f7bd7cf75ee04e2f016a7ae0c211d1215876e33d28e2b3c614e1078",
       "impact": "stale",
       "reasons": [
         "gained members [\"'protein_fluorescence': ProteinFluorescenceExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
-      "fingerprint_after": "cf69a2fd7ac08e2d2b8a80096d13a1303e295fb2e4b8cacc61e9ad3d9d793a07",
+      "fingerprint_before": "c76583e293b64495364b0a4dcdf8c8d35afcdfcadc2920bdff09e656ca0635f6",
+      "fingerprint_after": "7c2459ecc874d25ab2cbad8c57135f35185736fa3fd96f74c39dfab417babe72",
       "impact": "stale",
       "reasons": [
         "gained members [\"'protein_fluorescence': ProteinFluorescenceExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
-      "fingerprint_after": "fb90e96fdeec7efa587843e9cd4d855ccceb6094c46d481513752952055f7e01",
+      "fingerprint_before": "3ba28e927bab0c8e42a1c332cf3e75f254f2889625d3aeebda0f9020a92f17ba",
+      "fingerprint_after": "0a17c153c561387f98d56201a3bfdf84a4d146762c3ee60a4717ebe81c2e6d76",
       "impact": "stale",
       "reasons": [
         "gained members ['ProteinFluorescenceExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
-      "fingerprint_after": "86c49cc632b12284ebab0cb52556afce24b90a79891fd8023fd7248e8f82558c",
+      "fingerprint_before": "eedcba7cec7610cffef6060bef690f2244df87c760f6836adb373b1520ebae4f",
+      "fingerprint_after": "6933195374f9dc6526bb8e3a9a1f06454014c16ee9b911bcc9c6db39f78cb2a8",
       "impact": "stale",
       "reasons": [
         "gained members ['ProteinFluorescenceExperiment']"
@@ -65,8 +65,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
-      "fingerprint_after": "0b94300cdd7bc60afd1d00f9a9e8feb84728f2699504fdf56c6713888ba3c574",
+      "fingerprint_before": "820384f7226a8b30b0f3757f48c84be7fb198c0cfa1025bc427d9cc2a8e7ced6",
+      "fingerprint_after": "50c422d1f0632652e0251cf23c4000afc96d79a1e90505572752ccfb2f0c43b7",
       "impact": "stale",
       "reasons": [
         "gained members ['ProteinFluorescencePhenotype']"

@@ -1119,6 +1119,50 @@ METABOLITE_DATASETS: dict[str, dict[str, Any]] = {
             page="Cell Syst 2026 Table S5 (mmc6.xlsx, sheet TableS5)",
         ),
     },
+    # Kochanowski 2017 Table EV6, wild-type BW25113 only: 23 records that differ in
+    # environment alone, so L1 keys on (strain, environment); the reference is the first
+    # M9 glucose experiment's own levels, not centered on 0.
+    "metabolite_kochanowski2017": {
+        "root": "data/torchcell/metabolite_kochanowski2017",
+        # One record per condition column of sheet 'EV table 6 - 1': 23.
+        "expected_count": 23,
+        "reference_centered": False,
+        "environment_keyed": True,
+        "provenance": Provenance(
+            source_uri="torchcell-raw/kochanowskiFewRegulatoryMetabolites2017/si/si7.xlsx",
+            citation_key="kochanowskiFewRegulatoryMetabolites2017",
+            sha256=("b1332411641b7b24cd3531b7d620f3bb99ee0cd513f0fae2f56a4924b3c65149"),
+            method=(
+                "LC-MS/MS absolute intracellular concentration in mM, one record per "
+                "condition holding the 35 absolutely quantified metabolites (795 "
+                "values; the 10 the sheet withholds are typed gaps); reference = the "
+                "first M9 glucose experiment"
+            ),
+            page="Mol Syst Biol 13:903 Table EV6 (sheet 'EV table 6 - 1')",
+        ),
+    },
+    # Kochanowski 2017 Table EV6, wild-type BW25113 only: 23 records that differ in
+    # environment alone, so L1 keys on (strain, environment); the reference is the first
+    # M9 glucose experiment's own levels, not centered on 0.
+    "metabolite_relative_kochanowski2017": {
+        "root": "data/torchcell/metabolite_relative_kochanowski2017",
+        # One record per condition column of sheet 'EV table 6 - 2': 23.
+        "expected_count": 23,
+        "reference_centered": False,
+        "environment_keyed": True,
+        "provenance": Provenance(
+            source_uri="torchcell-raw/kochanowskiFewRegulatoryMetabolites2017/si/si7.xlsx",
+            citation_key="kochanowskiFewRegulatoryMetabolites2017",
+            sha256=("b1332411641b7b24cd3531b7d620f3bb99ee0cd513f0fae2f56a4924b3c65149"),
+            method=(
+                "LC-MS/MS intracellular level relative to M9 glucose, one record per "
+                "condition holding the 12 metabolites released only on the relative "
+                "scale (274 values; the 2 the sheet withholds are typed gaps); "
+                "reference = the first M9 glucose experiment"
+            ),
+            page="Mol Syst Biol 13:903 Table EV6 (sheet 'EV table 6 - 2')",
+        ),
+    },
     # Wild-type chemostat amino acids: one record per culture of sheet 1d, no gene
     # perturbation, and a CEN.PK113-7D reference. The gate is the loader module's
     # ``verify_build``; neither the Ohya nor an assembly gene-containment L4 has a
@@ -3949,6 +3993,33 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
                 "sha256=3d26fb3e6e613e21e427abeaa7a8cc6a9053b34d4770ecc185db7900053a592b; "
                 "paper.md sha256=346be6968eced82706cffb163a76dfc5adf381e602bd11006fea608436ca7b2f"
             ),
+        ),
+    },
+    # Kochanowski 2017 growth of the reporter cultures (Tables EV3, EV5) and of the
+    # metabolomics cultures (Table EV6): an absolute readout, each reference stating
+    # its own finite value, and every environment carrying an edit.
+    "growth_rate_kochanowski2017": {
+        "root": "data/torchcell/growth_rate_kochanowski2017",
+        # 26 steady-state + 6 stress + 24 cAMP + 12 Crp carbon-source + 23 metabolomics
+        # growth rates + 54 diauxic growth rates + 54 diauxic optical densities = 199.
+        "expected_count": 199,
+        "reference_centered": False,
+        "expected_unperturbed": 0,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "torchcell-raw/kochanowskiFewRegulatoryMetabolites2017/si/si4.xlsx, si6.xlsx and si7.xlsx (Tables EV3, EV5 and EV6)"
+            ),
+            citation_key="kochanowskiFewRegulatoryMetabolites2017",
+            method=(
+                "One EnvironmentResponseExperiment per released growth rate (h^-1) or "
+                "blank-corrected OD600 of BW25113: the reporter cultures of Table EV3 "
+                "(steady state, stress, cAMP titration, Crp carbon sources), the "
+                "diauxic-shift time series of Table EV5 and the metabolomics cultures "
+                "of Table EV6; reference = the steady-state M9 glucose growth rate for "
+                "a growth rate, the first diauxic time point for an optical density"
+            ),
+            page="Mol Syst Biol 13:903 Tables EV3, EV5 and EV6",
         ),
     },
     "crispri_depletion_momen_roknabadi2020": {

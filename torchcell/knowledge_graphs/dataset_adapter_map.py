@@ -125,6 +125,7 @@ from torchcell.adapters import (
     GrowthAucRapp2026Adapter,
     GrowthRateCampos2018Adapter,
     GrowthRateChoe2019Adapter,
+    GrowthRateKochanowski2017Adapter,
     GrowthRateLamoureux2023Adapter,
     GrowthRateS23Schmidt2016Adapter,
     GrowthRateSchmidt2016Adapter,
@@ -158,7 +159,9 @@ from torchcell.adapters import (
     MetaboliteDaSilveira2014Adapter,
     MetaboliteGrowthPhaseMenasalvas2025Adapter,
     MetaboliteIntensityRapp2026Adapter,
+    MetaboliteKochanowski2017Adapter,
     MetaboliteProductionPhaseMenasalvas2025Adapter,
+    MetaboliteRelativeKochanowski2017Adapter,
     MetaboliteZelezniak2018Adapter,
     MetabolomeBoer2010Adapter,
     MetabolomeBrunk2016Adapter,
@@ -196,6 +199,7 @@ from torchcell.adapters import (
     PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Adapter,
+    PromoterActivityKochanowski2017Adapter,
     PromoterReporterKeren2013Adapter,
     PromoterReporterMohiuddin2022Adapter,
     ProteinAbundanceChong2015Adapter,
@@ -375,6 +379,12 @@ from torchcell.datasets.ecoli.ishii2007 import (
     FluxIshii2007Dataset,
     MetabolomeIshii2007Dataset,
     ProteomeIshii2007Dataset,
+)
+from torchcell.datasets.ecoli.kochanowski2017 import (
+    GrowthRateKochanowski2017Dataset,
+    MetaboliteKochanowski2017Dataset,
+    MetaboliteRelativeKochanowski2017Dataset,
+    PromoterActivityKochanowski2017Dataset,
 )
 from torchcell.datasets.ecoli.lamoureux2023 import RnaseqLamoureux2023Dataset
 from torchcell.datasets.ecoli.lamoureux2023_growth import GrowthRateLamoureux2023Dataset
@@ -1027,7 +1037,11 @@ dataset_adapter_map: dict[type, type] = {
     CrispriGeneFitnessWang2018Dataset: CrispriGeneFitnessWang2018Adapter,
     EnvChemgenWang2024Dataset: EnvChemgenWang2024Adapter,
     MorphologySilvis2021Dataset: MorphologySilvis2021Adapter,
+    GrowthRateKochanowski2017Dataset: GrowthRateKochanowski2017Adapter,
+    MetaboliteKochanowski2017Dataset: MetaboliteKochanowski2017Adapter,
+    MetaboliteRelativeKochanowski2017Dataset: MetaboliteRelativeKochanowski2017Adapter,
     NeurosporeneProductivityFarasat2014Dataset: NeurosporeneProductivityFarasat2014Adapter,
+    PromoterActivityKochanowski2017Dataset: PromoterActivityKochanowski2017Adapter,
     ProteomeBanerjee2025Dataset: ProteomeBanerjee2025Adapter,
     RbTnseqBorchert2023Dataset: RbTnseqBorchert2023Adapter,
     FitnessContrastBorchert2023Dataset: FitnessContrastBorchert2023Adapter,

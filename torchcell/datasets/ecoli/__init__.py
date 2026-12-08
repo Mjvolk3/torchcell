@@ -323,6 +323,18 @@ from .hawkins2020 import (
 from .ishii2007 import FluxIshii2007Dataset as FluxIshii2007Dataset
 from .ishii2007 import MetabolomeIshii2007Dataset as MetabolomeIshii2007Dataset
 from .ishii2007 import ProteomeIshii2007Dataset as ProteomeIshii2007Dataset
+from .kochanowski2017 import (
+    GrowthRateKochanowski2017Dataset as GrowthRateKochanowski2017Dataset,
+)
+from .kochanowski2017 import (
+    MetaboliteKochanowski2017Dataset as MetaboliteKochanowski2017Dataset,
+)
+from .kochanowski2017 import (
+    MetaboliteRelativeKochanowski2017Dataset as MetaboliteRelativeKochanowski2017Dataset,
+)
+from .kochanowski2017 import (
+    PromoterActivityKochanowski2017Dataset as PromoterActivityKochanowski2017Dataset,
+)
 from .lamoureux2023 import RnaseqLamoureux2023Dataset as RnaseqLamoureux2023Dataset
 from .lamoureux2023_growth import (
     GrowthRateLamoureux2023Dataset as GrowthRateLamoureux2023Dataset,

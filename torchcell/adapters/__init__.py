@@ -310,6 +310,18 @@ from .kemmeren2014_adapter import (
 from .keren2013_adapter import (
     PromoterReporterKeren2013Adapter as PromoterReporterKeren2013Adapter,
 )
+from .kochanowski2017_growth_rate_adapter import (
+    GrowthRateKochanowski2017Adapter as GrowthRateKochanowski2017Adapter,
+)
+from .kochanowski2017_metabolite_adapter import (
+    MetaboliteKochanowski2017Adapter as MetaboliteKochanowski2017Adapter,
+)
+from .kochanowski2017_metabolite_relative_adapter import (
+    MetaboliteRelativeKochanowski2017Adapter as MetaboliteRelativeKochanowski2017Adapter,
+)
+from .kochanowski2017_promoter_activity_adapter import (
+    PromoterActivityKochanowski2017Adapter as PromoterActivityKochanowski2017Adapter,
+)
 from .kofoed2015_adapter import (
     BarcodeIntensityKofoed2015Adapter as BarcodeIntensityKofoed2015Adapter,
 )
@@ -1056,8 +1068,12 @@ ecoli_adapters = [
     "ButanolLibraryEnrichmentReyes2011Adapter",
     "CrispriGeneFitnessWang2018Adapter",
     "EnvChemgenWang2024Adapter",
+    "GrowthRateKochanowski2017Adapter",
+    "MetaboliteKochanowski2017Adapter",
+    "MetaboliteRelativeKochanowski2017Adapter",
     "MorphologySilvis2021Adapter",
     "NeurosporeneProductivityFarasat2014Adapter",
+    "PromoterActivityKochanowski2017Adapter",
     "RnaseqDong2021Adapter",
 ]
 

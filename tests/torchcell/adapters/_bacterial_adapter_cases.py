@@ -101,6 +101,7 @@ from torchcell.adapters import (
     GrowthAucRapp2026Adapter,
     GrowthRateCampos2018Adapter,
     GrowthRateChoe2019Adapter,
+    GrowthRateKochanowski2017Adapter,
     GrowthRateLamoureux2023Adapter,
     GrowthRateS23Schmidt2016Adapter,
     GrowthRateSchmidt2016Adapter,
@@ -119,7 +120,9 @@ from torchcell.adapters import (
     MetaboliteChoe2019Adapter,
     MetaboliteGrowthPhaseMenasalvas2025Adapter,
     MetaboliteIntensityRapp2026Adapter,
+    MetaboliteKochanowski2017Adapter,
     MetaboliteProductionPhaseMenasalvas2025Adapter,
+    MetaboliteRelativeKochanowski2017Adapter,
     MetabolomeBrunk2016Adapter,
     MetabolomeFuhrer2017Adapter,
     MetabolomeIshii2007Adapter,
@@ -134,6 +137,7 @@ from torchcell.adapters import (
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
     PineneFoldChangeNiu2019Adapter,
+    PromoterActivityKochanowski2017Adapter,
     PromoterReporterMohiuddin2022Adapter,
     ProteinFoldChangeCaglar2017Adapter,
     ProteinSynthesisRateLi2014Adapter,
@@ -236,6 +240,12 @@ from torchcell.datasets.ecoli.ishii2007 import (
     FluxIshii2007Dataset,
     MetabolomeIshii2007Dataset,
     ProteomeIshii2007Dataset,
+)
+from torchcell.datasets.ecoli.kochanowski2017 import (
+    GrowthRateKochanowski2017Dataset,
+    MetaboliteKochanowski2017Dataset,
+    MetaboliteRelativeKochanowski2017Dataset,
+    PromoterActivityKochanowski2017Dataset,
 )
 from torchcell.datasets.ecoli.lamoureux2023 import RnaseqLamoureux2023Dataset
 from torchcell.datasets.ecoli.lamoureux2023_growth import GrowthRateLamoureux2023Dataset
@@ -1316,6 +1326,29 @@ BACTERIAL: list[Bacterial] = [
         NeurosporeneProductivityFarasat2014Dataset,
         SPECIFIC_PRODUCTIVITY,
     ),
+    _case(
+        GrowthRateKochanowski2017Adapter,
+        "kochanowski2017_growth_rate",
+        "growth_rate_kochanowski2017",
+        GrowthRateKochanowski2017Dataset,
+        RESPONSE,
+    ),
+    _case(
+        MetaboliteKochanowski2017Adapter,
+        "kochanowski2017_metabolite",
+        "metabolite_kochanowski2017",
+        MetaboliteKochanowski2017Dataset,
+        METABOLITE,
+        perturbation=False,
+    ),
+    _case(
+        MetaboliteRelativeKochanowski2017Adapter,
+        "kochanowski2017_metabolite_relative",
+        "metabolite_relative_kochanowski2017",
+        MetaboliteRelativeKochanowski2017Dataset,
+        METABOLITE,
+        perturbation=False,
+    ),
     # Potel 2018 (#921): twelve wild-type W3110 records, one per released sample; the
     # two media differ by their carbon-source component, so no environment
     # perturbation is carried.
@@ -1355,6 +1388,15 @@ BACTERIAL: list[Bacterial] = [
         "tale_growth_rate_mohamed2020",
         TaleGrowthRateMohamed2020Dataset,
         RESPONSE,
+    ),
+    # Kochanowski 2017 Tables EV3, EV5 and EV6: every environment carries a
+    # perturbation; the two metabolite stores hold only the unedited wild type.
+    _case(
+        PromoterActivityKochanowski2017Adapter,
+        "kochanowski2017_promoter_activity",
+        "promoter_activity_kochanowski2017",
+        PromoterActivityKochanowski2017Dataset,
+        PROMOTER_ACTIVITY,
     ),
 ]
 IDS = [b.case.adapter_cls.__name__ for b in BACTERIAL]

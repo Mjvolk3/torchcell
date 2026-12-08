@@ -166,8 +166,12 @@ datasets:
   - FreeFattyAcidDegradationValencia2022Dataset
   - FreeFattyAcidTiterValencia2022Dataset
   - NeurosporeneProductivityFarasat2014Dataset
+  - GrowthRateKochanowski2017Dataset
+  - MetaboliteKochanowski2017Dataset
+  - MetaboliteRelativeKochanowski2017Dataset
   - PhosphositeIntensityPotel2018Dataset
   - ThreeHydroxyacidTiterSchmidt2025Dataset
   - MuconateTiterLing2022Dataset
   - RelativeGrowthRateMohamed2020Dataset
   - TaleGrowthRateMohamed2020Dataset
+  - PromoterActivityKochanowski2017Dataset

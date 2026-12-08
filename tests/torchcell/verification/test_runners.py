@@ -2638,6 +2638,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "metabolite_intensity_rapp2026": 822,
         # Yu 2021 sheet 1d: one record per chemostat culture with amino acid data.
         "amino_acid_yu2021": 27,
+        "metabolite_kochanowski2017": 23,
+        "metabolite_relative_kochanowski2017": 23,
         "metabolome_boer2010": 136,
     }
     assert {
@@ -2850,6 +2852,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         # yield (2,400 cells each - 120 BLANK-well cells - 265 blank)
         "generation_time_mukherjee2021": 144079,
         "cell_yield_mukherjee2021": 144079,
+        "growth_rate_kochanowski2017": 199,
         "lsc_generation_time_mukherjee2021": 144079,
         "lsc_cell_yield_mukherjee2021": 144079,
         "bioscreen_generation_time_mukherjee2021": 2015,

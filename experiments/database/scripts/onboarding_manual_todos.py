@@ -586,13 +586,37 @@ def also_cell(e: Entry, entries_by_slug: dict[str, list[Entry]]) -> str:
 HEADER = f"%% GENERATED FILE -- do not hand-edit.\n%% SOURCE: {THIS}\n"
 
 
+def row_shade(number: int, highlighted: bool) -> str:
+    """Even rows are shaded so the eye can hold a row; a highlight keeps its hue.
+
+    The same two-tier scheme the LASER and SPELL publication documents use: yellow
+    (the repo palette's yellow fill) marks a row that matters more than its
+    neighbours, one step darker on every second row, and an ordinary row alternates
+    against a gray band.
+    """
+    if highlighted:
+        return r"\rowcolor{omthl}" if number % 2 else r"\rowcolor{omthlalt}"
+    return "" if number % 2 else r"\rowcolor{omtband}"
+
+
 def longtable(
-    label: str, caption: str, colspec: str, head: list[str], rows: list[str]
+    label: str,
+    caption: str,
+    colspec: str,
+    head: list[str],
+    rows: list[str],
+    highlight: frozenset[int] = frozenset(),
 ) -> str:
-    """A footnotesize longtable with its numbered caption above it."""
+    """A footnotesize longtable with its numbered caption above it, rows banded.
+
+    ``highlight`` holds the 1-based positions of the rows to shade yellow instead of
+    the gray band.
+    """
     h = " & ".join(rf"\textbf{{{x}}}" for x in head) + r" \\"
     n = len(head)
-    body = "\n\\addlinespace[4pt]\n".join(rows)
+    body = "\n\\addlinespace[4pt]\n".join(
+        row_shade(i, i in highlight) + row for i, row in enumerate(rows, 1)
+    )
     return (
         HEADER
         + "\\begingroup\n\\footnotesize\n\\setlength{\\tabcolsep}{4pt}\n"
@@ -759,10 +783,12 @@ def write_tables(
         key=lambda t: t[1].number,
     )
     rows = []
+    before_landing: set[int] = set()
     for i, (g, es) in enumerate(group_entries(Kind.decision), start=1):
         left = rf"\textbf{{D{i}.}} " + group_left(g)
         if g.blocks == "landing":
             left += r"\newline\emph{Before landing.}"
+            before_landing.add(i)
         if g.scope == "all_green_dataset_prs":
             right = (
                 f"{len(green_dataset_prs)} dataset pull requests with green CI: "
@@ -788,12 +814,14 @@ def write_tables(
             "tab:decisions",
             r"\textbf{Decisions.} One row per question; one ruling settles every dataset in "
             r"its right column. \emph{Before landing} marks a question that holds up a pull "
-            r"request that is otherwise ready; the others hold up onboarding itself. O1 to O7 "
+            r"request that is otherwise ready and is shaded yellow; the others hold up "
+            r"onboarding itself. O1 to O7 "
             r"are the owner-decision numbers of the late-stage investigation of 2026-12-07; Q3 "
             r"and M2 are findings of the schema duplication audit of the same date.",
             r"@{}L{86mm} L{90mm}@{}",
             ["Decision", "Datasets it settles"],
             rows,
+            frozenset(before_landing),
         )
     )
 

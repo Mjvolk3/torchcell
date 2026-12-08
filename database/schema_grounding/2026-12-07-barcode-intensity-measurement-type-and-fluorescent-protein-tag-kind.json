@@ -1,0 +1,1078 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-kofoed2015",
+  "schema_change_records": [
+    "2026-12-07-barcode-intensity-measurement-type-and-fluorescent-protein-tag-kind.json"
+  ],
+  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "main_commit": "0476be4f04da41af4fd3543b5a61ee13b8bb7220",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "0bae6e76-cf79-4b3c-befa-bd43fdd8517d"
+  ],
+  "written_at": "2026-12-08T00:03:23+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "AminoAcidMulleder2016Dataset",
+    "BetaxanthinCachera2023Dataset",
+    "Bloom2019Dataset",
+    "CarotenoidOzaydin2013Dataset",
+    "CellYieldDeChiara2022Dataset",
+    "CrisprMagicLian2019Dataset",
+    "CrisprPineneToleranceNiu2019Dataset",
+    "CrispriChemgenChoe2025Dataset",
+    "CrispriChemgenSmith2016Dataset",
+    "CrispriGeneFitnessWang2018Dataset",
+    "CrispriGuideFfaEnrichmentFang2025Dataset",
+    "CrispriGuideFitnessWang2018Dataset",
+    "CrispriKnockdownCui2018Dataset",
+    "CrispriMormino2022Dataset",
+    "CrispriScreenRousset2018Dataset",
+    "CrispriSegregantHale2024Dataset",
+    "DoublingTimeCaglar2017Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenAuesukaree2009Dataset",
+    "EnvChemgenCostanzo2021Dataset",
+    "EnvChemgenGirgis2009Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenMota2024Dataset",
+    "EnvChemgenNichols2011Dataset",
+    "EnvChemgenParsons2006Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "EnvChemgenShiver2016Dataset",
+    "EnvChemgenVanacloig2022Dataset",
+    "EnvChemgenWang2015Dataset",
+    "EnvChemgenWang2024Dataset",
+    "EnvChemgenWildenhain2015Dataset",
+    "EnvChemgenYoshikawa2009Dataset",
+    "EnvMetalTnseqRoyet2025Dataset",
+    "FattyAcidSmith2006Dataset",
+    "FattyAcidXue2025Dataset",
+    "FitnessBrowserEcoliDataset",
+    "FitnessBrowserPutidaDataset",
+    "GeneEssentialityBaba2006Dataset",
+    "GeneEssentialityGerdes2003Dataset",
+    "GeneEssentialityGoodall2018Dataset",
+    "GeneEssentialityPrice2018EcoliDataset",
+    "GeneInteractionBabu2014Dataset",
+    "GeneInteractionButland2008Dataset",
+    "GradedGeneEssentialityGoodall2018Dataset",
+    "GradedGeneEssentialityRoyet2025Dataset",
+    "GrowthRateCampos2018Dataset",
+    "GrowthRateChoe2019Dataset",
+    "GrowthRateLamoureux2023Dataset",
+    "GrowthRateS23Schmidt2016Dataset",
+    "GrowthRateSchmidt2016Dataset",
+    "GrowthYieldBaba2006Dataset",
+    "HetHillenmeyer2008Dataset",
+    "HomHillenmeyer2008Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsobutanolScreenLopez2024Dataset",
+    "IsobutanolValidatedLopez2024Dataset",
+    "IsolateGrowthPeter2018Dataset",
+    "IsoprenolSelectionMenasalvas2025Dataset",
+    "IsoprenolToleranceLim2025Dataset",
+    "LactamGrowthRateThompson2019Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+    "MetaboliteProductionPhaseMenasalvas2025Dataset",
+    "MetaboliteZelezniak2018Dataset",
+    "MetabolomeFuhrer2017Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "MismatchCrispriFitnessHawkins2020Dataset",
+    "MorphologyCampos2018Dataset",
+    "NadalRibellesPerturbSeq2025Dataset",
+    "OrganicAcidYoshida2012Dataset",
+    "PhageRbTnseqMutalik2020Dataset",
+    "PineneFoldChangeNiu2019Dataset",
+    "ProteomeFoldChangeLim2025Dataset",
+    "ProteomeLim2025Dataset",
+    "ProteomeMenasalvas2025Dataset",
+    "ProteomeMessner2023Dataset",
+    "ProteomeZelezniak2018Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RbTnseqBorchert2023Dataset",
+    "RbTnseqBorchert2024Dataset",
+    "RbTnseqPrice2018EcoliDataset",
+    "RbTnseqTeteneva2024Dataset",
+    "RbTnseqWetmore2015Dataset",
+    "RnaseqLamoureux2023Dataset",
+    "RnaseqPublicK12Lamoureux2023Dataset",
+    "SmfODuibhir2014Dataset",
+    "SynthLethalityYeastSynthLethDbDataset",
+    "SynthRescueYeastSynthLethDbDataset",
+    "TranscriptionFactorKnockoutChoe2019Dataset",
+    "ValerolactamTiterThompson2019Dataset"
+  ],
+  "other_changes": [
+    "binding RELEASED_KIND_SO changed; gains ReleasedKind.fluorescent_protein_tag",
+    "binding ABSOLUTE_MEASUREMENT_TYPES changed; gains MeasurementType.barcode_intensity"
+  ],
+  "symbols": [
+    {
+      "symbol": "ReleasedKind.fluorescent_protein_tag",
+      "kind": "enum_member",
+      "definition_sha256": "3559e84aa487209d7565740ac8a5c2f3826e1d139c4b20db40c447531a9e9a24",
+      "present": true,
+      "family": [
+        "ReleasedKind"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "ReleasedKind",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|member|deletion",
+              "category": "member",
+              "name": "deletion",
+              "new": "",
+              "neighbor": "'deletion'",
+              "note": "the gene (or, for a multi-gene label, each listed gene) is deleted."
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|member|heterozygous_deletion",
+              "category": "member",
+              "name": "heterozygous_deletion",
+              "new": "",
+              "neighbor": "'heterozygous_deletion'",
+              "note": "one allele of a diploid is deleted."
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|member|affinity_tag",
+              "category": "member",
+              "name": "affinity_tag",
+              "new": "",
+              "neighbor": "'affinity_tag'",
+              "note": "an in-frame affinity tag fused to the product (``- SPA``)."
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|member|degron",
+              "category": "member",
+              "name": "degron",
+              "new": "",
+              "neighbor": "'degron'",
+              "note": "a degron fused to the product (``- DAS``)."
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|member|linked_marker",
+              "category": "member",
+              "name": "linked_marker",
+              "new": "",
+              "neighbor": "'linked_marker'",
+              "note": "a selectable cassette linked to the wild-type allele, the control of an allele series (``- Linked``)."
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|member|sequence_allele",
+              "category": "member",
+              "name": "sequence_allele",
+              "new": "",
+              "neighbor": "'sequence_allele'",
+              "note": "a designed allele the label states as a change (a point substitution, an in-frame deletion or a duplication; ``- Allele``)."
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|member|truncation",
+              "category": "member",
+              "name": "truncation",
+              "new": "",
+              "neighbor": "'truncation'",
+              "note": "a truncated gene (``- Truncation``)."
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|member|transposon_insertion",
+              "category": "member",
+              "name": "transposon_insertion",
+              "new": "",
+              "neighbor": "'transposon_insertion'",
+              "note": "a transposon inserted in the gene's coding region, one gene-level call over a pooled library's insertion mutants (Teteneva 2024: \"only in..."
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|member|crispr_interference",
+              "category": "member",
+              "name": "crispr_interference",
+              "new": "",
+              "neighbor": "'crispr_interference'",
+              "note": "a dead-Cas repressor is guided to the gene; the record carries its construct in ``crispr``."
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|member|crispr_activation",
+              "category": "member",
+              "name": "crispr_activation",
+              "new": "",
+              "neighbor": "'crispr_activation'",
+              "note": "a dead-Cas activator is guided to the gene; the record carries its construct in ``crispr``. The direction of a released guide is its kind..."
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind|only_new|fluorescent_protein_tag",
+              "category": "only_new",
+              "name": "fluorescent_protein_tag",
+              "new": "'fluorescent_protein_tag'",
+              "neighbor": "",
+              "note": "a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather tha..."
+            }
+          ]
+        },
+        {
+          "neighbor": "ReleasedKind.affinity_tag",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.2821,
+            "fields": 0.1045,
+            "names": 0.2161,
+            "bases": 1.0,
+            "doc": 0.1658
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind.affinity_tag|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.fluorescent_protein_tag",
+              "neighbor": "ReleasedKind.affinity_tag",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind.affinity_tag|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "fluorescent_protein_tag = 'fluorescent_protein_tag' -- a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather than a p...",
+              "neighbor": "affinity_tag = 'affinity_tag' -- an in-frame affinity tag fused to the product (``- SPA``).",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ReleasedKind.degron",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.165,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0598
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind.degron|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.fluorescent_protein_tag",
+              "neighbor": "ReleasedKind.degron",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind.degron|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "fluorescent_protein_tag = 'fluorescent_protein_tag' -- a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather than a p...",
+              "neighbor": "degron = 'degron' -- a degron fused to the product (``- DAS``).",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ReleasedKind.rnai_knockdown",
+          "origin": "#1309",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1537,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.015
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind.rnai_knockdown@#1309|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.fluorescent_protein_tag",
+              "neighbor": "ReleasedKind.rnai_knockdown",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ReleasedKind.rnai_knockdown@#1309|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "fluorescent_protein_tag = 'fluorescent_protein_tag' -- a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather than a p...",
+              "neighbor": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinFluorescenceExperimentReference",
+          "origin": "#1526",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1197,
+            "fields": 0.0,
+            "names": 0.1826,
+            "bases": 0.0,
+            "doc": 0.0568
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinFluorescenceExperimentReference@#1526|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.fluorescent_protein_tag",
+              "neighbor": "ProteinFluorescenceExperimentReference",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinFluorescenceExperimentReference@#1526|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "fluorescent_protein_tag = 'fluorescent_protein_tag' -- a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather than a p...",
+              "neighbor": "class ProteinFluorescenceExperimentReference(ExperimentReference, ModelStrict)\n  experiment_reference_type: str = 'protein_fluorescence'\n  phenotype_reference: ProteinFluorescencePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinFluorescenceExperiment",
+          "origin": "#1526",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1188,
+            "fields": 0.0,
+            "names": 0.1826,
+            "bases": 0.0,
+            "doc": 0.055
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinFluorescenceExperiment@#1526|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.fluorescent_protein_tag",
+              "neighbor": "ProteinFluorescenceExperiment",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinFluorescenceExperiment@#1526|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "fluorescent_protein_tag = 'fluorescent_protein_tag' -- a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather than a p...",
+              "neighbor": "class ProteinFluorescenceExperiment(Experiment, ModelStrict)\n  experiment_type: str = 'protein_fluorescence'\n  genotype: Genotype | list[Genotype,]\n  phenotype: ProteinFluorescencePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinFluorescencePhenotype",
+          "origin": "#1526",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1169,
+            "fields": 0.017,
+            "names": 0.1826,
+            "bases": 0.0,
+            "doc": 0.0511
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinFluorescencePhenotype@#1526|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.fluorescent_protein_tag",
+              "neighbor": "ProteinFluorescencePhenotype",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinFluorescencePhenotype@#1526|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "fluorescent_protein_tag = 'fluorescent_protein_tag' -- a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather than a p...",
+              "neighbor": "class ProteinFluorescencePhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'protein_fluorescence'\n  label_statistic_name: str | None = 'protein_fluorescence_se'\n  pr...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1156,
+            "fields": 0.0,
+            "names": 0.182,
+            "bases": 0.0,
+            "doc": 0.0491
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinAbundanceExperiment|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.fluorescent_protein_tag",
+              "neighbor": "ProteinAbundanceExperiment",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinAbundanceExperiment|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "fluorescent_protein_tag = 'fluorescent_protein_tag' -- a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather than a p...",
+              "neighbor": "class ProteinAbundanceExperiment(Experiment, ModelStrict)\n  experiment_type: str = 'protein_abundance'\n  genotype: Genotype | list[Genotype,]\n  phenotype: ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1152,
+            "fields": 0.0,
+            "names": 0.182,
+            "bases": 0.0,
+            "doc": 0.0483
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinAbundanceExperimentReference|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.fluorescent_protein_tag",
+              "neighbor": "ProteinAbundanceExperimentReference",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinAbundanceExperimentReference|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "fluorescent_protein_tag = 'fluorescent_protein_tag' -- a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather than a p...",
+              "neighbor": "class ProteinAbundanceExperimentReference(ExperimentReference, ModelStrict)\n  experiment_reference_type: str = 'protein_abundance'\n  phenotype_reference: ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BiologicAgentClass.protein",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1137,
+            "fields": 0.138,
+            "names": 0.2405,
+            "bases": 0.0,
+            "doc": 0.021
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|BiologicAgentClass.protein|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.fluorescent_protein_tag",
+              "neighbor": "BiologicAgentClass.protein",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|BiologicAgentClass.protein|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "fluorescent_protein_tag = 'fluorescent_protein_tag' -- a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather than a p...",
+              "neighbor": "protein = 'protein' -- a full-length protein / enzyme.",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperiment",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1133,
+            "fields": 0.0,
+            "names": 0.1791,
+            "bases": 0.0,
+            "doc": 0.0475
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinLocalizationExperiment@#1471|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.fluorescent_protein_tag",
+              "neighbor": "ProteinLocalizationExperiment",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.fluorescent_protein_tag|ProteinLocalizationExperiment@#1471|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "fluorescent_protein_tag = 'fluorescent_protein_tag' -- a fluorescent protein fused in frame to the product at the gene's own locus, a reporter of the product's abundance or location rather than a p...",
+              "neighbor": "class ProteinLocalizationExperiment(Experiment, ModelStrict)\n  experiment_type: str = 'protein_localization'\n  genotype: Genotype | list[Genotype,]\n  phenotype: ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "ReleasedKind.fluorescent_protein_tag",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "A fluorescent protein fused in frame at the gene's own locus is an optical reporter of the product's abundance or location, a different stated construct from affinity_tag (a purification handle, Nichols '- SPA') and degron (regulated proteolysis); reusing affinity_tag would change that member's meaning. The placed MarkedAllelePerturbation cannot take it because the source names the gene by symbol (LSM1), which the schema routes to ReleasedIdentifierPerturbation, whose only carrier of the construct class is this closed vocabulary.",
+        "difference_rows": [
+          "ReleasedKind.fluorescent_protein_tag|ReleasedKind|only_new|fluorescent_protein_tag",
+          "ReleasedKind.fluorescent_protein_tag|ReleasedKind.affinity_tag|different|definition",
+          "ReleasedKind.fluorescent_protein_tag|ReleasedKind.degron|different|definition"
+        ],
+        "also_read": [
+          "ReleasedIdentifierPerturbation",
+          "RELEASED_KIND_SO",
+          "RELEASED_CRISPR_KINDS",
+          "RELEASED_TRANSPOSON_FIELDS",
+          "MarkedAllelePerturbation",
+          "DegronPerturbation",
+          "ReporterReadout",
+          "BiosensorFluorescencePhenotype",
+          "VariablePromoterReporterPerturbation"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "MeasurementType.barcode_intensity",
+      "kind": "enum_member",
+      "definition_sha256": "f2cb26dc520d5c8d9841e819c9cc9469609eaa8ddb4a0e9003395c7dc473e39e",
+      "present": true,
+      "family": [
+        "MeasurementType"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "MeasurementType",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|log2_ratio",
+              "category": "member",
+              "name": "log2_ratio",
+              "new": "",
+              "neighbor": "'log2_ratio'",
+              "note": "log2(treatment/control) barcode abundance / fitness ratio (Vanacloig)."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|z_score",
+              "category": "member",
+              "name": "z_score",
+              "new": "",
+              "neighbor": "'z_score'",
+              "note": "standardized fitness/growth deviation (Wildenhain; Hoepfner z-score columns). It ALSO covers the variance-normalized colony-size score th..."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|sensitivity_score",
+              "category": "member",
+              "name": "sensitivity_score",
+              "new": "",
+              "neighbor": "'sensitivity_score'",
+              "note": "HIP/HOP sensitivity / fitness-defect score (Hoepfner MADL, Hillenmeyer, Lee)."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|categorical",
+              "category": "member",
+              "name": "categorical",
+              "new": "",
+              "neighbor": "'categorical'",
+              "note": "NOMINAL qualitative call with no order among its terms (Auesukaree sensitive/tolerant; Mormino enhanced-signal/no-effect)."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|ordinal",
+              "category": "member",
+              "name": "ordinal",
+              "new": "",
+              "neighbor": "'ordinal'",
+              "note": "a RANKED grade on a source-defined scale, where the ranks are ordered but the spacing between them carries no meaning (Smith 2006 scores ..."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|growth_rate",
+              "category": "member",
+              "name": "growth_rate",
+              "new": "",
+              "neighbor": "'growth_rate'",
+              "note": "absolute or normalized growth rate / doubling time."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|relative_growth_rate",
+              "category": "member",
+              "name": "relative_growth_rate",
+              "new": "",
+              "neighbor": "'relative_growth_rate'",
+              "note": "the RUN's wild-type generation time divided by the well's generation time, so 1.0 = grows like the wild type, below 1.0 = slower, above 1..."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|differential_fitness",
+              "category": "member",
+              "name": "differential_fitness",
+              "new": "",
+              "neighbor": "'differential_fitness'",
+              "note": "SIGNED difference of normalized colony-size fitness in a test condition minus the matched reference condition (Costanzo 2021 condition-SG..."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|control_regression_residual",
+              "category": "member",
+              "name": "control_regression_residual",
+              "new": "",
+              "neighbor": "'control_regression_residual'",
+              "note": "SIGNED residual of a strain's colony size in a test condition regressed on the SAME strain's colony size on a matched control plate (Bloo..."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|colony_size",
+              "category": "member",
+              "name": "colony_size",
+              "new": "",
+              "neighbor": "'colony_size'",
+              "note": "ABSOLUTE end-point colony size (mean radius in image pixels for the Bloom 2019 control plates); non-negative, unnormalized, scale is the ..."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|condition_growth_ratio",
+              "category": "member",
+              "name": "condition_growth_ratio",
+              "new": "",
+              "neighbor": "'condition_growth_ratio'",
+              "note": "a strain's end-point growth on the TEST plate divided by the SAME strain's growth on the control plate of the same screen (Peter 2018: th..."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|cell_yield",
+              "category": "member",
+              "name": "cell_yield",
+              "new": "",
+              "neighbor": "'cell_yield'",
+              "note": "ABSOLUTE number of cells a colony population yields over its growth curve, from calibrated colony images (De Chiara 2022's Scan-o-matic \"..."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|relative_fitness",
+              "category": "member",
+              "name": "relative_fitness",
+              "new": "",
+              "neighbor": "'relative_fitness'",
+              "note": "SIGNED fitness of one barcode lineage relative to the mean fitness of the pooled population it competed in, as a lineage-tracking estimat..."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|member|optical_density",
+              "category": "member",
+              "name": "optical_density",
+              "new": "",
+              "neighbor": "'optical_density'",
+              "note": "ABSOLUTE absorbance of a liquid culture read at a stated wavelength after a stated incubation (Baba 2006 Supplementary Table 3: each Keio..."
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType|only_new|barcode_intensity",
+              "category": "only_new",
+              "name": "barcode_intensity",
+              "new": "'barcode_intensity'",
+              "neighbor": "",
+              "note": "ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read fro..."
+            }
+          ]
+        },
+        {
+          "neighbor": "MeasurementType.relative_fitness",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1818,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1272
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType.relative_fitness|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "MeasurementType.relative_fitness",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType.relative_fitness|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "relative_fitness = 'relative_fitness' -- SIGNED fitness of one barcode lineage relative to the mean fitness of the pooled population it competed in, as a lineage-tracking estimator reports it from ...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MeasurementType.optical_density",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1793,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1174
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType.optical_density|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "MeasurementType.optical_density",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType.optical_density|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "optical_density = 'optical_density' -- ABSOLUTE absorbance of a liquid culture read at a stated wavelength after a stated incubation (Baba 2006 Supplementary Table 3: each Keio mutant's OD600 after...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MeasurementType.lag_time",
+          "origin": "#1307",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1772,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.109
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType.lag_time@#1307|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "MeasurementType.lag_time",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType.lag_time@#1307|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MeasurementType.optical_density_yield",
+          "origin": "#1307",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1729,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0914
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType.optical_density_yield@#1307|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "MeasurementType.optical_density_yield",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|MeasurementType.optical_density_yield@#1307|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PhosphositeIntensityPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2114,
+            "fields": 0.0304,
+            "names": 0.3459,
+            "bases": 0.0,
+            "doc": 0.0768
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|PhosphositeIntensityPhenotype|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "PhosphositeIntensityPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|PhosphositeIntensityPhenotype|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "class PhosphositeIntensityPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'phosphosite_intensity'\n  label_statistic_name: str | None = None\n  phosphosite_intensity...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PhosphositeIntensityExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.187,
+            "fields": 0.0,
+            "names": 0.3459,
+            "bases": 0.0,
+            "doc": 0.028
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|PhosphositeIntensityExperiment|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "PhosphositeIntensityExperiment",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|PhosphositeIntensityExperiment|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "class PhosphositeIntensityExperiment(Experiment, ModelStrict)\n  experiment_type: str = 'phosphosite_intensity'\n  genotype: Genotype | list[Genotype,]\n  phenotype: PhosphositeIntensityPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PhosphositeIntensityExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1811,
+            "fields": 0.0,
+            "names": 0.3459,
+            "bases": 0.0,
+            "doc": 0.0163
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|PhosphositeIntensityExperimentReference|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "PhosphositeIntensityExperimentReference",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|PhosphositeIntensityExperimentReference|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "class PhosphositeIntensityExperimentReference(ExperimentReference, ModelStrict)\n  experiment_reference_type: str = 'phosphosite_intensity'\n  phenotype_reference: PhosphositeIntensityPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledBarcodeMpraPhenotype",
+          "origin": "#1440",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1422,
+            "fields": 0.0,
+            "names": 0.231,
+            "bases": 0.0,
+            "doc": 0.0534
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|PooledBarcodeMpraPhenotype@#1440|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "PooledBarcodeMpraPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|PooledBarcodeMpraPhenotype@#1440|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "class PooledBarcodeMpraPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'rna_count'\n  label_statistic_name: str | None = None\n  rna_count: int | None\n  dna_count: i...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledBarcodeMpraExperimentReference",
+          "origin": "#1440",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1301,
+            "fields": 0.0,
+            "names": 0.231,
+            "bases": 0.0,
+            "doc": 0.0292
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|PooledBarcodeMpraExperimentReference@#1440|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "PooledBarcodeMpraExperimentReference",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|PooledBarcodeMpraExperimentReference@#1440|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "class PooledBarcodeMpraExperimentReference(ExperimentReference, ModelStrict)\n  experiment_reference_type: str = 'pooled_barcode_mpra'\n  phenotype_reference: PooledBarcodeMpraPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledBarcodeMpraExperiment",
+          "origin": "#1440",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1273,
+            "fields": 0.0,
+            "names": 0.231,
+            "bases": 0.0,
+            "doc": 0.0237
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|PooledBarcodeMpraExperiment@#1440|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "PooledBarcodeMpraExperiment",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|PooledBarcodeMpraExperiment@#1440|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "class PooledBarcodeMpraExperiment(Experiment, ModelStrict)\n  experiment_type: str = 'pooled_barcode_mpra'\n  genotype: Genotype | list[Genotype,]\n  phenotype: PooledBarcodeMpraPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssayType.pooled_survival_barcode",
+          "origin": "#1541",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.1174,
+            "fields": 0.1157,
+            "names": 0.2239,
+            "bases": 0.0,
+            "doc": 0.0839
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.barcode_intensity|AssayType.pooled_survival_barcode@#1541|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.barcode_intensity",
+              "neighbor": "AssayType.pooled_survival_barcode",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.barcode_intensity|AssayType.pooled_survival_barcode@#1541|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "barcode_intensity = 'barcode_intensity' -- ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read from the genomic DNA...",
+              "neighbor": "pooled_survival_barcode = 'pooled_survival_barcode' -- a pooled library exposed to a LETHAL treatment for a stated time, the survivors recovered as colonies on a permissive plate, and each strain's...",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "MeasurementType.barcode_intensity",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The released number is the absolute normalized hybridization intensity of one strain barcode on a barcode microarray, stated beside its control intensity with no ratio taken. Every existing barcode-derived member is a ratio or a fitted fitness (log2_ratio, z_score, sensitivity_score, relative_fitness), and the existing absolute members are other physical quantities (optical_density an absorbance, colony_size an image size, cell_yield a cell count); the intensity leaves on other phenotypes measure RNA or phosphopeptides, not strain abundance from genomic DNA.",
+        "difference_rows": [
+          "MeasurementType.barcode_intensity|MeasurementType|only_new|barcode_intensity",
+          "MeasurementType.barcode_intensity|MeasurementType.relative_fitness|different|definition",
+          "MeasurementType.barcode_intensity|MeasurementType.optical_density|different|definition",
+          "MeasurementType.barcode_intensity|PhosphositeIntensityPhenotype|different|definition",
+          "MeasurementType.barcode_intensity|PooledBarcodeMpraPhenotype@#1440|different|definition",
+          "MeasurementType.barcode_intensity|AssayType.pooled_survival_barcode@#1541|different|definition"
+        ],
+        "also_read": [
+          "AssayType",
+          "ABSOLUTE_MEASUREMENT_TYPES",
+          "RATIO_MEASUREMENT_TYPES",
+          "CATEGORICAL_MEASUREMENT_TYPES",
+          "ResponseCategory",
+          "EnvironmentResponsePhenotype",
+          "BarcodedKanMxDeletionPerturbation",
+          "MicroarrayExpressionPhenotype",
+          "TwoChannelMicroarrayExpressionPhenotype",
+          "FitnessPhenotype",
+          "BiosensorFluorescencePhenotype"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

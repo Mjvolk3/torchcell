@@ -5,9 +5,25 @@
   "gates": [
     {
       "gate": "G1",
-      "outcome": "unmeasured",
-      "reason": "accession_confirmed=False: whether the values sit in a deposited artifact is not established",
-      "evidence": [],
+      "outcome": "pass",
+      "reason": "primary: the per-replicate titers are the paper's own measurements, released as its Supplementary Data 1 workbook (publisher SI, mirrored under si/si4.xlsx); the data availability statement cites no accession, only the publisher SI",
+      "evidence": [
+        {
+          "value": {
+            "source_data": "Supplementary Data 1 (si/si4.xlsx), 2613 data rows"
+          },
+          "provenance": {
+            "source_uri": "paper.md",
+            "citation_key": "valenciaEngineeringPseudomonasPutida2022",
+            "sha256": "b6c6a43f3dd75c4527dc4c454da9cc28b997468cab5be0d96bd416a19f18201e",
+            "method": null,
+            "page": null,
+            "retrieved": null
+          },
+          "quote": "Source data for Figs. 2–6 and Supplementary Fig. 3 is found in Supplementary Data 1.",
+          "note": null
+        }
+      ],
       "issue": null,
       "blocked_kind": null
     },
@@ -45,7 +61,7 @@
     }
   ],
   "zotero_item": "present",
-  "source_kind": null,
+  "source_kind": "primary",
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
@@ -685,5 +701,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-07",
-  "torchcell_commit": "eecdfa0106364b5d5cc99a02b3a5100ff2356de5"
+  "torchcell_commit": "565197f1b7691f50bf07743870d4dc784f77a131"
 }

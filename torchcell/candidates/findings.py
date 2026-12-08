@@ -49,6 +49,21 @@ from torchcell.datasets.pputida import borchert2024, lim2022
 from torchcell.verification.report import Provenance
 from torchcell.verification.sourced import SourcedValue
 
+_VALENCIA_PROVENANCE: Final = Provenance(
+    source_uri="paper.md",
+    citation_key="valenciaEngineeringPseudomonasPutida2022",
+    sha256="b6c6a43f3dd75c4527dc4c454da9cc28b997468cab5be0d96bd416a19f18201e",
+)
+
+#: Valencia 2022's per-record values are the paper's own Supplementary Data 1
+#: (si/si4.xlsx, sha256 88752082bc6064da193218da3215e2e9c80eddae206538864313ae51611d8a18).
+VALENCIA2022_SOURCE_DATA: Final = SourcedValue(
+    value={"source_data": "Supplementary Data 1 (si/si4.xlsx), 2613 data rows"},
+    provenance=_VALENCIA_PROVENANCE,
+    quote="Source data for Figs. 2–6 and Supplementary Fig. 3 is found in "
+    "Supplementary Data 1.",
+)
+
 _BORCHERT_PROVENANCE: Final = Provenance(
     source_uri="paper.md",
     citation_key=borchert2024.CITATION_KEY,
@@ -146,6 +161,16 @@ FINDINGS: Final[tuple[SourceKindFinding, ...]] = (
             goodall2018.SOURCED_VALUES["tl_counts"],
             goodall2018.SOURCED_VALUES["lb_table"],
         ),
+        aggregation=None,
+    ),
+    SourceKindFinding(
+        row_name="Valencia 2022 free fatty acids",
+        citation_key="valenciaEngineeringPseudomonasPutida2022",
+        source_kind="primary",
+        reason="the per-replicate titers are the paper's own measurements, released as "
+        "its Supplementary Data 1 workbook (publisher SI, mirrored under si/si4.xlsx); "
+        "the data availability statement cites no accession, only the publisher SI",
+        evidence=(VALENCIA2022_SOURCE_DATA,),
         aggregation=None,
     ),
     SourceKindFinding(

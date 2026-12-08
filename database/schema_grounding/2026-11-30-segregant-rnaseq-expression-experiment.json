@@ -1,0 +1,1369 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-albert2018",
+  "schema_change_records": [
+    "2026-11-30-segregant-rnaseq-expression-experiment.json"
+  ],
+  "base_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
+  "main_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "232a8df1-cda8-4e98-b0f6-4eefe8e8f83e"
+  ],
+  "written_at": "2026-12-08T18:18:00+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding ExperimentType changed; gains SegregantRNASeqExpressionExperiment",
+    "binding ExperimentReferenceType changed; gains SegregantRNASeqExpressionExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains SegregantRNASeqExpressionExperiment, segregant_rnaseq_expression",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains SegregantRNASeqExpressionExperimentReference, segregant_rnaseq_expression"
+  ],
+  "symbols": [
+    {
+      "symbol": "SegregantRNASeqExpressionExperimentReference",
+      "kind": "class",
+      "definition_sha256": "88c073f0a3f72b1a29c0c22a84a9f8340ce7fe85a34fe49323145fdcd22d7ae8",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "RNASeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.6738,
+            "fields": 0.5,
+            "names": 0.7422,
+            "bases": 1.0,
+            "doc": 0.6531
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperimentReference|same|phenotype_reference",
+              "category": "same",
+              "name": "phenotype_reference",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqLogExpressionExperimentReference",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5675,
+            "fields": 0.2192,
+            "names": 0.7997,
+            "bases": 1.0,
+            "doc": 0.5634
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'segregant_rnaseq_log_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "RNASeqLogExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5064,
+            "fields": 0.2192,
+            "names": 0.5595,
+            "bases": 1.0,
+            "doc": 0.5594
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqRPKMExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'rnaseq_rpkm_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqRPKMExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqRPKMExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqRPKMExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqRPKMExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "RNASeqRPKMExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4537,
+            "fields": 0.2229,
+            "names": 0.4526,
+            "bases": 1.0,
+            "doc": 0.45
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'segregant_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledSortSeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3995,
+            "fields": 0.2192,
+            "names": 0.2826,
+            "bases": 1.0,
+            "doc": 0.4087
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|PooledSortSeqExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'pooled_sort_seq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|PooledSortSeqExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|PooledSortSeqExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|PooledSortSeqExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|PooledSortSeqExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "PooledSortSeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPerturbationExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3822,
+            "fields": 0.2278,
+            "names": 0.2578,
+            "bases": 1.0,
+            "doc": 0.3521
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantPerturbationExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'segregant_perturbation'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantPerturbationExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantPerturbationExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantPerturbationExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantPerturbationExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPhosphopeptideAbundanceExperimentReference",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3327,
+            "fields": 0.2192,
+            "names": 0.1612,
+            "bases": 1.0,
+            "doc": 0.2628
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'segregant_phosphopeptide_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "PhosphopeptideAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionExperimentReference",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3286,
+            "fields": 0.2192,
+            "names": 0.105,
+            "bases": 1.0,
+            "doc": 0.3024
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'single_cell_normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "SingleCellNormalizedExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqLogExpressionExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2744,
+            "fields": 0.0,
+            "names": 0.7997,
+            "bases": 0.0,
+            "doc": 0.298
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperiment@#1303|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperiment@#1303|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperiment@#1303|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperiment@#1303|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperiment@#1303|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'segregant_rnaseq_log_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperiment@#1303|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperiment@#1303|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperiment@#1303|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "RNASeqLogExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|SegregantRNASeqLogExpressionExperiment@#1303|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2589,
+            "fields": 0.0,
+            "names": 0.7422,
+            "bases": 0.0,
+            "doc": 0.2934
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperimentReference|RNASeqExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SegregantRNASeqExpressionExperimentReference",
+        "decision": "needs_owner",
+        "target": null,
+        "change": null,
+        "justification": "Follows SegregantRNASeqExpressionExperiment: should Albert 2018's released log2(TPM + 0.5) use #1303's SegregantRNASeqLogExpressionExperimentReference (verbatim log leaf) instead of this reference over the TPM leaf filled by a load-time inversion?",
+        "difference_rows": [],
+        "also_read": [
+          "ExperimentReference",
+          "RNASeqExpressionPhenotype",
+          "RNASeqRPKMExpressionPhenotype",
+          "SegregantGrowthExperimentReference",
+          "SegregantProteinAbundanceExperimentReference",
+          "RNASeqLogExpressionPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SegregantRNASeqExpressionExperiment",
+      "kind": "class",
+      "definition_sha256": "99984e611bb26bcbcb368ae81baa00e0983f5a4a1df2b14886243da8730ccfd0",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SegregantRNASeqLogExpressionExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.7421,
+            "fields": 0.7972,
+            "names": 0.7997,
+            "bases": 1.0,
+            "doc": 0.4527
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'segregant_rnaseq_log_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "RNASeqLogExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.7214,
+            "fields": 0.8439,
+            "names": 0.7422,
+            "bases": 1.0,
+            "doc": 0.362
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperiment|same|phenotype",
+              "category": "same",
+              "name": "phenotype",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.6446,
+            "fields": 0.8008,
+            "names": 0.4526,
+            "bases": 1.0,
+            "doc": 0.4045
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'segregant_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGrowthExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5696,
+            "fields": 0.8055,
+            "names": 0.2058,
+            "bases": 1.0,
+            "doc": 0.3449
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantGrowthExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'segregant_growth'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantGrowthExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantGrowthExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantGrowthExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantGrowthExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5597,
+            "fields": 0.6913,
+            "names": 0.5595,
+            "bases": 1.0,
+            "doc": 0.1115
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqRPKMExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'rnaseq_rpkm_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqRPKMExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqRPKMExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqRPKMExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqRPKMExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "RNASeqRPKMExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantProteinAbundanceExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5392,
+            "fields": 0.8008,
+            "names": 0.1743,
+            "bases": 1.0,
+            "doc": 0.2615
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantProteinAbundanceExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'segregant_protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantProteinAbundanceExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantProteinAbundanceExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantProteinAbundanceExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantProteinAbundanceExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPhosphopeptideAbundanceExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5322,
+            "fields": 0.7972,
+            "names": 0.1612,
+            "bases": 1.0,
+            "doc": 0.2517
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'segregant_phosphopeptide_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "PhosphopeptideAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantMolecularTraitResidualExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5175,
+            "fields": 0.7972,
+            "names": 0.1282,
+            "bases": 1.0,
+            "doc": 0.2256
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "str = 'segregant_molecular_trait_residual'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantMolecularTraitResidualExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "MolecularTraitResidualPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqLogExpressionExperimentReference",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2644,
+            "fields": 0.0,
+            "names": 0.7997,
+            "bases": 0.0,
+            "doc": 0.258
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperimentReference@#1303|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperimentReference@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperimentReference@#1303|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperimentReference@#1303|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperimentReference@#1303|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperimentReference@#1303|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'segregant_rnaseq_log_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperimentReference@#1303|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperimentReference@#1303|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperimentReference@#1303|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "RNASeqLogExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|SegregantRNASeqLogExpressionExperimentReference@#1303|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2353,
+            "fields": 0.0,
+            "names": 0.7422,
+            "bases": 0.0,
+            "doc": 0.1991
+          },
+          "rows": [
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'segregant_rnaseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "RNASeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantRNASeqExpressionExperiment|RNASeqExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SegregantRNASeqExpressionExperiment",
+        "decision": "needs_owner",
+        "target": null,
+        "change": null,
+        "justification": "Albert 2018 releases log2(TPM + 0.5) and no TPM or counts: should its records be stored verbatim under #1303's SegregantRNASeqLogExpressionExperiment (RNASeqLogExpressionPhenotype), making this pair unnecessary, or is the loader's exact load-time inversion to TPM acceptable so that this new segregant pair over RNASeqExpressionPhenotype stands?",
+        "difference_rows": [],
+        "also_read": [
+          "Experiment",
+          "ExperimentReference",
+          "RNASeqExpressionPhenotype",
+          "RNASeqRPKMExpressionPhenotype",
+          "SegregantGenotype",
+          "SingleCellExpressionPhenotype",
+          "SegregantGrowthExperiment",
+          "SegregantPerturbationExperiment",
+          "SegregantProteinAbundanceExperiment",
+          "PooledSortSeqExpressionExperiment",
+          "RNASeqLogExpressionPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

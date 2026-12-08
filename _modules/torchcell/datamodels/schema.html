@@ -5393,6 +5393,11 @@
 <span class="sd">      respective gene function, were considered"; #910), or a mapped insertion whose</span>
 <span class="sd">      site the release carries (Goodall 2018). The paper's Methods state the class,</span>
 <span class="sd">      since a pooled release labels each row by its gene alone.</span>
+<span class="sd">    - ``fluorescent_protein_tag``: a fluorescent protein fused in frame to the product</span>
+<span class="sd">      at the gene's own locus, a reporter of the product's abundance or location rather</span>
+<span class="sd">      than a purification handle (Kofoed 2015: "LSM1-GFP::HIS3MX from the yeast GFP</span>
+<span class="sd">      collection", the marker of P-bodies the screen scores). Distinct from</span>
+<span class="sd">      ``affinity_tag``, whose fused peptide is an affinity handle.</span>
 <span class="sd">    - ``crispr_interference``: a dead-Cas repressor is guided to the gene; the record</span>
 <span class="sd">      carries its construct in ``crispr``.</span>
 <span class="sd">    - ``crispr_activation``: a dead-Cas activator is guided to the gene; the record</span>
@@ -5411,6 +5416,7 @@
     <span class="n">transposon_insertion</span> <span class="o">=</span> <span class="s2">"transposon_insertion"</span>
     <span class="n">crispr_interference</span> <span class="o">=</span> <span class="s2">"crispr_interference"</span>
     <span class="n">crispr_activation</span> <span class="o">=</span> <span class="s2">"crispr_activation"</span>
+    <span class="n">fluorescent_protein_tag</span> <span class="o">=</span> <span class="s2">"fluorescent_protein_tag"</span>  <span class="c1"># Kofoed 2015 (additive)</span>
 
 
 <span class="n">RELEASED_KIND_SO</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">ReleasedKind</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
@@ -5424,6 +5430,7 @@
     <span class="n">ReleasedKind</span><span class="o">.</span><span class="n">transposon_insertion</span><span class="p">:</span> <span class="p">(</span><span class="s2">"SO:0001218"</span><span class="p">,</span> <span class="s2">"transgenic_insertion"</span><span class="p">),</span>
     <span class="n">ReleasedKind</span><span class="o">.</span><span class="n">crispr_interference</span><span class="p">:</span> <span class="p">(</span><span class="s2">"SO:0001998"</span><span class="p">,</span> <span class="s2">"sgRNA"</span><span class="p">),</span>
     <span class="n">ReleasedKind</span><span class="o">.</span><span class="n">crispr_activation</span><span class="p">:</span> <span class="p">(</span><span class="s2">"SO:0001998"</span><span class="p">,</span> <span class="s2">"sgRNA"</span><span class="p">),</span>
+    <span class="n">ReleasedKind</span><span class="o">.</span><span class="n">fluorescent_protein_tag</span><span class="p">:</span> <span class="p">(</span><span class="s2">"SO:0001218"</span><span class="p">,</span> <span class="s2">"transgenic_insertion"</span><span class="p">),</span>
 <span class="p">}</span>
 <span class="sd">"""Sequence Ontology mechanism of each released kind, every pair one the schema</span>
 <span class="sd">already pins: the deletion leaves' ``deletion``, the marked-allele, degron and</span>
@@ -10666,6 +10673,18 @@
 <span class="sd">      reader's own scale and unnormalized. Distinct from ``growth_rate`` (a rate fitted</span>
 <span class="sd">      over a curve; this is one end-point reading), from ``cell_yield`` (a cell count,</span>
 <span class="sd">      not an absorbance) and from ``colony_size`` (a solid-plate image measure).</span>
+<span class="sd">    - ``barcode_intensity``: ABSOLUTE normalized hybridization signal of ONE molecular</span>
+<span class="sd">      barcode (an uptag or a downtag) of one strain on a barcode microarray, read from</span>
+<span class="sd">      the genomic DNA of a pooled sample and released on the array's own intensity</span>
+<span class="sd">      scale, before any ratio is taken (Kofoed 2015 Table S4: each ts allele's uptag</span>
+<span class="sd">      and downtag "normalized signal intensity" in the array scrapate and after 20</span>
+<span class="sd">      generations of pooled growth, beside the same tag's control intensity). Distinct</span>
+<span class="sd">      from ``log2_ratio`` (the treatment-over-control ratio a consumer may compute from</span>
+<span class="sd">      two such intensities; the release states the two numbers, not their ratio), from</span>
+<span class="sd">      ``optical_density`` (an absorbance of a culture, not a per-strain signal) and</span>
+<span class="sd">      from ``relative_fitness`` (a fitted growth rate). The number confounds the</span>
+<span class="sd">      strain's abundance in the pool with whether its barcode is intact, which is why</span>
+<span class="sd">      it is never read as a fitness without its control.</span>
 <span class="sd">    """</span>
 
     <span class="n">log2_ratio</span> <span class="o">=</span> <span class="s2">"log2_ratio"</span>
@@ -10682,7 +10701,8 @@
     <span class="n">condition_growth_ratio</span> <span class="o">=</span> <span class="s2">"condition_growth_ratio"</span>
     <span class="n">cell_yield</span> <span class="o">=</span> <span class="s2">"cell_yield"</span>  <span class="c1"># De Chiara 2022 (additive)</span>
     <span class="n">relative_fitness</span> <span class="o">=</span> <span class="s2">"relative_fitness"</span>  <span class="c1"># Hale 2024</span>
-    <span class="n">optical_density</span> <span class="o">=</span> <span class="s2">"optical_density"</span>  <span class="c1"># Baba 2006 Table 3 (additive, #927)</span></div>
+    <span class="n">optical_density</span> <span class="o">=</span> <span class="s2">"optical_density"</span>  <span class="c1"># Baba 2006 Table 3 (additive, #927)</span>
+    <span class="n">barcode_intensity</span> <span class="o">=</span> <span class="s2">"barcode_intensity"</span>  <span class="c1"># Kofoed 2015 Table S4 (additive)</span></div>
 
 
 
@@ -10765,6 +10785,9 @@
         <span class="n">MeasurementType</span><span class="o">.</span><span class="n">colony_size</span><span class="p">,</span>
         <span class="n">MeasurementType</span><span class="o">.</span><span class="n">cell_yield</span><span class="p">,</span>  <span class="c1"># De Chiara 2022: cells per colony population</span>
         <span class="n">MeasurementType</span><span class="o">.</span><span class="n">optical_density</span><span class="p">,</span>  <span class="c1"># Baba 2006 Table 3: end-point OD600 (#927)</span>
+        <span class="c1"># Kofoed 2015 Table S4: a barcode's array intensity; the reference states</span>
+        <span class="c1"># the same barcode's control intensity, not a centered 0.</span>
+        <span class="n">MeasurementType</span><span class="o">.</span><span class="n">barcode_intensity</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
 <span class="c1"># --------------------------------------------------------------------------- #</span>

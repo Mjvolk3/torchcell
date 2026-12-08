@@ -353,6 +353,18 @@ mutant’s OD600 after 22 h in LB and 24 h and 48 h in glucose MOPS), on the pla
 reader’s own scale and unnormalized. Distinct from <code class="docutils literal notranslate"><span class="pre">growth_rate</span></code> (a rate fitted
 over a curve; this is one end-point reading), from <code class="docutils literal notranslate"><span class="pre">cell_yield</span></code> (a cell count,
 not an absorbance) and from <code class="docutils literal notranslate"><span class="pre">colony_size</span></code> (a solid-plate image measure).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">barcode_intensity</span></code>: ABSOLUTE normalized hybridization signal of ONE molecular
+barcode (an uptag or a downtag) of one strain on a barcode microarray, read from
+the genomic DNA of a pooled sample and released on the array’s own intensity
+scale, before any ratio is taken (Kofoed 2015 Table S4: each ts allele’s uptag
+and downtag “normalized signal intensity” in the array scrapate and after 20
+generations of pooled growth, beside the same tag’s control intensity). Distinct
+from <code class="docutils literal notranslate"><span class="pre">log2_ratio</span></code> (the treatment-over-control ratio a consumer may compute from
+two such intensities; the release states the two numbers, not their ratio), from
+<code class="docutils literal notranslate"><span class="pre">optical_density</span></code> (an absorbance of a culture, not a per-strain signal) and
+from <code class="docutils literal notranslate"><span class="pre">relative_fitness</span></code> (a fitted growth rate). The number confounds the
+strain’s abundance in the pool with whether its barcode is intact, which is why
+it is never read as a fitness without its control.</p></li>
 </ul>
 </dd></dl>
 

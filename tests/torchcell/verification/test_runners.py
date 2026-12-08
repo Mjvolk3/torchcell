@@ -218,6 +218,8 @@ RUN_ALL_ORDER = [
     "run_morphology_assay",
     # Brogaard 2012: the nucleosome-position family, after the pooled sort-seq one.
     "run_nucleosome_position",
+    # #1401: the pooled protein-interaction score family, called after it.
+    "run_protein_interaction_score",
 ]
 
 
@@ -2970,6 +2972,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.GENOME_ARCHITECTURE_DATASETS,
         runners.INDUCTION_TIMECOURSE_DATASETS,
         runners.POOLED_SORT_SEQ_DATASETS,
+        runners.PROTEIN_INTERACTION_SCORE_DATASETS,
         runners.PHOSPHOSITE_INTENSITY_DATASETS,
         runners.MRNA_TURNOVER_DATASETS,
         runners.PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS,
@@ -3014,6 +3017,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
         + 3  # PROMOTER_ACTIVITY_DATASETS
+        + 2  # PROTEIN_INTERACTION_SCORE_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

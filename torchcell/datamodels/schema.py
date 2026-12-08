@@ -15590,6 +15590,175 @@ class NucleosomePositionExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# begin ADDITIVE (#1401 Diss 2018): a POOLED protein-fragment complementation score.
+#
+# deepPCA (Diss and Lehner 2018) fuses two proteins to the two halves of a
+# methotrexate-resistant DHFR, grows the pooled variant library under methotrexate,
+# and sequences the plasmid before and after: a variant pair whose proteins bind
+# reconstitutes the enzyme and its cells outgrow the pool. The released number is the
+# enrichment of one variant between the input and the output population, scaled so the
+# wild-type pair reads one. No served leaf states that:
+#
+#   - ``FitnessPhenotype`` holds a strain's growth as a property of the strain. Here
+#     growth is the REPORTER, and the released quantity is named and scaled as the
+#     strength of one protein pair's binding; filing it as fitness would assert that
+#     the variant changes how well yeast grows, which outside the selection it does not.
+#   - ``PooledSortSeqExpressionPhenotype`` is the same pooled-library, read-by-
+#     sequencing shape, but its technology is a cell sorter and its quantity is a
+#     reporter's expression in sort-bin units. A complementation selection has no bins;
+#     its raw observations are an input count and an output count.
+#   - ``GeneInteractionPhenotype`` is an epistasis score computed FROM phenotypes of
+#     single and combined mutants. The score here is the measured phenotype itself.
+#
+# So this is a sibling leaf under ``Phenotype``, placed by the physical measurement
+# (a pooled protein-fragment complementation selection read by deep sequencing).
+# --------------------------------------------------------------------------- #
+class ProteinInteractionScorePhenotype(Phenotype, ModelStrict):
+    """Binding of ONE protein pair, read as enrichment in a pooled complementation assay.
+
+    For a pooled protein-fragment complementation assay read by sequencing (Diss and
+    Lehner 2018 deepPCA): the strain carries the two proteins, each fused to one
+    fragment of a reporter enzyme, the pooled library grows under a selection the
+    reconstituted enzyme relieves, and each variant's score is computed from its
+    frequency in the input and the output population. ``interaction_score`` is that
+    score AS RELEASED, in ``score_units``; nothing is rescaled here. The two proteins
+    whose interaction the score reads are named by ``interactor_a`` and
+    ``interactor_b``, verbatim as the source names them; which variant of each the
+    strain carries is the genotype's statement, so it is stored once.
+
+    ``input_count`` and ``output_count`` are the released observations behind the
+    score, in ``count_unit`` (reads, or unique molecular identifiers): they are the
+    release's own measure of how well determined a score is, and a score built on a
+    handful of output molecules is stored beside that handful. Each is ``None`` when
+    the release carries no count for the record (a reference that is fixed by the
+    score's normalization has none).
+
+    ``replicate_id`` says which ONE replicate selection the record is, when the release
+    is per replicate; ``n_samples`` and ``sample_unit`` state the replicate design of a
+    record that is an aggregate over replicates. A per-replicate record sets
+    ``replicate_id`` and leaves ``n_samples`` unset. ``measurement_type`` names the assay
+    and the reporter (``"deeppca_dhfr_pca_ppi_score"``), so two complementation systems
+    never share a scale by accident.
+    """
+
+    graph_level: str = "edge"
+    label_name: str = "interaction_score"
+    label_statistic_name: str | None = None
+
+    interaction_score: float | None = Field(
+        description="the protein-protein interaction score as released, in score_units; "
+        "None ONLY with a ProvenanceGap"
+    )
+    measurement_type: str = Field(
+        description="the assay and its reporter, e.g. 'deeppca_dhfr_pca_ppi_score'"
+    )
+    score_units: str = Field(
+        description="human-readable definition of the score: what is counted, how the "
+        "input and output are combined, and what it is normalized against"
+    )
+    interactor_a: str = Field(
+        description="one of the two proteins whose interaction is read, verbatim"
+    )
+    interactor_b: str = Field(
+        description="the other protein whose interaction is read, verbatim"
+    )
+    input_count: int | None = Field(
+        default=None,
+        description="observations of this variant in the input (pre-selection) "
+        "population, as released, in count_unit; None when the release carries none",
+    )
+    output_count: int | None = Field(
+        default=None,
+        description="observations of this variant in the output (post-selection) "
+        "population, as released, in count_unit; None when the release carries none",
+    )
+    count_unit: str | None = Field(
+        default=None,
+        description="what input_count and output_count count, e.g. 'unique UMIs'; "
+        "required whenever either count is stored",
+    )
+    library_id: str | None = Field(
+        default=None,
+        description="the source's own label for the variant library the record was "
+        "selected in, when one publication releases more than one; None otherwise",
+    )
+    n_samples: int | None = Field(
+        default=None,
+        description="number of independent replicate selections an AGGREGATE score "
+        "is over; None on a per-replicate record",
+    )
+    sample_unit: SampleUnit | None = Field(
+        default=None,
+        description="what one sample in n_samples is (biological_replicate, ...)",
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate measurement this record is, when the release is "
+        "per replicate and the record stores that replicate's own value rather than an "
+        "aggregate: the source's own replicate label where it prints one, otherwise "
+        "the replicate's position in the release. It joins the L1 uniqueness key and "
+        "the phenotype node id, so replicates of one (strain, condition) stay distinct "
+        "records even when two of them carry the same value. None on a record that "
+        "states an aggregate over replicates.",
+    )
+
+    @model_validator(mode="after")
+    def _check_interaction_score(self) -> "ProteinInteractionScorePhenotype":
+        """Value-or-gap score, finite, named proteins, counts with a unit."""
+        _require_value_or_gap(self, ("interaction_score",))
+        if self.interaction_score is not None and not math.isfinite(
+            self.interaction_score
+        ):
+            raise ValueError(
+                f"interaction_score must be finite, got {self.interaction_score}"
+            )
+        for name in ("measurement_type", "score_units", "interactor_a", "interactor_b"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} cannot be blank")
+        for name in ("input_count", "output_count"):
+            value = getattr(self, name)
+            if value is not None and value < 0:
+                raise ValueError(f"{name} must be non-negative, got {value}")
+        counted = self.input_count is not None or self.output_count is not None
+        if counted and (self.count_unit is None or not self.count_unit.strip()):
+            raise ValueError("a stored count needs a count_unit")
+        if self.library_id is not None and not self.library_id.strip():
+            raise ValueError("library_id is a released label or None, never blank")
+        if self.n_samples is not None and self.n_samples < 1:
+            raise ValueError(
+                f"n_samples must be a positive integer or None, got {self.n_samples}"
+            )
+        if (self.n_samples is None) != (self.sample_unit is None):
+            raise ValueError("n_samples and sample_unit are set together or not at all")
+        if self.replicate_id is not None and self.n_samples is not None:
+            raise ValueError(
+                "a record is one replicate (replicate_id) or an aggregate (n_samples), "
+                "never both"
+            )
+        return self
+
+
+class ProteinInteractionScoreExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a pooled protein-interaction score experiment."""
+
+    experiment_reference_type: str = "protein_interaction_score"
+    phenotype_reference: ProteinInteractionScorePhenotype
+
+
+class ProteinInteractionScoreExperiment(Experiment, ModelStrict):
+    """One variant pair's interaction score in a pooled complementation selection."""
+
+    experiment_type: str = "protein_interaction_score"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: ProteinInteractionScorePhenotype
+
+
+# --------------------------------------------------------------------------- #
+# end ADDITIVE (#1401)
+# --------------------------------------------------------------------------- #
+
+
 PhenotypeType = (
     Phenotype
     | FitnessPhenotype
@@ -15637,6 +15806,7 @@ PhenotypeType = (
     | ProteinFragmentComplementationPhenotype  # Faure 2022 (#1457)
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     | NucleosomePositionPhenotype
+    | ProteinInteractionScorePhenotype  # Diss 2018 (#1401)
 )
 
 ExperimentType = (
@@ -15691,6 +15861,7 @@ ExperimentType = (
     | ProteinFragmentComplementationExperiment  # Faure 2022 (#1457)
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     | NucleosomePositionExperiment
+    | ProteinInteractionScoreExperiment  # Diss 2018 (#1401)
 )
 
 ExperimentReferenceType = (
@@ -15745,6 +15916,7 @@ ExperimentReferenceType = (
     | ProteinFragmentComplementationExperimentReference  # Faure 2022 (#1457)
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     | NucleosomePositionExperimentReference
+    | ProteinInteractionScoreExperimentReference  # Diss 2018 (#1401)
 )
 
 
@@ -15805,6 +15977,7 @@ EXPERIMENT_TYPE_MAP = {
     ),
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     "nucleosome_position": NucleosomePositionExperiment,
+    "protein_interaction_score": ProteinInteractionScoreExperiment,  # #1401
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -15876,6 +16049,9 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     ),
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     "nucleosome_position": NucleosomePositionExperimentReference,
+    "protein_interaction_score": (  # #1401
+        ProteinInteractionScoreExperimentReference
+    ),
 }
 
 

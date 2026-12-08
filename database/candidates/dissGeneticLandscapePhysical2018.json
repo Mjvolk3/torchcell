@@ -1,0 +1,213 @@
+{
+  "citation_key": "dissGeneticLandscapePhysical2018",
+  "table": "yeast",
+  "row_name": "Diss 2018 (Fos-Jun interaction double mutants)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Deep mutational scan', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "6 file(s) in library, 145309 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "gap",
+      "reason": "no Phenotype subclass 'protein-protein interaction strength' in schema.py",
+      "evidence": [],
+      "issue": 1401,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "annotated": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "dissGeneticLandscapePhysical2018",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.xlsx",
+        "role": "si_data",
+        "bytes": 57868165,
+        "sha256_manifest": "d5f722dd29dbfc72a9f7bd01b562650114ac052256e82ce41ea56fcd9549aa54",
+        "sha256_disk": "d5f722dd29dbfc72a9f7bd01b562650114ac052256e82ce41ea56fcd9549aa54",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet1",
+            "rows": 59
+          },
+          {
+            "sheet": "table1.txt",
+            "rows": 107619
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.xlsx",
+        "role": "si_data",
+        "bytes": 567445,
+        "sha256_manifest": "11ede31d4031f3f327557d2481cc8aee49c1f35ecb289668cef74201779f1f30",
+        "sha256_disk": "11ede31d4031f3f327557d2481cc8aee49c1f35ecb289668cef74201779f1f30",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet1",
+            "rows": 9
+          },
+          {
+            "sheet": "Sheet2",
+            "rows": 532
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.xlsx",
+        "role": "si_data",
+        "bytes": 10387429,
+        "sha256_manifest": "e340a021bcf2c730d6c0991069d6396b6c7d73abc60795d712d5f409635a0069",
+        "sha256_disk": "e340a021bcf2c730d6c0991069d6396b6c7d73abc60795d712d5f409635a0069",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet1",
+            "rows": 59
+          },
+          {
+            "sheet": "Table3.txt",
+            "rows": 19463
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si4.xlsx",
+        "role": "si_data",
+        "bytes": 9447309,
+        "sha256_manifest": "71bac3f22a4ec2de1427b8588ed2695729a14235245aa22d6889843bea423676",
+        "sha256_disk": "71bac3f22a4ec2de1427b8588ed2695729a14235245aa22d6889843bea423676",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet1",
+            "rows": 59
+          },
+          {
+            "sheet": "Table4.txt",
+            "rows": 17468
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si5.xlsx",
+        "role": "si_data",
+        "bytes": 33884,
+        "sha256_manifest": "9468c2279fdccc4db1e6fd81a435d62e68838c163343e705a0c8685063a508e0",
+        "sha256_disk": "9468c2279fdccc4db1e6fd81a435d62e68838c163343e705a0c8685063a508e0",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Sheet1",
+            "rows": 7
+          },
+          {
+            "sheet": "Sheet2",
+            "rows": 34
+          }
+        ]
+      },
+      {
+        "tree": "library",
+        "path": "si/si6.docx",
+        "role": "si_data",
+        "bytes": 254482,
+        "sha256_manifest": "ea98fb5ad73307a88ab8011833e679d78d7e6d6e210d91b88f5c24d770ee7828",
+        "sha256_disk": "ea98fb5ad73307a88ab8011833e679d78d7e6d6e210d91b88f5c24d770ee7828",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.7554/eLife.32472",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "protein-protein interaction strength",
+    "class_exists": false,
+    "unresolved_compounds": [],
+    "proposed_class": "ProteinInteractionScorePhenotype"
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-05",
+  "torchcell_commit": "01d815b473a092a8143256f58e7a7727a6c6330d"
+}

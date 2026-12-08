@@ -1,0 +1,3543 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-diss2018",
+  "schema_change_records": [
+    "2026-12-05-protein-interaction-score-phenotype.json"
+  ],
+  "base_commit": "467e9bcda2b92cce00a2d44024b840b9e3bf25ed",
+  "main_commit": "467e9bcda2b92cce00a2d44024b840b9e3bf25ed",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "f919a3f7-5d2a-4e60-9ef5-5327b619e903"
+  ],
+  "written_at": "2026-12-08T18:34:17+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains ProteinInteractionScorePhenotype",
+    "binding ExperimentType changed; gains ProteinInteractionScoreExperiment",
+    "binding ExperimentReferenceType changed; gains ProteinInteractionScoreExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains ProteinInteractionScoreExperiment, protein_interaction_score",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains ProteinInteractionScoreExperimentReference, protein_interaction_score"
+  ],
+  "symbols": [
+    {
+      "symbol": "ProteinInteractionScorePhenotype",
+      "kind": "class",
+      "definition_sha256": "6c3b61ef4e341435798fb5550830205fdd0a960c1f00d2dae4f4bbf792b342b6",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "ProteinFragmentComplementationPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4514,
+            "fields": 0.4721,
+            "names": 0.1489,
+            "bases": 1.0,
+            "doc": 0.3958
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'edge'",
+              "neighbor": "str = 'global'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'interaction_score'",
+              "neighbor": "str = 'pca_score'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'pca_score_se'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_new|interaction_score",
+              "category": "only_new",
+              "name": "interaction_score",
+              "new": "float | None",
+              "neighbor": "",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and its reporter, e.g. 'deeppca_dhfr_pca_ppi_score'"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|score_units",
+              "category": "same",
+              "name": "score_units",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|interactor_a",
+              "category": "same",
+              "name": "interactor_a",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|different|interactor_b",
+              "category": "different",
+              "name": "interactor_b",
+              "new": "str",
+              "neighbor": "str | None = None",
+              "note": "the partner carrying the second reporter fragment in a binding_pca reading, verbatim (e.g. 'GAB2', 'Jun'); None for abundance_pca"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|input_count",
+              "category": "same",
+              "name": "input_count",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|output_count",
+              "category": "same",
+              "name": "output_count",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|count_unit",
+              "category": "same",
+              "name": "count_unit",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|library_id",
+              "category": "same",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|n_samples",
+              "category": "same",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|sample_unit",
+              "category": "same",
+              "name": "sample_unit",
+              "new": "SampleUnit | None = None",
+              "neighbor": "SampleUnit | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|assay",
+              "category": "only_neighbor",
+              "name": "assay",
+              "new": "",
+              "neighbor": "ProteinFragmentComplementationAssay",
+              "note": "which complementation design the reading comes from"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|reporter_enzyme",
+              "category": "only_neighbor",
+              "name": "reporter_enzyme",
+              "new": "",
+              "neighbor": "str",
+              "note": "the split reporter whose reconstitution couples the trait to growth, verbatim (e.g. 'DHFR')"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|score_scale",
+              "category": "only_neighbor",
+              "name": "score_scale",
+              "new": "",
+              "neighbor": "ProteinFragmentComplementationScoreScale",
+              "note": "the scale pca_score is released on, and so what the wild type reads"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|pca_score",
+              "category": "only_neighbor",
+              "name": "pca_score",
+              "new": "",
+              "neighbor": "float | None",
+              "note": "the released score, on score_scale, defined by score_units. None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|pca_score_se",
+              "category": "only_neighbor",
+              "name": "pca_score_se",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "standard error of pca_score (derived, ML-facing statistic)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|pca_score_uncertainty",
+              "category": "only_neighbor",
+              "name": "pca_score_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty of pca_score, verbatim (meaning given by pca_score_uncertainty_type)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|pca_score_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "pca_score_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what pca_score_uncertainty IS (standard_error, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|growth_rate",
+              "category": "only_neighbor",
+              "name": "growth_rate",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "the source's growth rate inferred from the same reads, in growth_rate_units; None when the release carries no rate"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|growth_rate_uncertainty",
+              "category": "only_neighbor",
+              "name": "growth_rate_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty of growth_rate, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|growth_rate_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "growth_rate_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what growth_rate_uncertainty IS"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|variant_hamming_distance",
+              "category": "only_neighbor",
+              "name": "variant_hamming_distance",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "released number of amino-acid differences between the measured variant and the wild-type sequence (0 = wild type); None when unreleased"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|only_neighbor|growth_rate_units",
+              "category": "only_neighbor",
+              "name": "growth_rate_units",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "units of growth_rate; required whenever growth_rate is set"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFragmentComplementationPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_interaction_score",
+              "neighbor": "validate_finite, validate_n_samples, validate_hamming, _fill_pca_score_se, _check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3814,
+            "fields": 0.284,
+            "names": 0.316,
+            "bases": 1.0,
+            "doc": 0.2119
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'edge'",
+              "neighbor": "str = 'hyperedge'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'interaction_score'",
+              "neighbor": "str = 'gene_interaction'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|different|label_statistic_name",
+              "category": "different",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str = 'gene_interaction_p_value'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_new|interaction_score",
+              "category": "only_new",
+              "name": "interaction_score",
+              "new": "float | None",
+              "neighbor": "",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and its reporter, e.g. 'deeppca_dhfr_pca_ppi_score'"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_new|score_units",
+              "category": "only_new",
+              "name": "score_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of the score: what is counted, how the input and output are combined, and what it is normalized against"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_new|interactor_a",
+              "category": "only_new",
+              "name": "interactor_a",
+              "new": "str",
+              "neighbor": "",
+              "note": "one of the two proteins whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_new|interactor_b",
+              "category": "only_new",
+              "name": "interactor_b",
+              "new": "str",
+              "neighbor": "",
+              "note": "the other protein whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_new|input_count",
+              "category": "only_new",
+              "name": "input_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the input (pre-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_new|output_count",
+              "category": "only_new",
+              "name": "output_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the output (post-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_new|count_unit",
+              "category": "only_new",
+              "name": "count_unit",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "what input_count and output_count count, e.g. 'unique UMIs'; required whenever either count is stored"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the variant library the record was selected in, when one publication releases more than one; None otherwise"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|same|n_samples",
+              "category": "same",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|same|sample_unit",
+              "category": "same",
+              "name": "sample_unit",
+              "new": "SampleUnit | None = None",
+              "neighbor": "SampleUnit | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_neighbor|gene_interaction",
+              "category": "only_neighbor",
+              "name": "gene_interaction",
+              "new": "",
+              "neighbor": "float",
+              "note": "epsilon, tau, or analogous gene interaction value. Computed from composite fitness phenotypes."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_neighbor|gene_interaction_p_value",
+              "category": "only_neighbor",
+              "name": "gene_interaction_p_value",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "p-value of gene interaction"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_neighbor|screen_id",
+              "category": "only_neighbor",
+              "name": "screen_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the SCREEN this interaction score came from, when one publication releases the same (genotype, environment) from more than one screen wit..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_neighbor|gene_interaction_uncertainty",
+              "category": "only_neighbor",
+              "name": "gene_interaction_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty of the interaction score, verbatim; its meaning is given by gene_interaction_uncertainty_type."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|only_neighbor|gene_interaction_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "gene_interaction_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what gene_interaction_uncertainty IS (sample_sd, standard_error, bootstrap_se, variance, ci95), so it converts to an SE correctly. Both o..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_interaction_score",
+              "neighbor": "validate_fitness, validate_n_samples, _check_uncertainty",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundancePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3241,
+            "fields": 0.2331,
+            "names": 0.2053,
+            "bases": 1.0,
+            "doc": 0.1649
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'edge'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'interaction_score'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'protein_abundance_se'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_new|interaction_score",
+              "category": "only_new",
+              "name": "interaction_score",
+              "new": "float | None",
+              "neighbor": "",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_new|score_units",
+              "category": "only_new",
+              "name": "score_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of the score: what is counted, how the input and output are combined, and what it is normalized against"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_new|interactor_a",
+              "category": "only_new",
+              "name": "interactor_a",
+              "new": "str",
+              "neighbor": "",
+              "note": "one of the two proteins whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_new|interactor_b",
+              "category": "only_new",
+              "name": "interactor_b",
+              "new": "str",
+              "neighbor": "",
+              "note": "the other protein whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_new|input_count",
+              "category": "only_new",
+              "name": "input_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the input (pre-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_new|output_count",
+              "category": "only_new",
+              "name": "output_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the output (post-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_new|count_unit",
+              "category": "only_new",
+              "name": "count_unit",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "what input_count and output_count count, e.g. 'unique UMIs'; required whenever either count is stored"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the variant library the record was selected in, when one publication releases more than one; None otherwise"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of independent replicate selections an AGGREGATE score is over; None on a per-replicate record"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_new|sample_unit",
+              "category": "only_new",
+              "name": "sample_unit",
+              "new": "SampleUnit | None = None",
+              "neighbor": "",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance",
+              "category": "only_neighbor",
+              "name": "protein_abundance",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "protein systematic ORF -> abundance (batch-corrected label-free signal)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance_se",
+              "category": "only_neighbor",
+              "name": "protein_abundance_se",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein ORF -> standard error across replicates"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "protein ORF -> number of independent samples/replicates"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinAbundancePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_interaction_score",
+              "neighbor": "validate_protein_abundance",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinFluorescencePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3074,
+            "fields": 0.2112,
+            "names": 0.2072,
+            "bases": 1.0,
+            "doc": 0.1266
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'edge'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'interaction_score'",
+              "neighbor": "str = 'protein_fluorescence'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'protein_fluorescence_se'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_new|interaction_score",
+              "category": "only_new",
+              "name": "interaction_score",
+              "new": "float | None",
+              "neighbor": "",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and its reporter, e.g. 'deeppca_dhfr_pca_ppi_score'"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_new|score_units",
+              "category": "only_new",
+              "name": "score_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of the score: what is counted, how the input and output are combined, and what it is normalized against"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_new|interactor_a",
+              "category": "only_new",
+              "name": "interactor_a",
+              "new": "str",
+              "neighbor": "",
+              "note": "one of the two proteins whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_new|interactor_b",
+              "category": "only_new",
+              "name": "interactor_b",
+              "new": "str",
+              "neighbor": "",
+              "note": "the other protein whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_new|input_count",
+              "category": "only_new",
+              "name": "input_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the input (pre-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_new|output_count",
+              "category": "only_new",
+              "name": "output_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the output (post-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_new|count_unit",
+              "category": "only_new",
+              "name": "count_unit",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "what input_count and output_count count, e.g. 'unique UMIs'; required whenever either count is stored"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the variant library the record was selected in, when one publication releases more than one; None otherwise"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|same|n_samples",
+              "category": "same",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|same|sample_unit",
+              "category": "same",
+              "name": "sample_unit",
+              "new": "SampleUnit | None = None",
+              "neighbor": "SampleUnit | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|protein_fluorescence",
+              "category": "only_neighbor",
+              "name": "protein_fluorescence",
+              "new": "",
+              "neighbor": "float",
+              "note": "the fusion's fluorescence summary as released, in signal_units"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|protein_fluorescence_se",
+              "category": "only_neighbor",
+              "name": "protein_fluorescence_se",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "standard error of the summary (primary uncertainty statistic), derived from the reported uncertainty when its type and n allow"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|protein_fluorescence_uncertainty",
+              "category": "only_neighbor",
+              "name": "protein_fluorescence_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty number, verbatim (meaning given by protein_fluorescence_uncertainty_type)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|protein_fluorescence_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "protein_fluorescence_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what protein_fluorescence_uncertainty IS (sample_sd, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|quantity",
+              "category": "only_neighbor",
+              "name": "quantity",
+              "new": "",
+              "neighbor": "ProteinFluorescenceQuantity",
+              "note": "which per-cell intensity the summary is taken over"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|tagged_protein",
+              "category": "only_neighbor",
+              "name": "tagged_protein",
+              "new": "",
+              "neighbor": "str | None",
+              "note": "released identifier of the protein carrying the fluorescent fusion, verbatim (e.g. the systematic ORF 'YMR116C'). None ONLY on a record t..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|reporter_gene",
+              "category": "only_neighbor",
+              "name": "reporter_gene",
+              "new": "",
+              "neighbor": "str",
+              "note": "the fluorescent protein fused to the product, verbatim (e.g. 'eGFP')"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the signal was read (microscopy, cytometer, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|signal_units",
+              "category": "only_neighbor",
+              "name": "signal_units",
+              "new": "",
+              "neighbor": "str",
+              "note": "human-readable definition and units of the signal: the summary statistic, the outlier rule and whether a background was subtracted"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|fold_change",
+              "category": "only_neighbor",
+              "name": "fold_change",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "the source's released ratio of this record's signal to the same strain's signal in the condition named by fold_change_reference_basis, ve..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|fold_change_scale",
+              "category": "only_neighbor",
+              "name": "fold_change_scale",
+              "new": "",
+              "neighbor": "FoldChangeScale | None = None",
+              "note": "the scale fold_change is released on (linear, log2, ...); set exactly when fold_change is"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|only_neighbor|fold_change_reference_basis",
+              "category": "only_neighbor",
+              "name": "fold_change_reference_basis",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the denominator of fold_change in the source's own terms (e.g. a named control column group); set exactly when fold_change is"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFluorescencePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_interaction_score",
+              "neighbor": "validate_protein_fluorescence, validate_n_samples, _fill_fluorescence_se, _check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoisePhenotype",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2917,
+            "fields": 0.1931,
+            "names": 0.1948,
+            "bases": 1.0,
+            "doc": 0.1018
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'edge'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'interaction_score'",
+              "neighbor": "str = 'protein_noise_cv'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'protein_noise_cv_se'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_new|interaction_score",
+              "category": "only_new",
+              "name": "interaction_score",
+              "new": "float | None",
+              "neighbor": "",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_new|score_units",
+              "category": "only_new",
+              "name": "score_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of the score: what is counted, how the input and output are combined, and what it is normalized against"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_new|interactor_a",
+              "category": "only_new",
+              "name": "interactor_a",
+              "new": "str",
+              "neighbor": "",
+              "note": "one of the two proteins whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_new|interactor_b",
+              "category": "only_new",
+              "name": "interactor_b",
+              "new": "str",
+              "neighbor": "",
+              "note": "the other protein whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_new|input_count",
+              "category": "only_new",
+              "name": "input_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the input (pre-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_new|output_count",
+              "category": "only_new",
+              "name": "output_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the output (post-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_new|count_unit",
+              "category": "only_new",
+              "name": "count_unit",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "what input_count and output_count count, e.g. 'unique UMIs'; required whenever either count is stored"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the variant library the record was selected in, when one publication releases more than one; None otherwise"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of independent replicate selections an AGGREGATE score is over; None on a per-replicate record"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_new|sample_unit",
+              "category": "only_new",
+              "name": "sample_unit",
+              "new": "SampleUnit | None = None",
+              "neighbor": "",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_neighbor|protein_noise_cv",
+              "category": "only_neighbor",
+              "name": "protein_noise_cv",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "protein id as released -> coefficient of variation of its single-cell level (standard deviation over mean), on cv_scale"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_neighbor|cv_scale",
+              "category": "only_neighbor",
+              "name": "cv_scale",
+              "new": "",
+              "neighbor": "CoefficientOfVariationScale",
+              "note": "whether the released coefficient of variation is a fraction or a percentage"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_neighbor|protein_noise_cv_se",
+              "category": "only_neighbor",
+              "name": "protein_noise_cv_se",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein id -> standard error of the coefficient of variation across replicate cultures, on cv_scale"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_neighbor|cv_distance_to_median",
+              "category": "only_neighbor",
+              "name": "cv_distance_to_median",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein id -> the source's signed distance of this coefficient of variation from a running median over proteins of similar abundance (New..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "protein id -> number of independent cultures whose coefficients of variation the stored value summarizes"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinNoisePhenotype@#1388|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_interaction_score",
+              "neighbor": "validate_protein_noise",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinFoldChangePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2898,
+            "fields": 0.1737,
+            "names": 0.1708,
+            "bases": 1.0,
+            "doc": 0.1451
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'edge'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'interaction_score'",
+              "neighbor": "str = 'protein_fold_change'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'protein_fold_change_se'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_new|interaction_score",
+              "category": "only_new",
+              "name": "interaction_score",
+              "new": "float | None",
+              "neighbor": "",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_new|score_units",
+              "category": "only_new",
+              "name": "score_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of the score: what is counted, how the input and output are combined, and what it is normalized against"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_new|interactor_a",
+              "category": "only_new",
+              "name": "interactor_a",
+              "new": "str",
+              "neighbor": "",
+              "note": "one of the two proteins whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_new|interactor_b",
+              "category": "only_new",
+              "name": "interactor_b",
+              "new": "str",
+              "neighbor": "",
+              "note": "the other protein whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_new|input_count",
+              "category": "only_new",
+              "name": "input_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the input (pre-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_new|output_count",
+              "category": "only_new",
+              "name": "output_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the output (post-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_new|count_unit",
+              "category": "only_new",
+              "name": "count_unit",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "what input_count and output_count count, e.g. 'unique UMIs'; required whenever either count is stored"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the variant library the record was selected in, when one publication releases more than one; None otherwise"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of independent replicate selections an AGGREGATE score is over; None on a per-replicate record"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_new|sample_unit",
+              "category": "only_new",
+              "name": "sample_unit",
+              "new": "SampleUnit | None = None",
+              "neighbor": "",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_neighbor|protein_fold_change",
+              "category": "only_neighbor",
+              "name": "protein_fold_change",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "protein systematic id -> fold change on fold_change_scale (SIGNED on a log scale; strictly positive on the linear scale)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_neighbor|fold_change_scale",
+              "category": "only_neighbor",
+              "name": "fold_change_scale",
+              "new": "",
+              "neighbor": "FoldChangeScale",
+              "note": "the scale the released number is on, which fixes its neutral value"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_neighbor|reference_basis",
+              "category": "only_neighbor",
+              "name": "reference_basis",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the denominator is, in the source's own terms, e.g. 'control strain carrying a non-targeting sgRNA' or 'protein of interest over the..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_neighbor|protein_fold_change_se",
+              "category": "only_neighbor",
+              "name": "protein_fold_change_se",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein systematic id -> standard error of the fold change on fold_change_scale"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_neighbor|protein_fold_change_p_value",
+              "category": "only_neighbor",
+              "name": "protein_fold_change_p_value",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein systematic id -> the UNADJUSTED p-value of the contrast's test for that protein, as a probability in [0, 1]. A release that publi..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_neighbor|protein_fold_change_p_value_adjusted",
+              "category": "only_neighbor",
+              "name": "protein_fold_change_p_value_adjusted",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein systematic id -> the multiple-testing-adjusted p-value, as a probability in [0, 1]; p_value_adjustment_method names the correction"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_neighbor|p_value_adjustment_method",
+              "category": "only_neighbor",
+              "name": "p_value_adjustment_method",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the multiple-testing correction behind protein_fold_change_p_value_adjusted, e.g. 'benjamini_hochberg'. Required whenever adjusted p-valu..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "protein systematic id -> number of independent samples/replicates behind that protein's fold change"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinFoldChangePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_interaction_score",
+              "neighbor": "validate_protein_fold_change",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterPhenotype",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2845,
+            "fields": 0.258,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1768
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'edge'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'interaction_score'",
+              "neighbor": "str = 'log2_growth_rate'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'log2_growth_rate_se'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|interaction_score",
+              "category": "only_new",
+              "name": "interaction_score",
+              "new": "float | None",
+              "neighbor": "",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and its reporter, e.g. 'deeppca_dhfr_pca_ppi_score'"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|score_units",
+              "category": "only_new",
+              "name": "score_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of the score: what is counted, how the input and output are combined, and what it is normalized against"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|interactor_a",
+              "category": "only_new",
+              "name": "interactor_a",
+              "new": "str",
+              "neighbor": "",
+              "note": "one of the two proteins whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|interactor_b",
+              "category": "only_new",
+              "name": "interactor_b",
+              "new": "str",
+              "neighbor": "",
+              "note": "the other protein whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|input_count",
+              "category": "only_new",
+              "name": "input_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the input (pre-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|output_count",
+              "category": "only_new",
+              "name": "output_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the output (post-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|count_unit",
+              "category": "only_new",
+              "name": "count_unit",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "what input_count and output_count count, e.g. 'unique UMIs'; required whenever either count is stored"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|library_id",
+              "category": "same",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|n_samples",
+              "category": "same",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|sample_unit",
+              "category": "same",
+              "name": "sample_unit",
+              "new": "SampleUnit | None = None",
+              "neighbor": "SampleUnit | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|log2_growth_rate",
+              "category": "only_neighbor",
+              "name": "log2_growth_rate",
+              "new": "",
+              "neighbor": "float",
+              "note": "the growth-selection enrichment as released, in selection_units (log2 of the sequence's post-selection read fraction over its input fract..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|log2_growth_rate_se",
+              "category": "only_neighbor",
+              "name": "log2_growth_rate_se",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "standard error of the enrichment (primary uncertainty statistic)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|log2_growth_rate_uncertainty",
+              "category": "only_neighbor",
+              "name": "log2_growth_rate_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty number, verbatim (meaning given by log2_growth_rate_uncertainty_type)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|log2_growth_rate_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "log2_growth_rate_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what log2_growth_rate_uncertainty IS (sample_sd, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|input_reads",
+              "category": "only_neighbor",
+              "name": "input_reads",
+              "new": "",
+              "neighbor": "int",
+              "note": "released read count of this sequence in the input (pre-selection) population"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|selection_reads",
+              "category": "only_neighbor",
+              "name": "selection_reads",
+              "new": "",
+              "neighbor": "int",
+              "note": "released read count of this sequence in the selection (post-selection) population"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|sequence_id",
+              "category": "only_neighbor",
+              "name": "sequence_id",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the reporter level was read (growth_selection, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|reporter_gene",
+              "category": "only_neighbor",
+              "name": "reporter_gene",
+              "new": "",
+              "neighbor": "str",
+              "note": "the selectable reporter the library sequence drives, verbatim (e.g. 'HIS3')"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|selection_units",
+              "category": "only_neighbor",
+              "name": "selection_units",
+              "new": "",
+              "neighbor": "str",
+              "note": "human-readable definition of the stored number, including the selection and what it is normalized against"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|PooledGrowthSelectionReporterPhenotype@#1458|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_interaction_score",
+              "neighbor": "validate_log2_growth_rate, validate_reads, validate_n_samples, _fill_growth_se, _check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationPhenotype",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2781,
+            "fields": 0.1538,
+            "names": 0.2001,
+            "bases": 1.0,
+            "doc": 0.0971
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'edge'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'interaction_score'",
+              "neighbor": "str = 'localization'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|interaction_score",
+              "category": "only_new",
+              "name": "interaction_score",
+              "new": "float | None",
+              "neighbor": "",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and its reporter, e.g. 'deeppca_dhfr_pca_ppi_score'"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|score_units",
+              "category": "only_new",
+              "name": "score_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of the score: what is counted, how the input and output are combined, and what it is normalized against"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|interactor_a",
+              "category": "only_new",
+              "name": "interactor_a",
+              "new": "str",
+              "neighbor": "",
+              "note": "one of the two proteins whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|interactor_b",
+              "category": "only_new",
+              "name": "interactor_b",
+              "new": "str",
+              "neighbor": "",
+              "note": "the other protein whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|input_count",
+              "category": "only_new",
+              "name": "input_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the input (pre-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|output_count",
+              "category": "only_new",
+              "name": "output_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the output (post-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|count_unit",
+              "category": "only_new",
+              "name": "count_unit",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "what input_count and output_count count, e.g. 'unique UMIs'; required whenever either count is stored"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the variant library the record was selected in, when one publication releases more than one; None otherwise"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of independent replicate selections an AGGREGATE score is over; None on a per-replicate record"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_new|sample_unit",
+              "category": "only_new",
+              "name": "sample_unit",
+              "new": "SampleUnit | None = None",
+              "neighbor": "",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|localization",
+              "category": "only_neighbor",
+              "name": "localization",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the released localization terms, verbatim, in released order (one member per term of a multi-compartment call)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|tagged_protein",
+              "category": "only_neighbor",
+              "name": "tagged_protein",
+              "new": "",
+              "neighbor": "str",
+              "note": "released identifier of the protein carrying the fluorophore (e.g. the systematic ORF), verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|fluorophore",
+              "category": "only_neighbor",
+              "name": "fluorophore",
+              "new": "",
+              "neighbor": "str",
+              "note": "the fluorescent protein fused to the observed protein, verbatim (e.g. 'GFP')"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the signal was read (microscopy for an imaged library)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|only_neighbor|assignment_method",
+              "category": "only_neighbor",
+              "name": "assignment_method",
+              "new": "",
+              "neighbor": "str",
+              "note": "how the call was made, in the source's terms (e.g. 'manual assignment from images')"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|ProteinLocalizationPhenotype@#1471|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_interaction_score",
+              "neighbor": "_check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0824,
+            "fields": 0.0,
+            "names": 0.316,
+            "bases": 0.0,
+            "doc": 0.0137
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'edge'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'interaction_score'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|interaction_score",
+              "category": "only_new",
+              "name": "interaction_score",
+              "new": "float | None",
+              "neighbor": "",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and its reporter, e.g. 'deeppca_dhfr_pca_ppi_score'"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|score_units",
+              "category": "only_new",
+              "name": "score_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of the score: what is counted, how the input and output are combined, and what it is normalized against"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|interactor_a",
+              "category": "only_new",
+              "name": "interactor_a",
+              "new": "str",
+              "neighbor": "",
+              "note": "one of the two proteins whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|interactor_b",
+              "category": "only_new",
+              "name": "interactor_b",
+              "new": "str",
+              "neighbor": "",
+              "note": "the other protein whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|input_count",
+              "category": "only_new",
+              "name": "input_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the input (pre-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|output_count",
+              "category": "only_new",
+              "name": "output_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the output (post-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|count_unit",
+              "category": "only_new",
+              "name": "count_unit",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "what input_count and output_count count, e.g. 'unique UMIs'; required whenever either count is stored"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the variant library the record was selected in, when one publication releases more than one; None otherwise"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of independent replicate selections an AGGREGATE score is over; None on a per-replicate record"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|sample_unit",
+              "category": "only_new",
+              "name": "sample_unit",
+              "new": "SampleUnit | None = None",
+              "neighbor": "",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'gene interaction'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "GeneInteractionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperiment|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_interaction_score",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0821,
+            "fields": 0.0,
+            "names": 0.316,
+            "bases": 0.0,
+            "doc": 0.0124
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'edge'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'interaction_score'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|interaction_score",
+              "category": "only_new",
+              "name": "interaction_score",
+              "new": "float | None",
+              "neighbor": "",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "the assay and its reporter, e.g. 'deeppca_dhfr_pca_ppi_score'"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|score_units",
+              "category": "only_new",
+              "name": "score_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of the score: what is counted, how the input and output are combined, and what it is normalized against"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|interactor_a",
+              "category": "only_new",
+              "name": "interactor_a",
+              "new": "str",
+              "neighbor": "",
+              "note": "one of the two proteins whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|interactor_b",
+              "category": "only_new",
+              "name": "interactor_b",
+              "new": "str",
+              "neighbor": "",
+              "note": "the other protein whose interaction is read, verbatim"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|input_count",
+              "category": "only_new",
+              "name": "input_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the input (pre-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|output_count",
+              "category": "only_new",
+              "name": "output_count",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "observations of this variant in the output (post-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|count_unit",
+              "category": "only_new",
+              "name": "count_unit",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "what input_count and output_count count, e.g. 'unique UMIs'; required whenever either count is stored"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the variant library the record was selected in, when one publication releases more than one; None otherwise"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "number of independent replicate selections an AGGREGATE score is over; None on a per-replicate record"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|sample_unit",
+              "category": "only_new",
+              "name": "sample_unit",
+              "new": "SampleUnit | None = None",
+              "neighbor": "",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather..."
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'gene interaction'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "GeneInteractionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScorePhenotype|GeneInteractionExperimentReference|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_interaction_score",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "ProteinInteractionScorePhenotype",
+        "decision": "reuse_existing",
+        "target": "ProteinFragmentComplementationPhenotype",
+        "change": null,
+        "justification": "Same technology and same released quantity: a growth-coupled DHFR complementation selection in a pooled library, read by sequencing. The existing leaf's header comment (owner ruling, 2026-12-07) names deepPCA (Diss and Lehner 2018) as a source it holds. Field mapping: interaction_score -> pca_score with score_scale=generations_relative_to_wild_type (the member documented as the deepPCA PPI score); measurement_type -> assay=binding_pca plus reporter_enzyme='DHFR' (typed fields instead of a free string, principle 5); interactor_a, interactor_b, score_units, input_count, output_count, count_unit, library_id, replicate_id, n_samples and sample_unit exist there under the same names. A reference record with no counts takes a typed ProvenanceGap on input_count and output_count, as that class's docstring states. The rows that differ are names, not the measurement (principle 9); a second class would assert the same fact twice.",
+        "difference_rows": [],
+        "also_read": [
+          "ProteinFragmentComplementationAssay",
+          "ProteinFragmentComplementationScoreScale",
+          "ProteinFragmentComplementationExperiment",
+          "ProteinFragmentComplementationExperimentReference",
+          "PooledSortSeqExpressionPhenotype",
+          "GeneInteractionPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "ProteinInteractionScoreExperimentReference",
+      "kind": "class",
+      "definition_sha256": "28c7d8374433cb5a45e01e9da947160f95ff52239e49d1315234c3ab5511f240",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "GeneInteractionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4355,
+            "fields": 0.2158,
+            "names": 0.316,
+            "bases": 1.0,
+            "doc": 0.5239
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'gene interaction'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "GeneInteractionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3792,
+            "fields": 0.2158,
+            "names": 0.2001,
+            "bases": 1.0,
+            "doc": 0.4145
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinLocalizationExperimentReference@#1471|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinLocalizationExperimentReference@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinLocalizationExperimentReference@#1471|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinLocalizationExperimentReference@#1471|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinLocalizationExperimentReference@#1471|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3742,
+            "fields": 0.2194,
+            "names": 0.2053,
+            "bases": 1.0,
+            "doc": 0.3844
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinAbundanceExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinAbundanceExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinAbundanceExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinAbundanceExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinAbundanceExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScoreExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3707,
+            "fields": 0.2158,
+            "names": 0.1898,
+            "bases": 1.0,
+            "doc": 0.3909
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperimentReference|MicroarrayExpressionScoreExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'microarray_expression_score'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|MicroarrayExpressionScoreExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|MicroarrayExpressionScoreExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|MicroarrayExpressionScoreExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|MicroarrayExpressionScoreExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "MicroarrayExpressionScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinTurnoverExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3688,
+            "fields": 0.2158,
+            "names": 0.2001,
+            "bases": 1.0,
+            "doc": 0.3728
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinTurnoverExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'protein_turnover'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinTurnoverExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinTurnoverExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinTurnoverExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinTurnoverExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "ProteinTurnoverPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoiseExperimentReference",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3666,
+            "fields": 0.2158,
+            "names": 0.1948,
+            "bases": 1.0,
+            "doc": 0.3694
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinNoiseExperimentReference@#1388|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'protein_noise'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinNoiseExperimentReference@#1388|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinNoiseExperimentReference@#1388|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinNoiseExperimentReference@#1388|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|ProteinNoiseExperimentReference@#1388|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "ProteinNoisePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "VisualScoreExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3636,
+            "fields": 0.2158,
+            "names": 0.2188,
+            "bases": 1.0,
+            "doc": 0.3334
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'visual_score'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "VisualScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperimentReference",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3152,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3586
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1357,
+            "fields": 0.0,
+            "names": 0.316,
+            "bases": 0.0,
+            "doc": 0.2266
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'gene interaction'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "GeneInteractionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|GeneInteractionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "VisualScoreExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0982,
+            "fields": 0.0,
+            "names": 0.2188,
+            "bases": 0.0,
+            "doc": 0.174
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'visual_score'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "VisualScorePhenotype",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperimentReference|VisualScoreExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "ProteinInteractionScoreExperimentReference",
+        "decision": "reuse_existing",
+        "target": "ProteinFragmentComplementationExperimentReference",
+        "change": null,
+        "justification": "Follows the phenotype decision: the reference class differs from the existing one only in its phenotype_reference type and type string, and that phenotype is a duplicate of ProteinFragmentComplementationPhenotype.",
+        "difference_rows": [],
+        "also_read": [
+          "ProteinFragmentComplementationExperimentReference",
+          "ProteinFragmentComplementationPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "ProteinInteractionScoreExperiment",
+      "kind": "class",
+      "definition_sha256": "5c2e7ed7ff769bed7b2ecb1bf7feeb76aa8ef3233db01e117ba5c9bf0c8cbaf9",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "GeneInteractionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5304,
+            "fields": 0.7825,
+            "names": 0.316,
+            "bases": 1.0,
+            "doc": 0.1099
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'gene interaction'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "GeneInteractionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "VisualScoreExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4975,
+            "fields": 0.7825,
+            "names": 0.2188,
+            "bases": 1.0,
+            "doc": 0.0757
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperiment|VisualScoreExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'visual_score'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|VisualScoreExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|VisualScoreExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|VisualScoreExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|VisualScoreExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "VisualScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScoreExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4893,
+            "fields": 0.7825,
+            "names": 0.1898,
+            "bases": 1.0,
+            "doc": 0.0717
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperiment|MicroarrayExpressionScoreExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'microarray_expression_score'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|MicroarrayExpressionScoreExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|MicroarrayExpressionScoreExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|MicroarrayExpressionScoreExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|MicroarrayExpressionScoreExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "MicroarrayExpressionScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinFragmentComplementationExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4774,
+            "fields": 0.7825,
+            "names": 0.1489,
+            "bases": 1.0,
+            "doc": 0.0653
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinFragmentComplementationExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'protein_fragment_complementation'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinFragmentComplementationExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinFragmentComplementationExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinFragmentComplementationExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinFragmentComplementationExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "ProteinFragmentComplementationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4765,
+            "fields": 0.7861,
+            "names": 0.2053,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinAbundanceExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinAbundanceExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinAbundanceExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinAbundanceExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinAbundanceExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperiment",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4739,
+            "fields": 0.7825,
+            "names": 0.2001,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinLocalizationExperiment@#1471|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinLocalizationExperiment@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinLocalizationExperiment@#1471|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinLocalizationExperiment@#1471|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinLocalizationExperiment@#1471|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoiseExperiment",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4726,
+            "fields": 0.7825,
+            "names": 0.1948,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinNoiseExperiment@#1388|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'protein_noise'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinNoiseExperiment@#1388|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinNoiseExperiment@#1388|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinNoiseExperiment@#1388|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|ProteinNoiseExperiment@#1388|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "ProteinNoisePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperiment",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4432,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0772
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|PooledGrowthSelectionReporterExperiment@#1458|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1074,
+            "fields": 0.0,
+            "names": 0.316,
+            "bases": 0.0,
+            "doc": 0.1135
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'gene interaction'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "GeneInteractionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0849,
+            "fields": 0.0,
+            "names": 0.316,
+            "bases": 0.0,
+            "doc": 0.0236
+          },
+          "rows": [
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'protein_interaction_score'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "ProteinInteractionScorePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str = 'hyperedge'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str = 'gene_interaction'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str = 'gene_interaction_p_value'",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|gene_interaction",
+              "category": "only_neighbor",
+              "name": "gene_interaction",
+              "new": "",
+              "neighbor": "float",
+              "note": "epsilon, tau, or analogous gene interaction value. Computed from composite fitness phenotypes."
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|gene_interaction_p_value",
+              "category": "only_neighbor",
+              "name": "gene_interaction_p_value",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "p-value of gene interaction"
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|screen_id",
+              "category": "only_neighbor",
+              "name": "screen_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the SCREEN this interaction score came from, when one publication releases the same (genotype, environment) from more than one screen wit..."
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|n_samples",
+              "category": "only_neighbor",
+              "name": "n_samples",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "number of independent replicate measurements averaged into this interaction score (Babu 2014: eight colonies per gene pair, exactly, from..."
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples is (`colony` for a pinned colony array, `screen` when the independent unit is the screen rather than the col..."
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|gene_interaction_uncertainty",
+              "category": "only_neighbor",
+              "name": "gene_interaction_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty of the interaction score, verbatim; its meaning is given by gene_interaction_uncertainty_type."
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|gene_interaction_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "gene_interaction_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what gene_interaction_uncertainty IS (sample_sd, standard_error, bootstrap_se, variance, ci95), so it converts to an SE correctly. Both o..."
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather..."
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "ProteinInteractionScoreExperiment|GeneInteractionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "",
+              "neighbor": "validate_fitness, validate_n_samples, _check_uncertainty",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "ProteinInteractionScoreExperiment",
+        "decision": "reuse_existing",
+        "target": "ProteinFragmentComplementationExperiment",
+        "change": null,
+        "justification": "Follows the phenotype decision: the experiment class differs from the existing one only in its phenotype type and type string, and that phenotype is a duplicate of ProteinFragmentComplementationPhenotype.",
+        "difference_rows": [],
+        "also_read": [
+          "ProteinFragmentComplementationExperiment",
+          "ProteinFragmentComplementationPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

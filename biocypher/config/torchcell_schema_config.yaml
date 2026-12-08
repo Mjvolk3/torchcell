@@ -807,6 +807,36 @@ pooled sort seq expression phenotype:
         expression_units: str
 # --- end #991 ---
 
+# --- begin #1401: the protein interaction score family ---
+# Binding of ONE protein pair, read as enrichment in a pooled protein-fragment
+# complementation selection (ProteinInteractionScorePhenotype; Diss 2018 deepPCA). A
+# SIBLING of `gene interaction phenotype` and `fitness phenotype`: the score is the
+# measured phenotype itself, in the release's own units, not an epistasis term computed
+# from fitness values. input_count and output_count are the released observations
+# behind the score, replicate_id the one replicate selection a per-replicate record is.
+# Every property is named by its field so the phenotype <-> node class bijection
+# (torchcell/datamodels/ontology_checks.py) matches it without an alias table.
+protein interaction score phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        interaction_score: float
+        measurement_type: str
+        score_units: str
+        interactor_a: str
+        interactor_b: str
+        input_count: int
+        output_count: int
+        count_unit: str
+        library_id: str
+        n_samples: int
+        sample_unit: str
+        replicate_id: str
+# --- end #1401 ---
+
 # --- begin #990: the biosensor fluorescence family ---
 # A biosensor reporter's signal, standing for the metabolite it senses
 # (BiosensorFluorescencePhenotype; Zhang 2020's trpR-GFP device reports intracellular
@@ -1227,6 +1257,7 @@ phenotype member of:
             flux phenotype,
             promoter activity phenotype,
             pooled sort seq expression phenotype,
+            protein interaction score phenotype,
             biosensor fluorescence phenotype,
             protein fluorescence phenotype,
             protein fragment complementation phenotype,

@@ -194,6 +194,9 @@ def _pins_from_constants(
             spec["filename"]: spec["sha256"] for spec in m._ACID_SPECS
         },
         "AminoAcidMulleder2016Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
+        "EnvChemgenPereira2014Dataset": lambda: {
+            spec["filename"]: spec["sha256"] for spec in m._TABLE_SPECS
+        },
         "SynthLethalityYeastSynthLethDbDataset": lambda: {
             m.SL_CSV_NAME: m.SL_CSV_SHA256
         },

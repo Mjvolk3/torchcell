@@ -1,0 +1,599 @@
+# tests/torchcell/datasets/scerevisiae/test_pereira2014.py
+# [[tests.torchcell.datasets.scerevisiae.test_pereira2014]]
+# https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/datasets/scerevisiae/test_pereira2014.py
+"""Pereira 2014 hydrolysate screen: one record per scored row, grades as released.
+
+The synthetic sheets copy the layout of the released ones: two blank rows, a title in
+A3, the header in row 7 with ``Gene/ORF name`` in column A and ``Susceptibility level``
+in column K, category headings with no grade, and trailing blank rows.
+
+    sheet    row                      expected
+    WSH      "Stress response"        category heading, counted, not stored
+    WSH      GSH2  -                  record 0, released symbol, rank 1 reduced
+    WSH      YDL009c  -               record 1, released (lower-case strand) token
+    WSH      "Unknown"                category heading
+    WSH      YAL001C  --              record 2, systematic, rank 2 severely_reduced
+    WSH      PPT2 - (twice)           records 3 and 4, ledgered as repeated
+    SH       " FAR11"  --             record 5, whitespace stripped
+    SH       "YDR048C "  --           record 6, systematic after strip
+    SH       " " (no grade)           whitespace only, neither heading nor record
+
+The real-mirror test (``--data``) pins the released counts: 241 WSH + 216 SH = 457.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+import openpyxl
+import pytest
+
+from torchcell.data import RawSha256MismatchError
+from torchcell.datamodels.compound_identity import resolved_compound
+from torchcell.datamodels.schema import (
+    AssayType,
+    ComponentDefinition,
+    Concentration,
+    ConcentrationUnit,
+    Environment,
+    EnvironmentPhysicalPerturbation,
+    EnvironmentResponseExperiment,
+    EnvironmentResponseExperimentReference,
+    EnvironmentResponsePhenotype,
+    Genotype,
+    KanMxDeletionPerturbation,
+    MeasurementType,
+    MediaComponentRole,
+    PhysicalFactor,
+    Publication,
+    ReferenceGenome,
+    ReleasedIdentifierPerturbation,
+    ReleasedKind,
+    ResponseCategory,
+    SampleUnit,
+    SmallMoleculePerturbation,
+    Temperature,
+)
+from torchcell.datasets.scerevisiae import pereira2014 as m
+from torchcell.sequence.genome.registry import (
+    SGD_S288C_R64,
+    SGD_S288C_R64_GENBANK_ACCESSION,
+)
+from torchcell.verification.sourced import SourcedValue
+
+Row = tuple[str | None, str | None]
+
+_ROWS: dict[str, list[Row]] = {
+    "WSH": [
+        ("Stress response", None),
+        ("GSH2", "-"),
+        ("YDL009c", "-"),
+        ("Unknown", None),
+        ("YAL001C", "--"),
+        ("PPT2", "-"),
+        ("PPT2", "-"),
+    ],
+    "SH": [
+        ("Stress response", None),
+        (" FAR11", "--"),
+        ("YDR048C ", "--"),
+        (" ", None),
+    ],
+}
+
+
+def _write_sheet(
+    path: Path,
+    rows: list[Row],
+    *,
+    gene_header: str = "Gene/ORF name",
+    score_header: str = "Susceptibility level",
+) -> None:
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    assert sheet is not None
+    sheet["A3"] = "Table S. List of the most representative biological functions"
+    sheet["A7"] = gene_header
+    sheet["B7"] = "Cellular function"
+    sheet["K7"] = score_header
+    for offset, (token, score) in enumerate(rows):
+        sheet.cell(row=9 + offset, column=1, value=token)
+        if score is not None:
+            sheet.cell(row=9 + offset, column=2, value="synthetic description")
+            sheet.cell(row=9 + offset, column=11, value=score)
+    workbook.save(path)
+
+
+def _write_sheets(raw: Path) -> None:
+    raw.mkdir(parents=True)
+    for spec in m._TABLE_SPECS:
+        _write_sheet(raw / spec["filename"], _ROWS[spec["medium"]])
+
+
+@pytest.fixture
+def built(tmp_path: Path) -> m.EnvChemgenPereira2014Dataset:
+    """A tiny end-to-end build over the synthetic spreadsheets."""
+    root = tmp_path / "env_chemgen_pereira2014"
+    _write_sheets(root / "raw")
+    return m.EnvChemgenPereira2014Dataset(root=str(root))
+
+
+def _ph() -> EnvironmentPhysicalPerturbation:
+    return EnvironmentPhysicalPerturbation(
+        factor=PhysicalFactor.ph,
+        magnitude=Concentration(value=4.5, unit=ConcentrationUnit.ph),
+        agent=resolved_compound("sodium hydroxide"),
+    )
+
+
+def _inhibitor(name: str, millimolar: float) -> SmallMoleculePerturbation:
+    return SmallMoleculePerturbation(
+        compound=resolved_compound(name),
+        concentration=Concentration(
+            value=millimolar, unit=ConcentrationUnit.millimolar
+        ),
+    )
+
+
+def _plate(medium: str) -> Environment:
+    perturbations: list[Any] = (
+        [_ph()]
+        if medium == "WSH"
+        else [
+            _inhibitor("acetic acid", 30.0),
+            _inhibitor("furfural", 4.5),
+            _inhibitor("5-hydroxymethylfurfural", 0.67),
+        ]
+    )
+    return Environment(
+        media=m.PEREIRA_WSH_AGAR if medium == "WSH" else m.PEREIRA_MM4_AGAR,
+        temperature=Temperature(value=30.0),
+        perturbations=perturbations,
+        aerobicity="aerobic",
+        duration_hours=72.0,
+    )
+
+
+def _ordinal(
+    rank: float, category: ResponseCategory, label: str
+) -> EnvironmentResponsePhenotype:
+    return EnvironmentResponsePhenotype(
+        measurement_type=MeasurementType.ordinal,
+        assay_type=AssayType.spot_dilution,
+        environment_response=rank,
+        category=category,
+        category_label=label,
+        n_samples=2,
+        sample_unit=SampleUnit.biological_replicate,
+        units=m.MEASUREMENT_UNITS,
+    )
+
+
+def _released(token: str) -> ReleasedIdentifierPerturbation:
+    return ReleasedIdentifierPerturbation(
+        systematic_gene_name=token,
+        gene_namespace="scerevisiae_s288c_sgd_systematic",
+        perturbed_gene_name=token,
+        identifier_kind="gene or ORF name, as the table lists it",
+        released_kind=ReleasedKind.deletion,
+        cassette="KanMX",
+    )
+
+
+def _placed(token: str) -> KanMxDeletionPerturbation:
+    return KanMxDeletionPerturbation(
+        systematic_gene_name=token, perturbed_gene_name=token
+    )
+
+
+_REDUCED = (1.0, ResponseCategory.reduced, "-")
+_SEVERE = (2.0, ResponseCategory.severely_reduced, "--")
+
+#: (medium, perturbation, grade) of every record the synthetic build stores, in order.
+_EXPECTED: list[tuple[str, Any, tuple[float, ResponseCategory, str]]] = [
+    ("WSH", _released("GSH2"), _REDUCED),
+    ("WSH", _released("YDL009c"), _REDUCED),
+    ("WSH", _placed("YAL001C"), _SEVERE),
+    ("WSH", _released("PPT2"), _REDUCED),
+    ("WSH", _released("PPT2"), _REDUCED),
+    ("SH", _released("FAR11"), _SEVERE),
+    ("SH", _placed("YDR048C"), _SEVERE),
+]
+
+
+def _expected_record(
+    medium: str, perturbation: Any, grade: tuple[float, ResponseCategory, str]
+) -> dict[str, Any]:
+    name = "EnvChemgenPereira2014Dataset"
+    environment = _plate(medium)
+    return {
+        "experiment": EnvironmentResponseExperiment(
+            dataset_name=name,
+            genotype=Genotype(perturbations=[perturbation]),
+            environment=environment,
+            phenotype=_ordinal(*grade),
+        ).model_dump(),
+        "reference": EnvironmentResponseExperimentReference(
+            dataset_name=name,
+            genome_reference=ReferenceGenome(
+                species="Saccharomyces cerevisiae",
+                strain="BY4741",
+                assembly_set=SGD_S288C_R64,
+                assembly_accession=SGD_S288C_R64_GENBANK_ACCESSION,
+            ),
+            environment_reference=environment,
+            phenotype_reference=_ordinal(0.0, ResponseCategory.no_change, "n.i"),
+        ).model_dump(),
+        "publication": Publication(
+            doi="10.1007/s10295-014-1519-z",
+            doi_url="https://doi.org/10.1007/s10295-014-1519-z",
+        ).model_dump(),
+    }
+
+
+def test_every_scored_row_is_one_record_equal_to_the_hand_built_one(
+    built: m.EnvChemgenPereira2014Dataset,
+) -> None:
+    """Seven scored rows give seven records, in sheet order, WSH before SH; each
+    equals the experiment, reference and publication built by hand from the sourced
+    values (rank, call, symbol, n = 2, the plate and its perturbations).
+    """
+    assert len(built) == 7
+    for index, (medium, perturbation, grade) in enumerate(_EXPECTED):
+        stored = built[index]
+        expected = _expected_record(medium, perturbation, grade)
+        assert stored["experiment"] == expected["experiment"], index
+        assert stored["reference"] == expected["reference"], index
+        assert stored["publication"] == expected["publication"], index
+
+
+def test_the_ledger_counts_rows_headings_and_the_repeated_token(
+    built: m.EnvChemgenPereira2014Dataset,
+) -> None:
+    ledger = json.loads((Path(built.root) / "dropped_records.json").read_text())
+    assert ledger == {
+        "dataset": "EnvChemgenPereira2014Dataset",
+        "rule": m.RETENTION_RULE,
+        "n_raw_rows": 7,
+        "n_kept_records": 7,
+        "n_dropped_records": 0,
+        "n_under_systematic_name": 2,
+        "n_under_released_symbol": 5,
+        "tables": [
+            {
+                "medium": "WSH",
+                "filename": "si1.xlsx",
+                "n_scored_rows": 5,
+                "n_category_header_rows": 2,
+                "n_by_grade": {"-": 4, "--": 1},
+            },
+            {
+                "medium": "SH",
+                "filename": "si2.xlsx",
+                "n_scored_rows": 2,
+                "n_category_header_rows": 1,
+                "n_by_grade": {"-": 0, "--": 2},
+            },
+        ],
+        "repeated": [{"medium": "WSH", "token": "PPT2", "scores": ["-", "-"]}],
+    }
+
+
+def test_dataset_declares_its_organism_classes_and_raw_files(
+    built: m.EnvChemgenPereira2014Dataset,
+) -> None:
+    assert m.EnvChemgenPereira2014Dataset.organism.value == "scerevisiae"
+    assert built.experiment_class is EnvironmentResponseExperiment
+    assert built.reference_class is EnvironmentResponseExperimentReference
+    assert built.raw_file_names == ["si1.xlsx", "si2.xlsx"]
+    assert m.CITATION_KEY == "pereiraGenomewideScreeningSaccharomyces2014"
+
+
+def test_inline_construction_hooks_are_inert(
+    built: m.EnvChemgenPereira2014Dataset,
+) -> None:
+    marker = object()
+    assert built.preprocess_raw(marker) is marker
+    with pytest.raises(NotImplementedError):
+        built.create_experiment()
+
+
+def test_the_wsh_medium_states_the_liquor_supplements_agar_and_inhibitors() -> None:
+    """The liquor is one undefined component with no amount; every other row carries
+    the paper's number. mg/L is stored as the identical unit ug/mL.
+    """
+    media = m.PEREIRA_WSH_AGAR
+    assert (media.state, media.is_synthetic, media.base_medium) == (
+        "solid",
+        False,
+        None,
+    )
+    rows = [
+        (
+            c.compound.name,
+            c.role,
+            None if c.concentration is None else c.concentration.value,
+            None if c.concentration is None else c.concentration.unit,
+        )
+        for c in media.components
+    ]
+    ug_ml = ConcentrationUnit.ug_per_ml
+    millimolar = ConcentrationUnit.millimolar
+    assert rows == [
+        (
+            "wheat straw autohydrolysis hemicellulosic liquor",
+            MediaComponentRole.complex_ingredient,
+            None,
+            None,
+        ),
+        (
+            "D-glucose",
+            MediaComponentRole.carbon_source,
+            20.0,
+            ConcentrationUnit.g_per_l,
+        ),
+        ("L-methionine", MediaComponentRole.amino_acid, 20.0, ug_ml),
+        ("L-histidine", MediaComponentRole.amino_acid, 20.0, ug_ml),
+        ("L-leucine", MediaComponentRole.amino_acid, 60.0, ug_ml),
+        ("uracil", MediaComponentRole.nucleobase, 20.0, ug_ml),
+        ("agar", MediaComponentRole.gelling_agent, 2.0, ConcentrationUnit.percent_w_v),
+        ("furfural", MediaComponentRole.other, 4.5, millimolar),
+        ("acetic acid", MediaComponentRole.other, 30.0, millimolar),
+        ("5-(hydroxymethyl)furfural", MediaComponentRole.other, 0.67, millimolar),
+    ]
+    assert media.components[0].definition is ComponentDefinition.intrinsically_undefined
+
+
+def test_the_mm4_medium_is_the_stated_recipe_plus_agar() -> None:
+    media = m.PEREIRA_MM4_AGAR
+    assert (media.state, media.is_synthetic) == ("solid", True)
+    assert [
+        (c.compound.name, None if c.concentration is None else c.concentration.value)
+        for c in media.components
+    ] == [
+        ("yeast nitrogen base (w/o amino acids and ammonium sulfate)", 1.7),
+        ("ammonium sulfate", 2.65),
+        ("D-glucose", 20.0),
+        ("L-methionine", 20.0),
+        ("L-histidine", 20.0),
+        ("L-leucine", 60.0),
+        ("uracil", 20.0),
+        ("agar", 2.0),
+    ]
+    assert media.components[0].definition is ComponentDefinition.composition_deferred
+
+
+def test_sourced_values_carry_the_pinned_paper_and_the_stated_numbers() -> None:
+    sourced = {
+        name: value
+        for name, value in vars(m).items()
+        if isinstance(value, SourcedValue)
+    }
+    assert len(sourced) == 16
+    for name, value in sourced.items():
+        assert value.provenance.sha256 == m._PAPER_MD_SHA256, name
+        assert value.provenance.source_uri == "paper.md", name
+        assert value.provenance.citation_key == m.CITATION_KEY, name
+    assert m._REPLICATES.value == 2
+    assert m._DURATION.value == 72.0
+    assert m._TEMPERATURE.value == 30.0
+    assert m._SCORING.value == {
+        "-": ResponseCategory.reduced,
+        "--": ResponseCategory.severely_reduced,
+    }
+    assert m._RANK == {"n.i": 0.0, "-": 1.0, "--": 2.0}
+
+
+# ---- Refusals: a row never vanishes uncounted ------------------------------------ #
+
+
+def test_parse_counts_headings_and_strips_tokens(tmp_path: Path) -> None:
+    path = tmp_path / "si2.xlsx"
+    _write_sheet(path, _ROWS["SH"])
+    assert m.parse_table(str(path)) == ([("FAR11", "--"), ("YDR048C", "--")], 1)
+
+
+def test_a_sheet_without_the_header_row_refuses_naming_the_file(tmp_path: Path) -> None:
+    path = tmp_path / "si1.xlsx"
+    _write_sheet(path, _ROWS["WSH"], score_header="Growth inhibition")
+    with pytest.raises(RuntimeError) as info:
+        m.parse_table(str(path))
+    assert str(info.value) == (
+        "si1.xlsx: no row carries the 'Gene/ORF name' header in column A and "
+        "'Susceptibility level' in column K of the first sheet"
+    )
+
+
+def test_an_unknown_grade_symbol_refuses_naming_file_symbol_and_token(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "si1.xlsx"
+    _write_sheet(path, [("GSH2", "-"), ("MSN2", "+")])
+    with pytest.raises(RuntimeError) as info:
+        m.parse_table(str(path))
+    assert str(info.value) == (
+        "si1.xlsx: grade '+' for 'MSN2' is not one of the symbols ['-', '--']"
+    )
+
+
+def test_a_grade_with_no_token_refuses(tmp_path: Path) -> None:
+    path = tmp_path / "si1.xlsx"
+    _write_sheet(path, [("GSH2", "-"), (None, "--")])
+    with pytest.raises(RuntimeError) as info:
+        m.parse_table(str(path))
+    assert str(info.value) == "si1.xlsx: a grade '--' sits on a row with no token"
+
+
+def test_a_refused_sheet_leaves_no_store(tmp_path: Path) -> None:
+    root = tmp_path / "ds"
+    (root / "raw").mkdir(parents=True)
+    _write_sheet(root / "raw" / "si1.xlsx", _ROWS["WSH"])
+    _write_sheet(root / "raw" / "si2.xlsx", [("MSN2", "+")])
+    with pytest.raises(RuntimeError, match="grade '\\+' for 'MSN2'"):
+        m.EnvChemgenPereira2014Dataset(root=str(root))
+    assert not (root / "processed" / "lmdb").exists()
+    assert not (root / "dropped_records.json").exists()
+
+
+# ---- Retrieval and pins ----------------------------------------------------------- #
+
+_PAYLOADS = {"WSH": b"wsh-sheet-bytes", "SH": b"sh-sheet-bytes"}
+
+
+def _pinned_specs(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    """The two specs with each pin replaced by its synthetic payload's digest."""
+    specs = [
+        {**spec, "sha256": hashlib.sha256(_PAYLOADS[spec["medium"]]).hexdigest()}
+        for spec in m._TABLE_SPECS
+    ]
+    monkeypatch.setattr(m, "_TABLE_SPECS", specs)
+    return specs
+
+
+class _Response:
+    def __init__(self, payload: bytes) -> None:
+        self.payload = payload
+
+    def __enter__(self) -> _Response:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def read(self) -> bytes:
+        return self.payload
+
+
+def _bare(root: Path) -> m.EnvChemgenPereira2014Dataset:
+    dataset = m.EnvChemgenPereira2014Dataset.__new__(m.EnvChemgenPereira2014Dataset)
+    dataset.root = str(root)
+    return dataset
+
+
+def test_download_takes_the_mirror_first_then_the_esm_url(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Table S1 is in the mirror (copied, no request); Table S2 is not, so ``MOESM2``
+    is fetched from the Springer ESM CDN; a second call finds both and requests nothing.
+    """
+    specs = _pinned_specs(monkeypatch)
+    data_root = tmp_path / "data_root"
+    monkeypatch.setenv("DATA_ROOT", str(data_root))
+    si = data_root / "torchcell-raw" / m.CITATION_KEY / "si"
+    si.mkdir(parents=True)
+    (si / "si1.xlsx").write_bytes(_PAYLOADS["WSH"])
+    calls: list[tuple[str, str | None, int]] = []
+
+    def urlopen(req: Any, timeout: int) -> _Response:
+        calls.append((req.full_url, req.get_header("User-agent"), timeout))
+        return _Response(_PAYLOADS["SH"])
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    dataset = _bare(tmp_path / "ds")
+    dataset.download()
+    dataset.download()
+    assert calls == [
+        (
+            "https://static-content.springer.com/esm/art%3A10.1007%2Fs10295-014-1519-z"
+            "/MediaObjects/10295_2014_1519_MOESM2_ESM.xlsx",
+            "Mozilla/5.0",
+            180,
+        )
+    ]
+    raw = tmp_path / "ds" / "raw"
+    assert {
+        spec["medium"]: (raw / spec["filename"]).read_bytes() for spec in specs
+    } == _PAYLOADS
+
+
+def test_download_refuses_an_esm_payload_off_the_pin_and_writes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _pinned_specs(monkeypatch)
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path / "data_root"))
+    monkeypatch.setattr(
+        "urllib.request.urlopen", lambda req, timeout: _Response(b"not the sheet")
+    )
+    dataset = _bare(tmp_path / "ds")
+    with pytest.raises(RawSha256MismatchError):
+        dataset.download()
+    assert list((tmp_path / "ds" / "raw").iterdir()) == []
+
+
+def test_a_raw_file_off_the_pin_is_refused_at_build_time(
+    off_pin_raw: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("TC_DATA_URL", raising=False)
+    staged = off_pin_raw(m, [spec["filename"] for spec in m._TABLE_SPECS])
+    raw = staged.root / "raw" / "si1.xlsx"
+    with pytest.raises(RawSha256MismatchError) as info:
+        m.EnvChemgenPereira2014Dataset(root=str(staged.root))
+    assert str(info.value) == (
+        f"sha256 mismatch for {raw}: expected "
+        "c2f9673aa36a97735599b7dd193c3605b3fc7a503bc78dcc5439a219743f6eee, "
+        f"observed {staged.observed}"
+    )
+    assert list((staged.root / "processed").iterdir()) == []
+
+
+def test_raw_mirror_dir_prefers_the_argument_then_the_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", "/env/root")
+    key = "pereiraGenomewideScreeningSaccharomyces2014"
+    assert m.raw_mirror_dir("/given") == f"/given/torchcell-raw/{key}"
+    assert m.raw_mirror_dir() == f"/env/root/torchcell-raw/{key}"
+
+
+# ---- The released files (run with --data) ----------------------------------------- #
+
+
+@pytest.mark.data
+def test_released_tables_hold_457_scored_rows_and_the_named_grades() -> None:
+    """The pinned sheets: 241 WSH + 216 SH scored rows, 20 and 19 headings, and the
+    grades the paper's Fig. 1 and Table 1 print for named mutants (VPS16 ``--``; GIM3
+    and ALF1 ``-`` on WSH; PAN6 ``-`` and THI2 ``--`` on WSH only; THI3 ``--`` on WSH
+    and ``-`` on SH).
+    """
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    data_root = os.environ["DATA_ROOT"]
+    tables: dict[str, list[tuple[str, str]]] = {}
+    for spec in m._TABLE_SPECS:
+        path = Path(m.raw_mirror_dir(data_root)) / "si" / spec["filename"]
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == spec["sha256"]
+        scored, n_category = m.parse_table(str(path))
+        assert n_category == {"WSH": 20, "SH": 19}[spec["medium"]]
+        tables[spec["medium"]] = scored
+    wsh, sh = tables["WSH"], tables["SH"]
+    assert (len(wsh), len(sh)) == (241, 216)
+    assert [sum(s == g for _, s in wsh) for g in ("-", "--")] == [199, 42]
+    assert [sum(s == g for _, s in sh) for g in ("-", "--")] == [183, 33]
+    assert (len({t for t, _ in wsh}), len({t for t, _ in sh})) == (240, 215)
+    assert wsh[0] == ("GSH2", "-") and wsh[-1] == ("YAF9", "-")
+    assert sh[0] == ("HSP12", "-") and sh[-1] == ("YPR099c", "-")
+    wsh_grades = dict(wsh)
+    sh_grades = dict(sh)
+    assert [wsh_grades[g] for g in ("VPS16", "GIM3", "ALF1", "PAN6", "THI2")] == [
+        "--",
+        "-",
+        "-",
+        "-",
+        "--",
+    ]
+    assert (wsh_grades["THI3"], sh_grades["THI3"]) == ("--", "-")
+    assert "PAN6" not in sh_grades and "THI2" not in sh_grades
+    assert [s for t, s in wsh if t == "PPT2"] == ["-", "-"]
+    assert [s for t, s in sh if t == "PPT2"] == ["-", "-"]
+    assert sum(bool(m._SYSTEMATIC_RE.match(t)) for t, _ in wsh + sh) == 13
+    paper = Path(data_root) / "torchcell-library" / m.CITATION_KEY / "paper.md"
+    text = paper.read_text()
+    assert hashlib.sha256(paper.read_bytes()).hexdigest() == m._PAPER_MD_SHA256
+    for name, value in vars(m).items():
+        if isinstance(value, SourcedValue):
+            assert value.quote is not None and value.quote in text, name

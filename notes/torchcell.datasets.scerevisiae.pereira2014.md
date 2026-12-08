@@ -1,0 +1,41 @@
+---
+id: uwu4eqnj7evnk1d2eeqp2sd
+title: Pereira2014
+desc: ''
+updated: 1796688002857
+created: 1796688002857
+---
+
+## 2026.12.07 - Loader for the Pereira 2014 hydrolysate screen
+
+`EnvChemgenPereira2014Dataset` (`torchcell/datasets/scerevisiae/pereira2014.py`) stores the two supplementary tables of Pereira et al. 2014 (doi:10.1007/s10295-014-1519-z, key `pereiraGenomewideScreeningSaccharomyces2014`) as ordinal `EnvironmentResponseExperiment` records, the shape the Mota 2024 screen already uses. No schema symbol is added.
+
+### Count accounting
+
+| Table | File | sha256 (first 12) | Scored rows | `-` | `--` | Category headings | Stored records |
+|---|---|---|---|---|---|---|---|
+| S1, wheat straw hydrolysate (WSH) | `si/si1.xlsx` | `c2f9673aa36a` | 241 | 199 | 42 | 20 | 241 |
+| S2, synthetic hydrolysate (SH) | `si/si2.xlsx` | `bbebf38759db` | 216 | 183 | 33 | 19 | 216 |
+| Total | | | 457 | 382 | 75 | 39 | 457 |
+
+Counted by `parse_table` on the pinned mirror files and asserted by `test_released_tables_hold_457_scored_rows_and_the_named_grades` (run with `--data`). Released scored rows 457, stored records 457, dropped 0.
+
+- The abstract and Results say 242 WSH determinants; Table S1 carries 241 scored rows (240 distinct tokens). The file is what is stored.
+- `PPT2` is listed twice in each table (under "Mitochondrial function" and under "Intracellular traficking and protein sorting") with the same grade `-`. Both rows are stored, so each table holds one pair of records with identical content. A later stage has to declare that pair as an expected content-id collision.
+- 13 records sit on `KanMxDeletionPerturbation` (token in the S288C systematic form) and 444 on `ReleasedIdentifierPerturbation` (gene symbols and the sheets' lower-case-strand spellings such as `YDL009c`), verbatim.
+- Not stored: the "Cellular function" description column and the category heading rows (annotation, not a measurement); `si/si3.pdf` (Figure S1, a Venn diagram with no per-record data). The strains with no inhibition are not released.
+
+### Sourced values
+
+Every non-column value is a `SourcedValue` quoting `paper.md` (sha256 `92492a662c56...`): background BY4741, MM4 recipe, 2 % agar, SH inhibitor doses (30 mM acetic acid, 4.5 mM furfural, 0.67 mM HMF), WSH liquor preparation, WSH pH 4.5 with NaOH, WSH supplements, the HPLC inhibitor values in WSH, 30 C, the 72 h scoring anchor, the `-` / `--` definitions, the `n.i` reference call and the replicate statement.
+
+- `n_samples = 2`: "At least two independent replicates" is a lower bound with nothing to back-solve from, so the conservative lower end is stored.
+- The HPLC sentence for WSH prints no unit; millimolar follows from "the exact same concentrations" used for SH, which the Methods give in mM.
+- The paper states no pH for the SH plates, so the SH environment carries no pH perturbation.
+- The paper prints BY4741 as MATα; the strain name is stored and the spelling stays in the quote.
+- Source inconsistency left as released: the Discussion says only Sod2 confers SH resistance, while Table S2 lists `SOD1` and not `SOD2`.
+- mg/L amounts are stored in the identical unit `ug/mL`, the existing `ConcentrationUnit` member.
+
+### Store size
+
+The trial build of the full release (457 records) under the scratch directory measured 5,663,194 bytes for `processed/` (`du -sb`), 12,392 bytes per record, 0.0057 GB.

@@ -204,6 +204,8 @@ def test_assay_declares_100_per_object_features_and_five_object_classes() -> Non
     assert groups == {
         MorphologyFeatureGroup.morphological: 20,
         MorphologyFeatureGroup.cell_cycle: 0,
+        # Kofoed 2015's group (main); no Handfield 2013 column falls in it
+        MorphologyFeatureGroup.subcellular_structure: 0,
         MorphologyFeatureGroup.cell_confidence: 16,
         MorphologyFeatureGroup.protein_expression: 64,
     }

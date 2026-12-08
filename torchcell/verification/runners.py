@@ -4032,9 +4032,6 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
         # Table EV3-6 prints the Crp deletion on succinate and glycerol as rate 0, SD 0,
         # "no growth": a real zero, not a pseudocount.
         "zero_dispersion_at_zero_value": True,
-        # Table EV3-6 prints the Crp deletion on succinate and glycerol as rate 0, SD 0,
-        # "no growth": a real zero, not a pseudocount.
-        "zero_dispersion_at_zero_value": True,
         "expected_unperturbed": 0,
         "background_genes": frozenset(),
         "provenance": Provenance(

@@ -4,7 +4,7 @@
   "date": "2026-12-07",
   "pr": 1582,
   "author_kind": "agent",
-  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "base_commit": "dfb8d3c9065a2e55bc4845d5d2d8f42db227c356",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
-      "fingerprint_after": "436595d0540ba6de2f5e212ed01510ae1831c8b8457b1ffba6c04a3b1d196e78",
+      "fingerprint_before": "d9bb1a330f7bd7cf75ee04e2f016a7ae0c211d1215876e33d28e2b3c614e1078",
+      "fingerprint_after": "1469dc4af2a696015519aebe940d255929ec8de238fb641c7c6b06f9f6b9f8d9",
       "impact": "stale",
       "reasons": [
         "gained members [\"'segregant_protein_abundance': SegregantProteinAbundanceExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
-      "fingerprint_after": "5a68e36f59d01f0f1afc75c02a8e7e41a4c90602cbb34fe2e2faca3f226279b0",
+      "fingerprint_before": "7c2459ecc874d25ab2cbad8c57135f35185736fa3fd96f74c39dfab417babe72",
+      "fingerprint_after": "41ee10d1720d5db55676b297a465f08393bc53a7142d860c4c5f13c96399789f",
       "impact": "stale",
       "reasons": [
         "gained members [\"'segregant_protein_abundance': SegregantProteinAbundanceExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
-      "fingerprint_after": "e44afad2d06a5231bf8fa89eb55a1fa97cb3598eff0b2fc023c30895a3b8dddf",
+      "fingerprint_before": "0a17c153c561387f98d56201a3bfdf84a4d146762c3ee60a4717ebe81c2e6d76",
+      "fingerprint_after": "47bee49d2c5e560c6eb61168dfe916ab508ee5e0efc60d3315b013aab11c9670",
       "impact": "stale",
       "reasons": [
         "gained members ['SegregantProteinAbundanceExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
-      "fingerprint_after": "6ae530de15b35c22f295f463ff146bd2ecb6dc479fee0cba632d4ab5199eaaed",
+      "fingerprint_before": "6933195374f9dc6526bb8e3a9a1f06454014c16ee9b911bcc9c6db39f78cb2a8",
+      "fingerprint_after": "57aefd06fb00e48ce74f33ce1741c2015e83362631e5e60a8f972c8518b325a1",
       "impact": "stale",
       "reasons": [
         "gained members ['SegregantProteinAbundanceExperiment']"

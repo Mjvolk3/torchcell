@@ -4,7 +4,7 @@
   "date": "2026-12-05",
   "pr": 1472,
   "author_kind": "agent",
-  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "base_commit": "4be7ecd7015b6950a1a7a380ab79d93b0193d06e",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
-      "fingerprint_after": "683121f9f9e83e2345d3ea7ec4096bf3a2a45681d5a4bf9b393451c446caed4f",
+      "fingerprint_before": "1469dc4af2a696015519aebe940d255929ec8de238fb641c7c6b06f9f6b9f8d9",
+      "fingerprint_after": "710535590226009747c89b458046b090a2cbd2ad00abacf7fedaff0361d179a8",
       "impact": "stale",
       "reasons": [
         "gained members [\"'nucleosome_position': NucleosomePositionExperimentReference\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
-      "fingerprint_after": "8a5c203d555e23e02887436d7f54c06e989c599eb165da39c879d0918ff5fb0a",
+      "fingerprint_before": "41ee10d1720d5db55676b297a465f08393bc53a7142d860c4c5f13c96399789f",
+      "fingerprint_after": "629af472977d01dfe2fb88886faff33f0c754975a7705717b5018445359dc158",
       "impact": "stale",
       "reasons": [
         "gained members [\"'nucleosome_position': NucleosomePositionExperiment\"]"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
-      "fingerprint_after": "91fdb192eb33cfca40d21ed626c6800ed3464b52580e91e0de69cad90298b740",
+      "fingerprint_before": "47bee49d2c5e560c6eb61168dfe916ab508ee5e0efc60d3315b013aab11c9670",
+      "fingerprint_after": "ab4c29ee90f99583cb2e0ab5d5e18bb1103e87f4f107bcf6190b10bab2d80d84",
       "impact": "stale",
       "reasons": [
         "gained members ['NucleosomePositionExperimentReference']"
@@ -65,8 +65,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
-      "fingerprint_after": "50c30900ae3622d912af7617465fe936c96c67627b36c554a392932c89c9b669",
+      "fingerprint_before": "57aefd06fb00e48ce74f33ce1741c2015e83362631e5e60a8f972c8518b325a1",
+      "fingerprint_after": "cdd8a76ec3f4772af65fa0263da1b77b511395b936d660ffa6fb41d7da5950a9",
       "impact": "stale",
       "reasons": [
         "gained members ['NucleosomePositionExperiment']"
@@ -143,8 +143,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
-      "fingerprint_after": "461c886f2e4a57afc8883bf2ceb4a3de6249dc7f9bceaca3d80dac3cf8049eec",
+      "fingerprint_before": "50c422d1f0632652e0251cf23c4000afc96d79a1e90505572752ccfb2f0c43b7",
+      "fingerprint_after": "a9b582de449c5af129b9ebb50189ab5fc9a11c7cb0043e636137ad9db87a57c0",
       "impact": "stale",
       "reasons": [
         "gained members ['NucleosomePositionPhenotype']"

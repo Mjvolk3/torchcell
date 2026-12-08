@@ -1192,7 +1192,7 @@ def verify_build(dataset_root: str, data_root: str | None = None) -> Verificatio
                 and sum(
                     1
                     for pert in exp["genotype"]["perturbations"]
-                    if pert["perturbation_type"] == "deletion"
+                    if pert["perturbation_type"] == "deletion_strain"
                 )
                 >= 2
                 for exp in experiments

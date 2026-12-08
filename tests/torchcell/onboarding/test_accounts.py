@@ -87,6 +87,38 @@ def test_an_account_is_polled_again_once_its_window_resets(tmp_path: Path) -> No
     assert accounts.pick() == "A"
 
 
+def test_concurrent_sessions_spread_over_the_accounts_under_their_cap(
+    tmp_path: Path,
+) -> None:
+    """One batch fills A, B and C one each before any account takes a second."""
+    polls = Polls({"A": 0.10, "B": 0.20, "C": 0.0})
+    accounts = pool(tmp_path, polls, [NOW])
+    assert [accounts.pick() for _ in range(5)] == ["A", "B", "C", "A", "B"]
+    assert accounts.in_flight == {"A": 2, "B": 2, "C": 1}
+    accounts.release("B")
+    accounts.release("B")
+    assert accounts.pick() == "B"
+    assert polls.calls == ["A", "B", "C"]
+
+
+def test_an_account_at_its_cap_takes_no_session_however_idle(tmp_path: Path) -> None:
+    polls = Polls({"A": 0.10, "B": 0.99, "C": 0.5})
+    accounts = pool(tmp_path, polls, [NOW])
+    assert [accounts.pick() for _ in range(3)] == ["A", "A", "A"]
+    assert accounts.in_flight == {"A": 3, "B": 0, "C": 0}
+    accounts.observe("A", info(0.95))
+    assert accounts.pick() is None
+    assert accounts.in_flight == {"A": 3, "B": 0, "C": 0}
+
+
+def test_releasing_an_account_with_nothing_in_flight_is_an_error(
+    tmp_path: Path,
+) -> None:
+    accounts = pool(tmp_path, Polls({"A": 0.0, "B": 0.0, "C": 0.0}), [NOW])
+    with pytest.raises(ValueError, match="account A has no session in flight"):
+        accounts.release("A")
+
+
 def test_a_refused_window_counts_as_full() -> None:
     assert usage_of(info(0.2, status="rejected"), NOW).utilization == 1.0
 

@@ -834,6 +834,7 @@ def context(
         pipeline=("abc123def", False),
         free_gb=lambda: 100.0,
         root_free_gb=lambda: 100.0,
+        worktree_free_gb=lambda: 100.0,
         schema_records=lambda: [],
         schema_texts=lambda: open_schemas or [],
     )

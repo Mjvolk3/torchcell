@@ -7,7 +7,8 @@
 The loop is deterministic (one stage, the schema grounding review, can send a
 candidate back to its loader session a bounded number of times). For each stage that has not passed: a ``code`` stage
 runs its prepare steps and its check, and ends passed, blocked, or pending when
-the check waits on work under way (a slurm OCR job); a ``model`` stage runs a headless Claude session and then its
+the check waits on work under way (a slurm OCR job, or a GPU the paper capture
+is queued for); a ``model`` stage runs a headless Claude session and then its
 check. A check that fails sends its message back into the same session, up to
 ``limits.max_attempts`` sessions per stage. A session that ends on a rate limit
 is relaunched after a growing wait and does not count as an attempt. A stage the
@@ -35,6 +36,7 @@ from torchcell.onboarding.accounts import AccountPool
 from torchcell.onboarding.claude import ClaudeResult, poll_account, run_claude
 from torchcell.onboarding.config import OcrConfig, PipelineConfig
 from torchcell.onboarding.evidence import ensure_evidence
+from torchcell.onboarding.paper_ocr import GPU_WAIT_PREFIX
 from torchcell.onboarding.paper_ocr import ensure_mirrored as ensure_mirrored_default
 from torchcell.onboarding.reocr import hold as reocr_hold
 from torchcell.onboarding.reocr import prompt_note as reocr_note
@@ -56,6 +58,7 @@ from torchcell.onboarding.stages import Stage
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
+    InstructionSource,
     StageName,
     StageOutcome,
     StageStatus,
@@ -109,6 +112,7 @@ class Context:
         accounts: AccountPool | None = None,
         free_gb: Callable[[], float] | None = None,
         root_free_gb: Callable[[], float] | None = None,
+        worktree_free_gb: Callable[[], float] | None = None,
         schema_records: Callable[[], list[OpenRecord]] = open_schema_records,
         evidence: Callable[[CandidateRun], str] | None = None,
         reocr: ReocrStep = request_reocr,
@@ -138,7 +142,10 @@ class Context:
         self.free_gb = free_gb or (
             lambda: shutil.disk_usage(os.environ["DATA_ROOT"]).free / 1e9
         )
-        self.root_free_gb = root_free_gb or (lambda: shutil.disk_usage("/").free / 1e9)
+        self.root_free_gb = root_free_gb or (lambda: free_gb_at(Path("/")))
+        self.worktree_free_gb = worktree_free_gb or (
+            lambda: free_gb_at(worktrees_root(main_repo(PIPELINE_CHECKOUT)))
+        )
         self.evidence = evidence or (
             lambda run: ensure_evidence(
                 run,
@@ -183,9 +190,31 @@ def main_repo(cwd: Path) -> Path:
     return Path(common).parent
 
 
+def worktrees_root(repo: Path) -> Path:
+    """The directory candidate worktrees are created in, beside the primary checkout."""
+    return Path(f"{repo}.worktrees")
+
+
+def free_gb_at(path: Path) -> float:
+    """Free space, in GB, on the filesystem holding ``path``."""
+    return shutil.disk_usage(path).free / 1e9
+
+
+def worktree_space_message(free_gb: float, floor_gb: float) -> str:
+    """Why nothing may write a worktree: the worktree filesystem is below its floor."""
+    return (
+        f"only {free_gb:.1f} GB free on the filesystem holding the candidate "
+        f"worktrees, below the {floor_gb:.0f} GB floor (min_worktree_free_gb)"
+    )
+
+
+class WorktreeSpaceError(RuntimeError):
+    """The worktree filesystem is below ``min_worktree_free_gb``; nothing was created."""
+
+
 def create_worktree(candidate: Candidate, repo: Path) -> Path:
     """A fresh worktree on the candidate's branch, cut from ``origin/main``."""
-    path = Path(f"{repo}.worktrees") / candidate.branch
+    path = worktrees_root(repo) / candidate.branch
     subprocess.run(["git", "fetch", "--quiet", "origin", "main"], cwd=repo, check=True)
     subprocess.run(
         ["git", "worktree", "add", str(path), "-b", candidate.branch, "origin/main"],
@@ -207,8 +236,23 @@ def create_worktree(candidate: Candidate, repo: Path) -> Path:
     return path
 
 
-def init_run(candidate: Candidate, repo: Path) -> CandidateRun:
-    """Create the candidate's worktree and its first state record."""
+def init_run(
+    candidate: Candidate,
+    repo: Path,
+    *,
+    min_free_gb: float,
+    free_gb: Callable[[Path], float] = free_gb_at,
+) -> CandidateRun:
+    """Create the candidate's worktree and its first state record.
+
+    Refused with :class:`WorktreeSpaceError` before anything is created when the
+    filesystem that will hold the worktree has less than ``min_free_gb`` free.
+    """
+    root = worktrees_root(repo)
+    root.mkdir(parents=True, exist_ok=True)
+    free = free_gb(root)
+    if free < min_free_gb:
+        raise WorktreeSpaceError(worktree_space_message(free, min_free_gb))
     run = CandidateRun(
         candidate=candidate, worktree=str(create_worktree(candidate, repo))
     )
@@ -286,11 +330,14 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
 
     if stage.kind == "code":
         prepared = ""
+        gpu_wait = False
         if stage.name is StageName.mirror:
             steps = [
                 prepare(ctx.ensure_mirrored, run.candidate, ctx.config.ocr),
                 prepare(ctx.supplements, run, ctx.config.ocr),
             ]
+            # No GPU granted in time: the capture never ran, so the paper waits.
+            gpu_wait = steps[0].startswith(GPU_WAIT_PREFIX)
             prepared = "; ".join(step for step in steps if step)
             log("check", status="prepare", message=prepared)
         result = checked(stage, run)
@@ -300,7 +347,8 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
         log("check", status="passed" if result.ok else "failed", message=result.message)
         if result.ok:
             return finish(StageStatus.passed)
-        return finish(StageStatus.pending if result.waiting else StageStatus.blocked)
+        waiting = result.waiting or gpu_wait
+        return finish(StageStatus.pending if waiting else StageStatus.blocked)
 
     if run.reocr:
         # A re-OCR this stage asked for: wait on its job, or stop if it wrote nothing.
@@ -397,6 +445,13 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             )
             log("no_account", message=record.check_message)
             return finish(StageStatus.pending)
+        tree_gb = ctx.worktree_free_gb()
+        if tree_gb < ctx.config.min_worktree_free_gb:
+            record.check_message = worktree_space_message(
+                tree_gb, ctx.config.min_worktree_free_gb
+            )
+            log("no_account", message=record.check_message)
+            return finish(StageStatus.pending)
         account = ctx.accounts.pick() if ctx.accounts else ctx.config.account
         if ctx.accounts and account is None:
             # Not a failure of the stage: it stays pending and is picked up
@@ -404,26 +459,31 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
             record.check_message = "every subscription account is at its usage cap"
             log("no_account", message=record.check_message)
             return finish(StageStatus.pending)
-        record.attempts += 1
-        transcript = run_dir(slug) / f"{stage.name}-{record.attempts}.jsonl"
-        if waits_this_call:
-            transcript = transcript.with_suffix(f".retry{waits_this_call}.jsonl")
-        record.transcripts.append(str(transcript))
-        save_run(run)
-        ctx.gate.wait()
-        claude = ctx.runner(
-            prompt,
-            cwd=Path(run.worktree),
-            schema=schema,
-            system_prompt=system,
-            max_turns=ctx.config.max_turns[stage.name],
-            transcript=transcript,
-            credential=ctx.config.credential,
-            account=account,
-            model=model,
-            resume=record.session_id,
-            lean=lean,
-        )
+        try:
+            record.attempts += 1
+            transcript = run_dir(slug) / f"{stage.name}-{record.attempts}.jsonl"
+            if waits_this_call:
+                transcript = transcript.with_suffix(f".retry{waits_this_call}.jsonl")
+            record.transcripts.append(str(transcript))
+            save_run(run)
+            ctx.gate.wait()
+            claude = ctx.runner(
+                prompt,
+                cwd=Path(run.worktree),
+                schema=schema,
+                system_prompt=system,
+                max_turns=ctx.config.max_turns[stage.name],
+                transcript=transcript,
+                credential=ctx.config.credential,
+                account=account,
+                model=model,
+                resume=record.session_id,
+                lean=lean,
+            )
+        finally:
+            # The pick counted the session in flight on its account; it has ended.
+            if ctx.accounts and account:
+                ctx.accounts.release(account)
         record.session_id = claude.session_id or record.session_id
         record.turns += claude.num_turns
         record.cost_usd += claude.cost_usd
@@ -543,8 +603,8 @@ def run_stage(run: CandidateRun, stage: Stage, ctx: Context) -> StageStatus:
 PREPARE_RAISED = "prepare step raised "
 
 
-#: The head of an owner ruling's instruction (:func:`owner_ruling`), which tells the
-#: session the text is the owner's decision, not a later stage's.
+#: The head of an owner ruling's instruction (:func:`reopen_with_instruction`), which
+#: tells the session the text is the owner's decision, not a later stage's.
 OWNER_RULING = (
     "OWNER RULING. The dataset's owner has ruled on this branch, and this stage was "
     "reopened to carry the ruling out. It is a decision, not a suggestion: apply it "
@@ -552,13 +612,34 @@ OWNER_RULING = (
     "an earlier choice on this branch conflicts with it, the ruling wins. If it "
     "cannot be carried out, return `blocked` and say exactly why. The ruling:"
 )
+#: The head of an operator's instruction: the person or agent driving the pipeline
+#: reopened the stage, and the text carries none of an owner ruling's authority.
+OPERATOR_INSTRUCTION = (
+    "OPERATOR INSTRUCTION (not an owner ruling). The operator driving the pipeline "
+    "reopened this stage with the instruction below. Carry it out as part of the "
+    "stage, rework what the branch already holds where it asks, and commit. It is "
+    "not the dataset owner's decision: where it conflicts with the database "
+    "constitution, the stage's own rules or an owner ruling on this branch, those "
+    "win; then return `blocked` and say exactly what conflicts. The instruction:"
+)
+#: Each source's head, and how the log and the issue name the instruction.
+INSTRUCTION_HEADS: dict[InstructionSource, str] = {
+    "owner": OWNER_RULING,
+    "operator": OPERATOR_INSTRUCTION,
+}
+INSTRUCTION_NAMES: dict[InstructionSource, str] = {
+    "owner": "an owner ruling",
+    "operator": "an operator instruction (not an owner ruling)",
+}
 
 
 def instruction_note(instruction: str) -> str:
-    """What a fresh prompt says when a later stage or the owner sent this stage back."""
+    """What a fresh prompt says when a later stage, the owner or the operator sent
+    this stage back.
+    """
     if not instruction:
         return ""
-    if instruction.startswith(OWNER_RULING):
+    if instruction.startswith(tuple(INSTRUCTION_HEADS.values())):
         return "\n\n" + instruction
     return (
         "\n\nA later stage sent this stage back. Carry out its instruction as part "
@@ -566,29 +647,32 @@ def instruction_note(instruction: str) -> str:
     )
 
 
-def owner_ruling(run: CandidateRun, stage: StageName, ruling: str) -> list[StageName]:
-    """Reopen ``stage`` to carry out an owner ruling; reset every stage after it.
+def reopen_with_instruction(
+    run: CandidateRun, stage: StageName, text: str, *, source: InstructionSource
+) -> list[StageName]:
+    """Reopen ``stage`` to carry out an instruction; reset every stage after it.
 
-    The stage gets a fresh session whose prompt carries the ruling, headed by
-    :data:`OWNER_RULING`; it replaces any instruction the stage held and is cleared
+    The stage gets a fresh session whose prompt carries the instruction, headed by
+    the source's head (:data:`OWNER_RULING` for the owner, :data:`OPERATOR_INSTRUCTION`
+    for the operator); it replaces any instruction the stage held and is cleared
     when the stage passes (``run_stage``'s ``finish``). Each later stage starts again
     as if it had never run: pending, no session, no attempts, no outcome (a stale
-    outcome would name the classes the ruling may change), no send-backs. Their cost,
-    turns, transcripts and start times stay, so the run's history and spend are kept.
-    Returns the stages that were reset.
+    outcome would name the classes the instruction may change), no send-backs. Their
+    cost, turns, transcripts and start times stay, so the run's history and spend are
+    kept. Returns the stages that were reset.
     """
     if next(s for s in stage_defs.STAGES if s.name is stage).kind != "model":
-        raise ValueError(f"{stage} is a code stage: a ruling needs a model stage")
-    if not ruling.strip():
-        raise ValueError("the ruling is empty")
+        raise ValueError(f"{stage} is a code stage: an instruction needs a model stage")
+    if not text.strip():
+        raise ValueError("the instruction is empty")
     stamp = now()
     record = run.stages[stage]
     record.status = StageStatus.pending
     record.attempts = 0
     record.session_id = None
     record.reopened_at = stamp
-    record.instruction = f"{OWNER_RULING}\n\n{ruling.strip()}"
-    record.check_message = f"reopened by an owner ruling at {stamp}"
+    record.instruction = f"{INSTRUCTION_HEADS[source]}\n\n{text.strip()}"
+    record.check_message = f"reopened by {INSTRUCTION_NAMES[source]} at {stamp}"
     later = list(StageName)[list(StageName).index(stage) + 1 :]
     for name in later:
         reset = run.stages[name]
@@ -808,19 +892,23 @@ def ground_worktree(
     commit, dirty = git_head(PIPELINE_CHECKOUT)
     transcript = state_root() / "schema-grounding" / path.stem / f"{now()}.jsonl"
     model = config.model_for(StageName.schema)
-    claude = runner(
-        prompt,
-        cwd=worktree,
-        schema=StageOutcome.model_json_schema(),
-        system_prompt=system,
-        max_turns=config.max_turns[StageName.schema],
-        transcript=transcript,
-        credential=config.credential,
-        account=account,
-        model=model,
-        resume=None,
-        lean=lean,
-    )
+    try:
+        claude = runner(
+            prompt,
+            cwd=worktree,
+            schema=StageOutcome.model_json_schema(),
+            system_prompt=system,
+            max_turns=config.max_turns[StageName.schema],
+            transcript=transcript,
+            credential=config.credential,
+            account=account,
+            model=model,
+            resume=None,
+            lean=lean,
+        )
+    finally:
+        if pool and account:
+            pool.release(account)
     used = (
         pool.observe(account, claude.rate_limit_info).utilization
         if pool and account and claude.rate_limit_info

@@ -260,6 +260,41 @@ def test_retries_are_bounded_then_the_archive_is_unavailable(
     assert len(srv.seen) == 4
 
 
+def test_a_refused_connection_is_retried_like_an_overload_answer(
+    monkeypatch: pytest.MonkeyPatch, waits: list[float]
+) -> None:
+    """archive.org refusing the connection (2026-12-07) is retried, then bounded."""
+    data = b"ORF\tgene\n"
+    refusals = [2]
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        if str(request.url) == CDX_URL and refusals[0]:
+            refusals[0] -= 1
+            raise httpx.ConnectError("[Errno 111] Connection refused", request=request)
+        if str(request.url) == CDX_URL:
+            return _cdx([[TS, ORIG, "text/plain", "200", "X", "9"]])
+        return _capture(data)
+
+    def factory(**kwargs: Any) -> httpx.Client:
+        return _REAL_CLIENT(transport=httpx.MockTransport(handler), **kwargs)
+
+    monkeypatch.setattr(httpx, "Client", factory)
+    got, _ = wb.retrieve_archived(ORIG)
+    assert got == data
+    assert waits == [10.0, 20.0]
+    assert seen == [CDX_URL] * 3 + [ID_URL]
+    refusals[0] = 10
+    waits.clear()
+    with pytest.raises(
+        wb.ArchiveUnavailableError,
+        match=r"ConnectError: \[Errno 111\] Connection refused after 3 retries",
+    ):
+        wb.retrieve_archived(ORIG)
+    assert waits == [10.0, 20.0, 40.0]
+
+
 def test_other_statuses_are_not_retried(archive: Any, waits: list[float]) -> None:
     archive({CDX_URL: httpx.Response(500)})
     with pytest.raises(httpx.HTTPStatusError):

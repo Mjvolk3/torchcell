@@ -9,7 +9,13 @@ from pathlib import Path
 import pytest
 
 from torchcell.onboarding.config import OcrConfig
-from torchcell.onboarding.paper_ocr import ensure_mirrored, mineru_env, ocr_pdfs
+from torchcell.onboarding.paper_ocr import (
+    GPU_WAIT_PREFIX,
+    ensure_mirrored,
+    mineru_env,
+    ocr_pdfs,
+    slurm_capture,
+)
 from torchcell.onboarding.state import Candidate
 
 CANDIDATE = Candidate(
@@ -57,19 +63,70 @@ def test_capture_is_one_slurm_step_given_the_doi_as_written() -> None:
     assert out == "captured under slurm: /mirror/albertKey2018"
 
 
-def test_a_step_slurm_refuses_or_that_fails_is_reported_not_raised() -> None:
+BUSY = "srun: error: Unable to allocate resources: Requested nodes are busy"
+
+
+def test_a_gpu_not_granted_in_time_is_a_wait_not_a_failed_capture() -> None:
+    """The 2026-12-07 refusal: no card within the wait, so the step never ran."""
     busy = ensure_mirrored(
+        CANDIDATE,
+        OcrConfig(gpu_wait_minutes=45),
+        mirrored=set,
+        capture=lambda doi, config: step(
+            1, err=f"srun: job 8412 queued and waiting for resources\n{BUSY}"
+        ),
+    )
+    assert busy == (
+        f"{GPU_WAIT_PREFIX}none granted within 45 min; tried again next cycle: "
+        f"srun: job 8412 queued and waiting for resources\n{BUSY}"
+    )
+    for refusal in (
+        "srun: error: Unable to allocate resources: Job can not start immediately",
+        "srun: error: Immediate execution impossible, insufficient priority",
+    ):
+
+        def refused(
+            doi: str, config: OcrConfig, err: str = refusal
+        ) -> subprocess.CompletedProcess[str]:
+            return step(1, err=err)
+
+        said = ensure_mirrored(CANDIDATE, OcrConfig(), mirrored=set, capture=refused)
+        assert said.startswith(GPU_WAIT_PREFIX)
+
+
+def test_a_capture_that_ran_and_failed_is_reported_not_raised() -> None:
+    failed = ensure_mirrored(
         CANDIDATE,
         OcrConfig(),
         mirrored=set,
         capture=lambda doi, config: step(
-            1, err="srun: error: Unable to allocate resources: Requested nodes are busy"
+            1, err="Traceback ...\nValueError: no PDF attached to 10.7554/eLife.35471"
         ),
     )
-    assert busy == (
+    assert failed == (
         "not mirrored; slurm capture exited 1: "
-        "srun: error: Unable to allocate resources: Requested nodes are busy"
+        "Traceback ...\nValueError: no PDF attached to 10.7554/eLife.35471"
     )
+    assert not failed.startswith(GPU_WAIT_PREFIX)
+
+
+def test_the_step_queues_for_a_gpu_for_the_configured_wait(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[list[str]] = []
+
+    def run(cmd: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        seen.append(cmd)
+        return step(0, out="/mirror/key\n")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert slurm_capture("10.1/x", OcrConfig()).stdout == "/mirror/key\n"
+    assert slurm_capture("10.1/x", OcrConfig(gpu_wait_minutes=30)).returncode == 0
+    assert [c[:2] for c in seen] == [
+        ["srun", "--immediate=7200"],
+        ["srun", "--immediate=1800"],
+    ]
+    assert "--gres=gpu:1" in seen[0] and seen[0][-1] == "10.1/x"
 
 
 def test_the_step_environment_leaves_the_gpu_choice_to_slurm(

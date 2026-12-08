@@ -113,6 +113,13 @@ class OcrConfig(BaseModel):
         description="Interpreter of the MinerU environment; None uses the "
         "literature subsystem's default ($TORCHCELL_MINERU_PYTHON or its built-in).",
     )
+    gpu_wait_minutes: int = Field(
+        default=120,
+        ge=1,
+        description="How long the paper capture's slurm step may queue for a GPU "
+        "(srun --immediate) before the mirror stage is left pending for the next "
+        "cycle. A busy GPU is a wait, never a block.",
+    )
 
 
 class PipelineConfig(BaseModel):
@@ -150,6 +157,14 @@ class PipelineConfig(BaseModel):
         description="No session starts while the root disk has less free space "
         "than this: slurm writes job scripts there, so a full root fails every "
         "sbatch on the machine.",
+    )
+    min_worktree_free_gb: float = Field(
+        default=10.0,
+        ge=0,
+        description="No session starts, and no candidate worktree is created, while "
+        "the filesystem holding the candidate worktrees (<repo>.worktrees, on /home "
+        "on GilaHyper) has less free space than this: each worktree is a full "
+        "checkout that its sessions build and test in.",
     )
     max_store_gb: float = Field(
         default=100.0,

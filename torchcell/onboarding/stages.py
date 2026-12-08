@@ -1276,8 +1276,8 @@ def check_pr(run: CandidateRun) -> CheckResult:
     """The branch is pushed, clean, and its open pull request follows the template.
 
     Pushed means the pull request's head is the worktree's ``HEAD``: a branch reworked
-    after its pull request was opened (an owner ruling, a send-back) must reach it,
-    or CI and the reviewer read the old commits.
+    after its pull request was opened (an owner ruling, an operator instruction, a
+    send-back) must reach it, or CI and the reviewer read the old commits.
     """
     dirty = in_worktree(run, ["git", "status", "--short"]).stdout.strip()
     if dirty:

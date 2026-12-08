@@ -22,13 +22,29 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from torchcell.onboarding.state import CandidateRun, StageName, now, state_root
+from torchcell.onboarding.state import (
+    CandidateRun,
+    InstructionSource,
+    StageName,
+    now,
+    state_root,
+)
 
 LEDGER_FILENAME = "events.jsonl"
 _LOCK = threading.Lock()
 
+#: ``instruction`` is a stage reopened with an instruction, its source in
+#: ``instruction_source``. ``ruling`` is the same event as written before the source
+#: was recorded (2026-12-07): every such line was headed as an owner ruling, whoever
+#: gave it, so its source is unknown.
 EventKind = Literal[
-    "session", "check", "stage_end", "rate_limited", "no_account", "ruling"
+    "session",
+    "check",
+    "stage_end",
+    "rate_limited",
+    "no_account",
+    "ruling",
+    "instruction",
 ]
 
 
@@ -62,6 +78,7 @@ class Event(BaseModel):
     prompt_sha256: str = ""
     worktree_head: str = ""
     transcript: str = ""
+    instruction_source: InstructionSource | None = None
 
 
 def sha256_text(text: str) -> str:

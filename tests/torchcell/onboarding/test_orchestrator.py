@@ -17,6 +17,7 @@ from torchcell.onboarding import orchestrator, stages, supplements
 from torchcell.onboarding.accounts import AccountBudget, AccountPool
 from torchcell.onboarding.claude import ClaudeResult
 from torchcell.onboarding.config import PipelineConfig
+from torchcell.onboarding.paper_ocr import GPU_WAIT_PREFIX
 from torchcell.onboarding.reocr import request_reocr
 from torchcell.onboarding.run_ledger import read_events
 from torchcell.onboarding.schema_digest import OpenRecord, OpenSymbol
@@ -103,6 +104,7 @@ def context(
         supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
         root_free_gb=lambda: 100.0,
+        worktree_free_gb=lambda: 100.0,
         schema_records=lambda: [],
         evidence=lambda run: "evidence sweep: 0 leads",
         reocr=reocr,
@@ -335,6 +337,7 @@ def test_run_batch_starts_a_candidate_once_it_becomes_resumable_and_then_returns
         supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
         root_free_gb=lambda: 100.0,
+        worktree_free_gb=lambda: 100.0,
         schema_records=lambda: [],
         evidence=lambda run: "evidence sweep: 0 leads",
     )
@@ -417,6 +420,7 @@ def rotation(runner: FakeRunner, used: dict[str, float]) -> orchestrator.Context
         supplements=lambda run, ocr: "",
         free_gb=lambda: 100.0,
         root_free_gb=lambda: 100.0,
+        worktree_free_gb=lambda: 100.0,
         schema_records=lambda: [],
         evidence=lambda run: "evidence sweep: 0 leads",
         accounts=AccountPool(
@@ -500,6 +504,96 @@ def test_no_session_starts_when_the_root_disk_is_nearly_full(
     assert orchestrator.resumable(run) is True
 
 
+def test_no_session_starts_when_the_worktree_disk_is_nearly_full(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages, "STAGES", fake_stages({StageName.mirror: [True], StageName.gate: []})
+    )
+    runner = FakeRunner([])
+    ctx = context(runner)
+    ctx.worktree_free_gb = lambda: 9.46
+    run = orchestrator.advance(make_run(), ctx)
+    gate = run.stages[StageName.gate]
+    assert runner.calls == [] and gate.status is StageStatus.pending
+    assert gate.check_message == (
+        "only 9.5 GB free on the filesystem holding the candidate worktrees, below "
+        "the 10 GB floor (min_worktree_free_gb)"
+    )
+    assert orchestrator.resumable(run) is True
+    assert [e.message for e in read_events() if e.kind == "no_account"] == [
+        gate.check_message
+    ]
+
+
+def test_no_worktree_is_created_below_the_worktree_floor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    created: list[Path] = []
+
+    def create(candidate: Candidate, repo: Path) -> Path:
+        created.append(repo)
+        return repo / candidate.branch
+
+    monkeypatch.setattr(orchestrator, "create_worktree", create)
+    repo = tmp_path / "torchcell"
+    asked: list[Path] = []
+
+    def free(path: Path) -> float:
+        asked.append(path)
+        return 4.0
+
+    candidate = make_run().candidate
+    with pytest.raises(
+        orchestrator.WorktreeSpaceError,
+        match=r"only 4\.0 GB free on the filesystem holding the candidate worktrees, "
+        r"below the 10 GB floor",
+    ):
+        orchestrator.init_run(candidate, repo, min_free_gb=10.0, free_gb=free)
+    assert asked == [tmp_path / "torchcell.worktrees"] and created == []
+    assert not (tmp_path / "torchcell-onboarding").exists()
+    run = orchestrator.init_run(
+        candidate, repo, min_free_gb=10.0, free_gb=lambda path: 50.0
+    )
+    assert created == [repo] and run.worktree == str(repo / candidate.branch)
+    assert load_run("albert2018").worktree == run.worktree
+
+
+def test_a_session_holds_its_account_in_flight_until_it_ends(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        fake_stages({StageName.mirror: [True], StageName.gate: [True]}),
+    )
+    during: list[dict[str, int]] = []
+
+    class Watching(FakeRunner):
+        def __call__(self, prompt: str, **kwargs: Any) -> ClaudeResult:
+            assert ctx.accounts is not None
+            during.append(dict(ctx.accounts.in_flight))
+            return super().__call__(prompt, **kwargs)
+
+    ctx = rotation(Watching([result(DONE)]), {"A": 0.1, "B": 0.1})
+    orchestrator.advance(make_run(), ctx)
+    assert ctx.accounts is not None
+    assert during == [{"A": 1, "B": 0}]
+    assert ctx.accounts.in_flight == {"A": 0, "B": 0}
+
+    class Crashing(FakeRunner):
+        def __call__(self, prompt: str, **kwargs: Any) -> ClaudeResult:
+            raise OSError("claude binary vanished")
+
+    monkeypatch.setattr(
+        stages, "STAGES", fake_stages({StageName.mirror: [True], StageName.gate: []})
+    )
+    ctx = rotation(Crashing([]), {"A": 0.1, "B": 0.1})
+    with pytest.raises(OSError, match="claude binary vanished"):
+        orchestrator.advance(make_run(), ctx)
+    assert ctx.accounts is not None and ctx.accounts.in_flight == {"A": 0, "B": 0}
+
+
 def test_a_check_that_raises_fails_the_stage_and_not_the_batch(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -548,6 +642,31 @@ def test_a_code_check_that_waits_leaves_the_stage_pending_not_blocked(
     )
     assert orchestrator.resumable(run) is True
     monkeypatch.setattr(stages, "STAGES", (waiting_check(False),))
+    assert orchestrator.advance(run, ctx).stages[StageName.mirror].status is (
+        StageStatus.blocked
+    )
+
+
+def test_a_paper_waiting_for_a_gpu_leaves_the_mirror_pending_not_blocked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only a capture that ran and failed blocks the mirror; a busy GPU waits."""
+    monkeypatch.setattr(stages, "STAGES", (waiting_check(False),))
+    ctx = context(FakeRunner([]))
+    ctx.ensure_mirrored = lambda candidate, ocr: (
+        f"{GPU_WAIT_PREFIX}none granted within 120 min; tried again next cycle: busy"
+    )
+    run = orchestrator.advance(make_run(), ctx)
+    mirror = run.stages[StageName.mirror]
+    assert mirror.status is StageStatus.pending
+    assert mirror.check_message == (
+        f"OCR running in slurm job 7 ({GPU_WAIT_PREFIX}none granted within 120 min; "
+        "tried again next cycle: busy)"
+    )
+    assert orchestrator.resumable(run) is True
+    ctx.ensure_mirrored = lambda candidate, ocr: (
+        "not mirrored; slurm capture exited 1: ValueError: no PDF"
+    )
     assert orchestrator.advance(run, ctx).stages[StageName.mirror].status is (
         StageStatus.blocked
     )
@@ -1093,7 +1212,7 @@ def test_a_reocr_job_that_wrote_nothing_blocks_its_stage_once(
     assert len(runner.calls) == 1
 
 
-# -- Owner rulings -------------------------------------------------------------
+# -- Owner rulings and operator instructions ------------------------------------
 
 
 RULING = "Store the 12 control wells as their own records.\nUse the existing leaf."
@@ -1119,7 +1238,9 @@ def ruled_run() -> CandidateRun:
 
 def test_an_owner_ruling_reopens_its_stage_and_resets_every_later_one() -> None:
     run = ruled_run()
-    reset = orchestrator.owner_ruling(run, StageName.loader, RULING)
+    reset = orchestrator.reopen_with_instruction(
+        run, StageName.loader, RULING, source="owner"
+    )
     assert reset == [
         StageName.schema,
         StageName.register,
@@ -1135,6 +1256,9 @@ def test_an_owner_ruling_reopens_its_stage_and_resets_every_later_one() -> None:
         None,
     )
     assert loader.instruction == f"{orchestrator.OWNER_RULING}\n\n{RULING}"
+    assert (
+        loader.check_message == f"reopened by an owner ruling at {loader.reopened_at}"
+    )
     assert loader.outcome is not None and loader.reopened_at is not None
     for name in reset:
         record = run.stages[name]
@@ -1156,9 +1280,40 @@ def test_an_owner_ruling_reopens_its_stage_and_resets_every_later_one() -> None:
 
 def test_a_ruling_needs_a_model_stage_and_some_text() -> None:
     with pytest.raises(ValueError, match="mirror is a code stage"):
-        orchestrator.owner_ruling(ruled_run(), StageName.mirror, RULING)
-    with pytest.raises(ValueError, match="the ruling is empty"):
-        orchestrator.owner_ruling(ruled_run(), StageName.loader, "  \n")
+        orchestrator.reopen_with_instruction(
+            ruled_run(), StageName.mirror, RULING, source="owner"
+        )
+    with pytest.raises(ValueError, match="the instruction is empty"):
+        orchestrator.reopen_with_instruction(
+            ruled_run(), StageName.loader, "  \n", source="operator"
+        )
+
+
+def test_an_operator_instruction_is_never_headed_as_an_owner_ruling(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = [StageName.mirror, StageName.gate, StageName.loader, StageName.review]
+    monkeypatch.setattr(stages, "STAGES", fake_stages({n: [True] for n in names}))
+    run = ruled_run()
+    reset = orchestrator.reopen_with_instruction(
+        run, StageName.loader, RULING, source="operator"
+    )
+    assert reset[0] is StageName.schema and len(reset) == 6
+    loader = run.stages[StageName.loader]
+    assert loader.instruction == f"{orchestrator.OPERATOR_INSTRUCTION}\n\n{RULING}"
+    assert loader.check_message == (
+        "reopened by an operator instruction (not an owner ruling) at "
+        f"{loader.reopened_at}"
+    )
+    runner = FakeRunner([result(DONE, session="s-loader"), result(DONE, session="s2")])
+    orchestrator.advance(run, context(runner))
+    prompt = runner.calls[0]["prompt"]
+    assert prompt.endswith(f"\n\n{orchestrator.OPERATOR_INSTRUCTION}\n\n{RULING}")
+    assert orchestrator.OPERATOR_INSTRUCTION.startswith(
+        "OPERATOR INSTRUCTION (not an owner ruling)."
+    )
+    assert orchestrator.OWNER_RULING not in prompt
+    assert "A later stage sent this stage back" not in prompt
 
 
 def test_the_ruled_stage_runs_fresh_with_the_ruling_and_the_rest_follow(
@@ -1167,7 +1322,7 @@ def test_the_ruled_stage_runs_fresh_with_the_ruling_and_the_rest_follow(
     names = [StageName.mirror, StageName.gate, StageName.loader, StageName.review]
     monkeypatch.setattr(stages, "STAGES", fake_stages({n: [True] for n in names}))
     run = ruled_run()
-    orchestrator.owner_ruling(run, StageName.loader, RULING)
+    orchestrator.reopen_with_instruction(run, StageName.loader, RULING, source="owner")
     runner = FakeRunner([result(DONE, session="s-loader"), result(DONE, session="s2")])
     run = orchestrator.advance(run, context(runner))
     assert len(runner.calls) == 2
@@ -1187,7 +1342,7 @@ def test_a_ruled_stage_that_does_not_pass_keeps_its_ruling(
     checks = {StageName.mirror: [True], StageName.loader: [False, False, False]}
     monkeypatch.setattr(stages, "STAGES", fake_stages(checks))
     run = ruled_run()
-    orchestrator.owner_ruling(run, StageName.loader, RULING)
+    orchestrator.reopen_with_instruction(run, StageName.loader, RULING, source="owner")
     runner = FakeRunner([result(DONE)] * 3)
     run = orchestrator.advance(run, context(runner))
     loader = run.stages[StageName.loader]

@@ -41,8 +41,9 @@ Steps:
 The archive answered "Temporarily Offline" or 504 on about a third of CDX calls on
 2026-12-07. :class:`ArchivePacing` spaces requests (one second apart) and retries
 only those answers (HTTP 503, 504, and an archive HTML page reading "Temporarily
-Offline" that carries no ``Memento-Datetime``) a bounded number of times with doubling
-waits, then raises :class:`ArchiveUnavailableError`. It is the same request again,
+Offline" that carries no ``Memento-Datetime``), and a refused connection
+(``httpx.ConnectError``), a bounded number of times with doubling waits, then raises
+:class:`ArchiveUnavailableError`. It is the same request again,
 later; it never turns to another source.
 
 :func:`list_prefix` lists, instead of one URL's captures, every URL under a prefix
@@ -84,6 +85,10 @@ ARCHIVE_UA = "torchcell-literature"
 R_INTERNET_ARCHIVE = "torchcell.literature.retrieve.internet_archive"
 #: Statuses the archive answers when it is overloaded, retried by :class:`ArchivePacing`.
 TRANSIENT_STATUS = frozenset({503, 504})
+#: Errors raised instead of an answer that the same request may clear later, retried
+#: by :class:`ArchivePacing` like :data:`TRANSIENT_STATUS`: archive.org refused the
+#: connection outright on 2026-12-07.
+TRANSIENT_ERRORS: tuple[type[httpx.HTTPError], ...] = (httpx.ConnectError,)
 OFFLINE_MARKER = b"Temporarily Offline"
 ARCHIVE_INTERVAL_S = 1.0
 ARCHIVE_RETRIES = 4
@@ -121,7 +126,7 @@ HTML_SUFFIXES = frozenset({".html", ".htm", ".shtml", ".php", ".asp", ".aspx", "
 
 
 class ArchiveUnavailableError(RuntimeError):
-    """The archive kept answering 503/504/"Temporarily Offline" after every retry."""
+    """The archive kept answering 503/504/"Temporarily Offline" or refusing to connect."""
 
 
 class NoSnapshotError(LookupError):
@@ -279,9 +284,10 @@ class ArchivePacing:
     """Spaces requests to the archive and retries its transient overload answers.
 
     Requests go out one at a time, at least ``interval_s`` apart. An answer
-    :func:`is_transient` judges transient is retried after ``backoff_s`` doubling per
-    retry; after ``retries`` retries :class:`ArchiveUnavailableError` is raised. Every
-    other answer is returned to the caller as it came.
+    :func:`is_transient` judges transient, or an error in :data:`TRANSIENT_ERRORS`, is
+    retried after ``backoff_s`` doubling per retry; after ``retries`` retries
+    :class:`ArchiveUnavailableError` is raised. Every other answer is returned to the
+    caller as it came, and every other error is raised as it came.
     """
 
     def __init__(
@@ -314,17 +320,19 @@ class ArchivePacing:
         with self._lock:
             for retry in range(self.retries + 1):
                 self._space()
-                resp = client.get(
-                    url, headers={"User-Agent": ARCHIVE_UA}, follow_redirects=False
-                )
-                if not is_transient(resp):
-                    return resp
+                try:
+                    resp = client.get(
+                        url, headers={"User-Agent": ARCHIVE_UA}, follow_redirects=False
+                    )
+                except TRANSIENT_ERRORS as error:
+                    why = f"{type(error).__name__}: {error}"
+                else:
+                    if not is_transient(resp):
+                        return resp
+                    why = f"HTTP {resp.status_code} (archive overloaded)"
                 if retry < self.retries:
                     self.sleep(self.backoff_s * 2.0**retry)
-        raise ArchiveUnavailableError(
-            f"{url}: HTTP {resp.status_code} (archive overloaded) after "
-            f"{self.retries} retries"
-        )
+        raise ArchiveUnavailableError(f"{url}: {why} after {self.retries} retries")
 
 
 #: The archive, shared by every request in the process.

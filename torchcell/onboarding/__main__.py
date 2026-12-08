@@ -12,7 +12,7 @@
         --page 2 --lost-value "..." [--mode ocr] [--dpi 300] [--stage review]
     python -m torchcell.onboarding retry  [--slug s] [--tag needs-genome]
     python -m torchcell.onboarding retry  --slug lee2014 --stage loader \
-        (--instruction "..." | --instruction-file ruling.md)
+        --source owner|operator (--instruction "..." | --instruction-file ruling.md)
     python -m torchcell.onboarding status
     python -m torchcell.onboarding report
     python -m torchcell.onboarding register --slug albert2018 [--check]
@@ -31,11 +31,15 @@ at a JSON ``PipelineConfig``.
 (the state record's, or ``--worktree`` with ``--dataset-class``); ``--resolve`` runs
 inside a rebase that stopped on a conflict and rewrites each conflicted registry
 file whose change is only registry insertions, so the lander does not hand-resolve.
-``retry`` reopens each blocked or failed next stage; with ``--stage`` and a ruling
-(``--instruction`` or ``--instruction-file``) it reopens THAT stage of one candidate
-to carry out an owner ruling and resets every later stage to pending, so the branch
-flows through schema grounding, register, build, review, pr and ci again. The ruling
-is written to the ledger and commented on the tracking issue.
+``retry`` reopens each blocked or failed next stage; with ``--stage`` and an
+instruction (``--instruction`` or ``--instruction-file``) it reopens THAT stage of one
+candidate to carry the instruction out and resets every later stage to pending, so
+the branch flows through schema grounding, register, build, review, pr and ci again.
+``--source`` is required with an instruction and has no default: ``owner`` for the
+dataset owner's ruling, ``operator`` for an instruction from whoever drives the
+pipeline (a person or an agent), which is never presented as an owner ruling. The
+instruction and its source are written to the ledger, shown to the stage session
+under the source's head, and commented on the tracking issue under its own header.
 ``schema-grounding`` compares what a branch adds to ``schema.py`` with the whole main
 schema and the open pull requests' additions and prints the neighbor and difference
 tables; without ``--compare-only`` it then runs the grounding review session on the
@@ -73,19 +77,21 @@ from torchcell.onboarding.issues import (
     Status,
     ensure_labels,
     gh,
-    post_ruling,
+    post_instruction,
     status_of,
     sync_issue,
 )
 from torchcell.onboarding.orchestrator import (
+    INSTRUCTION_NAMES,
     PIPELINE_CHECKOUT,
     Context,
+    WorktreeSpaceError,
     advance_locked,
     ground_worktree,
     init_run,
     main_repo,
-    owner_ruling,
     recapture_supplements,
+    reopen_with_instruction,
     run_batch,
     worktree_head,
 )
@@ -105,6 +111,7 @@ from torchcell.onboarding.stages import capture_missing, ci_checks, mirror_root
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
+    InstructionSource,
     ReocrRequest,
     StageName,
     StageStatus,
@@ -197,19 +204,21 @@ def reocr_command(
         )
 
 
-def ruling_command(
+def instruction_command(
     slug: str,
     stage: StageName,
-    ruling: str,
+    text: str,
+    source: InstructionSource,
     *,
     run_gh: Gh = gh,
     pipeline: tuple[str, bool] | None = None,
 ) -> str | None:
-    """Reopen one stage of one candidate to carry out an owner ruling.
+    """Reopen one stage of one candidate to carry out an instruction from ``source``.
 
     Holds the candidate's lock, as a batch does; returns None when another process
-    holds it. The ruling goes to :func:`owner_ruling`, then to the ledger (one
-    ``ruling`` event with the full text) and to the tracking issue (one comment).
+    holds it. The instruction goes to :func:`reopen_with_instruction`, then to the
+    ledger (one ``instruction`` event with the full text and its source) and to the
+    tracking issue (one comment headed by the source).
     """
     lock = run_dir(slug) / "run.lock"
     with lock.open("w") as handle:
@@ -218,21 +227,22 @@ def ruling_command(
         except BlockingIOError:
             return None
         run = load_run(slug)
-        reset = owner_ruling(run, stage, ruling)
+        reset = reopen_with_instruction(run, stage, text, source=source)
         save_run(run)
         commit, dirty = pipeline or git_head(PIPELINE_CHECKOUT)
         append_event(
-            new_event(f"{now()}-{commit[:8]}", slug, stage, "ruling").model_copy(
+            new_event(f"{now()}-{commit[:8]}", slug, stage, "instruction").model_copy(
                 update={
                     "status": "reopened",
-                    "message": ruling.strip(),
+                    "message": text.strip(),
+                    "instruction_source": source,
                     "pipeline_commit": commit,
                     "pipeline_dirty": dirty,
                     "worktree_head": worktree_head(run),
                 }
             )
         )
-        commented = post_ruling(run, stage, ruling.strip(), reset, run_gh)
+        commented = post_instruction(run, stage, text.strip(), reset, source, run_gh)
         waiting = [
             n
             for n in StageName
@@ -240,7 +250,7 @@ def ruling_command(
             and run.stages[n].status is not StageStatus.passed
         ]
         return (
-            f"{stage} reopened with the owner ruling; reset {len(reset)} later "
+            f"{stage} reopened with {INSTRUCTION_NAMES[source]}; reset {len(reset)} later "
             f"stage(s): {', '.join(reset) or 'none'}; ledger event written; issue: "
             f"{commented}"
             + (
@@ -333,12 +343,23 @@ def main() -> None:
         "--stage",
         type=StageName,
         default=None,
-        help="with a ruling: the stage to reopen for one --slug",
+        help="with an instruction: the stage to reopen for one --slug",
     )
-    ruling = p_retry.add_mutually_exclusive_group()
-    ruling.add_argument("--instruction", default=None, help="the owner ruling's text")
-    ruling.add_argument(
-        "--instruction-file", type=Path, default=None, help="a file holding the ruling"
+    p_retry.add_argument(
+        "--source",
+        choices=("owner", "operator"),
+        default=None,
+        help="who gave the instruction (required with one, no default): owner = "
+        "the dataset owner's ruling; operator = whoever drives the pipeline, "
+        "never presented as an owner ruling",
+    )
+    given = p_retry.add_mutually_exclusive_group()
+    given.add_argument("--instruction", default=None, help="the instruction's text")
+    given.add_argument(
+        "--instruction-file",
+        type=Path,
+        default=None,
+        help="a file holding the instruction",
     )
     p_ocr = sub.add_parser("ocr", help="batch MinerU OCR over PDFs")
     p_ocr.add_argument("pdfs", type=Path, nargs="*", help="PDF files or directories")
@@ -415,7 +436,13 @@ def main() -> None:
             if (run_dir(candidate.slug) / "state.json").exists():
                 print(f"{candidate.slug}: already initialized")
                 continue
-            print(status_line(init_run(candidate, repo)))
+            try:
+                created = init_run(
+                    candidate, repo, min_free_gb=config.min_worktree_free_gb
+                )
+            except WorktreeSpaceError as error:
+                raise SystemExit(f"{candidate.slug}: not initialized; {error}")
+            print(status_line(created))
     elif args.command == "run":
         ctx = Context(config)
         run = advance_locked(args.slug, ctx, until=args.until)
@@ -443,19 +470,29 @@ def main() -> None:
             said = recapture_supplements(candidate.slug, ctx)
             print(f"{candidate.slug}: {said or 'held by another process'}", flush=True)
     elif args.command == "retry" and (
-        args.stage or args.instruction is not None or args.instruction_file
+        args.stage
+        or args.instruction is not None
+        or args.instruction_file
+        or args.source
     ):
         text = (
             args.instruction_file.read_text()
             if args.instruction_file
             else args.instruction
         )
-        if args.stage is None or text is None or len(args.slug or []) != 1 or args.tag:
+        if (
+            args.stage is None
+            or text is None
+            or args.source is None
+            or len(args.slug or []) != 1
+            or args.tag
+        ):
             raise SystemExit(
-                "a ruling needs exactly one --slug, --stage and --instruction or "
-                "--instruction-file, and no --tag"
+                "an instruction needs exactly one --slug, --stage, --source "
+                "(owner or operator) and --instruction or --instruction-file, and "
+                "no --tag"
             )
-        said = ruling_command(args.slug[0], args.stage, text)
+        said = instruction_command(args.slug[0], args.stage, text, args.source)
         print(f"{args.slug[0]}: {said or 'held by another process'}", flush=True)
     elif args.command == "retry":
         for run in all_runs():

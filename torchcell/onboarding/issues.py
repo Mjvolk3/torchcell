@@ -23,6 +23,7 @@ from pydantic import BaseModel
 from torchcell.onboarding.run_ledger import sha256_text
 from torchcell.onboarding.state import (
     CandidateRun,
+    InstructionSource,
     StageName,
     StageStatus,
     StatusTag,
@@ -183,28 +184,39 @@ def sync_issue(run: CandidateRun, status: Status, run_gh: Gh = gh) -> str:
     return f"{action} #{run.issue}"
 
 
-def post_ruling(
+#: The comment header for each instruction source; an operator's instruction is
+#: never presented as the owner's ruling.
+INSTRUCTION_HEADERS: dict[InstructionSource, str] = {
+    "owner": "**Owner ruling**",
+    "operator": "**Operator instruction (not an owner ruling)**",
+}
+
+
+def post_instruction(
     run: CandidateRun,
     stage: StageName,
-    ruling: str,
+    text: str,
     reset: list[StageName],
+    source: InstructionSource,
     run_gh: Gh = gh,
 ) -> str:
-    """Comment an owner ruling on the dataset's tracking issue; return what was done.
+    """Comment a reopening instruction on the dataset's tracking issue.
 
-    The comment quotes the ruling verbatim and names the stage it reopened and the
-    stages it reset, so the issue keeps the audit trail beside the status comments.
-    The issue's status signature is left alone: the next ``issues`` sync posts the
-    status the reopened stage now has.
+    The comment is headed by who gave it (:data:`INSTRUCTION_HEADERS`), quotes the
+    text verbatim and names the stage it reopened and the stages it reset, so the
+    issue keeps the audit trail beside the status comments. The issue's status
+    signature is left alone: the next ``issues`` sync posts the status the reopened
+    stage now has. Returns what was done.
     """
     if run.issue is None:
         run.issue = find_issue(run, run_gh)
     if run.issue is None:
         return "no tracking issue yet"
-    quoted = "\n".join(f"> {line}" if line else ">" for line in ruling.splitlines())
+    quoted = "\n".join(f"> {line}" if line else ">" for line in text.splitlines())
+    what = "ruling" if source == "owner" else "instruction"
     body = (
-        f"**Owner ruling** for stage `{stage}`:\n\n{quoted}\n\n"
-        f"The `{stage}` stage is reopened with this ruling as its instruction"
+        f"{INSTRUCTION_HEADERS[source]} for stage `{stage}`:\n\n{quoted}\n\n"
+        f"The `{stage}` stage is reopened with this {what} as its instruction"
         + (
             f"; {', '.join(f'`{n}`' for n in reset)} are reset to pending, so the "
             "branch is reworked and its pull request updated."

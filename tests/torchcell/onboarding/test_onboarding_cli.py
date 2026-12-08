@@ -12,10 +12,10 @@ import pytest
 from torchcell.onboarding import __main__ as cli
 from torchcell.onboarding import reocr
 from torchcell.onboarding.__main__ import (
+    instruction_command,
     read_batch,
     reocr_command,
     reopen,
-    ruling_command,
     status_line,
 )
 from torchcell.onboarding.config import OcrConfig, PipelineConfig
@@ -246,11 +246,16 @@ def test_a_ruling_reopens_the_named_stage_logs_it_and_comments_on_the_issue(
     passed_run(tmp_path)
     gh = FakeGh()
     ruling = "Use the existing FitnessExperiment.\n\nDrop the new leaf."
-    said = ruling_command(
-        "lee2014", StageName.loader, ruling, run_gh=gh, pipeline=("abc123def", False)
+    said = instruction_command(
+        "lee2014",
+        StageName.loader,
+        ruling,
+        "owner",
+        run_gh=gh,
+        pipeline=("abc123def", False),
     )
     assert said == (
-        "loader reopened with the owner ruling; reset 6 later stage(s): schema, "
+        "loader reopened with an owner ruling; reset 6 later stage(s): schema, "
         "register, build, review, pr, ci; ledger event written; issue: commented on "
         "#1400"
     )
@@ -262,13 +267,14 @@ def test_a_ruling_reopens_the_named_stage_logs_it_and_comments_on_the_issue(
         run.stages[n].status is StageStatus.pending
         for n in list(StageName)[list(StageName).index(StageName.loader) :]
     )
-    events = [e for e in read_events() if e.kind == "ruling"]
+    events = [e for e in read_events() if e.kind == "instruction"]
     assert len(events) == 1
-    assert (events[0].slug, events[0].stage, events[0].message) == (
-        "lee2014",
-        "loader",
-        ruling,
-    )
+    assert (
+        events[0].slug,
+        events[0].stage,
+        events[0].message,
+        events[0].instruction_source,
+    ) == ("lee2014", "loader", ruling, "owner")
     assert events[0].pipeline_commit == "abc123def"
     assert gh.calls == [
         [
@@ -285,21 +291,49 @@ def test_a_ruling_reopens_the_named_stage_logs_it_and_comments_on_the_issue(
     ]
 
 
+def test_an_operator_instruction_is_labeled_as_one_everywhere(tmp_path: Path) -> None:
+    """The issue, the ledger, the log line and the session see an operator, not the
+    owner.
+    """
+    passed_run(tmp_path)
+    gh = FakeGh()
+    text = "Re-read Table S2 and store the 12 control wells."
+    said = instruction_command(
+        "lee2014", StageName.loader, text, "operator", run_gh=gh, pipeline=("a", False)
+    )
+    assert said is not None and said.startswith(
+        "loader reopened with an operator instruction (not an owner ruling); reset 6 "
+    )
+    assert "owner ruling;" not in said
+    (event,) = [e for e in read_events() if e.kind == "instruction"]
+    assert (event.instruction_source, event.message) == ("operator", text)
+    assert gh.calls[0][-1] == (
+        "**Operator instruction (not an owner ruling)** for stage `loader`:\n\n"
+        "> Re-read Table S2 and store the 12 control wells.\n\n"
+        "The `loader` stage is reopened with this instruction as its instruction; "
+        "`schema`, `register`, `build`, `review`, `pr`, `ci` are reset to "
+        "pending, so the branch is reworked and its pull request updated."
+    )
+    loader = load_run("lee2014").stages[StageName.loader]
+    assert loader.instruction.startswith("OPERATOR INSTRUCTION (not an owner ruling).")
+    assert "OWNER RULING" not in loader.instruction
+
+
 def test_a_ruling_without_an_issue_finds_it_or_says_none_exists(tmp_path: Path) -> None:
     run = passed_run(tmp_path)
     run.issue = None
     save_run(run)
     gh = FakeGh([{"number": 77, "title": "Onboarding: Lee 2014"}])
-    said = ruling_command(
-        "lee2014", StageName.ci, "x", run_gh=gh, pipeline=("abc", False)
+    said = instruction_command(
+        "lee2014", StageName.ci, "x", "owner", run_gh=gh, pipeline=("abc", False)
     )
     assert said is not None and said.endswith("issue: commented on #77")
     assert load_run("lee2014").issue == 77
     run = load_run("lee2014")
     run.issue = None
     save_run(run)
-    said = ruling_command(
-        "lee2014", StageName.ci, "x", run_gh=FakeGh(), pipeline=("abc", False)
+    said = instruction_command(
+        "lee2014", StageName.ci, "x", "owner", run_gh=FakeGh(), pipeline=("abc", False)
     )
     assert said is not None and said.endswith("issue: no tracking issue yet")
 
@@ -308,8 +342,13 @@ def test_a_ruling_waits_on_an_earlier_stage_that_has_not_passed(tmp_path: Path) 
     run = passed_run(tmp_path)
     run.stages[StageName.gate].status = StageStatus.blocked
     save_run(run)
-    said = ruling_command(
-        "lee2014", StageName.review, "x", run_gh=FakeGh(), pipeline=("abc", False)
+    said = instruction_command(
+        "lee2014",
+        StageName.review,
+        "x",
+        "operator",
+        run_gh=FakeGh(),
+        pipeline=("abc", False),
     )
     assert said is not None and said.endswith("; runs after gate, which has not passed")
 
@@ -319,8 +358,13 @@ def test_a_ruling_on_a_held_candidate_changes_nothing(tmp_path: Path) -> None:
     with (run_dir("lee2014") / "run.lock").open("w") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         assert (
-            ruling_command(
-                "lee2014", StageName.loader, "x", run_gh=FakeGh(), pipeline=("a", False)
+            instruction_command(
+                "lee2014",
+                StageName.loader,
+                "x",
+                "owner",
+                run_gh=FakeGh(),
+                pipeline=("a", False),
             )
             is None
         )
@@ -330,27 +374,44 @@ def test_a_ruling_on_a_held_candidate_changes_nothing(tmp_path: Path) -> None:
 def test_retry_reads_the_ruling_file_and_refuses_an_incomplete_ruling(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    seen: list[tuple[str, StageName, str]] = []
+    seen: list[tuple[str, StageName, str, str]] = []
 
-    def fake(slug: str, stage: StageName, ruling: str) -> str:
-        seen.append((slug, stage, ruling))
+    def fake(slug: str, stage: StageName, text: str, source: str) -> str:
+        seen.append((slug, stage, text, source))
         return "ok"
 
-    monkeypatch.setattr(cli, "ruling_command", fake)
+    monkeypatch.setattr(cli, "instruction_command", fake)
     ruling = tmp_path / "ruling.md"
     ruling.write_text("Rework the loader.\n")
     argv = ["x", "retry", "--slug", "lee2014", "--stage", "loader"]
-    monkeypatch.setattr("sys.argv", [*argv, "--instruction-file", str(ruling)])
+    monkeypatch.setattr(
+        "sys.argv", [*argv, "--source", "owner", "--instruction-file", str(ruling)]
+    )
     cli.main()
-    assert seen == [("lee2014", StageName.loader, "Rework the loader.\n")]
-    assert capsys.readouterr().out == "lee2014: ok\n"
+    monkeypatch.setattr(
+        "sys.argv", [*argv, "--source", "operator", "--instruction", "Re-read S2"]
+    )
+    cli.main()
+    assert seen == [
+        ("lee2014", StageName.loader, "Rework the loader.\n", "owner"),
+        ("lee2014", StageName.loader, "Re-read S2", "operator"),
+    ]
+    assert capsys.readouterr().out == "lee2014: ok\nlee2014: ok\n"
     for bad in (
         argv,
-        ["x", "retry", "--slug", "lee2014", "--instruction", "y"],
-        [*argv, "--slug", "other", "--instruction", "y"],
-        [*argv, "--tag", "needs-genome", "--instruction", "y"],
+        [*argv, "--instruction", "y"],
+        [*argv, "--source", "owner"],
+        ["x", "retry", "--slug", "lee2014", "--source", "owner", "--instruction", "y"],
+        [*argv, "--slug", "other", "--source", "owner", "--instruction", "y"],
+        [*argv, "--tag", "needs-genome", "--source", "owner", "--instruction", "y"],
     ):
         monkeypatch.setattr("sys.argv", bad)
-        with pytest.raises(SystemExit, match="a ruling needs exactly one --slug"):
+        with pytest.raises(
+            SystemExit,
+            match="an instruction needs exactly one --slug, --stage, --source",
+        ):
             cli.main()
-    assert len(seen) == 1
+    monkeypatch.setattr("sys.argv", [*argv, "--source", "agent", "--instruction", "y"])
+    with pytest.raises(SystemExit):
+        cli.main()
+    assert len(seen) == 2

@@ -83,6 +83,11 @@ class ReocrRequest(BaseModel):
     )
 
 
+#: Who gave the instruction a stage was reopened with (``retry --stage --source``):
+#: ``owner`` is the dataset owner's ruling; ``operator`` is the person or agent
+#: driving the pipeline, whose instruction is not an owner ruling.
+InstructionSource = Literal["owner", "operator"]
+
 SchemaDecisionKind = Literal[
     "reuse_existing", "expand_existing", "new_justified", "needs_owner"
 ]

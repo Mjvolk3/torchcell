@@ -5,12 +5,18 @@
 """Rotate stage sessions over several subscription accounts, each to its budget.
 
 Each account has a cap on how much of its plan the pipeline may use. A session
-goes to the first account, in config order, whose last observed usage is below
-its cap, so the early accounts are spent before a later one is touched and the
-last can be held at, say, half. Usage is the fraction every subscription
-session reports about its own plan (``rate_limit_info``); an account that has
-not been observed, or whose window has reset since, is polled once with a
-one-turn session. When every account is at its cap no session is launched.
+goes to an account whose last observed usage is below its cap: among those, the
+one with the fewest of this pool's sessions in flight, and on a tie the first in
+config order. One batch therefore spreads its concurrent sessions over every
+account with room, and an account that reaches its cap (the last can be held at,
+say, half) takes no new session. Usage is the fraction every subscription session
+reports about its own plan (``rate_limit_info``); an account that has not been
+observed, or whose window has reset since, is polled once with a one-turn
+session. When every account is at its cap no session is launched.
+
+:meth:`AccountPool.pick` counts the session it hands out as in flight until
+:meth:`AccountPool.release` is called for it, so the caller releases the account
+when the session ends, whatever way it ends.
 
 Usage is only observed when a session ends, so a long session can carry an
 account past its cap; the cap bounds when a session may start, not where it
@@ -93,7 +99,10 @@ class AccountPool:
         self.clock = clock
         self.path = path or state_root() / ACCOUNTS_FILENAME
         self.usage: dict[str, AccountUsage] = {}
+        self.in_flight: dict[str, int] = {b.name: 0 for b in budgets}
         self._lock = threading.Lock()
+        # Held across a whole pick, so two workers never both see an account idle.
+        self._pick_lock = threading.Lock()
 
     def observe(self, name: str, info: dict[str, Any]) -> AccountUsage:
         """Record the usage a session on ``name`` reported; write the snapshot."""
@@ -118,11 +127,29 @@ class AccountPool:
         return self.observe(name, self.poll(name))
 
     def pick(self) -> str | None:
-        """The first account below its cap, or None when all are at their caps."""
-        for budget in self.budgets:
-            if self.current(budget.name).utilization < budget.max_utilization:
-                return budget.name
-        return None
+        """The account for the next session, counted in flight; None when all are capped.
+
+        Accounts are tried by fewest sessions in flight, then config order, and the
+        first below its cap is taken; an account is polled only when it is tried.
+        """
+        with self._pick_lock:
+            order = sorted(
+                range(len(self.budgets)),
+                key=lambda i: (self.in_flight[self.budgets[i].name], i),
+            )
+            for i in order:
+                budget = self.budgets[i]
+                if self.current(budget.name).utilization < budget.max_utilization:
+                    self.in_flight[budget.name] += 1
+                    return budget.name
+            return None
+
+    def release(self, name: str) -> None:
+        """A session :meth:`pick` handed out on ``name`` has ended."""
+        with self._pick_lock:
+            if self.in_flight[name] == 0:
+                raise ValueError(f"account {name} has no session in flight to release")
+            self.in_flight[name] -= 1
 
     def lines(self) -> list[str]:
         """One printable line per account: usage against its cap."""

@@ -8,9 +8,13 @@ The mirror stage calls :func:`ensure_mirrored` before its check: a paper already
 captured is left alone; otherwise the capture and its MinerU OCR run as one
 ``srun --gres=gpu:1`` step, one paper at a time across every pipeline process (a
 file lock). Slurm chooses the card, because the free card changes whenever a
-training job hands over; when no card is granted within :data:`IMMEDIATE_S`
-seconds the candidate waits for the next cycle. :func:`ocr_pdfs` runs MinerU over
-any list of PDFs and refuses to start outside a slurm allocation.
+training job hands over. The step queues for a card for up to
+``ocr.gpu_wait_minutes`` (``srun --immediate``); when none is granted in that time
+the result starts with :data:`GPU_WAIT_PREFIX` and the mirror stage stays pending
+for the next cycle instead of blocking. Only a step that ran and failed is a failed
+capture. Four papers were blocked on 2026-12-07 by the 120 s wait this replaced,
+while training jobs held the cards. :func:`ocr_pdfs` runs MinerU over any list of
+PDFs and refuses to start outside a slurm allocation.
 
 Every OCR run writes ``<stem>_ocr_provenance.json`` beside its markdown with the
 MinerU version, DPI, arguments and the PDF's sha256
@@ -34,8 +38,18 @@ from torchcell.onboarding.state import Candidate, state_root
 
 REPO = Path(__file__).parents[2]
 LOCK_FILENAME = "ocr.lock"
-#: Seconds ``srun`` may wait for a GPU before the candidate is left for next cycle.
-IMMEDIATE_S = 120
+#: The start of :func:`ensure_mirrored`'s result when no GPU was granted in time; the
+#: mirror stage reads it as waiting (pending), not as a failed capture (blocked).
+GPU_WAIT_PREFIX = "not mirrored; waiting for a GPU: "
+#: What ``srun`` prints when ``--immediate`` runs out before a GPU is granted
+#: (strings of slurm 24.05's libslurmfull: ESLURM_NODES_BUSY and the immediate
+#: refusals). Any of them means the step never started.
+GPU_NOT_GRANTED = (
+    "Requested nodes are busy",
+    "Job can not start immediately",
+    "Immediate execution impossible",
+    "Immediate allocation not granted",
+)
 #: One GPU and the CPU, memory and time the capture jobs ran with (jobs 8375, 8377).
 SRUN_RESOURCES = ("--gres=gpu:1", "--cpus-per-task=8", "--mem=48G", "--time=02:00:00")
 
@@ -64,12 +78,14 @@ def mineru_env(config: OcrConfig) -> dict[str, str]:
 def slurm_capture(doi: str, config: OcrConfig) -> "subprocess.CompletedProcess[str]":
     """Capture and OCR one paper as a slurm step holding one GPU.
 
-    ``srun --immediate`` exits non-zero when no GPU is granted in time, so a busy
-    machine leaves the paper unmirrored and never queues behind a training job.
+    The step queues for a GPU for up to ``config.gpu_wait_minutes``; ``srun
+    --immediate`` exits non-zero with one of :data:`GPU_NOT_GRANTED` when none is
+    granted in that time.
     """
     return subprocess.run(
         [
-            "srun", f"--immediate={IMMEDIATE_S}", "--job-name=paper-ocr",
+            "srun", f"--immediate={config.gpu_wait_minutes * 60}",
+            "--job-name=paper-ocr",
             *SRUN_RESOURCES, f"--chdir={REPO}",
             sys.executable, "-m", "torchcell.onboarding.paper_ocr", doi,
         ],
@@ -102,7 +118,9 @@ def ensure_mirrored(
     Returns what happened, for the stage record. A failed step is returned as
     text, not raised: one unreadable PDF or a busy machine must not stop the other
     candidates, and the mirror check that follows reports the candidate as still
-    unmirrored.
+    unmirrored. A step slurm never started because no GPU was granted within
+    ``config.gpu_wait_minutes`` returns text starting with :data:`GPU_WAIT_PREFIX`,
+    which keeps the stage pending; any other failure blocks it.
     """
     doi = candidate.doi.lower()
     if doi in mirrored():
@@ -115,6 +133,11 @@ def ensure_mirrored(
         proc = capture(candidate.doi, config)
     if proc.returncode != 0:
         tail = proc.stderr.strip()[-500:]
+        if any(marker in proc.stderr for marker in GPU_NOT_GRANTED):
+            return (
+                f"{GPU_WAIT_PREFIX}none granted within {config.gpu_wait_minutes} "
+                f"min; tried again next cycle: {tail}"
+            )
         return f"not mirrored; slurm capture exited {proc.returncode}: {tail}"
     return f"captured under slurm: {proc.stdout.strip().splitlines()[-1]}"
 

@@ -22,7 +22,7 @@
     {
       "gate": "G3",
       "outcome": "pass",
-      "reason": "21 file(s) in library, 56411 worksheet row(s) counted; all intact",
+      "reason": "21 file(s) in library+raw, 56411 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -76,7 +76,8 @@
   "g3": {
     "citation_key": "nguyenbaBarcodedBulkQTL2022",
     "trees_read": [
-      "library"
+      "library",
+      "raw"
     ],
     "files": [
       {
@@ -613,5 +614,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-07",
-  "torchcell_commit": "f844b9b3ba3898aaec6ac390b6bde84ae6f9f02e"
+  "torchcell_commit": "e8678685744d6b8163565604137740ad59b8d97e"
 }

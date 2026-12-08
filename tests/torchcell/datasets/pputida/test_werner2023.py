@@ -790,6 +790,8 @@ def test_a_full_build_stores_one_record_per_row_and_reconciles(
 
     # The L0-L4 gate over the same store: every level holds, and the L4 join pairs
     # every stored titer, yield and productivity with its released workbook cell.
+    records = [{"experiment": dataset[i]["experiment"]} for i in range(FIXTURE_RECORDS)]
+    dataset.close_lmdb()
     report = w.verify_build(dataset.root, str(data_root))
     assert report.passed
     assert [r.name for r in report.results if not r.passed] == []
@@ -800,7 +802,6 @@ def test_a_full_build_stores_one_record_per_row_and_reconciles(
     assert (Path(dataset.preprocess_dir) / "verification_report.json").exists()
 
     # A stored value that is not the released one is a disagreement, not a pass.
-    records = [{"experiment": dataset[i]["experiment"]} for i in range(FIXTURE_RECORDS)]
     records[0]["experiment"]["phenotype"]["titer"] += 1.0
     assert not w._workbook_l4(records, str(data_root)).passed
     # A record that is not a distinct released row is refused outright.

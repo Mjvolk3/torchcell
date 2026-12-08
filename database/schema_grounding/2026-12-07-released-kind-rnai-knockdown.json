@@ -1,0 +1,510 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-xiao2014",
+  "schema_change_records": [
+    "2026-12-07-released-kind-rnai-knockdown.json"
+  ],
+  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "main_commit": "0476be4f04da41af4fd3543b5a61ee13b8bb7220",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "1793441f-c954-44c0-8eeb-6da853ae6d09"
+  ],
+  "written_at": "2026-12-08T00:45:03+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "AminoAcidMulleder2016Dataset",
+    "BetaxanthinCachera2023Dataset",
+    "CarotenoidOzaydin2013Dataset",
+    "CrisprPineneToleranceNiu2019Dataset",
+    "CrispriChemgenSmith2016Dataset",
+    "CrispriKnockdownCui2018Dataset",
+    "CrispriMormino2022Dataset",
+    "CrispriScreenRousset2018Dataset",
+    "EnvChemgenAuesukaree2009Dataset",
+    "EnvChemgenMota2024Dataset",
+    "EnvChemgenNichols2011Dataset",
+    "EnvChemgenWang2015Dataset",
+    "FattyAcidXue2025Dataset",
+    "GeneEssentialityBaba2006Dataset",
+    "GeneEssentialityGerdes2003Dataset",
+    "GeneEssentialityGoodall2018Dataset",
+    "GeneInteractionBabu2014Dataset",
+    "GeneInteractionButland2008Dataset",
+    "GradedGeneEssentialityGoodall2018Dataset",
+    "GrowthRateChoe2019Dataset",
+    "GrowthRateSchmidt2016Dataset",
+    "IsobutanolScreenLopez2024Dataset",
+    "IsobutanolValidatedLopez2024Dataset",
+    "MetaboliteZelezniak2018Dataset",
+    "MetabolomeFuhrer2017Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "NadalRibellesPerturbSeq2025Dataset",
+    "OrganicAcidYoshida2012Dataset",
+    "PineneFoldChangeNiu2019Dataset",
+    "ProteomeMessner2023Dataset",
+    "ProteomeZelezniak2018Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RbTnseqTeteneva2024Dataset",
+    "RnaseqLamoureux2023Dataset",
+    "RnaseqPublicK12Lamoureux2023Dataset",
+    "SmfODuibhir2014Dataset",
+    "SynthLethalityYeastSynthLethDbDataset",
+    "SynthRescueYeastSynthLethDbDataset",
+    "TranscriptionFactorKnockoutChoe2019Dataset"
+  ],
+  "other_changes": [
+    "binding RELEASED_KIND_SO changed; gains RNAi_reagent, ReleasedKind.rnai_knockdown"
+  ],
+  "symbols": [
+    {
+      "symbol": "ReleasedKind.rnai_knockdown",
+      "kind": "enum_member",
+      "definition_sha256": "e8df5349e749ab787acdce7f6418f4f6de6c071befcb5286165c0503f8a12b02",
+      "present": true,
+      "family": [
+        "ReleasedKind"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "ReleasedKind",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|member|deletion",
+              "category": "member",
+              "name": "deletion",
+              "new": "",
+              "neighbor": "'deletion'",
+              "note": "the gene (or, for a multi-gene label, each listed gene) is deleted."
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|member|heterozygous_deletion",
+              "category": "member",
+              "name": "heterozygous_deletion",
+              "new": "",
+              "neighbor": "'heterozygous_deletion'",
+              "note": "one allele of a diploid is deleted."
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|member|affinity_tag",
+              "category": "member",
+              "name": "affinity_tag",
+              "new": "",
+              "neighbor": "'affinity_tag'",
+              "note": "an in-frame affinity tag fused to the product (``- SPA``)."
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|member|degron",
+              "category": "member",
+              "name": "degron",
+              "new": "",
+              "neighbor": "'degron'",
+              "note": "a degron fused to the product (``- DAS``)."
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|member|linked_marker",
+              "category": "member",
+              "name": "linked_marker",
+              "new": "",
+              "neighbor": "'linked_marker'",
+              "note": "a selectable cassette linked to the wild-type allele, the control of an allele series (``- Linked``)."
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|member|sequence_allele",
+              "category": "member",
+              "name": "sequence_allele",
+              "new": "",
+              "neighbor": "'sequence_allele'",
+              "note": "a designed allele the label states as a change (a point substitution, an in-frame deletion or a duplication; ``- Allele``)."
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|member|truncation",
+              "category": "member",
+              "name": "truncation",
+              "new": "",
+              "neighbor": "'truncation'",
+              "note": "a truncated gene (``- Truncation``)."
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|member|transposon_insertion",
+              "category": "member",
+              "name": "transposon_insertion",
+              "new": "",
+              "neighbor": "'transposon_insertion'",
+              "note": "a transposon inserted in the gene's coding region, one gene-level call over a pooled library's insertion mutants (Teteneva 2024: \"only in..."
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|member|crispr_interference",
+              "category": "member",
+              "name": "crispr_interference",
+              "new": "",
+              "neighbor": "'crispr_interference'",
+              "note": "a dead-Cas repressor is guided to the gene; the record carries its construct in ``crispr``."
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|member|crispr_activation",
+              "category": "member",
+              "name": "crispr_activation",
+              "new": "",
+              "neighbor": "'crispr_activation'",
+              "note": "a dead-Cas activator is guided to the gene; the record carries its construct in ``crispr``. The direction of a released guide is its kind..."
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind|only_new|rnai_knockdown",
+              "category": "only_new",
+              "name": "rnai_knockdown",
+              "new": "'rnai_knockdown'",
+              "neighbor": "",
+              "note": "a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states ..."
+            }
+          ]
+        },
+        {
+          "neighbor": "ReleasedKind.rnai_knockdown",
+          "origin": "#1309",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind.rnai_knockdown@#1309|same|name",
+              "category": "same",
+              "name": "name",
+              "new": "ReleasedKind.rnai_knockdown",
+              "neighbor": "ReleasedKind.rnai_knockdown",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind.rnai_knockdown@#1309|same|definition",
+              "category": "same",
+              "name": "definition",
+              "new": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "neighbor": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ReleasedKind.crispr_activation",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1661,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0643
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind.crispr_activation|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.rnai_knockdown",
+              "neighbor": "ReleasedKind.crispr_activation",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind.crispr_activation|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "neighbor": "crispr_activation = 'crispr_activation' -- a dead-Cas activator is guided to the gene; the record carries its construct in ``crispr``. The direction of a released guide is its kind, as it is the cl...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ReleasedKind.crispr_interference",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1601,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0402
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind.crispr_interference|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.rnai_knockdown",
+              "neighbor": "ReleasedKind.crispr_interference",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ReleasedKind.crispr_interference|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "neighbor": "crispr_interference = 'crispr_interference' -- a dead-Cas repressor is guided to the gene; the record carries its construct in ``crispr``.",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ExpressionModulationPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.046,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.092
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|ExpressionModulationPerturbation|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.rnai_knockdown",
+              "neighbor": "ExpressionModulationPerturbation",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ExpressionModulationPerturbation|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "neighbor": "class ExpressionModulationPerturbation(GenePerturbation, ModelStrict)\n  state: str = 'present'\n  provenance: str = 'engineered'\n  mechanism_so_id: str = 'SO:0001998'\n  mechanism_so_name: str = 'sgR...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ConstructPlacement",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0393,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0786
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|ConstructPlacement|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.rnai_knockdown",
+              "neighbor": "ConstructPlacement",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ConstructPlacement|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "neighbor": "class ConstructPlacement(HashableProvenanceGapMixin)\n  contig_sha256: str\n  contig_ref: ArtifactRef\n  feature_key: FeatureKey\n  host_placement: HostPlacement | None = None\n  variants: list[Construc...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NucleosomePositionPhenotype",
+          "origin": "#1472",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0319,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0639
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|NucleosomePositionPhenotype@#1472|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.rnai_knockdown",
+              "neighbor": "NucleosomePositionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|NucleosomePositionPhenotype@#1472|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "neighbor": "class NucleosomePositionPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'global'\n  label_name: str = 'nucleosomes'\n  label_statistic_name: str | None = None\n  map_kind: NucleosomeMapKind\n  g...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "HeterologousPathwayPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0313,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0626
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|HeterologousPathwayPerturbation|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.rnai_knockdown",
+              "neighbor": "HeterologousPathwayPerturbation",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|HeterologousPathwayPerturbation|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "neighbor": "class HeterologousPathwayPerturbation(GeneAdditionPerturbation, ModelStrict)\n  description: str = 'Heterologous pathway gene added on a cassette, with its copy context'\n  perturbation_type: Literal...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "CrisprConstruct",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0304,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0608
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|CrisprConstruct|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.rnai_knockdown",
+              "neighbor": "CrisprConstruct",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|CrisprConstruct|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "neighbor": "class CrisprConstruct(ModelStrict)\n  effector: str\n  guide_sequence: str | None = None\n  n_guides: int | None = None\n  library_pool: str | None = None\n  effector_plasmid_ref: ArtifactRef | None = None",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TranscriptIsoformPhenotype",
+          "origin": "#1515",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0291,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0581
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|TranscriptIsoformPhenotype@#1515|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.rnai_knockdown",
+              "neighbor": "TranscriptIsoformPhenotype",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|TranscriptIsoformPhenotype@#1515|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "neighbor": "class TranscriptIsoformPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'global'\n  label_name: str = 'isoforms'\n  label_statistic_name: str | None = None\n  isoform_set_kind: TranscriptIsoform...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinDnaBindingPhenotype",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0285,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0569
+          },
+          "rows": [
+            {
+              "id": "ReleasedKind.rnai_knockdown|ProteinDnaBindingPhenotype@#1455|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "ReleasedKind.rnai_knockdown",
+              "neighbor": "ProteinDnaBindingPhenotype",
+              "note": ""
+            },
+            {
+              "id": "ReleasedKind.rnai_knockdown|ProteinDnaBindingPhenotype@#1455|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "rnai_knockdown = 'rnai_knockdown' -- a double-stranded-RNA expression cassette knocks the gene down in trans through the RNAi pathway. The source states the class and states which genes the cassett...",
+              "neighbor": "class ProteinDnaBindingPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'global'\n  label_name: str = 'peaks'\n  label_statistic_name: str | None = None\n  target: str\n  assay: ProteinDnaBinding...",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "ReleasedKind.rnai_knockdown",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "RNAi knockdown is a physically different perturbation mechanism from every existing member: a dsRNA expression cassette silences the transcript in trans (SO:0000337 RNAi_reagent), with no guide and no Cas effector, so reusing crispr_interference would assert a dead-Cas construct the strain does not carry and would force a CrisprConstruct through the validator. No existing class, field or member states RNAi; the member is identical to the one #1309 adds, so the two branches converge on one symbol.",
+        "difference_rows": [
+          "ReleasedKind.rnai_knockdown|ReleasedKind|only_new|rnai_knockdown",
+          "ReleasedKind.rnai_knockdown|ReleasedKind.crispr_interference|different|definition",
+          "ReleasedKind.rnai_knockdown|ReleasedKind.crispr_activation|different|definition",
+          "ReleasedKind.rnai_knockdown|ExpressionModulationPerturbation|different|definition",
+          "ReleasedKind.rnai_knockdown|CrisprConstruct|different|definition"
+        ],
+        "also_read": [
+          "RELEASED_KIND_SO",
+          "RELEASED_CRISPR_KINDS",
+          "ReleasedIdentifierPerturbation",
+          "CrisprActivationPerturbation",
+          "CrisprInterferencePerturbation",
+          "PromoterReplacementPerturbation",
+          "GeneAdditionPerturbation"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

@@ -14286,6 +14286,140 @@
 
 
 <span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># begin ADDITIVE (#1427 Renganaath 2020): a POOLED barcode-count reporter readout.</span>
+<span class="c1">#</span>
+<span class="c1"># A barcode-count massively parallel reporter assay reads a whole promoter library at</span>
+<span class="c1"># once without sorting anything: every construct carries random barcodes transcribed in</span>
+<span class="c1"># the reporter's 3' end, the pooled culture's reporter mRNA and its plasmid DNA are each</span>
+<span class="c1"># amplified and sequenced, and what the release carries per library sequence and sample</span>
+<span class="c1"># is two integers, the barcode reads counted in RNA and in DNA. Neither served reporter</span>
+<span class="c1"># leaf holds that:</span>
+<span class="c1">#</span>
+<span class="c1">#   - ``PromoterActivityPhenotype`` is an arrayed library whose required ``well_id`` is</span>
+<span class="c1">#     its L1 identity; a pooled library has no well.</span>
+<span class="c1">#   - ``PooledSortSeqExpressionPhenotype`` is the pooled sibling by FLUORESCENCE: one</span>
+<span class="c1">#     float, the read-weighted mean of sort-bin indices, on a scale the sorter sets. A</span>
+<span class="c1">#     barcode count is another physical measurement (sequenced reporter transcripts and</span>
+<span class="c1">#     plasmid molecules, no fluorescence, no bins), and the released quantity is a pair</span>
+<span class="c1">#     of counts, so storing it in ``expression_level`` would need a ratio the release</span>
+<span class="c1">#     does not carry and would change what that field means.</span>
+<span class="c1">#</span>
+<span class="c1"># So this is a third sibling under ``Phenotype``. The counts are stored as released; the</span>
+<span class="c1"># expression metric a model wants (a log RNA/DNA ratio, with its library-size</span>
+<span class="c1"># normalization) is computed from them downstream, never at load time.</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PooledBarcodeMpraPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Barcode reads of ONE library sequence in the RNA and the DNA of ONE sample.</span>
+
+<span class="sd">    For a barcode-count massively parallel reporter assay (Renganaath 2020): the strain</span>
+<span class="sd">    carries a reporter whose promoter holds the library sequence and whose transcript</span>
+<span class="sd">    carries a random barcode; reporter cDNA and plasmid DNA of one pooled culture are</span>
+<span class="sd">    amplified over the barcode and sequenced; and the counts of all barcodes assigned to</span>
+<span class="sd">    one library sequence are summed. ``rna_count`` is that sum in the RNA library and</span>
+<span class="sd">    ``dna_count`` the sum in the DNA library of the same sample, both as released.</span>
+
+<span class="sd">    The measured entity is the SEQUENCE, as in the sort-seq sibling: ``sequence_id`` is</span>
+<span class="sd">    the source's own identifier of it, verbatim, and the bases live on the genotype</span>
+<span class="sd">    (``VariablePromoterReporterPerturbation.promoter_sequence``). ``library_id`` is the</span>
+<span class="sd">    source's label for the library the sequence was cloned and assayed in.</span>
+<span class="sd">    ``replicate_id`` is the source's label of the sample (one culture's RNA and DNA</span>
+<span class="sd">    libraries, or one technical replicate of them), so one record is one sequence in one</span>
+<span class="sd">    released sample and replicates are never collapsed.</span>
+
+<span class="sd">    A count of zero is a measurement and is stored as 0. A cell the release leaves EMPTY</span>
+<span class="sd">    is not zero: the sample's library was not sequenced (Renganaath 2020: "For two out</span>
+<span class="sd">    of twelve TSS samples and two out of six Upstream samples, DNA counts were</span>
+<span class="sd">    unavailable"), so the count is ``None`` beside a ``ProvenanceGap`` on that field,</span>
+<span class="sd">    never a refused record and never a count borrowed from another sample.</span>
+
+<span class="sd">    There is no ``label_statistic_name``: a count of one sample has no dispersion of</span>
+<span class="sd">    its own, and the replicate structure is the set of records sharing a</span>
+<span class="sd">    ``sequence_id``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"node"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"rna_count"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">rna_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"barcode reads of this sequence in the sample's RNA (reporter cDNA) "</span>
+        <span class="s2">"library, summed over the sequence's barcodes, as released; None only beside a "</span>
+        <span class="s2">"ProvenanceGap, for a release cell that is empty"</span>
+    <span class="p">)</span>
+    <span class="n">dna_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"barcode reads of this sequence in the sample's plasmid DNA "</span>
+        <span class="s2">"library, summed over the sequence's barcodes, as released; None only beside a "</span>
+        <span class="s2">"ProvenanceGap, for a release cell that is empty"</span>
+    <span class="p">)</span>
+    <span class="n">sequence_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the source's own identifier of the measured sequence, verbatim; "</span>
+        <span class="s2">"the identity key a pooled library has in place of a well"</span>
+    <span class="p">)</span>
+    <span class="n">library_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the source's own label for the library this sequence was cloned "</span>
+        <span class="s2">"and assayed in (e.g. Renganaath 2020 sheet 'TSS'); None when unreleased"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">replicate_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which ONE released sample this record's counts come from: the "</span>
+        <span class="s2">"source's own sample label (e.g. Renganaath 2020 'TSS_2016_1'). It joins the L1 "</span>
+        <span class="s2">"uniqueness key, so the samples of one sequence stay distinct records. None on "</span>
+        <span class="s2">"a record that states an aggregate over samples."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">reporter_gene</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the reporter the library sequence drives, verbatim (e.g. 'yEGFP')"</span>
+    <span class="p">)</span>
+    <span class="n">count_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"human-readable definition of what one count is: which reads were "</span>
+        <span class="s2">"counted, how barcodes were assigned and how they were aggregated"</span>
+    <span class="p">)</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"rna_count"</span><span class="p">,</span> <span class="s2">"dna_count"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_count</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""A released count is a non-negative integer (zero reads is a measurement)."""</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a barcode count is a non-negative integer, got: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"PooledBarcodeMpraPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Value-or-gap on both counts, and non-empty identifiers."""</span>
+        <span class="n">_require_value_or_gap</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="p">(</span><span class="s2">"rna_count"</span><span class="p">,</span> <span class="s2">"dna_count"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">sequence_id</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"sequence_id cannot be empty"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">library_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">library_id</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"library_id is a released label or None, never blank"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">replicate_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">replicate_id</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"replicate_id is a released label or None, never blank"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">reporter_gene</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"reporter_gene cannot be empty"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">count_units</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"count_units cannot be empty"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">PooledBarcodeMpraExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference context for a pooled barcode-count reporter experiment."""</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pooled_barcode_mpra"</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">PooledBarcodeMpraPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">PooledBarcodeMpraExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Experiment counting one library sequence's barcodes in one pooled sample."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pooled_barcode_mpra"</span>
+    <span class="n">genotype</span><span class="p">:</span> <span class="n">Genotype</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,]</span>  <span class="c1"># type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">PooledBarcodeMpraPhenotype</span>
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># end ADDITIVE (#1427)</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
 <span class="c1"># begin ADDITIVE (#990 Zhang 2020): a BIOSENSOR fluorescence readout.</span>
 <span class="c1">#</span>
 <span class="c1"># Zhang 2020's reporter is a trpR-based biosensor: its GFP reports the strain's</span>
@@ -16313,6 +16447,7 @@
     <span class="o">|</span> <span class="n">FluxPhenotype</span>
     <span class="o">|</span> <span class="n">PromoterActivityPhenotype</span>
     <span class="o">|</span> <span class="n">PooledSortSeqExpressionPhenotype</span>  <span class="c1"># Vaishnav 2022 (#991)</span>
+    <span class="o">|</span> <span class="n">PooledBarcodeMpraPhenotype</span>  <span class="c1"># Renganaath 2020 (#1427)</span>
     <span class="o">|</span> <span class="n">BiosensorFluorescencePhenotype</span>  <span class="c1"># Zhang 2020 (#990)</span>
     <span class="o">|</span> <span class="n">ProteinFluorescencePhenotype</span>  <span class="c1"># Valenti 2025 (#1516)</span>
     <span class="o">|</span> <span class="n">MorphologyPhenotype</span>  <span class="c1"># issue #774</span>
@@ -16363,6 +16498,7 @@
     <span class="o">|</span> <span class="n">FluxExperiment</span>
     <span class="o">|</span> <span class="n">PromoterActivityExperiment</span>
     <span class="o">|</span> <span class="n">PooledSortSeqExpressionExperiment</span>  <span class="c1"># Vaishnav 2022 (#991)</span>
+    <span class="o">|</span> <span class="n">PooledBarcodeMpraExperiment</span>  <span class="c1"># Renganaath 2020 (#1427)</span>
     <span class="o">|</span> <span class="n">BiosensorFluorescenceExperiment</span>  <span class="c1"># Zhang 2020 (#990)</span>
     <span class="o">|</span> <span class="n">ProteinFluorescenceExperiment</span>  <span class="c1"># Valenti 2025 (#1516)</span>
     <span class="o">|</span> <span class="n">GradedGeneEssentialityExperiment</span>  <span class="c1"># #909</span>
@@ -16417,6 +16553,7 @@
     <span class="o">|</span> <span class="n">FluxExperimentReference</span>
     <span class="o">|</span> <span class="n">PromoterActivityExperimentReference</span>
     <span class="o">|</span> <span class="n">PooledSortSeqExpressionExperimentReference</span>  <span class="c1"># Vaishnav 2022 (#991)</span>
+    <span class="o">|</span> <span class="n">PooledBarcodeMpraExperimentReference</span>  <span class="c1"># Renganaath 2020 (#1427)</span>
     <span class="o">|</span> <span class="n">BiosensorFluorescenceExperimentReference</span>  <span class="c1"># Zhang 2020 (#990)</span>
     <span class="o">|</span> <span class="n">ProteinFluorescenceExperimentReference</span>  <span class="c1"># Valenti 2025 (#1516)</span>
     <span class="o">|</span> <span class="n">GradedGeneEssentialityExperimentReference</span>  <span class="c1"># #909</span>
@@ -16471,6 +16608,7 @@
     <span class="s2">"flux"</span><span class="p">:</span> <span class="n">FluxExperiment</span><span class="p">,</span>
     <span class="s2">"promoter_activity"</span><span class="p">:</span> <span class="n">PromoterActivityExperiment</span><span class="p">,</span>
     <span class="s2">"pooled_sort_seq_expression"</span><span class="p">:</span> <span class="n">PooledSortSeqExpressionExperiment</span><span class="p">,</span>  <span class="c1"># #991</span>
+    <span class="s2">"pooled_barcode_mpra"</span><span class="p">:</span> <span class="n">PooledBarcodeMpraExperiment</span><span class="p">,</span>  <span class="c1"># #1427</span>
     <span class="s2">"biosensor_fluorescence"</span><span class="p">:</span> <span class="n">BiosensorFluorescenceExperiment</span><span class="p">,</span>  <span class="c1"># #990</span>
     <span class="s2">"protein_fluorescence"</span><span class="p">:</span> <span class="n">ProteinFluorescenceExperiment</span><span class="p">,</span>  <span class="c1"># #1516</span>
     <span class="s2">"graded_gene_essentiality"</span><span class="p">:</span> <span class="n">GradedGeneEssentialityExperiment</span><span class="p">,</span>
@@ -16540,6 +16678,7 @@
     <span class="s2">"pooled_sort_seq_expression"</span><span class="p">:</span> <span class="p">(</span>  <span class="c1"># #991</span>
         <span class="n">PooledSortSeqExpressionExperimentReference</span>
     <span class="p">),</span>
+    <span class="s2">"pooled_barcode_mpra"</span><span class="p">:</span> <span class="n">PooledBarcodeMpraExperimentReference</span><span class="p">,</span>  <span class="c1"># #1427</span>
     <span class="s2">"biosensor_fluorescence"</span><span class="p">:</span> <span class="n">BiosensorFluorescenceExperimentReference</span><span class="p">,</span>  <span class="c1"># #990</span>
     <span class="s2">"protein_fluorescence"</span><span class="p">:</span> <span class="n">ProteinFluorescenceExperimentReference</span><span class="p">,</span>  <span class="c1"># #1516</span>
     <span class="s2">"graded_gene_essentiality"</span><span class="p">:</span> <span class="p">(</span><span class="n">GradedGeneEssentialityExperimentReference</span><span class="p">),</span>

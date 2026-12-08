@@ -1729,8 +1729,10 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # are appended last, then Urbonaite 2021's dropseq expression phenotype.
     # #1427's pooled barcode mpra phenotype sits after its sort-seq sibling, and
     # Chong 2015's subcellular localization phenotype (#1459) closes the list.
-    assert sources[-24:] == [
+    # Farasat 2014's specific productivity phenotype joins the list.
+    assert sources[-25:] == [
         "product titer phenotype",
+        "specific productivity phenotype",
         "protein turnover phenotype",
         "mrna turnover phenotype",
         "mrna turnover contrast phenotype",

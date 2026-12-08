@@ -71,6 +71,7 @@ from torchcell.datamodels.schema import (
     PresenceAbsencePerturbation,
     PromoterDrivenGeneIntegrationPerturbation,
     PromoterReplacementPerturbation,
+    RbsVariantPathwayPerturbation,
     ReleasedIdentifierPerturbation,
     ReleasedKind,
     SequencePerturbation,
@@ -550,6 +551,23 @@ FACTORY: dict[type[GenePerturbation], dict[str, Any]] = {
         pathway_name="isoprenol via mevalonate",
         copy_number=2.0,
         placement=None,
+        provenance_gaps=[_PLACEMENT_GAP],
+    ),
+    # Farasat 2014: a crtEBI enzyme keyed on its synthetic RBS's predicted translation
+    # rate, the released per-variant value of the neurosporene sequence-expression map.
+    RbsVariantPathwayPerturbation: dict(
+        systematic_gene_name="Rsp:crtE",
+        perturbed_gene_name="crtE",
+        gene_namespace="ecoli_k12_mg1655_bnumber",
+        source_organism="Rhodobacter sphaeroides 2.4.1",
+        is_heterologous=True,
+        localization="episomal_replicon",
+        pathway_name="neurosporene biosynthesis (crtEBI)",
+        promoter_name="araC-pBAD",
+        copy_number=1.0,
+        placement=None,
+        predicted_translation_initiation_rate_au=12345.0,
+        translation_rate_prediction_method="RBS Calculator v1.1",
         provenance_gaps=[_PLACEMENT_GAP],
     ),
 }

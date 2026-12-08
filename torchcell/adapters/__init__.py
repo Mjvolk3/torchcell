@@ -212,6 +212,9 @@ from .fang2025_adapter import (
     CrispriGuideFfaEnrichmentFang2025Adapter as CrispriGuideFfaEnrichmentFang2025Adapter,
 )
 from .fang2025_titer_adapter import FfaTiterFang2025Adapter as FfaTiterFang2025Adapter
+from .farasat2014_adapter import (
+    NeurosporeneProductivityFarasat2014Adapter as NeurosporeneProductivityFarasat2014Adapter,
+)
 from .faure2022_adapter import (
     ProteinFragmentComplementationFaure2022Adapter as ProteinFragmentComplementationFaure2022Adapter,
 )
@@ -1034,6 +1037,7 @@ ecoli_adapters = [
     "CrispriGeneFitnessWang2018Adapter",
     "EnvChemgenWang2024Adapter",
     "MorphologySilvis2021Adapter",
+    "NeurosporeneProductivityFarasat2014Adapter",
     "RnaseqDong2021Adapter",
 ]
 

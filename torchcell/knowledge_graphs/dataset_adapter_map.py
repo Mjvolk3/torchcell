@@ -180,6 +180,7 @@ from torchcell.adapters import (
     MrnaTurnoverSun2013Adapter,
     MuconateTiterLing2022Adapter,
     NadalRibellesPerturbSeq2025Adapter,
+    NeurosporeneProductivityFarasat2014Adapter,
     Nguessan2025Adapter,
     NucleosomePositionBrogaard2012Adapter,
     OpticalDensityKuroda2019Adapter,
@@ -347,6 +348,9 @@ from torchcell.datasets.ecoli.cui2018 import CrispriKnockdownCui2018Dataset
 from torchcell.datasets.ecoli.fang2025 import (
     CrispriGuideFfaEnrichmentFang2025Dataset,
     FfaTiterFang2025Dataset,
+)
+from torchcell.datasets.ecoli.farasat2014 import (
+    NeurosporeneProductivityFarasat2014Dataset,
 )
 from torchcell.datasets.ecoli.fitness_browser_ecoli import FitnessBrowserEcoliDataset
 from torchcell.datasets.ecoli.foo2014 import IsopentenolTiterFoo2014Dataset
@@ -1004,6 +1008,7 @@ dataset_adapter_map: dict[type, type] = {
     CrispriGeneFitnessWang2018Dataset: CrispriGeneFitnessWang2018Adapter,
     EnvChemgenWang2024Dataset: EnvChemgenWang2024Adapter,
     MorphologySilvis2021Dataset: MorphologySilvis2021Adapter,
+    NeurosporeneProductivityFarasat2014Dataset: NeurosporeneProductivityFarasat2014Adapter,
     ProteomeBanerjee2025Dataset: ProteomeBanerjee2025Adapter,
     RbTnseqBorchert2023Dataset: RbTnseqBorchert2023Adapter,
     FitnessContrastBorchert2023Dataset: FitnessContrastBorchert2023Adapter,

@@ -403,6 +403,7 @@ NODE_METHODS = [
     "protein fold change phenotype (chunked)",
     "environment response phenotype (chunked)",
     "product titer phenotype (chunked)",
+    "specific productivity phenotype (chunked)",
     "protein turnover phenotype (chunked)",
     "mrna turnover phenotype (chunked)",  # #1323
     "mrna turnover contrast phenotype (chunked)",  # #1323
@@ -446,6 +447,7 @@ NODE_METHODS = [
     "protein fold change phenotype reference",
     "environment response phenotype reference",
     "product titer phenotype reference",
+    "specific productivity phenotype reference",
     "protein turnover phenotype reference",
     "mrna turnover phenotype reference",  # #1323
     "mrna turnover contrast phenotype reference",  # #1323

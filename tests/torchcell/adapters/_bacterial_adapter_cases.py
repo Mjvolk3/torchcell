@@ -130,6 +130,7 @@ from torchcell.adapters import (
     MorphologySilvis2021Adapter,
     MrnaFractionBalakrishnan2022Adapter,
     MuconateTiterLing2022Adapter,
+    NeurosporeneProductivityFarasat2014Adapter,
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
     PineneFoldChangeNiu2019Adapter,
@@ -213,6 +214,9 @@ from torchcell.datasets.ecoli.cui2018 import CrispriKnockdownCui2018Dataset
 from torchcell.datasets.ecoli.fang2025 import (
     CrispriGuideFfaEnrichmentFang2025Dataset,
     FfaTiterFang2025Dataset,
+)
+from torchcell.datasets.ecoli.farasat2014 import (
+    NeurosporeneProductivityFarasat2014Dataset,
 )
 from torchcell.datasets.ecoli.fitness_browser_ecoli import FitnessBrowserEcoliDataset
 from torchcell.datasets.ecoli.foo2014 import IsopentenolTiterFoo2014Dataset
@@ -405,6 +409,8 @@ PROTEOME = "protein abundance phenotype"
 # absolute class forbids, so its three datasets are on the fold-change leaf.
 FOLD_CHANGE = "protein fold change phenotype"
 TITER = "product titer phenotype"
+# Farasat 2014: a biomass-specific product formation rate, its own phenotype.
+SPECIFIC_PRODUCTIVITY = "specific productivity phenotype"
 RESPONSE = "environment response phenotype"
 TURNOVER = "protein turnover phenotype"
 SYNTHESIS_RATE = "protein synthesis rate phenotype"
@@ -1302,6 +1308,13 @@ BACTERIAL: list[Bacterial] = [
         "free_fatty_acid_titer_valencia2022",
         FreeFattyAcidTiterValencia2022Dataset,
         TITER,
+    ),
+    _case(
+        NeurosporeneProductivityFarasat2014Adapter,
+        "farasat2014",
+        "neurosporene_productivity_farasat2014",
+        NeurosporeneProductivityFarasat2014Dataset,
+        SPECIFIC_PRODUCTIVITY,
     ),
     # Potel 2018 (#921): twelve wild-type W3110 records, one per released sample; the
     # two media differ by their carbon-source component, so no environment

@@ -602,6 +602,30 @@ product titer phenotype:
         titer_censoring: str
         # --- end #867 ---
 
+# Biomass-specific product formation rate (SpecificProductivityPhenotype, Farasat 2014):
+# product mass per dry cell weight per time, a different physical quantity from a titer
+# (a concentration) and from a volumetric productivity, so its own node class. Every
+# field but provenance_gaps is projected, the product as the JSON of its Compound
+# model_dump, enums as their value, each named by its field for the phenotype <-> node
+# class bijection.
+specific productivity phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        product: str
+        specific_productivity: float
+        specific_productivity_unit: str
+        specific_productivity_se: float
+        specific_productivity_uncertainty: float
+        specific_productivity_uncertainty_type: str
+        n_samples: int
+        sample_unit: str
+        replicate_id: str
+        quantification_method: str
+
 # Per-protein turnover rates (ProteinTurnoverPhenotype): every dict keyed by locus tag
 # is a JSON string, as for protein abundance; measurement_type carries the time unit.
 protein turnover phenotype:
@@ -1261,6 +1285,7 @@ phenotype member of:
             environment response phenotype,
             nucleosome position phenotype,
             product titer phenotype,
+            specific productivity phenotype,
             protein turnover phenotype,
             mrna turnover phenotype,
             mrna turnover contrast phenotype,

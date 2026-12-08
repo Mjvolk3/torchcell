@@ -168,5 +168,6 @@ datasets:
   - PhosphositeIntensityPotel2018Dataset
   - ThreeHydroxyacidTiterSchmidt2025Dataset
   - MuconateTiterLing2022Dataset
+  - NeurosporeneProductivityFarasat2014Dataset
   - RelativeGrowthRateMohamed2020Dataset
   - TaleGrowthRateMohamed2020Dataset

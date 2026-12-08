@@ -46,3 +46,21 @@ The trial build of the full release (457 records) under the scratch directory me
 - Adapter `EnvChemgenPereira2014Adapter` (`torchcell/adapters/pereira2014_adapter.py`, conf `torchcell/adapters/conf/env_chemgen_pereira2014_adapter.yaml`, test `tests/torchcell/adapters/test_pereira2014_adapter.py`), the Mota 2024 shape: 17 node and 15 edge methods. No BioCypher schema change.
 - The two plate media moved from the loader into the shared library (`torchcell/datamodels/media.py`, keys `MM4_AGAR_PEREIRA2014` and `WSH_AGAR_PEREIRA2014`, each its own base), because the gating L3 rule `media_membership` fails a medium that is neither a `MEDIA_LIBRARY` object nor derived from one. Composition, quotes and sha256 are unchanged; only `base_medium` is new. Both keys are pinned in `tests/torchcell/datamodels/test_media_bacterial.py`.
 - A trial store rebuilt under the scratch directory (457 records) passes `verify_environment_response_entry` on all 17 rules at L0-L4. Three report-class genome-reference findings are listed and do not gate: `canonical_gene_names`, `gene_containment_sgd` (11 of 289 released tokens are current S288C systematic names, since the tables release gene symbols) and `current_genome_genes`.
+
+## 2026.12.07 - Dev store build and L0-L4 verification
+
+Build: slurm job 8767, `EnvChemgenPereira2014Dataset`, 457 records stored (241 WSH + 216 SH; released rows 457, difference 0), gene set 289, 2 references. Store: `$DATA_ROOT/data/torchcell/env_chemgen_pereira2014`. Report: `preprocess/verification_report.json` (family runner `env_chemgen_pereira2014`, run after the build CLI reported no per-dataset verifier). Result: PASS.
+
+| Level | Rule | Class | Result |
+|---|---|---|---|
+| L0 | structural | gate | 457 records validated |
+| L1 | count | gate | observed 457, expected 457 |
+| L1 | pair_uniqueness | gate | 2 duplicate (study, strain, condition) triples, both declared by the loader; 455 unique |
+| L1 | provenance_gaps | gate | 698 documented gaps over 457/457 records |
+| L1 | canonical_gene_names | finding | 0 conflicting spellings; 278 systematic names not current, 277 common names resolve elsewhere |
+| L2 | value_fidelity | gate | 457 values checked |
+| L2 | se_nonnegative / interval_orientation | gate | 0 values (no uncertainty released) |
+| L3 | measurement_type, reference_zero, environment_perturbed | gate | ordinal; reference 0 for 457; all 457 carry an environmental edit |
+| L3 | compound_identity, media_compound_identity, media_membership | gate | 241 typed gaps (1 compound); 0 media gaps; 2 shared library media |
+| L4 | gene_containment_sgd | finding | 0.038 of 289 genes are S288C reference genes (released as symbols, 444 of 457 records); reported, never gated |
+| L4 | current_genome_genes | finding | 278 names absent from the current genome over 446 records |

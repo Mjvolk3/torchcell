@@ -23,6 +23,7 @@ from torchcell.adapters import (
     AbsoluteGrowthRateChoe2019Adapter,
     AminoAcidCooper2010Adapter,
     AminoAcidMulleder2016Adapter,
+    BarcodeIntensityKofoed2015Adapter,
     BetaxanthinCachera2023Adapter,
     BiofuelTiterBrunk2016Adapter,
     Bloom2019Adapter,
@@ -134,6 +135,7 @@ from torchcell.adapters import (
     NadalRibellesPerturbSeq2025Adapter,
     Nguessan2025Adapter,
     OrganicAcidYoshida2012Adapter,
+    PBodyKofoed2015Adapter,
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
     PineneFoldChangeNiu2019Adapter,
@@ -434,6 +436,10 @@ from torchcell.datasets.scerevisiae.jackson2020 import (
     TfDeletionPseudobulkJackson2020Dataset,
 )
 from torchcell.datasets.scerevisiae.kemmeren2014 import MicroarrayKemmeren2014Dataset
+from torchcell.datasets.scerevisiae.kofoed2015 import (
+    BarcodeIntensityKofoed2015Dataset,
+    PBodyKofoed2015Dataset,
+)
 from torchcell.datasets.scerevisiae.kuzmin2018 import (
     DmfKuzmin2018Dataset,
     DmiKuzmin2018Dataset,
@@ -588,12 +594,14 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenHoepfner2014Dataset: EnvChemgenHoepfner2014Adapter,
     HetHillenmeyer2008Dataset: HetHillenmeyer2008Adapter,
     HomHillenmeyer2008Dataset: HomHillenmeyer2008Adapter,
+    BarcodeIntensityKofoed2015Dataset: BarcodeIntensityKofoed2015Adapter,
     DegronGrowthValenti2025Dataset: DegronGrowthValenti2025Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
+    PBodyKofoed2015Dataset: PBodyKofoed2015Adapter,
     PromoterActivityEmsDuveau2021Dataset: PromoterActivityEmsDuveau2021Adapter,
     PromoterActivityEmsRetestDuveau2021Dataset: PromoterActivityEmsRetestDuveau2021Adapter,
     PromoterActivitySingleSiteDuveau2021Dataset: PromoterActivitySingleSiteDuveau2021Adapter,

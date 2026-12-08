@@ -54,6 +54,10 @@ from .jackson2020 import (
     TfDeletionPseudobulkJackson2020Dataset as TfDeletionPseudobulkJackson2020Dataset,
 )
 from .kemmeren2014 import MicroarrayKemmeren2014Dataset as MicroarrayKemmeren2014Dataset
+from .kofoed2015 import (
+    BarcodeIntensityKofoed2015Dataset as BarcodeIntensityKofoed2015Dataset,
+)
+from .kofoed2015 import PBodyKofoed2015Dataset as PBodyKofoed2015Dataset
 from .kuzmin2018 import DmfKuzmin2018Dataset as DmfKuzmin2018Dataset
 from .kuzmin2018 import SmfKuzmin2018Dataset as SmfKuzmin2018Dataset
 from .kuzmin2018 import TmfKuzmin2018Dataset as TmfKuzmin2018Dataset
@@ -243,6 +247,8 @@ gibney2013_datasets = ["HeatShockSurvivalGibney2013Dataset"]
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+kofoed2015_datasets = ["BarcodeIntensityKofoed2015Dataset", "PBodyKofoed2015Dataset"]
+
 sun2013_datasets = ["MrnaTurnoverSun2013Dataset", "MrnaTurnoverContrastSun2013Dataset"]
 
 valenti2025_datasets = [
@@ -301,6 +307,7 @@ __all__ = (
     + gasch2017_datasets
     + gibney2013_datasets
     + hale_datasets
+    + kofoed2015_datasets
     + sun2013_datasets
     + valenti2025_datasets
     + yoshikawa_datasets

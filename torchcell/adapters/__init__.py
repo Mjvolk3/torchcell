@@ -219,6 +219,10 @@ from .kang2026_adapter import (
 from .kemmeren2014_adapter import (
     MicroarrayKemmeren2014Adapter as MicroarrayKemmeren2014Adapter,
 )
+from .kofoed2015_adapter import (
+    BarcodeIntensityKofoed2015Adapter as BarcodeIntensityKofoed2015Adapter,
+)
+from .kofoed2015_adapter import PBodyKofoed2015Adapter as PBodyKofoed2015Adapter
 from .kuzmin2018_adapter import DmfKuzmin2018Adapter as DmfKuzmin2018Adapter
 from .kuzmin2018_adapter import DmiKuzmin2018Adapter as DmiKuzmin2018Adapter
 from .kuzmin2018_adapter import SmfKuzmin2018Adapter as SmfKuzmin2018Adapter
@@ -590,6 +594,8 @@ gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
 gibney2013_adapters = ["HeatShockSurvivalGibney2013Adapter"]
 
+kofoed2015_adapters = ["BarcodeIntensityKofoed2015Adapter", "PBodyKofoed2015Adapter"]
+
 sun2013_adapters = ["MrnaTurnoverContrastSun2013Adapter", "MrnaTurnoverSun2013Adapter"]
 
 valenti2025_adapters = [
@@ -727,6 +733,7 @@ __all__ = (
     + faure2022_adapters
     + gasch2017_adapters
     + gibney2013_adapters
+    + kofoed2015_adapters
     + sun2013_adapters
     + valenti2025_adapters
     + ecoli_adapters

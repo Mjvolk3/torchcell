@@ -145,10 +145,6 @@ def _pins_from_constants(
             m.PDF_FILENAME: m.PDF_SHA256,
             m.PAPER_MD: m.PAPER_MD_SHA256,
         },
-        "BarcodeIntensityKofoed2015Dataset": lambda: {
-            m.TABLE_S4_NAME: m.TABLE_S4_SHA256
-        },
-        "PBodyKofoed2015Dataset": lambda: {m.TABLE_S5_NAME: m.TABLE_S5_SHA256},
         "EnvChemgenMota2024Dataset": lambda: {
             spec["filename"]: spec["sha256"] for spec in m._ACID_SPECS
         },
@@ -222,6 +218,9 @@ def _pins_from_constants(
         "HeatShockSurvivalGibney2013Dataset": lambda: {
             spec.raw.filename: spec.raw.sha256 for spec in m.EXPERIMENTS
         },
+        "BarcodeIntensityKofoed2015Dataset": lambda: {
+            m.TABLE_S4_NAME: m.TABLE_S4_SHA256
+        },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
@@ -244,6 +243,7 @@ def _pins_from_constants(
             m.TABLE_S6_NAME: m.TABLE_S6_SHA256
         },
         "ProteinFluorescenceValenti2025Dataset": lambda: dict(m.RAW_PINS),
+        "PBodyKofoed2015Dataset": lambda: {m.TABLE_S5_NAME: m.TABLE_S5_SHA256},
     }
     return by_class[cls.__name__]()
 

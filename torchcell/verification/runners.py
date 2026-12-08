@@ -65,6 +65,9 @@ from torchcell.sequence.genome.ecoli.rel606 import REL606_ASSEMBLY
 from torchcell.sequence.genome.ecoli.w3110 import W3110_ASSEMBLY
 from torchcell.sequence.genome.pputida.kt2440 import KT2440_ASSEMBLY
 from torchcell.sequence.genome.registry import PETER2018_1011, SGD_S288C_R64, resolve
+from torchcell.verification.bacterial_morphology import (
+    verify_bacterial_morphology_dataset,
+)
 from torchcell.verification.environment_response import (
     verify_environment_response_dataset,
     verify_environment_response_dataset_streaming,
@@ -2688,6 +2691,45 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "barcode_intensity_kofoed2015": {
+        "root": "data/torchcell/barcode_intensity_kofoed2015",
+        # Table S4: 1,175 scrapate intensities (600 rows x 2 tags, less the 25 "N/A"
+        # cells) plus the 1,183 rows of the 37 C block, one record each. The 34 C,
+        # 30 C and 25 C blocks (3 x 1,183 rows) are held out by the loader's ledger.
+        "expected_count": 2358,
+        # An ABSOLUTE readout: each 37 C record's reference states the same barcode's
+        # control intensity, and the 1,175 scrapate records (the pool at time 0) have
+        # no control, so their references carry a typed gap on the value.
+        "reference_centered": False,
+        "expected_gapped_reference": 1175,
+        # The 1,183 records of the 37 C block: the block's temperature is the modal
+        # temperature of the store, so the rule reads them as its base condition.
+        "expected_unperturbed": 1183,
+        # Table S4 lists 8 (gene, tag) labels on two rows of the growth block; both
+        # rows are stored as released (EXPECTED_REPEATED_LABELS in the loader).
+        "expected_duplicated_pairs": 8,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/kofoedUpdatedCollectionSequence2015/si/"
+                "si7.xls (raw mirror; PMC open-data copy "
+                "supp_g3.115.019174_TableS4.xls)"
+            ),
+            citation_key="kofoedUpdatedCollectionSequence2015",
+            method=(
+                "Supplementary Table S4: normalized barcode microarray signal "
+                "intensity of each ts allele's uptag and downtag, measurement_type="
+                "barcode_intensity. One record per non-'N/A' array-scrapate cell (no "
+                "control, typed gap on the reference value) and one per row of the "
+                "37 C pooled-growth block (mean of three experiments with its released "
+                "sample SD; the reference is the row's control mean and SD). Genotype = "
+                "one released-identifier ts allele, keyed by the released gene label; "
+                "the tag (uptag / downtag) is the replicate_id"
+            ),
+            page="G3 5:1879; Supplementary Table S4",
+            sha256="dad1df575d3cd7b12fc7fc8283c71e811d66e78370834a830077407ec4cdf456",
+        ),
+    },
     "crispri_chemgen_smith2016": {
         "root": "data/torchcell/crispri_chemgen_smith2016",
         # One record per released replicate (#1178, 2026.11.24): 7,053 A records (the
@@ -2933,6 +2975,7 @@ def verify_environment_response_entry(
             reference_centered=spec.get("reference_centered", True),
             reference_unit_scaled=spec.get("reference_unit_scaled", False),
             expected_unperturbed=spec.get("expected_unperturbed", 0),
+            expected_gapped_reference=spec.get("expected_gapped_reference", 0),
             expected_duplicated_pairs=spec.get("expected_duplicated_pairs", 0),
         )
     return report
@@ -5914,6 +5957,86 @@ def run_natural_isolate(data_root: str) -> bool:
     return all_passed
 
 
+# --------------------------------------------------------------------------- #
+# Assay-vocabulary morphology datasets (Kofoed 2015): a ``MorphologyPhenotype`` whose
+# features are the symbols of a registered ``MorphologyAssay``, not the CalMorph
+# vocabulary the three SCMD runners above gate. The verifier is the assay-generic one
+# Campos 2018 uses (``bacterial_morphology``; nothing in it is bacterial).
+# --------------------------------------------------------------------------- #
+MORPHOLOGY_ASSAY_DATASETS: dict[str, dict[str, Any]] = {
+    "pbody_kofoed2015": {
+        "root": "data/torchcell/pbody_kofoed2015",
+        # Table S5: 170 rows, 169 allele rows stored; the one 'Wildtype' row is the
+        # reference of every record, not a record.
+        "expected_count": 169,
+        # The assay's one feature, which every row of Table S5 states.
+        "required_features": frozenset({"Percent of cells with P-bodies"}),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/kofoedUpdatedCollectionSequence2015/si/"
+                "si8.xls (raw mirror; PMC open-data copy "
+                "supp_g3.115.019174_TableS5.xls)"
+            ),
+            citation_key="kofoedUpdatedCollectionSequence2015",
+            method=(
+                "Supplementary Table S5 'Results of Lsm1-GFP P-body formation screen': "
+                "the fraction of cells with Lsm1-GFP foci after 2 hr at 37 C, one "
+                "record per listed ts allele with the row's own N as n_samples "
+                "(sample_unit cell). Genotype = the released-identifier ts allele plus "
+                "the LSM1-GFP fluorescent protein tag; the reference phenotype is the "
+                "'Wildtype' row"
+            ),
+            page="G3 5:1879; Supplementary Table S5",
+            sha256="6784c57f71ca78f991a4c1d8fd4d721ffc7fdfc6c1bcda569bc8f6f0b0b89c7f",
+        ),
+    }
+}
+
+
+def verify_morphology_assay_entry(
+    name: str, data_root: str, *, hosts: dict[tuple[str, ...], _Host] | None = None
+) -> VerificationReport:
+    """Verify ONE ``MORPHOLOGY_ASSAY_DATASETS`` entry (L0-L4) and return its report.
+
+    The gene universe and the resolver are the host's the records name, selected as
+    :func:`verify_environment_response_entry` selects them.
+    """
+    spec = MORPHOLOGY_ASSAY_DATASETS[name]
+    hosts = {} if hosts is None else hosts
+    records = load_records(osp.join(data_root, spec["root"]))
+    host = _host_for_dataset(
+        name,
+        _dataset_assembly_sets(records),
+        records[0]["reference"]["genome_reference"],
+        data_root,
+        hosts,
+    )
+    return verify_bacterial_morphology_dataset(
+        records,
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        required_features=spec["required_features"],
+        sgd_genes=host.universe,
+        gene_universe_label=host.label,
+        resolve_gene_name=host.resolve_gene_name,
+        min_containment=MIN_RNASEQ_GENE_CONTAINMENT,
+    )
+
+
+def run_morphology_assay(data_root: str) -> bool:
+    """Verify assay-vocabulary morphology datasets (L0-L4). True if all pass."""
+    hosts: dict[tuple[str, ...], _Host] = {}
+    all_passed = True
+    for name, spec in MORPHOLOGY_ASSAY_DATASETS.items():
+        report = verify_morphology_assay_entry(name, data_root, hosts=hosts)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
 def run_all(data_root: str) -> bool:
     """Run every dataset-family verification. True only if all pass."""
     expression_ok = run_expression(data_root)
@@ -5951,6 +6074,7 @@ def run_all(data_root: str) -> bool:
     )
     protein_fluorescence_ok = run_protein_fluorescence(data_root)
     promoter_activity_ok = run_promoter_activity(data_root)
+    morphology_assay_ok = run_morphology_assay(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -5985,6 +6109,7 @@ def run_all(data_root: str) -> bool:
         and protein_fragment_complementation_ok
         and protein_fluorescence_ok
         and promoter_activity_ok
+        and morphology_assay_ok
     )
 
 

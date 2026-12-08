@@ -85,6 +85,9 @@ from torchcell.datamodels.schema import (
     MicroarrayExpressionExperiment,
     MicroarrayExpressionExperimentReference,
     MicroarrayExpressionPhenotype,
+    MorphologyExperiment,
+    MorphologyExperimentReference,
+    MorphologyPhenotype,
     ProductTiterExperiment,
     ProductTiterExperimentReference,
     ProductTiterPhenotype,
@@ -203,6 +206,8 @@ RUN_ALL_ORDER = [
     "run_protein_fluorescence",
     # Duveau 2021: the yeast promoter-activity family.
     "run_promoter_activity",
+    # Kofoed 2015: the assay-vocabulary morphology family.
+    "run_morphology_assay",
 ]
 
 
@@ -1640,6 +1645,129 @@ def test_an_entry_declares_an_absolute_readout_and_its_base_condition(
     assert not by_name["environment_perturbed"].passed
 
 
+def _gapped_reference_record(gene: str, value: float) -> Record:
+    """An absolute record whose reference states no value, with the typed gap."""
+    record = _absolute_env_record(gene, value, stressed=True)
+    reference = EnvironmentResponseExperimentReference.model_validate(
+        record["reference"]
+    )
+    gapped = EnvironmentResponsePhenotype(
+        measurement_type=MeasurementType.growth_rate,
+        environment_response=None,
+        units="1/h",
+        provenance_gaps=[
+            ProvenanceGap(
+                field="environment_response",
+                reason=ProvenanceGapReason.not_reported_by_primary,
+            )
+        ],
+    )
+    record["reference"] = reference.model_copy(
+        update={"phenotype_reference": gapped}
+    ).model_dump()
+    return record
+
+
+def test_an_entry_declares_how_many_references_carry_a_gapped_value(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``expected_gapped_reference`` reaches the absolute reference rule (Kofoed 2015:
+    a scrapate record has no control), and an entry that omits it declares 0.
+    """
+    records = [
+        _absolute_env_record(GENES[0], 0.44, stressed=False),
+        _absolute_env_record(GENES[1], 0.17, stressed=True),
+        _gapped_reference_record(GENES[2], 0.16),
+    ]
+    _write_lmdb(_root(tmp_path, "env_gap"), records)
+    _stub_sgd(monkeypatch, set(GENES))
+    _stub_genome(monkeypatch)
+    common: dict[str, Any] = {
+        "expected_count": 3,
+        "reference_centered": False,
+        "expected_unperturbed": 1,
+    }
+    monkeypatch.setattr(
+        runners,
+        "ENVIRONMENT_RESPONSE_DATASETS",
+        {"env_gap": _spec("env_gap", expected_gapped_reference=1, **common)},
+    )
+    report = runners.verify_environment_response_entry("env_gap", str(tmp_path))
+    assert report.passed
+    monkeypatch.setattr(
+        runners,
+        "ENVIRONMENT_RESPONSE_DATASETS",
+        {"env_gap": _spec("env_gap", **common)},
+    )
+    undeclared = runners.verify_environment_response_entry("env_gap", str(tmp_path))
+    by_name = {r.name: r for r in undeclared.results}
+    assert not by_name["reference_zero"].passed
+    assert [r.name for r in undeclared.results if not r.passed] == ["reference_zero"]
+
+
+def _assay_morphology_record(gene: str, fraction: float) -> Record:
+    """One P-body record: a deletion, its fraction and the wild-type reference."""
+
+    def phenotype(value: float, n: int) -> MorphologyPhenotype:
+        return MorphologyPhenotype(
+            assay="kofoed2015_lsm1_gfp_pbody",
+            morphology={"Percent of cells with P-bodies": value},
+            n_samples=n,
+            sample_unit=SampleUnit.cell,
+        )
+
+    env = Environment(media=SC, temperature=Temperature(value=37))
+    experiment = MorphologyExperiment(
+        dataset_name="test",
+        genotype=_genotype([gene]),
+        environment=env,
+        phenotype=phenotype(fraction, 100),
+    )
+    reference = MorphologyExperimentReference(
+        dataset_name="test",
+        genome_reference=_reference_genome(),
+        environment_reference=env.model_copy(),
+        phenotype_reference=phenotype(0.2, 300),
+    )
+    return {"experiment": experiment.model_dump(), "reference": reference.model_dump()}
+
+
+def test_run_morphology_assay_gates_the_count_and_the_assay_vocabulary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The family reads each store, verifies it against the assay its records name with
+    the host's gene universe, writes the report, and fails on a count one off.
+    """
+    records = [_assay_morphology_record(g, v) for g, v in zip(GENES, [0.3, 0.5, 0.9])]
+    _write_lmdb(_root(tmp_path, "pbody"), records)
+    sgd_calls = _stub_sgd(monkeypatch, set(GENES))
+    _stub_genome(monkeypatch)
+    features = frozenset({"Percent of cells with P-bodies"})
+    monkeypatch.setattr(
+        runners,
+        "MORPHOLOGY_ASSAY_DATASETS",
+        {"pbody": _spec("pbody", expected_count=3, required_features=features)},
+    )
+    assert runners.run_morphology_assay(str(tmp_path)) is True
+    assert sgd_calls == [str(tmp_path)]
+    report = _read_report(_root(tmp_path, "pbody"))
+    assert report["dataset_name"] == "pbody"
+    assert _result(report, "count")["details"] == {"observed": 3, "expected": 3}
+    assert _result(report, "assay_coverage")["passed"]
+    assert _result(report, "gene_containment_sgd")["details"]["overlap"] == 1.0
+    assert all(r["passed"] for r in report["results"])
+    monkeypatch.setattr(
+        runners,
+        "MORPHOLOGY_ASSAY_DATASETS",
+        {"pbody": _spec("pbody", expected_count=4, required_features=features)},
+    )
+    assert runners.run_morphology_assay(str(tmp_path)) is False
+    assert _result(_read_report(_root(tmp_path, "pbody")), "count")["details"] == {
+        "observed": 3,
+        "expected": 4,
+    }
+
+
 def _bacterial_env_record(locus: str, value: float) -> Record:
     """One KT2440 environment-response record: a locus-tag deletion under an inhibitor."""
     phenotype = EnvironmentResponsePhenotype(
@@ -2407,6 +2535,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "env_chemgen_parsons2006": 300834,
         # #1045: every released cell, the 5% ethanol columns included (4,729 x 4 x 2)
         "env_chemgen_yoshikawa2009": 37832,
+        "barcode_intensity_kofoed2015": 2358,
         # #1178: 7,053 A records (one per Additional file 10 row, replicate 1) plus
         # 10,654 culture records, one per replicate culture Additional files 6 and 7
         # release (7,216 + 3,438)
@@ -2486,6 +2615,24 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     assert _oracles(runners.PSEUDOBULK_UMI_COUNT_DATASETS) == {
         "tf_deletion_pseudobulk_jackson2020": 784
     }
+    assert _oracles(runners.MORPHOLOGY_ASSAY_DATASETS) == {"pbody_kofoed2015": 169}
+    assert runners.MORPHOLOGY_ASSAY_DATASETS["pbody_kofoed2015"][
+        "required_features"
+    ] == frozenset({"Percent of cells with P-bodies"})
+    assert {
+        key: runners.ENVIRONMENT_RESPONSE_DATASETS["barcode_intensity_kofoed2015"][key]
+        for key in (
+            "reference_centered",
+            "expected_gapped_reference",
+            "expected_unperturbed",
+            "expected_duplicated_pairs",
+        )
+    } == {
+        "reference_centered": False,
+        "expected_gapped_reference": 1175,
+        "expected_unperturbed": 1183,
+        "expected_duplicated_pairs": 8,
+    }
     assert runners.MIN_JACKSON_FEATURE_CONTAINMENT == 0.999
     assert _oracles(runners.FULL_LENGTH_SINGLE_CELL_DATASETS) == {
         "single_cell_nacl_gasch2017": 163
@@ -2529,6 +2676,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS,
         runners.PROTEIN_FLUORESCENCE_DATASETS,
         runners.PROMOTER_ACTIVITY_DATASETS,
+        runners.MORPHOLOGY_ASSAY_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -2542,7 +2690,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 14  # METABOLITE_DATASETS
         + 5  # PROTEIN_DATASETS
         + 6  # RNASEQ_DATASETS
-        + 18  # ENVIRONMENT_RESPONSE_DATASETS
+        + 19  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 1  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS
@@ -2558,6 +2706,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # POOLED_SORT_SEQ_DATASETS
         + 1  # FULL_LENGTH_SINGLE_CELL_DATASETS
         + 2  # MRNA_TURNOVER_DATASETS
+        + 1  # MORPHOLOGY_ASSAY_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS

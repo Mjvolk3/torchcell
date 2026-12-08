@@ -4122,6 +4122,63 @@ class HeterologousPathwayPerturbation(GeneAdditionPerturbation, ModelStrict):
     # --- end #915 ---------------------------------------------------------------- #
 
 
+class RbsVariantPathwayPerturbation(HeterologousPathwayPerturbation, ModelStrict):
+    """A heterologous pathway gene whose synthetic RBS sets a predicted translation rate.
+
+    The RBS-library rows of a sequence-expression-activity map (Farasat 2014's
+    neurosporene map). What distinguishes one pathway variant from another is the
+    synthetic ribosome binding site controlling each heterologous enzyme, and the
+    per-variant value the source releases for it is the predicted translation initiation
+    rate (TIR) from the RBS Calculator, in that predictor's arbitrary units (au). The
+    leaf inherits the whole heterologous-pathway axis unchanged -- ``pathway_name`` keeps
+    crtE, crtB and crtI a recoverable set, ``source_organism`` and ``placement`` keep
+    their stated-or-gapped contracts -- and adds only the released TIR and the predictor
+    that produced it, so N distinct RBS designs stay N genotypes rather than collapsing
+    onto the genes they share. This is the ``PromoterDrivenGeneIntegrationPerturbation``
+    concern on the translation axis, and the translational sibling of
+    ``VariablePromoterReporterPerturbation`` (a variable regulatory part as the
+    independent variable), but on pathway enzymes rather than a reporter and keyed on a
+    released predicted rate because the realized per-variant RBS SEQUENCE is not released
+    per record (the SI deposits the degenerate library template, not each clone's
+    bases) -- that sequence-level axis is a typed ``placement`` gap and the released TIR
+    is what the record carries.
+    """
+
+    description: str = (
+        "Heterologous pathway gene with a synthetic RBS set to a predicted translation "
+        "rate"
+    )
+    perturbation_type: Literal["rbs_variant_pathway"] = "rbs_variant_pathway"  # type: ignore[assignment]
+    predicted_translation_initiation_rate_au: float = Field(
+        description="the per-variant predicted translation initiation rate of this "
+        "gene's synthetic RBS, in the predictor's arbitrary units (au); the released "
+        "value that distinguishes one RBS-library variant from another"
+    )
+    translation_rate_prediction_method: str = Field(
+        description="the predictor and version the au value is from, verbatim "
+        "(e.g. 'RBS Calculator v1.1')"
+    )
+
+    @field_validator("predicted_translation_initiation_rate_au", mode="after")
+    @classmethod
+    def _tir_positive(cls, v: float) -> float:
+        """A predicted translation rate is a positive finite number of arbitrary units."""
+        if not math.isfinite(v) or v <= 0:
+            raise ValueError(
+                "predicted_translation_initiation_rate_au must be a positive finite "
+                f"number, got {v}"
+            )
+        return v
+
+    @field_validator("translation_rate_prediction_method", mode="after")
+    @classmethod
+    def _method_nonempty(cls, v: str) -> str:
+        """The predictor is named, so the au value is interpretable."""
+        if not v.strip():
+            raise ValueError("translation_rate_prediction_method cannot be empty")
+        return v
+
+
 # --------------------------------------------------------------------------- #
 # Bacterial CALLED-VARIANT leaves (issue #731).
 #
@@ -5410,6 +5467,7 @@ GenePerturbationType = (
     | InduciblePromoterInsertionPerturbation  # Hackett 2020 (additive)
     | PromoterDrivenGeneIntegrationPerturbation  # Zhang 2020 (#990, additive)
     | VariablePromoterReporterPerturbation  # Vaishnav 2022 (#991, additive)
+    | RbsVariantPathwayPerturbation  # Farasat 2014 (additive)
     # leaves written for the bacterial hosts first, general since P1 (ontology-unify)
     | DeletionStrainPerturbation
     | TransposonInsertionPerturbation
@@ -13368,6 +13426,185 @@ class ProductTiterExperiment(Experiment, ModelStrict):
     phenotype: ProductTiterPhenotype
 
 
+class SpecificProductivityUnit(StrEnum):
+    """How a biomass-specific product formation rate was expressed.
+
+    Distinct from ``ProductivityUnit``, which is VOLUMETRIC (product per culture volume
+    per time). A specific productivity normalizes by biomass (dry cell weight), so it
+    carries a per-gDCW unit and cannot reuse the volumetric enum. Add values as datasets
+    need them.
+    """
+
+    ug_per_gdcw_per_h = "ug/gDCW/h"
+
+
+class SpecificProductivityPhenotype(Phenotype, ModelStrict):
+    """Biomass-specific product formation rate: product mass per dry cell weight per time.
+
+    The phenotype of a sequence-expression-activity map for a heterologous biosynthesis
+    pathway (Farasat 2014's neurosporene map). The measured quantity is a SPECIFIC
+    productivity -- product mass normalized by dry cell weight and divided by the
+    induction time -- a different physical quantity from a titer (a concentration,
+    ``ProductTiterPhenotype``) and from a volumetric productivity (product per culture
+    volume per time, ``ProductTiterPhenotype.productivity``). It is placed by the
+    physical measurement rather than by reusing the volumetric field, whose unit enum
+    and docstring are volumetric. The product is a typed ``Compound``, NOT a free-text
+    name, so a specific productivity joins the same compound entity every other record
+    about that molecule uses.
+
+    The uncertainty ontology is ``FitnessPhenotype``'s and ``ProductTiterPhenotype``'s:
+    the source-reported number in ``specific_productivity_uncertainty`` with its
+    ``specific_productivity_uncertainty_type``, the replicate design in ``n_samples`` +
+    ``sample_unit``, and the DERIVED standard error in ``specific_productivity_se``
+    (auto-filled through ``derive_se``). ``specific_productivity`` ADMITS ``None``
+    without being optional (the ``ProductTiterPhenotype.titer`` contract): a reference
+    whose baseline rate the source never released carries ``None`` beside a
+    ``ProvenanceGap`` naming it, and ``_check`` refuses a ``None`` that no gap declares.
+    """
+
+    graph_level: str = "global"
+    label_name: str = "specific_productivity"
+    label_statistic_name: str = "specific_productivity_se"
+
+    product: Compound = Field(
+        description="typed chemical identity of the product measured (InChIKey / ChEBI "
+        "when sourced), the join key onto the shared compound layer"
+    )
+    specific_productivity: float | None = Field(
+        description="measured biomass-specific productivity in "
+        "``specific_productivity_unit``. REQUIRED to be stated: there is no default, so "
+        "every record passes it explicitly. ``None`` is admitted ONLY with a "
+        "``ProvenanceGap`` naming 'specific_productivity' -- a reference whose baseline "
+        "rate the source never released"
+    )
+    specific_productivity_unit: SpecificProductivityUnit = Field(
+        description="typed unit of the specific productivity, e.g. 'ug/gDCW/h'"
+    )
+    specific_productivity_se: float | None = Field(
+        default=None, description="DERIVED standard error of the specific productivity"
+    )
+    specific_productivity_uncertainty: float | None = Field(
+        default=None,
+        description="source-reported uncertainty number, verbatim (its meaning is given "
+        "by specific_productivity_uncertainty_type)",
+    )
+    specific_productivity_uncertainty_type: UncertaintyType | None = Field(
+        default=None,
+        description="what specific_productivity_uncertainty IS (sample_sd, ...)",
+    )
+    n_samples: int | None = Field(
+        default=None,
+        description="number of independent replicate cultures the rate is over",
+    )
+    sample_unit: SampleUnit | None = Field(
+        default=None,
+        description="what one sample in n_samples is (biological_replicate, ...)",
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE replicate culture this record is, when the release is "
+        "per replicate; None on a record that states an aggregate over replicates, "
+        "which is what ``phenotype_reference`` summaries and aggregate-only releases "
+        "carry",
+    )
+    quantification_method: str | None = Field(
+        default=None,
+        description="how the product was quantified, verbatim (e.g. 'hot acetone "
+        "extraction and spectrophotometry'); None when the source does not state it",
+    )
+
+    @field_validator("specific_productivity", mode="after")
+    @classmethod
+    def validate_specific_productivity(cls, v: float | None) -> float | None:
+        """A rate is a measured amount: finite and non-negative, or a typed absence."""
+        if v is None:
+            return v
+        if math.isnan(v) or math.isinf(v):
+            raise ValueError("specific_productivity must be a finite number")
+        if v < 0:
+            raise ValueError(f"specific_productivity must be non-negative, got {v}")
+        return v
+
+    @field_validator("n_samples", mode="after")
+    @classmethod
+    def validate_n_samples(cls, v: int | None) -> int | None:
+        """n_samples is a positive integer or None."""
+        if v is not None and v < 1:
+            raise ValueError(f"n_samples must be a positive integer or None, got: {v}")
+        return v
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_specific_productivity_se(cls, data: Any) -> Any:
+        """Derive the ML-facing SE from the reported uncertainty (frozen -> fill first)."""
+        if not isinstance(data, dict):
+            return data
+        unc = data.get("specific_productivity_uncertainty")
+        typ = data.get("specific_productivity_uncertainty_type")
+        if (
+            unc is None
+            or typ is None
+            or data.get("specific_productivity_se") is not None
+        ):
+            return data
+        typ = UncertaintyType(typ)
+        n = data.get("n_samples")
+        if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and n is None:
+            return data
+        data["specific_productivity_se"] = derive_se(unc, typ, n)
+        return data
+
+    @model_validator(mode="after")
+    def _check(self) -> "SpecificProductivityPhenotype":
+        """No undeclared absence and no unlabelled uncertainty."""
+        if self.specific_productivity is None:
+            if "specific_productivity" not in {
+                gap.field for gap in self.provenance_gaps
+            }:
+                raise ValueError(
+                    "specific_productivity is None without a ProvenanceGap naming "
+                    "'specific_productivity': an absent rate is a declared absence, "
+                    "never a silent one"
+                )
+            if (
+                self.specific_productivity_uncertainty is not None
+                or self.specific_productivity_se is not None
+            ):
+                raise ValueError(
+                    "an absent specific_productivity carries no uncertainty and no se"
+                )
+        unc = self.specific_productivity_uncertainty
+        typ = self.specific_productivity_uncertainty_type
+        if (unc is None) != (typ is None):
+            raise ValueError(
+                "specific_productivity_uncertainty and its type must both be set or "
+                "both be None (no unlabelled uncertainty)"
+            )
+        if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and (
+            self.n_samples is None or self.sample_unit is None
+        ):
+            raise ValueError(f"n_samples and sample_unit are required for {typ}")
+        return self
+
+
+class SpecificProductivityExperimentReference(ExperimentReference, ModelStrict):
+    """Reference (baseline) context for a specific-productivity experiment."""
+
+    experiment_reference_type: str = "specific_productivity"
+    # Narrowed: the baseline culture states its vessel, as the experiment does.
+    environment_reference: CultureEnvironment
+    phenotype_reference: SpecificProductivityPhenotype
+
+
+class SpecificProductivityExperiment(Experiment, ModelStrict):
+    """Experiment measuring a strain's biomass-specific product formation rate."""
+
+    experiment_type: str = "specific_productivity"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    environment: CultureEnvironment  # narrowed: a rate is read with its vessel
+    phenotype: SpecificProductivityPhenotype
+
+
 class ProteinTurnoverExperimentReference(ExperimentReference, ModelStrict):
     """Reference (control) context for a protein-turnover experiment."""
 
@@ -15865,6 +16102,7 @@ PhenotypeType = (
     # --- end #770 ---
     | EnvironmentResponsePhenotype
     | ProductTiterPhenotype
+    | SpecificProductivityPhenotype  # Farasat 2014 (additive)
     | ProteinTurnoverPhenotype
     | ProteinSynthesisRatePhenotype  # issue #857
     | MRNATurnoverPhenotype  # issue #1323
@@ -15918,6 +16156,7 @@ ExperimentType = (
     | SegregantGrowthExperiment
     | SegregantPerturbationExperiment  # Hale 2024
     | ProductTiterExperiment
+    | SpecificProductivityExperiment  # Farasat 2014 (additive)
     | ProteinTurnoverExperiment
     | ProteinSynthesisRateExperiment  # issue #857
     | MRNATurnoverExperiment  # issue #1323
@@ -15974,6 +16213,7 @@ ExperimentReferenceType = (
     | SegregantGrowthExperimentReference
     | SegregantPerturbationExperimentReference  # Hale 2024
     | ProductTiterExperimentReference
+    | SpecificProductivityExperimentReference  # Farasat 2014 (additive)
     | ProteinTurnoverExperimentReference
     | ProteinSynthesisRateExperimentReference  # issue #857
     | MRNATurnoverExperimentReference  # issue #1323
@@ -16030,6 +16270,7 @@ EXPERIMENT_TYPE_MAP = {
     "segregant_growth": SegregantGrowthExperiment,
     "segregant_perturbation": SegregantPerturbationExperiment,  # Hale 2024
     "product_titer": ProductTiterExperiment,
+    "specific_productivity": SpecificProductivityExperiment,  # Farasat 2014
     "protein_turnover": ProteinTurnoverExperiment,
     "protein_synthesis_rate": ProteinSynthesisRateExperiment,  # issue #857
     "mrna_turnover": MRNATurnoverExperiment,  # issue #1323
@@ -16097,6 +16338,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "segregant_growth": SegregantGrowthExperimentReference,
     "segregant_perturbation": SegregantPerturbationExperimentReference,  # Hale 2024
     "product_titer": ProductTiterExperimentReference,
+    "specific_productivity": SpecificProductivityExperimentReference,  # Farasat 2014
     "protein_turnover": ProteinTurnoverExperimentReference,
     "protein_synthesis_rate": ProteinSynthesisRateExperimentReference,  # issue #857
     "mrna_turnover": MRNATurnoverExperimentReference,  # issue #1323

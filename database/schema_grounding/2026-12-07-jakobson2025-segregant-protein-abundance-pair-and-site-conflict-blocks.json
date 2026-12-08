@@ -1,0 +1,1629 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-jakobson2025",
+  "schema_change_records": [
+    "2026-12-07-jakobson2025-segregant-protein-abundance-pair-and-site-conflict-blocks.json"
+  ],
+  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "main_commit": "0476be4f04da41af4fd3543b5a61ee13b8bb7220",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "a686f612-6e9f-4c71-bf43-a7ee61cd210c"
+  ],
+  "written_at": "2026-12-08T02:14:32+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "Bloom2019Dataset",
+    "Boocock2025Dataset",
+    "CellYieldDeChiara2022Dataset",
+    "CrispriSegregantHale2024Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "Nguessan2025Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "validators of SegregantGenotype changed: ['_check_blocks'] -> ['_check_site_conflicts', '_check_blocks']",
+    "binding ExperimentType changed; gains SegregantProteinAbundanceExperiment",
+    "binding ExperimentReferenceType changed; gains SegregantProteinAbundanceExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains SegregantProteinAbundanceExperiment, segregant_protein_abundance",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains SegregantProteinAbundanceExperimentReference, segregant_protein_abundance"
+  ],
+  "symbols": [
+    {
+      "symbol": "SegregantGenotype.site_conflict_blocks",
+      "kind": "field",
+      "definition_sha256": "5ae4ae4077a6e83e056abc77d2bc3bfa1de0435913c9472e1d2a460bd84a8bbc",
+      "present": true,
+      "family": [
+        "SegregantGenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SegregantGenotype.blocks",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.4669,
+            "fields": 0.66,
+            "names": 0.3434,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SegregantGenotype.blocks|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SegregantGenotype.site_conflict_blocks",
+              "neighbor": "SegregantGenotype.blocks",
+              "note": ""
+            },
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SegregantGenotype.blocks|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "site_conflict_blocks: list[HaplotypeBlock] = list() -- One-marker blocks for the markers of a coordinate at which the release lists two or more markers and calls them to DIFFERENT parents in this s...",
+              "neighbor": "blocks: list[HaplotypeBlock]",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGenotype.call_method",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.15,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SegregantGenotype.call_method|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SegregantGenotype.site_conflict_blocks",
+              "neighbor": "SegregantGenotype.call_method",
+              "note": ""
+            },
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SegregantGenotype.call_method|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "site_conflict_blocks: list[HaplotypeBlock] = list() -- One-marker blocks for the markers of a coordinate at which the release lists two or more markers and calls them to DIFFERENT parents in this s...",
+              "neighbor": "call_method: str",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGenotype.cross",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.15,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SegregantGenotype.cross|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SegregantGenotype.site_conflict_blocks",
+              "neighbor": "SegregantGenotype.cross",
+              "note": ""
+            },
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SegregantGenotype.cross|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "site_conflict_blocks: list[HaplotypeBlock] = list() -- One-marker blocks for the markers of a coordinate at which the release lists two or more markers and calls them to DIFFERENT parents in this s...",
+              "neighbor": "cross: str",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGenotype.marker_matrix_sha256",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.15,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SegregantGenotype.marker_matrix_sha256|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SegregantGenotype.site_conflict_blocks",
+              "neighbor": "SegregantGenotype.marker_matrix_sha256",
+              "note": ""
+            },
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SegregantGenotype.marker_matrix_sha256|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "site_conflict_blocks: list[HaplotypeBlock] = list() -- One-marker blocks for the markers of a coordinate at which the release lists two or more markers and calls them to DIFFERENT parents in this s...",
+              "neighbor": "marker_matrix_sha256: str",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGenotype.parent_1",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.15,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SegregantGenotype.parent_1|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SegregantGenotype.site_conflict_blocks",
+              "neighbor": "SegregantGenotype.parent_1",
+              "note": ""
+            },
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SegregantGenotype.parent_1|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "site_conflict_blocks: list[HaplotypeBlock] = list() -- One-marker blocks for the markers of a coordinate at which the release lists two or more markers and calls them to DIFFERENT parents in this s...",
+              "neighbor": "parent_1: SegregantParent",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SiteVariantCallPerturbation.site_kind",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.0816,
+            "fields": 0.0,
+            "names": 0.2918,
+            "bases": 0.0,
+            "doc": 0.0346
+          },
+          "rows": [
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SiteVariantCallPerturbation.site_kind|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SegregantGenotype.site_conflict_blocks",
+              "neighbor": "SiteVariantCallPerturbation.site_kind",
+              "note": ""
+            },
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|SiteVariantCallPerturbation.site_kind|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "site_conflict_blocks: list[HaplotypeBlock] = list() -- One-marker blocks for the markers of a coordinate at which the release lists two or more markers and calls them to DIFFERENT parents in this s...",
+              "neighbor": "site_kind: VariantSiteKind -- why the call is keyed on its site rather than on a locus tag",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "HostPlacement.site_label",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.0666,
+            "fields": 0.0,
+            "names": 0.2483,
+            "bases": 0.0,
+            "doc": 0.0182
+          },
+          "rows": [
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|HostPlacement.site_label|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SegregantGenotype.site_conflict_blocks",
+              "neighbor": "HostPlacement.site_label",
+              "note": ""
+            },
+            {
+              "id": "SegregantGenotype.site_conflict_blocks|HostPlacement.site_label|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "site_conflict_blocks: list[HaplotypeBlock] = list() -- One-marker blocks for the markers of a coordinate at which the release lists two or more markers and calls them to DIFFERENT parents in this s...",
+              "neighbor": "site_label: str -- the source's own name for the landing site, verbatim",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SegregantGenotype.site_conflict_blocks",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "A coordinate the release lists as several markers called to different parents in one strain cannot be stated in `blocks`, whose validator requires ascending, non-overlapping runs (two runs would share a position), and loosening that validator would change the meaning of a served field. The new field is optional by construction (default empty), reuses HaplotypeBlock, and keeps every released call; no other field in the schema states per-marker conflicting parent calls (SiteVariantCallPerturbation.site_kind and HostPlacement.site_label describe unrelated facts).",
+        "difference_rows": [
+          "SegregantGenotype.site_conflict_blocks|SegregantGenotype.blocks|different|definition",
+          "SegregantGenotype.site_conflict_blocks|SegregantGenotype.blocks|different|name"
+        ],
+        "also_read": [
+          "HaplotypeBlock",
+          "SegregantGenotype",
+          "SegregantParent",
+          "PerturbedSegregantGenotype",
+          "VariantSiteKind",
+          "SiteVariantCallPerturbation",
+          "HostPlacement"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SegregantProteinAbundanceExperimentReference",
+      "kind": "class",
+      "definition_sha256": "87cef2d489b94100f946328638e4e8097b3408bf27d8cbf8a4b65e79d57e1ebb",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SegregantProteinAbundanceExperimentReference",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.825,
+            "fields": 0.5,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperimentReference@#1303|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperimentReference@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperimentReference@#1303|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperimentReference@#1303|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperimentReference@#1303|same|phenotype_reference",
+              "category": "same",
+              "name": "phenotype_reference",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.6241,
+            "fields": 0.5,
+            "names": 0.654,
+            "bases": 1.0,
+            "doc": 0.5426
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperimentReference|same|phenotype_reference",
+              "category": "same",
+              "name": "phenotype_reference",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPhosphopeptideAbundanceExperimentReference",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5073,
+            "fields": 0.22,
+            "names": 0.4935,
+            "bases": 1.0,
+            "doc": 0.6279
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_phosphopeptide_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "PhosphopeptideAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPerturbationExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4095,
+            "fields": 0.2289,
+            "names": 0.346,
+            "bases": 1.0,
+            "doc": 0.3715
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantPerturbationExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_perturbation'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantPerturbationExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantPerturbationExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantPerturbationExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantPerturbationExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGrowthExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3879,
+            "fields": 0.2289,
+            "names": 0.2543,
+            "bases": 1.0,
+            "doc": 0.3766
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantGrowthExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_growth'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantGrowthExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantGrowthExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantGrowthExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantGrowthExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3818,
+            "fields": 0.2239,
+            "names": 0.2733,
+            "bases": 1.0,
+            "doc": 0.3404
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3664,
+            "fields": 0.22,
+            "names": 0.2018,
+            "bases": 1.0,
+            "doc": 0.3557
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinLocalizationExperimentReference@#1471|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinLocalizationExperimentReference@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinLocalizationExperimentReference@#1471|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinLocalizationExperimentReference@#1471|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinLocalizationExperimentReference@#1471|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinTurnoverExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3563,
+            "fields": 0.22,
+            "names": 0.2018,
+            "bases": 1.0,
+            "doc": 0.3155
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinTurnoverExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'protein_turnover'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinTurnoverExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinTurnoverExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinTurnoverExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinTurnoverExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "ProteinTurnoverPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantProteinAbundanceExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.3425,
+            "fields": 0.0,
+            "names": 1.0,
+            "bases": 0.0,
+            "doc": 0.3699
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperiment@#1303|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperiment@#1303|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperiment@#1303|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperiment@#1303|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperiment@#1303|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'segregant_protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperiment@#1303|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperiment@#1303|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperiment@#1303|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|SegregantProteinAbundanceExperiment@#1303|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2273,
+            "fields": 0.0,
+            "names": 0.654,
+            "bases": 0.0,
+            "doc": 0.2551
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SegregantProteinAbundanceExperimentReference",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows SegregantProteinAbundanceExperiment: every experiment class on main has its own reference class keyed by the same type string, and this one differs from the other segregant references in carrying a ProteinAbundancePhenotype reference. It is identical to the class pull request #1303 adds, so the two are one symbol.",
+        "difference_rows": [
+          "SegregantProteinAbundanceExperimentReference|SegregantGrowthExperimentReference|different|phenotype_reference",
+          "SegregantProteinAbundanceExperimentReference|SegregantExpressionExperimentReference|different|phenotype_reference",
+          "SegregantProteinAbundanceExperimentReference|SegregantPerturbationExperimentReference|different|phenotype_reference",
+          "SegregantProteinAbundanceExperimentReference|ProteinAbundanceExperiment|bases|bases"
+        ],
+        "also_read": [
+          "ProteinAbundanceExperimentReference",
+          "SegregantGrowthExperimentReference",
+          "SegregantExpressionExperimentReference",
+          "SegregantPerturbationExperimentReference",
+          "ProteinTurnoverExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SegregantProteinAbundanceExperiment",
+      "kind": "class",
+      "definition_sha256": "35a259faefc5c965eaff6462d86a99910829ddcf55500f5c996b9b46f07d25a6",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SegregantProteinAbundanceExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperiment@#1303|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperiment@#1303|same|phenotype",
+              "category": "same",
+              "name": "phenotype",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPhosphopeptideAbundanceExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.7323,
+            "fields": 0.7977,
+            "names": 0.4935,
+            "bases": 1.0,
+            "doc": 0.7191
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_phosphopeptide_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "PhosphopeptideAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.659,
+            "fields": 0.8432,
+            "names": 0.654,
+            "bases": 1.0,
+            "doc": 0.2015
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperiment|same|phenotype",
+              "category": "same",
+              "name": "phenotype",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantGrowthExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5867,
+            "fields": 0.8063,
+            "names": 0.2543,
+            "bases": 1.0,
+            "doc": 0.3638
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantGrowthExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_growth'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantGrowthExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantGrowthExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantGrowthExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantGrowthExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5828,
+            "fields": 0.8014,
+            "names": 0.2733,
+            "bases": 1.0,
+            "doc": 0.336
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_expression'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantMolecularTraitResidualExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5734,
+            "fields": 0.7977,
+            "names": 0.1447,
+            "bases": 1.0,
+            "doc": 0.432
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_molecular_trait_residual'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantMolecularTraitResidualExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "MolecularTraitResidualPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPerturbationExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5025,
+            "fields": 0.6809,
+            "names": 0.346,
+            "bases": 1.0,
+            "doc": 0.1107
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantPerturbationExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'segregant_perturbation'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantPerturbationExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantPerturbationExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "PerturbedSegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantPerturbationExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantPerturbationExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinTurnoverExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4611,
+            "fields": 0.6919,
+            "names": 0.2018,
+            "bases": 1.0,
+            "doc": 0.0739
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinTurnoverExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "str = 'protein_turnover'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinTurnoverExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinTurnoverExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinTurnoverExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinTurnoverExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "ProteinTurnoverPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantProteinAbundanceExperimentReference",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.3425,
+            "fields": 0.0,
+            "names": 1.0,
+            "bases": 0.0,
+            "doc": 0.3699
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperimentReference@#1303|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperimentReference@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperimentReference@#1303|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperimentReference@#1303|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperimentReference@#1303|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperimentReference@#1303|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'segregant_protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperimentReference@#1303|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperimentReference@#1303|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperimentReference@#1303|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|SegregantProteinAbundanceExperimentReference@#1303|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2106,
+            "fields": 0.0,
+            "names": 0.654,
+            "bases": 0.0,
+            "doc": 0.1885
+          },
+          "rows": [
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'segregant_protein_abundance'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "SegregantGenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "ProteinAbundancePhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            },
+            {
+              "id": "SegregantProteinAbundanceExperiment|ProteinAbundanceExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SegregantProteinAbundanceExperiment",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The measurement shares the existing ProteinAbundancePhenotype leaf (no new phenotype); the experiment differs from ProteinAbundanceExperiment only in a genotype that is a haplotype mosaic (SegregantGenotype, a deliberate sibling of Genotype), and from the segregant growth and expression experiments in the phenotype, following the pattern main already uses for those pairs. It is identical in name, type key and body to the class pull request #1303 adds, so the two are one symbol and the second to land drops its copy on rebase.",
+        "difference_rows": [
+          "SegregantProteinAbundanceExperiment|ProteinAbundanceExperiment|different|genotype",
+          "SegregantProteinAbundanceExperiment|SegregantGrowthExperiment|different|phenotype",
+          "SegregantProteinAbundanceExperiment|SegregantExpressionExperiment|different|phenotype",
+          "SegregantProteinAbundanceExperiment|SegregantPerturbationExperiment|different|genotype"
+        ],
+        "also_read": [
+          "ProteinAbundancePhenotype",
+          "ProteinAbundanceExperiment",
+          "SegregantGrowthExperiment",
+          "SegregantExpressionExperiment",
+          "SegregantPerturbationExperiment",
+          "PerturbedSegregantGenotype",
+          "ProteinTurnoverExperiment",
+          "SegregantGenotype"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

@@ -226,8 +226,11 @@ def _l1_pair_uniqueness(records: Sequence[Record]) -> LevelResult:
     """L1: one record per (strain, environment).
 
     The strain is the sorted set of its perturbations, each keyed by ``(systematic gene
-    name, perturbation type, perturbed gene name)``; the environment is its whole stored
-    object, so two conditions can never be merged by a key that forgot a field.
+    name, perturbation type, perturbed gene name, guide sequence)``; the environment is
+    its whole stored object, so two conditions can never be merged by a key that forgot
+    a field. The guide sequence is the CRISPR construct's spacer (empty for a
+    perturbation with no construct): two guides to one gene are two strains (Silvis
+    2021 images two ``degS`` guides at full induction).
 
     ``replicate_id`` joins the key (read with ``.get``, empty when unset), so the
     replicate records of a per-replicate release stay distinct and a dataset that
@@ -242,6 +245,7 @@ def _l1_pair_uniqueness(records: Sequence[Record]) -> LevelResult:
                     p.get("systematic_gene_name"),
                     p.get("perturbation_type"),
                     p.get("perturbed_gene_name"),
+                    (p.get("crispr") or {}).get("guide_sequence") or "",
                 )
                 for p in experiment["genotype"]["perturbations"]
             )

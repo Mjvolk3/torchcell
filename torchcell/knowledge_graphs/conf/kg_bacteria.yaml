@@ -159,4 +159,5 @@ datasets:
   - ProteomeBrunk2016Dataset
   - BiofuelTiterBrunk2016Dataset
   - EnvChemgenNichols2011Dataset
+  - MorphologySilvis2021Dataset
   - PhosphositeIntensityPotel2018Dataset

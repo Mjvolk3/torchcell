@@ -383,6 +383,7 @@ from .schmidt2016_srm import (
     ProteomeSrmSet2Schmidt2016Dataset as ProteomeSrmSet2Schmidt2016Dataset,
 )
 from .shiver2016 import EnvChemgenShiver2016Dataset as EnvChemgenShiver2016Dataset
+from .silvis2021 import MorphologySilvis2021Dataset as MorphologySilvis2021Dataset
 from .teteneva2024 import RbTnseqTeteneva2024Dataset as RbTnseqTeteneva2024Dataset
 from .tong2020 import CarbonSourceTong2020Dataset as CarbonSourceTong2020Dataset
 from .wang2015 import EnvChemgenWang2015Dataset as EnvChemgenWang2015Dataset

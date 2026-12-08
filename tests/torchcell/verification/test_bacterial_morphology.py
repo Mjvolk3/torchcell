@@ -40,6 +40,7 @@ from torchcell.datamodels.schema import (
 )
 from torchcell.verification.bacterial_morphology import (
     STATISTIC_BOUNDS,
+    _l1_pair_uniqueness,
     morphology_gene_set,
     verify_bacterial_morphology_dataset,
 )
@@ -248,6 +249,32 @@ def test_two_records_on_one_strain_and_environment_fail_uniqueness() -> None:
     assert not unique.passed
     assert unique.details["n_duplicated"] == 1
     assert unique.details["n_strains"] == 3
+
+
+def _with_guide(record: dict[str, Any], guide: str) -> dict[str, Any]:
+    """``record`` with its one perturbation carrying a CRISPR construct's spacer."""
+    record["experiment"]["genotype"]["perturbations"][0]["crispr"] = {
+        "effector": "dCas9",
+        "guide_sequence": guide,
+    }
+    return record
+
+
+def test_two_guides_to_one_gene_are_two_strains() -> None:
+    first = _with_guide(_record(GENES[0]), "AAAACCCCGGGGTTTTAAAA")
+    second = _with_guide(_record(GENES[0]), "TGCATGCATGCATGCATGCA")
+    unique = _l1_pair_uniqueness([first, second])
+    assert unique.passed
+    assert unique.details["n_pairs"] == 2
+    assert unique.details["n_strains"] == 2
+
+
+def test_one_guide_stored_twice_in_one_environment_fails_uniqueness() -> None:
+    first = _with_guide(_record(GENES[0]), "AAAACCCCGGGGTTTTAAAA")
+    second = _with_guide(_record(GENES[0]), "AAAACCCCGGGGTTTTAAAA")
+    unique = _l1_pair_uniqueness([first, second])
+    assert not unique.passed
+    assert unique.details["n_duplicated"] == 1
 
 
 def test_an_under_populated_reference_fails_l3() -> None:

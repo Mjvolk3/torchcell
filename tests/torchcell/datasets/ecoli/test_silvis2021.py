@@ -531,6 +531,44 @@ def test_the_build_writes_the_drop_ledger_and_released_counts(
     assert sourced["medium"]["value"] == "LB"
 
 
+def test_verify_build_runs_the_morphology_gate_and_writes_its_report(
+    tmp_path: Path, mirrored: Path, bw25113: EcoliK12BW25113Genome
+) -> None:
+    root = tmp_path / "store"
+    s.MorphologySilvis2021Dataset(root=str(root))
+    report = s.verify_build(str(root), genome=bw25113, expected_count=7)
+    assert report.dataset_name == "store"
+    assert [(r.name, r.message) for r in report.results if not r.passed] == []
+    assert report.passed
+    by_name = {result.name: result for result in report.results}
+    # the two induced thrA strains differ only by guide, told apart by replicate_id
+    assert by_name["pair_uniqueness"].details["n_pairs"] == 7
+    assert by_name["pair_uniqueness"].details["n_duplicated"] == 0
+    assert report.provenance.sha256 == s.SHAPE_SHA256
+    written = json.loads((root / "preprocess" / "verification_report.json").read_text())
+    assert written["dataset_name"] == "store"
+    # the count oracle is a gate: the real pin refuses the 7-record synthetic store
+    assert s.EXPECTED_RECORDS == 579
+    assert not s.verify_build(str(root), genome=bw25113).passed
+
+
+def test_verify_build_opens_the_bw25113_genome_when_none_is_injected(
+    tmp_path: Path, mirrored: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "store"
+    s.MorphologySilvis2021Dataset(root=str(root))
+    assert s.verify_build(str(root), expected_count=7).passed
+    monkeypatch.setattr(
+        s, "bacterial_genome", lambda host, strain, data_root=None: object()
+    )
+    with pytest.raises(TypeError, match="expected the BW25113 genome"):
+        s.verify_build(str(root), expected_count=7)
+
+
+def test_the_required_features_are_the_whole_assay_vocabulary() -> None:
+    assert s.REQUIRED_FEATURES == frozenset(morphology_assay("silvis2021").by_symbol)
+
+
 def test_the_build_refuses_a_sheet_whose_row_count_moved(
     tmp_path: Path, mirrored: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

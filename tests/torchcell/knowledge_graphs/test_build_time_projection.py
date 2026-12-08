@@ -574,6 +574,7 @@ BACTERIAL_DATASETS = {
     "PutidaPrecise321Lim2022Dataset",
     "RbTnseqBorchert2023Dataset",
     "FitnessContrastBorchert2023Dataset",
+    "MorphologySilvis2021Dataset",
     "RbTnseqBorchert2024Dataset",
     "RbTnseqPrice2018EcoliDataset",
     "RbTnseqTeteneva2024Dataset",
@@ -734,6 +735,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # momenroknabadi2020
         + 1  # mulleder2012
         + 1  # pereira2014
+        + 1  # silvis2021
         + 1  # smith2008
         + 1  # sopko2006
         + 1  # sousa2013b

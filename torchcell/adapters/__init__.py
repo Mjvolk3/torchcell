@@ -506,6 +506,9 @@ from .sgd_adapter import GeneEssentialitySgdAdapter as GeneEssentialitySgdAdapte
 from .shiver2016_adapter import (
     EnvChemgenShiver2016Adapter as EnvChemgenShiver2016Adapter,
 )
+from .silvis2021_adapter import (
+    MorphologySilvis2021Adapter as MorphologySilvis2021Adapter,
+)
 from .smith2006_adapter import Smith2006Adapter as Smith2006Adapter
 from .smith2008_adapter import (
     MicroarrayRatioSmith2008Adapter as MicroarrayRatioSmith2008Adapter,
@@ -934,6 +937,7 @@ ecoli_adapters = [
     "CrispriGuideFitnessWang2018Adapter",
     "CrispriGeneFitnessWang2018Adapter",
     "EnvChemgenWang2024Adapter",
+    "MorphologySilvis2021Adapter",
     "RnaseqDong2021Adapter",
 ]
 

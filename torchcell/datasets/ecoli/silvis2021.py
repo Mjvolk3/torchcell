@@ -31,7 +31,8 @@ Table S3 (si7.xlsx), two sheets, one row per strain-condition:
 - PHENOTYPE: ``MorphologyPhenotype`` against the ``silvis2021`` assay: a robust MEDIAN
   cell length and width (µm) and a robust coefficient of variation of each, verbatim
   from Table S3. ``n_samples`` is the strain's ``cells.passing.threshold`` count with
-  ``sample_unit=cell``; ``replicate_id`` is the strain's Table S1 library position.
+  ``sample_unit=cell``; ``replicate_id`` is unset, since a strain is identified by
+  its guide sequence and the release carries one row per strain-condition.
 
 THE REFERENCE is the population median. The paper's own baseline for both figures is the
 median over all imaged strains in that condition (Fig. 3A and Fig. 4A: "Solid red lines
@@ -137,7 +138,7 @@ from torchcell.sequence.genome.ecoli.k12 import (
     EcoliK12Genome,
     EcoliK12StrainName,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import Provenance, VerificationReport
 from torchcell.verification.sourced import SourcedValue
 
 log = logging.getLogger(__name__)
@@ -859,3 +860,68 @@ class MorphologySilvis2021Dataset(ExperimentDataset):
         raise NotImplementedError(
             "MorphologySilvis2021Dataset builds records in process()"
         )
+
+
+# --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+#: Records the real build stores: 585 released rows less the 6 whose target label has
+#: no writable BW25113 locus (342 uninduced + 237 induced).
+EXPECTED_RECORDS = 579
+
+#: Table S3 releases all four shape columns for every row (a partial row is refused by
+#: :func:`read_shape_rows`), so every stored record carries every assay symbol.
+REQUIRED_FEATURES: frozenset[str] = frozenset(VALUE_SYMBOLS + CV_SYMBOLS)
+
+
+def verify_build(
+    dataset_root: str,
+    *,
+    genome: EcoliK12BW25113Genome | None = None,
+    data_root: str | None = None,
+    expected_count: int = EXPECTED_RECORDS,
+) -> VerificationReport:
+    """Run the bacterial-morphology L0-L4 verifier on a built tree and write its report.
+
+    The entry point ``torchcell.database.build_dataset_lmdb --verify`` resolves for this
+    module, as it does for the Campos 2018 morphology store. The gene universe and the
+    canonical-name resolver come from the BW25113 assembly the records pin; the L4
+    genome-reference rules are findings, never gates.
+    """
+    from torchcell.verification.bacterial_morphology import (
+        verify_bacterial_morphology_dataset,
+    )
+    from torchcell.verification.runners import stream_records
+
+    if genome is None:
+        opened = bacterial_genome("ecoli", BW25113_STRAIN, data_root)
+        if not isinstance(opened, EcoliK12BW25113Genome):
+            raise TypeError(f"expected the BW25113 genome, got {type(opened).__name__}")
+        genome = opened
+    records: Sequence[Any] = list(stream_records(dataset_root))
+    report = verify_bacterial_morphology_dataset(
+        records,
+        dataset_name=osp.basename(osp.normpath(dataset_root)),
+        provenance=Provenance(
+            source_uri=f"$DATA_ROOT/{RAW_DIR_REL}/{SHAPE_REL}",
+            citation_key=CITATION_KEY,
+            sha256=SHAPE_SHA256,
+            method="Table S3 sheets 'Uninduced shape' and 'Induced shape', the four "
+            "shape columns (length, width, length.CV, width.CV), joined on Spacer.ID "
+            "to Table S1 for the guide spacer and library position; one "
+            "MorphologyExperiment per released strain-condition row whose target "
+            "label places in BW25113, against the silvis2021 assay vocabulary, "
+            "n_samples = that strain's cells.passing.threshold",
+            page=f"Table S3 ({SHAPE_FILENAME})",
+        ),
+        expected_count=expected_count,
+        required_features=REQUIRED_FEATURES,
+        sgd_genes=set(genome.genbank.loci),
+        gene_universe_label=f"BW25113 ({genome.ASSEMBLY_SET})",
+        resolve_gene_name=genome.resolve_gene_name,
+    )
+    preprocess = osp.join(dataset_root, "preprocess")
+    os.makedirs(preprocess, exist_ok=True)
+    with open(osp.join(preprocess, "verification_report.json"), "w") as handle:
+        handle.write(report.model_dump_json(indent=2))
+    return report

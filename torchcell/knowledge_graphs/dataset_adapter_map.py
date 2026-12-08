@@ -159,6 +159,7 @@ from torchcell.adapters import (
     MomenRoknabadi2020Adapter,
     Mormino2022Adapter,
     MorphologyCampos2018Adapter,
+    MorphologySilvis2021Adapter,
     MrnaFractionBalakrishnan2022Adapter,
     MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Adapter,
@@ -385,6 +386,7 @@ from torchcell.datasets.ecoli.schmidt2016_srm import (
     ProteomeSrmSet2Schmidt2016Dataset,
 )
 from torchcell.datasets.ecoli.shiver2016 import EnvChemgenShiver2016Dataset
+from torchcell.datasets.ecoli.silvis2021 import MorphologySilvis2021Dataset
 from torchcell.datasets.ecoli.teteneva2024 import RbTnseqTeteneva2024Dataset
 from torchcell.datasets.ecoli.tong2020 import CarbonSourceTong2020Dataset
 from torchcell.datasets.ecoli.wang2015 import EnvChemgenWang2015Dataset
@@ -919,6 +921,7 @@ dataset_adapter_map: dict[type, type] = {
     CrispriGuideFitnessWang2018Dataset: CrispriGuideFitnessWang2018Adapter,
     CrispriGeneFitnessWang2018Dataset: CrispriGeneFitnessWang2018Adapter,
     EnvChemgenWang2024Dataset: EnvChemgenWang2024Adapter,
+    MorphologySilvis2021Dataset: MorphologySilvis2021Adapter,
     ProteomeBanerjee2025Dataset: ProteomeBanerjee2025Adapter,
     RbTnseqBorchert2023Dataset: RbTnseqBorchert2023Adapter,
     FitnessContrastBorchert2023Dataset: FitnessContrastBorchert2023Adapter,

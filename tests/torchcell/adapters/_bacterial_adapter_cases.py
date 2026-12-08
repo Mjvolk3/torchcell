@@ -122,6 +122,7 @@ from torchcell.adapters import (
     MetabolomeSchastnaya2021Adapter,
     MismatchCrispriFitnessHawkins2020Adapter,
     MorphologyCampos2018Adapter,
+    MorphologySilvis2021Adapter,
     MrnaFractionBalakrishnan2022Adapter,
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
@@ -267,6 +268,7 @@ from torchcell.datasets.ecoli.schmidt2016_srm import (
     ProteomeSrmSet2Schmidt2016Dataset,
 )
 from torchcell.datasets.ecoli.shiver2016 import EnvChemgenShiver2016Dataset
+from torchcell.datasets.ecoli.silvis2021 import MorphologySilvis2021Dataset
 from torchcell.datasets.ecoli.teteneva2024 import RbTnseqTeteneva2024Dataset
 from torchcell.datasets.ecoli.tong2020 import CarbonSourceTong2020Dataset
 from torchcell.datasets.ecoli.wang2015 import EnvChemgenWang2015Dataset
@@ -1230,6 +1232,16 @@ BACTERIAL: list[Bacterial] = [
         "ecoli_env_chemgen_nichols2011",
         EnvChemgenNichols2011Dataset,
         RESPONSE,
+    ),
+    # Silvis 2021 CRISPRi cell shape: one knockdown with its guide per record; the
+    # induced records carry 1 mM IPTG on the environment.
+    _case(
+        MorphologySilvis2021Adapter,
+        "silvis2021",
+        "ecoli_morphology_silvis2021",
+        MorphologySilvis2021Dataset,
+        "bacterial morphology phenotype",
+        crispr=True,
     ),
     # Potel 2018 (#921): twelve wild-type W3110 records, one per released sample; the
     # two media differ by their carbon-source component, so no environment

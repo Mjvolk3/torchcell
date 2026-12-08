@@ -977,6 +977,7 @@ bacterial morphology phenotype:
         n_samples: int
         sample_unit: str
         replicate_id: str
+        object_class: str
 # A count-less transcriptome (MrnaNumberFractionPhenotype, issue #854): each gene's share
 # of the cell's mRNA molecules, released without the read counts behind it. The per-gene
 # dict serializes to a JSON string, the multi-valued phenotype convention. A property is

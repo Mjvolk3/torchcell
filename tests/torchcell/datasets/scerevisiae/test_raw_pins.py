@@ -260,6 +260,10 @@ def _pins_from_constants(
         "YeastPhenomeDataset": lambda: {
             f"{s['pmid']}_{s['stem']}_valuez.txt": s["valuez_sha256"] for s in m.SCREENS
         },
+        "ObjectFeaturesHandfield2013Dataset": lambda: {
+            m.FEATURES_NAME: m.FEATURES_SHA256,
+            m.SUMMARY_NAME: m.SUMMARY_SHA256,
+        },
         "OrganicAcidYoshida2012Dataset": lambda: {m.PDF_FILENAME: m.PDF_SHA256},
         "ProteomeZelezniak2018Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         # Xiao 2014 furfural tolerance: the publisher PDF, its OCR (Tables 1-2) and

@@ -86,11 +86,20 @@ class MorphologyFeatureGroup(StrEnum):
       outline (Kofoed 2015 Table S5: the share of cells with Lsm1-GFP foci, which the
       paper calls P-bodies). The source's table has one feature and no group heading,
       so the group is named for what the feature is.
+    - ``cell_confidence``: a quality measure of one segmented object, or a probability
+      derived from such measures, that the object is a properly identified cell.
+    - ``protein_expression``: a measurement of a fluorescently tagged protein inside one
+      segmented object: its intensity, or the spatial spread of that intensity.
     """
 
     morphological = "morphological"
     cell_cycle = "cell_cycle"
     subcellular_structure = "subcellular_structure"
+    # Handfield 2013 has no feature table, so its per-object columns are grouped by the
+    # Methods section that defines them: "Cell shape" is ``morphological``, and the two
+    # below are "Cell confidence" and "Protein expression measurements".
+    cell_confidence = "cell_confidence"
+    protein_expression = "protein_expression"
 
 
 class MorphologyStatistic(StrEnum):
@@ -120,6 +129,11 @@ class MorphologyStatistic(StrEnum):
     - ``inferred_relative_timing``: a population-level cell age at which a cell-cycle
       event occurs, inferred from such a fraction under a steady-state assumption, in
       relative cell-cycle units rather than any clock unit.
+    - ``per_object_value``: a quantity computed on ONE segmented object (one cell, or
+      one object the source's image analysis classed otherwise) and released per
+      object, so it is not a statistic over a strain's cells. The feature's own name
+      says what is computed inside the object (a coordinate, an area, a pixel mean,
+      standard deviation, skewness or kurtosis, a distance, a probability).
     """
 
     mean = "mean"
@@ -129,6 +143,7 @@ class MorphologyStatistic(StrEnum):
     regression_intercept = "regression_intercept"
     fraction_of_cells = "fraction_of_cells"
     inferred_relative_timing = "inferred_relative_timing"
+    per_object_value = "per_object_value"
 
 
 class MorphologyFeature(BaseModel):
@@ -183,6 +198,13 @@ class MorphologyAssay(BaseModel):
         "comes from"
     )
     features: tuple[MorphologyFeature, ...]
+    object_classes: dict[str, str] = Field(
+        default_factory=dict,
+        description="for an assay released per segmented object: the classes the "
+        "source's image analysis assigns to an object, keyed by the release's own "
+        "symbol, each with the source's meaning. Empty for an assay released per "
+        "strain, whose records name no object class",
+    )
 
     @model_validator(mode="after")
     def validate_features(self) -> MorphologyAssay:
@@ -574,10 +596,166 @@ SILVIS2021_MORPHOLOGY_ASSAY = MorphologyAssay(
     features=SILVIS2021_MORPHOLOGY_FEATURES,
 )
 
+# --------------------------------------------------------------------------- #
+# Handfield 2013: the RFP-marked yeast GFP collection, one row per segmented object
+# --------------------------------------------------------------------------- #
+_OBJECT = MorphologyStatistic.per_object_value
+_CONF = MorphologyFeatureGroup.cell_confidence
+_EXPR = MorphologyFeatureGroup.protein_expression
+
+#: The header repeats ``Ramanujan`` (columns 19 and 35, counted from 1). The second sits
+#: between ``Rel_contour_pixels`` and ``Rel_Red_Intensity_LogFold_Error``, so it is
+#: keyed by this symbol, and its ``name`` keeps the released header.
+HANDFIELD2013_SECOND_RAMANUJAN = "Ramanujan.1"
+
+_HANDFIELD2013_UNDESCRIBED = (
+    "the release names this column in its header only; neither the paper nor the "
+    "deposit's read_me defines it column by column"
+)
+
+#: ``(released column, group)`` in the released column order. ``FrameID`` and ``CellID``
+#: (columns 1 and 2) identify the object and ``Cell_type`` (column 22) is its class, so
+#: the three are record identity and not features. Groups follow the Methods section
+#: that defines the quantity: "Robust regression for ellipses" and "Cell shape"
+#: (``morphological``), "Cell confidence" (``cell_confidence``) and "Protein expression
+#: measurements" (``protein_expression``).
+_HANDFIELD2013_COLUMNS: tuple[tuple[str, MorphologyFeatureGroup], ...] = (
+    *(
+        (column, _MORPH)
+        for column in (
+            "Guess_Center_x",
+            "Guess_Center_y",
+            "Guess_Eccentric_x",
+            "Guess_Eccentric_y",
+            "Guess_Width",
+            "Guess_Area",
+            "Center_x",
+            "Center_y",
+            "Eccentric_x",
+            "Eccentric_y",
+            "Width",
+            "Area",
+            "EdgeDistance_Radius",
+        )
+    ),
+    *(
+        (column, _CONF)
+        for column in (
+            "EdgeDistance_Error",
+            "Density_In_Ellipse",
+            "Contour_pixels",
+            "Ramanujan",
+            "Red_Intensity_LogFold_Error",
+        )
+    ),
+    ("Red_Green_Correlation", _EXPR),
+    ("MassCenter_x", _EXPR),
+    ("MassCenter_y", _EXPR),
+    ("MassCenter_center_dist", _EXPR),
+    *(
+        (column, _MORPH)
+        for column in (
+            "budneck_x",
+            "budneck_y",
+            "budneck_center_dist",
+            "Rel_Cell_major",
+            "Rel_Cell_area",
+            "Rel_Cell_dist",
+        )
+    ),
+    *(
+        (column, _CONF)
+        for column in (
+            "Rel_EdgeDistance_Error",
+            "Rel_Density_In_Ellipse",
+            "Rel_contour_pixels",
+            HANDFIELD2013_SECOND_RAMANUJAN,
+            "Rel_Red_Intensity_LogFold_Error",
+            "Cell_prob_log_factor",
+            "Cell_error",
+            "Cell_prob",
+            "Relation_prob_log_factor",
+            "Relation_error",
+            "Relation_prob",
+        )
+    ),
+    ("Rel_Cell_ID", _MORPH),
+    *(
+        (f"{stem}_{moment}", _EXPR)
+        for stem in (
+            "Red",
+            "Green",
+            "G_SELF_DST",
+            "G_MASC_DST",
+            "G_EDGE_DST",
+            "G_CENT_DST",
+            "G_BUDN_DST",
+            "Intensity",
+            "N_SELF_DST",
+            "N_MASC_DST",
+            "N_EDGE_DST",
+            "N_CENT_DST",
+            "N_BUDN_DST",
+            "NR_SELF_DST",
+            "NR_MASC_DST",
+        )
+        for moment in ("MEAN", "STDV", "SKEW", "KURT")
+    ),
+)
+
+_HANDFIELD2013_NOTES: dict[str, str] = {
+    HANDFIELD2013_SECOND_RAMANUJAN: (
+        "the second of two columns headed 'Ramanujan' (column 35 of 103), among the "
+        "'Rel_' columns that describe the related mother or bud object"
+    ),
+    "Rel_Cell_ID": (
+        "the CellID of the related object in the same frame (the bud of a mother, the "
+        "mother of a bud); -1 where the object has none. An identifier, not a "
+        "measurement, kept because it is the release's only statement of the pairing"
+    ),
+    "Cell_prob": (
+        "'We refer to this posterior probability as the 'cell probability' for each "
+        "individual cell.' (Handfield 2013, Results)"
+    ),
+}
+
+HANDFIELD2013_OBJECT_FEATURES: tuple[MorphologyFeature, ...] = tuple(
+    MorphologyFeature(
+        symbol=column,
+        name="Ramanujan" if column == HANDFIELD2013_SECOND_RAMANUJAN else column,
+        group=group,
+        statistic=_OBJECT,
+        note=_HANDFIELD2013_NOTES.get(column, _HANDFIELD2013_UNDESCRIBED),
+    )
+    for column, group in _HANDFIELD2013_COLUMNS
+)
+
+HANDFIELD2013_OBJECT_ASSAY = MorphologyAssay(
+    name="handfield2013_gfp_collection_object_features",
+    description=(
+        "Confocal two-channel imaging (Opera, PerkinElmer) of the yeast GFP collection "
+        "carrying an RPL39pr-tdTomato RFP marker at the HO locus, segmented on the RFP "
+        "channel by the authors' own pipeline (Handfield et al. 2013, PLoS Comput Biol "
+        "9:e1003085). The vocabulary is the header of the authors' 'Complete Cell "
+        "Feature Table' (HOwtdata.tar.gz, one tab-separated file per well, one row per "
+        "identified object): its 103 columns minus FrameID, CellID and Cell_type, which "
+        "identify and class the object. Every value is one object's own number."
+    ),
+    features=HANDFIELD2013_OBJECT_FEATURES,
+    object_classes={
+        "m": "mother (the larger part of a budding cell)",
+        "b": "bud (the smaller part of a budding cell)",
+        "d": "daughter (an unbudded cell still adjacent to its originating cell)",
+        "l": "lone (an unbudded cell)",
+        "a": "artifact (an identified object the pipeline classed as not a cell)",
+    },
+)
+
 #: Every morphology assay a phenotype record may name. An assay is added here
 #: with its own vocabulary; nothing widens an existing one.
 MORPHOLOGY_ASSAYS: dict[str, MorphologyAssay] = {
     CAMPOS2018_MORPHOLOGY_ASSAY.name: CAMPOS2018_MORPHOLOGY_ASSAY,
+    HANDFIELD2013_OBJECT_ASSAY.name: HANDFIELD2013_OBJECT_ASSAY,
     KOFOED2015_PBODY_ASSAY.name: KOFOED2015_PBODY_ASSAY,
     SILVIS2021_MORPHOLOGY_ASSAY.name: SILVIS2021_MORPHOLOGY_ASSAY,
 }
@@ -597,6 +775,9 @@ def morphology_assay(name: str) -> MorphologyAssay:
 __all__ = [
     "CAMPOS2018_MORPHOLOGY_ASSAY",
     "CAMPOS2018_MORPHOLOGY_FEATURES",
+    "HANDFIELD2013_OBJECT_ASSAY",
+    "HANDFIELD2013_OBJECT_FEATURES",
+    "HANDFIELD2013_SECOND_RAMANUJAN",
     "KOFOED2015_PBODY_ASSAY",
     "KOFOED2015_PBODY_FEATURES",
     "KOFOED2015_PBODY_SYMBOL",

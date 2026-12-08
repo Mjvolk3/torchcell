@@ -80,6 +80,9 @@ STATISTIC_BOUNDS: dict[MorphologyStatistic, tuple[float, float] | None] = {
     MorphologyStatistic.regression_intercept: None,
     MorphologyStatistic.fraction_of_cells: (0.0, 1.0),
     MorphologyStatistic.inferred_relative_timing: (0.0, 1.0),
+    # One object's own number: a coordinate, a log ratio, a skewness or a probability
+    # under one statistic, so no single interval bounds it.
+    MorphologyStatistic.per_object_value: None,
 }
 
 

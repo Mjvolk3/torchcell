@@ -4034,7 +4034,8 @@ class CellAdapter:
 
         The two dict-valued fields serialize to JSON strings, the CalMorph convention,
         and ``assay`` rides beside them because the keys inside those strings are only
-        interpretable against the assay vocabulary that named them.
+        interpretable against the assay vocabulary that named them. A profile declared
+        unmeasured (``morphology`` None beside its typed gap) is JSON null.
         """
         coefficients = phenotype.morphology_coefficient_of_variation
         sample_unit = phenotype.sample_unit
@@ -4050,6 +4051,7 @@ class CellAdapter:
             "n_samples": phenotype.n_samples,
             "sample_unit": sample_unit.value if sample_unit is not None else None,
             "replicate_id": phenotype.replicate_id,
+            "object_class": phenotype.object_class,
         }
 
     @data_chunker

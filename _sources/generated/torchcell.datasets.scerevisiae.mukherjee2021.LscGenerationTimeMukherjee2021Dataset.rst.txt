@@ -1,0 +1,8 @@
+﻿torchcell.datasets.scerevisiae.mukherjee2021.LscGenerationTimeMukherjee2021Dataset
+==================================================================================
+
+.. currentmodule:: torchcell.datasets.scerevisiae.mukherjee2021
+
+.. autoclass:: LscGenerationTimeMukherjee2021Dataset
+   :show-inheritance:
+   :members:

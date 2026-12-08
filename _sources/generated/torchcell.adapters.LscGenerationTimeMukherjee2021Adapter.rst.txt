@@ -1,0 +1,8 @@
+﻿torchcell.adapters.LscGenerationTimeMukherjee2021Adapter
+========================================================
+
+.. currentmodule:: torchcell.adapters
+
+.. autoclass:: LscGenerationTimeMukherjee2021Adapter
+   :show-inheritance:
+   :members:

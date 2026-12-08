@@ -110,6 +110,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.Smith2016Adapter.html">torchcell.adapters.Smith2016Adapter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.Lian2019Adapter.html">torchcell.adapters.Lian2019Adapter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.Mormino2022Adapter.html">torchcell.adapters.Mormino2022Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.GenerationTimeMukherjee2021Adapter.html">torchcell.adapters.GenerationTimeMukherjee2021Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.CellYieldMukherjee2021Adapter.html">torchcell.adapters.CellYieldMukherjee2021Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.LscGenerationTimeMukherjee2021Adapter.html">torchcell.adapters.LscGenerationTimeMukherjee2021Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.LscCellYieldMukherjee2021Adapter.html">torchcell.adapters.LscCellYieldMukherjee2021Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.BioscreenGenerationTimeMukherjee2021Adapter.html">torchcell.adapters.BioscreenGenerationTimeMukherjee2021Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.BioscreenLagTimeMukherjee2021Adapter.html">torchcell.adapters.BioscreenLagTimeMukherjee2021Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.BioscreenYieldMukherjee2021Adapter.html">torchcell.adapters.BioscreenYieldMukherjee2021Adapter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.EnvChemgenVanacloig2022Adapter.html">torchcell.adapters.EnvChemgenVanacloig2022Adapter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.EnvChemgenWildenhain2015Adapter.html">torchcell.adapters.EnvChemgenWildenhain2015Adapter</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/torchcell.adapters.EnvChemgenHoepfner2014Adapter.html">torchcell.adapters.EnvChemgenHoepfner2014Adapter</a></li>
@@ -323,22 +330,43 @@
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.adapters.Mormino2022Adapter.html#torchcell.adapters.Mormino2022Adapter" title="torchcell.adapters.Mormino2022Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Mormino2022Adapter</span></code></a></p></td>
 <td><p>Cell adapter that serves the the Mormino 2022 CRISPRi acetic-acid biosensor screen to BioCypher.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.adapters.EnvChemgenVanacloig2022Adapter.html#torchcell.adapters.EnvChemgenVanacloig2022Adapter" title="torchcell.adapters.EnvChemgenVanacloig2022Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EnvChemgenVanacloig2022Adapter</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.adapters.GenerationTimeMukherjee2021Adapter.html#torchcell.adapters.GenerationTimeMukherjee2021Adapter" title="torchcell.adapters.GenerationTimeMukherjee2021Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GenerationTimeMukherjee2021Adapter</span></code></a></p></td>
+<td><p>Serves GenerationTimeMukherjee2021Dataset (colony generation time, h).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.adapters.CellYieldMukherjee2021Adapter.html#torchcell.adapters.CellYieldMukherjee2021Adapter" title="torchcell.adapters.CellYieldMukherjee2021Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CellYieldMukherjee2021Adapter</span></code></a></p></td>
+<td><p>Serves CellYieldMukherjee2021Dataset (colony yield, cells).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.adapters.LscGenerationTimeMukherjee2021Adapter.html#torchcell.adapters.LscGenerationTimeMukherjee2021Adapter" title="torchcell.adapters.LscGenerationTimeMukherjee2021Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LscGenerationTimeMukherjee2021Adapter</span></code></a></p></td>
+<td><p>Serves LscGenerationTimeMukherjee2021Dataset (log2 GT vs spatial control).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.adapters.LscCellYieldMukherjee2021Adapter.html#torchcell.adapters.LscCellYieldMukherjee2021Adapter" title="torchcell.adapters.LscCellYieldMukherjee2021Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LscCellYieldMukherjee2021Adapter</span></code></a></p></td>
+<td><p>Serves LscCellYieldMukherjee2021Dataset (log2 yield vs spatial control).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.adapters.BioscreenGenerationTimeMukherjee2021Adapter.html#torchcell.adapters.BioscreenGenerationTimeMukherjee2021Adapter" title="torchcell.adapters.BioscreenGenerationTimeMukherjee2021Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BioscreenGenerationTimeMukherjee2021Adapter</span></code></a></p></td>
+<td><p>Serves BioscreenGenerationTimeMukherjee2021Dataset (culture generation time).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.adapters.BioscreenLagTimeMukherjee2021Adapter.html#torchcell.adapters.BioscreenLagTimeMukherjee2021Adapter" title="torchcell.adapters.BioscreenLagTimeMukherjee2021Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BioscreenLagTimeMukherjee2021Adapter</span></code></a></p></td>
+<td><p>Serves BioscreenLagTimeMukherjee2021Dataset (culture growth lag).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.adapters.BioscreenYieldMukherjee2021Adapter.html#torchcell.adapters.BioscreenYieldMukherjee2021Adapter" title="torchcell.adapters.BioscreenYieldMukherjee2021Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BioscreenYieldMukherjee2021Adapter</span></code></a></p></td>
+<td><p>Serves BioscreenYieldMukherjee2021Dataset (culture growth yield, OD600).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.adapters.EnvChemgenVanacloig2022Adapter.html#torchcell.adapters.EnvChemgenVanacloig2022Adapter" title="torchcell.adapters.EnvChemgenVanacloig2022Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EnvChemgenVanacloig2022Adapter</span></code></a></p></td>
 <td><p>Cell adapter that serves the Vanacloig-Pedros 2022 chemical-genomic screen.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.adapters.EnvChemgenWildenhain2015Adapter.html#torchcell.adapters.EnvChemgenWildenhain2015Adapter" title="torchcell.adapters.EnvChemgenWildenhain2015Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EnvChemgenWildenhain2015Adapter</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.adapters.EnvChemgenWildenhain2015Adapter.html#torchcell.adapters.EnvChemgenWildenhain2015Adapter" title="torchcell.adapters.EnvChemgenWildenhain2015Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EnvChemgenWildenhain2015Adapter</span></code></a></p></td>
 <td><p>Cell adapter that serves the Wildenhain 2015 chemical-genetic matrix.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.adapters.EnvChemgenHoepfner2014Adapter.html#torchcell.adapters.EnvChemgenHoepfner2014Adapter" title="torchcell.adapters.EnvChemgenHoepfner2014Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EnvChemgenHoepfner2014Adapter</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.adapters.EnvChemgenHoepfner2014Adapter.html#torchcell.adapters.EnvChemgenHoepfner2014Adapter" title="torchcell.adapters.EnvChemgenHoepfner2014Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EnvChemgenHoepfner2014Adapter</span></code></a></p></td>
 <td><p>Cell adapter that serves the Hoepfner 2014 HIP-HOP atlas to BioCypher.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.adapters.HetHillenmeyer2008Adapter.html#torchcell.adapters.HetHillenmeyer2008Adapter" title="torchcell.adapters.HetHillenmeyer2008Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HetHillenmeyer2008Adapter</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.adapters.HetHillenmeyer2008Adapter.html#torchcell.adapters.HetHillenmeyer2008Adapter" title="torchcell.adapters.HetHillenmeyer2008Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HetHillenmeyer2008Adapter</span></code></a></p></td>
 <td><p>Cell adapter serving the HIP (heterozygous) log2-ratio dataset to BioCypher.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.adapters.HomHillenmeyer2008Adapter.html#torchcell.adapters.HomHillenmeyer2008Adapter" title="torchcell.adapters.HomHillenmeyer2008Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HomHillenmeyer2008Adapter</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.adapters.HomHillenmeyer2008Adapter.html#torchcell.adapters.HomHillenmeyer2008Adapter" title="torchcell.adapters.HomHillenmeyer2008Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HomHillenmeyer2008Adapter</span></code></a></p></td>
 <td><p>Cell adapter serving the HOP (homozygous) z-score dataset to BioCypher.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/torchcell.adapters.SmfBaryshnikova2010Adapter.html#torchcell.adapters.SmfBaryshnikova2010Adapter" title="torchcell.adapters.SmfBaryshnikova2010Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SmfBaryshnikova2010Adapter</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/torchcell.adapters.SmfBaryshnikova2010Adapter.html#torchcell.adapters.SmfBaryshnikova2010Adapter" title="torchcell.adapters.SmfBaryshnikova2010Adapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SmfBaryshnikova2010Adapter</span></code></a></p></td>
 <td><p>Cell adapter that serves the Baryshnikova 2010 SMF dataset to BioCypher.</p></td>
 </tr>
 </tbody>

@@ -1,0 +1,8 @@
+﻿torchcell.adapters.BioscreenYieldMukherjee2021Adapter
+=====================================================
+
+.. currentmodule:: torchcell.adapters
+
+.. autoclass:: BioscreenYieldMukherjee2021Adapter
+   :show-inheritance:
+   :members:

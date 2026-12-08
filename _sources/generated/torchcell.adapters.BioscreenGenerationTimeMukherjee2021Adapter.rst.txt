@@ -1,0 +1,8 @@
+﻿torchcell.adapters.BioscreenGenerationTimeMukherjee2021Adapter
+==============================================================
+
+.. currentmodule:: torchcell.adapters
+
+.. autoclass:: BioscreenGenerationTimeMukherjee2021Adapter
+   :show-inheritance:
+   :members:

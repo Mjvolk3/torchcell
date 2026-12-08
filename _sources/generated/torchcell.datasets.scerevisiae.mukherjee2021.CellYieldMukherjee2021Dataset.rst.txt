@@ -1,0 +1,8 @@
+﻿torchcell.datasets.scerevisiae.mukherjee2021.CellYieldMukherjee2021Dataset
+==========================================================================
+
+.. currentmodule:: torchcell.datasets.scerevisiae.mukherjee2021
+
+.. autoclass:: CellYieldMukherjee2021Dataset
+   :show-inheritance:
+   :members:

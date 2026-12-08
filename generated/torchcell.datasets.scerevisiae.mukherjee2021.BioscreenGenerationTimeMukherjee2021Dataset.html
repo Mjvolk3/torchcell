@@ -1,0 +1,244 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset &mdash; TorchCell 1.8.9 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/mytheme.css?v=cf917480" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=e36e96bc" />
+
+  
+    <link rel="shortcut icon" href="../_static/torchcell-mark.png"/>
+    <link rel="canonical" href="https://mjvolk3.github.io/torchcell/generated/torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=32f5de64"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/js/on_pyg_load.js?v=755286f6"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="torchcell.datasets.scerevisiae.mukherjee2021.BioscreenLagTimeMukherjee2021Dataset" href="torchcell.datasets.scerevisiae.mukherjee2021.BioscreenLagTimeMukherjee2021Dataset.html" />
+    <link rel="prev" title="torchcell.datasets.scerevisiae.mukherjee2021.LscCellYieldMukherjee2021Dataset" href="torchcell.datasets.scerevisiae.mukherjee2021.LscCellYieldMukherjee2021Dataset.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/torchcell-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Database</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database/index.html">Database releases</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Datasets</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../datasets/index.html">Datasets</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../modules/adapters.html">torchcell.adapters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/data.html">torchcell.data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/database.html">torchcell.database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/datamodels.html">torchcell.datamodels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/datamodules.html">torchcell.datamodules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../modules/datasets.html">torchcell.datasets</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../modules/datasets.html#embedding-datasets">Embedding datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/datasets.html#dataset-registry">Dataset registry</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../modules/datasets.html#registered-s-cerevisiae-experiment-datasets">Registered <em>S. cerevisiae</em> experiment datasets</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.auesukaree2009.EnvChemgenAuesukaree2009Dataset.html">torchcell.datasets.scerevisiae.auesukaree2009.EnvChemgenAuesukaree2009Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.baryshnikova2010.SmfBaryshnikova2010Dataset.html">torchcell.datasets.scerevisiae.baryshnikova2010.SmfBaryshnikova2010Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.bloom2019.Bloom2019Dataset.html">torchcell.datasets.scerevisiae.bloom2019.Bloom2019Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.cachera2023.BetaxanthinCachera2023Dataset.html">torchcell.datasets.scerevisiae.cachera2023.BetaxanthinCachera2023Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.caudal2024.CaudalPanTranscriptome2024Dataset.html">torchcell.datasets.scerevisiae.caudal2024.CaudalPanTranscriptome2024Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.cooper2010.AminoAcidCooper2010Dataset.html">torchcell.datasets.scerevisiae.cooper2010.AminoAcidCooper2010Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.costanzo2016.DmfCostanzo2016Dataset.html">torchcell.datasets.scerevisiae.costanzo2016.DmfCostanzo2016Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.costanzo2016.DmiCostanzo2016Dataset.html">torchcell.datasets.scerevisiae.costanzo2016.DmiCostanzo2016Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.costanzo2016.SmfCostanzo2016Dataset.html">torchcell.datasets.scerevisiae.costanzo2016.SmfCostanzo2016Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.costanzo2021.EnvChemgenCostanzo2021Dataset.html">torchcell.datasets.scerevisiae.costanzo2021.EnvChemgenCostanzo2021Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.dasilveira2014.MetaboliteDaSilveira2014Dataset.html">torchcell.datasets.scerevisiae.dasilveira2014.MetaboliteDaSilveira2014Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.hillenmeyer2008.HetHillenmeyer2008Dataset.html">torchcell.datasets.scerevisiae.hillenmeyer2008.HetHillenmeyer2008Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.hillenmeyer2008.HomHillenmeyer2008Dataset.html">torchcell.datasets.scerevisiae.hillenmeyer2008.HomHillenmeyer2008Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.hoepfner2014.EnvChemgenHoepfner2014Dataset.html">torchcell.datasets.scerevisiae.hoepfner2014.EnvChemgenHoepfner2014Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kemmeren2014.MicroarrayKemmeren2014Dataset.html">torchcell.datasets.scerevisiae.kemmeren2014.MicroarrayKemmeren2014Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kuzmin2018.DmfKuzmin2018Dataset.html">torchcell.datasets.scerevisiae.kuzmin2018.DmfKuzmin2018Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kuzmin2018.DmiKuzmin2018Dataset.html">torchcell.datasets.scerevisiae.kuzmin2018.DmiKuzmin2018Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kuzmin2018.SmfKuzmin2018Dataset.html">torchcell.datasets.scerevisiae.kuzmin2018.SmfKuzmin2018Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kuzmin2018.TmfKuzmin2018Dataset.html">torchcell.datasets.scerevisiae.kuzmin2018.TmfKuzmin2018Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kuzmin2018.TmiKuzmin2018Dataset.html">torchcell.datasets.scerevisiae.kuzmin2018.TmiKuzmin2018Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kuzmin2020.DmfKuzmin2020Dataset.html">torchcell.datasets.scerevisiae.kuzmin2020.DmfKuzmin2020Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kuzmin2020.DmiKuzmin2020Dataset.html">torchcell.datasets.scerevisiae.kuzmin2020.DmiKuzmin2020Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kuzmin2020.SmfKuzmin2020Dataset.html">torchcell.datasets.scerevisiae.kuzmin2020.SmfKuzmin2020Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kuzmin2020.TmfKuzmin2020Dataset.html">torchcell.datasets.scerevisiae.kuzmin2020.TmfKuzmin2020Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.kuzmin2020.TmiKuzmin2020Dataset.html">torchcell.datasets.scerevisiae.kuzmin2020.TmiKuzmin2020Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.lian2019.CrisprMagicLian2019Dataset.html">torchcell.datasets.scerevisiae.lian2019.CrisprMagicLian2019Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.lopez2024.IsobutanolScreenLopez2024Dataset.html">torchcell.datasets.scerevisiae.lopez2024.IsobutanolScreenLopez2024Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.lopez2024.IsobutanolValidatedLopez2024Dataset.html">torchcell.datasets.scerevisiae.lopez2024.IsobutanolValidatedLopez2024Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.messner2023.ProteomeMessner2023Dataset.html">torchcell.datasets.scerevisiae.messner2023.ProteomeMessner2023Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.mormino2022.CrispriMormino2022Dataset.html">torchcell.datasets.scerevisiae.mormino2022.CrispriMormino2022Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.mota2024.EnvChemgenMota2024Dataset.html">torchcell.datasets.scerevisiae.mota2024.EnvChemgenMota2024Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.mukherjee2021.GenerationTimeMukherjee2021Dataset.html">torchcell.datasets.scerevisiae.mukherjee2021.GenerationTimeMukherjee2021Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.mukherjee2021.CellYieldMukherjee2021Dataset.html">torchcell.datasets.scerevisiae.mukherjee2021.CellYieldMukherjee2021Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.mukherjee2021.LscGenerationTimeMukherjee2021Dataset.html">torchcell.datasets.scerevisiae.mukherjee2021.LscGenerationTimeMukherjee2021Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.mukherjee2021.LscCellYieldMukherjee2021Dataset.html">torchcell.datasets.scerevisiae.mukherjee2021.LscCellYieldMukherjee2021Dataset</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset"><code class="docutils literal notranslate"><span class="pre">BioscreenGenerationTimeMukherjee2021Dataset</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.mukherjee2021.BioscreenLagTimeMukherjee2021Dataset.html">torchcell.datasets.scerevisiae.mukherjee2021.BioscreenLagTimeMukherjee2021Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.mukherjee2021.BioscreenYieldMukherjee2021Dataset.html">torchcell.datasets.scerevisiae.mukherjee2021.BioscreenYieldMukherjee2021Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.mulleder2016.AminoAcidMulleder2016Dataset.html">torchcell.datasets.scerevisiae.mulleder2016.AminoAcidMulleder2016Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.nadal_ribelles2025.NadalRibellesPerturbSeq2025Dataset.html">torchcell.datasets.scerevisiae.nadal_ribelles2025.NadalRibellesPerturbSeq2025Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.oduibhir2014.SmfODuibhir2014Dataset.html">torchcell.datasets.scerevisiae.oduibhir2014.SmfODuibhir2014Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.ohnuki2018.ScmdOhnuki2018Dataset.html">torchcell.datasets.scerevisiae.ohnuki2018.ScmdOhnuki2018Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.ohnuki2022.ScmdOhnuki2022Dataset.html">torchcell.datasets.scerevisiae.ohnuki2022.ScmdOhnuki2022Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.ohya2005.ScmdOhya2005Dataset.html">torchcell.datasets.scerevisiae.ohya2005.ScmdOhya2005Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.ozaydin2013.CarotenoidOzaydin2013Dataset.html">torchcell.datasets.scerevisiae.ozaydin2013.CarotenoidOzaydin2013Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.sameith2015.DmMicroarraySameith2015Dataset.html">torchcell.datasets.scerevisiae.sameith2015.DmMicroarraySameith2015Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.sameith2015.SmMicroarraySameith2015Dataset.html">torchcell.datasets.scerevisiae.sameith2015.SmMicroarraySameith2015Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.sgd.GeneEssentialitySgdDataset.html">torchcell.datasets.scerevisiae.sgd.GeneEssentialitySgdDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.smith2006.FattyAcidSmith2006Dataset.html">torchcell.datasets.scerevisiae.smith2006.FattyAcidSmith2006Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.smith2016.CrispriChemgenSmith2016Dataset.html">torchcell.datasets.scerevisiae.smith2016.CrispriChemgenSmith2016Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.synth_leth_db.SynthLethalityYeastSynthLethDbDataset.html">torchcell.datasets.scerevisiae.synth_leth_db.SynthLethalityYeastSynthLethDbDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.synth_leth_db.SynthRescueYeastSynthLethDbDataset.html">torchcell.datasets.scerevisiae.synth_leth_db.SynthRescueYeastSynthLethDbDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.vanacloig2022.EnvChemgenVanacloig2022Dataset.html">torchcell.datasets.scerevisiae.vanacloig2022.EnvChemgenVanacloig2022Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.wildenhain2015.EnvChemgenWildenhain2015Dataset.html">torchcell.datasets.scerevisiae.wildenhain2015.EnvChemgenWildenhain2015Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.xue2025.FattyAcidXue2025Dataset.html">torchcell.datasets.scerevisiae.xue2025.FattyAcidXue2025Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.yeastphenome.YeastPhenomeDataset.html">torchcell.datasets.scerevisiae.yeastphenome.YeastPhenomeDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.yoshida2012.OrganicAcidYoshida2012Dataset.html">torchcell.datasets.scerevisiae.yoshida2012.OrganicAcidYoshida2012Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.zelezniak2018.MetaboliteZelezniak2018Dataset.html">torchcell.datasets.scerevisiae.zelezniak2018.MetaboliteZelezniak2018Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="torchcell.datasets.scerevisiae.zelezniak2018.ProteomeZelezniak2018Dataset.html">torchcell.datasets.scerevisiae.zelezniak2018.ProteomeZelezniak2018Dataset</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/graph.html">torchcell.graph</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/knowledge_graphs.html">torchcell.knowledge_graphs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/literature.html">torchcell.literature</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/loader.html">torchcell.loader</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/losses.html">torchcell.losses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/metabolism.html">torchcell.metabolism</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/models.html">torchcell.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/nn.html">torchcell.nn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/ontology.html">torchcell.ontology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/paper.html">torchcell.paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/profiling.html">torchcell.profiling</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/provenance.html">torchcell.provenance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/scheduler.html">torchcell.scheduler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/sequence.html">torchcell.sequence</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/sga.html">torchcell.sga</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/tasks.html">torchcell.tasks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/trainers.html">torchcell.trainers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/transforms.html">torchcell.transforms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/utils.html">torchcell.utils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/verification.html">torchcell.verification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/viz.html">torchcell.viz</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">TorchCell</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../modules/datasets.html">torchcell.datasets</a></li>
+      <li class="breadcrumb-item active">torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/generated/torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="torchcell-datasets-scerevisiae-mukherjee2021-bioscreengenerationtimemukherjee2021dataset">
+<h1>torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset<a class="headerlink" href="#torchcell-datasets-scerevisiae-mukherjee2021-bioscreengenerationtimemukherjee2021dataset" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">BioscreenGenerationTimeMukherjee2021Dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'data/torchcell/bioscreen_generation_time_mukherjee2021'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">io_workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pre_transform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/torchcell/datasets/scerevisiae/mukherjee2021.html#BioscreenGenerationTimeMukherjee2021Dataset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_BioscreenMukherjee2021Dataset</span></code></p>
+<p>Absolute generation time (h) of every Bioscreen validation culture.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset.organism">
+<span class="sig-name descname"><span class="pre">organism</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">Organism</span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'scerevisiae'</span></em><a class="headerlink" href="#torchcell.datasets.scerevisiae.mukherjee2021.BioscreenGenerationTimeMukherjee2021Dataset.organism" title="Link to this definition"></a></dt>
+<dd><p>each
+loader declares its own, the build’s organism switch reads it off the class
+(<code class="docutils literal notranslate"><span class="pre">dataset_organism</span></code>), and a loader that forgot it is refused by name instead of
+inheriting an organism it may not have.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The host organism every record describes. Annotated here WITHOUT a value</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="torchcell.datasets.scerevisiae.mukherjee2021.LscCellYieldMukherjee2021Dataset.html" class="btn btn-neutral float-left" title="torchcell.datasets.scerevisiae.mukherjee2021.LscCellYieldMukherjee2021Dataset" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="torchcell.datasets.scerevisiae.mukherjee2021.BioscreenLagTimeMukherjee2021Dataset.html" class="btn btn-neutral float-right" title="torchcell.datasets.scerevisiae.mukherjee2021.BioscreenLagTimeMukherjee2021Dataset" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Michael Volk.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

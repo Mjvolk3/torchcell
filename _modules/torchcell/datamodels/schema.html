@@ -10698,6 +10698,24 @@
 <span class="sd">      from ``relative_fitness`` (a fitted growth rate). The number confounds the</span>
 <span class="sd">      strain's abundance in the pool with whether its barcode is intact, which is why</span>
 <span class="sd">      it is never read as a fitness without its control.</span>
+<span class="sd">    - ``lag_time``: ABSOLUTE duration of the lag before a liquid culture resumes</span>
+<span class="sd">      growth, as a growth-curve extractor reports it from the culture's optical-density</span>
+<span class="sd">      curve (Mukherjee 2021 Data5 "Absolute Lag": the "growth lag" PRECOG estimates</span>
+<span class="sd">      from each Bioscreen culture's calibrated OD600 curve). A time, on the source's</span>
+<span class="sd">      own time axis. Distinct from ``growth_rate`` (the rate or doubling time of the</span>
+<span class="sd">      growth phase that follows; the two are separate parameters of one curve, and</span>
+<span class="sd">      Mukherjee 2021 reports them uncorrelated) and from ``optical_density`` (an</span>
+<span class="sd">      absorbance, not a time).</span>
+<span class="sd">    - ``optical_density_yield``: ABSOLUTE growth yield of a liquid culture on the</span>
+<span class="sd">      optical-density scale, as a growth-curve extractor reports it over the culture's</span>
+<span class="sd">      curve (Mukherjee 2021 Data5 "Absolute Yield": the "growth yield" PRECOG estimates</span>
+<span class="sd">      from each Bioscreen culture's calibrated OD600 curve). Distinct from</span>
+<span class="sd">      ``cell_yield`` (a calibrated CELL COUNT of a colony population; this is a</span>
+<span class="sd">      culture density in OD units), from ``optical_density`` (ONE end-point reading</span>
+<span class="sd">      after a stated incubation; this is a parameter extracted over the whole curve)</span>
+<span class="sd">      and from ``growth_rate`` (a rate). The source does not print whether it is the</span>
+<span class="sd">      final density or the gain over the inoculum, so it is named for what the source</span>
+<span class="sd">      calls it, as ``cell_yield`` is.</span>
 <span class="sd">    """</span>
 
     <span class="n">log2_ratio</span> <span class="o">=</span> <span class="s2">"log2_ratio"</span>
@@ -10715,7 +10733,11 @@
     <span class="n">cell_yield</span> <span class="o">=</span> <span class="s2">"cell_yield"</span>  <span class="c1"># De Chiara 2022 (additive)</span>
     <span class="n">relative_fitness</span> <span class="o">=</span> <span class="s2">"relative_fitness"</span>  <span class="c1"># Hale 2024</span>
     <span class="n">optical_density</span> <span class="o">=</span> <span class="s2">"optical_density"</span>  <span class="c1"># Baba 2006 Table 3 (additive, #927)</span>
-    <span class="n">barcode_intensity</span> <span class="o">=</span> <span class="s2">"barcode_intensity"</span>  <span class="c1"># Kofoed 2015 Table S4 (additive)</span></div>
+    <span class="n">barcode_intensity</span> <span class="o">=</span> <span class="s2">"barcode_intensity"</span>  <span class="c1"># Kofoed 2015 Table S4 (additive)</span>
+    <span class="c1"># ADDITIVE (Mukherjee 2021 Data5): the lag and the growth yield a growth-curve</span>
+    <span class="c1"># extractor reports beside the generation time of one liquid culture.</span>
+    <span class="n">lag_time</span> <span class="o">=</span> <span class="s2">"lag_time"</span>
+    <span class="n">optical_density_yield</span> <span class="o">=</span> <span class="s2">"optical_density_yield"</span></div>
 
 
 
@@ -10791,7 +10813,9 @@
 <span class="c1">#: blanket relaxation. ``colony_size`` is here because Bloom 2019's two control-plate</span>
 <span class="c1">#: conditions release the raw colony radius; ``growth_rate`` because Caglar 2017 Table S5</span>
 <span class="c1">#: releases a doubling time in minutes; ``cell_yield`` because De Chiara 2022 releases</span>
-<span class="c1">#: each colony population's cell yield in cells.</span>
+<span class="c1">#: each colony population's cell yield in cells; ``lag_time`` and</span>
+<span class="c1">#: ``optical_density_yield`` because Mukherjee 2021 Data5 releases each Bioscreen</span>
+<span class="c1">#: culture's PRECOG lag and growth yield on their own scales.</span>
 <span class="n">ABSOLUTE_MEASUREMENT_TYPES</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="n">MeasurementType</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
     <span class="p">{</span>
         <span class="n">MeasurementType</span><span class="o">.</span><span class="n">growth_rate</span><span class="p">,</span>
@@ -10801,6 +10825,8 @@
         <span class="c1"># Kofoed 2015 Table S4: a barcode's array intensity; the reference states</span>
         <span class="c1"># the same barcode's control intensity, not a centered 0.</span>
         <span class="n">MeasurementType</span><span class="o">.</span><span class="n">barcode_intensity</span><span class="p">,</span>
+        <span class="n">MeasurementType</span><span class="o">.</span><span class="n">lag_time</span><span class="p">,</span>  <span class="c1"># Mukherjee 2021 Data5: PRECOG growth lag</span>
+        <span class="n">MeasurementType</span><span class="o">.</span><span class="n">optical_density_yield</span><span class="p">,</span>  <span class="c1"># Mukherjee 2021 Data5: PRECOG yield</span>
     <span class="p">}</span>
 <span class="p">)</span>
 <span class="c1"># --------------------------------------------------------------------------- #</span>

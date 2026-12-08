@@ -64,6 +64,13 @@ Classes
    Smith2016Adapter
    Lian2019Adapter
    Mormino2022Adapter
+   GenerationTimeMukherjee2021Adapter
+   CellYieldMukherjee2021Adapter
+   LscGenerationTimeMukherjee2021Adapter
+   LscCellYieldMukherjee2021Adapter
+   BioscreenGenerationTimeMukherjee2021Adapter
+   BioscreenLagTimeMukherjee2021Adapter
+   BioscreenYieldMukherjee2021Adapter
    EnvChemgenVanacloig2022Adapter
    EnvChemgenWildenhain2015Adapter
    EnvChemgenHoepfner2014Adapter

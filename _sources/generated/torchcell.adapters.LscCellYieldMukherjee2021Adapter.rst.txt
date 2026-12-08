@@ -1,0 +1,8 @@
+﻿torchcell.adapters.LscCellYieldMukherjee2021Adapter
+===================================================
+
+.. currentmodule:: torchcell.adapters
+
+.. autoclass:: LscCellYieldMukherjee2021Adapter
+   :show-inheritance:
+   :members:

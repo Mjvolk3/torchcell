@@ -365,6 +365,24 @@ two such intensities; the release states the two numbers, not their ratio), from
 from <code class="docutils literal notranslate"><span class="pre">relative_fitness</span></code> (a fitted growth rate). The number confounds the
 strain’s abundance in the pool with whether its barcode is intact, which is why
 it is never read as a fitness without its control.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lag_time</span></code>: ABSOLUTE duration of the lag before a liquid culture resumes
+growth, as a growth-curve extractor reports it from the culture’s optical-density
+curve (Mukherjee 2021 Data5 “Absolute Lag”: the “growth lag” PRECOG estimates
+from each Bioscreen culture’s calibrated OD600 curve). A time, on the source’s
+own time axis. Distinct from <code class="docutils literal notranslate"><span class="pre">growth_rate</span></code> (the rate or doubling time of the
+growth phase that follows; the two are separate parameters of one curve, and
+Mukherjee 2021 reports them uncorrelated) and from <code class="docutils literal notranslate"><span class="pre">optical_density</span></code> (an
+absorbance, not a time).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">optical_density_yield</span></code>: ABSOLUTE growth yield of a liquid culture on the
+optical-density scale, as a growth-curve extractor reports it over the culture’s
+curve (Mukherjee 2021 Data5 “Absolute Yield”: the “growth yield” PRECOG estimates
+from each Bioscreen culture’s calibrated OD600 curve). Distinct from
+<code class="docutils literal notranslate"><span class="pre">cell_yield</span></code> (a calibrated CELL COUNT of a colony population; this is a
+culture density in OD units), from <code class="docutils literal notranslate"><span class="pre">optical_density</span></code> (ONE end-point reading
+after a stated incubation; this is a parameter extracted over the whole curve)
+and from <code class="docutils literal notranslate"><span class="pre">growth_rate</span></code> (a rate). The source does not print whether it is the
+final density or the gain over the inoculum, so it is named for what the source
+calls it, as <code class="docutils literal notranslate"><span class="pre">cell_yield</span></code> is.</p></li>
 </ul>
 </dd></dl>
 

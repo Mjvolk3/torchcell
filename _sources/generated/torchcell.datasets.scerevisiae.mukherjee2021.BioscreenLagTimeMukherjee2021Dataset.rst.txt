@@ -1,0 +1,8 @@
+﻿torchcell.datasets.scerevisiae.mukherjee2021.BioscreenLagTimeMukherjee2021Dataset
+=================================================================================
+
+.. currentmodule:: torchcell.datasets.scerevisiae.mukherjee2021
+
+.. autoclass:: BioscreenLagTimeMukherjee2021Dataset
+   :show-inheritance:
+   :members:

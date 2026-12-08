@@ -2152,6 +2152,13 @@ def test_the_assembly_set_vocabulary_equals_the_registry_ids() -> None:
             # (vocabulary + accession rule) owed by the first loader that writes
             # records against it; until then only PKudriavzeviiSD108Genome reads it.
             "PKUDRIAVZEVII_SD108",
+            # deposited 2026-12-07 for the Fang 2021 and Jones 2015 rows (G2 host
+            # BL21), and no record can pin it YET: E. coli BL21(DE3) is in no
+            # BacterialReferenceStrain / BacterialAssemblySet / GeneIdNamespace member
+            # and no genome class reads it. Admitting it to AssemblySet (with its
+            # GCA_000022665.2 / GCF_000022665.1 pair and the ECD_ tag namespace) is the
+            # schema change owed by the first loader that writes records against it.
+            "ECOLI_B_BL21_DE3",
         }
         and not name.startswith("ROLE_")
     }

@@ -97,6 +97,15 @@ BW25113_BACKGROUND_LESIONS: tuple[str, ...] = (
 #: locus tags. A B strain, not K-12, so neither K-12 set stands in for it. No GO
 #: Consortium or EBI GOA file covers it; its GO is the RefSeq GFF's inline terms.
 ECOLI_B_REL606: Final = "ecoli_B_REL606_ASM1798v1"
+#: E. coli B BL21(DE3), NCBI assembly ASM2266v1 (GCA_000022665.2 / GCF_000022665.1,
+#: replicon CP001509.3 / NC_012971.2, 4,558,953 bp), the KRIBB assembly of Jeong et al.
+#: 2009 (J. Mol. Biol. 394:644-652, PMID 19786035, REFERENCE 1 of the GenBank record;
+#: strain from F. W. Studier). GCA carries the ``ECD_`` locus tags (``ECD_NNNNN``, with
+#: ``ECD_t``, ``ECD_r`` and ``ECD_n`` RNA tags); GCF retags to ``ECD_RS`` with the ``ECD_``
+#: tag as old_locus_tag. A B strain with the DE3 insertion (the GCA flat file annotates a
+#: T7 RNA polymerase CDS), so neither REL606 nor a K-12 set is its genome. Deposited, not
+#: yet read by a genome class or named in the schema's ``BacterialAssemblySet``.
+ECOLI_B_BL21_DE3: Final = "ecoli_B_BL21-DE3_ASM2266v1"
 #: E. coli K-12 W3110, NCBI assembly ASM1024v1 (GCA_000010245.1 / GCF_000010245.2,
 #: replicon AP009048.1 / NC_007779.1): a third K-12 strain, so neither MG1655's
 #: b-numbers nor BW25113's ``BW25113_`` numbers are its locus tags. Deposited for the

@@ -109,3 +109,16 @@ the sha256 table). Read by `PKudriavzeviiSD108Genome`
 The id is in NO schema vocabulary (no NCBI accession, no `GeneIdNamespace` member), so
 `test_schema.py`'s registry-equals-vocabulary check names it as a deposited set no record
 can pin yet; admitting it is the first SD108 loader's schema change.
+
+## 2026.12.07 - `ECOLI_B_BL21_DE3` added, deposited but not yet readable
+
+`ECOLI_B_BL21_DE3 = "ecoli_B_BL21-DE3_ASM2266v1"`: E. coli B BL21(DE3), GCA_000022665.2 /
+GCF_000022665.1, replicon CP001509.3 / NC_012971.2, 4,558,953 bp, the KRIBB assembly whose
+GenBank record cites Jeong et al. 2009 (PMID 19786035). Nine members deposited by
+`scripts/provision_bacterial_genomes.py`, `verify_assembly_set` returning all nine; the
+sha256 table and the reasons for this assembly over the three other complete BL21(DE3)
+assemblies are in [[scripts.provision_bacterial_genomes]].
+
+No genome class reads it and the id is in no schema vocabulary (`schema.py` untouched), so
+`test_schema.py`'s registry-equals-vocabulary check excludes it with its reason, as it does
+`PKUDRIAVZEVII_SD108`. `test_registry.py` pins the id and runs the tmp-tier cases over it.

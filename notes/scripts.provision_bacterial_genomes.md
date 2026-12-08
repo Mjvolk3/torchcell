@@ -304,3 +304,105 @@ rsync -a gilahyper:/scratch/projects/torchcell-scratch/torchcell-genomes/ecoli_K
 ```
 
 and `verify_assembly_set(registry.ECOLI_K12_W3110)` returns 10 digests.
+
+## 2026.12.07 - A seventh set: E. coli B BL21(DE3) (ASM2266v1)
+
+Added because the candidate gate's G2 blocked two bacterial rows on the host BL21: Fang
+2021 FFA CRISPRi (host BL21(DE3)) and Jones 2015 ePathOptimize (host BL21star(DE3)). The
+owner's rule is that a host needs a public genome with FASTA and GFF in the tier before its
+data is admitted.
+
+### Which BL21(DE3) assembly
+
+NCBI Datasets (taxon 469008, 2026-12-07) lists four complete, annotated BL21(DE3)
+assemblies, none flagged as reference:
+
+| RefSeq | GenBank | name | replicon | bp | submitter | GenBank REFERENCE 1 | GCA locus tags |
+|---|---|---|---|---|---|---|---|
+| `GCF_000022665.1` | `GCA_000022665.2` | ASM2266v1 | `CP001509.3` / `NC_012971.2` | 4,558,953 | KRIBB | Jeong et al. 2009, J. Mol. Biol. 394:644-652, PMID 19786035 | `ECD_` |
+| `GCF_000009565.1` | `GCA_000009565.2` | ASM956v1 | `AM946981.2` | 4,558,947 | Austrian Center for Biopharmaceutical Technology | Krempl et al., Unpublished | `B21_` |
+| `GCF_013167015.1` | `GCA_013167015.1` | ASM1316701v1 | `CP053602.1` | 4,560,251 | New England Biolabs | Sibley and Raleigh, Unpublished | `HO396_` |
+| `GCF_019754155.1` | `GCA_019754155.1` | ASM1975415v1 | `CP081489.1` | 4,498,411 | Gennova Biopharmaceuticals | Thakkar et al., Unpublished | `K5T46_` |
+
+Deposited: **ASM2266v1**, for three measured reasons.
+
+- It is the assembly the BL21(DE3) genome paper describes: its GenBank flat file's
+  REFERENCE 1 is Jeong et al. 2009, "Genome sequences of Escherichia coli B strains REL606
+  and BL21(DE3)", and its COMMENT reads "Bacteria available from F. William Studier". The
+  same paper is the source of the REL606 set already in the tier.
+- Fang 2021 keys its genes in this assembly's tag space: the mirrored `paper.md`
+  (`fangGenomescaleTargetIdentification2021`, sha256 `e860db56...`, equal to its manifest)
+  reads "2854 represents the gene numbered ECD\_02854 in BL21(DE3)" and "1466 represents
+  the gene numbered ECD\_01466 in BL21(DE3)". Both `ECD_02854` and `ECD_01466` are
+  `locus_tag` values in the deposited GCA flat file. The other three assemblies carry
+  `B21_`, `HO396_` and `K5T46_` tags.
+- Mutalik 2020 maps its BL21 Dub-seq library "to E. coli BL21-DE3 genome sequence [88]",
+  and its reference 88 is Jeong et al. 2009 (mirrored `paper.md`, line 449).
+
+The choice is the owner's to confirm; the other three are listed in the set's manifest notes
+and are not deposited.
+
+### Run
+
+Run on GilaHyper, 2026-12-07, into a fresh empty refetch dir, Python isolated (`-I`,
+worktree on `sys.path`):
+
+```bash
+WT=~/Documents/projects/torchcell.worktrees/feat/genome-ecoli-bl21de3
+python -I -c "import sys,runpy; sys.path.insert(0,'$WT'); \
+  sys.argv=['provision', '--refetch-dir', '/tmp/bl21de3_refetch', \
+  '--data-root', '/scratch/projects/torchcell-scratch', \
+  '--set', 'ecoli_B_BL21-DE3_ASM2266v1', '--dry-run']; \
+  runpy.run_path('$WT/scripts/provision_bacterial_genomes.py', run_name='__main__')"
+# then the same without --dry-run
+```
+
+- The digests in `PLAN_DIGESTS` were measured the same day on a separate fetch; the dry
+  run re-fetched 9 members and 2 `md5checksums.txt` listings (all HTTP 200).
+- **md5: 9 of 9 match** their directory's `md5checksums.txt` (GCA listing sha256
+  `17784e78...`, GCF listing sha256 `2fb89d1a...`).
+- **Drift: none.** All 9 members equal the measured bytes and sha256.
+- Deposit: manifest written, `verify_assembly_set` re-hashed all 9 members, every digest
+  equal to the table below. `provenance_complete: true`; 9,941,920 bytes of members.
+
+The members are the same shape as REL606: six GCA suffixes plus the GCF GenBank file, GFF
+and `_gene_ontology.gaf.gz`. The GCA and GCF `_assembly_report.txt` files are
+byte-identical (both sha256 `fc305cf9...`, both naming `CP001509.3` = `NC_012971.2`), so
+unlike W3110 the GCF report is not a member.
+
+### ecoli_B_BL21-DE3_ASM2266v1 (9 members, 9,941,920 bytes)
+
+| member | role | bytes | sha256 | md5 vs NCBI |
+|---|---|---|---|---|
+| `GCA_000022665.2_ASM2266v1_genomic.gbff.gz` | annotation | 3,233,358 | `88c19144417f52e7ae0fa44ab293c888ef5a6b9bb94020c464334544dc3127e1` | `5181c375f8ba83d542b8d8e9f8e9bb4c` match |
+| `GCA_000022665.2_ASM2266v1_genomic.fna.gz` | sequence | 1,354,563 | `7033cf3db794f591941eba314e3b52e88197f73800a2890140c2a323eb0b04d0` | `678c285ac5cee1306a394230850e7b27` match |
+| `GCA_000022665.2_ASM2266v1_genomic.gff.gz` | annotation | 298,946 | `3c78335b7554ba73964c0c8361c310963544467dd71e3284d427565435bbe0e2` | `e44ed5352cb3728cd6df7497db57a652` match |
+| `GCA_000022665.2_ASM2266v1_protein.faa.gz` | sequence | 896,883 | `463dfa6f7899bb4309eaa718dca10f2cd2f3f9cc55c1f8d4feeee506ad5d9dfd` | `ea8c7ecaa49a0e39c368b1bcd3dd3326` match |
+| `GCA_000022665.2_ASM2266v1_feature_table.txt.gz` | index | 195,625 | `d65d20d78b92512c1de5f71bf3778f72448481413b1f706c8e05d6762caec929` | `6f6ea28bab344dba0eb8514bb6a566aa` match |
+| `GCA_000022665.2_ASM2266v1_assembly_report.txt` | index | 1,193 | `fc305cf924d083fc7a6687ffe4333c0f8946d5813f4490b4eb16d2d31a38f051` | `96f4ef088c30bbea5d400880a332eda0` match |
+| `GCF_000022665.1_ASM2266v1_genomic.gbff.gz` | annotation | 3,376,964 | `e4e7329a8f1dfca4c13387363aacf146bbb2fca9f186d627ec9b5449a11e1264` | `8f5c786e60f327b2c1c2d393121dfeb8` match |
+| `GCF_000022665.1_ASM2266v1_genomic.gff.gz` | annotation | 429,040 | `5aa6ae370caedc3f970a81e7c1089a5b59cc58dc9982dcc7dc5b31e9b1f70733` | `c82adc4b15a45e6495861aafb1c275a4` match |
+| `GCF_000022665.1_ASM2266v1_gene_ontology.gaf.gz` | annotation | 155,348 | `462ab5ee6de688fc4fafa4442e9e6070091e862a91ca6df7ed3b854f00048bd0` | `e42a772759e439dd5fce977e32d1c8d4` match |
+
+Measured on the deposited bytes: one replicon, `CP001509.3`, 4,558,953 bp. The GCA flat
+file has 4,439 gene features and 4,439 distinct `locus_tag` values (`ECD_NNNNN`, plus
+`ECD_t`, `ECD_r` and `ECD_n` RNA tags) and annotates a "T7 DNA-directed RNA polymerase"
+CDS. The GCF flat file retags to `ECD_RS` with the `ECD_` tag as `old_locus_tag`; the GCF
+GFF has 2,302 rows with an inline `Ontology_term`; NCBI's GAF has 5,140 rows, every one
+keyed on a `WP_` protein. Whether an EBI GOA proteome file covers taxon 469008 was NOT
+checked (`ftp.ebi.ac.uk` refused the connection on 2026-12-07).
+
+**Deposited, not yet readable.** No genome class reads the set and the schema's
+`BacterialAssemblySet` does not name it, so G2 on a BL21(DE3) host now reads
+`resolvable_not_ingestible` (blocked on ingest) instead of `absent_provisionable`. A
+genome class (the REL606 pattern, `ECD_` tags GenBank-first) plus the schema vocabulary
+change is the next step and belongs to the first loader that writes records against it.
+
+Seeding another machine (the set pins `go_release_2026-08-05` by id, so that set is
+needed too):
+
+```bash
+rsync -a gilahyper:/scratch/projects/torchcell-scratch/torchcell-genomes/ecoli_B_BL21-DE3_ASM2266v1/ $DATA_ROOT/torchcell-genomes/ecoli_B_BL21-DE3_ASM2266v1/
+```
+
+and `verify_assembly_set(registry.ECOLI_B_BL21_DE3)` returns 9 digests.

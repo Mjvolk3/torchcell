@@ -5,8 +5,9 @@
 
 G2 covers the plan's four outcomes on MG1655 and W3110 (readable; W3110 since #910), a
 set no genome class reads (resolvable, not ingestible: W3110 with its genome class taken
-out of the readable sets), a named host with no set (BL21, provisionable), an unnamed
-host, and a Bloom 2019-shaped mosaic. G3 reads a concatenated-archive fixture. G4-value runs on a
+out of the readable sets, and BL21(DE3), deposited 2026-12-07 with no genome class), a
+named host with no set (BL21 other than BL21(DE3), provisionable), an unnamed host, and a
+Bloom 2019-shaped mosaic. G3 reads a concatenated-archive fixture. G4-value runs on a
 Thompson-shaped fixture (one released column, the right sample and a wrong one).
 """
 
@@ -40,6 +41,7 @@ from torchcell.candidates.verdict import (
     GateResult,
 )
 from torchcell.sequence.genome.registry import (
+    ECOLI_B_BL21_DE3,
     ECOLI_K12_BW25113,
     ECOLI_K12_MG1655,
     ECOLI_K12_W3110,
@@ -223,7 +225,12 @@ def test_g1_yeast_row_is_primary_without_the_bacteria_flag() -> None:
         ("BW25113 Keio deletions", "K-12-KO", "E. coli", ("BW25113",)),
         ("the Keio collection", "K-12-KO", "E. coli", ("BW25113",)),
         ("a K-12 screen", "K-12-KO", "E. coli", ("MG1655", "BW25113")),
-        ("MG1655 and BL21(DE3)", "engineered-chassis", "E. coli", ("MG1655", "BL21")),
+        (
+            "MG1655 and BL21(DE3)",
+            "engineered-chassis",
+            "E. coli",
+            ("MG1655", "BL21(DE3)"),
+        ),
         ("wild type", "KT2440-KO", "P. putida", ("KT2440",)),
         ("wild type", "reference-only", "E. coli", ()),
     ],
@@ -247,13 +254,40 @@ def test_hosts_named_yeast_and_unknown_organism() -> None:
         gates.hosts_named(weird)
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("BL21(DE3) fermentation", ("BL21(DE3)",)),
+        ("BL21 (DE3) fermentation", ("BL21(DE3)",)),
+        ("a BL21-DE3 library", ("BL21(DE3)",)),
+        ("BL21 production", ("BL21",)),
+        ("BL21-trxB(DE3) and origami(DE3)", ("BL21",)),
+        ("BL21 Star (DE3) host", ("BL21",)),
+        ("BL21star(DE3) host", ()),
+    ],
+)
+def test_hosts_named_bl21_de3_only_as_written(
+    text: str, expected: tuple[str, ...]
+) -> None:
+    """Only BL21(DE3) as such takes the BL21(DE3) token; a derivative stays on BL21
+    (no set) or matches no token, and is never mapped onto the BL21(DE3) assembly.
+    """
+    row = bacteria_row(
+        why=text, seq_basis="reference-only", citation="c", genotypes="g"
+    )
+    assert gates.hosts_named(row) == expected
+
+
 @pytest.fixture
 def tier(tmp_path: Path) -> Path:
-    """A genomes tier holding MG1655, BW25113, W3110, S288C and the Peter panel."""
+    """A genomes tier holding MG1655, BW25113, W3110, BL21(DE3), S288C and the Peter
+    panel.
+    """
     for assembly_set in (
         ECOLI_K12_MG1655,
         ECOLI_K12_BW25113,
         ECOLI_K12_W3110,
+        ECOLI_B_BL21_DE3,
         SGD_S288C_R64,
         PETER2018_1011,
     ):
@@ -310,6 +344,55 @@ def test_g2_a_set_no_genome_class_reads_is_not_ingestible(
         "assembly_set: MG1655 -> ecoli_K12_MG1655_ASM584v2 resolves and reads; "
         "W3110 -> ecoli_K12_W3110_ASM1024v1 resolves but no genome class reads it"
     )
+
+
+def test_g2_bl21_de3_resolves_to_its_deposit_but_no_genome_class_reads_it(
+    tier: Path,
+) -> None:
+    """BL21(DE3) resolves to the Jeong 2009 set, which is annotated (FASTA and GFF)
+    but read by no genome class yet, so the row is blocked on ingest.
+    """
+    row = bacteria_row(
+        why="BL21(DE3) and its derived strains",
+        seq_basis="reference-only",
+        citation="c",
+    )
+    run = gates.evaluate_g2(row, str(tier), source_kind="primary")
+    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "ingest")
+    assert run.record.outcome == "resolvable_not_ingestible"
+    assert [(h.name, h.assembly_set, h.annotated) for h in run.record.hosts] == [
+        ("BL21(DE3)", "ecoli_B_BL21-DE3_ASM2266v1", True)
+    ]
+    assert run.result.reason == (
+        "assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves but no genome "
+        "class reads it"
+    )
+
+
+@pytest.mark.parametrize(
+    ("stated", "name", "assembly_set", "g2"),
+    [
+        ("BL21(DE3)", "BL21(DE3)", ECOLI_B_BL21_DE3, "resolvable_not_ingestible"),
+        ("bl21 (de3)", "BL21(DE3)", ECOLI_B_BL21_DE3, "resolvable_not_ingestible"),
+        ("BL21star(DE3)", "BL21star(DE3)", None, "absent_provisionable"),
+        ("BL21 Star (DE3)", "BL21", None, "absent_provisionable"),
+    ],
+)
+def test_g2_a_stated_bl21_host(
+    tier: Path, stated: str, name: str, assembly_set: str | None, g2: str
+) -> None:
+    """A stated BL21(DE3) resolves to its set whatever the case; BL21 Star, a
+    derivative, is not mapped onto it and stays blocked under its own name or the
+    bare BL21 token until the owner rules on the strain.
+    """
+    row = bacteria_row(why="a production host", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row, str(tier), source_kind="primary", stated_hosts=(stated,)
+    )
+    assert run.record.outcome == g2
+    assert [(h.name, h.assembly_set) for h in run.record.hosts] == [
+        (name, assembly_set)
+    ]
 
 
 def test_g2_a_set_with_sequence_but_no_annotation_goes_to_the_backlog(

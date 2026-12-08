@@ -30,10 +30,6 @@ FOUR STORES, one per physical measurement:
 WHAT IS NOT STORED, AND WHY. Every item below is a function of stored values, and the
 build re-derives each one and stops when it does not reproduce:
 
-- the ``standard deviation`` blocks of EV3-1 and EV3-4. They are not a dispersion of
-  the record's replicates: each cell is ``PA * CV(log10 PA)`` with the four polynomial
-  parameters Table EV3-7 prints, the same error model for every record
-  (:func:`check_error_model`). The parameters are written to the build ledger.
 - EV3-2 (z-score) and EV3-3 (log, then z-score) of EV3-1 (:func:`check_normalizations`).
 - the wild-type columns of EV3-6, which the sheet itself calls "as in EV table 3 - 1",
   and its wild-type growth rates, which are Table EV2's (:func:`check_wild_type_reprint`).
@@ -54,6 +50,15 @@ IDENTIFIERS are stored as released: promoter labels, ``Crp::`` and the metabolit
 are the sheets' own strings, and no annotation is read. ``promoter_gene`` is the
 promoter label except for the seven labels Table EV1 itself describes with a "full
 promoter sequence", which are synthetic or modified promoters and name no single gene.
+
+STEADY-STATE SDs. The ``standard deviation`` blocks of EV3-1 and EV3-4 are stored as
+each record's ``sample_sd``. Every cell is ``PA * CV(log10 PA)`` with the four
+polynomial parameters of Table EV3-7 (:func:`check_error_model` re-derives all 2048),
+and the CV is the day-to-day standard deviation over mean of replicate observations
+(Appendix Figure S3), so the value is the SD of one observation. EV3-1 states two
+replicate experiments for conditions 1 to 9; for its other 17 conditions and the six of
+EV3-4 the release states no count, and ``n = 1``, the conservative lower end, is stored,
+so the derived SE is the SD itself and never overstates precision.
 
 REPLICATE COUNTS. EV3-1 states two replicate experiments for conditions 1 to 9 and
 nothing for the rest; EV5-1 and the Figure 2 legend state three biological replicates;
@@ -273,6 +278,14 @@ _Q_CAMP_GLUCOSE = (
     "M9\t glucose\t 2g/L\t with\t varying\t concentrations\t of\t externally "
     "supplemented\tcyclic\tAMP"
 )
+_Q_SD_IS_STANDARD_DEVIATION = (
+    "Error\tdenote standard\t deviation\t and\t were\t estimated\t based\t on\t "
+    "day-to-day\t reproducibility\t measurements"
+)
+_Q_CV_OF_REPLICATES = (
+    "Coefficient\tof variation\t (standard\t deviation\t divided\t by\t mean)\t in\t "
+    "9\t conditions"
+)
 _Q_EV2_GROWTH = "Growth rates were calculated across all promoter strains."
 _Q_EV2_MEDIUM = (
     "M9 minimal medium was prepared as described previously (Kochanowski et al, 2013, "
@@ -340,7 +353,11 @@ PAPER_QUOTES: dict[str, str] = {
     "reporters": _Q_REPORTERS,
     "plate_reader": _Q_PLATE_READER,
 }
-SI1_QUOTES: dict[str, str] = {"camp_glucose": _Q_CAMP_GLUCOSE}
+SI1_QUOTES: dict[str, str] = {
+    "camp_glucose": _Q_CAMP_GLUCOSE,
+    "sd_is_standard_deviation": _Q_SD_IS_STANDARD_DEVIATION,
+    "cv_of_replicates": _Q_CV_OF_REPLICATES,
+}
 #: ``{raw file name: {quote name: quote}}`` for the quotes that are workbook cells.
 WORKBOOK_QUOTES: dict[str, dict[str, str]] = {
     EV2: {
@@ -417,6 +434,22 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         provenance=_source(EV3),
         quote=_Q_EV3_ERROR_FORMULA,
         note=_Q_EV3_ERROR,
+    ),
+    "steady_sd_type": SourcedValue(
+        value=UncertaintyType.sample_sd.value,
+        provenance=SI1,
+        quote=_Q_SD_IS_STANDARD_DEVIATION,
+        note="the CV the error model fits is the SD over the mean of replicate "
+        "observations, so each printed SD is that of one observation: "
+        + _Q_CV_OF_REPLICATES,
+    ),
+    "steady_n_unstated": SourcedValue(
+        value=1,
+        provenance=_source(EV3),
+        quote=_Q_EV3_TWO_REPLICATES,
+        note="no count is stated for conditions 10-26 of Table EV3-1 or the six of "
+        "Table EV3-4; 1 is the conservative lower end, under which the derived SE is "
+        "the printed SD",
     ),
     "diauxic_medium": SourcedValue(
         value="0.5 g/L glucose and 2 g/L succinate",
@@ -499,6 +532,9 @@ N_REPORTER_STRAINS = 64
 N_CRP_SHEET_STRAINS = 3
 N_DIAUXIC_REPLICATES = 3
 N_STEADY_REPLICATES = 2
+#: Conservative lower end for a steady-state SD whose replicate count is not stated
+#: (``SOURCED_VALUES["steady_n_unstated"]``).
+N_UNSTATED_REPLICATES = 1
 #: EV3-1 condition numbers the sheet states two replicate experiments for.
 TWO_REPLICATE_CONDITIONS = 9
 
@@ -958,6 +994,12 @@ class ActivityMatrix(BaseModel):
         return self.mean[self.promoters.index(promoter)][
             self.conditions.index(condition)
         ]
+
+    def sd_of(self, promoter: str, condition: str) -> float:
+        """The SD the sheet prints beside one value."""
+        if self.sd is None:
+            raise SheetLayoutError(f"{self.sheet}: no SD block")
+        return self.sd[self.promoters.index(promoter)][self.conditions.index(condition)]
 
 
 def read_activity_matrix(path: str | Path, sheet: str, marker: str) -> ActivityMatrix:
@@ -1492,11 +1534,6 @@ def _gap(field: str, note: str, source: Provenance) -> ProvenanceGap:
     )
 
 
-_STEADY_UNCERTAINTY_NOTE = (
-    "the release prints no dispersion of this record's own replicates; the standard "
-    "deviation block of the sheet is the Table EV3-7 error model applied to the stored "
-    "activity (reproduced at build), so it is derivable and not stored"
-)
 _NO_SD_NOTE = "the sheet prints the promoter activity only, with no dispersion"
 _N_NOT_STATED_NOTE = (
     "the release states a replicate count for conditions 1-9 of Table EV3-1 only"
@@ -1511,7 +1548,7 @@ def activity_phenotype(
     *,
     n_samples: int | None = None,
     sd: float | None = None,
-    uncertainty_note: str = _STEADY_UNCERTAINTY_NOTE,
+    uncertainty_note: str = _NO_SD_NOTE,
 ) -> PromoterActivityPhenotype:
     """One released promoter activity, verbatim."""
     gaps: list[ProvenanceGap] = []
@@ -1710,6 +1747,7 @@ def promoter_records(release: Release, dataset_name: str) -> list[Record]:
                 release.promoters[promoter],
                 f"{SHEET_STEADY}|{promoter}|{REFERENCE_CONDITION}",
                 n_samples=N_STEADY_REPLICATES,
+                sd=steady.sd_of(promoter, REFERENCE_CONDITION),
             ),
         )
     out: list[Record] = []
@@ -1758,8 +1796,9 @@ def promoter_records(release: Release, dataset_name: str) -> list[Record]:
                     n_samples=(
                         N_STEADY_REPLICATES
                         if number <= TWO_REPLICATE_CONDITIONS
-                        else None
+                        else N_UNSTATED_REPLICATES
                     ),
+                    sd=steady.sd_of(promoter, label),
                 ),
                 SHEET_STEADY,
             )
@@ -1775,6 +1814,8 @@ def promoter_records(release: Release, dataset_name: str) -> list[Record]:
                     promoter,
                     release.promoters[promoter],
                     f"{SHEET_STRESS}|{promoter}|{label}",
+                    n_samples=N_UNSTATED_REPLICATES,
+                    sd=release.stress.sd_of(promoter, label),
                 ),
                 SHEET_STRESS,
             )
@@ -2216,9 +2257,11 @@ class PromoterActivityKochanowski2017Dataset(_Common, ExperimentDataset):
                 "records_by_table": by_table,
                 "identity_checks": release.checks,
                 "error_model": release.error_model.model_dump(),
+                "stored_error_model_sd_cells": release.checks[
+                    "error_model_cells_steady"
+                ]
+                + release.checks["error_model_cells_stress"],
                 "not_stored": {
-                    "estimated_sd_cells": release.checks["error_model_cells_steady"]
-                    + release.checks["error_model_cells_stress"],
                     "normalized_cells": release.checks["normalization_cells"],
                     "wild_type_reprint_cells": release.checks[
                         "wild_type_reprint_cells"

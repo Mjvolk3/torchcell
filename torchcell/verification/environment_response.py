@@ -1198,6 +1198,7 @@ def verify_environment_response_dataset(
     expected_duplicated_pairs: int = 0,
     expected_zero_dispersion: int = 0,
     allowed_measurement_types: frozenset[str] | None = None,
+    zero_dispersion_at_zero_value: bool = False,
 ) -> VerificationReport:
     """Run the L0-L4 record-level gate for an environment-response dataset.
 
@@ -1238,6 +1239,10 @@ def verify_environment_response_dataset(
     - ``expected_zero_dispersion`` (default 0) is how many labeled sample dispersions
       the source releases as exactly 0 (a printed ``+/- 0.00``), stored as released;
       observed must EQUAL declared.
+    - ``allowed_measurement_types`` (default None: one type per store) names the
+      readouts a store declares when it holds more than one.
+    - ``zero_dispersion_at_zero_value`` (default False) lets a response of exactly 0
+      carry a dispersion of 0 in ``uncertainty_sanity`` (a culture that does not grow).
     """
     validate: Callable[[Any], object] = declared_first_union_validator()
 
@@ -1255,6 +1260,7 @@ def verify_environment_response_dataset(
         gene_universe_label=gene_universe_label,
         min_containment=min_containment,
         expected_zero_dispersion=expected_zero_dispersion,
+        zero_dispersion_at_zero_value=zero_dispersion_at_zero_value,
     )
     shared.add_all(records)
 

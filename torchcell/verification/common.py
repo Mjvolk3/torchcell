@@ -285,6 +285,7 @@ class SharedRecordRules:
         gene_universe_label: str = "reference",
         min_containment: float = 0.90,
         expected_zero_dispersion: int = 0,
+        zero_dispersion_at_zero_value: bool = False,
     ) -> None:
         """Start an empty accumulation for one dataset.
 
@@ -292,6 +293,11 @@ class SharedRecordRules:
         source RELEASES as exactly 0 (a printed ``0.15 +/- 0.00``: a spread below the
         table's print resolution, stored as released). It is an oracle, so the observed
         count must EQUAL it and an undeclared zero still fails.
+
+        ``zero_dispersion_at_zero_value`` lets a record whose value is exactly 0 carry a
+        dispersion of 0 (a culture that does not grow reads rate 0, SD 0). It is opt-in
+        per store, because for a log ratio a 0 with SD 0 is the pseudocount artifact the
+        rule exists to catch.
         """
         from torchcell.datamodels.media import MEDIA_LIBRARY
         from torchcell.datamodels.ontology_checks import IDENTITY_FIELDS
@@ -303,6 +309,7 @@ class SharedRecordRules:
         self.gene_universe_label = gene_universe_label
         self.min_containment = min_containment
         self.expected_zero_dispersion = expected_zero_dispersion
+        self.zero_dispersion_at_zero_value = zero_dispersion_at_zero_value
 
         self._census = CarrierGapCensus(n_records=0, n_records_with_gaps=0, n_gaps=0)
         self._carrier_index = gap_carrier_fields()
@@ -447,9 +454,9 @@ class SharedRecordRules:
             if (
                 str(kind) in self._dispersion_types
                 and (se == 0.0 or uncertainty == 0.0)
-                # A culture that does not grow reads 0 with a dispersion of 0: a real
-                # zero, not a pseudocount artifact.
-                and phenotype.get(label) != 0.0
+                and not (
+                    self.zero_dispersion_at_zero_value and phenotype.get(label) == 0.0
+                )
             ):
                 self._n_zero_dispersion += 1
                 if len(self._zero_dispersion_examples) < 20:

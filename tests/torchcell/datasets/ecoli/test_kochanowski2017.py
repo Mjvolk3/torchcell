@@ -718,6 +718,8 @@ def test_layout_errors_are_refused(tmp_path: Path, raw: Path) -> None:
     plain = k.read_activity_matrix(raw / k.EV3, k.SHEET_ZSCORE, "Condition abbreviated")
     with pytest.raises(k.SheetLayoutError, match="no SD block"):
         k.check_error_model(plain, MODEL)
+    with pytest.raises(k.SheetLayoutError, match="no SD block"):
+        plain.sd_of(plain.promoters[0], plain.conditions[0])
 
     bad = tmp_path / "bad"
     bad.mkdir()
@@ -747,18 +749,24 @@ def test_activity_phenotype_states_what_the_release_states() -> None:
         backbone="pUA139",
         additional="full promoter sequence: GG",
     )
-    steady_state = k.activity_phenotype(10.0, "epd-const", synthetic, "w", n_samples=2)
+    steady_state = k.activity_phenotype(
+        10.0, "epd-const", synthetic, "w", n_samples=2, sd=MODEL.sd(10.0)
+    )
     assert steady_state.promoter_gene is None
-    assert steady_state.promoter_activity_uncertainty is None
-    assert steady_state.promoter_activity_se is None
-    assert [gap.field for gap in steady_state.provenance_gaps] == [
-        "promoter_activity_uncertainty"
-    ]
+    assert steady_state.promoter_activity_uncertainty == MODEL.sd(10.0)
+    assert steady_state.promoter_activity_se == pytest.approx(
+        2.19611166728801 / math.sqrt(2), rel=1e-12
+    )
+    assert steady_state.provenance_gaps == []
+    unstated_n = k.activity_phenotype(
+        10.0, "talA", None, "w", n_samples=k.N_UNSTATED_REPLICATES, sd=MODEL.sd(10.0)
+    )
+    assert unstated_n.promoter_activity_se == pytest.approx(2.19611166728801, rel=1e-12)
     unstated = k.activity_phenotype(10.0, "talA", None, "w")
     assert unstated.n_samples is None and unstated.sample_unit is None
-    assert [gap.field for gap in unstated.provenance_gaps] == [
-        "promoter_activity_uncertainty",
-        "n_samples",
+    assert [(gap.field, gap.note) for gap in unstated.provenance_gaps] == [
+        ("promoter_activity_uncertainty", k._NO_SD_NOTE),
+        ("n_samples", k._N_NOT_STATED_NOTE),
     ]
     shift = k.activity_phenotype(-3.0, "talA", None, "w", n_samples=3, sd=6.0)
     assert shift.promoter_activity_uncertainty_type is UncertaintyType.sample_sd
@@ -805,16 +813,29 @@ def test_process_builds_one_record_per_promoter_activity(
     assert phenotype.promoter_activity == steady(1, 2)
     assert phenotype.n_samples == 2
     assert phenotype.promoter_gene == "pck"
-    assert phenotype.promoter_activity_uncertainty is None
+    assert phenotype.promoter_activity_uncertainty == pytest.approx(
+        MODEL.sd(steady(1, 2)), rel=1e-12
+    )
+    assert phenotype.promoter_activity_uncertainty_type is UncertaintyType.sample_sd
+    assert phenotype.provenance_gaps == []
     reference = record["reference"].phenotype_reference
     assert reference.promoter_activity == steady(1, 0)
+    assert reference.promoter_activity_uncertainty == pytest.approx(
+        MODEL.sd(steady(1, 0)), rel=1e-12
+    )
+    assert reference.n_samples == 2
     assert reference.well_id == "EV table 3 - 1|pck|glucose"
 
     late = by_well[("talA", "EV table 3 - 1|talA|mannose")]["experiment"].phenotype
-    assert late.n_samples is None
+    assert late.n_samples == 1
+    assert late.promoter_activity_se == late.promoter_activity_uncertainty
 
     stressed = by_well[("acs", "EV table 3 - 4|acs|42°C")]["experiment"]
     assert stressed.phenotype.promoter_activity == stress(2, 4)
+    assert stressed.phenotype.promoter_activity_uncertainty == pytest.approx(
+        MODEL.sd(stress(2, 4)), rel=1e-12
+    )
+    assert stressed.phenotype.n_samples == 1
     assert stressed.environment.temperature.value == 42.0
 
     crp = by_well[("talA", "EV table 3 - 5|Crp:: talA|20.0")]["experiment"]
@@ -851,7 +872,8 @@ def test_process_builds_one_record_per_promoter_activity(
         "EV table 3 - 6": 6,
         "EV table 5 - 1": 12,
     }
-    assert ledger["not_stored"]["estimated_sd_cells"] == 128
+    assert ledger["stored_error_model_sd_cells"] == 128
+    assert "estimated_sd_cells" not in ledger["not_stored"]
     assert ledger["table_ev1_promoters_without_a_released_value"] == 2
     assert len(pd.read_csv(preprocess / "records.csv")) == 158
     sourced = json.loads((preprocess / "sourced_values.json").read_text())

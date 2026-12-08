@@ -505,11 +505,13 @@ def test_resolver_flags_a_common_name_that_resolves_elsewhere():
     ]
 
 
-def _uncertain_record(gene: str, uncertainty: float, n_samples: int) -> dict[str, Any]:
+def _uncertain_record(
+    gene: str, uncertainty: float, n_samples: int, value: float = -1.0
+) -> dict[str, Any]:
     env = _env()
     phenotype = EnvironmentResponsePhenotype(
         measurement_type=MeasurementType.log2_ratio,
-        environment_response=-1.0,
+        environment_response=value,
         environment_response_uncertainty=uncertainty,
         environment_response_uncertainty_type=UncertaintyType.sample_sd,
         n_samples=n_samples,
@@ -554,6 +556,27 @@ def test_zero_sample_sd_fails_uncertainty_sanity():
     )
     assert result.passed
     assert result.details["n_checked"] == 1
+
+
+def test_zero_value_zero_sd_passes_only_when_the_store_opts_in():
+    """A 0 with SD 0 fails by default (a log ratio's pseudocount) and passes opted in."""
+    records = [_uncertain_record("YAL001C", 0.0, 3, value=0.0)]
+    default = _result(_verify(records), "uncertainty_sanity")
+    assert not default.passed
+    assert default.details["n_zero_dispersion"] == 1
+    opted = _result(
+        _verify(records, zero_dispersion_at_zero_value=True), "uncertainty_sanity"
+    )
+    assert opted.passed
+    assert opted.details["n_zero_dispersion"] == 0
+    nonzero = _result(
+        _verify(
+            [_uncertain_record("YAL001C", 0.0, 3, value=0.5)],
+            zero_dispersion_at_zero_value=True,
+        ),
+        "uncertainty_sanity",
+    )
+    assert nonzero.details["n_zero_dispersion"] == 1
 
 
 def test_replicates_without_an_uncertainty_are_reported():

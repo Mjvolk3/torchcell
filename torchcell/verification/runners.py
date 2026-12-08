@@ -4029,6 +4029,12 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
         "expected_count": 199,
         "reference_centered": False,
         "allowed_measurement_types": frozenset({"growth_rate", "optical_density"}),
+        # Table EV3-6 prints the Crp deletion on succinate and glycerol as rate 0, SD 0,
+        # "no growth": a real zero, not a pseudocount.
+        "zero_dispersion_at_zero_value": True,
+        # Table EV3-6 prints the Crp deletion on succinate and glycerol as rate 0, SD 0,
+        # "no growth": a real zero, not a pseudocount.
+        "zero_dispersion_at_zero_value": True,
         "expected_unperturbed": 0,
         "background_genes": frozenset(),
         "provenance": Provenance(
@@ -5342,6 +5348,9 @@ def verify_environment_response_entry(
                 expected_zero_dispersion=declared.get("expected_zero_dispersion", 0),
                 expected_duplicated_pairs=declared.get("expected_duplicated_pairs", 0),
                 allowed_measurement_types=declared.get("allowed_measurement_types"),
+                zero_dispersion_at_zero_value=declared.get(
+                    "zero_dispersion_at_zero_value", False
+                ),
             )
 
         if "readouts" in spec:

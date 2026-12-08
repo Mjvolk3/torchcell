@@ -152,9 +152,9 @@ PAPER_MD_SHA256: Final = (
     "70a48ae4644667da5e9216d456162b45a62afb152e3c8b77cfddbb0a8ac931a3"
 )
 #: The Supplementary Table Legends, which name the TIR predictor.
-SI_LEGENDS_MD: Final = "si/si30.md"
+SI_LEGENDS_MD: Final = "si/si31.md"
 SI_LEGENDS_SHA256: Final = (
-    "f61b4855179046ad2182a56ad5aa557f60462c425b22966834fe0a182ee2bbe6"
+    "e5c762e02bcafdfb172c1dbc7a6d52d26b9df17dfa62b1a14fa7b6ec5a0e3db4"
 )
 
 

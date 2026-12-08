@@ -1,0 +1,3176 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-renganaath2020",
+  "schema_change_records": [
+    "2026-12-05-pooled-barcode-mpra-phenotype.json"
+  ],
+  "base_commit": "467e9bcda2b92cce00a2d44024b840b9e3bf25ed",
+  "main_commit": "467e9bcda2b92cce00a2d44024b840b9e3bf25ed",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "e3f68668-0787-47d6-ad51-f5af8cc52016"
+  ],
+  "written_at": "2026-12-08T18:36:07+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains PooledBarcodeMpraPhenotype",
+    "binding ExperimentType changed; gains PooledBarcodeMpraExperiment",
+    "binding ExperimentReferenceType changed; gains PooledBarcodeMpraExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains PooledBarcodeMpraExperiment, pooled_barcode_mpra",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains PooledBarcodeMpraExperimentReference, pooled_barcode_mpra"
+  ],
+  "symbols": [
+    {
+      "symbol": "PooledBarcodeMpraPhenotype",
+      "kind": "class",
+      "definition_sha256": "f6a40fc8db52108e642f372d1cd36545f28e9e08c141271046fdf86142b5ce3a",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "PooledSortSeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3703,
+            "fields": 0.3613,
+            "names": 0.166,
+            "bases": 1.0,
+            "doc": 0.2096
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'rna_count'",
+              "neighbor": "str = 'expression_level'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'expression_level_se'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_new|rna_count",
+              "category": "only_new",
+              "name": "rna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's RNA (reporter cDNA) library, summed over the sequence's barcodes, as released; None only b..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_new|dna_count",
+              "category": "only_new",
+              "name": "dna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's plasmid DNA library, summed over the sequence's barcodes, as released; None only beside a ..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|same|sequence_id",
+              "category": "same",
+              "name": "sequence_id",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|same|library_id",
+              "category": "same",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE released sample this record's counts come from: the source's own sample label (e.g. Renganaath 2020 'TSS_2016_1'). It joins the..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|same|reporter_gene",
+              "category": "same",
+              "name": "reporter_gene",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_new|count_units",
+              "category": "only_new",
+              "name": "count_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of what one count is: which reads were counted, how barcodes were assigned and how they were aggregated"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level",
+              "category": "only_neighbor",
+              "name": "expression_level",
+              "new": "",
+              "neighbor": "float | None",
+              "note": "the expression estimate as released, in expression_units; None only beside a ProvenanceGap, for a release row whose estimate cell is empt..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level_se",
+              "category": "only_neighbor",
+              "name": "expression_level_se",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "standard error of the estimate (primary uncertainty statistic)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level_uncertainty",
+              "category": "only_neighbor",
+              "name": "expression_level_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty number, verbatim (meaning given by expression_level_uncertainty_type)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "expression_level_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what expression_level_uncertainty IS (sample_sd, ...)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|n_samples",
+              "category": "only_neighbor",
+              "name": "n_samples",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "number of independent replicate measurements of the estimate; a read is NOT a replicate (see read_count)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "observations (reads) the estimate averaged over, as released; None when the release carries no per-sequence count"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the reporter signal was read (sort_seq_fluorescence, ...)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_units",
+              "category": "only_neighbor",
+              "name": "expression_units",
+              "new": "",
+              "neighbor": "str",
+              "note": "human-readable definition and units of the estimate, including the bin scale and what it is normalized against"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_count, _check",
+              "neighbor": "validate_expression_level, validate_n_samples, validate_read_count, _fill_expression_se, _check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterPhenotype",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.333,
+            "fields": 0.2884,
+            "names": 0.1599,
+            "bases": 1.0,
+            "doc": 0.1683
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'rna_count'",
+              "neighbor": "str = 'log2_growth_rate'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'log2_growth_rate_se'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|rna_count",
+              "category": "only_new",
+              "name": "rna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's RNA (reporter cDNA) library, summed over the sequence's barcodes, as released; None only b..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|dna_count",
+              "category": "only_new",
+              "name": "dna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's plasmid DNA library, summed over the sequence's barcodes, as released; None only beside a ..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|sequence_id",
+              "category": "same",
+              "name": "sequence_id",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|library_id",
+              "category": "same",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE released sample this record's counts come from: the source's own sample label (e.g. Renganaath 2020 'TSS_2016_1'). It joins the..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|same|reporter_gene",
+              "category": "same",
+              "name": "reporter_gene",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|count_units",
+              "category": "only_new",
+              "name": "count_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of what one count is: which reads were counted, how barcodes were assigned and how they were aggregated"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|log2_growth_rate",
+              "category": "only_neighbor",
+              "name": "log2_growth_rate",
+              "new": "",
+              "neighbor": "float",
+              "note": "the growth-selection enrichment as released, in selection_units (log2 of the sequence's post-selection read fraction over its input fract..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|log2_growth_rate_se",
+              "category": "only_neighbor",
+              "name": "log2_growth_rate_se",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "standard error of the enrichment (primary uncertainty statistic)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|log2_growth_rate_uncertainty",
+              "category": "only_neighbor",
+              "name": "log2_growth_rate_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty number, verbatim (meaning given by log2_growth_rate_uncertainty_type)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|log2_growth_rate_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "log2_growth_rate_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what log2_growth_rate_uncertainty IS (sample_sd, ...)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|n_samples",
+              "category": "only_neighbor",
+              "name": "n_samples",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "number of independent replicate measurements of the enrichment; a read is NOT a replicate (see input_reads / selection_reads)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|input_reads",
+              "category": "only_neighbor",
+              "name": "input_reads",
+              "new": "",
+              "neighbor": "int",
+              "note": "released read count of this sequence in the input (pre-selection) population"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|selection_reads",
+              "category": "only_neighbor",
+              "name": "selection_reads",
+              "new": "",
+              "neighbor": "int",
+              "note": "released read count of this sequence in the selection (post-selection) population"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the reporter level was read (growth_selection, ...)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|selection_units",
+              "category": "only_neighbor",
+              "name": "selection_units",
+              "new": "",
+              "neighbor": "str",
+              "note": "human-readable definition of the stored number, including the selection and what it is normalized against"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_count, _check",
+              "neighbor": "validate_log2_growth_rate, validate_reads, validate_n_samples, _fill_growth_se, _check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinInteractionScorePhenotype",
+          "origin": "#1411",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2763,
+            "fields": 0.2481,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1577
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'edge'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'rna_count'",
+              "neighbor": "str = 'interaction_score'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_new|rna_count",
+              "category": "only_new",
+              "name": "rna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's RNA (reporter cDNA) library, summed over the sequence's barcodes, as released; None only b..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_new|dna_count",
+              "category": "only_new",
+              "name": "dna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's plasmid DNA library, summed over the sequence's barcodes, as released; None only beside a ..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_new|sequence_id",
+              "category": "only_new",
+              "name": "sequence_id",
+              "new": "str",
+              "neighbor": "",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|same|library_id",
+              "category": "same",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_new|reporter_gene",
+              "category": "only_new",
+              "name": "reporter_gene",
+              "new": "str",
+              "neighbor": "",
+              "note": "the reporter the library sequence drives, verbatim (e.g. 'yEGFP')"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_new|count_units",
+              "category": "only_new",
+              "name": "count_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of what one count is: which reads were counted, how barcodes were assigned and how they were aggregated"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|interaction_score",
+              "category": "only_neighbor",
+              "name": "interaction_score",
+              "new": "",
+              "neighbor": "float | None",
+              "note": "the protein-protein interaction score as released, in score_units; None ONLY with a ProvenanceGap"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "the assay and its reporter, e.g. 'deeppca_dhfr_pca_ppi_score'"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|score_units",
+              "category": "only_neighbor",
+              "name": "score_units",
+              "new": "",
+              "neighbor": "str",
+              "note": "human-readable definition of the score: what is counted, how the input and output are combined, and what it is normalized against"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|interactor_a",
+              "category": "only_neighbor",
+              "name": "interactor_a",
+              "new": "",
+              "neighbor": "str",
+              "note": "one of the two proteins whose interaction is read, verbatim"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|interactor_b",
+              "category": "only_neighbor",
+              "name": "interactor_b",
+              "new": "",
+              "neighbor": "str",
+              "note": "the other protein whose interaction is read, verbatim"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|input_count",
+              "category": "only_neighbor",
+              "name": "input_count",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "observations of this variant in the input (pre-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|output_count",
+              "category": "only_neighbor",
+              "name": "output_count",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "observations of this variant in the output (post-selection) population, as released, in count_unit; None when the release carries none"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|count_unit",
+              "category": "only_neighbor",
+              "name": "count_unit",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "what input_count and output_count count, e.g. 'unique UMIs'; required whenever either count is stored"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|n_samples",
+              "category": "only_neighbor",
+              "name": "n_samples",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "number of independent replicate selections an AGGREGATE score is over; None on a per-replicate record"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_count, _check",
+              "neighbor": "_check_interaction_score",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeProfilingTranslationPhenotype",
+          "origin": "#1389",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2703,
+            "fields": 0.2745,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0969
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'rna_count'",
+              "neighbor": "str = 'ribosome_footprint_count'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|rna_count",
+              "category": "only_new",
+              "name": "rna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's RNA (reporter cDNA) library, summed over the sequence's barcodes, as released; None only b..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|dna_count",
+              "category": "only_new",
+              "name": "dna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's plasmid DNA library, summed over the sequence's barcodes, as released; None only beside a ..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|sequence_id",
+              "category": "only_new",
+              "name": "sequence_id",
+              "new": "str",
+              "neighbor": "",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the library this sequence was cloned and assayed in (e.g. Renganaath 2020 sheet 'TSS'); None when unreleased"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|reporter_gene",
+              "category": "only_new",
+              "name": "reporter_gene",
+              "new": "str",
+              "neighbor": "",
+              "note": "the reporter the library sequence drives, verbatim (e.g. 'yEGFP')"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|count_units",
+              "category": "only_new",
+              "name": "count_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of what one count is: which reads were counted, how barcodes were assigned and how they were aggregated"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_neighbor|ribosome_footprint_count",
+              "category": "only_neighbor",
+              "name": "ribosome_footprint_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_neighbor|mrna_count",
+              "category": "only_neighbor",
+              "name": "mrna_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "the assay and the count normalization the release applies, e.g. 'ribosome_profiling_allele_specific_downsampled_read_count'"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RibosomeProfilingTranslationPhenotype@#1389|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_count, _check",
+              "neighbor": "validate_counts",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2695,
+            "fields": 0.2825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0826
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'rna_count'",
+              "neighbor": "str = 'expression_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|only_new|rna_count",
+              "category": "only_new",
+              "name": "rna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's RNA (reporter cDNA) library, summed over the sequence's barcodes, as released; None only b..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|only_new|dna_count",
+              "category": "only_new",
+              "name": "dna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's plasmid DNA library, summed over the sequence's barcodes, as released; None only beside a ..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|only_new|sequence_id",
+              "category": "only_new",
+              "name": "sequence_id",
+              "new": "str",
+              "neighbor": "",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the library this sequence was cloned and assayed in (e.g. Renganaath 2020 sheet 'TSS'); None when unreleased"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|only_new|reporter_gene",
+              "category": "only_new",
+              "name": "reporter_gene",
+              "new": "str",
+              "neighbor": "",
+              "note": "the reporter the library sequence drives, verbatim (e.g. 'yEGFP')"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|only_new|count_units",
+              "category": "only_new",
+              "name": "count_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of what one count is: which reads were counted, how barcodes were assigned and how they were aggregated"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|expression_rpkm",
+              "category": "only_neighbor",
+              "name": "expression_rpkm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene name as released -> mRNA abundance in reads per kilobase per million mapped reads (RPKM); non-negative"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|rna_selection",
+              "category": "only_neighbor",
+              "name": "rna_selection",
+              "new": "",
+              "neighbor": "str",
+              "note": "how mRNA was enriched before library preparation, as the source names it, e.g. 'total_rna_unselected', 'poly_a_selected', 'rrna_depleted'"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_rpkm'",
+              "note": "assay and normalization tag, e.g. 'rnaseq_rpkm'"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqRPKMExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_count, _check",
+              "neighbor": "validate_expression_rpkm",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2664,
+            "fields": 0.2469,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.12
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'rna_count'",
+              "neighbor": "str = 'expression_tpm'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_new|rna_count",
+              "category": "only_new",
+              "name": "rna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's RNA (reporter cDNA) library, summed over the sequence's barcodes, as released; None only b..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_new|dna_count",
+              "category": "only_new",
+              "name": "dna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's plasmid DNA library, summed over the sequence's barcodes, as released; None only beside a ..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_new|sequence_id",
+              "category": "only_new",
+              "name": "sequence_id",
+              "new": "str",
+              "neighbor": "",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the library this sequence was cloned and assayed in (e.g. Renganaath 2020 sheet 'TSS'); None when unreleased"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_new|reporter_gene",
+              "category": "only_new",
+              "name": "reporter_gene",
+              "new": "str",
+              "neighbor": "",
+              "note": "the reporter the library sequence drives, verbatim (e.g. 'yEGFP')"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_new|count_units",
+              "category": "only_new",
+              "name": "count_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of what one count is: which reads were counted, how barcodes were assigned and how they were aggregated"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+              "category": "only_neighbor",
+              "name": "expression_tpm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene absolute expression in transcripts per million (TPM). Non-negative. A gene absent from the isolate's genome is omi..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_count",
+              "category": "only_neighbor",
+              "name": "expression_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-gene raw mapped-read counts; same keys as expression_tpm. None ONLY with a ProvenanceGap on 'expression_count' (a relea..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_tpm'",
+              "note": "assay/normalization tag, e.g. 'rnaseq_tpm' (batch-normalized TPM)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_neighbor|n_mapped_reads",
+              "category": "only_neighbor",
+              "name": "n_mapped_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "Total clean mapped reads for the isolate (per-sample QC; Caudal kept isolates with >= 1e6 mapped reads). Per-isolate scalar, not per-gene."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_count, _check",
+              "neighbor": "convert_and_validate_tpm, convert_and_validate_count, validate_matching_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PromoterActivityPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2595,
+            "fields": 0.2192,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1309
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'rna_count'",
+              "neighbor": "str = 'promoter_activity'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'promoter_activity_se'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_new|rna_count",
+              "category": "only_new",
+              "name": "rna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's RNA (reporter cDNA) library, summed over the sequence's barcodes, as released; None only b..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_new|dna_count",
+              "category": "only_new",
+              "name": "dna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's plasmid DNA library, summed over the sequence's barcodes, as released; None only beside a ..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_new|sequence_id",
+              "category": "only_new",
+              "name": "sequence_id",
+              "new": "str",
+              "neighbor": "",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the library this sequence was cloned and assayed in (e.g. Renganaath 2020 sheet 'TSS'); None when unreleased"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE released sample this record's counts come from: the source's own sample label (e.g. Renganaath 2020 'TSS_2016_1'). It joins the..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|same|reporter_gene",
+              "category": "same",
+              "name": "reporter_gene",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_new|count_units",
+              "category": "only_new",
+              "name": "count_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of what one count is: which reads were counted, how barcodes were assigned and how they were aggregated"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|promoter_activity",
+              "category": "only_neighbor",
+              "name": "promoter_activity",
+              "new": "",
+              "neighbor": "float",
+              "note": "the reporter signal as released, in activity_units"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|promoter_activity_se",
+              "category": "only_neighbor",
+              "name": "promoter_activity_se",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "standard error of the signal (primary uncertainty statistic)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|promoter_activity_uncertainty",
+              "category": "only_neighbor",
+              "name": "promoter_activity_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty number, verbatim (meaning given by promoter_activity_uncertainty_type)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|promoter_activity_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "promoter_activity_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what promoter_activity_uncertainty IS (sample_sd, ...)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|n_samples",
+              "category": "only_neighbor",
+              "name": "n_samples",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "number of independent replicate measurements of the signal"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|promoter_name",
+              "category": "only_neighbor",
+              "name": "promoter_name",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's own label for the measured promoter, verbatim"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|promoter_gene",
+              "category": "only_neighbor",
+              "name": "promoter_gene",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the gene identifier the promoter label resolves to in the pinned assembly (the join key to a gene node); None when the label names no sin..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the reporter signal was read (plate reader, cytometer, ...)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|activity_units",
+              "category": "only_neighbor",
+              "name": "activity_units",
+              "new": "",
+              "neighbor": "str",
+              "note": "human-readable definition and units of the signal, including whether it is background-subtracted or normalized"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|well_id",
+              "category": "only_neighbor",
+              "name": "well_id",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's own plate/well (or tube) identifier of this reading, which is what keeps two wells of one promoter label L1-distinct"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_count, _check",
+              "neighbor": "validate_activity, validate_n_samples, _fill_activity_se, _check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundancePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2557,
+            "fields": 0.2311,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0991
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'rna_count'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'protein_abundance_se'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|only_new|rna_count",
+              "category": "only_new",
+              "name": "rna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's RNA (reporter cDNA) library, summed over the sequence's barcodes, as released; None only b..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|only_new|dna_count",
+              "category": "only_new",
+              "name": "dna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's plasmid DNA library, summed over the sequence's barcodes, as released; None only beside a ..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|only_new|sequence_id",
+              "category": "only_new",
+              "name": "sequence_id",
+              "new": "str",
+              "neighbor": "",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the library this sequence was cloned and assayed in (e.g. Renganaath 2020 sheet 'TSS'); None when unreleased"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|only_new|reporter_gene",
+              "category": "only_new",
+              "name": "reporter_gene",
+              "new": "str",
+              "neighbor": "",
+              "note": "the reporter the library sequence drives, verbatim (e.g. 'yEGFP')"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|only_new|count_units",
+              "category": "only_new",
+              "name": "count_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of what one count is: which reads were counted, how barcodes were assigned and how they were aggregated"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance",
+              "category": "only_neighbor",
+              "name": "protein_abundance",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "protein systematic ORF -> abundance (batch-corrected label-free signal)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance_se",
+              "category": "only_neighbor",
+              "name": "protein_abundance_se",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein ORF -> standard error across replicates"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "protein ORF -> number of independent samples/replicates"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the level is, e.g. 'swath_ms_label_free_log_signal_sva'"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|ProteinAbundancePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_count, _check",
+              "neighbor": "validate_protein_abundance",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledSortSeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0519,
+            "fields": 0.0,
+            "names": 0.166,
+            "bases": 0.0,
+            "doc": 0.0416
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'rna_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|rna_count",
+              "category": "only_new",
+              "name": "rna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's RNA (reporter cDNA) library, summed over the sequence's barcodes, as released; None only b..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|dna_count",
+              "category": "only_new",
+              "name": "dna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's plasmid DNA library, summed over the sequence's barcodes, as released; None only beside a ..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|sequence_id",
+              "category": "only_new",
+              "name": "sequence_id",
+              "new": "str",
+              "neighbor": "",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the library this sequence was cloned and assayed in (e.g. Renganaath 2020 sheet 'TSS'); None when unreleased"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE released sample this record's counts come from: the source's own sample label (e.g. Renganaath 2020 'TSS_2016_1'). It joins the..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|reporter_gene",
+              "category": "only_new",
+              "name": "reporter_gene",
+              "new": "str",
+              "neighbor": "",
+              "note": "the reporter the library sequence drives, verbatim (e.g. 'yEGFP')"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_new|count_units",
+              "category": "only_new",
+              "name": "count_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of what one count is: which reads were counted, how barcodes were assigned and how they were aggregated"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'pooled_sort_seq_expression'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "PooledSortSeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionExperiment|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_count, _check",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "VariableUtrReporterPerturbation",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0513,
+            "fields": 0.0721,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.1042
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'rna_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_new|rna_count",
+              "category": "only_new",
+              "name": "rna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's RNA (reporter cDNA) library, summed over the sequence's barcodes, as released; None only b..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_new|dna_count",
+              "category": "only_new",
+              "name": "dna_count",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "barcode reads of this sequence in the sample's plasmid DNA library, summed over the sequence's barcodes, as released; None only beside a ..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_new|sequence_id",
+              "category": "only_new",
+              "name": "sequence_id",
+              "new": "str",
+              "neighbor": "",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_new|library_id",
+              "category": "only_new",
+              "name": "library_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's own label for the library this sequence was cloned and assayed in (e.g. Renganaath 2020 sheet 'TSS'); None when unreleased"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE released sample this record's counts come from: the source's own sample label (e.g. Renganaath 2020 'TSS_2016_1'). It joins the..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_new|reporter_gene",
+              "category": "only_new",
+              "name": "reporter_gene",
+              "new": "str",
+              "neighbor": "",
+              "note": "the reporter the library sequence drives, verbatim (e.g. 'yEGFP')"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_new|count_units",
+              "category": "only_new",
+              "name": "count_units",
+              "new": "str",
+              "neighbor": "",
+              "note": "human-readable definition of what one count is: which reads were counted, how barcodes were assigned and how they were aggregated"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|systematic_gene_name",
+              "category": "only_neighbor",
+              "name": "systematic_gene_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|perturbed_gene_name",
+              "category": "only_neighbor",
+              "name": "perturbed_gene_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|gene_namespace",
+              "category": "only_neighbor",
+              "name": "gene_namespace",
+              "new": "",
+              "neighbor": "GeneIdNamespace",
+              "note": "the HOST genome this record's identifiers are written against; when systematic_gene_name has the form of a namespace it must be this one"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|identifier_mapping",
+              "category": "only_neighbor",
+              "name": "identifier_mapping",
+              "new": "",
+              "neighbor": "DerivedIdentifierMapping | None = None",
+              "note": "how systematic_gene_name was derived from the identifier the source released; None when the source released it as stored"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|provenance",
+              "category": "only_neighbor",
+              "name": "provenance",
+              "new": "",
+              "neighbor": "str = 'engineered'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|state",
+              "category": "only_neighbor",
+              "name": "state",
+              "new": "",
+              "neighbor": "str = 'present'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|mechanism_so_id",
+              "category": "only_neighbor",
+              "name": "mechanism_so_id",
+              "new": "",
+              "neighbor": "str = 'SO:0000667'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|mechanism_so_name",
+              "category": "only_neighbor",
+              "name": "mechanism_so_name",
+              "new": "",
+              "neighbor": "str = 'insertion'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|description",
+              "category": "only_neighbor",
+              "name": "description",
+              "new": "",
+              "neighbor": "str = \"Reporter gene whose 5' UTR carries a variable released sequence\"",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|perturbation_type",
+              "category": "only_neighbor",
+              "name": "perturbation_type",
+              "new": "",
+              "neighbor": "Literal['variable_utr_reporter'] = 'variable_utr_reporter'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|source_organism",
+              "category": "only_neighbor",
+              "name": "source_organism",
+              "new": "",
+              "neighbor": "str",
+              "note": "organism the added gene is from, e.g. 'Xanthophyllomyces dendrorhous'"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|is_heterologous",
+              "category": "only_neighbor",
+              "name": "is_heterologous",
+              "new": "",
+              "neighbor": "bool",
+              "note": "True if the gene is non-native to S. cerevisiae"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|localization",
+              "category": "only_neighbor",
+              "name": "localization",
+              "new": "",
+              "neighbor": "Localization",
+              "note": "whether the added DNA sits in a chromosome or on its own replicon"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|replicon_statement",
+              "category": "only_neighbor",
+              "name": "replicon_statement",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the source's own words for the replicon, verbatim (e.g. 'episomal 2 micron plasmid', 'low-copy-number plasmid'), kept for the records wit..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|construct_name",
+              "category": "only_neighbor",
+              "name": "construct_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "plasmid/cassette name, e.g. 'YB/I/BTS1', 'Btx-cassette'"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|integration_locus",
+              "category": "only_neighbor",
+              "name": "integration_locus",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "chromosomal integration site (integration only), e.g. 'XII-5'"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|placement",
+              "category": "only_neighbor",
+              "name": "placement",
+              "new": "",
+              "neighbor": "ConstructPlacement | None",
+              "note": "the construct contig, the feature on it, the host site and the contig-relative variants; None ONLY with a ProvenanceGap(field='placement'..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|variant",
+              "category": "only_neighbor",
+              "name": "variant",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "expressed variant, e.g. 'K229L' for a feedback-resistant allele, verbatim as the source writes it; the same allele as a contig coordinate..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|utr_variant_id",
+              "category": "only_neighbor",
+              "name": "utr_variant_id",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's own identifier of this 5' UTR variant, verbatim (Cuperus 2017 native id 'YAL001C:38:0', or the 50 bp sequence for the random..."
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|utr_sequence",
+              "category": "only_neighbor",
+              "name": "utr_sequence",
+              "new": "",
+              "neighbor": "str",
+              "note": "the released 5' UTR sequence of this construct, verbatim (the whole variable element, as the release writes it)"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|only_neighbor|reporter_context",
+              "category": "only_neighbor",
+              "name": "reporter_context",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's name for the constant promoter-plus-reporter context the variable 5' UTR sits in (e.g. 'p415-pCYC1-HIS3')"
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "GeneAdditionPerturbation, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraPhenotype|VariableUtrReporterPerturbation@#1458|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "validate_count, _check",
+              "neighbor": "_check_utr_variant",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "PooledBarcodeMpraPhenotype",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "A barcode-count MPRA sequences reporter cDNA and plasmid DNA barcodes and releases two integer counts per sequence per sample; the sort-seq sibling holds one float estimate (read-weighted mean of FACS sort bins, with SE, n_samples and a fluorescence readout) and the #1458 leaf holds a growth-selection enrichment from input and post-selection reads. This is a different technology and a different released quantity (principle 9), and storing the count pair in expression_level would need a ratio the release does not carry and would change that field's meaning.",
+        "difference_rows": [
+          "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_new|rna_count",
+          "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_new|dna_count",
+          "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_new|replicate_id",
+          "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level",
+          "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|readout",
+          "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_units",
+          "PooledBarcodeMpraPhenotype|PooledSortSeqExpressionPhenotype|validators|validators",
+          "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|rna_count",
+          "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_new|dna_count",
+          "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|log2_growth_rate",
+          "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|input_reads",
+          "PooledBarcodeMpraPhenotype|PooledGrowthSelectionReporterPhenotype@#1458|only_neighbor|selection_reads",
+          "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|well_id",
+          "PooledBarcodeMpraPhenotype|PromoterActivityPhenotype|only_neighbor|promoter_activity",
+          "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|interaction_score",
+          "PooledBarcodeMpraPhenotype|ProteinInteractionScorePhenotype@#1411|only_neighbor|interactor_a",
+          "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+          "PooledBarcodeMpraPhenotype|RNASeqExpressionPhenotype|only_new|sequence_id"
+        ],
+        "also_read": [
+          "ReporterReadout",
+          "VariablePromoterReporterPerturbation",
+          "RibosomeProfilingPhenotype",
+          "ProteinFragmentComplementationPhenotype",
+          "MrnaNumberFractionPhenotype",
+          "SampleUnit",
+          "PooledSortSeqExpressionExperiment",
+          "PooledSortSeqExpressionExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "PooledBarcodeMpraExperimentReference",
+      "kind": "class",
+      "definition_sha256": "25af9b80e37be21aab3af32dbaabe8ce807118077825f226ecd2a28a7e7659b8",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperimentReference",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3958,
+            "fields": 0.2158,
+            "names": 0.1599,
+            "bases": 1.0,
+            "doc": 0.5211
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledSortSeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.354,
+            "fields": 0.2158,
+            "names": 0.166,
+            "bases": 1.0,
+            "doc": 0.3481
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'pooled_sort_seq_expression'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "PooledSortSeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinInteractionScoreExperimentReference",
+          "origin": "#1411",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.315,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3581
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperimentReference|ProteinInteractionScoreExperimentReference@#1411|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'protein_interaction_score'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|ProteinInteractionScoreExperimentReference@#1411|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|ProteinInteractionScoreExperimentReference@#1411|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|ProteinInteractionScoreExperimentReference@#1411|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|ProteinInteractionScoreExperimentReference@#1411|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "ProteinInteractionScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FitnessExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3062,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3227
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperimentReference|FitnessExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'fitness'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|FitnessExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|FitnessExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|FitnessExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|FitnessExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "FitnessPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "CalMorphExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3015,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3039
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperimentReference|CalMorphExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'calmorph'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|CalMorphExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|CalMorphExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|CalMorphExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|CalMorphExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "CalMorphPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2981,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2904
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperimentReference|GeneInteractionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'gene interaction'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|GeneInteractionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|GeneInteractionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|GeneInteractionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|GeneInteractionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "GeneInteractionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneEssentialityExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2973,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2872
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperimentReference|GeneEssentialityExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'gene essentiality'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|GeneEssentialityExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|GeneEssentialityExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|GeneEssentialityExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|GeneEssentialityExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "GeneEssentialityPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellReadCountExperimentReference",
+          "origin": "#1344",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2973,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2871
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperimentReference|SingleCellReadCountExperimentReference@#1344|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'single_cell_read_count'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|SingleCellReadCountExperimentReference@#1344|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|SingleCellReadCountExperimentReference@#1344|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|SingleCellReadCountExperimentReference@#1344|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|SingleCellReadCountExperimentReference@#1344|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "SingleCellReadCountPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledSortSeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0764,
+            "fields": 0.0,
+            "names": 0.166,
+            "bases": 0.0,
+            "doc": 0.1396
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'pooled_sort_seq_expression'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "PooledSortSeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperiment",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0755,
+            "fields": 0.0,
+            "names": 0.1599,
+            "bases": 0.0,
+            "doc": 0.142
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperiment@#1458|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "PooledBarcodeMpraExperimentReference",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows PooledBarcodeMpraPhenotype: the reference class differs from its siblings only in the phenotype leaf it binds, which is the justified new leaf.",
+        "difference_rows": [
+          "PooledBarcodeMpraExperimentReference|PooledSortSeqExpressionExperimentReference|different|phenotype_reference",
+          "PooledBarcodeMpraExperimentReference|PooledGrowthSelectionReporterExperimentReference@#1458|different|phenotype_reference"
+        ],
+        "also_read": [
+          "PooledSortSeqExpressionExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "PooledBarcodeMpraExperiment",
+      "kind": "class",
+      "definition_sha256": "44eb58fe39bba48ef1929f53525867539d5eec53530ea5c10977d9737967af36",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "PooledSortSeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5407,
+            "fields": 0.7825,
+            "names": 0.166,
+            "bases": 1.0,
+            "doc": 0.3013
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'pooled_sort_seq_expression'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "PooledSortSeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperiment",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5133,
+            "fields": 0.7825,
+            "names": 0.1599,
+            "bases": 1.0,
+            "doc": 0.1979
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperiment@#1458|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperiment@#1458|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PhosphositeIntensityExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.444,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0806
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperiment|PhosphositeIntensityExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'phosphosite_intensity'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PhosphositeIntensityExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PhosphositeIntensityExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PhosphositeIntensityExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PhosphositeIntensityExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "PhosphositeIntensityPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FitnessExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4426,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0751
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperiment|FitnessExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'fitness'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|FitnessExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|FitnessExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|FitnessExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|FitnessExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "FitnessPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundanceExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4424,
+            "fields": 0.7861,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0691
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinAbundanceExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinAbundanceExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinAbundanceExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinAbundanceExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinAbundanceExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "ProteinAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MetaboliteExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4422,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0732
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperiment|MetaboliteExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'metabolite'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|MetaboliteExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|MetaboliteExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|MetaboliteExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|MetaboliteExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "MetabolitePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinInteractionScoreExperiment",
+          "origin": "#1411",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4409,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0679
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinInteractionScoreExperiment@#1411|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'protein_interaction_score'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinInteractionScoreExperiment@#1411|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinInteractionScoreExperiment@#1411|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinInteractionScoreExperiment@#1411|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinInteractionScoreExperiment@#1411|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "ProteinInteractionScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoiseExperiment",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4396,
+            "fields": 0.7825,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.063
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinNoiseExperiment@#1388|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "str = 'protein_noise'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinNoiseExperiment@#1388|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinNoiseExperiment@#1388|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinNoiseExperiment@#1388|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|ProteinNoiseExperiment@#1388|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "ProteinNoisePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledSortSeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0771,
+            "fields": 0.0,
+            "names": 0.166,
+            "bases": 0.0,
+            "doc": 0.1426
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'pooled_sort_seq_expression'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "PooledSortSeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledGrowthSelectionReporterExperimentReference",
+          "origin": "#1458",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0762,
+            "fields": 0.0,
+            "names": 0.1599,
+            "bases": 0.0,
+            "doc": 0.1448
+          },
+          "rows": [
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'pooled_barcode_mpra'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "PooledBarcodeMpraPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'pooled_growth_selection_reporter'",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "PooledGrowthSelectionReporterPhenotype",
+              "note": ""
+            },
+            {
+              "id": "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperimentReference@#1458|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "PooledBarcodeMpraExperiment",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows PooledBarcodeMpraPhenotype: the experiment class differs from its siblings only in the phenotype leaf it binds, which is the justified new leaf.",
+        "difference_rows": [
+          "PooledBarcodeMpraExperiment|PooledSortSeqExpressionExperiment|different|phenotype",
+          "PooledBarcodeMpraExperiment|PooledGrowthSelectionReporterExperiment@#1458|different|phenotype"
+        ],
+        "also_read": [
+          "PooledSortSeqExpressionExperiment"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

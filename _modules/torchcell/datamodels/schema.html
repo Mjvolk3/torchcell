@@ -13809,6 +13809,260 @@
 <span class="c1"># --------------------------------------------------------------------------- #</span>
 
 
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># begin ADDITIVE (#1516 Valenti 2025): a tagged PROTEIN's own fluorescence.</span>
+<span class="c1">#</span>
+<span class="c1"># Valenti 2025 fuses every ORF to AID*-eGFP and releases, per strain and per imaging</span>
+<span class="c1"># session, the summary of the single-cell GFP signal: a center, a spread over cells and</span>
+<span class="c1"># the number of cells. The fluorophore is part of the protein being read, so the number</span>
+<span class="c1"># is neither of the two reporter leaves above (a promoter's output, a sensor's response</span>
+<span class="c1"># to a metabolite) and it is not ``ProteinAbundancePhenotype`` either: that leaf holds a</span>
+<span class="c1"># proteomics quantity per protein with a standard error over replicate samples, while</span>
+<span class="c1"># this is an arbitrary-unit image intensity with a per-cell spread, and no calibration</span>
+<span class="c1"># to molecules per cell is released. A different technology is its own leaf.</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ProteinFluorescenceQuantity</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""WHICH per-cell number a protein-fluorescence summary is taken over.</span>
+
+<span class="sd">    Image analysis reports two different per-cell intensities for one segmented cell,</span>
+<span class="sd">    and they do not convert into each other without the cell's area:</span>
+
+<span class="sd">    - ``mean_intensity_per_cell``: the mean pixel intensity inside the cell mask</span>
+<span class="sd">      (Valenti 2025: "Geometric mean of mean GFP intensity per cell").</span>
+<span class="sd">    - ``total_intensity_per_cell``: the pixel intensities summed over the cell mask</span>
+<span class="sd">      (Valenti 2025: "Geometric mean of total GFP intensity per cell").</span>
+<span class="sd">    """</span>
+
+    <span class="n">mean_intensity_per_cell</span> <span class="o">=</span> <span class="s2">"mean_intensity_per_cell"</span>
+    <span class="n">total_intensity_per_cell</span> <span class="o">=</span> <span class="s2">"total_intensity_per_cell"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ProteinFluorescencePhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The fluorescence of one protein fused to a fluorescent protein, per strain.</span>
+
+<span class="sd">    The ONE leaf for the fluorescence of a fluorescent-protein fusion (owner ruling</span>
+<span class="sd">    2026-12-07): every dataset that reads a tagged protein's own fluorescence uses</span>
+<span class="sd">    it, whatever the fluorophore, the instrument or the library (Valenti 2025's</span>
+<span class="sd">    AID*-eGFP degron library first; the GFP collection screens build on it). It is</span>
+<span class="sd">    never written into ``ProteinAbundancePhenotype``, which is a mass-spectrometry</span>
+<span class="sd">    proteome.</span>
+
+<span class="sd">    The strain expresses ``tagged_protein`` as a fusion to ``reporter_gene``, and the</span>
+<span class="sd">    released number summarizes that fusion's signal over the strain's imaged cells.</span>
+<span class="sd">    ``protein_fluorescence`` is the value AS RELEASED, in ``signal_units`` (arbitrary</span>
+<span class="sd">    units of one instrument at one exposure), with no background subtracted unless the</span>
+<span class="sd">    source subtracted it: the reference record carries the non-fluorescent control read</span>
+<span class="sd">    in the same session, so a consumer can correct for autofluorescence and the stored</span>
+<span class="sd">    number stays the released one. Nothing is converted to an abundance here.</span>
+
+<span class="sd">    ``quantity`` says which per-cell intensity was summarized and ``readout`` names the</span>
+<span class="sd">    instrument. ``tagged_protein`` is the released identifier of the protein</span>
+<span class="sd">    carrying the fusion, verbatim, which is the node this ``graph_level = "node"``</span>
+<span class="sd">    label sits on; it is None only on a record that reads a strain with no fusion</span>
+<span class="sd">    (Valenti 2025's reference record: the non-fluorescent control strain YMS3553,</span>
+<span class="sd">    whose signal in the GFP channel is the session's autofluorescence floor).</span>
+
+<span class="sd">    The uncertainty follows the shared ontology: the source's own number in</span>
+<span class="sd">    ``protein_fluorescence_uncertainty`` with its type, ``n_samples`` with</span>
+<span class="sd">    ``sample_unit`` for the cells it is over, and ``protein_fluorescence_se`` derived.</span>
+<span class="sd">    The released spread of a single-cell readout is the standard deviation ACROSS</span>
+<span class="sd">    CELLS, and a release can print that spread without the number of cells behind it,</span>
+<span class="sd">    so ``sample_sd`` requires ``sample_unit`` but not ``n_samples``: with no</span>
+<span class="sd">    ``n_samples`` the derived ``protein_fluorescence_se`` stays None and the loader</span>
+<span class="sd">    states the absence as a typed gap.</span>
+
+<span class="sd">    ``replicate_id`` names which one replicate measurement a record is, under the</span>
+<span class="sd">    source's own label, when a release carries replicates individually. ``fold_change``</span>
+<span class="sd">    holds a ratio the source releases beside the signal (a stress-over-reference ratio</span>
+<span class="sd">    of the same strain), stored verbatim with its scale and its denominator; the three</span>
+<span class="sd">    fields are set together or not at all. It is not recomputed from stored signals: a</span>
+<span class="sd">    release rounds it, and can print a ratio whose denominator signal it withholds.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"node"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"protein_fluorescence"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"protein_fluorescence_se"</span>
+
+    <span class="n">protein_fluorescence</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the fusion's fluorescence summary as released, in signal_units"</span>
+    <span class="p">)</span>
+    <span class="n">protein_fluorescence_se</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"standard error of the summary (primary uncertainty statistic), "</span>
+        <span class="s2">"derived from the reported uncertainty when its type and n allow"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">protein_fluorescence_uncertainty</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"source-reported uncertainty number, verbatim (meaning given by "</span>
+        <span class="s2">"protein_fluorescence_uncertainty_type)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">protein_fluorescence_uncertainty_type</span><span class="p">:</span> <span class="n">UncertaintyType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"what protein_fluorescence_uncertainty IS (sample_sd, ...)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">n_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"number of samples the summary is over (segmented cells when "</span>
+        <span class="s2">"sample_unit is cell)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">sample_unit</span><span class="p">:</span> <span class="n">SampleUnit</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"what one sample in n_samples is (cell, ...)"</span>
+    <span class="p">)</span>
+    <span class="n">quantity</span><span class="p">:</span> <span class="n">ProteinFluorescenceQuantity</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which per-cell intensity the summary is taken over"</span>
+    <span class="p">)</span>
+    <span class="n">tagged_protein</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"released identifier of the protein carrying the fluorescent "</span>
+        <span class="s2">"fusion, verbatim (e.g. the systematic ORF 'YMR116C'). None ONLY on a record "</span>
+        <span class="s2">"that reads a strain carrying no fusion: the non-fluorescent control whose "</span>
+        <span class="s2">"signal in the reporter's channel is the autofluorescence floor of the "</span>
+        <span class="s2">"session (Valenti 2025's reference record, strain YMS3553)"</span>
+    <span class="p">)</span>
+    <span class="n">reporter_gene</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the fluorescent protein fused to the product, verbatim (e.g. "</span>
+        <span class="s2">"'eGFP')"</span>
+    <span class="p">)</span>
+    <span class="n">readout</span><span class="p">:</span> <span class="n">ReporterReadout</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"HOW the signal was read (microscopy, cytometer, ...)"</span>
+    <span class="p">)</span>
+    <span class="n">signal_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"human-readable definition and units of the signal: the summary "</span>
+        <span class="s2">"statistic, the outlier rule and whether a background was subtracted"</span>
+    <span class="p">)</span>
+    <span class="n">replicate_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which ONE replicate measurement this record is, under the "</span>
+        <span class="s2">"source's own label (e.g. 'Repeat 1'); None on a record that states a value "</span>
+        <span class="s2">"combined over replicates or measured once"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">fold_change</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the source's released ratio of this record's signal to the same "</span>
+        <span class="s2">"strain's signal in the condition named by fold_change_reference_basis, "</span>
+        <span class="s2">"verbatim (as rounded in the release); None when the source releases no "</span>
+        <span class="s2">"ratio for the record"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">fold_change_scale</span><span class="p">:</span> <span class="n">FoldChangeScale</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the scale fold_change is released on (linear, log2, ...); set "</span>
+        <span class="s2">"exactly when fold_change is"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">fold_change_reference_basis</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the denominator of fold_change in the source's own terms (e.g. "</span>
+        <span class="s2">"a named control column group); set exactly when fold_change is"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"protein_fluorescence"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_protein_fluorescence</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Reject a non-finite signal (NaN or infinity is not a measurement)."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"protein_fluorescence must be finite, got </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"n_samples"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_n_samples</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""n_samples is a positive integer or None."""</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_samples must be a positive integer or None, got: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fill_fluorescence_se</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Derive the ML-facing SE from the reported uncertainty (frozen -&gt; fill first)."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">data</span>
+        <span class="n">unc</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"protein_fluorescence_uncertainty"</span><span class="p">)</span>
+        <span class="n">typ</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"protein_fluorescence_uncertainty_type"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">unc</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">typ</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"protein_fluorescence_se"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="p">):</span>
+            <span class="k">return</span> <span class="n">data</span>
+        <span class="n">typ</span> <span class="o">=</span> <span class="n">UncertaintyType</span><span class="p">(</span><span class="n">typ</span><span class="p">)</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_samples"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">typ</span> <span class="ow">in</span> <span class="p">(</span><span class="n">UncertaintyType</span><span class="o">.</span><span class="n">sample_sd</span><span class="p">,</span> <span class="n">UncertaintyType</span><span class="o">.</span><span class="n">variance</span><span class="p">)</span> <span class="ow">and</span> <span class="n">n</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">data</span>
+        <span class="n">data</span><span class="p">[</span><span class="s2">"protein_fluorescence_se"</span><span class="p">]</span> <span class="o">=</span> <span class="n">derive_se</span><span class="p">(</span><span class="n">unc</span><span class="p">,</span> <span class="n">typ</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">data</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ProteinFluorescencePhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Enforce the uncertainty invariant and non-empty identifiers."""</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"reporter_gene"</span><span class="p">,</span> <span class="s2">"signal_units"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> cannot be empty"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">tagged_protein</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">tagged_protein</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"tagged_protein cannot be empty; None names the control"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">replicate_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">replicate_id</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"replicate_id cannot be empty; None means no replicate"</span><span class="p">)</span>
+        <span class="n">unc</span><span class="p">,</span> <span class="n">typ</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">protein_fluorescence_uncertainty</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">protein_fluorescence_uncertainty_type</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">unc</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">typ</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"protein_fluorescence_uncertainty and its type must both be set or "</span>
+                <span class="s2">"both be None (no unlabelled uncertainty)"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">unc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">unc</span><span class="p">)</span> <span class="ow">or</span> <span class="n">unc</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"protein_fluorescence_uncertainty must be finite and &gt;= 0, got </span><span class="si">{</span><span class="n">unc</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">typ</span> <span class="ow">in</span> <span class="p">(</span><span class="n">UncertaintyType</span><span class="o">.</span><span class="n">sample_sd</span><span class="p">,</span> <span class="n">UncertaintyType</span><span class="o">.</span><span class="n">variance</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_unit</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sample_unit is required for </span><span class="si">{</span><span class="n">typ</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_unit</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"sample_unit is required when n_samples is set"</span><span class="p">)</span>
+        <span class="n">fold</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">fold_change</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">fold_change_scale</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">fold_change_reference_basis</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">fold</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">fold</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"fold_change, fold_change_scale and fold_change_reference_basis are "</span>
+                <span class="s2">"set together or not at all"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">fold_change</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fold_change</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"fold_change must be finite, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fold_change</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">fold_change_reference_basis</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">fold_change_reference_basis</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"fold_change_reference_basis cannot be empty"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ProteinFluorescenceExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference context for a protein-fluorescence experiment.</span>
+
+<span class="sd">    The reference is the non-fluorescent control strain read in the same imaging</span>
+<span class="sd">    session, which is the autofluorescence floor of that session and a real</span>
+<span class="sd">    measurement rather than a derived baseline.</span>
+<span class="sd">    """</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"protein_fluorescence"</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">ProteinFluorescencePhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ProteinFluorescenceExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Experiment reading a fluorescent-protein fusion's signal in one strain."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"protein_fluorescence"</span>
+    <span class="n">genotype</span><span class="p">:</span> <span class="n">Genotype</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,]</span>  <span class="c1"># type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">ProteinFluorescencePhenotype</span>
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># end ADDITIVE (#1516)</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+
+
 <span class="c1"># --- begin #909: the graded essentiality sibling ------------------------------ #</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GradedGeneEssentialityExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Reference context for a graded gene-essentiality experiment."""</span>
@@ -15091,6 +15345,7 @@
     <span class="o">|</span> <span class="n">PromoterActivityPhenotype</span>
     <span class="o">|</span> <span class="n">PooledSortSeqExpressionPhenotype</span>  <span class="c1"># Vaishnav 2022 (#991)</span>
     <span class="o">|</span> <span class="n">BiosensorFluorescencePhenotype</span>  <span class="c1"># Zhang 2020 (#990)</span>
+    <span class="o">|</span> <span class="n">ProteinFluorescencePhenotype</span>  <span class="c1"># Valenti 2025 (#1516)</span>
     <span class="o">|</span> <span class="n">MorphologyPhenotype</span>  <span class="c1"># issue #774</span>
     <span class="o">|</span> <span class="n">MrnaNumberFractionPhenotype</span>  <span class="c1"># issue #854</span>
     <span class="o">|</span> <span class="n">FitnessContrastPhenotype</span>  <span class="c1"># issue #913</span>
@@ -15135,6 +15390,7 @@
     <span class="o">|</span> <span class="n">PromoterActivityExperiment</span>
     <span class="o">|</span> <span class="n">PooledSortSeqExpressionExperiment</span>  <span class="c1"># Vaishnav 2022 (#991)</span>
     <span class="o">|</span> <span class="n">BiosensorFluorescenceExperiment</span>  <span class="c1"># Zhang 2020 (#990)</span>
+    <span class="o">|</span> <span class="n">ProteinFluorescenceExperiment</span>  <span class="c1"># Valenti 2025 (#1516)</span>
     <span class="o">|</span> <span class="n">GradedGeneEssentialityExperiment</span>  <span class="c1"># #909</span>
     <span class="o">|</span> <span class="n">PhosphositeIntensityExperiment</span>  <span class="c1"># issue #921</span>
     <span class="o">|</span> <span class="n">MorphologyExperiment</span>  <span class="c1"># issue #774</span>
@@ -15182,6 +15438,7 @@
     <span class="o">|</span> <span class="n">PromoterActivityExperimentReference</span>
     <span class="o">|</span> <span class="n">PooledSortSeqExpressionExperimentReference</span>  <span class="c1"># Vaishnav 2022 (#991)</span>
     <span class="o">|</span> <span class="n">BiosensorFluorescenceExperimentReference</span>  <span class="c1"># Zhang 2020 (#990)</span>
+    <span class="o">|</span> <span class="n">ProteinFluorescenceExperimentReference</span>  <span class="c1"># Valenti 2025 (#1516)</span>
     <span class="o">|</span> <span class="n">GradedGeneEssentialityExperimentReference</span>  <span class="c1"># #909</span>
     <span class="o">|</span> <span class="n">PhosphositeIntensityExperimentReference</span>  <span class="c1"># issue #921</span>
     <span class="o">|</span> <span class="n">MorphologyExperimentReference</span>  <span class="c1"># issue #774</span>
@@ -15229,6 +15486,7 @@
     <span class="s2">"promoter_activity"</span><span class="p">:</span> <span class="n">PromoterActivityExperiment</span><span class="p">,</span>
     <span class="s2">"pooled_sort_seq_expression"</span><span class="p">:</span> <span class="n">PooledSortSeqExpressionExperiment</span><span class="p">,</span>  <span class="c1"># #991</span>
     <span class="s2">"biosensor_fluorescence"</span><span class="p">:</span> <span class="n">BiosensorFluorescenceExperiment</span><span class="p">,</span>  <span class="c1"># #990</span>
+    <span class="s2">"protein_fluorescence"</span><span class="p">:</span> <span class="n">ProteinFluorescenceExperiment</span><span class="p">,</span>  <span class="c1"># #1516</span>
     <span class="s2">"graded_gene_essentiality"</span><span class="p">:</span> <span class="n">GradedGeneEssentialityExperiment</span><span class="p">,</span>
     <span class="c1"># --- begin #770: the protein fold-change family ---</span>
     <span class="c1"># --- end #770 ---</span>
@@ -15289,6 +15547,7 @@
         <span class="n">PooledSortSeqExpressionExperimentReference</span>
     <span class="p">),</span>
     <span class="s2">"biosensor_fluorescence"</span><span class="p">:</span> <span class="n">BiosensorFluorescenceExperimentReference</span><span class="p">,</span>  <span class="c1"># #990</span>
+    <span class="s2">"protein_fluorescence"</span><span class="p">:</span> <span class="n">ProteinFluorescenceExperimentReference</span><span class="p">,</span>  <span class="c1"># #1516</span>
     <span class="s2">"graded_gene_essentiality"</span><span class="p">:</span> <span class="p">(</span><span class="n">GradedGeneEssentialityExperimentReference</span><span class="p">),</span>
     <span class="c1"># --- begin #770: the protein fold-change family ---</span>
     <span class="c1"># --- end #770 ---</span>

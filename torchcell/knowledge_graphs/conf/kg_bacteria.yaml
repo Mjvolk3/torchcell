@@ -159,6 +159,7 @@ datasets:
   - ProteomeBrunk2016Dataset
   - BetaKetoadipateTiterWerner2023Dataset
   - BiofuelTiterBrunk2016Dataset
+  - ButanolLibraryEnrichmentReyes2011Dataset
   - EnvChemgenNichols2011Dataset
   - MorphologySilvis2021Dataset
   - IndigoidineTiterBanerjee2020Dataset

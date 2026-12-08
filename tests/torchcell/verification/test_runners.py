@@ -2730,6 +2730,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "barcode_intensity_kofoed2015": 2358,
         "barflex_colony_size_douglas2012": 422,
         "barflex_overexpression_douglas2012": 5256,
+        "butanol_library_enrichment_reyes2011": 63716,
         "crispr_orf_smorf_guo2018": 2488,
         "crispr_sgs1_substitution_guo2018": 456,
         # Guo 2018: the targeting members of each table x its screens (381 - 144
@@ -2929,7 +2930,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 16  # METABOLITE_DATASETS
         + 22  # PROTEIN_DATASETS
         + 11  # RNASEQ_DATASETS
-        + 44  # ENVIRONMENT_RESPONSE_DATASETS
+        + 45  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 2  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS

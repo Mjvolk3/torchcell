@@ -3342,6 +3342,48 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "butanol_library_enrichment_reyes2011": {
+        "root": "data/torchcell/butanol_library_enrichment_reyes2011",
+        # GEO GSE26223: 16 sample tables x 4,062 probes = 64,992 cells, 1,276 of them
+        # empty (no value released for that probe on that array), so 63,716 records.
+        "expected_count": 63716,
+        # The four control transfers (8 arrays, 32,166 released cells) carry no
+        # n-butanol: a measured no-challenge arm of the release, stored as released.
+        "expected_unperturbed": 32166,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/reyesGenomicLibraryScreens2011/geo/"
+                "GSE26223_family.soft.gz (raw mirror; GEO series GSE26223, platform "
+                "GPL8984)"
+            ),
+            citation_key="reyesGenomicLibraryScreens2011",
+            sha256="b8702b543d961005dd9f7097dc4db297c6810f4d3daa6f59f53de8cb92a001be",
+            method=(
+                "One EnvironmentResponseExperiment per released numeric cell of the 16 "
+                "GSE26223 sample tables: the 'normalized log2 ratio (Cy3/Cy5) "
+                "representing sample/reference', plasmid DNA of the pooled 2-3 kb "
+                "BW25113 genomic library after an enrichment step over plasmid DNA of "
+                "the unchallenged library, per array probe (measurement_type="
+                "log2_ratio). Each array is its own record (replicate_id = the GEO "
+                "sample title, screen_id = the enrichment step); no dispersion is "
+                "released. Genotype = BW25113 with one GeneAdditionPerturbation "
+                "(episomal_replicon, pSMART-LC Kan, is_heterologous=False) keyed by the "
+                "platform's ORF column verbatim (3,551 b-numbers and 511 CFT073, "
+                "EDL933 and Sakai identifiers); placement is a typed gap. Environment "
+                "= M9 minimal medium with 5 g/L glucose; a challenge step carries "
+                "n-butanol at 0.5, 0.9, 1.3 or 1.7 percent v/v as a "
+                "SmallMoleculePerturbation and a control step carries none; the "
+                "enrichment temperature is a typed gap. Reference = the unchallenged "
+                "library, log2 ratio 0 by the definition of the released value"
+            ),
+            page=(
+                "PLoS ONE 2011 6(3):e17678 (doi:10.1371/journal.pone.0017678); "
+                "paper.md "
+                "sha256=cf6e6be4ad2acea51657a1d8693bf402eea443e0f594314d64a281a003074647"
+            ),
+        ),
+    },
     "barcode_intensity_kofoed2015": {
         "root": "data/torchcell/barcode_intensity_kofoed2015",
         # Table S4: 1,175 scrapate intensities (600 rows x 2 tags, less the 25 "N/A"

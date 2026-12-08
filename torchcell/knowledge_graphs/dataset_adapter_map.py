@@ -33,6 +33,7 @@ from torchcell.adapters import (
     Bloom2019Adapter,
     Boocock2025Adapter,
     BulkDilutionRnaseqSu2023Adapter,
+    ButanolLibraryEnrichmentReyes2011Adapter,
     CampaignProteomeCarruthers2025Adapter,
     CarbonSourceTong2020Adapter,
     CarotenoidOzaydin2013Adapter,
@@ -376,6 +377,7 @@ from torchcell.datasets.ecoli.rapp2026_platforms import (
     MetaboliteIntensityRapp2026Dataset,
     TargetedMetabolomeRapp2026Dataset,
 )
+from torchcell.datasets.ecoli.reyes2011 import ButanolLibraryEnrichmentReyes2011Dataset
 from torchcell.datasets.ecoli.rousset2018 import CrispriScreenRousset2018Dataset
 from torchcell.datasets.ecoli.schastnaya2021 import MetabolomeSchastnaya2021Dataset
 from torchcell.datasets.ecoli.schmidt2016 import ProteomeSchmidt2016Dataset
@@ -939,6 +941,7 @@ dataset_adapter_map: dict[type, type] = {
     CrispriGuideFfaEnrichmentFang2025Dataset: CrispriGuideFfaEnrichmentFang2025Adapter,
     FfaTiterFang2025Dataset: FfaTiterFang2025Adapter,
     CrispriGuideFitnessWang2018Dataset: CrispriGuideFitnessWang2018Adapter,
+    ButanolLibraryEnrichmentReyes2011Dataset: ButanolLibraryEnrichmentReyes2011Adapter,
     CrispriGeneFitnessWang2018Dataset: CrispriGeneFitnessWang2018Adapter,
     EnvChemgenWang2024Dataset: EnvChemgenWang2024Adapter,
     MorphologySilvis2021Dataset: MorphologySilvis2021Adapter,

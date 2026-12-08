@@ -107,7 +107,7 @@ from torchcell.literature.manifest import (
     RetrievalRecord,
 )
 from torchcell.sequence.genome.ecoli.k12 import EcoliK12StrainName
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import Provenance, VerificationReport
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -122,6 +122,7 @@ PUBMED_ID: Final = "21408113"
 GEO_SERIES: Final = "GSE26223"
 GEO_PLATFORM: Final = "GPL8984"
 DATASET_ROOT_REL: Final = "data/torchcell/butanol_library_enrichment_reyes2011"
+REGISTRY_NAME: Final = "butanol_library_enrichment_reyes2011"
 RAW_DIR_REL: Final = f"torchcell-raw/{CITATION_KEY}"
 MG1655_NAMESPACE: Final = "ecoli_k12_mg1655_bnumber"
 REFERENCE_STRAIN: Final[EcoliK12StrainName] = "BW25113"
@@ -809,3 +810,25 @@ class ButanolLibraryEnrichmentReyes2011Dataset(ExperimentDataset):
         raise NotImplementedError(
             "ButanolLibraryEnrichmentReyes2011Dataset builds records in process()"
         )
+
+
+# --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 over the built store, as the environment-response family run verifies it.
+
+    The registry entry (``runners.ENVIRONMENT_RESPONSE_DATASETS[REGISTRY_NAME]``) is the
+    one specification; ``dataset_root`` must be the store that entry names.
+    """
+    from torchcell.verification import runners
+
+    root = data_root or os.environ["DATA_ROOT"]
+    expected = osp.join(
+        root, runners.ENVIRONMENT_RESPONSE_DATASETS[REGISTRY_NAME]["root"]
+    )
+    if osp.abspath(dataset_root) != osp.abspath(expected):
+        raise ValueError(f"{dataset_root} is not the registered store {expected}")
+    return runners.verify_environment_response_entry(REGISTRY_NAME, root)

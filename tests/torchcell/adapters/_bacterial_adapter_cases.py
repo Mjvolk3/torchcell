@@ -61,6 +61,7 @@ from torchcell.adapters import (
     AbsoluteGrowthRateChoe2019Adapter,
     BetaKetoadipateTiterWerner2023Adapter,
     BiofuelTiterBrunk2016Adapter,
+    ButanolLibraryEnrichmentReyes2011Adapter,
     CampaignProteomeCarruthers2025Adapter,
     CarbonSourceTong2020Adapter,
     CrispriArrayYunus2026Adapter,
@@ -258,6 +259,7 @@ from torchcell.datasets.ecoli.rapp2026_platforms import (
     MetaboliteIntensityRapp2026Dataset,
     TargetedMetabolomeRapp2026Dataset,
 )
+from torchcell.datasets.ecoli.reyes2011 import ButanolLibraryEnrichmentReyes2011Dataset
 from torchcell.datasets.ecoli.rousset2018 import CrispriScreenRousset2018Dataset
 from torchcell.datasets.ecoli.schastnaya2021 import MetabolomeSchastnaya2021Dataset
 from torchcell.datasets.ecoli.schmidt2016 import ProteomeSchmidt2016Dataset
@@ -1252,6 +1254,13 @@ BACTERIAL: list[Bacterial] = [
         "biofuel_titer_brunk2016",
         BiofuelTiterBrunk2016Dataset,
         "product titer phenotype",
+    ),
+    _case(
+        ButanolLibraryEnrichmentReyes2011Adapter,
+        "reyes2011",
+        "butanol_library_enrichment_reyes2011",
+        ButanolLibraryEnrichmentReyes2011Dataset,
+        RESPONSE,
     ),
     _case(
         EnvChemgenNichols2011Adapter,

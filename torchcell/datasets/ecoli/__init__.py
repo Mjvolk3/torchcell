@@ -360,6 +360,9 @@ from .rapp2026_platforms import (
 from .rapp2026_platforms import (
     TargetedMetabolomeRapp2026Dataset as TargetedMetabolomeRapp2026Dataset,
 )
+from .reyes2011 import (
+    ButanolLibraryEnrichmentReyes2011Dataset as ButanolLibraryEnrichmentReyes2011Dataset,
+)
 from .rousset2018 import (
     CrispriScreenRousset2018Dataset as CrispriScreenRousset2018Dataset,
 )

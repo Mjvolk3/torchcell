@@ -472,6 +472,9 @@ from .rapp2026_intensity_adapter import (
 from .rapp2026_targeted_adapter import (
     TargetedMetabolomeRapp2026Adapter as TargetedMetabolomeRapp2026Adapter,
 )
+from .reyes2011_adapter import (
+    ButanolLibraryEnrichmentReyes2011Adapter as ButanolLibraryEnrichmentReyes2011Adapter,
+)
 from .rousset2018_adapter import (
     CrispriScreenRousset2018Adapter as CrispriScreenRousset2018Adapter,
 )
@@ -956,6 +959,7 @@ ecoli_adapters = [
     "CrispriGuideFfaEnrichmentFang2025Adapter",
     "FfaTiterFang2025Adapter",
     "CrispriGuideFitnessWang2018Adapter",
+    "ButanolLibraryEnrichmentReyes2011Adapter",
     "CrispriGeneFitnessWang2018Adapter",
     "EnvChemgenWang2024Adapter",
     "MorphologySilvis2021Adapter",

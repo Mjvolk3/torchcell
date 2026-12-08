@@ -404,3 +404,41 @@ def test_every_quote_is_verbatim_in_its_pinned_source() -> None:
     with gzip.open(soft, "rt", encoding="utf-8") as handle:
         text = handle.read()
     assert all(v.quote in text for v in m.SOFT_SOURCED.values())
+
+
+# --------------------------------------------------------------------------- #
+# Verification entry point
+# --------------------------------------------------------------------------- #
+def test_registry_entry_states_the_released_counts() -> None:
+    from torchcell.verification import runners
+
+    spec = runners.ENVIRONMENT_RESPONSE_DATASETS[m.REGISTRY_NAME]
+    assert spec["root"] == m.DATASET_ROOT_REL
+    assert spec["expected_count"] == m.EXPECTED_RECORDS == 63716
+    assert spec["provenance"].sha256 == m.SOFT_SHA256
+    assert spec["provenance"].citation_key == m.CITATION_KEY
+
+
+def test_verify_build_runs_the_family_gate_on_the_registered_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from torchcell.verification import runners
+    from torchcell.verification.report import Provenance, VerificationReport
+
+    report = VerificationReport(
+        dataset_name=m.REGISTRY_NAME, provenance=Provenance(source_uri="stand-in")
+    )
+    calls: list[tuple[str, str]] = []
+
+    def entry(name: str, data_root: str) -> VerificationReport:
+        calls.append((name, data_root))
+        return report
+
+    monkeypatch.setattr(runners, "verify_environment_response_entry", entry)
+    root = tmp_path / m.DATASET_ROOT_REL
+    assert m.verify_build(str(root), data_root=str(tmp_path)) is report
+    assert calls == [(m.REGISTRY_NAME, str(tmp_path))]
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    assert m.verify_build(str(root)) is report
+    with pytest.raises(ValueError, match="is not the registered store"):
+        m.verify_build(str(tmp_path / "elsewhere"), data_root=str(tmp_path))

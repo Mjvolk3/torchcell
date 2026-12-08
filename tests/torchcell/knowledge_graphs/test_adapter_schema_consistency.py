@@ -264,6 +264,13 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
         ),
         "CrisprSgs1TilingGuo2018Dataset": "crispr_sgs1_tiling_guo2018_adapter.yaml",
     },
+    # Added with the Deutschbauer 2005 loaders (one module, strain and tag fitness).
+    "deutschbauer2005_adapter.py": {
+        "FitnessDeutschbauer2005Dataset": "fitness_deutschbauer2005_adapter.yaml",
+        "TagFitnessDeutschbauer2005Dataset": (
+            "tag_fitness_deutschbauer2005_adapter.yaml"
+        ),
+    },
     "hillenmeyer2008_adapter.py": {
         "HetHillenmeyer2008Dataset": "het_hillenmeyer2008_adapter.yaml",
         "HomHillenmeyer2008Dataset": "hom_hillenmeyer2008_adapter.yaml",

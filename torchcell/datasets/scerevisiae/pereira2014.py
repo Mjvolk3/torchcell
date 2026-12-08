@@ -17,11 +17,23 @@ scored each mutant against the parental strain after 72 h at 30 C:
 RELEASE -- two supplementary spreadsheets, each ONE sheet listing only the susceptible
 mutants, grouped under functional-category header rows: Table S1 (``si1.xlsx``, WSH,
 241 scored rows: 199 ``-`` and 42 ``--``) and Table S2 (``si2.xlsx``, SH, 216 scored
-rows: 183 ``-`` and 33 ``--``). 457 scored rows in all, and 457 records: one per scored
-row. The strains that showed no inhibition are not released (the paper gives only
-"approximately 5,100 mutants"), so no ``n.i`` record exists and none is invented. The
-abstract and Results say 242 WSH determinants; the sheet carries 241 scored rows (240
-distinct tokens), and the file is what is stored.
+rows: 183 ``-`` and 33 ``--``); and the paper's own Table 1, 29 mutants with a WSH and
+an SH call each (58 cells: 41 ``-``, 5 ``--`` and 12 ``(n.i)``), quoted verbatim from
+the pinned ``paper.md`` (``_TABLE_1_HTML``). 515 records: one per scored row and one per
+Table 1 cell. Table 1 is the only place a named mutant is called ``n.i``; the other
+strains that showed no inhibition are not released (the paper gives only
+"approximately 5,100 mutants"), so no further ``n.i`` record is invented. The abstract
+and Results say 242 WSH determinants; the sheet carries 241 scored rows (240 distinct
+tokens), and the file is what is stored.
+
+TABLE 1 AGAINST THE SUPPLEMENT -- 45 of its 58 cells repeat a Table S1 or S2 row
+(same medium, token and grade) and are stored as a second record, as the tables' own
+repeats are. Four cells disagree with the supplementary table of the same medium and
+are stored as printed, beside the supplementary rows: ``(n.i)`` for PPT2 and SSQ1 on
+WSH and for BUD21 on SH, which Tables S1 and S2 list as ``-``, and ``-`` for RPL13B on
+SH, which Table S2 does not list. The ledger names all four. A Table 1 record carries
+``identifier_kind`` from its own column header ("Gene name"), a supplementary record
+from the sheets' ("Gene/ORF name").
 
 READOUT -- an ORDINAL susceptibility grade, stored as ``MeasurementType.ordinal`` on the
 served ``EnvironmentResponsePhenotype`` exactly as the Mota 2024 screen from the same
@@ -57,22 +69,22 @@ lower-case-strand spellings such as ``YDL009c``) goes on
 ``ReleasedIdentifierPerturbation`` as released. No genome is consulted and nothing is
 renamed, merged or dropped.
 
-SOURCE REPETITIONS stored as released: ``PPT2`` is listed twice in each table, once
-under "Mitochondrial function" and once under "Intracellular traficking and protein
-sorting", with the same description and the same grade (``-``). The two rows are one
+SOURCE REPETITIONS stored as released: ``PPT2`` is listed twice in each supplementary
+table, once under "Mitochondrial function" and once under "Intracellular traficking and
+protein sorting", with the same description and the same grade (``-``). The two rows are one
 measurement printed under two categories, so they are two stored records with one
 content. The ledger beside ``processed/`` lists them.
 
-NOT STORED, because it is not a measurement: the "Cellular function" description
-column and the functional-category header rows (20 in Table S1, 19 in Table S2),
-which are the
-authors' SGD-derived annotation of the gene. ``si3.pdf`` (Figure S1, a Venn diagram)
+NOT STORED, because it is not a measurement: the "Cellular function" and
+"Description" columns and the functional-category header rows (20 in Table S1, 19 in
+Table S2, 5 in Table 1), which are the authors' SGD-derived annotation of the gene. ``si3.pdf`` (Figure S1, a Venn diagram)
 carries no per-record data and is not consumed.
 
 DATA SOURCE -- the Springer ESM spreadsheets, held in
 ``$DATA_ROOT/torchcell-raw/pereiraGenomewideScreeningSaccharomyces2014/si/`` and
 sha256-pinned here. A build reads the mirror and falls to the ESM URL only when the
-mirror does not hold the file.
+mirror does not hold the file. Table 1 is a ``SourcedValue`` quote of the mirrored
+``paper.md`` (sha256 pinned in ``_PAPER_MD_SHA256``), parsed from the quote itself.
 """
 
 import logging
@@ -271,6 +283,101 @@ _REPLICATES = _sv(
     "back-solve from, so the conservative lower end is stored",
 )
 
+#: The paper's Table 1, verbatim from the pinned ``paper.md`` (one MinerU line; split
+#: here only for line length). Its cells are the source's own: ``-``, ``--`` and
+#: ``(n.i)`` per mutant and medium.
+_TABLE_1_HTML = (
+    "<table><tr><td>Gene"
+    " name</td><td>Description</td><td>WSH</td><td>SH</td></tr>"
+    '<tr><td colspan="4">Vitamin metabolism</td></tr>'
+    "<tr><td>PAN6</td><td>Pantothenate synthase, also known as"
+    " pantoate-beta-alanine ligase, required for pantothenic acid biosynthesis,"
+    " deletion causes pantothenic acid auxotrophy, homologous to E. coli"
+    " panC</td><td>-</td><td>(n.i)</td></tr>"
+    "<tr><td>THI2</td><td>Zinc finger protein of the Zn(II)2Cys6 type, probable"
+    " transcriptional activator of thiamine biosynthetic"
+    " genes</td><td>--</td><td>(n.i)</td></tr>"
+    "<tr><td>THI3</td><td>Probable alpha-ketoisocaproate decarboxylase; required"
+    " for expression of enzymes involved in thiamine"
+    " biosynthesis</td><td>--</td><td>-</td></tr>"
+    '<tr><td colspan="4">Mitochondrial function</td></tr>'
+    "<tr><td>FZO1</td><td>Mitofusin; integral membrane protein involved in"
+    " mitochondrial outer membrane tethering and fusion; role in mitochondrial"
+    " genome maintenance</td><td>-</td><td>(n.i)</td></tr>"
+    "<tr><td>MRPL3</td><td>Mitochondrial ribosomal protein of the large"
+    " subunit</td><td>-</td><td>(n.i)</td></tr>"
+    "<tr><td>MRPL32</td><td>Mitochondrial ribosomal protein of the large"
+    " subunit</td><td>-</td><td>-</td></tr>"
+    "<tr><td>MRPS35</td><td>Mitochondrial ribosomal protein of the small"
+    " subunit</td><td>-</td><td>-</td></tr>"
+    "<tr><td>PET20</td><td>Mitochondrial protein, required for respiratory"
+    " growth under some conditions and for stability of the mitochondrial"
+    " genome</td><td>-</td><td>-</td></tr>"
+    "<tr><td>PPT2</td><td>Phosphopantetheine:protein transferase (PPTase),"
+    " activates mitochondrial acyl carrier protein (Acp1p) by"
+    " phospho-pantetheinylation</td><td>(n.i)</td><td>-</td></tr>"
+    "<tr><td>SSQ1</td><td>Mitochondrial hsp70-type molecular chaperone, required"
+    " for assembly of iron/sulfur clusters into proteins at a step after cluster"
+    " synthesis, and for maturation of Yfh1p</td><td>(n.i)</td><td>-</td></tr>"
+    '<tr><td colspan="4">Peroxisomal function</td></tr>'
+    "<tr><td>PEX6</td><td>AAA-peroxin that heterodimerizes with AAA-peroxin"
+    " Pex1p and participates in the recycling of peroxisomal signal receptor"
+    " Pex5p from the peroxisomal membrane to the"
+    " cytosol</td><td>-</td><td>--</td></tr>"
+    "<tr><td>PEX7</td><td>Peroxisomal signal receptor for the N-terminal"
+    " nonapeptide signal (PTS2) of peroxisomal matrix"
+    " proteins</td><td>-</td><td>-</td></tr>"
+    "<tr><td>PEX34</td><td>Peroxisomal integral membrane protein that regulates"
+    " peroxisome populations; interacts with Pex11p, Pex25p, and Pex27p to"
+    " control both constitutive peroxisome division and peroxisome morphology"
+    " and abundance during peroxisome proliferation</td><td>-</td><td>-</td></tr>"
+    '<tr><td colspan="4">Response to reactive oxygen species</td></tr>'
+    "<tr><td>SOD1</td><td>Cytosolic copper-zinc superoxide"
+    " dismutase</td><td>-</td><td>-</td></tr>"
+    "<tr><td>SOD2</td><td>Mitochondrial manganese superoxide"
+    " dismutase</td><td>--</td><td>(n.i)</td></tr>"
+    '<tr><td colspan="4">Ribosome biogenesis</td></tr>'
+    "<tr><td>ARX1</td><td>Shuttling pre-60S factor; involved in the biogenesis"
+    " of ribosomal large subunit biogenesis</td><td>-</td><td>-</td></tr>"
+    "<tr><td>BUD21</td><td>Component of small ribosomal subunit (SSU)"
+    " processosome that contains U3 snoRNA</td><td>-</td><td>(n.i)</td></tr>"
+    "<tr><td>DBP7</td><td>Putative ATP-dependent RNA helicase of the DEAD-box"
+    " family involved in ribosomal biogenesis</td><td>(n.i)</td><td>-</td></tr>"
+    "<tr><td>RPL13a</td><td>Protein component of the large (60S) ribosomal"
+    " subunit</td><td>-</td><td>-</td></tr>"
+    "<tr><td>RPL13B</td><td>Protein component of the large (60S) ribosomal"
+    " subunit</td><td>-</td><td>-</td></tr>"
+    "<tr><td>RPL20b</td><td>Protein component of the large (60S) ribosomal"
+    " subunit</td><td>-</td><td>-</td></tr>"
+    "<tr><td>RPL9b</td><td>Protein component of the large (60S) ribosomal"
+    " subunit</td><td>-</td><td>-</td></tr>"
+    "<tr><td>RPS16a</td><td>Protein component of the small (40S) ribosomal"
+    " subunit</td><td>-</td><td>-</td></tr>"
+    "<tr><td>RPS16b</td><td>Protein component of the small (40S) ribosomal"
+    " subunit</td><td>-</td><td>-</td></tr>"
+    "<tr><td>SFP1</td><td>Transcription factor that controls expression of"
+    " ribosome biogenesis genes in response to nutrients and"
+    " stress</td><td>-</td><td>-</td></tr>"
+    "<tr><td>SRO9</td><td>Cytoplasmic RNA-binding protein that associates with"
+    " translating ribosomes</td><td>-</td><td>--</td></tr>"
+    "<tr><td>LOC1</td><td>Nuclear protein involved in asymmetric localization of"
+    " ASH1 mRNA; constituent of 66S pre-ribosomal"
+    " particles</td><td>-</td><td>(n.i)</td></tr>"
+    "<tr><td>REI1</td><td>Cytoplasmic pre-60S factor; required for the correct"
+    " recycling of shuttling factors Alb1, Arx1 and Tif6 at the end of the"
+    " ribosomal large subunit biogenesis</td><td>-</td><td>(n.i)</td></tr>"
+    "<tr><td>RML2</td><td>Mitochondrial ribosomal protein of the large"
+    " subunit</td><td>-</td><td>(n.i)</td></tr>"
+    "</table>"
+)
+
+_TABLE_1_CAPTION = (
+    "Two levels of inhibition were considered [(-) and (--)] based on increasing levels "
+    "of growth deficiency of the deletion mutants, compared to the parental strain. No "
+    "inhibition (n.i) phenotypes are also represented"
+)
+
+
 #: The ordinal scale, in the source's own symbols. The spacing between ranks means
 #: nothing, which is what ``MeasurementType.ordinal`` records.
 _RANK = {"n.i": 0.0, "-": 1.0, "--": 2.0}
@@ -284,12 +391,20 @@ MEASUREMENT_UNITS = (
 )
 
 RETENTION_RULE = (
-    "one record per scored row (a row with a 'Gene/ORF name' cell and a 'Susceptibility "
-    "level' cell) under the released token verbatim (surrounding whitespace stripped): "
-    "a systematic name on KanMxDeletionPerturbation, any other token on "
-    "ReleasedIdentifierPerturbation; no genome is consulted, nothing is renamed, merged "
-    "or dropped, and a token a table lists twice is two records"
+    "one record per scored row of Tables S1 and S2 (a row with a 'Gene/ORF name' cell "
+    "and a 'Susceptibility level' cell) and one per WSH or SH cell of the paper's "
+    "Table 1 (including its '(n.i)' calls), under the released token verbatim "
+    "(surrounding whitespace stripped): a systematic name on KanMxDeletionPerturbation, "
+    "any other token on ReleasedIdentifierPerturbation; no genome is consulted, nothing "
+    "is renamed, merged or dropped, a token a table lists twice is two records, and a "
+    "Table 1 call that repeats or contradicts a Table S1 or S2 row is stored as well"
 )
+
+#: ``identifier_kind`` per source: each table's own header for the identifier column.
+_SI_IDENTIFIER_KIND = "gene or ORF name, as the table lists it"
+_TABLE_1_IDENTIFIER_KIND = "gene name, as the paper's Table 1 lists it"
+#: Table 1's cell symbol for the parental-strain call, and the symbol stored for it.
+_TABLE_1_NO_INHIBITION = "(n.i)"
 
 #: An S288C systematic name, the form that goes on the placed deletion leaf.
 _SYSTEMATIC_RE = re.compile(
@@ -326,7 +441,22 @@ class TableCount(BaseModel):
         description="rows with a first-column label and no grade: the functional "
         "category headings, which are annotation and not records"
     )
-    n_by_grade: dict[str, int]
+    n_by_grade: dict[str, int] = Field(
+        description="records per stored grade symbol ('-', '--', and 'n.i' for the "
+        "paper's Table 1)"
+    )
+
+
+class Table1Disagreement(BaseModel):
+    """One Table 1 call that the supplementary table of the same medium contradicts."""
+
+    medium: str
+    token: str
+    table_1_grade: str = Field(description="the stored symbol ('-', '--' or 'n.i')")
+    si_grades: list[str] = Field(
+        description="the grades the supplementary table lists for the token, in sheet "
+        "order; empty when it does not list the token"
+    )
 
 
 class Ledger(BaseModel):
@@ -341,10 +471,20 @@ class Ledger(BaseModel):
     n_under_released_symbol: int
     tables: list[TableCount]
     repeated: list[RepeatedToken] = Field(default_factory=list)
+    table_1_disagreements: list[Table1Disagreement] = Field(
+        default_factory=list,
+        description="Table 1 calls that the matching supplementary table does not "
+        "print: an 'n.i' for a token the table lists, or a grade for a token it lists "
+        "under another grade or not at all. Both are stored as released",
+    )
+    n_table_1_repeats: int = Field(
+        description="Table 1 calls whose (medium, token, grade) a Table S1 or S2 row "
+        "also prints; stored as a second record, like the table's own repeats"
+    )
 
 
 def _released_deletion(
-    token: str,
+    token: str, identifier_kind: str = _SI_IDENTIFIER_KIND
 ) -> KanMxDeletionPerturbation | ReleasedIdentifierPerturbation:
     """The deletion under the token the table releases."""
     if _SYSTEMATIC_RE.match(token):
@@ -355,7 +495,7 @@ def _released_deletion(
         systematic_gene_name=token,
         gene_namespace="scerevisiae_s288c_sgd_systematic",
         perturbed_gene_name=token,
-        identifier_kind="gene or ORF name, as the table lists it",
+        identifier_kind=identifier_kind,
         released_kind=ReleasedKind.deletion,
         cassette="KanMX",
     )
@@ -409,6 +549,50 @@ def parse_table(path: str) -> tuple[list[tuple[str, str]], int]:
             )
         scored.append((token, score))
     return scored, n_category
+
+
+def parse_paper_table_1(html: str) -> tuple[list[tuple[str, str, str]], int]:
+    """Parse the paper's Table 1 into ``([(token, WSH symbol, SH symbol)], headings)``.
+
+    One entry per gene row, in table order; a one-cell row is a functional-category
+    heading. ``(n.i)`` is stored as ``n.i``, the symbol the reference carries. A table
+    whose header is not ``Gene name | Description | WSH | SH``, or a cell outside
+    ``-`` / ``--`` / ``(n.i)``, refuses.
+    """
+    rows = [
+        re.findall(r"<td[^>]*>(.*?)</td>", row)
+        for row in re.findall(r"<tr>(.*?)</tr>", html)
+    ]
+    if not rows or rows[0] != ["Gene name", "Description", "WSH", "SH"]:
+        raise RuntimeError(f"Table 1: unexpected header row {rows[:1]!r}")
+    symbols = {**{s: s for s in _SCORING.value}, _TABLE_1_NO_INHIBITION: "n.i"}
+    parsed: list[tuple[str, str, str]] = []
+    n_category = 0
+    for cells in rows[1:]:
+        if len(cells) == 1:
+            n_category += 1
+            continue
+        if len(cells) != 4:
+            raise RuntimeError(f"Table 1: a row with {len(cells)} cells: {cells!r}")
+        token, _, wsh, sh = (cell.strip() for cell in cells)
+        for cell in (wsh, sh):
+            if cell not in symbols:
+                raise RuntimeError(
+                    f"Table 1: cell {cell!r} for {token!r} is not one of "
+                    f"{sorted(symbols)}"
+                )
+        parsed.append((token, symbols[wsh], symbols[sh]))
+    return parsed, n_category
+
+
+_TABLE_1 = _sv(
+    parse_paper_table_1(_TABLE_1_HTML)[0],
+    _TABLE_1_HTML,
+    note="the paper's Table 1 (29 deletion mutants, a WSH and an SH call each), whose "
+    "footnote reads: '" + _TABLE_1_CAPTION + "'. It is the only place the release "
+    "prints an n.i call for a named mutant, and it disagrees with Tables S1 and S2 in "
+    "four cells (the ledger lists them); every cell is stored as printed",
+)
 
 
 @register_dataset
@@ -532,12 +716,19 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
         )
 
     def _experiment(
-        self, *, token: str, score: str, environment: Environment
+        self,
+        *,
+        token: str,
+        score: str,
+        environment: Environment,
+        identifier_kind: str = _SI_IDENTIFIER_KIND,
     ) -> EnvironmentResponseExperiment:
         """Build one env x geno -> ordinal-susceptibility experiment."""
         return EnvironmentResponseExperiment(
             dataset_name=self.name,
-            genotype=Genotype(perturbations=[_released_deletion(token)]),
+            genotype=Genotype(
+                perturbations=[_released_deletion(token, identifier_kind)]
+            ),
             environment=environment,
             phenotype=self._phenotype(score),
         )
@@ -552,10 +743,60 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
 
         # Parse every sheet BEFORE the store exists: a refusal must not leave an empty
         # ``processed/lmdb`` that a retry would serve as a built dataset.
-        parsed = [
-            (spec, *parse_table(osp.join(self.raw_dir, spec["filename"])))
-            for spec in _TABLE_SPECS
-        ]
+        si_grades = ("-", "--")
+        #: (medium, file, [(token, grade)], heading rows, identifier_kind, grades)
+        sources: list[
+            tuple[str, str, list[tuple[str, str]], int, str, tuple[str, ...]]
+        ] = []
+        si_by_medium: dict[str, dict[str, list[str]]] = {}
+        for spec in _TABLE_SPECS:
+            scored, n_category = parse_table(osp.join(self.raw_dir, spec["filename"]))
+            sources.append(
+                (
+                    spec["medium"],
+                    spec["filename"],
+                    scored,
+                    n_category,
+                    _SI_IDENTIFIER_KIND,
+                    si_grades,
+                )
+            )
+            by_token: dict[str, list[str]] = {}
+            for token, score in scored:
+                by_token.setdefault(token, []).append(score)
+            si_by_medium[spec["medium"]] = by_token
+        table_1, n_table_1_category = parse_paper_table_1(_TABLE_1_HTML)
+        for column, medium in enumerate(("WSH", "SH"), start=1):
+            sources.append(
+                (
+                    medium,
+                    _PAPER_MD,
+                    [(row[0], row[column]) for row in table_1],
+                    n_table_1_category,
+                    _TABLE_1_IDENTIFIER_KIND,
+                    (*si_grades, _REFERENCE_SYMBOL),
+                )
+            )
+
+        disagreements: list[Table1Disagreement] = []
+        n_table_1_repeats = 0
+        for token, *cells in table_1:
+            for medium, grade in zip(("WSH", "SH"), cells, strict=True):
+                listed = si_by_medium[medium].get(token, [])
+                if grade == _REFERENCE_SYMBOL and not listed:
+                    continue
+                if grade in listed:
+                    n_table_1_repeats += 1
+                if listed and all(listed_grade == grade for listed_grade in listed):
+                    continue
+                disagreements.append(
+                    Table1Disagreement(
+                        medium=medium,
+                        token=token,
+                        table_1_grade=grade,
+                        si_grades=listed,
+                    )
+                )
 
         os.makedirs(self.preprocess_dir, exist_ok=True)
         os.makedirs(self.processed_dir, exist_ok=True)
@@ -565,33 +806,36 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
         tables: list[TableCount] = []
         repeated: list[RepeatedToken] = []
         with env.begin(write=True) as txn:
-            for spec, scored, n_category in parsed:
-                environment = self._environment(spec["medium"])
+            for medium, filename, scored, n_category, kind, symbols in sources:
+                environment = self._environment(medium)
                 ref_dump = self._reference(environment).model_dump()
-                by_token: dict[str, list[str]] = {}
+                by_token = {}
                 for token, score in scored:
                     by_token.setdefault(token, []).append(score)
                 repeated.extend(
-                    RepeatedToken(medium=spec["medium"], token=token, scores=scores)
+                    RepeatedToken(medium=medium, token=token, scores=scores)
                     for token, scores in by_token.items()
                     if len(scores) > 1
                 )
                 tables.append(
                     TableCount(
-                        medium=spec["medium"],
-                        filename=spec["filename"],
+                        medium=medium,
+                        filename=filename,
                         n_scored_rows=len(scored),
                         n_category_header_rows=n_category,
                         n_by_grade={
                             symbol: sum(score == symbol for _, score in scored)
-                            for symbol in _SCORING.value
+                            for symbol in symbols
                         },
                     )
                 )
-                for token, score in tqdm(scored, desc=spec["medium"]):
+                for token, score in tqdm(scored, desc=f"{filename} {medium}"):
                     n_systematic += bool(_SYSTEMATIC_RE.match(token))
                     experiment = self._experiment(
-                        token=token, score=score, environment=environment
+                        token=token,
+                        score=score,
+                        environment=environment,
+                        identifier_kind=kind,
                     )
                     txn.put(
                         f"{idx}".encode(),
@@ -616,16 +860,21 @@ class EnvChemgenPereira2014Dataset(ExperimentDataset):
             n_under_released_symbol=idx - n_systematic,
             tables=tables,
             repeated=repeated,
+            table_1_disagreements=disagreements,
+            n_table_1_repeats=n_table_1_repeats,
         )
         with open(osp.join(self.root, _LEDGER_FILENAME), "w") as handle:
             handle.write(ledger.model_dump_json(indent=2))
         log.info(
             "Wrote %d Pereira2014 environment-response experiments to LMDB (%d under a "
-            "systematic name, %d under a released symbol, %d repeated tokens)",
+            "systematic name, %d under a released symbol, %d repeated tokens, %d "
+            "Table 1 calls repeating a supplementary row, %d disagreeing with one)",
             idx,
             n_systematic,
             idx - n_systematic,
             len(repeated),
+            n_table_1_repeats,
+            len(disagreements),
         )
 
     def preprocess_raw(self, df: Any, preprocess: dict[str, Any] | None = None) -> Any:

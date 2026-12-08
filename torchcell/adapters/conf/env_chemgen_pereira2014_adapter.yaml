@@ -1,5 +1,6 @@
-# Pereira 2014 hydrolysate susceptibility screen: 457 (deletion, plate) records, 241 on
-# the wheat straw hydrolysate (WSH) and 216 on the synthetic hydrolysate (SH).
+# Pereira 2014 hydrolysate susceptibility screen: 515 (deletion, plate) records, 270 on
+# the wheat straw hydrolysate (WSH: 241 Table S1 rows + 29 paper Table 1 cells) and 245
+# on the synthetic hydrolysate (SH: 216 Table S2 rows + 29 Table 1 cells).
 # Gene-keyed genotype -> "genotype (chunked)" + "perturbation (chunked)" + the
 # "perturbation to genotype (chunked)" edge. The WSH environment carries one
 # environment perturbation node (the typed pH 4.5 edit whose agent is NaOH) and the SH

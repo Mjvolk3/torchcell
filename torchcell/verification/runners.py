@@ -4428,41 +4428,47 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
     },
     "env_chemgen_pereira2014": {
         "root": "data/torchcell/env_chemgen_pereira2014",
-        # every scored row of the two tables: 241 (Table S1, WSH) + 216 (Table S2, SH)
-        "expected_count": 457,
-        # PPT2 is listed twice in each table (under two functional categories, same
-        # grade) and both rows are stored as released
-        "expected_duplicated_pairs": 2,
+        # every scored row of the two supplementary tables, 241 (Table S1, WSH) + 216
+        # (Table S2, SH), and every WSH and SH cell of the paper's Table 1, 29 + 29
+        "expected_count": 515,
+        # 455 (strain, plate) keys in Tables S1 and S2 plus 10 that only Table 1 prints
+        # (8 SH and 1 WSH n.i calls, RPL13B on SH): 515 - 465 = 50 repeated keys. PPT2
+        # is listed twice in each supplementary table (2), 45 Table 1 calls repeat a
+        # supplementary row, and 3 Table 1 n.i calls contradict one (PPT2 and SSQ1 on
+        # WSH, BUD21 on SH). All are stored as released
+        "expected_duplicated_pairs": 50,
         "background_genes": frozenset(),
         "provenance": Provenance(
             source_uri=(
                 "$DATA_ROOT/torchcell-raw/pereiraGenomewideScreeningSaccharomyces2014/"
                 "si/si{1,2}.xlsx (raw mirror; the Springer ESM spreadsheets, Tables S1 "
-                "and S2)"
+                "and S2) and the paper's Table 1, quoted verbatim from the mirrored "
+                "paper.md"
             ),
             citation_key="pereiraGenomewideScreeningSaccharomyces2014",
             method=(
                 "Springer supplementary spreadsheets (Tables S1 and S2), which list only "
-                "the susceptible mutants; the strains with no inhibition are not "
-                "released. ORDINAL spot-assay susceptibility grade, measurement_type="
-                "ordinal: environment_response carries the rank (1/2), category the "
-                "shared call (reduced / severely_reduced) and category_label the source "
-                "symbol ('-' / '--'). The reference is the PARENTAL BY4741 on the same "
+                "the susceptible mutants, and the paper's Table 1 (29 mutants, a WSH "
+                "and an SH call each, including 12 'n.i' calls). ORDINAL spot-assay "
+                "susceptibility grade, measurement_type=ordinal: environment_response "
+                "carries the rank (0/1/2), category the shared call (no_change / "
+                "reduced / severely_reduced) and category_label the source symbol "
+                "('n.i' / '-' / '--'). The reference is the PARENTAL BY4741 on the same "
                 "medium, whose call the paper writes 'n.i' (rank 0.0, no_change). WSH: "
-                "loader-local wheat straw hydrolysate agar with a typed "
+                "library wheat straw hydrolysate agar with a typed "
                 "EnvironmentPhysicalPerturbation(factor=ph, magnitude=4.5 pH, "
-                "agent=sodium hydroxide). SH: loader-local MM4 agar with 30 mM acetic "
+                "agent=sodium hydroxide). SH: library MM4 agar with 30 mM acetic "
                 "acid, 4.5 mM furfural and 0.67 mM 5-hydroxymethylfurfural as "
                 "SmallMoleculePerturbation; the paper states no pH for the SH plates. "
                 "Both perturbation sets ride on the reference environment too. 30 C, "
                 "duration_hours=72.0, assay_type=spot_dilution; n_samples=2, the "
                 "conservative lower end of 'At least two independent replicates'. "
-                "Every scored row is one record under its released 'Gene/ORF name' "
-                "token: a token in the S288C systematic form on "
+                "Every scored row and every Table 1 cell is one record under its "
+                "released token: a token in the S288C systematic form on "
                 "KanMxDeletionPerturbation (13 records), any other on "
-                "ReleasedIdentifierPerturbation (444 records); no genome is consulted "
-                "and nothing is renamed, merged or dropped. 457 released scored rows, "
-                "457 records"
+                "ReleasedIdentifierPerturbation (502 records); no genome is consulted "
+                "and nothing is renamed, merged or dropped. 457 released scored rows "
+                "plus 58 Table 1 cells, 515 records"
             ),
             page=(
                 "J Ind Microbiol Biotechnol 2014 41:1753 (doi:10.1007/s10295-014-1519-z); "

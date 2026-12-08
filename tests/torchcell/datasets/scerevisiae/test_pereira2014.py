@@ -14,11 +14,20 @@ in column K, category headings with no grade, and trailing blank rows.
     WSH      "Unknown"                category heading
     WSH      YAL001C  --              record 2, systematic, rank 2 severely_reduced
     WSH      PPT2 - (twice)           records 3 and 4, ledgered as repeated
-    SH       " FAR11"  --             record 5, whitespace stripped
-    SH       "YDR048C "  --           record 6, systematic after strip
+    WSH      THI3  --                 record 5; Table 1 prints the same call (a repeat)
+    SH       " FAR11"  --             record 6, whitespace stripped
+    SH       "YDR048C "  --           record 7, systematic after strip
     SH       " " (no grade)           whitespace only, neither heading nor record
+    SH       PEX6  --                 record 8; Table 1 prints the same call (a repeat)
+    SH       SOD2  -                  record 9; Table 1 prints (n.i) (a disagreement)
 
-The real-mirror test (``--data``) pins the released counts: 241 WSH + 216 SH = 457.
+The paper's Table 1 is inline in the loader, so every build also stores its 58 cells
+after the sheets: records 10-38 are its WSH column, 39-67 its SH column, in table
+order. ``_TABLE_1_ROWS`` below is typed from the printed page (J Ind Microbiol
+Biotechnol 41:1758), not from the parser.
+
+The real-mirror test (``--data``) pins the released counts: 241 WSH + 216 SH = 457
+scored rows, plus 58 Table 1 cells = 515 records.
 """
 
 from __future__ import annotations
@@ -76,14 +85,51 @@ _ROWS: dict[str, list[Row]] = {
         ("YAL001C", "--"),
         ("PPT2", "-"),
         ("PPT2", "-"),
+        ("THI3", "--"),
     ],
     "SH": [
         ("Stress response", None),
         (" FAR11", "--"),
         ("YDR048C ", "--"),
         (" ", None),
+        ("PEX6", "--"),
+        ("SOD2", "-"),
     ],
 }
+
+#: The paper's Table 1 as printed (gene name, WSH, SH), ``(n.i)`` written ``n.i``.
+_TABLE_1_ROWS: list[tuple[str, str, str]] = [
+    ("PAN6", "-", "n.i"),
+    ("THI2", "--", "n.i"),
+    ("THI3", "--", "-"),
+    ("FZO1", "-", "n.i"),
+    ("MRPL3", "-", "n.i"),
+    ("MRPL32", "-", "-"),
+    ("MRPS35", "-", "-"),
+    ("PET20", "-", "-"),
+    ("PPT2", "n.i", "-"),
+    ("SSQ1", "n.i", "-"),
+    ("PEX6", "-", "--"),
+    ("PEX7", "-", "-"),
+    ("PEX34", "-", "-"),
+    ("SOD1", "-", "-"),
+    ("SOD2", "--", "n.i"),
+    ("ARX1", "-", "-"),
+    ("BUD21", "-", "n.i"),
+    ("DBP7", "n.i", "-"),
+    ("RPL13a", "-", "-"),
+    ("RPL13B", "-", "-"),
+    ("RPL20b", "-", "-"),
+    ("RPL9b", "-", "-"),
+    ("RPS16a", "-", "-"),
+    ("RPS16b", "-", "-"),
+    ("SFP1", "-", "-"),
+    ("SRO9", "-", "--"),
+    ("LOC1", "-", "n.i"),
+    ("REI1", "-", "n.i"),
+    ("RML2", "-", "n.i"),
+]
+_TABLE_1_KIND = "gene name, as the paper's Table 1 lists it"
 
 
 def _write_sheet(
@@ -173,12 +219,14 @@ def _ordinal(
     )
 
 
-def _released(token: str) -> ReleasedIdentifierPerturbation:
+def _released(
+    token: str, kind: str = "gene or ORF name, as the table lists it"
+) -> ReleasedIdentifierPerturbation:
     return ReleasedIdentifierPerturbation(
         systematic_gene_name=token,
         gene_namespace="scerevisiae_s288c_sgd_systematic",
         perturbed_gene_name=token,
-        identifier_kind="gene or ORF name, as the table lists it",
+        identifier_kind=kind,
         released_kind=ReleasedKind.deletion,
         cassette="KanMX",
     )
@@ -192,6 +240,8 @@ def _placed(token: str) -> KanMxDeletionPerturbation:
 
 _REDUCED = (1.0, ResponseCategory.reduced, "-")
 _SEVERE = (2.0, ResponseCategory.severely_reduced, "--")
+_NO_INHIBITION = (0.0, ResponseCategory.no_change, "n.i")
+_GRADE = {"-": _REDUCED, "--": _SEVERE, "n.i": _NO_INHIBITION}
 
 #: (medium, perturbation, grade) of every record the synthetic build stores, in order.
 _EXPECTED: list[tuple[str, Any, tuple[float, ResponseCategory, str]]] = [
@@ -200,8 +250,16 @@ _EXPECTED: list[tuple[str, Any, tuple[float, ResponseCategory, str]]] = [
     ("WSH", _placed("YAL001C"), _SEVERE),
     ("WSH", _released("PPT2"), _REDUCED),
     ("WSH", _released("PPT2"), _REDUCED),
+    ("WSH", _released("THI3"), _SEVERE),
     ("SH", _released("FAR11"), _SEVERE),
     ("SH", _placed("YDR048C"), _SEVERE),
+    ("SH", _released("PEX6"), _SEVERE),
+    ("SH", _released("SOD2"), _REDUCED),
+] + [
+    (medium, _released(token, _TABLE_1_KIND), _GRADE[row[column]])
+    for column, medium in ((1, "WSH"), (2, "SH"))
+    for row in _TABLE_1_ROWS
+    for token in (row[0],)
 ]
 
 
@@ -238,11 +296,12 @@ def _expected_record(
 def test_every_scored_row_is_one_record_equal_to_the_hand_built_one(
     built: m.EnvChemgenPereira2014Dataset,
 ) -> None:
-    """Seven scored rows give seven records, in sheet order, WSH before SH; each
-    equals the experiment, reference and publication built by hand from the sourced
-    values (rank, call, symbol, n = 2, the plate and its perturbations).
+    """Ten scored rows give ten records, in sheet order, WSH before SH, then the 58
+    Table 1 cells (its WSH column, then its SH column); each equals the experiment,
+    reference and publication built by hand from the sourced values (rank, call,
+    symbol, n = 2, the plate and its perturbations).
     """
-    assert len(built) == 7
+    assert len(built) == 68
     for index, (medium, perturbation, grade) in enumerate(_EXPECTED):
         stored = built[index]
         expected = _expected_record(medium, perturbation, grade)
@@ -251,35 +310,86 @@ def test_every_scored_row_is_one_record_equal_to_the_hand_built_one(
         assert stored["publication"] == expected["publication"], index
 
 
+def _expected_disagreements() -> list[dict[str, Any]]:
+    """Table 1 against the synthetic sheets, row by row, WSH before SH.
+
+    The sheets list only GSH2, YDL009c, YAL001C, PPT2 (twice) and THI3 on WSH and
+    FAR11, YDR048C, PEX6 and SOD2 on SH. So every Table 1 grade is a disagreement
+    (``si_grades`` empty) except THI3 on WSH and PEX6 on SH, which repeat a sheet row,
+    and every ``n.i`` agrees except PPT2 on WSH and SOD2 on SH, which a sheet lists.
+    """
+    listed = {("WSH", "PPT2"): ["-", "-"], ("SH", "SOD2"): ["-"]}
+    repeats = {("WSH", "THI3"), ("SH", "PEX6")}
+    expected = []
+    for token, wsh, sh in _TABLE_1_ROWS:
+        for medium, grade in (("WSH", wsh), ("SH", sh)):
+            key = (medium, token)
+            if key in repeats or (grade == "n.i" and key not in listed):
+                continue
+            expected.append(
+                {
+                    "medium": medium,
+                    "token": token,
+                    "table_1_grade": grade,
+                    "si_grades": listed.get(key, []),
+                }
+            )
+    return expected
+
+
 def test_the_ledger_counts_rows_headings_and_the_repeated_token(
     built: m.EnvChemgenPereira2014Dataset,
 ) -> None:
     ledger = json.loads((Path(built.root) / "dropped_records.json").read_text())
+    disagreements = _expected_disagreements()
+    assert len(disagreements) == 46
+    assert disagreements[0] == {
+        "medium": "WSH",
+        "token": "PAN6",
+        "table_1_grade": "-",
+        "si_grades": [],
+    }
     assert ledger == {
         "dataset": "EnvChemgenPereira2014Dataset",
         "rule": m.RETENTION_RULE,
-        "n_raw_rows": 7,
-        "n_kept_records": 7,
+        "n_raw_rows": 68,
+        "n_kept_records": 68,
         "n_dropped_records": 0,
         "n_under_systematic_name": 2,
-        "n_under_released_symbol": 5,
+        "n_under_released_symbol": 66,
         "tables": [
             {
                 "medium": "WSH",
                 "filename": "si1.xlsx",
-                "n_scored_rows": 5,
+                "n_scored_rows": 6,
                 "n_category_header_rows": 2,
-                "n_by_grade": {"-": 4, "--": 1},
+                "n_by_grade": {"-": 4, "--": 2},
             },
             {
                 "medium": "SH",
                 "filename": "si2.xlsx",
-                "n_scored_rows": 2,
+                "n_scored_rows": 4,
                 "n_category_header_rows": 1,
-                "n_by_grade": {"-": 0, "--": 2},
+                "n_by_grade": {"-": 1, "--": 3},
+            },
+            {
+                "medium": "WSH",
+                "filename": "paper.md",
+                "n_scored_rows": 29,
+                "n_category_header_rows": 5,
+                "n_by_grade": {"-": 23, "--": 3, "n.i": 3},
+            },
+            {
+                "medium": "SH",
+                "filename": "paper.md",
+                "n_scored_rows": 29,
+                "n_category_header_rows": 5,
+                "n_by_grade": {"-": 18, "--": 2, "n.i": 9},
             },
         ],
         "repeated": [{"medium": "WSH", "token": "PPT2", "scores": ["-", "-"]}],
+        "table_1_disagreements": disagreements,
+        "n_table_1_repeats": 2,
     }
 
 
@@ -373,7 +483,7 @@ def test_sourced_values_carry_the_pinned_paper_and_the_stated_numbers() -> None:
         for name, value in vars(m).items()
         if isinstance(value, SourcedValue)
     }
-    assert len(sourced) == 16
+    assert len(sourced) == 17
     for name, value in sourced.items():
         assert value.provenance.sha256 == m._PAPER_MD_SHA256, name
         assert value.provenance.source_uri == "paper.md", name
@@ -394,7 +504,57 @@ def test_sourced_values_carry_the_pinned_paper_and_the_stated_numbers() -> None:
 def test_parse_counts_headings_and_strips_tokens(tmp_path: Path) -> None:
     path = tmp_path / "si2.xlsx"
     _write_sheet(path, _ROWS["SH"])
-    assert m.parse_table(str(path)) == ([("FAR11", "--"), ("YDR048C", "--")], 1)
+    assert m.parse_table(str(path)) == (
+        [("FAR11", "--"), ("YDR048C", "--"), ("PEX6", "--"), ("SOD2", "-")],
+        1,
+    )
+
+
+# ---- The paper's Table 1 ----------------------------------------------------------- #
+
+
+def test_table_1_parses_to_the_printed_page() -> None:
+    """The inline quote parses to the 29 rows typed from the printed page, with the
+    five functional-category headings counted.
+    """
+    assert m.parse_paper_table_1(m._TABLE_1_HTML) == (_TABLE_1_ROWS, 5)
+    assert m._TABLE_1.value == _TABLE_1_ROWS
+    assert m._TABLE_1.quote == m._TABLE_1_HTML
+
+
+def _table(*rows: str) -> str:
+    header = "<tr><td>Gene name</td><td>Description</td><td>WSH</td><td>SH</td></tr>"
+    return "<table>" + header + "".join(rows) + "</table>"
+
+
+def test_table_1_refuses_a_wrong_header() -> None:
+    with pytest.raises(RuntimeError) as info:
+        m.parse_paper_table_1("<table><tr><td>Gene</td><td>WSH</td></tr></table>")
+    assert str(info.value) == "Table 1: unexpected header row [['Gene', 'WSH']]"
+
+
+def test_table_1_refuses_an_unknown_cell_naming_token_and_symbols() -> None:
+    html = _table("<tr><td>PAN6</td><td>d</td><td>+</td><td>-</td></tr>")
+    with pytest.raises(RuntimeError) as info:
+        m.parse_paper_table_1(html)
+    assert str(info.value) == (
+        "Table 1: cell '+' for 'PAN6' is not one of ['(n.i)', '-', '--']"
+    )
+
+
+def test_table_1_refuses_a_row_of_the_wrong_width() -> None:
+    html = _table("<tr><td>PAN6</td><td>-</td></tr>")
+    with pytest.raises(RuntimeError) as info:
+        m.parse_paper_table_1(html)
+    assert str(info.value) == "Table 1: a row with 2 cells: ['PAN6', '-']"
+
+
+def test_table_1_maps_n_i_and_skips_headings() -> None:
+    html = _table(
+        '<tr><td colspan="4">Vitamin metabolism</td></tr>',
+        "<tr><td> PAN6 </td><td>d</td><td>--</td><td>(n.i)</td></tr>",
+    )
+    assert m.parse_paper_table_1(html) == ([("PAN6", "--", "n.i")], 1)
 
 
 def test_a_sheet_without_the_header_row_refuses_naming_the_file(tmp_path: Path) -> None:
@@ -553,7 +713,7 @@ def test_raw_mirror_dir_prefers_the_argument_then_the_environment(
 
 
 @pytest.mark.data
-def test_released_tables_hold_457_scored_rows_and_the_named_grades() -> None:
+def test_released_tables_hold_457_rows_and_table_1_58_cells() -> None:
     """The pinned sheets: 241 WSH + 216 SH scored rows, 20 and 19 headings, and the
     grades the paper's Fig. 1 and Table 1 print for named mutants (VPS16 ``--``; GIM3
     and ALF1 ``-`` on WSH; PAN6 ``-`` and THI2 ``--`` on WSH only; THI3 ``--`` on WSH
@@ -597,3 +757,23 @@ def test_released_tables_hold_457_scored_rows_and_the_named_grades() -> None:
     for name, value in vars(m).items():
         if isinstance(value, SourcedValue):
             assert value.quote is not None and value.quote in text, name
+    # Table 1 against the released sheets: 45 cells repeat a sheet row, 9 n.i calls
+    # name a mutant the sheet does not list, and four cells disagree.
+    sheets = {"WSH": wsh, "SH": sh}
+    repeats, absent_n_i, disagree = 0, 0, []
+    for token, *grades in _TABLE_1_ROWS:
+        for medium, grade in zip(("WSH", "SH"), grades, strict=True):
+            listed = [s for t, s in sheets[medium] if t == token]
+            if grade == "n.i" and not listed:
+                absent_n_i += 1
+            elif listed and set(listed) == {grade}:
+                repeats += 1
+            else:
+                disagree.append((medium, token, grade, listed))
+    assert (repeats, absent_n_i) == (45, 9)
+    assert disagree == [
+        ("WSH", "PPT2", "n.i", ["-", "-"]),
+        ("WSH", "SSQ1", "n.i", ["-"]),
+        ("SH", "BUD21", "n.i", ["-"]),
+        ("SH", "RPL13B", "-", []),
+    ]

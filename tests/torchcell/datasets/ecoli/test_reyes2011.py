@@ -122,7 +122,14 @@ def test_challenge_step_carries_its_butanol_concentration(
     env = m.environment("Butanol_Challenge", step)
     (perturbation,) = env.perturbations
     assert isinstance(perturbation, SmallMoleculePerturbation)
-    assert perturbation.compound.name == "n-butanol"
+    # The paper writes "n-butanol"; the loader passes that label as the lookup key and
+    # the record carries butan-1-ol's identity. The molecule is pinned here, not a
+    # spelling: ``Compound.name`` is the table row's canonical name, which is the
+    # curator's to choose (compound_identity.py, "Canonical-name policy").
+    assert perturbation.compound.pubchem_cid == 263
+    assert perturbation.compound.inchikey == "LRHPLDYGYMQRHN-UHFFFAOYSA-N"
+    assert perturbation.compound.chebi_id == "CHEBI:28885"
+    assert perturbation.compound.provenance_gaps == []
     assert perturbation.concentration.value == percent
     assert perturbation.concentration.unit is ConcentrationUnit.percent_v_v
     assert env.media.base_medium == "M9"

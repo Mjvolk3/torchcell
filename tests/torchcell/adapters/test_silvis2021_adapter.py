@@ -4,8 +4,9 @@
 """``torchcell/adapters/silvis2021_adapter.py``: the conf it loads, the
 gate's view of it, and (``--data``) the graph it emits from its dev-tree LMDB.
 
-Silvis 2021 CRISPRi cell shape: 579 strain-condition records, MorphologyExperiment.
-One CrisprInterferencePerturbation per record, served as `perturbation` with its
+Silvis 2021 CRISPRi cell shape: 585 strain-condition records, MorphologyExperiment.
+One ReleasedIdentifierPerturbation (kind crispr_interference, the released Gene
+symbol) per record, served as `perturbation` with its
 `crispr construct`, and the strain's four shape features as
 `bacterial morphology phenotype`. The induced records carry 1 mM IPTG, so the
 environment-perturbation pair is enabled.

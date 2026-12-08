@@ -4,11 +4,12 @@
 """Silvis 2021 morphology loader: the assay, the readers, the hermetic build.
 
 The hermetic tests run everywhere: a synthetic Table S3 (si7.xlsx) and Table S1
-(si1.xlsx) are written to a tmp ``DATA_ROOT`` and the dataset is built against the
-synthetic BW25113 assembly of ``tests/torchcell/sequence/genome/_bacterial_fixtures.py``
-with the network refused. The ``--data`` tests read the real raw mirror: they assert the
-two pinned sha256 against the deposited bytes and build the full 579-record store,
-checking exact values for named strains.
+(si1.xlsx) are written to a tmp ``DATA_ROOT`` and the dataset is built with no genome
+(the loader reads none); the verifier runs against the synthetic BW25113 assembly of
+``tests/torchcell/sequence/genome/_bacterial_fixtures.py`` with the network refused. The
+``--data`` tests read the real raw mirror: they assert the two pinned sha256 against the
+deposited bytes and build the full 585-record store, checking exact values for named
+strains.
 """
 
 from __future__ import annotations
@@ -22,10 +23,7 @@ import openpyxl
 import pytest
 
 import torchcell.datasets.ecoli.silvis2021 as s
-from tests.torchcell.datasets._genome_injection_fakes import (
-    FakeBW25113Genome,
-    install_bacterial_fakes,
-)
+from tests.torchcell.datasets._genome_injection_fakes import install_bacterial_fakes
 from tests.torchcell.sequence.genome._bacterial_fixtures import (
     BW25113_LOCI,
     forbid_network,
@@ -46,6 +44,8 @@ from torchcell.datamodels.schema import (
     MorphologyExperimentReference,
     MorphologyPhenotype,
     ReferenceGenome,
+    ReleasedIdentifierPerturbation,
+    ReleasedKind,
     SampleUnit,
 )
 from torchcell.datasets.bacteria_common import BacterialGenomeInjector
@@ -56,6 +56,7 @@ from torchcell.sequence.genome.ecoli.k12 import (
     EcoliK12BW25113Genome,
     EcoliK12StrainName,
 )
+from torchcell.verification.report import FindingClass
 
 # --------------------------------------------------------------------------- #
 # The silvis2021 morphology assay
@@ -375,17 +376,32 @@ def bw25113(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> EcoliK12BW25113G
     return EcoliK12BW25113Genome(genome_root=str(tmp_path / "bw25113"), overwrite=True)
 
 
-def test_resolution_places_known_symbols_and_drops_the_unplaceable(
-    bw25113: EcoliK12BW25113Genome, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(s, "MIN_RESOLVED_FRACTION", 0.5)
-    resolution = s.resolve_labels(
-        ["thrA", "hokC", "proB", "yaaX", "nosuchgene"], bw25113
+def test_a_knockdown_carries_the_released_symbol_and_spacer_verbatim() -> None:
+    row = s.ShapeRow(
+        gene="rfp",
+        spacer_id="rfp_124as",
+        length=3.0,
+        width=1.0,
+        length_cv=0.3,
+        width_cv=0.1,
+        total_cells=10,
+        cells_passing_threshold=9,
     )
-    assert set(resolution.locus_by_label) == {"thrA", "hokC", "proB", "yaaX"}
-    assert resolution.locus_by_label["thrA"] == "BW25113_0002"
-    assert resolution.locus_by_label["hokC"] == "BW25113_4412"
-    assert resolution.unwritable[s.DROP_NOT_IN_ANNOTATION] == ["nosuchgene"]
+    guide = s.LibraryGuide(
+        well="1-A01", gene="rfp", spacer_sequence="ACGTACGTACGTACGTACGT", strain_ok=True
+    )
+    perturbation = s.knockdown(row, guide)
+    assert isinstance(perturbation, ReleasedIdentifierPerturbation)
+    assert perturbation.systematic_gene_name == "rfp"
+    assert perturbation.perturbed_gene_name == "rfp"
+    assert perturbation.strain_label == "rfp_124as"
+    assert perturbation.identifier_kind == s.IDENTIFIER_KIND
+    assert perturbation.released_kind is ReleasedKind.crispr_interference
+    assert perturbation.gene_namespace == s.BW25113_NAMESPACE
+    assert perturbation.crispr is not None
+    assert perturbation.crispr.effector == "dCas9"
+    assert perturbation.crispr.guide_sequence == "ACGTACGTACGTACGTACGT"
+    assert perturbation.crispr.n_guides == 1
 
 
 # --------------------------------------------------------------------------- #
@@ -393,7 +409,7 @@ def test_resolution_places_known_symbols_and_drops_the_unplaceable(
 # --------------------------------------------------------------------------- #
 
 
-def test_the_dataset_is_registered_and_takes_the_bw25113_genome_by_name(
+def test_the_dataset_is_registered_and_is_injected_no_genome(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     assert (
@@ -402,9 +418,7 @@ def test_the_dataset_is_registered_and_takes_the_bw25113_genome_by_name(
     assert s.MorphologySilvis2021Dataset.REFERENCE_STRAIN == "BW25113"
     install_bacterial_fakes(monkeypatch)
     injector = BacterialGenomeInjector(data_root="/nowhere")
-    kwargs = injector.genome_kwargs(s.MorphologySilvis2021Dataset)
-    assert set(kwargs) == {"ecoli_genome"}
-    assert isinstance(kwargs["ecoli_genome"], FakeBW25113Genome)
+    assert injector.genome_kwargs(s.MorphologySilvis2021Dataset) == {}
 
 
 def test_the_loader_declares_the_morphology_classes() -> None:
@@ -435,7 +449,10 @@ def _pin(strain: EcoliK12StrainName) -> ReferenceGenome:
 def mirrored(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bw25113: EcoliK12BW25113Genome
 ) -> Path:
-    """A tmp DATA_ROOT whose raw mirror holds the synthetic workbooks, genome stubbed."""
+    """A tmp DATA_ROOT whose raw mirror holds the synthetic workbooks.
+
+    The genome is stubbed for ``verify_build`` only; the build itself reads none.
+    """
     data_root = tmp_path / "data_root"
     mirror = data_root / s.RAW_DIR_REL
     shape = _write_shape(mirror / s.SHAPE_REL)
@@ -463,7 +480,6 @@ def mirrored(
     monkeypatch.setenv("DATA_ROOT", str(data_root))
     monkeypatch.setattr(s, "SHAPE_SHA256", shape_sha)
     monkeypatch.setattr(s, "LIBRARY_SHA256", library_sha)
-    monkeypatch.setattr(s, "MIN_RESOLVED_FRACTION", 0.5)
     monkeypatch.setattr(s, "RELEASED_UNINDUCED", len(_UNINDUCED_ROWS))
     monkeypatch.setattr(s, "RELEASED_INDUCED", len(_INDUCED_ROWS))
     monkeypatch.setattr(s, "RELEASED_ROWS", len(_UNINDUCED_ROWS) + len(_INDUCED_ROWS))
@@ -479,22 +495,44 @@ def test_the_loader_builds_the_synthetic_release_end_to_end(
 ) -> None:
     root = tmp_path / "store"
     dataset = s.MorphologySilvis2021Dataset(root=str(root))
-    # 4 placeable uninduced + 3 placeable induced; nosuchgene is dropped (genome gate).
-    assert len(dataset) == 7
+    # every released row is a record: 5 uninduced + 3 induced, nosuchgene included.
+    assert len(dataset) == 8
     records = [dataset[i]["experiment"] for i in range(len(dataset))]
     genes = [r["genotype"]["perturbations"][0]["perturbed_gene_name"] for r in records]
-    assert genes == ["thrA", "hokC", "proB", "yaaX", "thrA", "thrA", "hokC"]
+    assert genes == [
+        "thrA",
+        "hokC",
+        "proB",
+        "yaaX",
+        "nosuchgene",
+        "thrA",
+        "thrA",
+        "hokC",
+    ]
     first = records[0]
     assert first["experiment_type"] == "morphology"
     perturbation = first["genotype"]["perturbations"][0]
-    assert perturbation["perturbation_type"] == "crispr_interference"
-    assert perturbation["systematic_gene_name"] == "BW25113_0002"
+    assert perturbation["perturbation_type"] == "released_identifier"
+    assert perturbation["released_kind"] == "crispr_interference"
+    assert perturbation["systematic_gene_name"] == "thrA"
+    assert perturbation["strain_label"] == "ECK0002_thrA_1as"
     assert perturbation["gene_namespace"] == s.BW25113_NAMESPACE
     assert perturbation["crispr"]["effector"] == "dCas9"
     assert perturbation["crispr"]["guide_sequence"] == "AAAACCCCGGGGTTTTAAAA"
     assert first["phenotype"]["morphology"] == {"length": 3.5, "width": 1.1}
+    assert first["phenotype"]["morphology_coefficient_of_variation"] == {
+        "length.CV": 0.30,
+        "width.CV": 0.12,
+    }
     assert first["phenotype"]["n_samples"] == 1950
     assert first["environment"]["perturbations"] == []
+    # a label no assembly carries is stored under its released name and values
+    unplaced = records[4]
+    assert unplaced["genotype"]["perturbations"][0]["systematic_gene_name"] == (
+        "nosuchgene"
+    )
+    assert unplaced["phenotype"]["morphology"] == {"length": 9.9, "width": 1.9}
+    assert unplaced["phenotype"]["n_samples"] == 480
     # the two induced thrA rows are two strains told apart by their guide sequence
     induced_thra = [
         r
@@ -513,17 +551,17 @@ def test_the_loader_builds_the_synthetic_release_end_to_end(
     assert len(references) == 2
 
 
-def test_the_build_writes_the_drop_ledger_and_released_counts(
+def test_the_build_writes_the_record_accounting_and_released_counts(
     tmp_path: Path, mirrored: Path
 ) -> None:
     root = tmp_path / "store"
     s.MorphologySilvis2021Dataset(root=str(root))
     ledger = json.loads((root / "preprocess" / "dropped_records.json").read_text())
     assert ledger["released_rows"] == 8
-    assert ledger["kept_records"] == 7
-    assert ledger["kept_by_condition"] == {"uninduced": 4, "induced": 3}
-    rule = next(r for r in ledger["rules"] if r["rule"] == s.DROP_NOT_IN_ANNOTATION)
-    assert rule["labels"] == ["nosuchgene"]
+    assert ledger["kept_records"] == 8
+    assert ledger["kept_by_condition"] == {"uninduced": 5, "induced": 3}
+    assert ledger["rules"] == []
+    assert ledger["dropped_records"] == 0
     counts = json.loads((root / "preprocess" / "released_counts.json").read_text())
     assert len(counts["per_strain"]["uninduced"]) == len(_UNINDUCED_ROWS)
     assert counts["per_strain"]["uninduced"][0]["total_cells"] == 2000
@@ -536,19 +574,23 @@ def test_verify_build_runs_the_morphology_gate_and_writes_its_report(
 ) -> None:
     root = tmp_path / "store"
     s.MorphologySilvis2021Dataset(root=str(root))
-    report = s.verify_build(str(root), genome=bw25113, expected_count=7)
+    report = s.verify_build(str(root), genome=bw25113, expected_count=8)
     assert report.dataset_name == "store"
-    assert [(r.name, r.message) for r in report.results if not r.passed] == []
+    # the gates hold; the genome-reference rows are findings over the released
+    # symbols (nosuchgene has no locus), listed and never failing the store
+    failed = {r.name: r.finding_class for r in report.results if not r.passed}
+    assert set(failed.values()) == {FindingClass.report}
+    assert "canonical_gene_names" in failed
     assert report.passed
     by_name = {result.name: result for result in report.results}
     # the two induced thrA strains differ only by guide, told apart by replicate_id
-    assert by_name["pair_uniqueness"].details["n_pairs"] == 7
+    assert by_name["pair_uniqueness"].details["n_pairs"] == 8
     assert by_name["pair_uniqueness"].details["n_duplicated"] == 0
     assert report.provenance.sha256 == s.SHAPE_SHA256
     written = json.loads((root / "preprocess" / "verification_report.json").read_text())
     assert written["dataset_name"] == "store"
-    # the count oracle is a gate: the real pin refuses the 7-record synthetic store
-    assert s.EXPECTED_RECORDS == 579
+    # the count oracle is a gate: the real pin refuses the 8-record synthetic store
+    assert s.EXPECTED_RECORDS == 585
     assert not s.verify_build(str(root), genome=bw25113).passed
 
 
@@ -557,12 +599,12 @@ def test_verify_build_opens_the_bw25113_genome_when_none_is_injected(
 ) -> None:
     root = tmp_path / "store"
     s.MorphologySilvis2021Dataset(root=str(root))
-    assert s.verify_build(str(root), expected_count=7).passed
+    assert s.verify_build(str(root), expected_count=8).passed
     monkeypatch.setattr(
         s, "bacterial_genome", lambda host, strain, data_root=None: object()
     )
     with pytest.raises(TypeError, match="expected the BW25113 genome"):
-        s.verify_build(str(root), expected_count=7)
+        s.verify_build(str(root), expected_count=8)
 
 
 def test_the_required_features_are_the_whole_assay_vocabulary() -> None:
@@ -596,27 +638,78 @@ def test_the_pinned_sha256_match_the_deposited_bytes() -> None:
     assert s.manifest_sha256(manifest, s.LIBRARY_REL) == s.LIBRARY_SHA256
 
 
+def _knockdown_of(record: dict[str, Any]) -> dict[str, Any]:
+    return cast(dict[str, Any], record["experiment"]["genotype"]["perturbations"][0])
+
+
 @pytest.mark.data
-def test_the_real_build_stores_579_of_585_released_rows(tmp_path: Path) -> None:
+def test_the_real_build_stores_every_one_of_585_released_rows(tmp_path: Path) -> None:
     dataset = s.MorphologySilvis2021Dataset(root=str(tmp_path / "store"))
-    assert len(dataset) == 579
-    ribf = next(
-        dataset[i]["experiment"]
-        for i in range(len(dataset))
-        if dataset[i]["experiment"]["genotype"]["perturbations"][0][
-            "perturbed_gene_name"
-        ]
-        == "ribF"
-        and dataset[i]["experiment"]["environment"]["duration_hours"] == 3.5
-    )
-    assert ribf["phenotype"]["morphology"]["length"] == pytest.approx(3.879935423381602)
-    assert ribf["phenotype"]["morphology"]["width"] == pytest.approx(1.1278393902003834)
+    assert len(dataset) == 585
+    records = [dataset[i] for i in range(len(dataset))]
+    by_key = {
+        (
+            _knockdown_of(r)["strain_label"],
+            r["experiment"]["environment"]["duration_hours"],
+        ): r
+        for r in records
+    }
+    # one record per (Spacer.ID, condition): no row was merged into another
+    assert len(by_key) == 585
+    assert sum(1 for k in by_key if k[1] == 3.5) == 346
+    assert sum(1 for k in by_key if k[1] == 5.5) == 239
+
+    ribf = by_key[("ECK0026_ribF_36as", 3.5)]["experiment"]
+    assert ribf["phenotype"]["morphology"] == {
+        "length": 3.879935423381602,
+        "width": 1.1278393902003834,
+    }
+    assert ribf["phenotype"]["morphology_coefficient_of_variation"] == {
+        "length.CV": 0.319073749160878,
+        "width.CV": 0.131528752470983,
+    }
     assert ribf["phenotype"]["n_samples"] == 2135
     assert (
-        ribf["genotype"]["perturbations"][0]["systematic_gene_name"] == "BW25113_0025"
+        _knockdown_of(by_key[("ECK0026_ribF_36as", 3.5)])["systematic_gene_name"]
+        == "ribF"
     )
+
+    # the four labels no BW25113 locus carries are records under their released names
+    rfp = by_key[("rfp_124as", 3.5)]
+    assert _knockdown_of(rfp)["systematic_gene_name"] == "rfp"
+    assert rfp["experiment"]["phenotype"]["morphology"] == {
+        "length": 2.814300225275605,
+        "width": 1.0891718249313178,
+    }
+    assert rfp["experiment"]["phenotype"]["n_samples"] == 1936
+    c0614 = by_key[("G0-8907_C0614_5as", 5.5)]["experiment"]
+    assert c0614["phenotype"]["morphology"]["length"] == 2.51108988085224
+    assert c0614["phenotype"]["n_samples"] == 21378
+    assert ("G0-9385_sroE_14as", 3.5) in by_key
+    assert ("G0-8893_tpke11_6as", 5.5) in by_key
+
+    # the two induced degS guides are two records with their own values
+    degs = [by_key[("ECK3224_degS_26as", 5.5)], by_key[("ECK3224_degS_-6as", 5.5)]]
+    assert [d["experiment"]["phenotype"]["n_samples"] for d in degs] == [125, 2382]
+    assert len({_knockdown_of(d)["crispr"]["guide_sequence"] for d in degs}) == 2
+
+    # each condition's reference is the median over all of its released strains
+    uninduced_ref = by_key[("ECK0026_ribF_36as", 3.5)]["reference"]
+    assert uninduced_ref["phenotype_reference"]["morphology"] == {
+        "length": 2.9343178396361385,
+        "width": 1.0480465093197253,
+    }
+    assert uninduced_ref["phenotype_reference"]["n_samples"] == 346
+    induced_ref = by_key[("ECK0026_ribF_36as", 5.5)]["reference"]
+    assert induced_ref["phenotype_reference"]["morphology"] == {
+        "length": 2.58161397932591,
+        "width": 0.791095738221106,
+    }
+    assert induced_ref["phenotype_reference"]["n_samples"] == 239
+
     ledger = json.loads(
         (Path(tmp_path / "store") / "preprocess" / "dropped_records.json").read_text()
     )
-    assert ledger["kept_by_condition"] == {"uninduced": 342, "induced": 237}
-    assert ledger["rules"][0]["labels"] == ["C0614", "rfp", "sroE", "tpke11"]
+    assert ledger["released_rows"] == 585
+    assert ledger["kept_by_condition"] == {"uninduced": 346, "induced": 239}
+    assert ledger["dropped_records"] == 0

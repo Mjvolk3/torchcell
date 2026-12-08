@@ -1,6 +1,7 @@
-# Silvis 2021 CRISPRi cell shape: 579 MorphologyExperiment records, one per
+# Silvis 2021 CRISPRi cell shape: 585 MorphologyExperiment records, one per
 # (strain, induction condition). Each genotype carries one
-# CrisprInterferencePerturbation served as `perturbation`, with the record's
+# ReleasedIdentifierPerturbation (kind crispr_interference, keyed by the released
+# Gene symbol) served as `perturbation`, with the record's
 # CrisprConstruct (dCas9 plus the 20 nt Table S1 spacer), so the crispr-construct pair
 # is enabled. The induced records carry 1 mM IPTG as a SmallMoleculePerturbation on the
 # experiment environment, so the environment-perturbation pair is enabled; the

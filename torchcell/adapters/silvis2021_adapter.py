@@ -4,8 +4,9 @@
 # Test file: tests/torchcell/adapters/test_silvis2021_adapter.py
 """BioCypher adapter exposing the Silvis 2021 CRISPRi cell-shape screen.
 
-One record per strain-condition: a single ``CrisprInterferencePerturbation`` served as
-a ``perturbation`` node with its ``crispr construct`` (dCas9 plus the 20 nt Table S1
+One record per strain-condition: a single ``ReleasedIdentifierPerturbation`` (kind
+``crispr_interference``, keyed by the released ``Gene`` symbol) served as a
+``perturbation`` node with its ``crispr construct`` (dCas9 plus the 20 nt Table S1
 spacer), and the strain's four shape features as a
 ``bacterial morphology phenotype``. The induced condition adds 1 mM IPTG as a
 ``SmallMoleculePerturbation`` on the environment, so the environment-perturbation pair

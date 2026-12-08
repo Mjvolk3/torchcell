@@ -16,13 +16,16 @@ Table S3's shape measurements as ``MorphologyExperiment`` records against the
 RECORD = one STRAIN (one guide) imaged in one induction condition. The release is
 Table S3 (si7.xlsx), two sheets, one row per strain-condition:
 
-- GENOTYPE: a ``CrisprInterferencePerturbation`` on the ``ecoli_k12_bw25113_locus_tag``
-  namespace. The gene symbol is resolved to a BW25113 GenBank locus tag through
-  ``bacteria_common.reconcile_locus_tags``; the guide's 20 nt spacer (Table S1,
-  si1.xlsx) is inlined on the shared ``CrisprConstruct`` as ``guide_sequence`` with the
-  ``dCas9`` effector, so two guides to one gene are two strains. The CRISPRi construct
-  is in the cell in BOTH conditions; IPTG rides on the environment, not the genotype
-  (the same choice Rachwalski 2024 and Rapp 2026 make for their inducible knockdowns).
+- GENOTYPE: one ``ReleasedIdentifierPerturbation`` of kind ``crispr_interference``
+  under the BW25113 host namespace (``ecoli_k12_bw25113_locus_tag``). Its
+  ``systematic_gene_name`` and ``perturbed_gene_name`` are Table S3's ``Gene`` symbol
+  verbatim and its ``strain_label`` the row's ``Spacer.ID``; the loader reads no
+  annotation (the owner rule of 2026-10-12: the data is the data, the genome is a
+  separate layer joined downstream). The guide's 20 nt spacer (Table S1, si1.xlsx) is
+  inlined on the ``CrisprConstruct`` as ``guide_sequence`` with the ``dCas9`` effector,
+  so two guides to one gene are two strains. The CRISPRi construct is in the cell in
+  BOTH conditions; IPTG rides on the environment, not the genotype (the same choice
+  Rachwalski 2024 and Rapp 2026 make for their inducible knockdowns).
 - ENVIRONMENT: LB at 37 C, aerobic. The induced condition adds 1 mM IPTG as a
   ``SmallMoleculePerturbation`` and runs 5.5 h; the uninduced (basal) condition adds no
   inducer and runs 3.5 h. The two conditions also differ in plate format (uninduced
@@ -48,18 +51,11 @@ statistic of the cells that passed, so ``cells.passing.threshold`` is the replic
 count the phenotype carries. ``total.cells`` is not a field of the phenotype; it is kept
 per strain in ``preprocess/released_counts.json`` so no released number is lost.
 
-RECORDS DROPPED (genome gate, reported not defended). A bacterial perturbation leaf
-stores a locus tag of its declared namespace and nothing else, so a target label the
-pinned BW25113 assembly cannot place has no writable ``systematic_gene_name``. Four
-labels do not resolve (``C0614``, ``rfp``, ``sroE``, ``tpke11`` -- three small-RNA or
-non-gene labels and the rfp reporter cassette), dropping 4 of the 346 uninduced rows and
-2 of the 239 induced rows, 6 of 585 in all. This is a genome gate, which the 2026-10-12
-owner rule retires in principle ("the genome never gates a record"); it survives here
-only for want of a writable locus, and every dropped label is listed in
-``preprocess/dropped_records.json``.
-
-Arithmetic: 585 released rows (346 uninduced + 239 induced) - 6 unplaceable = 579
-records (342 uninduced + 237 induced).
+NO RECORD IS DROPPED. Every Table S3 row is a record: 585 released rows (346 uninduced
++ 239 induced) = 585 records. Four target labels have no single BW25113 locus
+(``C0614``, ``rfp``, ``sroE``, ``tpke11``: small-RNA or non-gene labels and the rfp
+reporter); they are stored under the released symbol like every other row, and the
+verifier's L4 genome-reference rows report them as findings, never as a gate.
 
 NOT LOADED HERE. Table S2 (si6.xlsx) releases pooled relative fitness and individually
 measured growth rate and lag time for the same library; those are fitness and
@@ -82,13 +78,11 @@ import json
 import logging
 import os
 import os.path as osp
-from collections import Counter
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, ClassVar
 
 import openpyxl
-import pandas as pd
 from pydantic import BaseModel, ConfigDict
 from tqdm import tqdm
 
@@ -109,8 +103,6 @@ from torchcell.datamodels.schema import (
     Concentration,
     ConcentrationUnit,
     CrisprConstruct,
-    CrisprInterferencePerturbation,
-    DerivedIdentifierMapping,
     DoseBasis,
     Environment,
     Experiment,
@@ -120,6 +112,8 @@ from torchcell.datamodels.schema import (
     MorphologyExperimentReference,
     MorphologyPhenotype,
     Publication,
+    ReleasedIdentifierPerturbation,
+    ReleasedKind,
     SampleUnit,
     SmallMoleculePerturbation,
     Temperature,
@@ -128,14 +122,11 @@ from torchcell.datasets.bacteria_common import (
     STRAIN_GENE_NAMESPACES,
     assembly_reference,
     bacterial_genome,
-    reconcile_locus_tags,
 )
 from torchcell.datasets.dataset_registry import register_dataset
 from torchcell.literature.manifest import Manifest
-from torchcell.sequence.genome.base import GeneNameStatus
 from torchcell.sequence.genome.ecoli.k12 import (
     EcoliK12BW25113Genome,
-    EcoliK12Genome,
     EcoliK12StrainName,
 )
 from torchcell.verification.report import Provenance, VerificationReport
@@ -194,17 +185,12 @@ TEMPERATURE_C = 37.0
 BW25113_STRAIN: EcoliK12StrainName = "BW25113"
 BW25113_NAMESPACE = STRAIN_GENE_NAMESPACES["BW25113"]
 
-#: At least this fraction of the distinct target symbols must place in BW25113. Measured
-#: fraction is 357/361 = 0.989; the threshold is set below it.
-MIN_RESOLVED_FRACTION = 0.95
-
 RELEASED_UNINDUCED = 346
 RELEASED_INDUCED = 239
 RELEASED_ROWS = RELEASED_UNINDUCED + RELEASED_INDUCED
 
-DROP_NOT_IN_ANNOTATION = "label_is_not_in_the_bw25113_annotation"
-DROP_MERGED_LOCUS = "label_is_a_fragment_of_a_merged_bw25113_locus"
-DROP_AMBIGUOUS = "label_is_ambiguous_in_bw25113"
+#: What ``systematic_gene_name`` is on every record, as the release writes it.
+IDENTIFIER_KIND = "gene symbol, as the Table S3 Gene column writes it"
 
 
 # --------------------------------------------------------------------------- #
@@ -445,83 +431,22 @@ def read_shape_rows(path: str | Path, sheet_name: str) -> list[ShapeRow]:
 
 
 # --------------------------------------------------------------------------- #
-# Resolving target symbols to BW25113 locus tags
-# --------------------------------------------------------------------------- #
-def canonical_symbol(genome: EcoliK12BW25113Genome, tag: str) -> str:
-    """The genome's own gene symbol for ``tag`` when it resolves back to ``tag``.
-
-    One spelling per locus, so a locus named two ways does not split into two graph
-    nodes. A locus with no symbol, or whose symbol resolves elsewhere, is named by its
-    tag; the released spelling is never lost, it rides on ``identifier_mapping``.
-    """
-    symbol = genome.genbank.loci[tag].symbol
-    if symbol is None:
-        return tag
-    return symbol if genome.resolve_gene_name(symbol).systematic_name == tag else tag
-
-
-class Resolution(BaseModel):
-    """Which target symbols can be written, and which rule removed the rest."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    locus_by_label: dict[str, str]
-    symbol_by_label: dict[str, str]
-    unwritable: dict[str, list[str]]
-
-
-def resolve_labels(labels: Sequence[str], genome: EcoliK12BW25113Genome) -> Resolution:
-    """Map each distinct target symbol to a BW25113 locus tag, attributing failures."""
-    distinct = sorted(set(labels))
-    stored, reconciliation = reconcile_locus_tags(
-        genome, pd.Series(distinct), label="silvis2021"
-    )
-    reconciliation.require_resolved(MIN_RESOLVED_FRACTION)
-    unwritable = {
-        DROP_NOT_IN_ANNOTATION: sorted(reconciliation.retired_kept),
-        DROP_MERGED_LOCUS: sorted(reconciliation.kept_on_collision),
-        DROP_AMBIGUOUS: sorted(reconciliation.ambiguous_kept),
-    }
-    removed = set().union(*unwritable.values())
-    locus_by_label = {
-        name: str(tag)
-        for name, tag in zip(distinct, stored.tolist(), strict=True)
-        if name not in removed
-    }
-    outside = sorted(
-        name
-        for name, tag in locus_by_label.items()
-        if genome.resolve_gene_name(tag).status
-        not in (GeneNameStatus.CURRENT, GeneNameStatus.NON_GENE_FEATURE)
-    )
-    if outside:
-        raise RuntimeError(
-            f"silvis2021: {len(outside)} kept tags are not loci of the pinned "
-            f"assembly: {outside[:10]}"
-        )
-    return Resolution(
-        locus_by_label=locus_by_label,
-        symbol_by_label={
-            name: canonical_symbol(genome, tag) for name, tag in locus_by_label.items()
-        },
-        unwritable=unwritable,
-    )
-
-
-# --------------------------------------------------------------------------- #
 # Records
 # --------------------------------------------------------------------------- #
-def knockdown(
-    row: ShapeRow, guide: LibraryGuide, locus_tag: str, symbol: str
-) -> CrisprInterferencePerturbation:
-    """The IPTG-inducible CRISPRi knockdown one strain carries, on its BW25113 locus."""
-    return CrisprInterferencePerturbation(
-        systematic_gene_name=locus_tag,
-        perturbed_gene_name=symbol,
+def knockdown(row: ShapeRow, guide: LibraryGuide) -> ReleasedIdentifierPerturbation:
+    """The IPTG-inducible CRISPRi knockdown one strain carries, under its released name.
+
+    The target is Table S3's ``Gene`` symbol verbatim and the strain label its
+    ``Spacer.ID``; no annotation is read, so a label with no BW25113 locus (``rfp``,
+    ``sroE``) is a record like any other.
+    """
+    return ReleasedIdentifierPerturbation(
+        systematic_gene_name=row.gene,
+        perturbed_gene_name=row.gene,
         gene_namespace=BW25113_NAMESPACE,
-        identifier_mapping=DerivedIdentifierMapping(
-            source_identifier=row.gene, route="gene_symbol"
-        ),
+        strain_label=row.spacer_id,
+        identifier_kind=IDENTIFIER_KIND,
+        released_kind=ReleasedKind.crispr_interference,
         crispr=CrisprConstruct(
             effector=EFFECTOR, guide_sequence=guide.spacer_sequence, n_guides=1
         ),
@@ -611,27 +536,25 @@ def manifest_sha256(manifest: Manifest, relpath: str) -> str:
 class MorphologySilvis2021Dataset(ExperimentDataset):
     """Silvis 2021 CRISPRi cell-shape profiles: one record per strain-condition.
 
-    One ``MorphologyExperiment`` per Table S3 row that places in BW25113: a robust
+    One ``MorphologyExperiment`` per released Table S3 row: a robust
     median length and width and a robust CV of each, against the ``silvis2021`` assay,
     for a strain at basal (uninduced) or full (1 mM IPTG) CRISPRi knockdown.
     """
 
     organism = Organism.ecoli
 
-    #: The strain whose genome the build entry points inject as ``ecoli_genome``.
+    #: The host every record is written against; the build pins its assembly by name.
     REFERENCE_STRAIN: ClassVar[EcoliK12StrainName] = "BW25113"
 
     def __init__(
         self,
         root: str = DATASET_ROOT_REL,
         io_workers: int = 0,
-        ecoli_genome: EcoliK12Genome | None = None,
         transform: Callable[..., Any] | None = None,
         pre_transform: Callable[..., Any] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Initialize the dataset; the BW25113 genome is injected or opened in process."""
-        self.ecoli_genome = ecoli_genome
+        """Initialize the dataset; the build reads no genome (the host is pinned by name)."""
         super().__init__(root, io_workers, transform, pre_transform, **kwargs)
 
     @property
@@ -670,20 +593,9 @@ class MorphologySilvis2021Dataset(ExperimentDataset):
             "Silvis 2021 Tables S3 + S1 linked into %s (sha256 verified)", self.raw_dir
         )
 
-    def _genome(self) -> EcoliK12BW25113Genome:
-        """The BW25113 genome, injected by a build or opened from its cache root."""
-        if self.ecoli_genome is None:  # a direct run; the build entry points inject it
-            self.ecoli_genome = bacterial_genome("ecoli", self.REFERENCE_STRAIN)
-        genome = self.ecoli_genome
-        if not isinstance(genome, EcoliK12BW25113Genome):
-            raise TypeError(
-                f"{self.name} needs the BW25113 genome, got {type(genome).__name__}"
-            )
-        return genome
-
     @post_process
     def process(self) -> None:
-        """Parse Table S3 into one morphology record per placeable strain-condition."""
+        """Parse Table S3 into one morphology record per released strain-condition."""
         verify_raw_files(
             self.raw_dir,
             {SHAPE_FILENAME: SHAPE_SHA256, LIBRARY_FILENAME: LIBRARY_SHA256},
@@ -693,10 +605,6 @@ class MorphologySilvis2021Dataset(ExperimentDataset):
         guides = read_library(library_path)
         sheets = {c.key: read_shape_rows(shape_path, c.sheet) for c in CONDITIONS}
         self._check_released_counts(sheets)
-        genome = self._genome()
-        resolution = resolve_labels(
-            [row.gene for rows in sheets.values() for row in rows], genome
-        )
         publication = Publication(doi=DOI, doi_url=f"https://doi.org/{DOI}")
 
         os.makedirs(self.preprocess_dir, exist_ok=True)
@@ -706,36 +614,22 @@ class MorphologySilvis2021Dataset(ExperimentDataset):
         )
         idx = 0
         stored: dict[str, int] = {}
-        dropped_labels: Counter[str] = Counter()
         with lmdb_env.begin(write=True) as txn, interned_env.begin(write=True) as itxn:
             for condition in CONDITIONS:
                 rows = sheets[condition.key]
-                placeable = [
-                    row for row in rows if row.gene in resolution.locus_by_label
-                ]
-                dropped_labels[condition.key] = len(rows) - len(placeable)
                 env = environment(condition)
                 reference = MorphologyExperimentReference(
                     dataset_name=self.name,
                     genome_reference=assembly_reference(self.REFERENCE_STRAIN),
                     environment_reference=env.model_copy(),
-                    phenotype_reference=reference_phenotype(placeable),
+                    phenotype_reference=reference_phenotype(rows),
                 )
-                stored[condition.key] = len(placeable)
-                for row in tqdm(placeable, desc=f"silvis2021-{condition.key}"):
-                    guide = guides[row.spacer_id]
-                    locus_tag = resolution.locus_by_label[row.gene]
+                stored[condition.key] = len(rows)
+                for row in tqdm(rows, desc=f"silvis2021-{condition.key}"):
                     experiment = MorphologyExperiment(
                         dataset_name=self.name,
                         genotype=Genotype(
-                            perturbations=[
-                                knockdown(
-                                    row,
-                                    guide,
-                                    locus_tag,
-                                    resolution.symbol_by_label[row.gene],
-                                )
-                            ]
+                            perturbations=[knockdown(row, guides[row.spacer_id])]
                         ),
                         environment=env,
                         phenotype=morphology_phenotype(row),
@@ -748,12 +642,13 @@ class MorphologySilvis2021Dataset(ExperimentDataset):
         lmdb_env.close()
         interned_env.close()
 
-        self._write_reports(sheets, resolution, stored, idx)
+        if idx != RELEASED_ROWS:
+            raise RuntimeError(f"wrote {idx} records of {RELEASED_ROWS} released rows")
+        self._write_reports(sheets, stored, idx)
         log.info(
-            "Silvis2021 morphology: wrote %d records of %d released rows; dropped %s",
+            "Silvis2021 morphology: wrote %d records of %d released rows",
             idx,
             RELEASED_ROWS,
-            resolution.unwritable,
         )
 
     @staticmethod
@@ -773,12 +668,10 @@ class MorphologySilvis2021Dataset(ExperimentDataset):
     def _write_reports(
         self,
         sheets: dict[str, list[ShapeRow]],
-        resolution: Resolution,
         stored: dict[str, int],
         kept_records: int,
     ) -> None:
-        """Write the drop ledger and the per-strain released cell counts."""
-        dropped = sum(len(v) for v in resolution.unwritable.values())
+        """Write the record accounting and the per-strain released cell counts."""
         out = Path(self.preprocess_dir)
         out.mkdir(parents=True, exist_ok=True)
         (out / "dropped_records.json").write_text(
@@ -791,29 +684,8 @@ class MorphologySilvis2021Dataset(ExperimentDataset):
                     },
                     "kept_records": kept_records,
                     "kept_by_condition": stored,
-                    "rules": [
-                        {
-                            "rule": DROP_NOT_IN_ANNOTATION,
-                            "scope": "target_symbol",
-                            "description": "a target the pinned BW25113 assembly cannot "
-                            "place has no writable locus tag (a genome gate)",
-                            "labels": resolution.unwritable[DROP_NOT_IN_ANNOTATION],
-                        },
-                        {
-                            "rule": DROP_MERGED_LOCUS,
-                            "scope": "target_symbol",
-                            "description": "two released labels on one BW25113 locus",
-                            "labels": resolution.unwritable[DROP_MERGED_LOCUS],
-                        },
-                        {
-                            "rule": DROP_AMBIGUOUS,
-                            "scope": "target_symbol",
-                            "description": "a released label matching more than one "
-                            "BW25113 locus",
-                            "labels": resolution.unwritable[DROP_AMBIGUOUS],
-                        },
-                    ],
-                    "dropped_target_symbols": dropped,
+                    "rules": [],
+                    "dropped_records": RELEASED_ROWS - kept_records,
                 },
                 indent=2,
             )
@@ -865,9 +737,8 @@ class MorphologySilvis2021Dataset(ExperimentDataset):
 # --------------------------------------------------------------------------- #
 # Verification
 # --------------------------------------------------------------------------- #
-#: Records the real build stores: 585 released rows less the 6 whose target label has
-#: no writable BW25113 locus (342 uninduced + 237 induced).
-EXPECTED_RECORDS = 579
+#: Records the real build stores: every released row (346 uninduced + 239 induced).
+EXPECTED_RECORDS = RELEASED_ROWS
 
 #: Table S3 releases all four shape columns for every row (a partial row is refused by
 #: :func:`read_shape_rows`), so every stored record carries every assay symbol.
@@ -909,8 +780,8 @@ def verify_build(
             method="Table S3 sheets 'Uninduced shape' and 'Induced shape', the four "
             "shape columns (length, width, length.CV, width.CV), joined on Spacer.ID "
             "to Table S1 for the guide spacer and library position; one "
-            "MorphologyExperiment per released strain-condition row whose target "
-            "label places in BW25113, against the silvis2021 assay vocabulary, "
+            "MorphologyExperiment per released strain-condition row, keyed by the "
+            "released Gene symbol, against the silvis2021 assay vocabulary, "
             "n_samples = that strain's cells.passing.threshold",
             page=f"Table S3 ({SHAPE_FILENAME})",
         ),

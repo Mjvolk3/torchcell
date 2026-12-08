@@ -385,14 +385,7 @@ def _genotype_signature(
         # ``GeneAdditionPerturbation.variant`` ('G1A,U2G'). Appended only when stated,
         # so it can only split a group and every other key is unchanged. The same key
         # splits a deep mutational scan of one plasmid-borne gene (Mavor 2016: 'G75E'
-        # and 'Q2STOP' of ubiquitin).
-        if p.get("variant") is not None:
-            ident = ident + (str(p["variant"]),)
-        # A deep mutational scan is an allelic series carried on an addition: every
-        # strain adds the same gene on the same plasmid and differs only in the
-        # released amino-acid statement (Flynn 2020 Hsp90: ``A2W`` and ``A2Y``), which
-        # the addition leaves hold in ``variant``. Absent or None on every other
-        # record, so their keys are unchanged; a field here can only split a group.
+        # and 'Q2STOP' of ubiquitin; Flynn 2020 Hsp90: ``A2W`` and ``A2Y``).
         if p.get("variant") is not None:
             ident = ident + (str(p["variant"]),)
         return ident

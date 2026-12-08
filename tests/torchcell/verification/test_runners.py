@@ -24,7 +24,7 @@ Derived expectations: LMDB iterates keys in byte order, so eleven records writte
 ``"0"``..``"10"`` come back as 0, 1, 10, 2, ..., 9. An expression L4 with reference universe
 {A, B, C} and other universe {A, B, C, D} has ``n_overlap`` 4 and one disagreement,
 ``{"entity": "D", "a": 0.0, "b": 1.0, "diff": 1.0}``. A gene containment of {A, B, D} in
-Ohya's {A, B, C} is 2/3 = 0.667 against the 0.90 floor. ``run_all`` calls twenty-five family
+Ohya's {A, B, C} is 2/3 = 0.667 against the 0.90 floor. ``run_all`` calls twenty-six family
 runners in a fixed order (``RUN_ALL_ORDER``, which is the list this module stubs) and
 evaluates every one before combining with ``and``.
 
@@ -182,6 +182,8 @@ RUN_ALL_ORDER = [
     # Hale 2024: a CRISPRi guide on a segregant background.
     "run_segregant_perturbation",
     "run_product_titer",
+    # Farasat 2014: the specific-productivity family, after the titers.
+    "run_specific_productivity",
     "run_bacterial_protein_abundance",
     "run_bacterial_metabolite",
     # #770: the protein fold-change family.
@@ -3048,6 +3050,7 @@ def test_each_bioproduction_registry_is_paired_with_its_own_measured_set() -> No
                 runners.BACTERIAL_METABOLITE_DATASETS,
                 runners.BACTERIAL_PROTEIN_FOLD_CHANGE_DATASETS,
                 runners.BACTERIAL_GRADED_ESSENTIALITY_DATASETS,
+                runners.SPECIFIC_PRODUCTIVITY_DATASETS,
             ],
             strict=True,
         )
@@ -3065,6 +3068,8 @@ def test_each_bioproduction_registry_is_paired_with_its_own_measured_set() -> No
             "protein_and_perturbed_locus_containment_assembly",
         ),
         # #909: the graded essentiality family, a family of its own
+        (True, runners.host_perturbed_gene_set, "perturbed_gene_containment_assembly"),
+        # Farasat 2014: the specific-productivity family
         (True, runners.host_perturbed_gene_set, "perturbed_gene_containment_assembly"),
     ]
 

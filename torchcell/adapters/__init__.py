@@ -140,6 +140,9 @@ from .fang2025_adapter import (
     CrispriGuideFfaEnrichmentFang2025Adapter as CrispriGuideFfaEnrichmentFang2025Adapter,
 )
 from .fang2025_titer_adapter import FfaTiterFang2025Adapter as FfaTiterFang2025Adapter
+from .farasat2014_adapter import (
+    NeurosporeneProductivityFarasat2014Adapter as NeurosporeneProductivityFarasat2014Adapter,
+)
 from .fitness_browser_ecoli_adapter import (
     RbTnseqFitnessBrowserEcoliAdapter as RbTnseqFitnessBrowserEcoliAdapter,
 )
@@ -619,6 +622,7 @@ ecoli_adapters = [
     "CrispriGuideFitnessWang2018Adapter",
     "CrispriGeneFitnessWang2018Adapter",
     "EnvChemgenWang2024Adapter",
+    "NeurosporeneProductivityFarasat2014Adapter",
 ]
 
 pputida_adapters = [

@@ -298,6 +298,9 @@ from .fang2025 import (
     CrispriGuideFfaEnrichmentFang2025Dataset as CrispriGuideFfaEnrichmentFang2025Dataset,
 )
 from .fang2025 import FfaTiterFang2025Dataset as FfaTiterFang2025Dataset
+from .farasat2014 import (
+    NeurosporeneProductivityFarasat2014Dataset as NeurosporeneProductivityFarasat2014Dataset,
+)
 from .fitness_browser_ecoli import (
     FitnessBrowserEcoliDataset as FitnessBrowserEcoliDataset,
 )

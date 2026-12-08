@@ -93,6 +93,7 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.ProteinFoldChangePhenotype: "protein fold change phenotype",
     s.EnvironmentResponsePhenotype: "environment response phenotype",
     s.ProductTiterPhenotype: "product titer phenotype",
+    s.SpecificProductivityPhenotype: "specific productivity phenotype",
     s.PromoterActivityPhenotype: "promoter activity phenotype",
     s.ProteinTurnoverPhenotype: "protein turnover phenotype",
     s.ProteinSynthesisRatePhenotype: "protein synthesis rate phenotype",

@@ -4947,6 +4947,59 @@ BACTERIAL_GRADED_ESSENTIALITY_DATASETS: dict[str, dict[str, Any]] = {
 # --- end #909 ---------------------------------------------------------------- #
 
 
+# --- begin Farasat 2014: the specific-productivity family ---------------------- #
+def _verify_farasat_specific_productivity(
+    dataset_root: str, data_root: str
+) -> VerificationReport:
+    """Farasat 2014 neurosporene specific productivities: the family L0-L3 gate."""
+    from torchcell.datamodels.schema import SpecificProductivityUnit
+    from torchcell.datasets.ecoli import farasat2014
+    from torchcell.verification.specific_productivity import (
+        verify_specific_productivity_dataset,
+    )
+
+    records = load_records(dataset_root)
+    s7 = farasat2014.TABLES[0]
+    return verify_specific_productivity_dataset(
+        records,
+        dataset_name=(farasat2014.NeurosporeneProductivityFarasat2014Dataset.__name__),
+        provenance=Provenance(
+            source_uri=f"$DATA_ROOT/{farasat2014.RAW_DIR_REL}/{s7.filename}",
+            citation_key=farasat2014.CITATION_KEY,
+            sha256=s7.sha256,
+            method=(
+                "neurosporene specific productivity (ug/gDCW/h) by hot acetone "
+                "extraction and A470 spectrophotometry; one "
+                "SpecificProductivityExperiment per released crtEBI RBS-library "
+                "variant across Supplementary Tables S7 (73), S9 (19) and S11 (28)"
+            ),
+            page="Mol Syst Biol 10:731; Supplementary Tables S7, S9, S11",
+        ),
+        expected_count=farasat2014.EXPECTED_RECORDS,
+        productivity_unit=SpecificProductivityUnit.ug_per_gdcw_per_h.value,
+        productivity_unit_detail=(
+            "a biomass-specific rate is ug of neurosporene per gDCW per hour"
+        ),
+        se_tol=1e-6,
+        pathway_gene_counts=(len(farasat2014.PATHWAY_GENES),),
+        product_names=(farasat2014.product_compound().name,),
+    )
+
+
+#: Every landed ``SpecificProductivityExperiment`` dataset. A biomass-specific product
+#: formation rate is a different physical quantity from a titer, so its own family and
+#: its own L0-L3 gate (``torchcell.verification.specific_productivity``); the family L4
+#: is the bioproduction families' perturbed-gene containment, which an all-heterologous
+#: pathway satisfies with an empty host-locus set.
+SPECIFIC_PRODUCTIVITY_DATASETS: dict[str, dict[str, Any]] = {
+    "neurosporene_productivity_farasat2014": {
+        "root": "data/torchcell/neurosporene_productivity_farasat2014",
+        "verify": _verify_farasat_specific_productivity,
+    }
+}
+# --- end Farasat 2014 -------------------------------------------------------- #
+
+
 def host_perturbed_gene_set(records: Sequence[Mapping[str, Any]]) -> set[str]:
     """Every perturbed identifier a dataset's records assert is a locus of their host.
 
@@ -5087,6 +5140,11 @@ def _bacterial_families() -> tuple[_BacterialFamily, ...]:
             host_perturbed_gene_set,
             "perturbed_gene_containment_assembly",
         ),
+        _BacterialFamily(
+            SPECIFIC_PRODUCTIVITY_DATASETS,
+            host_perturbed_gene_set,
+            "perturbed_gene_containment_assembly",
+        ),
     )
 
 
@@ -5137,6 +5195,16 @@ def run_product_titer(data_root: str) -> bool:
     """Verify every product-titer dataset (L0-L4) and write reports. True if all pass."""
     return _run_bacterial_family(
         PRODUCT_TITER_DATASETS,
+        data_root,
+        measured_set=host_perturbed_gene_set,
+        l4_name="perturbed_gene_containment_assembly",
+    )
+
+
+def run_specific_productivity(data_root: str) -> bool:
+    """Verify every specific-productivity dataset (L0-L4) and write reports. All pass."""
+    return _run_bacterial_family(
+        SPECIFIC_PRODUCTIVITY_DATASETS,
         data_root,
         measured_set=host_perturbed_gene_set,
         l4_name="perturbed_gene_containment_assembly",
@@ -5353,6 +5421,7 @@ def run_all(data_root: str) -> bool:
     pseudobulk_umi_ok = run_pseudobulk_umi_count(data_root)
     segregant_perturbation_ok = run_segregant_perturbation(data_root)
     titer_ok = run_product_titer(data_root)
+    specific_productivity_ok = run_specific_productivity(data_root)
     bacterial_protein_ok = run_bacterial_protein_abundance(data_root)
     bacterial_metabolite_ok = run_bacterial_metabolite(data_root)
     bacterial_fold_change_ok = run_bacterial_protein_fold_change(data_root)
@@ -5382,6 +5451,7 @@ def run_all(data_root: str) -> bool:
         and pseudobulk_umi_ok
         and segregant_perturbation_ok
         and titer_ok
+        and specific_productivity_ok
         and bacterial_protein_ok
         and bacterial_metabolite_ok
         and bacterial_fold_change_ok

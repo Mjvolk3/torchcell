@@ -204,7 +204,8 @@ def test_real_schema_compact_table(
         "abundance phenotype, protein fold change phenotype, protein synthesis rate "
         "phenotype, protein turnover phenotype, pseudobulk expression phenotype, "
         "rnaseq expression "
-        "phenotype, single cell expression phenotype, synthetic lethality phenotype, "
+        "phenotype, single cell expression phenotype, specific productivity "
+        "phenotype, synthetic lethality phenotype, "
         "synthetic rescue phenotype, visual score phenotype",
         f"{'✓ auto-mapped':25} → dataset, genome, genotype, publication",
         f"{'coexists with':25} → experiment reference of",
@@ -217,7 +218,7 @@ def test_real_schema_compact_table(
         f"{'participates in':25} → environment member of, genome member of, "
         "genotype member of, phenotype member of",
     ]
-    assert "Nodes:    45/49 explicit + 4 auto-mapped = 49/49 total" in lines
+    assert "Nodes:    46/50 explicit + 4 auto-mapped = 50/50 total" in lines
     assert "Edges:    15/15 mapped to 6 Biolink concepts" in lines
     assert "Total:    13 unique Biolink concepts used" in lines
     assert "✓ 4 nodes auto-mapped by name matching" in lines
@@ -251,7 +252,7 @@ def test_compact_headers_count_the_schema(
 
     small = tmp_path / "schema.yaml"
     small.write_text(yaml.safe_dump(SCHEMA))
-    for path, n_nodes, n_edges in ((REAL_SCHEMA, 49, 15), (small, 3, 2)):
+    for path, n_nodes, n_edges in ((REAL_SCHEMA, 50, 15), (small, 3, 2)):
         print_schema_mappings(str(path), compact=True)
         lines = _lines(capsys.readouterr().out)
         assert f"📦 NODES ({n_nodes} total)" in lines

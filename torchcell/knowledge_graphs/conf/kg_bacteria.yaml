@@ -159,4 +159,5 @@ datasets:
   - ProteomeBrunk2016Dataset
   - BiofuelTiterBrunk2016Dataset
   - EnvChemgenNichols2011Dataset
+  - NeurosporeneProductivityFarasat2014Dataset
   - PhosphositeIntensityPotel2018Dataset

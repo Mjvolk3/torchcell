@@ -368,6 +368,10 @@ class CellAdapter:
             ),
             ("product titer phenotype (chunked)", self._product_titer_phenotype_node),
             (
+                "specific productivity phenotype (chunked)",
+                self._specific_productivity_phenotype_node,
+            ),
+            (
                 "protein turnover phenotype (chunked)",
                 self._protein_turnover_phenotype_node,
             ),
@@ -498,6 +502,10 @@ class CellAdapter:
             (
                 "product titer phenotype reference",
                 self._get_product_titer_phenotype_reference_nodes,
+            ),
+            (
+                "specific productivity phenotype reference",
+                self._get_specific_productivity_phenotype_reference_nodes,
             ),
             (
                 "protein turnover phenotype reference",
@@ -2863,6 +2871,73 @@ class CellAdapter:
                 )
             )
         return nodes
+
+    # --- begin Farasat 2014: the specific-productivity family ---
+    @staticmethod
+    def _specific_productivity_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``SpecificProductivityPhenotype`` (either side)."""
+        unit = phenotype.specific_productivity_unit
+        uncertainty_type = phenotype.specific_productivity_uncertainty_type
+        sample_unit = phenotype.sample_unit
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "product": json.dumps(phenotype.product.model_dump()),
+            "specific_productivity": phenotype.specific_productivity,
+            "specific_productivity_unit": str(unit.value),
+            "specific_productivity_se": phenotype.specific_productivity_se,
+            "specific_productivity_uncertainty": (
+                phenotype.specific_productivity_uncertainty
+            ),
+            "specific_productivity_uncertainty_type": (
+                str(uncertainty_type.value) if uncertainty_type is not None else None
+            ),
+            "n_samples": phenotype.n_samples,
+            "sample_unit": str(sample_unit.value) if sample_unit is not None else None,
+            "replicate_id": phenotype.replicate_id,
+            "quantification_method": phenotype.quantification_method,
+        }
+
+    @data_chunker
+    def _specific_productivity_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="specific productivity phenotype",
+            properties=self._specific_productivity_properties(phenotype),
+        )
+
+    def _get_specific_productivity_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="specific productivity phenotype",
+                    node_label="specific productivity phenotype",
+                    properties=self._specific_productivity_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end Farasat 2014 ---
 
     # --- begin #770: the protein fold-change family ---
     @staticmethod

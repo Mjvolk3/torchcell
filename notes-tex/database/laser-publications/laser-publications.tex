@@ -20,9 +20,12 @@
 \usepackage{pdflscape}
 \usepackage{colortbl}
 
-%% Row shade of the full lists: the papers of the ranked tables. The yellow fill
-%% of the repo palette (PLOT_PALETTE_FILL).
+%% Row shades. Yellow marks a paper of the ranked tables in the full lists (the
+%% yellow fill of the repo palette, PLOT_PALETTE_FILL); every second row of every
+%% long table is one step darker so a row can be followed across the page.
 \definecolor{laserhl}{HTML}{FFF2CC}
+\definecolor{laserhlalt}{HTML}{FFE699}
+\definecolor{laserband}{HTML}{EFEFEF}
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 

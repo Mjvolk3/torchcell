@@ -258,13 +258,20 @@ COLUMN_NOTE = (
 )
 
 
+def row_shade(number: int, highlighted: bool) -> str:
+    """Even rows are shaded so the eye can hold a row; a highlight keeps its hue."""
+    if highlighted:
+        return r"\rowcolor{laserhl}" if number % 2 else r"\rowcolor{laserhlalt}"
+    return "" if number % 2 else r"\rowcolor{laserband}"
+
+
 def paper_rows(df: pd.DataFrame, designs: str, shade: bool = False) -> list[str]:
     """One row per paper; with `shade`, the papers of the ranked table are shaded."""
     rows = []
     for number, (_, r) in enumerate(df.iterrows(), 1):
         in_ranked = not r.pooled_method and r.strains_built >= ARRAYED_MIN_STRAINS
         rows.append(
-            (r"\rowcolor{laserhl}" if shade and in_ranked else "")
+            row_shade(number, shade and in_ranked)
             + f"{number} & {citation_tex(r)} & {links_tex(r)} & "
             f"{tex_escape(r.products)} & {tex_escape(r.methods)} & "
             f"{r.strains_built:,} & {r[designs]} & {r.mutations} \\\\"
@@ -429,9 +436,10 @@ def main() -> None:
                 PAPER_HEADER,
                 8,
                 f"Every {shown} paper in LASER, most strains built first. Papers "
-                "with the same count are ordered by year. A shaded row is a paper of "
+                "with the same count are ordered by year. A yellow row is a paper of "
                 rf"Table~\ref{{tab:{key}}}: {ARRAYED_MIN_STRAINS} strains or more and no "
-                "pooled-method tag." + COLUMN_NOTE,
+                "pooled-method tag. Every second row is shaded darker to mark the rows."
+                + COLUMN_NOTE,
                 f"tab:{key}-all",
                 paper_rows(ranked(sub), designs, shade=True),
             ),
@@ -444,7 +452,8 @@ def main() -> None:
             shown for name, shown, _ in ORGANISMS.values() if name in r.organism
         )
         rows.append(
-            f"{number} & {citation_tex(r)} & {links_tex(r)} & {host} & "
+            row_shade(number, False)
+            + f"{number} & {citation_tex(r)} & {links_tex(r)} & {host} & "
             f"{tex_escape(r.products)} & {tex_escape(r.methods)} & "
             f"{r.strains_built:,} \\\\"
         )

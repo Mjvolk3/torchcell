@@ -1530,6 +1530,9 @@ def verify_build(
     from torchcell.verification.mrna_turnover import verify_mrna_turnover_dataset
     from torchcell.verification.runners import load_records
 
+    stores = (osp.basename(DATASET_ROOT), osp.basename(CONTRAST_DATASET_ROOT))
+    if osp.basename(osp.normpath(dataset_root)) not in stores:
+        raise ValueError(f"{dataset_root} is not a Sun 2013 store ({stores})")
     records = load_records(dataset_root)
     contrast = records[0]["experiment"]["experiment_type"] == CONTRAST_EXPERIMENT_TYPE
     raw_dir = osp.join(dataset_root, "raw")

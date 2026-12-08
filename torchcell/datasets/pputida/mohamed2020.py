@@ -75,12 +75,11 @@ WHAT IS NOT STORED, WITH COUNTS.
   over lineages that are themselves records.
 
 TABLE S1'S INITIAL RATE IS ONE NUMBER PER CONDITION. The cell reads ``0.12 ±0.01`` and
-spans the six lineages of a condition. Neither the caption text in ``si/si2.md`` nor the
-Methods says what the ``±`` is or how many cultures it summarizes, and the table image
-shows a further caption line the OCR text does not carry, so the uncertainty, its type
-and ``n_samples`` are ``deferred_pending_source_review`` gaps that name ``si/si2.pdf``.
-The same lost line is where the ``*`` on "Final growth rate with ending conc." would be
-explained.
+spans the six lineages of a condition. Neither the caption nor the Methods says what the
+``±`` is or how many cultures it summarizes. Page 2 of ``si/si2.pdf`` prints the same
+caption the OCR text carries, ending at "glucose ALE", and no footnote: the ``*`` on
+"Final growth rate with ending conc." is explained nowhere either. So the uncertainty,
+its type and ``n_samples`` are ``not_reported_by_primary`` gaps.
 
 REFERENCES. ``growth_rate`` is an absolute readout, so a reference states wild-type
 KT2440's own rate in the record's condition. That is the record itself for the four
@@ -423,6 +422,9 @@ SOURCED_VALUES: dict[str, SourcedValue] = {
         "30 mL test tubes, 15 mL, 30 C, biological duplicates",
         "at a 1:100 dilution in 30 mL test tubes with biological duplicates and "
         "incubated at 30 °C with aeration provided by a magnetic stir bar",
+    ),
+    "n_fig2": _paper(
+        2, "Error bars represent the absolute difference between biological duplicates."
     ),
     "n_fig4": _paper(
         2, "Error bars represent the absolute difference of two biological replicates."
@@ -1242,15 +1244,15 @@ LINEAGE_GAPS: tuple[ProvenanceGap, ...] = tuple(
 )
 _INITIAL_NOTE = (
     "Table S1 prints one initial rate per condition as 'mean ± spread' across the rows "
-    "of its lineages; the caption text in si/si2.md ends mid caption and neither it nor "
-    "the Methods says what the ± is or how many cultures it summarizes"
+    "of its lineages; neither the caption (page 2 of si/si2.pdf prints the same caption "
+    "as si/si2.md, ending at 'glucose ALE', and no footnote) nor the Methods says what "
+    "the ± is or how many cultures it summarizes"
 )
 INITIAL_GAPS: tuple[ProvenanceGap, ...] = tuple(
     ProvenanceGap(
         field=field,
-        reason=ProvenanceGapReason.deferred_pending_source_review,
-        looked_in=_SI_PROVENANCE,
-        resolve_with=_SI_PDF_PROVENANCE,
+        reason=ProvenanceGapReason.not_reported_by_primary,
+        looked_in=_SI_PDF_PROVENANCE,
         note=_INITIAL_NOTE,
     )
     for field in (
@@ -1343,7 +1345,7 @@ class RelativeRate(BaseModel):
     value: float
     source: str
     assay: str
-    n_source: str | None
+    n_source: str
 
 
 def _pick(source: str, index: int | None) -> float:
@@ -1352,8 +1354,7 @@ def _pick(source: str, index: int | None) -> float:
 
 
 #: The ten stored ratios, in the order the Results state them. ``n_source`` is the
-#: sourced replicate count of the figure the sentence cites (Fig. 2: the Methods'
-#: "biological duplicates").
+#: sourced replicate count of the figure the sentence cites, from that figure's caption.
 RELATIVE_RATES: tuple[RelativeRate, ...] = (
     RelativeRate(
         strain="TALE#31",
@@ -1363,7 +1364,7 @@ RELATIVE_RATES: tuple[RelativeRate, ...] = (
         value=_pick("fig2a", 0),
         source="fig2a",
         assay="assay_test_tube",
-        n_source=None,
+        n_source="n_fig2",
     ),
     RelativeRate(
         strain="TALE#19",
@@ -1373,7 +1374,7 @@ RELATIVE_RATES: tuple[RelativeRate, ...] = (
         value=_pick("fig2a", 1),
         source="fig2a",
         assay="assay_test_tube",
-        n_source=None,
+        n_source="n_fig2",
     ),
     *(
         RelativeRate(
@@ -1772,9 +1773,7 @@ class RelativeGrowthRateMohamed2020Dataset(_Mohamed2020Dataset):
         records: list[Record] = []
         rows: list[dict[str, Any]] = []
         for rate in RELATIVE_RATES:
-            n_samples = (
-                2 if rate.n_source is None else SOURCED_VALUES[rate.n_source].value
-            )
+            n_samples = int(SOURCED_VALUES[rate.n_source].value)
             genotype = (
                 deletion_genotype(rate.strain)
                 if rate.ale_number is None

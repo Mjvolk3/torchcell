@@ -704,7 +704,7 @@ def test_a_mixture_splits_its_total_by_equal_mass() -> None:
 
 
 def test_the_phenotypes_state_what_is_released_and_gap_the_rest() -> None:
-    """A final rate is n = 1; the initial rate's spread and n are deferred gaps."""
+    """A final rate is n = 1; the initial rate's spread and n are not reported."""
     lineage = m20.parse_table_s1(si_text()).lineages[1]
     final = m20.final_phenotype(lineage)
     assert final.measurement_type is MeasurementType.growth_rate
@@ -714,7 +714,11 @@ def test_the_phenotypes_state_what_is_released_and_gap_the_rest() -> None:
     assert (initial.environment_response, initial.n_samples) == (0.12, None)
     assert initial.environment_response_uncertainty is None
     assert {gap.reason.value for gap in initial.provenance_gaps} == {
-        "deferred_pending_source_review"
+        "not_reported_by_primary"
+    }
+    assert {gap.resolve_with for gap in initial.provenance_gaps} == {None}
+    assert {gap.looked_in.source_uri for gap in initial.provenance_gaps} == {  # type: ignore[union-attr]
+        "si/si2.pdf"
     }
     assert sorted(gap.field for gap in initial.provenance_gaps) == [
         "environment_response_uncertainty",
@@ -747,6 +751,13 @@ def test_the_ten_stated_ratios_are_the_values_of_their_sentences() -> None:
     ]
     for rate in m20.RELATIVE_RATES:
         assert m20.SOURCED_VALUES[rate.source].provenance.source_uri == "paper.md"
+    assert [
+        (rate.n_source, m20.SOURCED_VALUES[rate.n_source].value)
+        for rate in m20.RELATIVE_RATES
+    ] == [("n_fig2", 2)] * 2 + [("n_fig4", 2)] * 5 + [("n_fig5", 3)] * 3
+    assert m20.SOURCED_VALUES["n_fig2"].quote == (
+        "Error bars represent the absolute difference between biological duplicates."
+    )
 
 
 def test_six_stated_numbers_are_held_out_with_their_rule() -> None:

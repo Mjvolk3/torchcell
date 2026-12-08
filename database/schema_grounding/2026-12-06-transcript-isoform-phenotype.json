@@ -1,0 +1,4241 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-pelechano2013",
+  "schema_change_records": [
+    "2026-12-06-transcript-isoform-phenotype.json"
+  ],
+  "base_commit": "83fe0f02c0960c960cc1498499efe65b6d26d8b2",
+  "main_commit": "83fe0f02c0960c960cc1498499efe65b6d26d8b2",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "fc928858-c2f2-4d04-a77b-0aeab133059b"
+  ],
+  "written_at": "2026-12-08T18:50:30+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains TranscriptIsoformPhenotype",
+    "binding ExperimentType changed; gains TranscriptIsoformExperiment",
+    "binding ExperimentReferenceType changed; gains TranscriptIsoformExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains TranscriptIsoformExperiment, transcript_isoform",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains TranscriptIsoformExperimentReference, transcript_isoform"
+  ],
+  "symbols": [
+    {
+      "symbol": "TranscriptIsoformSetKind",
+      "kind": "enum",
+      "definition_sha256": "a755cc07904b9df4b48df38b41a87b804c638646e21ea102576ed7ead91d6eb1",
+      "present": true,
+      "family": [
+        "TranscriptIsoformSetKind"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "NucleosomeMapKind",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": false,
+          "score": {
+            "total": 0.1544,
+            "fields": 0.3179,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.1727
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformSetKind|NucleosomeMapKind|same|unique",
+              "category": "same",
+              "name": "unique",
+              "new": "'unique'",
+              "neighbor": "'unique'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|NucleosomeMapKind|only_new|major",
+              "category": "only_new",
+              "name": "major",
+              "new": "'major'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|NucleosomeMapKind|only_neighbor|redundant",
+              "category": "only_neighbor",
+              "name": "redundant",
+              "new": "",
+              "neighbor": "'redundant'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssemblySet",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": false,
+          "score": {
+            "total": 0.0611,
+            "fields": 0.0,
+            "names": 0.2445,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformSetKind|AssemblySet|only_new|unique",
+              "category": "only_new",
+              "name": "unique",
+              "new": "'unique'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|AssemblySet|only_new|major",
+              "category": "only_new",
+              "name": "major",
+              "new": "'major'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|AssemblySet|only_neighbor|ecoli_K12_MG1655_ASM584v2",
+              "category": "only_neighbor",
+              "name": "ecoli_K12_MG1655_ASM584v2",
+              "new": "",
+              "neighbor": "'ecoli_K12_MG1655_ASM584v2'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|AssemblySet|only_neighbor|ecoli_K12_BW25113_ASM75055v1",
+              "category": "only_neighbor",
+              "name": "ecoli_K12_BW25113_ASM75055v1",
+              "new": "",
+              "neighbor": "'ecoli_K12_BW25113_ASM75055v1'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|AssemblySet|only_neighbor|pputida_KT2440_ASM756v2",
+              "category": "only_neighbor",
+              "name": "pputida_KT2440_ASM756v2",
+              "new": "",
+              "neighbor": "'pputida_KT2440_ASM756v2'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|AssemblySet|only_neighbor|ecoli_B_REL606_ASM1798v1",
+              "category": "only_neighbor",
+              "name": "ecoli_B_REL606_ASM1798v1",
+              "new": "",
+              "neighbor": "'ecoli_B_REL606_ASM1798v1'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|AssemblySet|only_neighbor|ecoli_K12_W3110_ASM1024v1",
+              "category": "only_neighbor",
+              "name": "ecoli_K12_W3110_ASM1024v1",
+              "new": "",
+              "neighbor": "'ecoli_K12_W3110_ASM1024v1'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|AssemblySet|only_neighbor|sgd_S288C_R64-4-1_20230830",
+              "category": "only_neighbor",
+              "name": "sgd_S288C_R64-4-1_20230830",
+              "new": "",
+              "neighbor": "'sgd_S288C_R64-4-1_20230830'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|AssemblySet|only_neighbor|scerevisiae_CENPK113-7D_ASM257140v2",
+              "category": "only_neighbor",
+              "name": "scerevisiae_CENPK113-7D_ASM257140v2",
+              "new": "",
+              "neighbor": "'scerevisiae_CENPK113-7D_ASM257140v2'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BacterialAssemblySet",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": false,
+          "score": {
+            "total": 0.0485,
+            "fields": 0.0,
+            "names": 0.194,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformSetKind|BacterialAssemblySet|only_new|unique",
+              "category": "only_new",
+              "name": "unique",
+              "new": "'unique'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|BacterialAssemblySet|only_new|major",
+              "category": "only_new",
+              "name": "major",
+              "new": "'major'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|BacterialAssemblySet|only_neighbor|ecoli_K12_MG1655_ASM584v2",
+              "category": "only_neighbor",
+              "name": "ecoli_K12_MG1655_ASM584v2",
+              "new": "",
+              "neighbor": "'ecoli_K12_MG1655_ASM584v2'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|BacterialAssemblySet|only_neighbor|ecoli_K12_BW25113_ASM75055v1",
+              "category": "only_neighbor",
+              "name": "ecoli_K12_BW25113_ASM75055v1",
+              "new": "",
+              "neighbor": "'ecoli_K12_BW25113_ASM75055v1'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|BacterialAssemblySet|only_neighbor|pputida_KT2440_ASM756v2",
+              "category": "only_neighbor",
+              "name": "pputida_KT2440_ASM756v2",
+              "new": "",
+              "neighbor": "'pputida_KT2440_ASM756v2'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|BacterialAssemblySet|only_neighbor|ecoli_B_REL606_ASM1798v1",
+              "category": "only_neighbor",
+              "name": "ecoli_B_REL606_ASM1798v1",
+              "new": "",
+              "neighbor": "'ecoli_B_REL606_ASM1798v1'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|BacterialAssemblySet|only_neighbor|ecoli_K12_W3110_ASM1024v1",
+              "category": "only_neighbor",
+              "name": "ecoli_K12_W3110_ASM1024v1",
+              "new": "",
+              "neighbor": "'ecoli_K12_W3110_ASM1024v1'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "YeastAssemblySet",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": false,
+          "score": {
+            "total": 0.0464,
+            "fields": 0.0,
+            "names": 0.1857,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformSetKind|YeastAssemblySet|only_new|unique",
+              "category": "only_new",
+              "name": "unique",
+              "new": "'unique'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|YeastAssemblySet|only_new|major",
+              "category": "only_new",
+              "name": "major",
+              "new": "'major'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|YeastAssemblySet|only_neighbor|sgd_S288C_R64-4-1_20230830",
+              "category": "only_neighbor",
+              "name": "sgd_S288C_R64-4-1_20230830",
+              "new": "",
+              "neighbor": "'sgd_S288C_R64-4-1_20230830'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformSetKind|YeastAssemblySet|only_neighbor|scerevisiae_CENPK113-7D_ASM257140v2",
+              "category": "only_neighbor",
+              "name": "scerevisiae_CENPK113-7D_ASM257140v2",
+              "new": "",
+              "neighbor": "'scerevisiae_CENPK113-7D_ASM257140v2'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "TranscriptIsoformSetKind",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The vocabulary names which released isoform list a record is: `unique` is every distinct 5'/3' end pair, `major` is one representative per cluster of co-occurring ends. NucleosomeMapKind.unique means a non-overlapping selection of centers, a different admission rule, so sharing one enum would give `unique` two meanings (principle 5), and `major` and `redundant` have no counterpart in each other.",
+        "difference_rows": [
+          "TranscriptIsoformSetKind|NucleosomeMapKind|only_new|major",
+          "TranscriptIsoformSetKind|NucleosomeMapKind|only_neighbor|redundant"
+        ],
+        "also_read": [
+          "NucleosomePositionPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "TranscriptIsoformCall",
+      "kind": "class",
+      "definition_sha256": "96569293085aa703b413b0ef5ad406d99ce4a5fa7dd0006d142d8ae8bbc4638d",
+      "present": true,
+      "family": [
+        "TranscriptIsoformCall"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "ReleasedLocus",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1198,
+            "fields": 0.1799,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.2273
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformCall|ReleasedLocus|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|ReleasedLocus|different|strand",
+              "category": "different",
+              "name": "strand",
+              "new": "Literal['+', '-']",
+              "neighbor": "Literal['+', '-'] | None = None",
+              "note": "the strand the release prints; None when it prints none"
+            },
+            {
+              "id": "TranscriptIsoformCall|ReleasedLocus|only_new|five_prime_end",
+              "category": "only_new",
+              "name": "five_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 5' end (cap site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|ReleasedLocus|only_new|three_prime_end",
+              "category": "only_new",
+              "name": "three_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 3' end (polyadenylation site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|ReleasedLocus|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "int",
+              "neighbor": "",
+              "note": "sequencing reads supporting the isoform in this record's sample"
+            },
+            {
+              "id": "TranscriptIsoformCall|ReleasedLocus|only_new|annotation_class",
+              "category": "only_new",
+              "name": "annotation_class",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's annotation class of the isoform, verbatim (e.g. 'Covering one intact ORF'); None when the release prints an empty field"
+            },
+            {
+              "id": "TranscriptIsoformCall|ReleasedLocus|only_new|annotated_feature",
+              "category": "only_new",
+              "name": "annotated_feature",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the feature name the source assigns the isoform, verbatim (an ORF or transcript name, or the release's own 'NA'); None when the release p..."
+            },
+            {
+              "id": "TranscriptIsoformCall|ReleasedLocus|only_neighbor|start",
+              "category": "only_neighbor",
+              "name": "start",
+              "new": "",
+              "neighbor": "int",
+              "note": "the release's coordinate verbatim: the position of a point locus, or the lower coordinate of an interval"
+            },
+            {
+              "id": "TranscriptIsoformCall|ReleasedLocus|only_neighbor|end",
+              "category": "only_neighbor",
+              "name": "end",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the upper coordinate of an interval, verbatim; None for a point locus, where the release prints one coordinate"
+            },
+            {
+              "id": "TranscriptIsoformCall|ReleasedLocus|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_call",
+              "neighbor": "_check_locus",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BindingPeak",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1141,
+            "fields": 0.1088,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.3041
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|only_new|strand",
+              "category": "only_new",
+              "name": "strand",
+              "new": "Literal['+', '-']",
+              "neighbor": "",
+              "note": "the strand the release prints"
+            },
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|only_new|five_prime_end",
+              "category": "only_new",
+              "name": "five_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 5' end (cap site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|only_new|three_prime_end",
+              "category": "only_new",
+              "name": "three_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 3' end (polyadenylation site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "int",
+              "neighbor": "",
+              "note": "sequencing reads supporting the isoform in this record's sample"
+            },
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|only_new|annotation_class",
+              "category": "only_new",
+              "name": "annotation_class",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's annotation class of the isoform, verbatim (e.g. 'Covering one intact ORF'); None when the release prints an empty field"
+            },
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|only_new|annotated_feature",
+              "category": "only_new",
+              "name": "annotated_feature",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the feature name the source assigns the isoform, verbatim (an ORF or transcript name, or the release's own 'NA'); None when the release p..."
+            },
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|only_neighbor|start",
+              "category": "only_neighbor",
+              "name": "start",
+              "new": "",
+              "neighbor": "int",
+              "note": "0-based start, the BED column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|only_neighbor|end",
+              "category": "only_neighbor",
+              "name": "end",
+              "new": "",
+              "neighbor": "int",
+              "note": "end-exclusive end, the BED column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|only_neighbor|score",
+              "category": "only_neighbor",
+              "name": "score",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the release's score column for this location, verbatim; None when the release prints none"
+            },
+            {
+              "id": "TranscriptIsoformCall|BindingPeak@#1455|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_call",
+              "neighbor": "_check_peak",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GenomeVariantCall",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0773,
+            "fields": 0.0339,
+            "names": 0.1722,
+            "bases": 0.0,
+            "doc": 0.0897
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_new|chromosome",
+              "category": "only_new",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome name as the release writes it"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_new|strand",
+              "category": "only_new",
+              "name": "strand",
+              "new": "Literal['+', '-']",
+              "neighbor": "",
+              "note": "the strand the release prints"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_new|five_prime_end",
+              "category": "only_new",
+              "name": "five_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 5' end (cap site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_new|three_prime_end",
+              "category": "only_new",
+              "name": "three_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 3' end (polyadenylation site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "int",
+              "neighbor": "",
+              "note": "sequencing reads supporting the isoform in this record's sample"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_new|annotation_class",
+              "category": "only_new",
+              "name": "annotation_class",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's annotation class of the isoform, verbatim (e.g. 'Covering one intact ORF'); None when the release prints an empty field"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_new|annotated_feature",
+              "category": "only_new",
+              "name": "annotated_feature",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the feature name the source assigns the isoform, verbatim (an ORF or transcript name, or the release's own 'NA'); None when the release p..."
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|variant_type",
+              "category": "only_neighbor",
+              "name": "variant_type",
+              "new": "",
+              "neighbor": "VariantType",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|type_statement",
+              "category": "only_neighbor",
+              "name": "type_statement",
+              "new": "",
+              "neighbor": "str",
+              "note": "the release's own type cell, verbatim (e.g. 'SNP (transition)', 'DEL'), kept beside the enum so the finer distinction is not lost"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|reference_sequence",
+              "category": "only_neighbor",
+              "name": "reference_sequence",
+              "new": "",
+              "neighbor": "str",
+              "note": "the replicon the coordinates are on, verbatim as released (e.g. 'AE015451', 'NC_002947 (2)')"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|position_start",
+              "category": "only_neighbor",
+              "name": "position_start",
+              "new": "",
+              "neighbor": "int",
+              "note": "1-based start of the change"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|position_end",
+              "category": "only_neighbor",
+              "name": "position_end",
+              "new": "",
+              "neighbor": "int",
+              "note": "1-based, end-INCLUSIVE end of the change; equals position_start for a point change, and for an INSERTION may be position_start - 1, which..."
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|sequence_change",
+              "category": "only_neighbor",
+              "name": "sequence_change",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the released change cell, verbatim (e.g. 'G->A', 'A -> G', '+C', '2 bp->CG', the delta-bp form of a deletion); None when the release give..."
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|reference_allele",
+              "category": "only_neighbor",
+              "name": "reference_allele",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the reference base(s), verbatim, when the release gives them in their own column (de Siqueira writes '--' for an insertion site)"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|alternate_allele",
+              "category": "only_neighbor",
+              "name": "alternate_allele",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the alternate base(s), on the same condition"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|annotation",
+              "category": "only_neighbor",
+              "name": "annotation",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the release's effect / detail cell, verbatim (e.g. 'L784Q (CTG->CAG)', 'coding (539/1299 nt)', 'intergenic (+140/-75)')"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|amino_acid_change",
+              "category": "only_neighbor",
+              "name": "amino_acid_change",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the protein-level change, verbatim, when released in its own column (e.g. 'Y -> H')"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|codon_change",
+              "category": "only_neighbor",
+              "name": "codon_change",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the codon-level change, verbatim (e.g. 'GGT -> GGC')"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|codon_number",
+              "category": "only_neighbor",
+              "name": "codon_number",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the 1-based codon of the CDS the change sits in"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|call_mode",
+              "category": "only_neighbor",
+              "name": "call_mode",
+              "new": "",
+              "neighbor": "VariantCallMode",
+              "note": "whether the frequency is a clone's within-isolate fraction or a population allele frequency"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|frequency_statement",
+              "category": "only_neighbor",
+              "name": "frequency_statement",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the released frequency cell, verbatim; None only with a typed gap (Niu 2019 leaves one of its 374 rows blank)"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|frequency",
+              "category": "only_neighbor",
+              "name": "frequency",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "the frequency as a number, when the release gives ONE value; None when it gives a range or nothing"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|frequency_basis",
+              "category": "only_neighbor",
+              "name": "frequency_basis",
+              "new": "",
+              "neighbor": "VariantFrequencyBasis | None = None",
+              "note": "the scale `frequency` is on; required whenever frequency is set"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|only_neighbor|caller",
+              "category": "only_neighbor",
+              "name": "caller",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the variant caller and version, verbatim (e.g. 'breseq 0.33.1', 'Geneious Prime'), when the release names it"
+            },
+            {
+              "id": "TranscriptIsoformCall|GenomeVariantCall|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ModelStrict",
+              "neighbor": "ProvenanceGapMixin",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NucleosomeCall",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0695,
+            "fields": 0.0,
+            "names": 0.1981,
+            "bases": 0.0,
+            "doc": 0.08
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|same|chromosome",
+              "category": "same",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|different|strand",
+              "category": "different",
+              "name": "strand",
+              "new": "Literal['+', '-']",
+              "neighbor": "Literal['+', '-'] | None = None",
+              "note": "the strand the release prints; None when it prints none"
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|only_new|five_prime_end",
+              "category": "only_new",
+              "name": "five_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 5' end (cap site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|only_new|three_prime_end",
+              "category": "only_new",
+              "name": "three_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 3' end (polyadenylation site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "int",
+              "neighbor": "",
+              "note": "sequencing reads supporting the isoform in this record's sample"
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|only_new|annotation_class",
+              "category": "only_new",
+              "name": "annotation_class",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's annotation class of the isoform, verbatim (e.g. 'Covering one intact ORF'); None when the release prints an empty field"
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|only_new|annotated_feature",
+              "category": "only_new",
+              "name": "annotated_feature",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the feature name the source assigns the isoform, verbatim (an ORF or transcript name, or the release's own 'NA'); None when the release p..."
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|only_neighbor|start",
+              "category": "only_neighbor",
+              "name": "start",
+              "new": "",
+              "neighbor": "int",
+              "note": "the release's coordinate verbatim: the position of a point locus, or the lower coordinate of an interval"
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|only_neighbor|end",
+              "category": "only_neighbor",
+              "name": "end",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the upper coordinate of an interval, verbatim; None for a point locus, where the release prints one coordinate"
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|only_neighbor|ncp_score",
+              "category": "only_neighbor",
+              "name": "ncp_score",
+              "new": "",
+              "neighbor": "float",
+              "note": "nucleosome center positioning (NCP) score at the position, verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|only_neighbor|ncp_score_noise_ratio",
+              "category": "only_neighbor",
+              "name": "ncp_score_noise_ratio",
+              "new": "",
+              "neighbor": "float",
+              "note": "NCP score divided by the noise estimate at the position, verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|NucleosomeCall|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ModelStrict",
+              "neighbor": "ReleasedLocus",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "VariantCallPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0654,
+            "fields": 0.0,
+            "names": 0.2104,
+            "bases": 0.0,
+            "doc": 0.0514
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_new|chromosome",
+              "category": "only_new",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome name as the release writes it"
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_new|strand",
+              "category": "only_new",
+              "name": "strand",
+              "new": "Literal['+', '-']",
+              "neighbor": "",
+              "note": "the strand the release prints"
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_new|five_prime_end",
+              "category": "only_new",
+              "name": "five_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 5' end (cap site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_new|three_prime_end",
+              "category": "only_new",
+              "name": "three_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 3' end (polyadenylation site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "int",
+              "neighbor": "",
+              "note": "sequencing reads supporting the isoform in this record's sample"
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_new|annotation_class",
+              "category": "only_new",
+              "name": "annotation_class",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's annotation class of the isoform, verbatim (e.g. 'Covering one intact ORF'); None when the release prints an empty field"
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_new|annotated_feature",
+              "category": "only_new",
+              "name": "annotated_feature",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the feature name the source assigns the isoform, verbatim (an ORF or transcript name, or the release's own 'NA'); None when the release p..."
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_neighbor|systematic_gene_name",
+              "category": "only_neighbor",
+              "name": "systematic_gene_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_neighbor|perturbed_gene_name",
+              "category": "only_neighbor",
+              "name": "perturbed_gene_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_neighbor|gene_namespace",
+              "category": "only_neighbor",
+              "name": "gene_namespace",
+              "new": "",
+              "neighbor": "GeneIdNamespace",
+              "note": "the HOST genome this record's identifiers are written against; when systematic_gene_name has the form of a namespace it must be this one"
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_neighbor|identifier_mapping",
+              "category": "only_neighbor",
+              "name": "identifier_mapping",
+              "new": "",
+              "neighbor": "DerivedIdentifierMapping | None = None",
+              "note": "how systematic_gene_name was derived from the identifier the source released; None when the source released it as stored"
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_neighbor|provenance",
+              "category": "only_neighbor",
+              "name": "provenance",
+              "new": "",
+              "neighbor": "str = 'natural'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_neighbor|mechanism_so_id",
+              "category": "only_neighbor",
+              "name": "mechanism_so_id",
+              "new": "",
+              "neighbor": "str = 'SO:0001060'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_neighbor|mechanism_so_name",
+              "category": "only_neighbor",
+              "name": "mechanism_so_name",
+              "new": "",
+              "neighbor": "str = 'sequence_variant'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|only_neighbor|call",
+              "category": "only_neighbor",
+              "name": "call",
+              "new": "",
+              "neighbor": "GenomeVariantCall",
+              "note": "the called variant, exactly as the release states it"
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ModelStrict",
+              "neighbor": "SequencePerturbation, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|VariantCallPerturbation|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_call",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ConstructVariantCall",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0607,
+            "fields": 0.0151,
+            "names": 0.1639,
+            "bases": 0.0,
+            "doc": 0.0576
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_new|chromosome",
+              "category": "only_new",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome name as the release writes it"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_new|strand",
+              "category": "only_new",
+              "name": "strand",
+              "new": "Literal['+', '-']",
+              "neighbor": "",
+              "note": "the strand the release prints"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_new|five_prime_end",
+              "category": "only_new",
+              "name": "five_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 5' end (cap site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_new|three_prime_end",
+              "category": "only_new",
+              "name": "three_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 3' end (polyadenylation site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "int",
+              "neighbor": "",
+              "note": "sequencing reads supporting the isoform in this record's sample"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_new|annotation_class",
+              "category": "only_new",
+              "name": "annotation_class",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's annotation class of the isoform, verbatim (e.g. 'Covering one intact ORF'); None when the release prints an empty field"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_new|annotated_feature",
+              "category": "only_new",
+              "name": "annotated_feature",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the feature name the source assigns the isoform, verbatim (an ORF or transcript name, or the release's own 'NA'); None when the release p..."
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|variant_type",
+              "category": "only_neighbor",
+              "name": "variant_type",
+              "new": "",
+              "neighbor": "VariantType",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|variant_statement",
+              "category": "only_neighbor",
+              "name": "variant_statement",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's own statement of the variant, verbatim (e.g. 'K229L')"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|reference_contig_sha256",
+              "category": "only_neighbor",
+              "name": "reference_contig_sha256",
+              "new": "",
+              "neighbor": "str",
+              "note": "sha256 of the construct contig the coordinates are on"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|position_start",
+              "category": "only_neighbor",
+              "name": "position_start",
+              "new": "",
+              "neighbor": "int",
+              "note": "1-based start of the change on the contig"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|position_end",
+              "category": "only_neighbor",
+              "name": "position_end",
+              "new": "",
+              "neighbor": "int",
+              "note": "1-based, end-INCLUSIVE end; equals position_start for a point change and may be position_start - 1 for an insertion"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|sequence_change",
+              "category": "only_neighbor",
+              "name": "sequence_change",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the change as the source writes it (e.g. 'G->A')"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|reference_allele",
+              "category": "only_neighbor",
+              "name": "reference_allele",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the reference base(s), when stated separately"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|alternate_allele",
+              "category": "only_neighbor",
+              "name": "alternate_allele",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the alternate base(s), on the same condition"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|amino_acid_change",
+              "category": "only_neighbor",
+              "name": "amino_acid_change",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the protein-level change, verbatim, when the source states it"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|codon_number",
+              "category": "only_neighbor",
+              "name": "codon_number",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the 1-based codon of the CDS the change sits in"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|call_mode",
+              "category": "only_neighbor",
+              "name": "call_mode",
+              "new": "",
+              "neighbor": "VariantCallMode | None = None",
+              "note": "set only for a CALLED variant (a resequenced construct); None for a DESIGNED allele, which has no frequency to be a fraction of"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|frequency",
+              "category": "only_neighbor",
+              "name": "frequency",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "the frequency, when the source gives one value"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|only_neighbor|frequency_basis",
+              "category": "only_neighbor",
+              "name": "frequency_basis",
+              "new": "",
+              "neighbor": "VariantFrequencyBasis | None = None",
+              "note": "the scale `frequency` is on; required whenever frequency is set"
+            },
+            {
+              "id": "TranscriptIsoformCall|ConstructVariantCall|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ModelStrict",
+              "neighbor": "HashableProvenanceGapMixin",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SiteVariantCallPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.06,
+            "fields": 0.0,
+            "names": 0.1656,
+            "bases": 0.0,
+            "doc": 0.0744
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_new|chromosome",
+              "category": "only_new",
+              "name": "chromosome",
+              "new": "str",
+              "neighbor": "",
+              "note": "the chromosome name as the release writes it"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_new|strand",
+              "category": "only_new",
+              "name": "strand",
+              "new": "Literal['+', '-']",
+              "neighbor": "",
+              "note": "the strand the release prints"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_new|five_prime_end",
+              "category": "only_new",
+              "name": "five_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 5' end (cap site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_new|three_prime_end",
+              "category": "only_new",
+              "name": "three_prime_end",
+              "new": "int",
+              "neighbor": "",
+              "note": "the 3' end (polyadenylation site) coordinate, the release's column verbatim"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "int",
+              "neighbor": "",
+              "note": "sequencing reads supporting the isoform in this record's sample"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_new|annotation_class",
+              "category": "only_new",
+              "name": "annotation_class",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the source's annotation class of the isoform, verbatim (e.g. 'Covering one intact ORF'); None when the release prints an empty field"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_new|annotated_feature",
+              "category": "only_new",
+              "name": "annotated_feature",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "the feature name the source assigns the isoform, verbatim (an ORF or transcript name, or the release's own 'NA'); None when the release p..."
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|systematic_gene_name",
+              "category": "only_neighbor",
+              "name": "systematic_gene_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|perturbed_gene_name",
+              "category": "only_neighbor",
+              "name": "perturbed_gene_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|gene_namespace",
+              "category": "only_neighbor",
+              "name": "gene_namespace",
+              "new": "",
+              "neighbor": "GeneIdNamespace",
+              "note": "the HOST genome this record's identifiers are written against; when systematic_gene_name has the form of a namespace it must be this one"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|identifier_mapping",
+              "category": "only_neighbor",
+              "name": "identifier_mapping",
+              "new": "",
+              "neighbor": "DerivedIdentifierMapping | None = None",
+              "note": "how systematic_gene_name was derived from the identifier the source released; None when the source released it as stored"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|provenance",
+              "category": "only_neighbor",
+              "name": "provenance",
+              "new": "",
+              "neighbor": "str = 'natural'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|mechanism_so_id",
+              "category": "only_neighbor",
+              "name": "mechanism_so_id",
+              "new": "",
+              "neighbor": "str = 'SO:0001060'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|mechanism_so_name",
+              "category": "only_neighbor",
+              "name": "mechanism_so_name",
+              "new": "",
+              "neighbor": "str = 'sequence_variant'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|call",
+              "category": "only_neighbor",
+              "name": "call",
+              "new": "",
+              "neighbor": "GenomeVariantCall",
+              "note": "the called variant, exactly as the release states it"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|description",
+              "category": "only_neighbor",
+              "name": "description",
+              "new": "",
+              "neighbor": "str = 'Called sequence variant keyed on its genomic site, because no locus tag of the pinned assembly holds it'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|perturbation_type",
+              "category": "only_neighbor",
+              "name": "perturbation_type",
+              "new": "",
+              "neighbor": "Literal['site_variant_call'] = 'site_variant_call'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|site_kind",
+              "category": "only_neighbor",
+              "name": "site_kind",
+              "new": "",
+              "neighbor": "VariantSiteKind",
+              "note": "why the call is keyed on its site rather than on a locus tag"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|flanking_systematic_gene_names",
+              "category": "only_neighbor",
+              "name": "flanking_systematic_gene_names",
+              "new": "",
+              "neighbor": "tuple[str, ...] = ()",
+              "note": "the flanking loci as resolved tags, in released order; empty when the release names no neighbor"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|flanking_gene_statement",
+              "category": "only_neighbor",
+              "name": "flanking_gene_statement",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the release's flanking-gene cell, verbatim, when it has one"
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|only_neighbor|released_locus_statement",
+              "category": "only_neighbor",
+              "name": "released_locus_statement",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the locus identifier the release named, verbatim, when the pinned assembly carries no tag for it (e.g. the RefSeq 'PP_RS21780'); set iff ..."
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ModelStrict",
+              "neighbor": "HashableProvenanceGapMixin, VariantCallPerturbation, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformCall|SiteVariantCallPerturbation|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_call",
+              "neighbor": "validate_sys_gene_name, _check_site",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "TranscriptIsoformCall",
+        "decision": "expand_existing",
+        "target": "ReleasedLocus",
+        "change": "No field is added to ReleasedLocus. Remove the standalone `class TranscriptIsoformCall(ModelStrict)` with its own chromosome, strand, five_prime_end and three_prime_end, and define the leaf's call class as `class TranscriptIsoformCall(ReleasedLocus)` adding only `read_count: int`, `annotation_class: str | None = None` and `annotated_feature: str | None = None`. The location is the inherited chromosome, `start` (lower coordinate), `end` (upper coordinate) and `strand`; a leaf validator requires `end` and `strand` to be set, a non-negative read_count and verbatim labels. The 5' end is `start` on '+' and `end` on '-', so the release's t5/t3 columns stay lossless. In the same rework change `TranscriptIsoformPhenotype.genome_build` from `str` to `ReleasedGenomeBuild` (name 'SGD R64' or as the source names it; coordinate_convention sourced from the release or a typed gap), call `_check_released_loci(self.genome_build, self.isoforms)` in the phenotype validator, and add `call_ref: ArtifactRef | None = None` set exactly when isoforms is set, as NucleosomePositionPhenotype does. Rename the phenotype's `growth_phase` to `harvest_growth_phase`, the name MicroarrayExpressionScorePhenotype already uses for the same fact, so it is not confused with Environment.growth_phase (a culture held in a phase).",
+        "justification": "Main's RELEASED LOCUS block (owner ruling 2026-12-07, schema audit P7) states that one sub-model holds a coordinate a release prints, shared by every call-set leaf including transcript isoforms (#1515), and that each leaf derives its call class from ReleasedLocus and names its build once in ReleasedGenomeBuild. The branch's class restates chromosome, strand and an interval under other names, which is two classes asserting the same fact (principle 5); only read_count and the two annotation labels are the leaf's own. A subclass named TranscriptIsoformCall remains necessary and is grounded again after the rework.",
+        "difference_rows": [],
+        "also_read": [
+          "ReleasedGenomeBuild",
+          "CoordinateConvention",
+          "NucleosomeCall",
+          "NucleosomePositionPhenotype",
+          "GenomicSpan",
+          "GenomeVariantCall"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "TranscriptIsoformPhenotype",
+      "kind": "class",
+      "definition_sha256": "62b52fa10ae29bbd75e0ffd6ae80fcee247c718acbacc38027b3b2f486a934d4",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "NucleosomePositionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3309,
+            "fields": 0.3203,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2752
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "str = 'global'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'isoforms'",
+              "neighbor": "str = 'nucleosomes'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_new|isoform_set_kind",
+              "category": "only_new",
+              "name": "isoform_set_kind",
+              "new": "TranscriptIsoformSetKind",
+              "neighbor": "",
+              "note": "which released list of isoforms this record is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|different|genome_build",
+              "category": "different",
+              "name": "genome_build",
+              "new": "str",
+              "neighbor": "ReleasedGenomeBuild",
+              "note": "the genome build the source names for its coordinates and the convention they count in"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_new|isoforms",
+              "category": "only_new",
+              "name": "isoforms",
+              "new": "list[TranscriptIsoformCall] | None",
+              "neighbor": "",
+              "note": "the isoforms of this list with their read counts in this sample, in release order; None only with a ProvenanceGap(field='isoforms')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|same|n_samples",
+              "category": "same",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_new|n_libraries",
+              "category": "only_new",
+              "name": "n_libraries",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "sequencing libraries whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_new|growth_phase",
+              "category": "only_new",
+              "name": "growth_phase",
+              "new": "CultureGrowthPhase | None = None",
+              "neighbor": "",
+              "note": "the growth phase the sequenced culture was harvested in, as the source names it; None when unstated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_neighbor|map_kind",
+              "category": "only_neighbor",
+              "name": "map_kind",
+              "new": "",
+              "neighbor": "NucleosomeMapKind",
+              "note": "which selection of called centers this map is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_neighbor|nucleosomes",
+              "category": "only_neighbor",
+              "name": "nucleosomes",
+              "new": "",
+              "neighbor": "list[NucleosomeCall] | None",
+              "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_neighbor|call_ref",
+              "category": "only_neighbor",
+              "name": "call_ref",
+              "new": "",
+              "neighbor": "ArtifactRef | None = None",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_isoform_set",
+              "neighbor": "_check_map",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MrnaNumberFractionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2757,
+            "fields": 0.2603,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1385
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'isoforms'",
+              "neighbor": "str = 'mrna_number_fraction'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|only_new|isoform_set_kind",
+              "category": "only_new",
+              "name": "isoform_set_kind",
+              "new": "TranscriptIsoformSetKind",
+              "neighbor": "",
+              "note": "which released list of isoforms this record is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|only_new|genome_build",
+              "category": "only_new",
+              "name": "genome_build",
+              "new": "str",
+              "neighbor": "",
+              "note": "the genome build the source names for its coordinates, as the source names it (e.g. 'SGD R64'); the released name, not an assembly-set id"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|only_new|isoforms",
+              "category": "only_new",
+              "name": "isoforms",
+              "new": "list[TranscriptIsoformCall] | None",
+              "neighbor": "",
+              "note": "the isoforms of this list with their read counts in this sample, in release order; None only with a ProvenanceGap(field='isoforms')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "biological replicates whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|different|n_libraries",
+              "category": "different",
+              "name": "n_libraries",
+              "new": "int | None = None",
+              "neighbor": "int",
+              "note": "number of sequenced libraries the stored fractions are taken over"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|only_new|growth_phase",
+              "category": "only_new",
+              "name": "growth_phase",
+              "new": "CultureGrowthPhase | None = None",
+              "neighbor": "",
+              "note": "the growth phase the sequenced culture was harvested in, as the source names it; None when unstated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|only_neighbor|mrna_number_fraction",
+              "category": "only_neighbor",
+              "name": "mrna_number_fraction",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene mRNA number fraction (dimensionless, in [0, 1]); a gene the release does not identify on the pinned assembly is no..."
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the number is and the pipeline that produced it, e.g. 'rnaseq_mrna_number_fraction'"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_isoform_set",
+              "neighbor": "convert_and_validate_fraction, validate_n_libraries, validate_measurement_type",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinDnaBindingPhenotype",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2613,
+            "fields": 0.1964,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1704
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "str = 'global'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'isoforms'",
+              "neighbor": "str = 'peaks'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_new|isoform_set_kind",
+              "category": "only_new",
+              "name": "isoform_set_kind",
+              "new": "TranscriptIsoformSetKind",
+              "neighbor": "",
+              "note": "which released list of isoforms this record is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|same|genome_build",
+              "category": "same",
+              "name": "genome_build",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_new|isoforms",
+              "category": "only_new",
+              "name": "isoforms",
+              "new": "list[TranscriptIsoformCall] | None",
+              "neighbor": "",
+              "note": "the isoforms of this list with their read counts in this sample, in release order; None only with a ProvenanceGap(field='isoforms')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "biological replicates whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_new|n_libraries",
+              "category": "only_new",
+              "name": "n_libraries",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "sequencing libraries whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_new|growth_phase",
+              "category": "only_new",
+              "name": "growth_phase",
+              "new": "CultureGrowthPhase | None = None",
+              "neighbor": "",
+              "note": "the growth phase the sequenced culture was harvested in, as the source names it; None when unstated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_neighbor|target",
+              "category": "only_neighbor",
+              "name": "target",
+              "new": "",
+              "neighbor": "str",
+              "note": "the immunoprecipitated target as the release names it, verbatim"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_neighbor|assay",
+              "category": "only_neighbor",
+              "name": "assay",
+              "new": "",
+              "neighbor": "ProteinDnaBindingAssay",
+              "note": "the immunoprecipitation assay that produced the locations"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_neighbor|antibody",
+              "category": "only_neighbor",
+              "name": "antibody",
+              "new": "",
+              "neighbor": "str",
+              "note": "the immunoprecipitating reagent the release states, verbatim"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_neighbor|peak_caller",
+              "category": "only_neighbor",
+              "name": "peak_caller",
+              "new": "",
+              "neighbor": "str",
+              "note": "the peak caller and version the release states, verbatim"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_neighbor|peaks",
+              "category": "only_neighbor",
+              "name": "peaks",
+              "new": "",
+              "neighbor": "list[BindingPeak]",
+              "note": "the called binding locations of this sample, in release order"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_neighbor|sample_id",
+              "category": "only_neighbor",
+              "name": "sample_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the source's own identifier of the sequenced sample, verbatim; None for a profile that is not one sample"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_neighbor|sample_accession",
+              "category": "only_neighbor",
+              "name": "sample_accession",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the sequence-archive accession of that sample, verbatim ('GSM4449150'); None when the source releases none"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate this record is, as the source labels it ('rep1'); None on a record that is not one replicate"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|ProteinDnaBindingPhenotype@#1455|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_isoform_set",
+              "neighbor": "_check_verbatim_labels",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GenomeArchitecturePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2548,
+            "fields": 0.22,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1113
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "str = 'global'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'isoforms'",
+              "neighbor": "str = 'genome_architecture'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'genome_architecture_sd'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_new|isoform_set_kind",
+              "category": "only_new",
+              "name": "isoform_set_kind",
+              "new": "TranscriptIsoformSetKind",
+              "neighbor": "",
+              "note": "which released list of isoforms this record is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_new|genome_build",
+              "category": "only_new",
+              "name": "genome_build",
+              "new": "str",
+              "neighbor": "",
+              "note": "the genome build the source names for its coordinates, as the source names it (e.g. 'SGD R64'); the released name, not an assembly-set id"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_new|isoforms",
+              "category": "only_new",
+              "name": "isoforms",
+              "new": "list[TranscriptIsoformCall] | None",
+              "neighbor": "",
+              "note": "the isoforms of this list with their read counts in this sample, in release order; None only with a ProvenanceGap(field='isoforms')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|same|n_samples",
+              "category": "same",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_new|n_libraries",
+              "category": "only_new",
+              "name": "n_libraries",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "sequencing libraries whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_new|growth_phase",
+              "category": "only_new",
+              "name": "growth_phase",
+              "new": "CultureGrowthPhase | None = None",
+              "neighbor": "",
+              "note": "the growth phase the sequenced culture was harvested in, as the source names it; None when unstated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_neighbor|assay",
+              "category": "only_neighbor",
+              "name": "assay",
+              "new": "",
+              "neighbor": "str",
+              "note": "the registered genome-architecture assay whose vocabulary names the keys (a key of torchcell.datamodels.genome_architecture_features.GENO..."
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_neighbor|genome_architecture",
+              "category": "only_neighbor",
+              "name": "genome_architecture",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "per-sample values keyed by the assay's own symbol; each symbol's unit basis is declared by the assay, so keys are never pooled"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_neighbor|genome_architecture_sd",
+              "category": "only_neighbor",
+              "name": "genome_architecture_sd",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "dispersion of the same symbols when the value is a mean over samples; None for a single sequenced sample"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_neighbor|uncertainty_type",
+              "category": "only_neighbor",
+              "name": "uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what the numbers in genome_architecture_sd ARE; required with them"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples physically is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_neighbor|sample_id",
+              "category": "only_neighbor",
+              "name": "sample_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the source's own identifier of the sequenced sample, verbatim (Puddu's colony id 'SD0863b'); None for a profile that is not one sample"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|only_neighbor|sample_accession",
+              "category": "only_neighbor",
+              "name": "sample_accession",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the sequence-archive accession of that sample, verbatim ('ERS838232'); None when the source releases none"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|GenomeArchitecturePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_isoform_set",
+              "neighbor": "validate_against_the_assay",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "LifeCyclePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2491,
+            "fields": 0.2053,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1091
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "str = 'global'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'isoforms'",
+              "neighbor": "str = 'life_cycle'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|only_new|isoform_set_kind",
+              "category": "only_new",
+              "name": "isoform_set_kind",
+              "new": "TranscriptIsoformSetKind",
+              "neighbor": "",
+              "note": "which released list of isoforms this record is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|only_new|genome_build",
+              "category": "only_new",
+              "name": "genome_build",
+              "new": "str",
+              "neighbor": "",
+              "note": "the genome build the source names for its coordinates, as the source names it (e.g. 'SGD R64'); the released name, not an assembly-set id"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|only_new|isoforms",
+              "category": "only_new",
+              "name": "isoforms",
+              "new": "list[TranscriptIsoformCall] | None",
+              "neighbor": "",
+              "note": "the isoforms of this list with their read counts in this sample, in release order; None only with a ProvenanceGap(field='isoforms')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|same|n_samples",
+              "category": "same",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|only_new|n_libraries",
+              "category": "only_new",
+              "name": "n_libraries",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "sequencing libraries whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|only_new|growth_phase",
+              "category": "only_new",
+              "name": "growth_phase",
+              "new": "CultureGrowthPhase | None = None",
+              "neighbor": "",
+              "note": "the growth phase the sequenced culture was harvested in, as the source names it; None when unstated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|only_neighbor|life_cycle",
+              "category": "only_neighbor",
+              "name": "life_cycle",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "'<measurement type>@<time><h|d>' -> percentage of cells, in sorted key order; a time point the source did not release (or a ratio it left..."
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|only_neighbor|assay",
+              "category": "only_neighbor",
+              "name": "assay",
+              "new": "",
+              "neighbor": "LifeCycleAssay",
+              "note": "how the percentages were read"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|only_neighbor|cells_per_sample",
+              "category": "only_neighbor",
+              "name": "cells_per_sample",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "cells counted per culture and time point; None when not stated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|only_neighbor|cells_per_sample_is_minimum",
+              "category": "only_neighbor",
+              "name": "cells_per_sample_is_minimum",
+              "new": "",
+              "neighbor": "bool = False",
+              "note": "True when the source states a floor ('>100 cells') rather than a count; requires cells_per_sample"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|LifeCyclePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_isoform_set",
+              "neighbor": "validate_life_cycle, _check_life_cycle",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MorphologyPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2384,
+            "fields": 0.1954,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.08
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "str = 'global'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'isoforms'",
+              "neighbor": "str = 'morphology'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|different|label_statistic_name",
+              "category": "different",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str = 'morphology_coefficient_of_variation'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|only_new|isoform_set_kind",
+              "category": "only_new",
+              "name": "isoform_set_kind",
+              "new": "TranscriptIsoformSetKind",
+              "neighbor": "",
+              "note": "which released list of isoforms this record is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|only_new|genome_build",
+              "category": "only_new",
+              "name": "genome_build",
+              "new": "str",
+              "neighbor": "",
+              "note": "the genome build the source names for its coordinates, as the source names it (e.g. 'SGD R64'); the released name, not an assembly-set id"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|only_new|isoforms",
+              "category": "only_new",
+              "name": "isoforms",
+              "new": "list[TranscriptIsoformCall] | None",
+              "neighbor": "",
+              "note": "the isoforms of this list with their read counts in this sample, in release order; None only with a ProvenanceGap(field='isoforms')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|same|n_samples",
+              "category": "same",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|only_new|n_libraries",
+              "category": "only_new",
+              "name": "n_libraries",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "sequencing libraries whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|only_new|growth_phase",
+              "category": "only_new",
+              "name": "growth_phase",
+              "new": "CultureGrowthPhase | None = None",
+              "neighbor": "",
+              "note": "the growth phase the sequenced culture was harvested in, as the source names it; None when unstated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|only_neighbor|assay",
+              "category": "only_neighbor",
+              "name": "assay",
+              "new": "",
+              "neighbor": "str",
+              "note": "the registered morphology assay whose vocabulary names the keys (a key of torchcell.datamodels.morphology_features.MORPHOLOGY_ASSAYS)"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|only_neighbor|morphology",
+              "category": "only_neighbor",
+              "name": "morphology",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "per-strain feature values keyed by the assay's own symbol, for every feature of the assay whose statistic is not a coefficient of variation"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|only_neighbor|morphology_coefficient_of_variation",
+              "category": "only_neighbor",
+              "name": "morphology_coefficient_of_variation",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "per-strain coefficients of variation keyed by the assay's own symbol, for the features whose declared statistic is a coefficient of varia..."
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples physically is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather..."
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|MorphologyPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_isoform_set",
+              "neighbor": "validate_against_the_assay",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeProfilingTranslationPhenotype",
+          "origin": "#1389",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2355,
+            "fields": 0.1594,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1189
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'isoforms'",
+              "neighbor": "str = 'ribosome_footprint_count'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|isoform_set_kind",
+              "category": "only_new",
+              "name": "isoform_set_kind",
+              "new": "TranscriptIsoformSetKind",
+              "neighbor": "",
+              "note": "which released list of isoforms this record is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|genome_build",
+              "category": "only_new",
+              "name": "genome_build",
+              "new": "str",
+              "neighbor": "",
+              "note": "the genome build the source names for its coordinates, as the source names it (e.g. 'SGD R64'); the released name, not an assembly-set id"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|isoforms",
+              "category": "only_new",
+              "name": "isoforms",
+              "new": "list[TranscriptIsoformCall] | None",
+              "neighbor": "",
+              "note": "the isoforms of this list with their read counts in this sample, in release order; None only with a ProvenanceGap(field='isoforms')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "biological replicates whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|n_libraries",
+              "category": "only_new",
+              "name": "n_libraries",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "sequencing libraries whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|growth_phase",
+              "category": "only_new",
+              "name": "growth_phase",
+              "new": "CultureGrowthPhase | None = None",
+              "neighbor": "",
+              "note": "the growth phase the sequenced culture was harvested in, as the source names it; None when unstated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_neighbor|ribosome_footprint_count",
+              "category": "only_neighbor",
+              "name": "ribosome_footprint_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_neighbor|mrna_count",
+              "category": "only_neighbor",
+              "name": "mrna_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "the assay and the count normalization the release applies, e.g. 'ribosome_profiling_allele_specific_downsampled_read_count'"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate: the source's own replicate label where it prints one. ..."
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RibosomeProfilingTranslationPhenotype@#1389|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_isoform_set",
+              "neighbor": "validate_counts",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqLogExpressionPhenotype",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.235,
+            "fields": 0.1752,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0947
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'isoforms'",
+              "neighbor": "str = 'expression_log2'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|isoform_set_kind",
+              "category": "only_new",
+              "name": "isoform_set_kind",
+              "new": "TranscriptIsoformSetKind",
+              "neighbor": "",
+              "note": "which released list of isoforms this record is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|genome_build",
+              "category": "only_new",
+              "name": "genome_build",
+              "new": "str",
+              "neighbor": "",
+              "note": "the genome build the source names for its coordinates, as the source names it (e.g. 'SGD R64'); the released name, not an assembly-set id"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|isoforms",
+              "category": "only_new",
+              "name": "isoforms",
+              "new": "list[TranscriptIsoformCall] | None",
+              "neighbor": "",
+              "note": "the isoforms of this list with their read counts in this sample, in release order; None only with a ProvenanceGap(field='isoforms')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "biological replicates whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_libraries",
+              "category": "only_new",
+              "name": "n_libraries",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "sequencing libraries whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|growth_phase",
+              "category": "only_new",
+              "name": "growth_phase",
+              "new": "CultureGrowthPhase | None = None",
+              "neighbor": "",
+              "note": "the growth phase the sequenced culture was harvested in, as the source names it; None when unstated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|expression_log2",
+              "category": "only_neighbor",
+              "name": "expression_log2",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene id as released -> normalized log2 expression in this sample"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "the normalization chain, e.g. 'rnaseq_deseq2_rlog_combat_gene_length_log2'"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE sample (culture) this record is, the release's own label; None on an aggregate such as a phenotype_reference"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|RNASeqLogExpressionPhenotype@#1303|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_isoform_set",
+              "neighbor": "_check_expression",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "Environment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0428,
+            "fields": 0.0709,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0719
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'isoforms'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_new|isoform_set_kind",
+              "category": "only_new",
+              "name": "isoform_set_kind",
+              "new": "TranscriptIsoformSetKind",
+              "neighbor": "",
+              "note": "which released list of isoforms this record is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_new|genome_build",
+              "category": "only_new",
+              "name": "genome_build",
+              "new": "str",
+              "neighbor": "",
+              "note": "the genome build the source names for its coordinates, as the source names it (e.g. 'SGD R64'); the released name, not an assembly-set id"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_new|isoforms",
+              "category": "only_new",
+              "name": "isoforms",
+              "new": "list[TranscriptIsoformCall] | None",
+              "neighbor": "",
+              "note": "the isoforms of this list with their read counts in this sample, in release order; None only with a ProvenanceGap(field='isoforms')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "biological replicates whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_new|n_libraries",
+              "category": "only_new",
+              "name": "n_libraries",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "sequencing libraries whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|same|growth_phase",
+              "category": "same",
+              "name": "growth_phase",
+              "new": "CultureGrowthPhase | None = None",
+              "neighbor": "CultureGrowthPhase | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_neighbor|media",
+              "category": "only_neighbor",
+              "name": "media",
+              "new": "",
+              "neighbor": "Media",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_neighbor|temperature",
+              "category": "only_neighbor",
+              "name": "temperature",
+              "new": "",
+              "neighbor": "Temperature | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_neighbor|perturbations",
+              "category": "only_neighbor",
+              "name": "perturbations",
+              "new": "",
+              "neighbor": "list[EnvironmentPerturbationType] = list()",
+              "note": "environmental perturbations (added compounds / physical stresses) on top of the base medium; empty for an unperturbed base environment"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_neighbor|aerobicity",
+              "category": "only_neighbor",
+              "name": "aerobicity",
+              "new": "",
+              "neighbor": "str | None = 'aerobic'",
+              "note": "'aerobic' | 'anaerobic' | 'microaerobic' | 'transition'; None only with a ProvenanceGap(field='aerobicity') when the source states no oxy..."
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_neighbor|duration_hours",
+              "category": "only_neighbor",
+              "name": "duration_hours",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "treatment/growth duration in hours; None if unstated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_neighbor|duration_generations",
+              "category": "only_neighbor",
+              "name": "duration_generations",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "treatment/exposure duration in GENERATIONS of growth (competitive-growth screens dose exposure in doublings, not hours, e.g. Hillenmeyer ..."
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|only_neighbor|dilution_rate_per_hour",
+              "category": "only_neighbor",
+              "name": "dilution_rate_per_hour",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "the dilution rate of a CONTINUOUS (chemostat) culture, in h^-1; None for a batch culture. In a chemostat the dilution rate IS the control..."
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "ProvenanceGapMixin",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|Environment|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_isoform_set",
+              "neighbor": "validate_aerobicity, _aerobicity_stated_or_gapped, validate_dilution_rate",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "HostPlacement",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0321,
+            "fields": 0.0451,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0652
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'global'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'isoforms'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_new|isoform_set_kind",
+              "category": "only_new",
+              "name": "isoform_set_kind",
+              "new": "TranscriptIsoformSetKind",
+              "neighbor": "",
+              "note": "which released list of isoforms this record is"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_new|genome_build",
+              "category": "only_new",
+              "name": "genome_build",
+              "new": "str",
+              "neighbor": "",
+              "note": "the genome build the source names for its coordinates, as the source names it (e.g. 'SGD R64'); the released name, not an assembly-set id"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_new|isoforms",
+              "category": "only_new",
+              "name": "isoforms",
+              "new": "list[TranscriptIsoformCall] | None",
+              "neighbor": "",
+              "note": "the isoforms of this list with their read counts in this sample, in release order; None only with a ProvenanceGap(field='isoforms')"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_new|n_samples",
+              "category": "only_new",
+              "name": "n_samples",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "biological replicates whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_new|n_libraries",
+              "category": "only_new",
+              "name": "n_libraries",
+              "new": "int | None = None",
+              "neighbor": "",
+              "note": "sequencing libraries whose reads were pooled into the counts"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_new|growth_phase",
+              "category": "only_new",
+              "name": "growth_phase",
+              "new": "CultureGrowthPhase | None = None",
+              "neighbor": "",
+              "note": "the growth phase the sequenced culture was harvested in, as the source names it; None when unstated"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_neighbor|assembly_set",
+              "category": "only_neighbor",
+              "name": "assembly_set",
+              "new": "",
+              "neighbor": "str",
+              "note": "an assembly-set id the genomes registry holds, e.g. 'sgd_S288C_R64-4-1_20230830'"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_neighbor|site_label",
+              "category": "only_neighbor",
+              "name": "site_label",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's own name for the landing site, verbatim"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_neighbor|span",
+              "category": "only_neighbor",
+              "name": "span",
+              "new": "",
+              "neighbor": "GenomicSpan | None = None",
+              "note": "the host interval the insert landed in, or gapped"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_neighbor|insert_span",
+              "category": "only_neighbor",
+              "name": "insert_span",
+              "new": "",
+              "neighbor": "ConstructSpan | None = None",
+              "note": "the interval OF THE CONTIG that was transferred, or gapped"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|only_neighbor|replaced_span",
+              "category": "only_neighbor",
+              "name": "replaced_span",
+              "new": "",
+              "neighbor": "GenomicSpan | None = None",
+              "note": "the host interval the insert replaced; None for a clean insertion"
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "HashableProvenanceGapMixin",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformPhenotype|HostPlacement|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "_check_isoform_set",
+              "neighbor": "_check_placement",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "TranscriptIsoformPhenotype",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "TIF-Seq reads both ends of one RNA molecule as a pair, so the released quantity is a list of (5' end, 3' end) coordinate pairs with supporting read counts, many of them intergenic. Every existing transcript class (RNASeqExpressionPhenotype, RNASeqRPKMExpressionPhenotype, MrnaNumberFractionPhenotype, the microarray and single-cell families) stores one number per gene key, and NucleosomePositionPhenotype stores point centers with chemical-cleavage scores, a different technology. The leaf stands on condition that the field corrections stated under TranscriptIsoformCall are made (genome_build as ReleasedGenomeBuild, call_ref, harvest_growth_phase).",
+        "difference_rows": [
+          "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_new|isoforms",
+          "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_new|isoform_set_kind",
+          "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_neighbor|nucleosomes",
+          "TranscriptIsoformPhenotype|NucleosomePositionPhenotype|only_neighbor|map_kind",
+          "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|only_new|isoforms",
+          "TranscriptIsoformPhenotype|MrnaNumberFractionPhenotype|only_neighbor|mrna_number_fraction"
+        ],
+        "also_read": [
+          "RNASeqExpressionPhenotype",
+          "RNASeqRPKMExpressionPhenotype",
+          "FullLengthSingleCellExpressionPhenotype",
+          "MicroarrayExpressionScorePhenotype",
+          "CultureGrowthPhase",
+          "Environment",
+          "ReleasedGenomeBuild",
+          "ReleasedLocus",
+          "PooledSortSeqExpressionPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "TranscriptIsoformExperimentReference",
+      "kind": "class",
+      "definition_sha256": "e676ecfc4b88f1f3f35b5ea52d3ce8d049fb5fcb5809b79c8076b604ba7c6205",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "NucleosomePositionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4833,
+            "fields": 0.803,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2089
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'nucleosome_position'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "NucleosomePositionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GenomeArchitectureExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4791,
+            "fields": 0.803,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1923
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitectureExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'genome_architecture'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitectureExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitectureExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitectureExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitectureExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "GenomeArchitecturePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "DropSeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.373,
+            "fields": 0.4981,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1946
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperimentReference|DropSeqExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'dropseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|DropSeqExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|DropSeqExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|DropSeqExpressionExperimentReference|different|environment_reference",
+              "category": "different",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|DropSeqExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "DropSeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkUmiCountExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3625,
+            "fields": 0.5002,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1498
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperimentReference|PseudobulkUmiCountExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'pseudobulk_umi_count'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|PseudobulkUmiCountExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|PseudobulkUmiCountExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|PseudobulkUmiCountExperimentReference|different|environment_reference",
+              "category": "different",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|PseudobulkUmiCountExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3515,
+            "fields": 0.4981,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1085
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|FullLengthSingleCellExpressionExperimentReference|different|environment_reference",
+              "category": "different",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|FullLengthSingleCellExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqExpressionExperimentReference",
+          "origin": "#1300",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2229,
+            "fields": 0.1513,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0798
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'segregant_rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|different|genome_reference",
+              "category": "different",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqLogExpressionExperimentReference",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2158,
+            "fields": 0.1496,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0538
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'segregant_rnaseq_log_expression'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|different|genome_reference",
+              "category": "different",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "RNASeqLogExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.215,
+            "fields": 0.1496,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0505
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperimentReference|ProteinLocalizationExperimentReference@#1471|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|ProteinLocalizationExperimentReference@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|ProteinLocalizationExperimentReference@#1471|different|genome_reference",
+              "category": "different",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|ProteinLocalizationExperimentReference@#1471|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|ProteinLocalizationExperimentReference@#1471|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NucleosomePositionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0258,
+            "fields": 0.0366,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0518
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str = 'global'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str = 'nucleosomes'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_neighbor|map_kind",
+              "category": "only_neighbor",
+              "name": "map_kind",
+              "new": "",
+              "neighbor": "NucleosomeMapKind",
+              "note": "which selection of called centers this map is"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_neighbor|genome_build",
+              "category": "only_neighbor",
+              "name": "genome_build",
+              "new": "",
+              "neighbor": "ReleasedGenomeBuild",
+              "note": "the genome build the source names for its coordinates and the convention they count in"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_neighbor|nucleosomes",
+              "category": "only_neighbor",
+              "name": "nucleosomes",
+              "new": "",
+              "neighbor": "list[NucleosomeCall] | None",
+              "note": "the called nucleosome centers of this map, in release order; None only with a ProvenanceGap(field='nucleosomes')"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_neighbor|call_ref",
+              "category": "only_neighbor",
+              "name": "call_ref",
+              "new": "",
+              "neighbor": "ArtifactRef | None = None",
+              "note": "the sha256-pinned released table the calls are read from; None exactly when nucleosomes is None"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|only_neighbor|n_samples",
+              "category": "only_neighbor",
+              "name": "n_samples",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "independent mapping experiments whose cleavage data were combined into the map"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|NucleosomePositionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "",
+              "neighbor": "_check_map",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GenomeArchitecturePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0221,
+            "fields": 0.0313,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0448
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str = 'global'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str = 'genome_architecture'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = 'genome_architecture_sd'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|assay",
+              "category": "only_neighbor",
+              "name": "assay",
+              "new": "",
+              "neighbor": "str",
+              "note": "the registered genome-architecture assay whose vocabulary names the keys (a key of torchcell.datamodels.genome_architecture_features.GENO..."
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|genome_architecture",
+              "category": "only_neighbor",
+              "name": "genome_architecture",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "per-sample values keyed by the assay's own symbol; each symbol's unit basis is declared by the assay, so keys are never pooled"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|genome_architecture_sd",
+              "category": "only_neighbor",
+              "name": "genome_architecture_sd",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "dispersion of the same symbols when the value is a mean over samples; None for a single sequenced sample"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|uncertainty_type",
+              "category": "only_neighbor",
+              "name": "uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what the numbers in genome_architecture_sd ARE; required with them"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|n_samples",
+              "category": "only_neighbor",
+              "name": "n_samples",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "samples the stored values are taken over"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples physically is"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|sample_id",
+              "category": "only_neighbor",
+              "name": "sample_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the source's own identifier of the sequenced sample, verbatim (Puddu's colony id 'SD0863b'); None for a profile that is not one sample"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|only_neighbor|sample_accession",
+              "category": "only_neighbor",
+              "name": "sample_accession",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the sequence-archive accession of that sample, verbatim ('ERS838232'); None when the source releases none"
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperimentReference|GenomeArchitecturePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "",
+              "neighbor": "validate_against_the_assay",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "TranscriptIsoformExperimentReference",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows TranscriptIsoformPhenotype: the reference class differs from NucleosomePositionExperimentReference and GenomeArchitectureExperimentReference only in the phenotype it types, which is the pattern every phenotype leaf uses.",
+        "difference_rows": [
+          "TranscriptIsoformExperimentReference|NucleosomePositionExperimentReference|different|phenotype_reference",
+          "TranscriptIsoformExperimentReference|GenomeArchitectureExperimentReference|different|phenotype_reference"
+        ],
+        "also_read": [
+          "NucleosomePositionExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "TranscriptIsoformExperiment",
+      "kind": "class",
+      "definition_sha256": "f590299d96d0c0ae0b0feb7cf24fc8856ddaf7ffa7eb8cbae9efd94208739cae",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "NucleosomePositionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2913,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.263
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperiment|NucleosomePositionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'nucleosome_position'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|NucleosomePositionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|NucleosomePositionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|NucleosomePositionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|NucleosomePositionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "NucleosomePositionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FitnessContrastExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2276,
+            "fields": 0.1651,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0792
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperiment|FitnessContrastExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'fitness_contrast'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|FitnessContrastExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|FitnessContrastExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|FitnessContrastExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|FitnessContrastExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "FitnessContrastPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkUmiCountExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.227,
+            "fields": 0.1251,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.133
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperiment|PseudobulkUmiCountExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'pseudobulk_umi_count'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|PseudobulkUmiCountExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|PseudobulkUmiCountExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|PseudobulkUmiCountExperiment|different|environment",
+              "category": "different",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|PseudobulkUmiCountExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MRNATurnoverContrastExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2255,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperiment|MRNATurnoverContrastExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'mrna_turnover_contrast'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|MRNATurnoverContrastExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|MRNATurnoverContrastExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|MRNATurnoverContrastExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|MRNATurnoverContrastExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "MRNATurnoverContrastPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MRNATurnoverExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2255,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperiment|MRNATurnoverExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'mrna_turnover'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|MRNATurnoverExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|MRNATurnoverExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|MRNATurnoverExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|MRNATurnoverExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "MRNATurnoverPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellReadCountExperiment",
+          "origin": "#1344",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2255,
+            "fields": 0.2158,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperiment|SingleCellReadCountExperiment@#1344|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'single_cell_read_count'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SingleCellReadCountExperiment@#1344|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SingleCellReadCountExperiment@#1344|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SingleCellReadCountExperiment@#1344|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SingleCellReadCountExperiment@#1344|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "SingleCellReadCountPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPhosphopeptideAbundanceExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2236,
+            "fields": 0.1566,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0752
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'segregant_phosphopeptide_abundance'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SegregantPhosphopeptideAbundanceExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "PhosphopeptideAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantMolecularTraitResidualExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2211,
+            "fields": 0.1566,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.065
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "str = 'segregant_molecular_trait_residual'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SegregantMolecularTraitResidualExperiment@#1303|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SegregantMolecularTraitResidualExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|SegregantMolecularTraitResidualExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "MolecularTraitResidualPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "InductionTimecourseExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0447,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.179
+          },
+          "rows": [
+            {
+              "id": "TranscriptIsoformExperiment|InductionTimecourseExpressionExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'transcript_isoform'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|InductionTimecourseExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|InductionTimecourseExpressionExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|InductionTimecourseExpressionExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|InductionTimecourseExpressionExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "TranscriptIsoformPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|InductionTimecourseExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'induction_timecourse_expression'",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|InductionTimecourseExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|InductionTimecourseExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|InductionTimecourseExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "InductionTimecourseExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "TranscriptIsoformExperiment|InductionTimecourseExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "TranscriptIsoformExperiment",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows TranscriptIsoformPhenotype: the experiment class differs from NucleosomePositionExperiment and MRNATurnoverExperiment only in the phenotype it types, which is the pattern every phenotype leaf uses.",
+        "difference_rows": [
+          "TranscriptIsoformExperiment|NucleosomePositionExperiment|different|phenotype",
+          "TranscriptIsoformExperiment|MRNATurnoverExperiment|different|phenotype"
+        ],
+        "also_read": [
+          "NucleosomePositionExperiment"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

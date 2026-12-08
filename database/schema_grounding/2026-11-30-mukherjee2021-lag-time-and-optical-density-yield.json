@@ -1,0 +1,1078 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-mukherjee2021",
+  "schema_change_records": [
+    "2026-11-30-mukherjee2021-lag-time-and-optical-density-yield.json"
+  ],
+  "base_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
+  "main_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "83d61bf4-0f36-44c2-8c07-2b33d41b8056"
+  ],
+  "written_at": "2026-12-08T18:23:24+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "Bloom2019Dataset",
+    "CellYieldDeChiara2022Dataset",
+    "CrisprMagicLian2019Dataset",
+    "CrisprPineneToleranceNiu2019Dataset",
+    "CrispriChemgenChoe2025Dataset",
+    "CrispriChemgenSmith2016Dataset",
+    "CrispriGeneFitnessWang2018Dataset",
+    "CrispriGuideFfaEnrichmentFang2025Dataset",
+    "CrispriGuideFitnessWang2018Dataset",
+    "CrispriKnockdownCui2018Dataset",
+    "CrispriMormino2022Dataset",
+    "CrispriScreenRousset2018Dataset",
+    "CrispriSegregantHale2024Dataset",
+    "DoublingTimeCaglar2017Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenAuesukaree2009Dataset",
+    "EnvChemgenCostanzo2021Dataset",
+    "EnvChemgenGirgis2009Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenMota2024Dataset",
+    "EnvChemgenNichols2011Dataset",
+    "EnvChemgenParsons2006Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "EnvChemgenShiver2016Dataset",
+    "EnvChemgenVanacloig2022Dataset",
+    "EnvChemgenWang2015Dataset",
+    "EnvChemgenWang2024Dataset",
+    "EnvChemgenWildenhain2015Dataset",
+    "EnvChemgenYoshikawa2009Dataset",
+    "EnvMetalTnseqRoyet2025Dataset",
+    "FattyAcidSmith2006Dataset",
+    "FitnessBrowserEcoliDataset",
+    "FitnessBrowserPutidaDataset",
+    "GeneEssentialityPrice2018EcoliDataset",
+    "GradedGeneEssentialityRoyet2025Dataset",
+    "GrowthRateCampos2018Dataset",
+    "GrowthRateChoe2019Dataset",
+    "GrowthRateLamoureux2023Dataset",
+    "GrowthRateS23Schmidt2016Dataset",
+    "GrowthRateSchmidt2016Dataset",
+    "GrowthYieldBaba2006Dataset",
+    "HetHillenmeyer2008Dataset",
+    "HomHillenmeyer2008Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsolateGrowthPeter2018Dataset",
+    "IsoprenolSelectionMenasalvas2025Dataset",
+    "IsoprenolToleranceLim2025Dataset",
+    "LactamGrowthRateThompson2019Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+    "MetaboliteProductionPhaseMenasalvas2025Dataset",
+    "MismatchCrispriFitnessHawkins2020Dataset",
+    "MorphologyCampos2018Dataset",
+    "PhageRbTnseqMutalik2020Dataset",
+    "PineneFoldChangeNiu2019Dataset",
+    "ProteomeFoldChangeLim2025Dataset",
+    "ProteomeLim2025Dataset",
+    "ProteomeMenasalvas2025Dataset",
+    "RbTnseqBorchert2023Dataset",
+    "RbTnseqBorchert2024Dataset",
+    "RbTnseqPrice2018EcoliDataset",
+    "RbTnseqTeteneva2024Dataset",
+    "RbTnseqWetmore2015Dataset",
+    "TranscriptionFactorKnockoutChoe2019Dataset",
+    "ValerolactamTiterThompson2019Dataset"
+  ],
+  "other_changes": [
+    "binding ABSOLUTE_MEASUREMENT_TYPES changed; gains MeasurementType.lag_time, MeasurementType.optical_density_yield"
+  ],
+  "symbols": [
+    {
+      "symbol": "MeasurementType.lag_time",
+      "kind": "enum_member",
+      "definition_sha256": "afb8ad504e471bf53d09db8ae36c9aa7e4edf8ae764384f277e01763dcec81d1",
+      "present": true,
+      "family": [
+        "MeasurementType"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "MeasurementType",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|log2_ratio",
+              "category": "member",
+              "name": "log2_ratio",
+              "new": "",
+              "neighbor": "'log2_ratio'",
+              "note": "log2(treatment/control) barcode abundance / fitness ratio (Vanacloig)."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|z_score",
+              "category": "member",
+              "name": "z_score",
+              "new": "",
+              "neighbor": "'z_score'",
+              "note": "standardized fitness/growth deviation (Wildenhain; Hoepfner z-score columns). It ALSO covers the variance-normalized colony-size score th..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|sensitivity_score",
+              "category": "member",
+              "name": "sensitivity_score",
+              "new": "",
+              "neighbor": "'sensitivity_score'",
+              "note": "HIP/HOP sensitivity / fitness-defect score (Hoepfner MADL, Hillenmeyer, Lee)."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|categorical",
+              "category": "member",
+              "name": "categorical",
+              "new": "",
+              "neighbor": "'categorical'",
+              "note": "NOMINAL qualitative call with no order among its terms (Auesukaree sensitive/tolerant; Mormino enhanced-signal/no-effect)."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|ordinal",
+              "category": "member",
+              "name": "ordinal",
+              "new": "",
+              "neighbor": "'ordinal'",
+              "note": "a RANKED grade on a source-defined scale, where the ranks are ordered but the spacing between them carries no meaning (Smith 2006 scores ..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|growth_rate",
+              "category": "member",
+              "name": "growth_rate",
+              "new": "",
+              "neighbor": "'growth_rate'",
+              "note": "absolute or normalized growth rate / doubling time."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|relative_growth_rate",
+              "category": "member",
+              "name": "relative_growth_rate",
+              "new": "",
+              "neighbor": "'relative_growth_rate'",
+              "note": "the RUN's wild-type generation time divided by the well's generation time, so 1.0 = grows like the wild type, below 1.0 = slower, above 1..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|differential_fitness",
+              "category": "member",
+              "name": "differential_fitness",
+              "new": "",
+              "neighbor": "'differential_fitness'",
+              "note": "SIGNED difference of normalized colony-size fitness in a test condition minus the matched reference condition (Costanzo 2021 condition-SG..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|control_regression_residual",
+              "category": "member",
+              "name": "control_regression_residual",
+              "new": "",
+              "neighbor": "'control_regression_residual'",
+              "note": "SIGNED residual of a strain's colony size in a test condition regressed on the SAME strain's colony size on a matched control plate (Bloo..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|colony_size",
+              "category": "member",
+              "name": "colony_size",
+              "new": "",
+              "neighbor": "'colony_size'",
+              "note": "ABSOLUTE end-point colony size (mean radius in image pixels for the Bloom 2019 control plates); non-negative, unnormalized, scale is the ..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|condition_growth_ratio",
+              "category": "member",
+              "name": "condition_growth_ratio",
+              "new": "",
+              "neighbor": "'condition_growth_ratio'",
+              "note": "a strain's end-point growth on the TEST plate divided by the SAME strain's growth on the control plate of the same screen (Peter 2018: th..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|cell_yield",
+              "category": "member",
+              "name": "cell_yield",
+              "new": "",
+              "neighbor": "'cell_yield'",
+              "note": "ABSOLUTE number of cells a colony population yields over its growth curve, from calibrated colony images (De Chiara 2022's Scan-o-matic \"..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|relative_fitness",
+              "category": "member",
+              "name": "relative_fitness",
+              "new": "",
+              "neighbor": "'relative_fitness'",
+              "note": "SIGNED fitness of one barcode lineage relative to the mean fitness of the pooled population it competed in, as a lineage-tracking estimat..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|optical_density",
+              "category": "member",
+              "name": "optical_density",
+              "new": "",
+              "neighbor": "'optical_density'",
+              "note": "ABSOLUTE absorbance of a liquid culture read at a stated wavelength after a stated incubation (Baba 2006 Supplementary Table 3: each Keio..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|barcode_intensity",
+              "category": "member",
+              "name": "barcode_intensity",
+              "new": "",
+              "neighbor": "'barcode_intensity'",
+              "note": "ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read fro..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|only_new|lag_time",
+              "category": "only_new",
+              "name": "lag_time",
+              "new": "'lag_time'",
+              "neighbor": "",
+              "note": "ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-de..."
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType|member|optical_density_yield",
+              "category": "member",
+              "name": "optical_density_yield",
+              "new": "",
+              "neighbor": "'optical_density_yield'",
+              "note": "ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (..."
+            }
+          ]
+        },
+        {
+          "neighbor": "MeasurementType.optical_density",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1847,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1388
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|MeasurementType.optical_density|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.lag_time",
+              "neighbor": "MeasurementType.optical_density",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType.optical_density|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "neighbor": "optical_density = 'optical_density' -- ABSOLUTE absorbance of a liquid culture read at a stated wavelength after a stated incubation (Baba 2006 Supplementary Table 3: each Keio mutant's OD600 after...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MeasurementType.growth_rate",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1792,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1167
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|MeasurementType.growth_rate|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.lag_time",
+              "neighbor": "MeasurementType.growth_rate",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType.growth_rate|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "neighbor": "growth_rate = 'growth_rate' -- absolute or normalized growth rate / doubling time.",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MeasurementType.abundance_fold_change",
+          "origin": "#1580",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1608,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0431
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|MeasurementType.abundance_fold_change@#1580|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.lag_time",
+              "neighbor": "MeasurementType.abundance_fold_change",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.lag_time|MeasurementType.abundance_fold_change@#1580|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "neighbor": "abundance_fold_change = 'abundance_fold_change' -- a LINEAR after/before ratio of a part's relative abundance in a pooled competitive-growth selection read out by barcode/amplicon sequencing (Si 20...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssayType.liquid_od_growth",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0379,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.1515
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|AssayType.liquid_od_growth|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.lag_time",
+              "neighbor": "AssayType.liquid_od_growth",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.lag_time|AssayType.liquid_od_growth|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "neighbor": "liquid_od_growth = 'liquid_od_growth' -- liquid-culture optical-density growth curve / MIC.",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PreCulture",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0281,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0562
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|PreCulture|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.lag_time",
+              "neighbor": "PreCulture",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.lag_time|PreCulture|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "neighbor": "class PreCulture(ProvenanceGapMixin)\n  source: PreCultureSource\n  medium: Media | None = None\n  generations: float | None = None\n  duration_hours: float | None = None\n  od600_at_transfer: float | N...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinSynthesisRatePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.028,
+            "fields": 0.0385,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.056
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|ProteinSynthesisRatePhenotype|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.lag_time",
+              "neighbor": "ProteinSynthesisRatePhenotype",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.lag_time|ProteinSynthesisRatePhenotype|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "neighbor": "class ProteinSynthesisRatePhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'synthesis_rate'\n  label_statistic_name: str | None = 'synthesis_rate_se'\n  synthesis_rat...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PhosphositeIntensityPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0277,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0555
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|PhosphositeIntensityPhenotype|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.lag_time",
+              "neighbor": "PhosphositeIntensityPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.lag_time|PhosphositeIntensityPhenotype|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "neighbor": "class PhosphositeIntensityPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'phosphosite_intensity'\n  label_statistic_name: str | None = None\n  phosphosite_intensity...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PreCultureSource.timed_culture",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0272,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.1086
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|PreCultureSource.timed_culture|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.lag_time",
+              "neighbor": "PreCultureSource.timed_culture",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.lag_time|PreCultureSource.timed_culture|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "neighbor": "timed_culture = 'timed_culture' -- grown for a stated time (``PreCulture.duration_hours``) whose growth phase the source does not state (De Chiara 2022: a 24 h YPD culture before transfer into PBS,...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeFootprintPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0245,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0491
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|RibosomeFootprintPhenotype|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.lag_time",
+              "neighbor": "RibosomeFootprintPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.lag_time|RibosomeFootprintPhenotype|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "neighbor": "class RibosomeFootprintPhenotype(RibosomeProfilingPhenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'footprint_rpkm'\n  label_statistic_name: str | None = None\n  footprint_rpkm...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeProfilingTranslationPhenotype",
+          "origin": "#1389",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.022,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0441
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.lag_time|RibosomeProfilingTranslationPhenotype@#1389|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.lag_time",
+              "neighbor": "RibosomeProfilingTranslationPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.lag_time|RibosomeProfilingTranslationPhenotype@#1389|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "lag_time = 'lag_time' -- ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-density curve (Mukherjee 2021 Data5 \"...",
+              "neighbor": "class RibosomeProfilingTranslationPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'ribosome_footprint_count'\n  label_statistic_name: str | None = None\n  ribosome_f...",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "MeasurementType.lag_time",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "A lag is a duration before growth resumes, a separate parameter of the growth curve from the rate or doubling time (`growth_rate`) and not an absorbance (`optical_density`). No existing MeasurementType member, LifeCycleMeasurementType member or phenotype field states a lag, and widening `growth_rate` to cover it would change a served member's meaning.",
+        "difference_rows": [
+          "MeasurementType.lag_time|MeasurementType|only_new|lag_time",
+          "MeasurementType.lag_time|MeasurementType.growth_rate|different|definition",
+          "MeasurementType.lag_time|MeasurementType.optical_density|different|definition"
+        ],
+        "also_read": [
+          "EnvironmentResponsePhenotype",
+          "AssayType",
+          "ABSOLUTE_MEASUREMENT_TYPES",
+          "CATEGORICAL_MEASUREMENT_TYPES",
+          "ResponseCategory",
+          "LifeCycleMeasurementType",
+          "MeasurementType.relative_growth_rate",
+          "MeasurementType.cell_yield"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "MeasurementType.optical_density_yield",
+      "kind": "enum_member",
+      "definition_sha256": "7b0b4bb7b93697d40b8b2ab45f687eee9327847f000a8fcd4709134c10e93a0f",
+      "present": true,
+      "family": [
+        "MeasurementType"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "MeasurementType",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": true,
+          "score": {
+            "total": 1.0,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 1.0,
+            "doc": 1.0
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|log2_ratio",
+              "category": "member",
+              "name": "log2_ratio",
+              "new": "",
+              "neighbor": "'log2_ratio'",
+              "note": "log2(treatment/control) barcode abundance / fitness ratio (Vanacloig)."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|z_score",
+              "category": "member",
+              "name": "z_score",
+              "new": "",
+              "neighbor": "'z_score'",
+              "note": "standardized fitness/growth deviation (Wildenhain; Hoepfner z-score columns). It ALSO covers the variance-normalized colony-size score th..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|sensitivity_score",
+              "category": "member",
+              "name": "sensitivity_score",
+              "new": "",
+              "neighbor": "'sensitivity_score'",
+              "note": "HIP/HOP sensitivity / fitness-defect score (Hoepfner MADL, Hillenmeyer, Lee)."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|categorical",
+              "category": "member",
+              "name": "categorical",
+              "new": "",
+              "neighbor": "'categorical'",
+              "note": "NOMINAL qualitative call with no order among its terms (Auesukaree sensitive/tolerant; Mormino enhanced-signal/no-effect)."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|ordinal",
+              "category": "member",
+              "name": "ordinal",
+              "new": "",
+              "neighbor": "'ordinal'",
+              "note": "a RANKED grade on a source-defined scale, where the ranks are ordered but the spacing between them carries no meaning (Smith 2006 scores ..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|growth_rate",
+              "category": "member",
+              "name": "growth_rate",
+              "new": "",
+              "neighbor": "'growth_rate'",
+              "note": "absolute or normalized growth rate / doubling time."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|relative_growth_rate",
+              "category": "member",
+              "name": "relative_growth_rate",
+              "new": "",
+              "neighbor": "'relative_growth_rate'",
+              "note": "the RUN's wild-type generation time divided by the well's generation time, so 1.0 = grows like the wild type, below 1.0 = slower, above 1..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|differential_fitness",
+              "category": "member",
+              "name": "differential_fitness",
+              "new": "",
+              "neighbor": "'differential_fitness'",
+              "note": "SIGNED difference of normalized colony-size fitness in a test condition minus the matched reference condition (Costanzo 2021 condition-SG..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|control_regression_residual",
+              "category": "member",
+              "name": "control_regression_residual",
+              "new": "",
+              "neighbor": "'control_regression_residual'",
+              "note": "SIGNED residual of a strain's colony size in a test condition regressed on the SAME strain's colony size on a matched control plate (Bloo..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|colony_size",
+              "category": "member",
+              "name": "colony_size",
+              "new": "",
+              "neighbor": "'colony_size'",
+              "note": "ABSOLUTE end-point colony size (mean radius in image pixels for the Bloom 2019 control plates); non-negative, unnormalized, scale is the ..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|condition_growth_ratio",
+              "category": "member",
+              "name": "condition_growth_ratio",
+              "new": "",
+              "neighbor": "'condition_growth_ratio'",
+              "note": "a strain's end-point growth on the TEST plate divided by the SAME strain's growth on the control plate of the same screen (Peter 2018: th..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|cell_yield",
+              "category": "member",
+              "name": "cell_yield",
+              "new": "",
+              "neighbor": "'cell_yield'",
+              "note": "ABSOLUTE number of cells a colony population yields over its growth curve, from calibrated colony images (De Chiara 2022's Scan-o-matic \"..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|relative_fitness",
+              "category": "member",
+              "name": "relative_fitness",
+              "new": "",
+              "neighbor": "'relative_fitness'",
+              "note": "SIGNED fitness of one barcode lineage relative to the mean fitness of the pooled population it competed in, as a lineage-tracking estimat..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|optical_density",
+              "category": "member",
+              "name": "optical_density",
+              "new": "",
+              "neighbor": "'optical_density'",
+              "note": "ABSOLUTE absorbance of a liquid culture read at a stated wavelength after a stated incubation (Baba 2006 Supplementary Table 3: each Keio..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|barcode_intensity",
+              "category": "member",
+              "name": "barcode_intensity",
+              "new": "",
+              "neighbor": "'barcode_intensity'",
+              "note": "ABSOLUTE normalized hybridization signal of ONE molecular barcode (an uptag or a downtag) of one strain on a barcode microarray, read fro..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|member|lag_time",
+              "category": "member",
+              "name": "lag_time",
+              "new": "",
+              "neighbor": "'lag_time'",
+              "note": "ABSOLUTE duration of the lag before a liquid culture resumes growth, as a growth-curve extractor reports it from the culture's optical-de..."
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType|only_new|optical_density_yield",
+              "category": "only_new",
+              "name": "optical_density_yield",
+              "new": "'optical_density_yield'",
+              "neighbor": "",
+              "note": "ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (..."
+            }
+          ]
+        },
+        {
+          "neighbor": "MeasurementType.optical_density",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.4993,
+            "fields": 0.3319,
+            "names": 0.6672,
+            "bases": 1.0,
+            "doc": 0.2655
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType.optical_density|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.optical_density_yield",
+              "neighbor": "MeasurementType.optical_density",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType.optical_density|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "neighbor": "optical_density = 'optical_density' -- ABSOLUTE absorbance of a liquid culture read at a stated wavelength after a stated incubation (Baba 2006 Supplementary Table 3: each Keio mutant's OD600 after...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MeasurementType.cell_yield",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.3407,
+            "fields": 0.132,
+            "names": 0.2636,
+            "bases": 1.0,
+            "doc": 0.3146
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType.cell_yield|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.optical_density_yield",
+              "neighbor": "MeasurementType.cell_yield",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType.cell_yield|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "neighbor": "cell_yield = 'cell_yield' -- ABSOLUTE number of cells a colony population yields over its growth curve, from calibrated colony images (De Chiara 2022's Scan-o-matic \"total cell yields (y)\", release...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MeasurementType.abundance_fold_change",
+          "origin": "#1580",
+          "kind": "enum_member",
+          "same_family": true,
+          "score": {
+            "total": 0.1673,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0692
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType.abundance_fold_change@#1580|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.optical_density_yield",
+              "neighbor": "MeasurementType.abundance_fold_change",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|MeasurementType.abundance_fold_change@#1580|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "neighbor": "abundance_fold_change = 'abundance_fold_change' -- a LINEAR after/before ratio of a part's relative abundance in a pooled competitive-growth selection read out by barcode/amplicon sequencing (Si 20...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "AssayType.liquid_od_growth",
+          "origin": "main",
+          "kind": "enum_member",
+          "same_family": false,
+          "score": {
+            "total": 0.0318,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.1274
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|AssayType.liquid_od_growth|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.optical_density_yield",
+              "neighbor": "AssayType.liquid_od_growth",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|AssayType.liquid_od_growth|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "neighbor": "liquid_od_growth = 'liquid_od_growth' -- liquid-culture optical-density growth curve / MIC.",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PhosphositeIntensityPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0272,
+            "fields": 0.0632,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0544
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|PhosphositeIntensityPhenotype|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.optical_density_yield",
+              "neighbor": "PhosphositeIntensityPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|PhosphositeIntensityPhenotype|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "neighbor": "class PhosphositeIntensityPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'phosphosite_intensity'\n  label_statistic_name: str | None = None\n  phosphosite_intensity...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinSynthesisRatePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0247,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0494
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|ProteinSynthesisRatePhenotype|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.optical_density_yield",
+              "neighbor": "ProteinSynthesisRatePhenotype",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|ProteinSynthesisRatePhenotype|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "neighbor": "class ProteinSynthesisRatePhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'synthesis_rate'\n  label_statistic_name: str | None = 'synthesis_rate_se'\n  synthesis_rat...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "LifeCyclePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0237,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0474
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|LifeCyclePhenotype|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.optical_density_yield",
+              "neighbor": "LifeCyclePhenotype",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|LifeCyclePhenotype|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "neighbor": "class LifeCyclePhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'global'\n  label_name: str = 'life_cycle'\n  label_statistic_name: str | None = None\n  life_cycle: dict[str, float]\n  assay: Lif...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinTurnoverPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0236,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0473
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|ProteinTurnoverPhenotype|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.optical_density_yield",
+              "neighbor": "ProteinTurnoverPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|ProteinTurnoverPhenotype|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "neighbor": "class ProteinTurnoverPhenotype(Phenotype, ModelStrict)\n  graph_level: str = 'node'\n  label_name: str = 'degradation_rate'\n  label_statistic_name: str | None = 'degradation_rate_se'\n  degradation_ra...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "LifeCycleExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0212,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0425
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|LifeCycleExperiment|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.optical_density_yield",
+              "neighbor": "LifeCycleExperiment",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|LifeCycleExperiment|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "neighbor": "class LifeCycleExperiment(Experiment, ModelStrict)\n  experiment_type: str = 'life_cycle'\n  genotype: Genotype | list[Genotype,]\n  environment: CultureEnvironment\n  phenotype: LifeCyclePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "VariablePromoterReporterPerturbation",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0207,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0414
+          },
+          "rows": [
+            {
+              "id": "MeasurementType.optical_density_yield|VariablePromoterReporterPerturbation|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MeasurementType.optical_density_yield",
+              "neighbor": "VariablePromoterReporterPerturbation",
+              "note": ""
+            },
+            {
+              "id": "MeasurementType.optical_density_yield|VariablePromoterReporterPerturbation|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "optical_density_yield = 'optical_density_yield' -- ABSOLUTE growth yield of a liquid culture on the optical-density scale, as a growth-curve extractor reports it over the culture's curve (Mukherjee...",
+              "neighbor": "class VariablePromoterReporterPerturbation(GeneAdditionPerturbation, ModelStrict)\n  description: str = 'Reporter gene driven by a promoter carrying a variable released sequence'\n  perturbation_type...",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "MeasurementType.optical_density_yield",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The quantity is a growth yield extracted over a whole liquid-culture OD600 curve, in OD units. `optical_density` is defined as one end-point absorbance after a stated incubation (the source states no read time, and the yield may be a gain over the inoculum), and `cell_yield` is a calibrated cell count from colony images, so reusing either would change a served member's meaning.",
+        "difference_rows": [
+          "MeasurementType.optical_density_yield|MeasurementType|only_new|optical_density_yield",
+          "MeasurementType.optical_density_yield|MeasurementType.optical_density|different|definition",
+          "MeasurementType.optical_density_yield|MeasurementType.cell_yield|different|definition"
+        ],
+        "also_read": [
+          "EnvironmentResponsePhenotype",
+          "AssayType",
+          "ABSOLUTE_MEASUREMENT_TYPES",
+          "ProductYieldUnit",
+          "ProductTiterPhenotype",
+          "MeasurementType.growth_rate",
+          "MeasurementType.colony_size",
+          "LifeCycleMeasurementType"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

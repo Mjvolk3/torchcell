@@ -14745,6 +14745,320 @@
 <span class="c1"># --------------------------------------------------------------------------- #</span>
 
 
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># begin ADDITIVE (#1457 Faure 2022): a protein-fragment complementation readout.</span>
+<span class="c1">#</span>
+<span class="c1"># ddPCA reads a protein variant by GROWTH: the variant is fused to one fragment of a</span>
+<span class="c1"># reporter enzyme (methotrexate-resistant DHFR), the pooled library grows under</span>
+<span class="c1"># selection for the reconstituted enzyme, and deep sequencing of the variant before</span>
+<span class="c1"># and after selection gives a log enrichment against the wild-type sequence. Three</span>
+<span class="c1"># existing homes would each misname it:</span>
+<span class="c1">#</span>
+<span class="c1">#   - ``FitnessPhenotype`` is a strictly positive ko/wt growth-rate RATIO that clamps</span>
+<span class="c1">#     a non-positive value to 0; this number is a natural-log enrichment relative to</span>
+<span class="c1">#     the wild type and is negative for most variants.</span>
+<span class="c1">#   - ``EnvironmentResponsePhenotype`` scores a strain's response to an environmental</span>
+<span class="c1">#     edit. The methotrexate here is the selection that makes the reporter readable,</span>
+<span class="c1">#     identical on every record; the independent variable is the protein sequence,</span>
+<span class="c1">#     and what the growth reports is a molecular quantity (complex concentration or</span>
+<span class="c1">#     free protein concentration), not drug sensitivity.</span>
+<span class="c1">#   - ``PooledSortSeqExpressionPhenotype`` is the same pooled-library shape read by a</span>
+<span class="c1">#     different instrument (a sorter and bins, not a growth selection), so the two</span>
+<span class="c1">#     numbers are not convertible without the conversion being written down.</span>
+<span class="c1">#</span>
+<span class="c1"># The leaf keeps the two assays of the technology on ONE class and separates them by</span>
+<span class="c1"># ``assay``, because BindingPCA and AbundancePCA are the same physical measurement</span>
+<span class="c1"># (growth-coupled DHFR complementation, read by sequencing) that differ in which</span>
+<span class="c1"># partner carries the second fragment.</span>
+<span class="c1">#</span>
+<span class="c1"># It is also the ONE leaf of the technology across sources (owner ruling, 2026-12-07):</span>
+<span class="c1"># deepPCA (Diss and Lehner 2018, #1411) is the same DHFR selection read by the same</span>
+<span class="c1"># sequencing, released per replicate with its input and output counts and scored as</span>
+<span class="c1"># generations relative to the wild type instead of as a log enrichment. So the scale is</span>
+<span class="c1"># a stated member (``ProteinFragmentComplementationScoreScale``), both partners are</span>
+<span class="c1"># fields, and the counts, the library label and the replicate label are optional.</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ProteinFragmentComplementationAssay</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""WHICH complementation design a growth-coupled PCA reading comes from.</span>
+
+<span class="sd">    - ``binding_pca``: the variant and an interaction partner each carry one reporter</span>
+<span class="sd">      fragment, so growth reports the concentration of the complex.</span>
+<span class="sd">    - ``abundance_pca``: only the variant is fused; the other fragment is expressed</span>
+<span class="sd">      free and at high level, so growth reports the variant's own concentration.</span>
+<span class="sd">    """</span>
+
+    <span class="n">binding_pca</span> <span class="o">=</span> <span class="s2">"binding_pca"</span>
+    <span class="n">abundance_pca</span> <span class="o">=</span> <span class="s2">"abundance_pca"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ProteinFragmentComplementationScoreScale</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""ON WHAT SCALE a growth-coupled complementation score is released.</span>
+
+<span class="sd">    Every score of this technology is one variant's growth in the selection, computed</span>
+<span class="sd">    from its frequency in the input and the output population and normalized to the</span>
+<span class="sd">    wild type. Sources differ in the arithmetic, so the scale is a stated member, never</span>
+<span class="sd">    a field name:</span>
+
+<span class="sd">    - ``log_enrichment_relative_to_wild_type``: the natural logarithm of the variant's</span>
+<span class="sd">      output/input frequency ratio minus the wild type's (DiMSum fitness, Faure 2022).</span>
+<span class="sd">      Signed; the wild type reads 0.</span>
+<span class="sd">    - ``generations_relative_to_wild_type``: the variant's number of generations in the</span>
+<span class="sd">      competition divided by the wild type's (the deepPCA PPI score, Diss and Lehner</span>
+<span class="sd">      2018). The wild type reads 1.</span>
+
+<span class="sd">    The two are monotone readings of the same growth, but one is a difference of logs</span>
+<span class="sd">    and the other a ratio of doublings, so converting between them needs the number of</span>
+<span class="sd">    wild-type generations of the competition and is never done on the record.</span>
+<span class="sd">    """</span>
+
+    <span class="n">log_enrichment_relative_to_wild_type</span> <span class="o">=</span> <span class="s2">"log_enrichment_relative_to_wild_type"</span>
+    <span class="n">generations_relative_to_wild_type</span> <span class="o">=</span> <span class="s2">"generations_relative_to_wild_type"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ProteinFragmentComplementationPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Growth-coupled complementation score of ONE protein variant in a pooled library.</span>
+
+<span class="sd">    ``pca_score`` is the estimate AS RELEASED, on ``score_scale`` and defined in words</span>
+<span class="sd">    by ``score_units`` (Faure 2022: the DiMSum fitness, the natural log of the variant's</span>
+<span class="sd">    output/input read-frequency ratio normalized to the wild type, merged over</span>
+<span class="sd">    replicates, 0 for the wild type; Diss and Lehner 2018: the number of generations of</span>
+<span class="sd">    the variant relative to the wild-type interaction, 1 for the wild type). Nothing is</span>
+<span class="sd">    rescaled. ``growth_rate`` is the source's own linear transform of the score into a</span>
+<span class="sd">    rate, stored beside it when the release carries both; it is ``None`` when the</span>
+<span class="sd">    release gives no rate.</span>
+
+<span class="sd">    ``interactor_a`` names the protein whose variants the library carries, and</span>
+<span class="sd">    ``interactor_b`` the partner carrying the second reporter fragment, both in the</span>
+<span class="sd">    source's words. ``interactor_b`` is ``None`` for ``abundance_pca``, which has no</span>
+<span class="sd">    partner. When both partners are mutated (a trans library) the order is the</span>
+<span class="sd">    source's; which variant of each the strain carries is the genotype's statement.</span>
+
+<span class="sd">    ``input_count`` and ``output_count`` are the released observations behind the</span>
+<span class="sd">    score, in ``count_unit`` (reads, or unique molecular identifiers). Each is a value</span>
+<span class="sd">    or a typed ``ProvenanceGap``: a release that carries only the merged score gaps</span>
+<span class="sd">    both, and a reference fixed by the score's normalization gaps them as well.</span>
+<span class="sd">    ``library_id`` is the source's own label for the variant library when a release</span>
+<span class="sd">    carries more than one under the same partners.</span>
+
+<span class="sd">    ``replicate_id`` says which ONE replicate selection the record is, when the release</span>
+<span class="sd">    is per replicate; ``n_samples`` and ``sample_unit`` state the replicate design of a</span>
+<span class="sd">    record that is an aggregate. A record is one or the other, never both.</span>
+<span class="sd">    ``variant_hamming_distance`` is the released count of amino-acid differences from</span>
+<span class="sd">    the wild-type sequence (0 for the wild type, 1 for a single, 2 for a double).</span>
+
+<span class="sd">    The uncertainty ontology is ``FitnessPhenotype``'s: the released number and its</span>
+<span class="sd">    type, the replicate design, and the derived ``pca_score_se``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"global"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pca_score"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"pca_score_se"</span>
+
+    <span class="n">assay</span><span class="p">:</span> <span class="n">ProteinFragmentComplementationAssay</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which complementation design the reading comes from"</span>
+    <span class="p">)</span>
+    <span class="n">reporter_enzyme</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the split reporter whose reconstitution couples the trait to "</span>
+        <span class="s2">"growth, verbatim (e.g. 'DHFR')"</span>
+    <span class="p">)</span>
+    <span class="n">interactor_a</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the protein whose variants the library carries, verbatim (e.g. "</span>
+        <span class="s2">"'GRB2-SH3', 'Fos')"</span>
+    <span class="p">)</span>
+    <span class="n">interactor_b</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the partner carrying the second reporter fragment in a binding_pca "</span>
+        <span class="s2">"reading, verbatim (e.g. 'GAB2', 'Jun'); None for abundance_pca"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">score_scale</span><span class="p">:</span> <span class="n">ProteinFragmentComplementationScoreScale</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the scale pca_score is released on, and so what the wild type reads"</span>
+    <span class="p">)</span>
+    <span class="n">pca_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the released score, on score_scale, defined by score_units. None "</span>
+        <span class="s2">"ONLY with a ProvenanceGap"</span>
+    <span class="p">)</span>
+    <span class="n">pca_score_se</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"standard error of pca_score (derived, ML-facing statistic)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">pca_score_uncertainty</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"source-reported uncertainty of pca_score, verbatim (meaning "</span>
+        <span class="s2">"given by pca_score_uncertainty_type)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">pca_score_uncertainty_type</span><span class="p">:</span> <span class="n">UncertaintyType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"what pca_score_uncertainty IS (standard_error, ...)"</span>
+    <span class="p">)</span>
+    <span class="n">growth_rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the source's growth rate inferred from the same reads, in "</span>
+        <span class="s2">"growth_rate_units; None when the release carries no rate"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">growth_rate_uncertainty</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"source-reported uncertainty of growth_rate, verbatim"</span>
+    <span class="p">)</span>
+    <span class="n">growth_rate_uncertainty_type</span><span class="p">:</span> <span class="n">UncertaintyType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"what growth_rate_uncertainty IS"</span>
+    <span class="p">)</span>
+    <span class="n">n_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"number of independent replicate selections the estimate merges"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">sample_unit</span><span class="p">:</span> <span class="n">SampleUnit</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"what one sample in n_samples is (biological_replicate, ...)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">variant_hamming_distance</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"released number of amino-acid differences between the measured "</span>
+        <span class="s2">"variant and the wild-type sequence (0 = wild type); None when unreleased"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">score_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"human-readable definition of pca_score: what is counted, how the "</span>
+        <span class="s2">"input and output are combined, and what it is normalized against"</span>
+    <span class="p">)</span>
+    <span class="n">growth_rate_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"units of growth_rate; required whenever growth_rate is set"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">input_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"observations of this variant in the input (pre-selection) "</span>
+        <span class="s2">"population, as released, in count_unit. None ONLY with a ProvenanceGap"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">output_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"observations of this variant in the output (post-selection) "</span>
+        <span class="s2">"population, as released, in count_unit. None ONLY with a ProvenanceGap"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">count_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"what input_count and output_count count, e.g. 'reads' or 'unique "</span>
+        <span class="s2">"UMIs'; set exactly when a count is stored"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">library_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the source's own label for the variant library the record was "</span>
+        <span class="s2">"selected in, when one publication releases more than one; None otherwise"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">replicate_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which ONE replicate selection this record is, when the release is "</span>
+        <span class="s2">"per replicate: the source's own replicate label where it prints one, otherwise "</span>
+        <span class="s2">"the replicate's position in the release. None on a record that states an "</span>
+        <span class="s2">"aggregate over replicates"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"pca_score"</span><span class="p">,</span> <span class="s2">"growth_rate"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_finite</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Reject a non-finite estimate (NaN or infinity is not a measurement)."""</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a released estimate must be finite, got </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"n_samples"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_n_samples</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""n_samples is a positive integer or None."""</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_samples must be a positive integer or None, got: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"variant_hamming_distance"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_hamming</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""A Hamming distance is a non-negative count."""</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"variant_hamming_distance must be &gt;= 0, got </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fill_pca_score_se</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Derive the ML-facing SE from the reported uncertainty (frozen -&gt; fill first)."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">data</span>
+        <span class="n">unc</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pca_score_uncertainty"</span><span class="p">)</span>
+        <span class="n">typ</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pca_score_uncertainty_type"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">unc</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">typ</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pca_score_se"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">data</span>
+        <span class="n">typ</span> <span class="o">=</span> <span class="n">UncertaintyType</span><span class="p">(</span><span class="n">typ</span><span class="p">)</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_samples"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">typ</span> <span class="ow">in</span> <span class="p">(</span><span class="n">UncertaintyType</span><span class="o">.</span><span class="n">sample_sd</span><span class="p">,</span> <span class="n">UncertaintyType</span><span class="o">.</span><span class="n">variance</span><span class="p">)</span> <span class="ow">and</span> <span class="n">n</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">data</span>
+        <span class="n">data</span><span class="p">[</span><span class="s2">"pca_score_se"</span><span class="p">]</span> <span class="o">=</span> <span class="n">derive_se</span><span class="p">(</span><span class="n">unc</span><span class="p">,</span> <span class="n">typ</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">data</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ProteinFragmentComplementationPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Value-or-gap, labelled uncertainties, a partner exactly when one is read."""</span>
+        <span class="n">_require_value_or_gap</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="p">(</span><span class="s2">"pca_score"</span><span class="p">,</span> <span class="s2">"input_count"</span><span class="p">,</span> <span class="s2">"output_count"</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"reporter_enzyme"</span><span class="p">,</span> <span class="s2">"score_units"</span><span class="p">,</span> <span class="s2">"interactor_a"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> cannot be empty"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"input_count"</span><span class="p">,</span> <span class="s2">"output_count"</span><span class="p">):</span>
+            <span class="n">count</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">count</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">count</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be non-negative, got </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">counted</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_count</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_count</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">counted</span> <span class="o">!=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">count_unit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"count_unit is set exactly when a count is stored"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"count_unit"</span><span class="p">,</span> <span class="s2">"library_id"</span><span class="p">,</span> <span class="s2">"replicate_id"</span><span class="p">):</span>
+            <span class="n">label</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">label</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is a released label or None, never blank"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">replicate_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"a record is one replicate (replicate_id) or an aggregate (n_samples), "</span>
+                <span class="s2">"never both"</span>
+            <span class="p">)</span>
+        <span class="n">binding</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">assay</span> <span class="ow">is</span> <span class="n">ProteinFragmentComplementationAssay</span><span class="o">.</span><span class="n">binding_pca</span>
+        <span class="k">if</span> <span class="n">binding</span> <span class="o">!=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interactor_b</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"interactor_b is stated for binding_pca and None for abundance_pca, "</span>
+                <span class="sa">f</span><span class="s2">"got assay=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">assay</span><span class="o">.</span><span class="n">value</span><span class="si">!r}</span><span class="s2"> partner=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">interactor_b</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">interactor_b</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">interactor_b</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"interactor_b is a released name or None, never blank"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">growth_rate</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">growth_rate_units</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"growth_rate and growth_rate_units are set together"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">growth_rate</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">growth_rate_uncertainty</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"growth_rate_uncertainty needs a growth_rate"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"pca_score"</span><span class="p">,</span> <span class="s2">"growth_rate"</span><span class="p">):</span>
+            <span class="n">unc</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_uncertainty"</span><span class="p">)</span>
+            <span class="n">typ</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_uncertainty_type"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">unc</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">typ</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_uncertainty and its type must both be set or both be "</span>
+                    <span class="s2">"None (no unlabelled uncertainty)"</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="n">typ</span> <span class="ow">in</span> <span class="p">(</span><span class="n">UncertaintyType</span><span class="o">.</span><span class="n">sample_sd</span><span class="p">,</span> <span class="n">UncertaintyType</span><span class="o">.</span><span class="n">variance</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_unit</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_samples and sample_unit are required for </span><span class="si">{</span><span class="n">typ</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ProteinFragmentComplementationExperimentReference</span><span class="p">(</span>
+    <span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference context for a protein-fragment complementation experiment."""</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"protein_fragment_complementation"</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">ProteinFragmentComplementationPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ProteinFragmentComplementationExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Experiment measuring one protein variant's growth-coupled PCA fitness."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"protein_fragment_complementation"</span>
+    <span class="n">genotype</span><span class="p">:</span> <span class="n">Genotype</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,]</span>  <span class="c1"># type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">ProteinFragmentComplementationPhenotype</span>
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># end ADDITIVE (#1457 Faure 2022)</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+
+
 <span class="n">PhenotypeType</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">Phenotype</span>
     <span class="o">|</span> <span class="n">FitnessPhenotype</span>
@@ -14785,6 +15099,7 @@
     <span class="o">|</span> <span class="n">LifeCyclePhenotype</span>  <span class="c1"># De Chiara 2022</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitecturePhenotype</span>
+    <span class="o">|</span> <span class="n">ProteinFragmentComplementationPhenotype</span>  <span class="c1"># Faure 2022 (#1457)</span>
 <span class="p">)</span>
 
 <span class="n">ExperimentType</span> <span class="o">=</span> <span class="p">(</span>
@@ -14831,6 +15146,7 @@
     <span class="o">|</span> <span class="n">FullLengthSingleCellExpressionExperiment</span>  <span class="c1"># gasch2017 (#1294)</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitectureExperiment</span>
+    <span class="o">|</span> <span class="n">ProteinFragmentComplementationExperiment</span>  <span class="c1"># Faure 2022 (#1457)</span>
 <span class="p">)</span>
 
 <span class="n">ExperimentReferenceType</span> <span class="o">=</span> <span class="p">(</span>
@@ -14877,6 +15193,7 @@
     <span class="o">|</span> <span class="n">FullLengthSingleCellExpressionExperimentReference</span>  <span class="c1"># gasch2017 (#1294)</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitectureExperimentReference</span>
+    <span class="o">|</span> <span class="n">ProteinFragmentComplementationExperimentReference</span>  <span class="c1"># Faure 2022 (#1457)</span>
 <span class="p">)</span>
 
 
@@ -14927,6 +15244,9 @@
     <span class="s2">"full_length_single_cell_expression"</span><span class="p">:</span> <span class="n">FullLengthSingleCellExpressionExperiment</span><span class="p">,</span>  <span class="c1"># gasch2017 (#1294)</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="s2">"genome_architecture"</span><span class="p">:</span> <span class="n">GenomeArchitectureExperiment</span><span class="p">,</span>
+    <span class="s2">"protein_fragment_complementation"</span><span class="p">:</span> <span class="p">(</span>  <span class="c1"># Faure 2022 (#1457)</span>
+        <span class="n">ProteinFragmentComplementationExperiment</span>
+    <span class="p">),</span>
 <span class="p">}</span>
 
 <span class="n">EXPERIMENT_REFERENCE_TYPE_MAP</span> <span class="o">=</span> <span class="p">{</span>
@@ -14986,6 +15306,9 @@
     <span class="s2">"full_length_single_cell_expression"</span><span class="p">:</span> <span class="n">FullLengthSingleCellExpressionExperimentReference</span><span class="p">,</span>  <span class="c1"># gasch2017 (#1294)</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="s2">"genome_architecture"</span><span class="p">:</span> <span class="n">GenomeArchitectureExperimentReference</span><span class="p">,</span>
+    <span class="s2">"protein_fragment_complementation"</span><span class="p">:</span> <span class="p">(</span>  <span class="c1"># Faure 2022 (#1457)</span>
+        <span class="n">ProteinFragmentComplementationExperimentReference</span>
+    <span class="p">),</span>
 <span class="p">}</span>
 
 

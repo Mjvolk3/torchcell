@@ -21,8 +21,8 @@
     },
     {
       "gate": "G3",
-      "outcome": "unmeasured",
-      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "outcome": "pass",
+      "reason": "6 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -58,6 +58,7 @@
         "readable": true,
         "public": true,
         "member": "SACE_YBA",
+        "isolate_name": null,
         "annotated": true
       },
       {
@@ -67,11 +68,99 @@
         "readable": true,
         "public": true,
         "member": null,
+        "isolate_name": null,
         "annotated": true
       }
     ]
   },
-  "g3": null,
+  "g3": {
+    "citation_key": "jakobsonGenometoproteomeMapReveals2025",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "si/metadata_all-segregants.tsv",
+        "role": "PRIDE metadata: run -> plate/position/strain",
+        "bytes": 229364,
+        "sha256_manifest": "000c7f08350a0e4ce18c127f2b6bdcabe7b426ffb7ad997f9a4f24cd53ab036c",
+        "sha256_disk": "000c7f08350a0e4ce18c127f2b6bdcabe7b426ffb7ad997f9a4f24cd53ab036c",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/report.pg_matrix.tsv",
+        "role": "DIA-NN protein-group x run matrix; 2856 x 1269",
+        "bytes": 22273492,
+        "sha256_manifest": "8ea16067c79329a8d178cc06ca382445548b9af3b78f2bf4b55decddbe46c1b2",
+        "sha256_disk": "8ea16067c79329a8d178cc06ca382445548b9af3b78f2bf4b55decddbe46c1b2",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/variantInfoStructure.csv",
+        "role": "variant annotation for the 12054 genotype columns (chr, pos, ref, alt, gene)",
+        "bytes": 144498531,
+        "sha256_manifest": "a69e767fb969d88add2ee1f6bd2a4439d3265ddfdfe4195511edf41d98f7d548",
+        "sha256_disk": "a69e767fb969d88add2ee1f6bd2a4439d3265ddfdfe4195511edf41d98f7d548",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/50-0040_segregants_meta-table_v6.xls",
+        "role": "segregant metadata table, 1269 rows (run -> strain/plate/position)",
+        "bytes": 244736,
+        "sha256_manifest": "5212a6af296021352991aa546eb369cfa648aed4a7971d8a27f2be7e4c933375",
+        "sha256_disk": "5212a6af296021352991aa546eb369cfa648aed4a7971d8a27f2be7e4c933375",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/phasedGenotype.mat",
+        "role": "F6 segregant phased genotype matrix, 1152 x 12054 (Zenodo 14933903, the paper's data deposit)",
+        "bytes": 3192469,
+        "sha256_manifest": "fd9d70c10f46d8d168e2e570ef05129af7be0c2a85214b46dc30b023ebc2f6e1",
+        "sha256_disk": "fd9d70c10f46d8d168e2e570ef05129af7be0c2a85214b46dc30b023ebc2f6e1",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/f6od.mat",
+        "role": "harvest OD600 per F6 segregant, 1 x 1152",
+        "bytes": 6493,
+        "sha256_manifest": "4431580f46140f043324a4c311c880030106657be60ea958d67e2c1cad912a32",
+        "sha256_disk": "4431580f46140f043324a4c311c880030106657be60ea958d67e2c1cad912a32",
+        "retrieval_method": null,
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
   "g4_key": {
     "doi": "10.1126/science.adu3198",
     "pmid": null,
@@ -87,6 +176,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-06",
-  "torchcell_commit": "bbe7129cb86dac284ee91c2b9856231f73b45431"
+  "decided_at": "2026-12-07",
+  "torchcell_commit": "853e0e84c1cb81bc2099c9a55495f5a14e1294ad"
 }

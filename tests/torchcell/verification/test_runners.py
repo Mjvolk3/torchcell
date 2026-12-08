@@ -3598,6 +3598,7 @@ def test_each_bioproduction_adapter_calls_its_own_loader_entry_point(
         desiqueira2025,
         kang2026,
         lim2025,
+        ling2022,
         menasalvas2025,
         yunus2026,
     )
@@ -3617,6 +3618,7 @@ def test_each_bioproduction_adapter_calls_its_own_loader_entry_point(
     monkeypatch.setattr(carruthers2025, "verify_build", record("carruthers"))
     monkeypatch.setattr(desiqueira2025, "verify_build", record("desiqueira"))
     monkeypatch.setattr(kang2026, "verify_build", record("kang"))
+    monkeypatch.setattr(ling2022, "verify_build", record("ling"))
     monkeypatch.setattr(lim2025, "run_proteome_verification", record("lim"))
     monkeypatch.setattr(caglar2017, "run_verification", record("caglar"))
     monkeypatch.setattr(yunus2026, "verify_build", record("yunus"))
@@ -3645,6 +3647,7 @@ def test_each_bioproduction_adapter_calls_its_own_loader_entry_point(
         == "desiqueira"
     )
     assert runners._verify_kang_titer("/root", "/data").dataset_name == "kang"
+    assert runners._verify_ling_muconate_titer("/root", "/data").dataset_name == "ling"
     assert runners._verify_lim_proteome("/root", "/data").dataset_name == "lim"
     assert runners._verify_caglar_proteome("/root", "/data").dataset_name == "caglar"
     assert runners._verify_yunus_titer("/root", "/data").dataset_name == "yunus"
@@ -3681,6 +3684,7 @@ def test_each_bioproduction_adapter_calls_its_own_loader_entry_point(
         ("desiqueira", ("/root", "/data"), {"family": "titer"}),
         ("desiqueira", ("/root", "/data"), {"family": "proteome"}),
         ("kang", ("/root", "/data"), {}),
+        ("ling", ("/root", "/data"), {}),
         ("lim", ("/data",), {}),
         ("caglar", ("proteome", "/data"), {}),
         ("yunus", ("/root", "/data"), {"family": "titer"}),

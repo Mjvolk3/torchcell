@@ -410,7 +410,9 @@ def test_a_non_numeric_titer_cell_is_refused(tmp_path: Path) -> None:
         wb2.close()
 
 
-def _write_bioreactor_sheet(ws: Any, final_row: dict[str, float], hours: float) -> None:
+def _write_bioreactor_sheet(
+    ws: Any, final_row: dict[str, float | str], hours: float
+) -> None:
     """A time column in A with one final numeric time, and the reactor columns."""
     ws["A1"] = "Hours"
     ws["A2"] = 0.0
@@ -680,3 +682,165 @@ def test_verify_build_fails_l4_when_a_released_titer_differs_from_the_store(
     assert not report.passed
     failed = [(r.level, r.name) for r in report.results if not r.passed]
     assert failed == [(4, "cross_source")]
+
+
+# --------------------------------------------------------------------------- #
+# Mirror plumbing over a synthetic mirror (no $DATA_ROOT needed)
+# --------------------------------------------------------------------------- #
+def _synthetic_mirror(root: Path, files: dict[str, bytes]) -> None:
+    """A raw mirror under ``root`` holding ``files`` plus a manifest recording them."""
+    raw = root / m.RAW_DIR_REL
+    records = []
+    for rel, payload in files.items():
+        path = raw / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(payload)
+        records.append(
+            {
+                "path": rel,
+                "role": "supplement",
+                "bytes": len(payload),
+                "sha256": hashlib.sha256(payload).hexdigest(),
+            }
+        )
+    manifest = {"citation_key": m.CITATION_KEY, "files": records}
+    import json
+
+    (raw / "manifest.json").write_text(json.dumps(manifest))
+
+
+def test_mirror_directories_hang_off_the_data_root(tmp_path: Path) -> None:
+    """The raw and library mirrors are the citation key under the data root."""
+    assert m.raw_mirror_dir(str(tmp_path)) == tmp_path / m.RAW_DIR_REL
+    assert m.library_mirror_dir(str(tmp_path)) == tmp_path / m.LIBRARY_DIR_REL
+
+
+def test_the_data_root_comes_from_the_environment(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """With no argument the mirror directory reads ``$DATA_ROOT``."""
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    assert m._data_root() == str(tmp_path)
+    assert m.raw_mirror_dir() == tmp_path / m.RAW_DIR_REL
+
+
+def test_the_manifest_sha256_is_looked_up_by_relpath(tmp_path: Path) -> None:
+    """A recorded file returns its sha256; an unrecorded one is a KeyError."""
+    _synthetic_mirror(tmp_path, {"a.bin": b"alpha"})
+    manifest = m.load_manifest(str(tmp_path))
+    assert m.manifest_sha256(manifest, "a.bin") == hashlib.sha256(b"alpha").hexdigest()
+    with pytest.raises(KeyError, match="b.bin"):
+        m.manifest_sha256(manifest, "b.bin")
+
+
+def test_linking_a_mirror_file_symlinks_it_after_the_pin_check(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A pinned file is linked into raw/; a manifest that disagrees is refused."""
+    payload = b"workbook"
+    digest = hashlib.sha256(payload).hexdigest()
+    _synthetic_mirror(tmp_path, {"si/x.bin": payload})
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    raw_dir = str(tmp_path / "raw")
+    pin = m.RawFile(relpath="si/x.bin", filename="x.bin", sha256=digest)
+    m._link_mirror_files(raw_dir, [pin])
+    assert (tmp_path / "raw" / "x.bin").read_bytes() == payload
+    wrong = m.RawFile(relpath="si/x.bin", filename="y.bin", sha256="0" * 64)
+    with pytest.raises(Exception, match="x.bin"):
+        m._link_mirror_files(raw_dir, [wrong])
+
+
+def test_a_pinned_file_missing_from_the_mirror_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A manifest entry whose file is gone raises rather than linking nothing."""
+    payload = b"gone"
+    _synthetic_mirror(tmp_path, {"si/x.bin": payload})
+    (tmp_path / m.RAW_DIR_REL / "si" / "x.bin").unlink()
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    pin = m.RawFile(
+        relpath="si/x.bin", filename="x.bin", sha256=hashlib.sha256(payload).hexdigest()
+    )
+    with pytest.raises(RuntimeError, match="missing from mirror"):
+        m._link_mirror_files(str(tmp_path / "raw"), [pin])
+
+
+def _synthetic_paper(root: Path, text: str) -> str:
+    """Write a paper.md under the library mirror; return its sha256."""
+    path = root / m.LIBRARY_DIR_REL / m.PAPER_MD
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def test_verify_quotes_counts_quotes_verbatim_in_the_pinned_text(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Every embedded quote present in the pinned OCR is counted."""
+    quotes = ("alpha beta", "gamma")
+    digest = _synthetic_paper(tmp_path, "x alpha beta y gamma z")
+    monkeypatch.setattr(m, "PAPER_MD_SHA256", digest)
+    monkeypatch.setattr(m, "_PAPER_QUOTES", quotes)
+    assert m.verify_quotes(str(tmp_path)) == 2
+
+
+def test_verify_quotes_refuses_a_moved_ocr_and_a_missing_quote(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """An OCR whose hash moved, or one lacking a quote, is refused."""
+    digest = _synthetic_paper(tmp_path, "only alpha here")
+    monkeypatch.setattr(m, "_PAPER_QUOTES", ("alpha", "absent quote"))
+    with pytest.raises(RuntimeError, match="the OCR mirror moved"):
+        m.verify_quotes(str(tmp_path))
+    monkeypatch.setattr(m, "PAPER_MD_SHA256", digest)
+    with pytest.raises(RuntimeError, match="1 of 2 quotes are not verbatim"):
+        m.verify_quotes(str(tmp_path))
+
+
+def test_the_publication_is_this_paper_by_doi() -> None:
+    """The publication record carries the DOI and its resolver URL."""
+    pub = m.publication()
+    assert pub.doi == m.DOI
+    assert pub.doi_url == f"https://doi.org/{m.DOI}"
+
+
+def test_a_bioreactor_cell_that_is_not_numeric_is_refused(tmp_path: Path) -> None:
+    """A text cell in a reactor column stops the bioreactor read."""
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Figure 5c"
+    _write_bioreactor_sheet(ws, {"B": 33.7, "F": "n/a", "H": 0.18}, 191.0)
+    path = tmp_path / "b.xlsx"
+    wb.save(path)
+    wb2 = openpyxl.load_workbook(path, data_only=True, read_only=True)
+    try:
+        with pytest.raises(RuntimeError, match="non-numeric"):
+            m._read_bioreactor(
+                wb2,
+                m.BioreactorBlock(
+                    sheet="Figure 5c", strain="LC224", duration_hours=191.0, reactors=1
+                ),
+            )
+    finally:
+        wb2.close()
+
+
+def test_a_sheet_with_no_numeric_time_row_is_refused(tmp_path: Path) -> None:
+    """A bioreactor sheet whose column A holds no number has no final row."""
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Figure 5c"
+    ws["A1"] = "Hours"
+    path = tmp_path / "b.xlsx"
+    wb.save(path)
+    wb2 = openpyxl.load_workbook(path, data_only=True, read_only=True)
+    try:
+        with pytest.raises(RuntimeError, match="no numeric time row"):
+            m._read_bioreactor(
+                wb2,
+                m.BioreactorBlock(
+                    sheet="Figure 5c", strain="LC224", duration_hours=191.0, reactors=1
+                ),
+            )
+    finally:
+        wb2.close()

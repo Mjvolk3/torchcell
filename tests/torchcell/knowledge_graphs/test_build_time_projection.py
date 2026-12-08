@@ -716,6 +716,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # boer2010
         + 1  # brogaard2012
         + 1  # christiano2014
+        + 2  # deutschbauer2005
         + 1  # domingo2018
         + 3  # douglas2012
         + 3  # duveau2021
@@ -821,6 +822,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "EnvChemgenSousa2013bDataset",
         "EnvMetalDepletionEffectAulakh2025Dataset",
         "EnvMetalDepletionFitnessAulakh2025Dataset",
+        "FitnessDeutschbauer2005Dataset",
         "FluxBlank2005Dataset",
         "GfpAbundanceYofe2016Dataset",
         "IsolateBarseqDutta2026Dataset",
@@ -848,6 +850,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "SegregantGrowthBloom2013Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",
+        "TagFitnessDeutschbauer2005Dataset",
         "TcaMetaboliteTengolics2024Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",
         "ToleranceFactorKuroda2019Dataset",

@@ -228,8 +228,6 @@ def _pins_from_constants(
             m.FLUCONAZOLE_REPLICATES_FILENAME: m.FLUCONAZOLE_REPLICATES_SHA256,
         },
         "EnvChemgenVanacloig2022Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
-        "FitnessDeutschbauer2005Dataset": lambda: {m.ORF_FILENAME: m.ORF_SHA256},
-        "TagFitnessDeutschbauer2005Dataset": lambda: {m.TAG_FILENAME: m.TAG_SHA256},
         "EnvChemgenPiotrowski2017Dataset": lambda: {
             release.filename: release.sha256 for release in m.RELEASE_FILES
         },
@@ -369,6 +367,7 @@ def _pins_from_constants(
             m.SI_PDF: m.SI_PDF_SHA256,
             m.SI_MD: m.SI_MD_SHA256,
         },
+        "FitnessDeutschbauer2005Dataset": lambda: {m.ORF_FILENAME: m.ORF_SHA256},
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
@@ -384,6 +383,7 @@ def _pins_from_constants(
         },
         "ProteomeLahtvee2017Dataset": lambda: {m.TABLE_S3.filename: m.TABLE_S3.sha256},
         "MetabolomeBoer2010Dataset": lambda: {m.DATASET2_NAME: m.DATASET2_SHA256},
+        "TagFitnessDeutschbauer2005Dataset": lambda: {m.TAG_FILENAME: m.TAG_SHA256},
     }
     return by_class[cls.__name__]()
 
@@ -822,20 +822,20 @@ MANIFEST_CHECKED_DOWNLOADS: list[
             ),
         ),
     ),
-    ("deutschbauer2005", "FitnessDeutschbauer2005Dataset", "ORF_REL", "ORF_SHA256", ()),
-    (
-        "deutschbauer2005",
-        "TagFitnessDeutschbauer2005Dataset",
-        "TAG_REL",
-        "TAG_SHA256",
-        (),
-    ),
     ("vanacloig2022", "EnvChemgenVanacloig2022Dataset", "DATA_REL", "DATA_SHA256", ()),
     (
         "wildenhain2015",
         "EnvChemgenWildenhain2015Dataset",
         "DATA_REL",
         "DATA_SHA256",
+        (),
+    ),
+    ("deutschbauer2005", "FitnessDeutschbauer2005Dataset", "ORF_REL", "ORF_SHA256", ()),
+    (
+        "deutschbauer2005",
+        "TagFitnessDeutschbauer2005Dataset",
+        "TAG_REL",
+        "TAG_SHA256",
         (),
     ),
     ("domingo2018", "TrnaFitnessDomingo2018Dataset", "TABLE_REL", "TABLE_SHA256", ()),

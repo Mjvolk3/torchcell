@@ -159,6 +159,12 @@ from .desiqueira2025_proteome_percent_adapter import (
 from .desiqueira2025_titer_adapter import (
     IsoprenolTiterDeSiqueira2025Adapter as IsoprenolTiterDeSiqueira2025Adapter,
 )
+from .deutschbauer2005_adapter import (
+    FitnessDeutschbauer2005Adapter as FitnessDeutschbauer2005Adapter,
+)
+from .deutschbauer2005_adapter import (
+    TagFitnessDeutschbauer2005Adapter as TagFitnessDeutschbauer2005Adapter,
+)
 from .domingo2018_adapter import (
     TrnaFitnessDomingo2018Adapter as TrnaFitnessDomingo2018Adapter,
 )
@@ -766,6 +772,11 @@ brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
 christiano2014_adapters = ["ProteinTurnoverChristiano2014Adapter"]
 
+deutschbauer2005_adapters = [
+    "FitnessDeutschbauer2005Adapter",
+    "TagFitnessDeutschbauer2005Adapter",
+]
+
 domingo2018_adapters = ["TrnaFitnessDomingo2018Adapter"]
 
 douglas2012_adapters = [
@@ -982,6 +993,7 @@ __all__ = (
     + boer2010_adapters
     + brogaard2012_adapters
     + christiano2014_adapters
+    + deutschbauer2005_adapters
     + domingo2018_adapters
     + douglas2012_adapters
     + duveau2021_adapters

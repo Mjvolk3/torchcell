@@ -50,6 +50,12 @@ from .dechiara2022 import (
     DoublingTimeDeChiara2022Dataset as DoublingTimeDeChiara2022Dataset,
 )
 from .dechiara2022 import LifeCycleDeChiara2022Dataset as LifeCycleDeChiara2022Dataset
+from .deutschbauer2005 import (
+    FitnessDeutschbauer2005Dataset as FitnessDeutschbauer2005Dataset,
+)
+from .deutschbauer2005 import (
+    TagFitnessDeutschbauer2005Dataset as TagFitnessDeutschbauer2005Dataset,
+)
 from .domingo2018 import TrnaFitnessDomingo2018Dataset as TrnaFitnessDomingo2018Dataset
 from .dong2021 import RnaseqDong2021Dataset as RnaseqDong2021Dataset
 from .douglas2012 import (
@@ -427,6 +433,11 @@ brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
 christiano2014_datasets = ["ProteinTurnoverChristiano2014Dataset"]
 
+deutschbauer2005_datasets = [
+    "FitnessDeutschbauer2005Dataset",
+    "TagFitnessDeutschbauer2005Dataset",
+]
+
 dong_datasets = ["RnaseqDong2021Dataset"]
 
 douglas2012_datasets = [
@@ -564,6 +575,7 @@ __all__ = (
     + boer2010_datasets
     + brauer2008_datasets
     + christiano2014_datasets
+    + deutschbauer2005_datasets
     + dong_datasets
     + douglas2012_datasets
     + dutta2026_datasets

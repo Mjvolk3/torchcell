@@ -94,6 +94,7 @@ from torchcell.adapters import (
     FattyAcidXue2025Adapter,
     FfaTiterFang2025Adapter,
     FitnessContrastBorchert2023Adapter,
+    FitnessDeutschbauer2005Adapter,
     FluxBlank2005Adapter,
     FluxIshii2007Adapter,
     FluxLi2021Adapter,
@@ -248,6 +249,7 @@ from torchcell.adapters import (
     SmMicroarraySameith2015Adapter,
     SynthLethalityYeastSynthLethDbAdapter,
     SynthRescueYeastSynthLethDbAdapter,
+    TagFitnessDeutschbauer2005Adapter,
     TargetedMetabolomeRapp2026Adapter,
     TcaMetaboliteTengolics2024Adapter,
     TfDeletionPseudobulkJackson2020Adapter,
@@ -486,6 +488,10 @@ from torchcell.datasets.scerevisiae.dechiara2022 import (
     CellYieldDeChiara2022Dataset,
     DoublingTimeDeChiara2022Dataset,
     LifeCycleDeChiara2022Dataset,
+)
+from torchcell.datasets.scerevisiae.deutschbauer2005 import (
+    FitnessDeutschbauer2005Dataset,
+    TagFitnessDeutschbauer2005Dataset,
 )
 from torchcell.datasets.scerevisiae.domingo2018 import TrnaFitnessDomingo2018Dataset
 from torchcell.datasets.scerevisiae.dong2021 import RnaseqDong2021Dataset
@@ -786,6 +792,7 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     EnvMetalDepletionEffectAulakh2025Dataset: EnvMetalDepletionEffectAulakh2025Adapter,
     EnvMetalDepletionFitnessAulakh2025Dataset: EnvMetalDepletionFitnessAulakh2025Adapter,
+    FitnessDeutschbauer2005Dataset: FitnessDeutschbauer2005Adapter,
     FluxBlank2005Dataset: FluxBlank2005Adapter,
     GfpAbundanceYofe2016Dataset: GfpAbundanceYofe2016Adapter,
     HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
@@ -827,6 +834,7 @@ dataset_adapter_map: dict[type, type] = {
     ScRnaseqSu2023Dataset: ScRnaseqSu2023Adapter,
     SegregantGrowthBloom2013Dataset: SegregantGrowthBloom2013Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
+    TagFitnessDeutschbauer2005Dataset: TagFitnessDeutschbauer2005Adapter,
     TcaMetaboliteTengolics2024Dataset: TcaMetaboliteTengolics2024Adapter,
     ToleranceFactorKuroda2019Dataset: ToleranceFactorKuroda2019Adapter,
     TrnaFitnessDomingo2018Dataset: TrnaFitnessDomingo2018Adapter,

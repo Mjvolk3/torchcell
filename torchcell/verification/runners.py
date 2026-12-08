@@ -4486,6 +4486,78 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             ),
         ),
     },
+    "fitness_deutschbauer2005": {
+        "root": "data/torchcell/fitness_deutschbauer2005",
+        # OrfGeneData.txt: 5,922 ORF rows x 8 fitness columns = 47,376 cells, 5,711 of
+        # them "ND", so 41,665 released numbers, one record each (31,319 in YPD,
+        # 10,346 in minimal medium). Counts: preprocess/cell_accounting.json.
+        "expected_count": 41665,
+        # Relative fitness against the pool mean, which is 1 by construction: the
+        # ratio branch of reference_zero, not the difference-scaled one.
+        "reference_unit_scaled": True,
+        # The YPD records: the release's own base condition, measured and stored
+        # (the minimal-medium records are a base-medium swap, which is an edit).
+        "expected_unperturbed": 31319,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "deutschbauerMechanismsHaploinsufficiencyRevealed2005/data/OrfGeneData.txt "
+                "(raw mirror; retrieved from "
+                "http://chemogenomics.stanford.edu/supplements/01yfh/)"
+            ),
+            citation_key="deutschbauerMechanismsHaploinsufficiencyRevealed2005",
+            sha256="e6674be3ff7899f1ee042d882203b4d16af08f84c0cd46f3d5c847aab022d79e",
+            method=(
+                "strain-level relative fitness of the BY4743 heterozygous and homozygous "
+                "deletion pools from Affymetrix TAG3 barcode arrays over 20 generations "
+                "(the mean of a strain's tag fitness values); one record per released "
+                "numeric cell of the eight fitness columns (per-pool YPD values, the "
+                "HET_AV / HOM_AV averages, and the minimal-medium columns), screen_id = "
+                "the released column; the slow-growth call rides on category / "
+                "category_label where the column has one; no dispersion is released "
+                "(typed gap); temperature and aerobicity are typed gaps (deferred to "
+                "Giaever 2002). Every ORF stored as released; ND cells hold no value"
+            ),
+            page="Genetics 2005 169:1915 (doi:10.1534/genetics.104.036871)",
+        ),
+    },
+    "tag_fitness_deutschbauer2005": {
+        "root": "data/torchcell/tag_fitness_deutschbauer2005",
+        # TagData.txt: 23,578 tag rows x 6 fitness columns = 141,468 cells, 105,832 of
+        # them numeric, one record each (71,111 in YPD, 34,721 in minimal medium).
+        # Counts: preprocess/cell_accounting.json.
+        "expected_count": 105832,
+        # Relative fitness against the pool mean, which is 1 by construction: the
+        # ratio branch of reference_zero, not the difference-scaled one.
+        "reference_unit_scaled": True,
+        # The YPD records: the release's own base condition, measured and stored
+        # (the minimal-medium records are a base-medium swap, which is an edit).
+        "expected_unperturbed": 71111,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "deutschbauerMechanismsHaploinsufficiencyRevealed2005/data/TagData.txt "
+                "(raw mirror; retrieved from "
+                "http://chemogenomics.stanford.edu/supplements/01yfh/)"
+            ),
+            citation_key="deutschbauerMechanismsHaploinsufficiencyRevealed2005",
+            sha256="2d24b494d88a84ec2ab7437cfd7c720a648af06e543511ff99b2f3a8a011a91f",
+            method=(
+                "tag-level relative fitness of the BY4743 heterozygous and homozygous "
+                "deletion pools from Affymetrix TAG3 barcode arrays over 20 generations; "
+                "one record per released numeric fitness cell of the six pool columns, "
+                "screen_id = the released column, replicate_id = "
+                "<TAG_coordinate>:<up_down>:<sense_anti> (the tag row's released "
+                "identity), environment_response_p_value = the released F-statistic "
+                "probability beside the cell; no dispersion is released (typed gap); "
+                "temperature and aerobicity are typed gaps (deferred to Giaever 2002). "
+                "Every ORF stored as released; ND cells hold no value"
+            ),
+            page="Genetics 2005 169:1915 (doi:10.1534/genetics.104.036871)",
+        ),
+    },
 }
 
 

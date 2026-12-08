@@ -33,6 +33,7 @@ from torchcell.datamodels.schema import (
     HeterologousPathwayPerturbation,
     MetaboliteExperiment,
     ProductTiterExperiment,
+    ReferenceGenome,
     SampleUnit,
 )
 from torchcell.verification.runners import load_records
@@ -231,32 +232,33 @@ def _write_synthetic_workbook(path: Path) -> None:
     wb.save(path)
 
 
-_GENOMES = Path(DATA_ROOT, "torchcell-genomes") if DATA_ROOT else None
-requires_genome_tier = pytest.mark.skipif(
-    _GENOMES is None or not (_GENOMES / "pputida_KT2440_ASM756v2").exists(),
-    reason="the KT2440 genomes tier is not present under $DATA_ROOT",
-)
-
-
 @pytest.fixture
 def synthetic_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A fake DATA_ROOT whose raw mirror holds a synthetic Valencia workbook.
 
-    The real KT2440 genomes tier is linked in so ``assembly_reference`` resolves the
-    reference assembly; the build itself reads only the synthetic workbook.
+    ``assembly_reference`` is replaced by the KT2440 reference pin, so no genomes tier
+    is needed; the build itself reads only the synthetic workbook.
     """
     mirror = tmp_path / v.RAW_DIR_REL / "data"
     mirror.mkdir(parents=True)
     xlsx = mirror / v.RAW_XLSX_BASENAME
     _write_synthetic_workbook(xlsx)
-    assert _GENOMES is not None
-    os.symlink(_GENOMES, tmp_path / "torchcell-genomes")
+    monkeypatch.setattr(
+        v,
+        "assembly_reference",
+        lambda strain: ReferenceGenome(
+            species="Pseudomonas putida",
+            strain="KT2440",
+            ploidy="haploid",
+            assembly_set="pputida_KT2440_ASM756v2",
+            assembly_accession="GCA_000007565.2",
+        ),
+    )
     monkeypatch.setenv("DATA_ROOT", str(tmp_path))
     monkeypatch.setattr(v, "RAW_XLSX_SHA256", _sha256(xlsx))
     return tmp_path
 
 
-@requires_genome_tier
 def test_synthetic_titer_build(
     synthetic_env: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -287,7 +289,6 @@ def test_synthetic_titer_build(
         v.verify_build(ds.root, str(synthetic_env), family="proteome")
 
 
-@requires_genome_tier
 def test_synthetic_degradation_build(
     synthetic_env: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

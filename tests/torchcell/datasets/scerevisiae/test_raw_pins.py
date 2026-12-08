@@ -181,6 +181,9 @@ def _pins_from_constants(
             m.DMSO_REPLICATES_FILENAME: m.DMSO_REPLICATES_SHA256,
             m.FLUCONAZOLE_REPLICATES_FILENAME: m.FLUCONAZOLE_REPLICATES_SHA256,
         },
+        "RnaiOverexpressionGlycerolSi2017Dataset": lambda: {
+            m.SI3_FILENAME: m.SI3_SHA256
+        },
         "EnvChemgenVanacloig2022Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
         "EnvChemgenPiotrowski2017Dataset": lambda: {
             release.filename: release.sha256 for release in m.RELEASE_FILES
@@ -551,6 +554,7 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DESIGN_D_SHA256",
         (("REPLICATES_TSV_REL", "REPLICATES_TSV_SHA256", "REPLICATES_TSV_FILENAME"),),
     ),
+    ("si2017", "RnaiOverexpressionGlycerolSi2017Dataset", "SI3_REL", "SI3_SHA256", ()),
     ("messner2021", "ProteomeMessner2021Dataset", "REPORT_REL", "REPORT_SHA256", ()),
     (
         "messner2021",

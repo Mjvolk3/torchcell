@@ -4966,6 +4966,21 @@ class ReleasedKind(StrEnum):
       carries its construct in ``crispr``. The direction of a released guide is its
       kind, as it is the class on the placed CRISPR leaves, so there is no second
       field for it.
+    - ``rnai_knockdown``: a double-stranded-RNA expression cassette knocks the gene
+      down in trans through the RNAi pathway. The source states the class and states
+      which genes the cassette's released insert maps to (Crook 2016 Tables 1-3 list
+      every BLAST hit of each cDNA-derived cassette, so one cassette names from one to
+      ten knocked-down targets, and a target is routinely a chromosome coordinate range
+      rather than a gene symbol). The effector is the cassette, not a guide, so no
+      ``crispr`` is set; the cassette itself is the added DNA a
+      ``GeneAdditionPerturbation`` on the same genotype carries.
+    - ``cdna_overexpression``: a full-length cDNA expression cassette, inserted in the
+      sense direction under a constitutive promoter, overexpresses the gene in trans
+      (Si 2017: the overexpression modulation mode of a full-length-enriched cDNA
+      library cloned after P_TEF1 on pRS416, the sense-direction counterpart of the
+      antisense cassette the same library uses for ``rnai_knockdown``). The effector is
+      the cassette, not a guide, so no ``crispr`` is set; the cassette itself is the
+      added DNA a ``GeneAdditionPerturbation`` on the same genotype carries.
     """
 
     deletion = "deletion"
@@ -4978,6 +4993,8 @@ class ReleasedKind(StrEnum):
     transposon_insertion = "transposon_insertion"
     crispr_interference = "crispr_interference"
     crispr_activation = "crispr_activation"
+    rnai_knockdown = "rnai_knockdown"
+    cdna_overexpression = "cdna_overexpression"
 
 
 RELEASED_KIND_SO: dict[ReleasedKind, tuple[str, str]] = {
@@ -4991,12 +5008,19 @@ RELEASED_KIND_SO: dict[ReleasedKind, tuple[str, str]] = {
     ReleasedKind.transposon_insertion: ("SO:0001218", "transgenic_insertion"),
     ReleasedKind.crispr_interference: ("SO:0001998", "sgRNA"),
     ReleasedKind.crispr_activation: ("SO:0001998", "sgRNA"),
+    ReleasedKind.rnai_knockdown: ("SO:0000337", "RNAi_reagent"),
+    ReleasedKind.cdna_overexpression: ("SO:0001218", "transgenic_insertion"),
 }
 """Sequence Ontology mechanism of each released kind, every pair one the schema
 already pins: the deletion leaves' ``deletion``, the marked-allele, degron and
 transposon leaves' ``transgenic_insertion``, the generic ``sequence_variant`` of the
 AXIS-3 root and the expression-modulation leaves' ``sgRNA``. A truncation removes part
-of the gene, which is a deletion."""
+of the gene, which is a deletion. An RNAi knockdown's mechanism is the double-stranded
+RNA reagent itself (SO:0000337 ``RNAi_reagent``: "A double stranded RNA duplex, at least
+20bp long, used experimentally to inhibit gene function by RNA interference"), the
+dsRNA counterpart of the guide the CRISPR kinds pin. A cDNA overexpression cassette is a
+``transgenic_insertion`` of a full-length cDNA, the sense-direction counterpart of the
+antisense cassette whose dsRNA drives ``rnai_knockdown``."""
 
 RELEASED_CRISPR_KINDS: frozenset[ReleasedKind] = frozenset(
     {ReleasedKind.crispr_interference, ReleasedKind.crispr_activation}
@@ -9907,6 +9931,19 @@ class MeasurementType(StrEnum):
       reader's own scale and unnormalized. Distinct from ``growth_rate`` (a rate fitted
       over a curve; this is one end-point reading), from ``cell_yield`` (a cell count,
       not an absorbance) and from ``colony_size`` (a solid-plate image measure).
+    - ``abundance_fold_change``: a LINEAR after/before ratio of a part's relative
+      abundance in a pooled competitive-growth selection read out by barcode/amplicon
+      sequencing (Si 2017 Supplementary Data 2: for each gene's overexpression and
+      knockdown modulation part, frequency-after-enrichment / frequency-before, where
+      frequency = (read count + 0.5)/(total read count of the same modulation mode));
+      non-negative, 1.0 = no enrichment, above 1.0 = enriched, below 1.0 = depleted.
+      Distinct from ``log2_ratio``, which is the SIGNED LOG2 of such a ratio and is
+      routinely negative (storing a released linear ratio as ``log2_ratio`` would
+      require transforming the released value); distinct from ``relative_fitness``, a
+      fitted Malthusian growth rate from read-count trajectories rather than an
+      end-point abundance ratio; and distinct from ``condition_growth_ratio``, a
+      colony-size test-plate/control-plate ratio rather than a pooled barcode abundance
+      ratio over time.
     """
 
     log2_ratio = "log2_ratio"
@@ -9924,6 +9961,7 @@ class MeasurementType(StrEnum):
     cell_yield = "cell_yield"  # De Chiara 2022 (additive)
     relative_fitness = "relative_fitness"  # Hale 2024
     optical_density = "optical_density"  # Baba 2006 Table 3 (additive, #927)
+    abundance_fold_change = "abundance_fold_change"  # Si 2017 pooled enrichment
 
 
 class ResponseCategory(StrEnum):

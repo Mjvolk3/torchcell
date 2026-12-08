@@ -185,6 +185,31 @@ TANIGUCHI2010_TABLE_S1: Final = SourcedValue(
     quote="The list of strains is given in table S1 (18).",
 )
 
+_CZAJKA2022_PROVENANCE: Final = Provenance(
+    source_uri="paper.md",
+    citation_key="czajkaTuningHighPerforming2022",
+    sha256="9ff7253927d0a1d62108f8e3056584192d30657d39d860b7db76bf9754dcf38e",
+    method="MinerU OCR of the publisher PDF (torchcell-library mirror)",
+)
+
+CZAJKA2022_DATA_AVAILABILITY: Final = SourcedValue(
+    value={"release": "Supplementary Tables S1-S10, DataFiles 1-2, INCA .mat models"},
+    provenance=_CZAJKA2022_PROVENANCE,
+    quote="All other data is included in the manuscript and the supplementary files. "
+    "The INCA network models have been provided as matlab files with the conditions "
+    "used to simulate the flux network results.",
+)
+
+CZAJKA2022_RNASEQ_ORIGIN: Final = SourcedValue(
+    value={"rnaseq": "collected in Banerjee 2020, re-released as SI DataFiles"},
+    provenance=_CZAJKA2022_PROVENANCE,
+    quote="Differential gene expression from the RNAseq transcriptomics dataset of the "
+    "PSP strain from Banerjee and Eng et al was analyzed to understand how global gene "
+    "expression changes impacted central metabolism",
+    note="the 13C-MFA fluxes, metabolite pools and titers are first measured here; the "
+    "RNA-seq SI files re-release the Banerjee 2020 libraries (loader stage: G4 by content)",
+)
+
 FINDINGS: Final[tuple[SourceKindFinding, ...]] = (
     # Opgenorth 2019: the candidate row's accession is unconfirmed, which leaves G1
     # unmeasured; the dodecanol titers are the authors' own BioLector measurements of
@@ -225,6 +250,16 @@ FINDINGS: Final[tuple[SourceKindFinding, ...]] = (
         "constructed, released as the paper's Data S1 (publisher SI, si/si2.zip in the "
         "library mirror); no repository deposit exists",
         evidence=(WERNER2023_DATA_S1, WERNER2023_OWN_STRAINS),
+        aggregation=None,
+    ),
+    SourceKindFinding(
+        row_name="Czajka 2022",
+        citation_key="czajkaTuningHighPerforming2022",
+        source_kind="primary",
+        reason="the accession is unconfirmed; the per-record values are the paper's own "
+        "publisher SI (INCA flux fits Tables S4-S6, metabolite and titer data, and two "
+        "RNA-seq TSVs); the RNA-seq libraries were first reported by Banerjee 2020",
+        evidence=(CZAJKA2022_DATA_AVAILABILITY, CZAJKA2022_RNASEQ_ORIGIN),
         aggregation=None,
     ),
     # #909: the row's candidate-table accession is unconfirmed, which leaves G1

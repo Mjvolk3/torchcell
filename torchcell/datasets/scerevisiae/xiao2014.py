@@ -1044,6 +1044,32 @@ class FurfuralToleranceXiao2014Dataset(ExperimentDataset):
                     "n_records": 0,
                     "items": [{"table": "Table S5", "strains": ["BAD", "siz1Δ"]}],
                 },
+                {
+                    "rule": "figure_only_growth_rates_have_no_released_numeric_value",
+                    "scope": "figure",
+                    "description": (
+                        "Figures 5, 6A and 6B report maximum specific growth rates (the "
+                        "SAME family stored here) for conditions the tables never "
+                        "tabulate: Figure 5 (siz1Δ and siz1Δ-GCN4-kd at 0.8 g/L furfural: "
+                        "'No significant difference in the maximum specific growth rates "
+                        "was found between strain siz1Δ-GCN4-kd and the siz1Δ strain in "
+                        "the presence of 0.8 g/L furfural'), Figure 6A (siz1Δ and control "
+                        "at 1.26 g/L HMF) and Figure 6B (siz1Δ and wild type at 1.72 mg/L "
+                        "menadione: 'the maximum specific growth rate of the siz1Δ mutant "
+                        "was 28% higher than that of the wild type'), each n=3. These are "
+                        "released only as bar-chart figures; no numeric per-record value "
+                        "is printed in any table or in the OCR text (only a lone relative "
+                        "percentage in prose), so there is nothing numeric to store. A bar "
+                        "height is not a printed value, so this is not a re-OCR case; the "
+                        "rows are named here rather than stored or guessed"
+                    ),
+                    "n_records": 0,
+                    "items": [
+                        {"figure": "Figure 5", "inhibitor": "0.8 g/L furfural"},
+                        {"figure": "Figure 6A", "inhibitor": "1.26 g/L HMF"},
+                        {"figure": "Figure 6B", "inhibitor": "1.72 mg/L menadione"},
+                    ],
+                },
             ],
         }
         with open(osp.join(self.preprocess_dir, "dropped_records.json"), "w") as handle:

@@ -105,6 +105,27 @@ distinct.
   growth rate) that would need its own phenotype leaves and a separate dataset class;
   out of scope for this single-phenotype growth-rate loader. Counted in
   records_released, deliberately not in records_stored; a follow-up candidate.
+- Figures 5, 6A, 6B maximum specific growth rates (SAME family as the 26 stored
+  rows), released only as bar-chart figures: Figure 5 (siz1D and siz1D-GCN4-kd at
+  0.8 g/L furfural), Figure 6A (siz1D and control at 1.26 g/L HMF), Figure 6B (siz1D
+  and wild type at 1.72 mg/L menadione), each n=3. No numeric per-record value is
+  printed in any table or in the OCR text, only a lone relative percentage in prose
+  ("28% higher than that of the wild type" for menadione). A bar height is not a
+  printed value, so this is NOT a needs-reocr case; there is nothing numeric to store
+  and no value is guessed. Named here, not stored.
+
+## 2026.12.07 - Review stage
+
+Independent review (five rules against the code). Recounted the raw files directly:
+26 released growth-rate rows (Table 1: 5, Table 2: 4, Table S3: 7, Table S4: 10),
+and the real-mirror build stores 26 (23 numeric + 3 no-growth severely_reduced),
+matching. Three quotes reverified verbatim (tolerance-assay temperature, "Results are
+presented as mean ± SD (n = 3)", the Table S4 no-growth caption). The one schema
+addition (`ReleasedKind.rnai_knockdown`) is additive, has its schema-change and
+grounding records, and needs no owner sign-off. Fix applied: the figure-only growth
+rates above (Figures 5, 6A, 6B) were an unnamed same-family holdout; they are now named
+in both `dropped_records.json` and this note with their reason. No code-behavior change
+and no rebuild; stored count stays 26.
 
 ### Counts
 

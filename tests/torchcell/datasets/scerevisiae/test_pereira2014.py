@@ -310,7 +310,7 @@ def test_the_wsh_medium_states_the_liquor_supplements_agar_and_inhibitors() -> N
     assert (media.state, media.is_synthetic, media.base_medium) == (
         "solid",
         False,
-        None,
+        "WSH_AGAR_PEREIRA2014",
     )
     rows = [
         (

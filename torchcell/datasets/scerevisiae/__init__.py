@@ -182,6 +182,7 @@ from .ohnuki2022 import ScmdOhnuki2022Dataset as ScmdOhnuki2022Dataset
 from .ohya2005 import ScmdOhya2005Dataset as ScmdOhya2005Dataset
 from .ozaydin2013 import CarotenoidOzaydin2013Dataset as CarotenoidOzaydin2013Dataset
 from .parsons2006 import EnvChemgenParsons2006Dataset as EnvChemgenParsons2006Dataset
+from .pereira2014 import EnvChemgenPereira2014Dataset as EnvChemgenPereira2014Dataset
 from .peter2018 import IsolateGrowthPeter2018Dataset as IsolateGrowthPeter2018Dataset
 from .piotrowski2017 import (
     EnvChemgenPiotrowski2017Dataset as EnvChemgenPiotrowski2017Dataset,
@@ -478,6 +479,8 @@ momen_roknabadi_datasets = ["CrispriDepletionMomenRoknabadi2020Dataset"]
 
 mulleder2012_datasets = ["AuxotrophyGrowthRateMulleder2012Dataset"]
 
+pereira2014_datasets = ["EnvChemgenPereira2014Dataset"]
+
 smith2008_datasets = ["MicroarrayRatioSmith2008Dataset"]
 
 sopko2006_datasets = ["OverexpressionToxicitySopko2006Dataset"]
@@ -589,6 +592,7 @@ __all__ = (
     + mira2010_datasets
     + momen_roknabadi_datasets
     + mulleder2012_datasets
+    + pereira2014_datasets
     + smith2008_datasets
     + sopko2006_datasets
     + sousa2013b_datasets

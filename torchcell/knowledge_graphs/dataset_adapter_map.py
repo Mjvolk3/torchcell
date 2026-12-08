@@ -79,6 +79,7 @@ from torchcell.adapters import (
     EnvChemgenMota2024Adapter,
     EnvChemgenNichols2011Adapter,
     EnvChemgenParsons2006Adapter,
+    EnvChemgenPereira2014Adapter,
     EnvChemgenPiotrowski2017Adapter,
     EnvChemgenShiver2016Adapter,
     EnvChemgenSousa2013bAdapter,
@@ -610,6 +611,7 @@ from torchcell.datasets.scerevisiae.ohnuki2022 import ScmdOhnuki2022Dataset
 from torchcell.datasets.scerevisiae.ohya2005 import ScmdOhya2005Dataset
 from torchcell.datasets.scerevisiae.ozaydin2013 import CarotenoidOzaydin2013Dataset
 from torchcell.datasets.scerevisiae.parsons2006 import EnvChemgenParsons2006Dataset
+from torchcell.datasets.scerevisiae.pereira2014 import EnvChemgenPereira2014Dataset
 from torchcell.datasets.scerevisiae.peter2018 import IsolateGrowthPeter2018Dataset
 from torchcell.datasets.scerevisiae.piotrowski2017 import (
     EnvChemgenPiotrowski2017Dataset,
@@ -788,6 +790,7 @@ dataset_adapter_map: dict[type, type] = {
     Douglas2012Dun1SdlConfirmationDataset: Douglas2012Dun1SdlConfirmationAdapter,
     EnvChemgenMira2010Dataset: EnvChemgenMira2010Adapter,
     EnvChemgenParsons2006Dataset: EnvChemgenParsons2006Adapter,
+    EnvChemgenPereira2014Dataset: EnvChemgenPereira2014Adapter,
     EnvChemgenSousa2013bDataset: EnvChemgenSousa2013bAdapter,
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     EnvMetalDepletionEffectAulakh2025Dataset: EnvMetalDepletionEffectAulakh2025Adapter,

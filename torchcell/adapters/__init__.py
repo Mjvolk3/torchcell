@@ -429,6 +429,9 @@ from .ozaydin2013_adapter import (
 from .parsons2006_adapter import (
     EnvChemgenParsons2006Adapter as EnvChemgenParsons2006Adapter,
 )
+from .pereira2014_adapter import (
+    EnvChemgenPereira2014Adapter as EnvChemgenPereira2014Adapter,
+)
 from .peter2018_adapter import (
     IsolateGrowthPeter2018Adapter as IsolateGrowthPeter2018Adapter,
 )
@@ -821,6 +824,8 @@ mira2010_adapters = ["EnvChemgenMira2010Adapter"]
 
 mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
 
+pereira2014_adapters = ["EnvChemgenPereira2014Adapter"]
+
 smith2008_adapters = ["MicroarrayRatioSmith2008Adapter"]
 
 sopko2006_adapters = ["OverexpressionToxicitySopko2006Adapter"]
@@ -1009,6 +1014,7 @@ __all__ = (
     + mavor2016_adapters
     + mira2010_adapters
     + mulleder2012_adapters
+    + pereira2014_adapters
     + smith2008_adapters
     + sopko2006_adapters
     + sousa2013b_adapters

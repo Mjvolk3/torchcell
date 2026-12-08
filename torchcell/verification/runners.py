@@ -4426,6 +4426,52 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             page="G3 2:1279-1289 (doi:10.1534/g3.112.003400); Table S14",
         ),
     },
+    "env_chemgen_pereira2014": {
+        "root": "data/torchcell/env_chemgen_pereira2014",
+        # every scored row of the two tables: 241 (Table S1, WSH) + 216 (Table S2, SH)
+        "expected_count": 457,
+        # PPT2 is listed twice in each table (under two functional categories, same
+        # grade) and both rows are stored as released
+        "expected_duplicated_pairs": 2,
+        "background_genes": frozenset(),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/pereiraGenomewideScreeningSaccharomyces2014/"
+                "si/si{1,2}.xlsx (raw mirror; the Springer ESM spreadsheets, Tables S1 "
+                "and S2)"
+            ),
+            citation_key="pereiraGenomewideScreeningSaccharomyces2014",
+            method=(
+                "Springer supplementary spreadsheets (Tables S1 and S2), which list only "
+                "the susceptible mutants; the strains with no inhibition are not "
+                "released. ORDINAL spot-assay susceptibility grade, measurement_type="
+                "ordinal: environment_response carries the rank (1/2), category the "
+                "shared call (reduced / severely_reduced) and category_label the source "
+                "symbol ('-' / '--'). The reference is the PARENTAL BY4741 on the same "
+                "medium, whose call the paper writes 'n.i' (rank 0.0, no_change). WSH: "
+                "loader-local wheat straw hydrolysate agar with a typed "
+                "EnvironmentPhysicalPerturbation(factor=ph, magnitude=4.5 pH, "
+                "agent=sodium hydroxide). SH: loader-local MM4 agar with 30 mM acetic "
+                "acid, 4.5 mM furfural and 0.67 mM 5-hydroxymethylfurfural as "
+                "SmallMoleculePerturbation; the paper states no pH for the SH plates. "
+                "Both perturbation sets ride on the reference environment too. 30 C, "
+                "duration_hours=72.0, assay_type=spot_dilution; n_samples=2, the "
+                "conservative lower end of 'At least two independent replicates'. "
+                "Every scored row is one record under its released 'Gene/ORF name' "
+                "token: a token in the S288C systematic form on "
+                "KanMxDeletionPerturbation (13 records), any other on "
+                "ReleasedIdentifierPerturbation (444 records); no genome is consulted "
+                "and nothing is renamed, merged or dropped. 457 released scored rows, "
+                "457 records"
+            ),
+            page=(
+                "J Ind Microbiol Biotechnol 2014 41:1753 (doi:10.1007/s10295-014-1519-z); "
+                "si1.xlsx sha256=c2f9673aa36a97735599b7dd193c3605b3fc7a503bc78dcc5439a219743f6eee, "
+                "si2.xlsx sha256=bbebf38759db762e100a1363c2df1760f1cc09f0a42fefee3ebaeed954fcf8c0; "
+                "paper.md sha256=92492a662c56e60a10ad90a930c7926cc222267bd431f7947af5b6c5100e23ff"
+            ),
+        ),
+    },
     "env_chemgen_sousa2013b": {
         "root": "data/torchcell/env_chemgen_sousa2013b",
         # 2,583 screening calls (every strain row of Additional file 3) + the 6 '-'

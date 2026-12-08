@@ -39,3 +39,10 @@ Every non-column value is a `SourcedValue` quoting `paper.md` (sha256 `92492a662
 ### Store size
 
 The trial build of the full release (457 records) under the scratch directory measured 5,663,194 bytes for `processed/` (`du -sb`), 12,392 bytes per record, 0.0057 GB.
+
+## 2026.12.07 - Registration, adapter and the media library
+
+- Verification entry `env_chemgen_pereira2014` in `ENVIRONMENT_RESPONSE_DATASETS` (`torchcell/verification/runners.py`): `expected_count` 457, `expected_duplicated_pairs` 2 (the `PPT2` row printed twice in each table).
+- Adapter `EnvChemgenPereira2014Adapter` (`torchcell/adapters/pereira2014_adapter.py`, conf `torchcell/adapters/conf/env_chemgen_pereira2014_adapter.yaml`, test `tests/torchcell/adapters/test_pereira2014_adapter.py`), the Mota 2024 shape: 17 node and 15 edge methods. No BioCypher schema change.
+- The two plate media moved from the loader into the shared library (`torchcell/datamodels/media.py`, keys `MM4_AGAR_PEREIRA2014` and `WSH_AGAR_PEREIRA2014`, each its own base), because the gating L3 rule `media_membership` fails a medium that is neither a `MEDIA_LIBRARY` object nor derived from one. Composition, quotes and sha256 are unchanged; only `base_medium` is new. Both keys are pinned in `tests/torchcell/datamodels/test_media_bacterial.py`.
+- A trial store rebuilt under the scratch directory (457 records) passes `verify_environment_response_entry` on all 17 rules at L0-L4. Three report-class genome-reference findings are listed and do not gate: `canonical_gene_names`, `gene_containment_sgd` (11 of 289 released tokens are current S288C systematic names, since the tables release gene symbols) and `current_genome_genes`.

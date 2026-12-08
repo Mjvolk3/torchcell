@@ -6498,6 +6498,229 @@ SM_ALLELE_AULAKH2025 = Media(
 # --- end aulakh2025 ---
 
 
+# --- begin pereira2014: the two plates of Pereira 2014 (MM4 agar, WSH agar) ------ #
+#: The Pereira 2014 paper as the library mirror's MinerU OCR renders it; every quote
+#: below is cut from it. The loader (``torchcell.datasets.scerevisiae.pereira2014``)
+#: re-exports these values under its own names.
+_PEREIRA2014 = "pereiraGenomewideScreeningSaccharomyces2014"
+_PEREIRA2014_MD = "paper.md"
+_PEREIRA2014_MD_SHA = "92492a662c56e60a10ad90a930c7926cc222267bd431f7947af5b6c5100e23ff"
+
+
+def _pereira2014_sv(value: object, quote: str, note: str | None = None) -> SourcedValue:
+    """A value sourced from the mirrored OCR of the Pereira 2014 paper."""
+    return SourcedValue(
+        value=value,
+        quote=quote,
+        note=note,
+        provenance=Provenance(
+            source_uri=_PEREIRA2014_MD,
+            citation_key=_PEREIRA2014,
+            sha256=_PEREIRA2014_MD_SHA,
+            method="MinerU OCR of the publisher PDF (library mirror)",
+            page="J Ind Microbiol Biotechnol 2014 41:1753, Methods and Results",
+        ),
+    )
+
+
+PEREIRA2014_MM4_RECIPE = _pereira2014_sv(
+    "per liter: 1.7 g YNB without amino acids or NH4+, 20 g glucose, 2.65 g ammonium "
+    "sulfate, 20 mg methionine, 20 mg histidine, 60 mg leucine, 20 mg uracil",
+    "Batch cultures of yeast were pre-grown in liquid minimal medium (MM4) that "
+    "contains, per liter, 1.7 g yeast nitrogen base without amino acids or NH4+ and 20 "
+    "g glucose, 2.65 g $(\\mathrm{NH}_{4})_{2}\\mathrm{SO}_{4},$ 20 mg methionine, 20 mg "
+    "histidine, 60 mg leucine and 20 mg uracil.",
+)
+
+PEREIRA2014_MM4_AGAR = _pereira2014_sv(
+    "2 % (w/v) agar",
+    "Solid YPD and MM4 growth media were obtained by supplementing the liquid medium "
+    "with 2 % (w/v) agar.",
+)
+
+PEREIRA2014_SH_RECIPE = _pereira2014_sv(
+    {"acetic acid": 30.0, "furfural": 4.5, "5-hydroxymethylfurfural": 0.67},
+    "A synthetic hydrolysate was also used to test the susceptibility of yeast cells to "
+    "the inhibitors found in industrial WSH containing the same nutritional base of MM4 "
+    "medium (see composition above) and supplemented or not with 30 mM acetic acid, 4.5 "
+    "mM furfural and 0.67 mM HMF.",
+    note="millimolar. HMF is 5-hydroxymethyl-2-furaldehyde, as the Introduction spells "
+    "it out. The paper states no pH for the SH plates",
+)
+
+PEREIRA2014_WSH_LIQUOR = _pereira2014_sv(
+    "hemicellulosic liquor of a 180 C, 30 min wheat straw autohydrolysis",
+    "and water were mixed to obtain a ratio 10:1 liquid/solid and treated for 30 min in "
+    "a 3.75 L stainless steel reactor, at 180 °C for autohydrolysis. After hydrolysis, "
+    "the liquid phase (hemicellulosic liquor) was collected by filtration and stored at "
+    "−20 °C.",
+    note="the preparation defers to Ruiz et al. 2011 (the paper's ref. 31, "
+    "doi:10.1007/s12010-011-9163-9); the liquor itself is an undefined natural "
+    "preparation",
+)
+
+PEREIRA2014_WSH_PLATE = _pereira2014_sv(
+    (2.0, 4.5, "sodium hydroxide"),
+    "Prior to its use for yeast growth, the hemicellulosic liquor was centrifuged for "
+    "10 min at 9,000 rpm (4 °C) to remove the solid fraction, supplemented with 2 % "
+    "(w/v) agar, the pH was adjusted to 4.5 (NaOH 1 M) and then sterilized at 121 °C "
+    "during 20 min.",
+    note="value = (agar percent w/v, pH, adjusting agent). The pH is not folded into "
+    "the medium: it is the typed EnvironmentPhysicalPerturbation(factor=ph)",
+)
+
+PEREIRA2014_WSH_SUPPLEMENTS = _pereira2014_sv(
+    "20 g/L glucose, 20 mg/L methionine, 20 mg/L histidine, 60 mg/L leucine, 20 mg/L "
+    "uracil",
+    "Afterward, the hemicellulosic liquor at $55^{\\circ}\\mathrm{C}$ was supplemented "
+    "with glucose and aminoacids to a final concentration of 20 g/L glucose, 20 mg/L "
+    "methionine, 20 mg/L histidine, 60 mg/L leucine and 20 mg/L uracil to account for "
+    "the auxotrophies of the BY4741 parental strain and its derived single deletion "
+    "strains tested.",
+)
+
+PEREIRA2014_WSH_INHIBITORS = _pereira2014_sv(
+    {"furfural": 4.5, "acetic acid": 30.0, "5-hydroxymethylfurfural": 0.67},
+    "Indeed, using HPLC analysis it was possible to assess that the concentration of "
+    "furfural, acetic acid and HMF was of 4.5, 30 and 0.67, respectively.",
+    note="this sentence prints no unit. The unit is millimolar by the paper's own "
+    "chain: the SH was made with 'the exact same concentrations' (PEREIRA2014_WSH_SH_SAME) and "
+    "the Methods give those as 30 mM, 4.5 mM and 0.67 mM (PEREIRA2014_SH_RECIPE)",
+)
+
+PEREIRA2014_WSH_SH_SAME = _pereira2014_sv(
+    "SH inhibitor concentrations equal those measured in the WSH",
+    "SH was devised, based on the supplementation of minimal YNB-derived medium with "
+    "the exact same concentrations of furfural, HMF and acetic acid found in the used "
+    "industrial WSH.",
+)
+
+
+def _pereira2014_component(
+    name: str,
+    role: MediaComponentRole,
+    value: float,
+    unit: ConcentrationUnit,
+    *sources: SourcedValue,
+) -> MediaComponent:
+    """A single-substance component resolved through the shared identity table."""
+    return MediaComponent(
+        compound=resolved_compound(name),
+        role=role,
+        concentration=Concentration(value=value, unit=unit),
+        provenance=list(sources),
+    )
+
+
+def _pereira2014_supplements(source: SourcedValue) -> list[MediaComponent]:
+    """Glucose plus the four auxotrophy supplements, the same amounts in both media."""
+    return [
+        _pereira2014_component(
+            "D-glucose", MediaComponentRole.carbon_source, 20.0, _GL, source
+        ),
+        _pereira2014_component(
+            "L-methionine", MediaComponentRole.amino_acid, 20.0, _UGML, source
+        ),
+        _pereira2014_component(
+            "L-histidine", MediaComponentRole.amino_acid, 20.0, _UGML, source
+        ),
+        _pereira2014_component(
+            "L-leucine", MediaComponentRole.amino_acid, 60.0, _UGML, source
+        ),
+        _pereira2014_component(
+            "uracil", MediaComponentRole.nucleobase, 20.0, _UGML, source
+        ),
+    ]
+
+
+def _pereira2014_agar(source: SourcedValue) -> MediaComponent:
+    """The 2 % (w/v) agar both plates carry."""
+    return _pereira2014_component(
+        "agar",
+        MediaComponentRole.gelling_agent,
+        2.0,
+        ConcentrationUnit.percent_w_v,
+        source,
+    )
+
+
+PEREIRA_MM4_AGAR: Media = Media(
+    name="MM4 minimal medium (YNB without amino acids or ammonium, ammonium sulfate, "
+    "glucose, Met/His/Leu/Ura), solid, 2% agar",
+    state="solid",
+    is_synthetic=True,
+    base_medium="MM4_AGAR_PEREIRA2014",
+    components=[
+        MediaComponent(
+            compound=Compound(
+                name="yeast nitrogen base (w/o amino acids and ammonium sulfate)"
+            ),
+            role=MediaComponentRole.other,
+            definition=ComponentDefinition.composition_deferred,
+            concentration=Concentration(value=1.7, unit=_GL),
+            provenance=[PEREIRA2014_MM4_RECIPE],
+        ),
+        _pereira2014_component(
+            "ammonium sulfate",
+            MediaComponentRole.nitrogen_source,
+            2.65,
+            _GL,
+            PEREIRA2014_MM4_RECIPE,
+        ),
+        *_pereira2014_supplements(PEREIRA2014_MM4_RECIPE),
+        _pereira2014_agar(PEREIRA2014_MM4_AGAR),
+    ],
+    provenance=[PEREIRA2014_MM4_RECIPE, PEREIRA2014_MM4_AGAR, PEREIRA2014_SH_RECIPE],
+)
+"""The nutritional base of the synthetic hydrolysate (SH) plates."""
+
+PEREIRA_WSH_AGAR: Media = Media(
+    name="wheat straw hydrolysate (WSH; autohydrolysis hemicellulosic liquor + glucose "
+    "+ Met/His/Leu/Ura), solid, 2% agar",
+    state="solid",
+    is_synthetic=False,
+    base_medium="WSH_AGAR_PEREIRA2014",
+    components=[
+        MediaComponent(
+            compound=Compound(name="wheat straw autohydrolysis hemicellulosic liquor"),
+            role=MediaComponentRole.complex_ingredient,
+            definition=ComponentDefinition.intrinsically_undefined,
+            provenance=[PEREIRA2014_WSH_LIQUOR],
+            note="the bulk of the medium; the three inhibitors listed beside it are "
+            "what the paper measured IN this liquor, not additions to it",
+        ),
+        *_pereira2014_supplements(PEREIRA2014_WSH_SUPPLEMENTS),
+        _pereira2014_agar(PEREIRA2014_WSH_PLATE),
+        *[
+            _pereira2014_component(
+                name,
+                MediaComponentRole.other,
+                millimolar,
+                ConcentrationUnit.millimolar,
+                PEREIRA2014_WSH_INHIBITORS,
+                PEREIRA2014_WSH_SH_SAME,
+                PEREIRA2014_SH_RECIPE,
+            )
+            for name, millimolar in PEREIRA2014_WSH_INHIBITORS.value.items()
+        ],
+    ],
+    provenance=[
+        PEREIRA2014_WSH_LIQUOR,
+        PEREIRA2014_WSH_PLATE,
+        PEREIRA2014_WSH_SUPPLEMENTS,
+        PEREIRA2014_WSH_INHIBITORS,
+    ],
+)
+"""The industrial wheat straw hydrolysate plates."""
+
+#: The Pereira 2014 entries, keyed as MEDIA_LIBRARY keys them. Each is its own base:
+#: no other library medium is a component subset of either plate.
+PEREIRA2014_MEDIA: dict[str, Media] = {
+    "MM4_AGAR_PEREIRA2014": PEREIRA_MM4_AGAR,
+    "WSH_AGAR_PEREIRA2014": PEREIRA_WSH_AGAR,
+}
+# --- end pereira2014 ---
+
 # Registry of the canonical media (name -> object), for discovery/migration.
 MEDIA_LIBRARY: dict[str, Media] = {
     "SD_MSG": SD_MSG,
@@ -6588,6 +6811,7 @@ MEDIA_LIBRARY: dict[str, Media] = {
     "M9_MODIFIED_FANG2025": M9_MODIFIED_FANG2025,
     **JACKSON2020_MEDIA,  # jackson2020: Supplementary file 1, Table 4
     "SM_ALLELE_AULAKH2025": SM_ALLELE_AULAKH2025,  # aulakh2025: Methods Table S9
+    **PEREIRA2014_MEDIA,  # pereira2014: MM4 agar and the wheat straw plate
     "RCH2_DEFINED_NOCARBON_PRICE2018": RCH2_DEFINED_NOCARBON_PRICE2018,
     "MOPS_RICH_DEFINED_NOCARBON_PRICE2018": MOPS_RICH_DEFINED_NOCARBON_PRICE2018,
     "M9_AA_SCHMIDT2016": M9_AA_SCHMIDT2016,

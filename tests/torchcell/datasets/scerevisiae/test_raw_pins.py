@@ -194,9 +194,6 @@ def _pins_from_constants(
             spec["filename"]: spec["sha256"] for spec in m._ACID_SPECS
         },
         "AminoAcidMulleder2016Dataset": lambda: {m.DATA_FILENAME: m.DATA_SHA256},
-        "EnvChemgenPereira2014Dataset": lambda: {
-            spec["filename"]: spec["sha256"] for spec in m._TABLE_SPECS
-        },
         "SynthLethalityYeastSynthLethDbDataset": lambda: {
             m.SL_CSV_NAME: m.SL_CSV_SHA256
         },
@@ -371,6 +368,9 @@ def _pins_from_constants(
             m.SI_MD: m.SI_MD_SHA256,
         },
         "FitnessDeutschbauer2005Dataset": lambda: {m.ORF_FILENAME: m.ORF_SHA256},
+        "EnvChemgenPereira2014Dataset": lambda: {
+            spec["filename"]: spec["sha256"] for spec in m._TABLE_SPECS
+        },
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },

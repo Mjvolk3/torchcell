@@ -11549,6 +11549,298 @@
 
 
 <span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># --- begin gasch2017 (#1294): full-length single-cell RNA-seq read counts ---</span>
+<span class="c1">#</span>
+<span class="c1"># Gasch 2017 (PLoS Biol 15:e2004050) profiles single BY4741 cells on the Fluidigm C1:</span>
+<span class="c1"># full-length cDNA per captured cell (Clontech reagents for the C1), a Nextera XT</span>
+<span class="c1"># library per cell, paired-end reads, identical fragments collapsed with Picard,</span>
+<span class="c1"># reads counted per gene with featureCounts, and the counts normalized across cells</span>
+<span class="c1"># with SCnorm. No served leaf holds that. ``SingleCellExpressionPhenotype`` is the 10x</span>
+<span class="c1"># Chromium 3' UMI leaf: its values are integer molecule counts and its docstring</span>
+<span class="c1"># sends every other platform to a sibling. A C1 library has no UMI, so its</span>
+<span class="c1"># de-duplicated fragment count is a different physical quantity from a UMI count</span>
+<span class="c1"># (coverage runs along the whole transcript and scales with its length). A single</span>
+<span class="c1"># cell is also a different measurement from a bulk library, so it never sits in</span>
+<span class="c1"># ``RNASeqExpressionPhenotype``.</span>
+<span class="c1">#</span>
+<span class="c1"># Owner ruling of 2026-12-07 (schema audit P4, P5, P9): full-length, plate-based</span>
+<span class="c1"># single-cell RNA-seq has ONE leaf, the one below. It holds the raw integer read</span>
+<span class="c1"># counts and the release's normalized values BOTH as a value or a typed gap (at least</span>
+<span class="c1"># one is a value), states the normalization with ONE enum, and names its cells ONE</span>
+<span class="c1"># way. Gasch 2017 (Fluidigm C1, normalized values only) is its first release; the</span>
+<span class="c1"># Smart-seq2 release of Wang 2022 (#1344), Su 2023 (#1343) and Nadal-Ribelles 2019</span>
+<span class="c1"># (#1293) build on it. The experiment pair above it states the strain background and</span>
+<span class="c1"># the culture protocol as Jackson 2020's does.</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReadCountNormalization</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""How a release normalized its single-cell read counts across cells.</span>
+
+<span class="sd">    The one normalization vocabulary of the single-cell expression leaves. It states</span>
+<span class="sd">    the scale of ``normalized_read_count``, so a consumer never reads it off a field</span>
+<span class="sd">    name; a member is added with the first release that uses it.</span>
+
+<span class="sd">    - ``none``: the release carries raw integer counts and no normalized value</span>
+<span class="sd">      (``normalized_read_count`` is then a typed gap).</span>
+<span class="sd">    - ``scnorm``: the SCnorm R package, linear scale (Gasch 2017: "Data were</span>
+<span class="sd">      normalized by SCNorm").</span>
+<span class="sd">    - ``deseq2_median_ratio_size_factor``: the count divided by the cell's DESeq2</span>
+<span class="sd">      median-ratio size factor, linear scale (Nadal-Ribelles 2019).</span>
+<span class="sd">    - ``deseq2_median_ratio_size_factor_log2p1``: log2 of that size-factor</span>
+<span class="sd">      normalized count plus one (Wang 2022).</span>
+<span class="sd">    """</span>
+
+    <span class="n">none</span> <span class="o">=</span> <span class="s2">"none"</span>
+    <span class="n">scnorm</span> <span class="o">=</span> <span class="s2">"scnorm"</span>
+    <span class="n">deseq2_median_ratio_size_factor</span> <span class="o">=</span> <span class="s2">"deseq2_median_ratio_size_factor"</span>
+    <span class="n">deseq2_median_ratio_size_factor_log2p1</span> <span class="o">=</span> <span class="s2">"deseq2_median_ratio_size_factor_log2p1"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">FullLengthSingleCellExpressionPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read counts per gene from full-length, plate-based single-cell RNA-seq.</span>
+
+<span class="sd">    The one leaf for a single-cell platform that sequences the full-length cDNA of</span>
+<span class="sd">    one isolated cell with no droplet barcode (the Fluidigm C1 in Gasch 2017,</span>
+<span class="sd">    Smart-seq2 in Wang 2022). ``n_cells`` is how many cells the values are taken</span>
+<span class="sd">    over: 1 for a single cell, more for a pool of cells (the reference of a culture</span>
+<span class="sd">    is the sum over its cells).</span>
+
+<span class="sd">    The leaf holds the two numbers such a release can carry, each a value or a typed</span>
+<span class="sd">    ``ProvenanceGap``, and at least one of them is a value:</span>
+
+<span class="sd">    - ``read_count``: the raw integer reads assigned to each feature, zeros included.</span>
+<span class="sd">    - ``normalized_read_count``: the release's own normalized value of those counts,</span>
+<span class="sd">      on the scale ``normalization`` names. ``normalization`` is ``none`` exactly</span>
+<span class="sd">      when this field is a gap.</span>
+
+<span class="sd">    Each dict keys EVERY feature the release quantifies in that file, zeros included,</span>
+<span class="sd">    under the released feature id. A zero is a released value, and a source may</span>
+<span class="sd">    treat a zero differently in different analyses (missing in one, a zero in</span>
+<span class="sd">    another), so the record keeps it as released and leaves that choice to the model.</span>
+<span class="sd">    ``label_name`` names which of the two is the record's label, and that one is a</span>
+<span class="sd">    value.</span>
+
+<span class="sd">    ``spike_in_normalized_read_count`` holds the synthetic spike-in features a</span>
+<span class="sd">    release carries beside the genes (the ERCC controls) on the normalized scale,</span>
+<span class="sd">    every one keyed, zeros included; they are not features of the organism, so they</span>
+<span class="sd">    never enter the gene dicts. ``total_reads``, ``spike_in_reads`` and</span>
+<span class="sd">    ``n_genes_detected`` are the source's own per-cell statistics (mapped reads over</span>
+<span class="sd">    every feature it counted, reads on the spike-in features, genes it calls</span>
+<span class="sd">    detected), stored as released and never recomputed from the dicts. These four</span>
+<span class="sd">    are optional: ``None`` where the release carries none.</span>
+
+<span class="sd">    ``cell_ids`` are the cells' names exactly as the release labels them, in release</span>
+<span class="sd">    order, unique. The served 10x leaf names a cell by a (library, droplet barcode)</span>
+<span class="sd">    pair; a plate platform has no droplet barcode and makes one library per cell, and</span>
+<span class="sd">    its releases print one label per cell (Gasch 2017's column names, whose inner</span>
+<span class="sd">    tokens neither the paper nor the GEO file defines), so the pair cannot be stated</span>
+<span class="sd">    and the released label is the cell's identity.</span>
+
+<span class="sd">    ``measurement_type`` is the leaf's one assay tag,</span>
+<span class="sd">    ``full_length_scrnaseq_read_count``. A droplet UMI platform is</span>
+<span class="sd">    ``SingleCellExpressionPhenotype``; converting between the two needs transcript</span>
+<span class="sd">    lengths and a capture model, and is done at modeling time, never in a loader.</span>
+
+<span class="sd">    Provenance: Gasch et al. 2017, PLoS Biol. See</span>
+<span class="sd">    ``[[torchcell.datasets.scerevisiae.gasch2017]]``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"node"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"normalized_read_count"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">read_count</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"SortedDict of per-feature raw read counts summed over the n_cells "</span>
+            <span class="s2">"cells; every feature of the released count matrix is a key, zeros "</span>
+            <span class="s2">"included. None only with a ProvenanceGap"</span>
+        <span class="p">),</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">normalized_read_count</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"SortedDict of the release's normalized value per feature, on the scale "</span>
+            <span class="s2">"`normalization` names; every feature of the released file is a key, "</span>
+            <span class="s2">"zeros included. None only with a ProvenanceGap"</span>
+        <span class="p">),</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">normalization</span><span class="p">:</span> <span class="n">ReadCountNormalization</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the normalization (and scale) normalized_read_count carries; "</span>
+        <span class="s2">"`none` exactly when normalized_read_count is a gap"</span>
+    <span class="p">)</span>
+    <span class="n">spike_in_normalized_read_count</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"SortedDict of the normalized values of the synthetic spike-in features "</span>
+            <span class="s2">"the release carries beside the genes (e.g. ERCC-00002), over the "</span>
+            <span class="s2">"n_cells cells; every spike-in keyed, zeros included. None where the "</span>
+            <span class="s2">"release has no spike-in rows"</span>
+        <span class="p">),</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">n_cells</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"number of cells the values are taken over"</span><span class="p">)</span>
+    <span class="n">cell_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the cells' names as the release labels them, in release order; "</span>
+        <span class="s2">"unique"</span><span class="p">,</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">total_reads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the source's total of mapped reads over every feature it "</span>
+        <span class="s2">"counted in the cells, spike-ins included; None where not released"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">spike_in_reads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the source's total of reads mapped to the spike-in features in "</span>
+        <span class="s2">"the cells; None where not released"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">n_genes_detected</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the source's own count of genes detected in the cells; None "</span>
+        <span class="s2">"where not released"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">measurement_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"full_length_scrnaseq_read_count"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"full_length_scrnaseq_read_count"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the leaf's one assay tag: read counts per feature (raw, "</span>
+        <span class="s2">"normalized or both) from full-length, plate-based single-cell RNA-seq; a "</span>
+        <span class="s2">"droplet UMI platform is SingleCellExpressionPhenotype, not another tag"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Summary repr instead of dumping the per-gene dicts."""</span>
+        <span class="n">features</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalized_read_count</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_count</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="s2">"FullLengthSingleCellExpressionPhenotype("</span>
+            <span class="sa">f</span><span class="s2">"genes=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">features</span><span class="p">)</span><span class="si">}</span><span class="s2">, n_cells=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"normalization=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">normalization</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"read_count"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convert_and_validate_read_count</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>  <span class="c1"># raw pre-validation input</span>
+<span class="w">        </span><span class="sd">"""Coerce to a SortedDict of non-negative integers; None passes through."""</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">v</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"read_count must be a per-feature dict, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">SortedDict</span><span class="p">):</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">v</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"read_count for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be a non-negative integer, got "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span>
+        <span class="s2">"normalized_read_count"</span><span class="p">,</span> <span class="s2">"spike_in_normalized_read_count"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span>
+    <span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convert_and_validate_counts</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>  <span class="c1"># raw pre-validation input</span>
+<span class="w">        </span><span class="sd">"""Coerce to a SortedDict of finite, non-negative numbers; None passes through."""</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">v</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"normalized read counts must be a per-feature dict, got "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">SortedDict</span><span class="p">):</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">SortedDict</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">v</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span>
+                <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+                <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+                <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"normalized read count for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be a finite non-negative "</span>
+                    <span class="sa">f</span><span class="s2">"number, got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_cells</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"FullLengthSingleCellExpressionPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""One value at least, the label is a value, the cells are listed once each."""</span>
+        <span class="n">_require_value_or_gap</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="p">(</span><span class="s2">"read_count"</span><span class="p">,</span> <span class="s2">"normalized_read_count"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_count</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalized_read_count</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"read_count and normalized_read_count are both gaps; a record "</span>
+                <span class="s2">"stores at least one of them"</span>
+            <span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"read_count"</span><span class="p">,</span> <span class="s2">"normalized_read_count"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">==</span> <span class="p">{}:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> cannot be empty"</span><span class="p">)</span>
+        <span class="n">unnormalized</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalization</span> <span class="ow">is</span> <span class="n">ReadCountNormalization</span><span class="o">.</span><span class="n">none</span>
+        <span class="k">if</span> <span class="n">unnormalized</span> <span class="o">!=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">normalized_read_count</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"normalization is </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">normalization</span><span class="o">.</span><span class="n">value</span><span class="si">!r}</span><span class="s2"> but "</span>
+                <span class="s2">"normalized_read_count is "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'absent'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">normalized_read_count</span><span class="w"> </span><span class="ow">is</span><span class="w"> </span><span class="kc">None</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'stored'</span><span class="si">}</span><span class="s2">; "</span>
+                <span class="s2">"`none` goes with a gapped normalized_read_count and only with it"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">label_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"read_count"</span><span class="p">,</span> <span class="s2">"normalized_read_count"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"label_name </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">label_name</span><span class="si">!r}</span><span class="s2"> is neither read_count nor "</span>
+                <span class="s2">"normalized_read_count"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">label_name</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"label_name names </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">label_name</span><span class="si">}</span><span class="s2">, which is a gap"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_cells must be a positive integer, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">spike_ins</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">spike_in_normalized_read_count</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"read_count"</span><span class="p">,</span> <span class="s2">"normalized_read_count"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">spike_ins</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a feature is keyed as both a gene and a spike-in"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"total_reads"</span><span class="p">,</span> <span class="s2">"spike_in_reads"</span><span class="p">,</span> <span class="s2">"n_genes_detected"</span><span class="p">):</span>
+            <span class="n">statistic</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">statistic</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">statistic</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be non-negative, got </span><span class="si">{</span><span class="n">statistic</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cell_ids</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"cell_ids lists </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cell_ids</span><span class="p">)</span><span class="si">}</span><span class="s2"> cells for n_cells </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cell_ids</span><span class="p">))</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a cell id repeats"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">cell</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell_ids</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a cell id is empty"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">FullLengthSingleCellExpressionExperimentReference</span><span class="p">(</span>
+    <span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference for a full-length single-cell expression experiment.</span>
+
+<span class="sd">    ``genome_reference`` is a ``StrainReferenceGenome`` (the strain the cells are,</span>
+<span class="sd">    mating type and alleles sourced or gapped); ``environment_reference`` is a</span>
+<span class="sd">    ``CultureEnvironment``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"full_length_single_cell_expression"</span>
+    <span class="c1"># Narrowed to subclasses: this family states its background and culture protocol.</span>
+    <span class="n">genome_reference</span><span class="p">:</span> <span class="n">StrainReferenceGenome</span>
+    <span class="n">environment_reference</span><span class="p">:</span> <span class="n">CultureEnvironment</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">FullLengthSingleCellExpressionPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">FullLengthSingleCellExpressionExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Full-length single-cell RNA-seq read counts of one cell in one culture."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"full_length_single_cell_expression"</span>
+    <span class="n">genotype</span><span class="p">:</span> <span class="n">Genotype</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,]</span>  <span class="c1"># type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass</span>
+    <span class="n">environment</span><span class="p">:</span> <span class="n">CultureEnvironment</span>  <span class="c1"># narrowed: this family states its culture protocol</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">FullLengthSingleCellExpressionPhenotype</span>
+
+
+<span class="c1"># --- end gasch2017 ---</span>
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
 <span class="c1"># begin ADDITIVE (Hale 2024): an ENGINEERED perturbation on a SEGREGANT background.</span>
 <span class="c1">#</span>
 <span class="c1"># Hale 2024 integrates a CRISPRi guide into each of 169 barcoded segregants of a</span>
@@ -14075,6 +14367,7 @@
     <span class="o">|</span> <span class="n">MrnaNumberFractionPhenotype</span>  <span class="c1"># issue #854</span>
     <span class="o">|</span> <span class="n">FitnessContrastPhenotype</span>  <span class="c1"># issue #913</span>
     <span class="o">|</span> <span class="n">SingleCellExpressionPhenotype</span>  <span class="c1"># boocock2025</span>
+    <span class="o">|</span> <span class="n">FullLengthSingleCellExpressionPhenotype</span>  <span class="c1"># gasch2017 (#1294)</span>
     <span class="o">|</span> <span class="n">LifeCyclePhenotype</span>  <span class="c1"># De Chiara 2022</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitecturePhenotype</span>
@@ -14119,6 +14412,7 @@
     <span class="o">|</span> <span class="n">SegregantExpressionExperiment</span>  <span class="c1"># boocock2025</span>
     <span class="o">|</span> <span class="n">LifeCycleExperiment</span>  <span class="c1"># De Chiara 2022</span>
     <span class="o">|</span> <span class="n">PseudobulkUmiCountExperiment</span>  <span class="c1"># jackson2020</span>
+    <span class="o">|</span> <span class="n">FullLengthSingleCellExpressionExperiment</span>  <span class="c1"># gasch2017 (#1294)</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitectureExperiment</span>
 <span class="p">)</span>
@@ -14162,6 +14456,7 @@
     <span class="o">|</span> <span class="n">SegregantExpressionExperimentReference</span>  <span class="c1"># boocock2025</span>
     <span class="o">|</span> <span class="n">LifeCycleExperimentReference</span>  <span class="c1"># De Chiara 2022</span>
     <span class="o">|</span> <span class="n">PseudobulkUmiCountExperimentReference</span>  <span class="c1"># jackson2020</span>
+    <span class="o">|</span> <span class="n">FullLengthSingleCellExpressionExperimentReference</span>  <span class="c1"># gasch2017 (#1294)</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitectureExperimentReference</span>
 <span class="p">)</span>
@@ -14209,6 +14504,7 @@
     <span class="s2">"segregant_expression"</span><span class="p">:</span> <span class="n">SegregantExpressionExperiment</span><span class="p">,</span>  <span class="c1"># boocock2025</span>
     <span class="s2">"life_cycle"</span><span class="p">:</span> <span class="n">LifeCycleExperiment</span><span class="p">,</span>  <span class="c1"># De Chiara 2022</span>
     <span class="s2">"pseudobulk_umi_count"</span><span class="p">:</span> <span class="n">PseudobulkUmiCountExperiment</span><span class="p">,</span>  <span class="c1"># jackson2020</span>
+    <span class="s2">"full_length_single_cell_expression"</span><span class="p">:</span> <span class="n">FullLengthSingleCellExpressionExperiment</span><span class="p">,</span>  <span class="c1"># gasch2017 (#1294)</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="s2">"genome_architecture"</span><span class="p">:</span> <span class="n">GenomeArchitectureExperiment</span><span class="p">,</span>
 <span class="p">}</span>
@@ -14265,6 +14561,7 @@
     <span class="s2">"segregant_expression"</span><span class="p">:</span> <span class="n">SegregantExpressionExperimentReference</span><span class="p">,</span>  <span class="c1"># boocock2025</span>
     <span class="s2">"life_cycle"</span><span class="p">:</span> <span class="n">LifeCycleExperimentReference</span><span class="p">,</span>  <span class="c1"># De Chiara 2022</span>
     <span class="s2">"pseudobulk_umi_count"</span><span class="p">:</span> <span class="n">PseudobulkUmiCountExperimentReference</span><span class="p">,</span>  <span class="c1"># jackson2020</span>
+    <span class="s2">"full_length_single_cell_expression"</span><span class="p">:</span> <span class="n">FullLengthSingleCellExpressionExperimentReference</span><span class="p">,</span>  <span class="c1"># gasch2017 (#1294)</span>
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="s2">"genome_architecture"</span><span class="p">:</span> <span class="n">GenomeArchitectureExperimentReference</span><span class="p">,</span>
 <span class="p">}</span>

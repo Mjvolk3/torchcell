@@ -1,0 +1,505 @@
+{
+  "record_version": 1,
+  "slug": "transcript-isoform-phenotype",
+  "date": "2026-12-06",
+  "pr": 1515,
+  "author_kind": "agent",
+  "base_commit": "076d87958e5ec829131645ecc8f1fe20ac713a01",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "c1eddb2be508d68195059fb328aae4b8eabc743fb486c3f899ba91f3762d33e1",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'transcript_isoform': TranscriptIsoformExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "5b4b3235efc930d69d225f341242463ead3a8cbba41f6f0fac4417e95a7fbfb5",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'transcript_isoform': TranscriptIsoformExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "463616515c39067dfde88068f5be6d90e16e84672b17c906bfb7cbe98ba8c7d7",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['TranscriptIsoformExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "4a7c158b5d32c22a0d6f1bdbbd44a0ee772bbd8e164231393fc0b4fe189a6c42",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['TranscriptIsoformExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "1aced9e3e58d4f5e9b53d5e3025a7673683d0ba2e031eecd07212bbc9eff497a",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['TranscriptIsoformPhenotype']"
+      ]
+    },
+    {
+      "symbol": "TranscriptIsoformCall",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "eba72832d9131632f018d2eeebbb7fd299997eb5199f03e15f59852c12b6dca1",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "TranscriptIsoformExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "76874d41c494a1dca127b6cbf074f9de85c64e8208741f2c8e25b427c5686e15",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "TranscriptIsoformExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "a203195778e07cd2d91c5f3bb8b19dc51663926883082531575b0bb7f1163cfb",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "TranscriptIsoformPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "11a7026bc97718e34493eebf547153cc4e42d28633a3b6d1fddd397bcea058c6",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "TranscriptIsoformSetKind",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "46f103a4aaea449111b95374bda5d0cc706c918cfb3ea96a9b4c9f174d64fa6a",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Pelechano 2013 (#1481, doi 10.1038/nature12121) releases two tables of transcript isoforms of one wild-type strain read by TIF-Seq in two media: Supplementary Data 1, every distinct pair of a 5' end and a 3' end (1,881,560 rows), and Supplementary Data 2, the major isoforms that represent clusters of co-occurring ends (371,087 rows). Each row is a chromosome, a strand, the 5' end, the poly(A) site, the reads supporting the isoform in YPD and in YPGal, and the authors' annotation class and feature name. No served phenotype can hold it: the RNA-seq and microarray families are one number per gene, which is the collapse this measurement undoes, and an isoform has no gene key (16,824 released major isoforms are intergenic; two isoforms of one gene differ only in coordinates). The quantity is placed by the physical measurement: paired 5'/3' end sequencing of single RNA molecules, whose value is a coordinate pair with a read count. TranscriptIsoformPhenotype holds the released list of one table in one culture condition as TranscriptIsoformCall rows, with the build name the source states, the pooled biological replicates and libraries, and the harvest phase. The change is additive: five new symbols and one new member in each of the three unions and two type maps; no served class, field or enum member changes meaning, and no served record serializes differently.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "chr strand t5 t3 ypd gal type name",
+      "provenance": {
+        "source_uri": "si/si1.md",
+        "citation_key": "pelechanoExtensiveTranscriptionalHeterogeneity2013",
+        "sha256": "904a7e760affe82582274f1703b1dbca55488eaf7321bee7a32bc794aca951b1",
+        "method": "MinerU OCR of the Supplementary Information PDF (torchcell-library mirror)",
+        "page": "Supplementary Data legends",
+        "retrieved": null
+      },
+      "quote": "**Supplementary Data S1. TIFs identified in the wild-type strain in YPD and YPGal.**",
+      "note": null
+    },
+    {
+      "value": "chr strand t5 t3 ypd gal type name",
+      "provenance": {
+        "source_uri": "si/si1.md",
+        "citation_key": "pelechanoExtensiveTranscriptionalHeterogeneity2013",
+        "sha256": "904a7e760affe82582274f1703b1dbca55488eaf7321bee7a32bc794aca951b1",
+        "method": "MinerU OCR of the Supplementary Information PDF (torchcell-library mirror)",
+        "page": "Supplementary Data legends",
+        "retrieved": null
+      },
+      "quote": "**Supplementary Data S2. Major transcript isoforms (mTIFs) identified in the wild-type strain in YPD and YPGal.**",
+      "note": null
+    },
+    {
+      "value": 1881560,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "pelechanoExtensiveTranscriptionalHeterogeneity2013",
+        "sha256": "98f0c65d3a2276b84069c42838d34dbcb8ddb716f538e9a60a7503e52f7ed741",
+        "method": "MinerU OCR of the article PDF (torchcell-library mirror)",
+        "page": "main text",
+        "retrieved": null
+      },
+      "quote": "we detected over 1.88 million unique transcript isoforms (TIFs) (or 776,874 supported by at least two sequencing reads, Supplementary Data 1) that are defined by a unique combination of 59 and 39 end sites at single-nucleotide resolution.",
+      "note": null
+    },
+    {
+      "value": 371087,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "pelechanoExtensiveTranscriptionalHeterogeneity2013",
+        "sha256": "98f0c65d3a2276b84069c42838d34dbcb8ddb716f538e9a60a7503e52f7ed741",
+        "method": "MinerU OCR of the article PDF (torchcell-library mirror)",
+        "page": "main text",
+        "retrieved": null
+      },
+      "quote": "we clustered the transcripts with each of their 59 and 39 end sites co-occurring within 5 nucleotides, and selected the highest expressed TIF per cluster as the representative mTIF (major transcript isoform, see Methods), yielding 371,087 mTIFs genome-wide",
+      "note": null
+    },
+    {
+      "value": "an mTIF count is the reads connecting its two end clusters",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "pelechanoExtensiveTranscriptionalHeterogeneity2013",
+        "sha256": "98f0c65d3a2276b84069c42838d34dbcb8ddb716f538e9a60a7503e52f7ed741",
+        "method": "MinerU OCR of the article PDF (torchcell-library mirror)",
+        "page": "Methods, 'TIF clustering and mTIF definition'",
+        "retrieved": null
+      },
+      "quote": "mTIFs were defined as connections between mTSS and mTTS supported by at least 2 reads connecting the associated clusters. All TIFs that shared a given TSS/TTS cluster were assigned to the corresponding mTIF cluster.",
+      "note": null
+    },
+    {
+      "value": "SGD R64",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "pelechanoExtensiveTranscriptionalHeterogeneity2013",
+        "sha256": "98f0c65d3a2276b84069c42838d34dbcb8ddb716f538e9a60a7503e52f7ed741",
+        "method": "MinerU OCR of the article PDF (torchcell-library mirror)",
+        "page": "Methods, 'Sequencing read processing and alignment'",
+        "retrieved": null
+      },
+      "quote": "The S288c S. cerevisiae genome (SGD R64, [http://www.yeastgenome.org](http://www.yeastgenome.org)), along with the sequences of the in vitro transcripts that were included as spike-in controls, were used as reference sequences.",
+      "note": "the released name, not an assembly-set id"
+    },
+    {
+      "value": "SLS045, diploid, GAL2/GAL2, S288c background",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "pelechanoExtensiveTranscriptionalHeterogeneity2013",
+        "sha256": "98f0c65d3a2276b84069c42838d34dbcb8ddb716f538e9a60a7503e52f7ed741",
+        "method": "MinerU OCR of the article PDF (torchcell-library mirror)",
+        "page": "Methods, 'Biological samples'",
+        "retrieved": null
+      },
+      "quote": "S. cerevisiae strain SLS045 (MATa/a GAL2/GAL2, S288c background) was grown to mid-log phase $(D_{600\\mathrm{nm}} \\approx 1)$ using either YPD (1% yeast extract, 2% peptone, 2% glucose) or YPGal (1% yeast extract, 2% peptone, 2% galactose).",
+      "note": "the OCR prints the mating type as 'MATa/a'; the two-allele notation (MATa/a, GAL2/GAL2) is what states the strain is diploid. Which of a/alpha or a/a the PDF prints is not recoverable from this text, so mating_type is a typed gap"
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "One record per released row and condition (4,505,294 experiments, each a single isoform)",
+      "why_rejected": "Every row of a table shares one genotype, one environment and the same pooled libraries; an isoform is a feature of the sequenced sample, not an experiment. It would write 4.5 million experiment nodes that differ only in a coordinate pair, and the unit of the measurement is the sample."
+    },
+    {
+      "alternative": "Carry the counts on RNASeqExpressionPhenotype keyed by gene",
+      "why_rejected": "That class is one TPM and one count per gene. Summing isoforms to a gene discards the two ends, which are the measurement, and drops every isoform the authors assign to no single feature (845,991 rows of Supplementary Data 1 print no name)."
+    },
+    {
+      "alternative": "One record per table holding both read counts on each call",
+      "why_rejected": "YPD and YPGal are two cultures in two media, so two environments; a record has one environment. Two count fields named after media would put the environment inside the phenotype."
+    },
+    {
+      "alternative": "Hold the ends as a GenomicSpan on an assembly set",
+      "why_rejected": "GenomicSpan names a deposited assembly set and is forward-strand and end-inclusive; the release gives a cap site and a poly(A) site on a build it names (SGD R64) with a strand. Converting at load time would make the genome layer gate the record; the released coordinates and build name are stored as printed."
+    },
+    {
+      "alternative": "Reuse NucleosomePositionPhenotype-style single-position calls or a generic genomic-feature list",
+      "why_rejected": "A transcript isoform is two linked boundaries on a strand with a molecule count, a different physical readout from a positioning score at one coordinate. A generic feature list would reuse one field for unlike quantities."
+    },
+    {
+      "alternative": "Store only Supplementary Data 1 and derive the major isoforms",
+      "why_rejected": "Both tables are released. A major isoform's count is its cluster's count under the authors' iterative clustering, not the count of the single isoform with the same ends (69,042 of 371,087 agree), so deriving it would replace a released table with a recomputation."
+    },
+    {
+      "alternative": "A closed enum for the annotation class",
+      "why_rejected": "The nine labels are the authors' own classification against their feature file, a released identifier like the feature name beside it, not a property the ontology asserts. They are stored verbatim; the loader pins the nine and refuses any other."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/pelechano2013.py",
+      "dataset_classes": [
+        "TranscriptIsoformPelechano2013Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "TranscriptIsoformCall",
+        "TranscriptIsoformExperiment",
+        "TranscriptIsoformExperimentReference",
+        "TranscriptIsoformPhenotype",
+        "TranscriptIsoformSetKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

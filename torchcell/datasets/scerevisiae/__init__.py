@@ -70,6 +70,9 @@ from .ohnuki2022 import ScmdOhnuki2022Dataset as ScmdOhnuki2022Dataset
 from .ohya2005 import ScmdOhya2005Dataset as ScmdOhya2005Dataset
 from .ozaydin2013 import CarotenoidOzaydin2013Dataset as CarotenoidOzaydin2013Dataset
 from .parsons2006 import EnvChemgenParsons2006Dataset as EnvChemgenParsons2006Dataset
+from .pelechano2013 import (
+    TranscriptIsoformPelechano2013Dataset as TranscriptIsoformPelechano2013Dataset,
+)
 from .peter2018 import IsolateGrowthPeter2018Dataset as IsolateGrowthPeter2018Dataset
 from .piotrowski2017 import (
     EnvChemgenPiotrowski2017Dataset as EnvChemgenPiotrowski2017Dataset,
@@ -205,6 +208,8 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+pelechano2013_datasets = ["TranscriptIsoformPelechano2013Dataset"]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -252,5 +257,6 @@ __all__ = (
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets
+    + pelechano2013_datasets
     + yoshikawa_datasets
 )

@@ -217,6 +217,9 @@ def _pins_from_constants(
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
+        "TranscriptIsoformPelechano2013Dataset": lambda: {
+            table.filename: table.sha256 for table in m.RELEASED_TABLES
+        },
     }
     return by_class[cls.__name__]()
 

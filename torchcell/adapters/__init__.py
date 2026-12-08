@@ -306,6 +306,9 @@ from .ozaydin2013_adapter import (
 from .parsons2006_adapter import (
     EnvChemgenParsons2006Adapter as EnvChemgenParsons2006Adapter,
 )
+from .pelechano2013_adapter import (
+    TranscriptIsoformPelechano2013Adapter as TranscriptIsoformPelechano2013Adapter,
+)
 from .peter2018_adapter import (
     IsolateGrowthPeter2018Adapter as IsolateGrowthPeter2018Adapter,
 )
@@ -550,6 +553,8 @@ environment_adapters = [
 
 baryshnikova_adapters = ["SmfBaryshnikova2010Adapter"]
 
+pelechano2013_adapters = ["TranscriptIsoformPelechano2013Adapter"]
+
 ecoli_adapters = [
     "GeneInteractionBabu2014Adapter",
     "MrnaFractionBalakrishnan2022Adapter",
@@ -676,6 +681,7 @@ __all__ = (
     + genome_architecture_adapters
     + environment_adapters
     + baryshnikova_adapters
+    + pelechano2013_adapters
     + ecoli_adapters
     + pputida_adapters
 )

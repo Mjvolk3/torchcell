@@ -876,6 +876,25 @@ genome architecture phenotype:
         sample_unit: str
         sample_id: str
         sample_accession: str
+
+# ADDITIVE (Pelechano 2013 transcript isoforms, #1481): the isoforms one paired-end
+# isoform sequencing sample contains. `isoforms` is one JSON string laid out by column
+# (one equal-length list per TranscriptIsoformCall field, in release order), and the
+# list kind, the genome build the coordinates are on and the pooling counts travel
+# with it, since a coordinate is only interpretable against them.
+transcript isoform phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        isoform_set_kind: str
+        genome_build: str
+        isoforms: str
+        n_samples: int
+        n_libraries: int
+        growth_phase: str
 # A released significance test of one gene's fitness between two culture arms
 # (FitnessContrastPhenotype, issue #913: Borchert 2023's t, p, pFDR q and adjusted q).
 # Every field but provenance_gaps is a scalar property named by its field.
@@ -1004,6 +1023,7 @@ phenotype member of:
             single cell expression phenotype,
             life cycle phenotype,
             genome architecture phenotype,
+            transcript isoform phenotype,
             fitness contrast phenotype,
         ]
     target: [experiment, experiment reference]

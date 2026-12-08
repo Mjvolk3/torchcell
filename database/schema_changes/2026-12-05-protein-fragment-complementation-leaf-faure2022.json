@@ -4,7 +4,7 @@
   "date": "2026-12-05",
   "pr": 1461,
   "author_kind": "agent",
-  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "base_commit": "a15fd98693aa41fe58309149468ecbbb35866e8f",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
-      "fingerprint_after": "770f0e767143f6bd53fa2121b468361049cfc9f95127e9948caf209a3819d560",
+      "fingerprint_before": "9301cc0413c81d10f5b15adc2560b65619a6e1deb96c0e44af237679cbf29c73",
+      "fingerprint_after": "1da7d2afa6ef26b1f89d82a4223dce609f5f00cc8afe5ea580ba4198f37590b8",
       "impact": "stale",
       "reasons": [
         "gained members [\"'protein_fragment_complementation': ProteinFragmentComplementationExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
-      "fingerprint_after": "ad4fa939353d9ee8318c3b4d6b834683dc8d576431e7c7892915336781721639",
+      "fingerprint_before": "5ec1a1bf208cfabe1fdbae2e4452b0cb35e24d95ea3bc2ca33ab15a2d67048ea",
+      "fingerprint_after": "c76583e293b64495364b0a4dcdf8c8d35afcdfcadc2920bdff09e656ca0635f6",
       "impact": "stale",
       "reasons": [
         "gained members [\"'protein_fragment_complementation': ProteinFragmentComplementationExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
-      "fingerprint_after": "089c8872fbee7035f76264dce8cde148d292379e5f9077b3909cd14c1d330e8b",
+      "fingerprint_before": "1b3b5d41575f9de030949fc862e02bab1d0a49b9d03d5dda7f6913f523acb525",
+      "fingerprint_after": "3ba28e927bab0c8e42a1c332cf3e75f254f2889625d3aeebda0f9020a92f17ba",
       "impact": "stale",
       "reasons": [
         "gained members ['ProteinFragmentComplementationExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
-      "fingerprint_after": "b71e2f4cd4c4177ffe58874de045f3fb0ff1cd2988bc43c00a4cb665ec268bbe",
+      "fingerprint_before": "6fcb9251f869a9131998ae2008470fb257c099112d30335dc63d6d70be028468",
+      "fingerprint_after": "eedcba7cec7610cffef6060bef690f2244df87c760f6836adb373b1520ebae4f",
       "impact": "stale",
       "reasons": [
         "gained members ['ProteinFragmentComplementationExperiment']"
@@ -65,8 +65,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
-      "fingerprint_after": "fdc0a0023c0608e5f31375e410a1d04418c3cb5979d791e1159bcad0af8e5cac",
+      "fingerprint_before": "4a2febce69e3ad2268eb1286ee718d6f54666f0ff6361720461db1d4255d08ca",
+      "fingerprint_after": "820384f7226a8b30b0f3757f48c84be7fb198c0cfa1025bc427d9cc2a8e7ced6",
       "impact": "stale",
       "reasons": [
         "gained members ['ProteinFragmentComplementationPhenotype']"

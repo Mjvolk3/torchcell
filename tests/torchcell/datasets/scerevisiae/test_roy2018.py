@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import os.path as osp
+from collections import Counter
 from pathlib import Path
 
 import openpyxl
@@ -98,6 +99,7 @@ def test_environment_states_media_time_dose_and_gaps_temperature() -> None:
     assert "inchikey" in perturbation.compound.gapped_fields()
     assert perturbation.concentration.value == 8.0
     assert m.environment(878, nppm=False).perturbations == []
+    assert str(m.TEMPERATURE_GAP.note).endswith("ranges 29.7-30.2 C")
 
 
 # --------------------------------------------------------------------------- #
@@ -205,6 +207,7 @@ def test_hermetic_build_counts_values_and_ledger(
     assert ledger["released_cells"] == 8
     assert ledger["nppm_wells"] == 2
     assert ledger["no_chemical_wells"] == 2
+    assert [entry["count"] for entry in ledger["not_stored"]] == [None, 24]
 
 
 def test_hermetic_build_and_verify(
@@ -259,6 +262,14 @@ def test_real_table_shape_and_named_values() -> None:
     index = {w.header: i for i, w in enumerate(table.wells)}
     assert table.od[0][index["C5-EV-8uM"]] == 0.0895
     assert table.od[0][index["A1-A104D-8uM"]] == 0.1228
+    assert table.od[-1][index["C5-EV-8uM"]] == 0.8734
+    assert table.od[-1][index["H11-E124F"]] == 1.0199
+    assert sorted(Counter(w.variant for w in table.wells).items()) == [
+        ("A104C", 4), ("A104D", 8), ("A104V", 6), ("A104Y", 8),
+        ("E124F", 6), ("E124G", 8), ("E124M", 8), ("E124R", 6),
+        ("EV", 8), ("L126C", 6), ("L126E", 8), ("L126I", 8),
+    ]  # fmt: skip
+    assert sum(len(row) for row in table.od) == 7476
 
 
 @pytest.mark.data

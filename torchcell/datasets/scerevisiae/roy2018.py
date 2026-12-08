@@ -44,9 +44,11 @@ dropped, collapsed or deduplicated.
 NOT STORED (other data the paper carries, each out of scope for this per-record value
 table): the SEC14 saturation heatmap (Fig. 4c) and the RM11 natural-variant fold-changes
 (Fig. 5), released only as raw ENA reads under ``PRJEB23616``; Supplementary Table 1
-(``si2.pdf``), ADE2-locus colony counts and NGS percentages for the LexA-Fkh1 donor-
-recruitment method validation, an editing-efficiency assay rather than a gene->phenotype
-measurement; ``si1.docx``, the supplementary figure images.
+(``si2.pdf``), 24 per-plate ADE2-locus colony counts and NGS percentages for the
+LexA-Fkh1 donor-recruitment method validation, an editing-efficiency assay rather than a
+gene->phenotype measurement; ``si1.docx``, the supplementary figures, whose Supplementary
+Tables 3 (an ANOVA summary) and 4 (the edit genotype of 15 sequenced clones) carry no
+phenotype value.
 
 Uncertainty: one reading per well per cycle, no per-value dispersion, so the uncertainty
 fields are typed gaps and ``n_samples`` is 1 (one well).
@@ -152,6 +154,9 @@ UNITS: Final = "OD600 (absorbance at 600 nm of a 100-ul culture in a 96-well pla
 EXPECTED_WELLS: Final = 84
 EXPECTED_CYCLES: Final = 89
 EXPECTED_RECORDS: Final = EXPECTED_WELLS * EXPECTED_CYCLES  # 7,476
+#: Per-plate rows of Supplementary Table 1 (si2.pdf, OCR si/si2.md), counted on the
+#: OCR text; not stored (an editing-efficiency validation, not a gene->phenotype value).
+SUPP_TABLE_1_PLATE_ROWS: Final = 24
 #: The 11 reconstructed variants the paper names, plus the EV control.
 EXPECTED_VARIANTS: Final = frozenset(
     {
@@ -264,11 +269,12 @@ RECORD_GAPS: Final = (
         looked_in=_SI3_LOOKED_IN,
     ),
 )
-#: The GENios reader setpoint is not stated; the logged Temp column averages ~30 C.
+#: The GENios reader setpoint is not stated; the logged Temp column spans 29.7-30.2 C.
+#: The 30 C the Methods state elsewhere belongs to the Infinite-reader 48-well assays.
 TEMPERATURE_GAP: Final = _gap(
     "temperature",
     "no growth-temperature setpoint is stated; the sheet's logged reader Temp column "
-    "ranges 29.9-30.2 C",
+    "ranges 29.7-30.2 C",
     looked_in=_SI3_LOOKED_IN,
 )
 REFERENCE_VALUE_GAP: Final = _gap(
@@ -568,8 +574,8 @@ class Sec14GrowthRoy2018Dataset(ExperimentDataset):
                         },
                         {
                             "what": "Supplementary Table 1 (si2.pdf) ADE2 colony "
-                            "counts / NGS percentages",
-                            "count": None,
+                            "counts / NGS percentages, per-plate rows",
+                            "count": SUPP_TABLE_1_PLATE_ROWS,
                             "why": "an editing-efficiency method validation, not a "
                             "gene->phenotype measurement",
                         },

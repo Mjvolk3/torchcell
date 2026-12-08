@@ -4,7 +4,7 @@
   "date": "2026-12-04",
   "pr": 1384,
   "author_kind": "agent",
-  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "base_commit": "7d5409d8a1c7702bf963d9c14c7d6cb1911a7d4d",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
-      "fingerprint_after": "d3537098dba78954c86afef546a2d0b1614be33a60e68d12a9d0d98b64b9d1af",
+      "fingerprint_before": "099b1ce5fb477d579568cdb51f670e21043be8133dd772d103e0ac5674a28126",
+      "fingerprint_after": "9301cc0413c81d10f5b15adc2560b65619a6e1deb96c0e44af237679cbf29c73",
       "impact": "stale",
       "reasons": [
         "gained members [\"'mrna_turnover': MRNATurnoverExperimentReference\", \"'mrna_turnover_contrast': MRNATurnoverContrastExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
-      "fingerprint_after": "601d64357f8fa23e4bd326b76bf298ea8eb6a45370f6c9c1c73a45fc4b67c96c",
+      "fingerprint_before": "e0623c1b0fd6c70680d529e42f7c8e1840c0bb4376a4a2254839338bcf8aabaf",
+      "fingerprint_after": "5ec1a1bf208cfabe1fdbae2e4452b0cb35e24d95ea3bc2ca33ab15a2d67048ea",
       "impact": "stale",
       "reasons": [
         "gained members [\"'mrna_turnover': MRNATurnoverExperiment\", \"'mrna_turnover_contrast': MRNATurnoverContrastExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
-      "fingerprint_after": "1ed438a42c5bd57b2975894ae500bb599135c8adf21c76fd59644523baa25f3e",
+      "fingerprint_before": "498e26d161c57177d98742f9c8c219a97681e17723cbb85270eca603f1f72d23",
+      "fingerprint_after": "1b3b5d41575f9de030949fc862e02bab1d0a49b9d03d5dda7f6913f523acb525",
       "impact": "stale",
       "reasons": [
         "gained members ['MRNATurnoverContrastExperimentReference', 'MRNATurnoverExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
-      "fingerprint_after": "38f0f0fd5c6672c183c0ebf6a137882ae8b9d1ea46c2fe0744f7bd38c884feb2",
+      "fingerprint_before": "d9791a64a59d5c8d929560b3abe708ac17248b5556948fcb2b1847b540cd79c6",
+      "fingerprint_after": "6fcb9251f869a9131998ae2008470fb257c099112d30335dc63d6d70be028468",
       "impact": "stale",
       "reasons": [
         "gained members ['MRNATurnoverContrastExperiment', 'MRNATurnoverExperiment']"
@@ -182,8 +182,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
-      "fingerprint_after": "fc0b6dab8f652d51abcfa92cae35dab5a84ac8ea9174605f90a1e6ee10f8d13b",
+      "fingerprint_before": "abeb5eb10370c2690c86d7c8e015e3cefb194dfc1b9f744687cfce07cd5b4d50",
+      "fingerprint_after": "4a2febce69e3ad2268eb1286ee718d6f54666f0ff6361720461db1d4255d08ca",
       "impact": "stale",
       "reasons": [
         "gained members ['MRNATurnoverContrastPhenotype', 'MRNATurnoverPhenotype']"

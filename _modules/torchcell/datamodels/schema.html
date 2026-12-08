@@ -13144,6 +13144,162 @@
 <span class="c1"># --- end #1323 ------------------------------------------------------------------ #</span>
 
 
+<span class="c1"># --- begin #1519: per-gene read density in RPKM, one leaf per library ----------- #</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_rpkm</span><span class="p">(</span><span class="n">field</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A released RPKM vector is non-empty, finite and non-negative."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2"> cannot be empty"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">math</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be finite and non-negative"</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RibosomeProfilingPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Abstract parent of every ribosome-profiling footprint release.</span>
+
+<span class="sd">    The physical measurement is the sequencing of mRNA fragments that a translating</span>
+<span class="sd">    ribosome shielded from nuclease digestion (ribosome-protected fragments, RPFs),</span>
+<span class="sd">    so each value a release carries counts ribosomes on a gene's mRNAs. The leaves</span>
+<span class="sd">    are siblings by RELEASED QUANTITY, the arrangement of</span>
+<span class="sd">    ``TwoChannelMicroarrayExpressionPhenotype`` (owner ruling, 2026-12-07):</span>
+
+<span class="sd">    - ``RibosomeFootprintPhenotype``: the footprint density a release prints as RPKM</span>
+<span class="sd">      (Weinberg 2016);</span>
+<span class="sd">    - a footprint COUNT leaf for a release that prints integer reads per gene belongs</span>
+<span class="sd">      here as a sibling (McManus 2014, pull request #1389), not as a field on the</span>
+<span class="sd">      RPKM leaf: a count becomes an RPKM only with the ORF length and the library's</span>
+<span class="sd">      mapped-read total, which a count table does not carry.</span>
+
+<span class="sd">    The matched mRNA library of a ribosome-profiling experiment is NOT a leaf of this</span>
+<span class="sd">    parent: it sequences the transcript pool, not ribosome-bound fragments, so it is</span>
+<span class="sd">    an RNA-seq leaf (``RNASeqRPKMExpressionPhenotype`` for an RPKM release).</span>
+
+<span class="sd">    Never instantiated: a record is always one of the leaves, because what was</span>
+<span class="sd">    released decides which fields exist. The parent declares no field of its own, so</span>
+<span class="sd">    ``Phenotype.validate_label_fields`` refuses any ``label_name`` it is given; the</span>
+<span class="sd">    empty ``__annotations__`` below pins that lookup to this class (the reason is in</span>
+<span class="sd">    ``TwoChannelMicroarrayExpressionPhenotype``'s docstring).</span>
+<span class="sd">    """</span>
+
+    <span class="vm">__annotations__</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># its OWN (empty) annotations; see the class docstring</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RibosomeFootprintPhenotype</span><span class="p">(</span><span class="n">RibosomeProfilingPhenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Per-gene ribosome-protected-fragment (RPF) density, released as RPKM.</span>
+
+<span class="sd">    The RPKM leaf of ``RibosomeProfilingPhenotype``: the value counts ribosomes on a</span>
+<span class="sd">    gene's mRNAs, normalized by ORF length and library depth as the release prints</span>
+<span class="sd">    it. It is its own leaf rather than a field on a neighbor:</span>
+
+<span class="sd">    - not a ``ProteinSynthesisRatePhenotype``: a synthesis rate (Li 2014, molecules per</span>
+<span class="sd">      generation) is the footprint density AFTER the authors scaled it by a total</span>
+<span class="sd">      protein mass and a doubling time; a release that stops at the density states no</span>
+<span class="sd">      rate, and that conversion needs numbers the density does not carry;</span>
+<span class="sd">    - not an RNA-seq expression leaf: the library is ribosome-bound fragments, not the</span>
+<span class="sd">      transcript pool, and the ratio of the two (translation efficiency) is the</span>
+<span class="sd">      quantity a consumer derives, so the two must stay separate labels.</span>
+
+<span class="sd">    ``footprint_rpkm`` is the released value, reads per kilobase of ORF per million</span>
+<span class="sd">    mapped reads, keyed by the gene name the release prints and ragged like every</span>
+<span class="sd">    dict-valued family: a gene the release does not list is not a key, and a gene the</span>
+<span class="sd">    release lists at 0 is stored as 0. Translation efficiency and initiation</span>
+<span class="sd">    efficiency are DERIVED from this leaf and an mRNA abundance and are never stored.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"node"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"footprint_rpkm"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">footprint_rpkm</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene name as released -&gt; ribosome-protected-fragment density in "</span>
+        <span class="s2">"reads per kilobase per million mapped reads (RPKM); non-negative"</span><span class="p">,</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">measurement_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"ribosome_profiling_rpf_rpkm"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"assay and normalization tag, e.g. 'ribosome_profiling_rpf_rpkm'"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">replicate_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which ONE replicate library this record is, when the release is "</span>
+        <span class="s2">"per replicate: the source's own label where it prints one, otherwise the "</span>
+        <span class="s2">"replicate's position in the release. None on a record that states an "</span>
+        <span class="s2">"aggregate or the only library of its condition."</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_footprint_rpkm</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"RibosomeFootprintPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Non-empty, finite, non-negative densities and a stated assay tag."""</span>
+        <span class="n">_check_rpkm</span><span class="p">(</span><span class="s2">"footprint_rpkm"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">footprint_rpkm</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">measurement_type</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"measurement_type cannot be empty"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RNASeqRPKMExpressionPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""RNA-seq per-gene mRNA abundance released as RPKM, with no TPM and no counts.</span>
+
+<span class="sd">    The same technology as ``RNASeqExpressionPhenotype`` and a sibling of it, diverging</span>
+<span class="sd">    in the released unit: a release with no TPM is stored in the unit it releases and</span>
+<span class="sd">    converted at model time (owner ruling, 2026-12-07). RNA-seq is to become a parent</span>
+<span class="sd">    with one leaf per released unit, as ``TwoChannelMicroarrayExpressionPhenotype`` is</span>
+<span class="sd">    for arrays; the served TPM leaf is not re-parented by the change that adds this</span>
+<span class="sd">    class. This leaf declares every field it has and inherits none from a sibling, so</span>
+<span class="sd">    placing it under that parent later changes its base class and nothing a stored</span>
+<span class="sd">    record serializes. That leaf's required label is ``expression_tpm``; a release</span>
+<span class="sd">    that prints RPKM only (Weinberg 2016, GEO GSE75897) cannot fill it without a</span>
+<span class="sd">    conversion the authors did not make, and storing RPKM under a field named TPM</span>
+<span class="sd">    would misstate the unit. RPKM and TPM differ per sample by one scale factor over</span>
+<span class="sd">    the genes quantified, so the conversion is explicit and belongs to the consumer:</span>
+<span class="sd">    ``tpm[g] = 1e6 * rpkm[g] / sum(rpkm.values())`` over the released gene set.</span>
+
+<span class="sd">    ``rna_selection`` states how mRNA was enriched before the library was made (total</span>
+<span class="sd">    RNA, poly(A) selection, an rRNA-depletion kit), because the paper that motivates</span>
+<span class="sd">    this leaf shows the choice biases the abundance, so two libraries of one culture</span>
+<span class="sd">    that differ only in it are different measurements. Keyed by the gene name the</span>
+<span class="sd">    release prints; a gene the release does not list is not a key, and a released 0 is</span>
+<span class="sd">    stored as 0.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"node"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"expression_rpkm"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">expression_rpkm</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"gene name as released -&gt; mRNA abundance in reads per kilobase "</span>
+        <span class="s2">"per million mapped reads (RPKM); non-negative"</span><span class="p">,</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">rna_selection</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"how mRNA was enriched before library preparation, as the source "</span>
+        <span class="s2">"names it, e.g. 'total_rna_unselected', 'poly_a_selected', 'rrna_depleted'"</span>
+    <span class="p">)</span>
+    <span class="n">measurement_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"rnaseq_rpkm"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"assay and normalization tag, e.g. 'rnaseq_rpkm'"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">replicate_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which ONE replicate library this record is, when the release is "</span>
+        <span class="s2">"per replicate: the source's own label where it prints one, otherwise the "</span>
+        <span class="s2">"replicate's position in the release. None on a record that states an "</span>
+        <span class="s2">"aggregate or the only library of its condition."</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_expression_rpkm</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"RNASeqRPKMExpressionPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Non-empty, finite, non-negative abundances and stated selection and assay."""</span>
+        <span class="n">_check_rpkm</span><span class="p">(</span><span class="s2">"expression_rpkm"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">expression_rpkm</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">rna_selection</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"rna_selection cannot be empty"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">measurement_type</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"measurement_type cannot be empty"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="c1"># --- end #1519 ------------------------------------------------------------------ #</span>
+
+
 <span class="k">class</span><span class="w"> </span><span class="nc">FluxPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Per-reaction net metabolic flux, with the confidence interval of the fit.</span>
 
@@ -13581,6 +13737,40 @@
 
 
 <span class="c1"># --- end #857 ------------------------------------------------------------------- #</span>
+
+
+<span class="c1"># --- begin #1519: the ribosome-footprint and RNA-seq RPKM families -------------- #</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">RibosomeFootprintExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference context for a ribosome-footprint density experiment."""</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ribosome_footprint"</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">RibosomeFootprintPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RibosomeFootprintExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Experiment measuring per-gene ribosome-protected-fragment density."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ribosome_footprint"</span>
+    <span class="n">genotype</span><span class="p">:</span> <span class="n">Genotype</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,]</span>  <span class="c1"># type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">RibosomeFootprintPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RNASeqRPKMExpressionExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference context for an RNA-seq expression experiment released as RPKM."""</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"rnaseq_rpkm_expression"</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">RNASeqRPKMExpressionPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RNASeqRPKMExpressionExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Experiment measuring per-gene mRNA abundance by RNA-seq, released as RPKM."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"rnaseq_rpkm_expression"</span>
+    <span class="n">genotype</span><span class="p">:</span> <span class="n">Genotype</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,]</span>  <span class="c1"># type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">RNASeqRPKMExpressionPhenotype</span>
+
+
+<span class="c1"># --- end #1519 ------------------------------------------------------------------ #</span>
 
 
 <span class="c1"># --- begin #1323: the mRNA turnover family ------------------------------------- #</span>
@@ -15882,6 +16072,8 @@
     <span class="o">|</span> <span class="n">ProteinSynthesisRatePhenotype</span>  <span class="c1"># issue #857</span>
     <span class="o">|</span> <span class="n">MRNATurnoverPhenotype</span>  <span class="c1"># issue #1323</span>
     <span class="o">|</span> <span class="n">MRNATurnoverContrastPhenotype</span>  <span class="c1"># issue #1323</span>
+    <span class="o">|</span> <span class="n">RibosomeFootprintPhenotype</span>  <span class="c1"># issue #1519</span>
+    <span class="o">|</span> <span class="n">RNASeqRPKMExpressionPhenotype</span>  <span class="c1"># issue #1519</span>
     <span class="o">|</span> <span class="n">PhosphositeIntensityPhenotype</span>  <span class="c1"># issue #921</span>
     <span class="o">|</span> <span class="n">FluxPhenotype</span>
     <span class="o">|</span> <span class="n">PromoterActivityPhenotype</span>
@@ -15930,6 +16122,8 @@
     <span class="o">|</span> <span class="n">ProteinSynthesisRateExperiment</span>  <span class="c1"># issue #857</span>
     <span class="o">|</span> <span class="n">MRNATurnoverExperiment</span>  <span class="c1"># issue #1323</span>
     <span class="o">|</span> <span class="n">MRNATurnoverContrastExperiment</span>  <span class="c1"># issue #1323</span>
+    <span class="o">|</span> <span class="n">RibosomeFootprintExperiment</span>  <span class="c1"># issue #1519</span>
+    <span class="o">|</span> <span class="n">RNASeqRPKMExpressionExperiment</span>  <span class="c1"># issue #1519</span>
     <span class="o">|</span> <span class="n">FluxExperiment</span>
     <span class="o">|</span> <span class="n">PromoterActivityExperiment</span>
     <span class="o">|</span> <span class="n">PooledSortSeqExpressionExperiment</span>  <span class="c1"># Vaishnav 2022 (#991)</span>
@@ -15981,6 +16175,8 @@
     <span class="o">|</span> <span class="n">ProteinSynthesisRateExperimentReference</span>  <span class="c1"># issue #857</span>
     <span class="o">|</span> <span class="n">MRNATurnoverExperimentReference</span>  <span class="c1"># issue #1323</span>
     <span class="o">|</span> <span class="n">MRNATurnoverContrastExperimentReference</span>  <span class="c1"># issue #1323</span>
+    <span class="o">|</span> <span class="n">RibosomeFootprintExperimentReference</span>  <span class="c1"># issue #1519</span>
+    <span class="o">|</span> <span class="n">RNASeqRPKMExpressionExperimentReference</span>  <span class="c1"># issue #1519</span>
     <span class="o">|</span> <span class="n">FluxExperimentReference</span>
     <span class="o">|</span> <span class="n">PromoterActivityExperimentReference</span>
     <span class="o">|</span> <span class="n">PooledSortSeqExpressionExperimentReference</span>  <span class="c1"># Vaishnav 2022 (#991)</span>
@@ -16032,6 +16228,8 @@
     <span class="s2">"protein_synthesis_rate"</span><span class="p">:</span> <span class="n">ProteinSynthesisRateExperiment</span><span class="p">,</span>  <span class="c1"># issue #857</span>
     <span class="s2">"mrna_turnover"</span><span class="p">:</span> <span class="n">MRNATurnoverExperiment</span><span class="p">,</span>  <span class="c1"># issue #1323</span>
     <span class="s2">"mrna_turnover_contrast"</span><span class="p">:</span> <span class="n">MRNATurnoverContrastExperiment</span><span class="p">,</span>  <span class="c1"># issue #1323</span>
+    <span class="s2">"ribosome_footprint"</span><span class="p">:</span> <span class="n">RibosomeFootprintExperiment</span><span class="p">,</span>  <span class="c1"># issue #1519</span>
+    <span class="s2">"rnaseq_rpkm_expression"</span><span class="p">:</span> <span class="n">RNASeqRPKMExpressionExperiment</span><span class="p">,</span>  <span class="c1"># issue #1519</span>
     <span class="s2">"flux"</span><span class="p">:</span> <span class="n">FluxExperiment</span><span class="p">,</span>
     <span class="s2">"promoter_activity"</span><span class="p">:</span> <span class="n">PromoterActivityExperiment</span><span class="p">,</span>
     <span class="s2">"pooled_sort_seq_expression"</span><span class="p">:</span> <span class="n">PooledSortSeqExpressionExperiment</span><span class="p">,</span>  <span class="c1"># #991</span>
@@ -16094,6 +16292,10 @@
     <span class="s2">"protein_synthesis_rate"</span><span class="p">:</span> <span class="n">ProteinSynthesisRateExperimentReference</span><span class="p">,</span>  <span class="c1"># issue #857</span>
     <span class="s2">"mrna_turnover"</span><span class="p">:</span> <span class="n">MRNATurnoverExperimentReference</span><span class="p">,</span>  <span class="c1"># issue #1323</span>
     <span class="s2">"mrna_turnover_contrast"</span><span class="p">:</span> <span class="n">MRNATurnoverContrastExperimentReference</span><span class="p">,</span>  <span class="c1"># issue #1323</span>
+    <span class="s2">"ribosome_footprint"</span><span class="p">:</span> <span class="n">RibosomeFootprintExperimentReference</span><span class="p">,</span>  <span class="c1"># issue #1519</span>
+    <span class="s2">"rnaseq_rpkm_expression"</span><span class="p">:</span> <span class="p">(</span>  <span class="c1"># issue #1519</span>
+        <span class="n">RNASeqRPKMExpressionExperimentReference</span>
+    <span class="p">),</span>
     <span class="s2">"flux"</span><span class="p">:</span> <span class="n">FluxExperimentReference</span><span class="p">,</span>
     <span class="s2">"promoter_activity"</span><span class="p">:</span> <span class="n">PromoterActivityExperimentReference</span><span class="p">,</span>
     <span class="s2">"pooled_sort_seq_expression"</span><span class="p">:</span> <span class="p">(</span>  <span class="c1"># #991</span>

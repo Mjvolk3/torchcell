@@ -379,6 +379,12 @@ from .messner2023_adapter import (
     ProteomeMessner2023Adapter as ProteomeMessner2023Adapter,
 )
 from .mira2010_adapter import EnvChemgenMira2010Adapter as EnvChemgenMira2010Adapter
+from .mohamed2020_relative_growth_rate_adapter import (
+    RelativeGrowthRateMohamed2020Adapter as RelativeGrowthRateMohamed2020Adapter,
+)
+from .mohamed2020_tale_growth_rate_adapter import (
+    TaleGrowthRateMohamed2020Adapter as TaleGrowthRateMohamed2020Adapter,
+)
 from .mohiuddin2022_adapter import (
     PromoterReporterMohiuddin2022Adapter as PromoterReporterMohiuddin2022Adapter,
 )
@@ -982,6 +988,8 @@ pputida_adapters = [
     "CrispriKnockdownYunus2026Adapter",
     "CrispriPanelProteomeYunus2026Adapter",
     "IsoprenolTiterYunus2026Adapter",
+    "RelativeGrowthRateMohamed2020Adapter",
+    "TaleGrowthRateMohamed2020Adapter",
     "ThreeHydroxyacidTiterSchmidt2025Adapter",
 ]
 

@@ -1037,3 +1037,31 @@ def test_the_real_workbook_holds_257_rows_370_calls_and_79_samples() -> None:
         "Starting Strain mutations": 49,
         "Filtered mutations": 13,
     }
+
+
+def test_verify_build_runs_the_registry_entry_named_by_the_store_root(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from torchcell.verification import runners
+
+    calls: list[tuple[str, str]] = []
+
+    def entry(name: str, data_root: str) -> str:
+        calls.append((name, data_root))
+        return f"report:{name}"
+
+    monkeypatch.setattr(runners, "verify_environment_response_entry", entry)
+    for root_rel in (m20.TALE_GROWTH_RATE_ROOT_REL, m20.RELATIVE_GROWTH_RATE_ROOT_REL):
+        name = root_rel.rsplit("/", 1)[1]
+        assert name in runners.ENVIRONMENT_RESPONSE_DATASETS
+        assert runners.ENVIRONMENT_RESPONSE_DATASETS[name]["root"] == root_rel
+        assert m20.verify_build(f"/dr/{root_rel}/", data_root="/dr") == f"report:{name}"
+    assert calls == [
+        ("tale_growth_rate_mohamed2020", "/dr"),
+        ("relative_growth_rate_mohamed2020", "/dr"),
+    ]
+
+
+def test_verify_build_refuses_a_root_that_is_not_one_of_its_stores() -> None:
+    with pytest.raises(ValueError, match="is not a Mohamed 2020 store"):
+        m20.verify_build("/dr/data/torchcell/proteome_lim2025", data_root="/dr")

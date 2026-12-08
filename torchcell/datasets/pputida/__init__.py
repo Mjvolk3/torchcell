@@ -88,6 +88,12 @@ from .lim2025 import TaleGrowthRateLim2025Dataset as TaleGrowthRateLim2025Datase
 from .menasalvas2025 import (
     IsoprenolSelectionMenasalvas2025Dataset as IsoprenolSelectionMenasalvas2025Dataset,
 )
+from .mohamed2020 import (
+    RelativeGrowthRateMohamed2020Dataset as RelativeGrowthRateMohamed2020Dataset,
+)
+from .mohamed2020 import (
+    TaleGrowthRateMohamed2020Dataset as TaleGrowthRateMohamed2020Dataset,
+)
 from .royet2025 import EnvMetalTnseqRoyet2025Dataset as EnvMetalTnseqRoyet2025Dataset
 from .schmidt2025 import (
     ThreeHydroxyacidTiterSchmidt2025Dataset as ThreeHydroxyacidTiterSchmidt2025Dataset,

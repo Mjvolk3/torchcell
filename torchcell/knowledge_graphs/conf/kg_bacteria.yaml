@@ -163,3 +163,5 @@ datasets:
   - MorphologySilvis2021Dataset
   - PhosphositeIntensityPotel2018Dataset
   - ThreeHydroxyacidTiterSchmidt2025Dataset
+  - RelativeGrowthRateMohamed2020Dataset
+  - TaleGrowthRateMohamed2020Dataset

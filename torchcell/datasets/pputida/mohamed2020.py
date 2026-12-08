@@ -1808,3 +1808,25 @@ class RelativeGrowthRateMohamed2020Dataset(_Mohamed2020Dataset):
             side_rows=side_rows,
         )
         self._write(records, account, accounting, rows)
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """The environment-response family's L0-L4 gate for one of this module's stores.
+
+    What ``build_dataset_lmdb --verify`` calls. The registry entry of
+    ``runners.ENVIRONMENT_RESPONSE_DATASETS`` named by the store root's basename
+    declares the readout (absolute with gapped references, or a ratio to wild type); a
+    root that is neither store of this module is refused.
+    """
+    from torchcell.verification.runners import verify_environment_response_entry
+
+    name = osp.basename(osp.normpath(dataset_root))
+    stores = {
+        osp.basename(TALE_GROWTH_RATE_ROOT_REL),
+        osp.basename(RELATIVE_GROWTH_RATE_ROOT_REL),
+    }
+    if name not in stores:
+        raise ValueError(
+            f"{dataset_root} is not a Mohamed 2020 store: {sorted(stores)}"
+        )
+    return verify_environment_response_entry(name, data_root or _data_root())

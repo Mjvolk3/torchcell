@@ -580,9 +580,11 @@ BACTERIAL_DATASETS = {
     "RbTnseqPrice2018EcoliDataset",
     "RbTnseqTeteneva2024Dataset",
     "RbTnseqWetmore2015Dataset",
+    "RelativeGrowthRateMohamed2020Dataset",
     "RnaseqCaglar2017Dataset",
     "RnaseqLamoureux2023Dataset",
     "RnaseqPublicK12Lamoureux2023Dataset",
+    "TaleGrowthRateMohamed2020Dataset",
     "TargetedMetabolomeRapp2026Dataset",
     "ThreeHydroxyacidTiterSchmidt2025Dataset",
     "TranscriptionFactorKnockoutChoe2019Dataset",
@@ -752,6 +754,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # yofe2016
         + 1  # schmidt2025
         + 1  # werner2023
+        + 2  # mohamed2020
     )
     served = {d.__name__ for d in dataset_adapter_map}
     assert served - set(ADAPTER_TO_DATASET.values()) == BACTERIAL_DATASETS | {

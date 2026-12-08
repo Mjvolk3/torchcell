@@ -157,11 +157,13 @@ from torchcell.adapters import (
     RbTnseqPrice2018EcoliAdapter,
     RbTnseqTeteneva2024Adapter,
     RbTnseqWetmore2015Adapter,
+    RelativeGrowthRateMohamed2020Adapter,
     RnaseqCaglar2017Adapter,
     RnaseqGuzman2018Adapter,
     RnaseqLamoureux2023Adapter,
     RnaseqPublicK12Lamoureux2023Adapter,
     TaleGrowthRateLim2025Adapter,
+    TaleGrowthRateMohamed2020Adapter,
     TargetedMetabolomeRapp2026Adapter,
     ThreeHydroxyacidTiterSchmidt2025Adapter,
     TranscriptionFactorKnockoutChoe2019Adapter,
@@ -316,6 +318,10 @@ from torchcell.datasets.pputida.menasalvas2025 import (
     MetaboliteGrowthPhaseMenasalvas2025Dataset,
     MetaboliteProductionPhaseMenasalvas2025Dataset,
     ProteomeMenasalvas2025Dataset,
+)
+from torchcell.datasets.pputida.mohamed2020 import (
+    RelativeGrowthRateMohamed2020Dataset,
+    TaleGrowthRateMohamed2020Dataset,
 )
 from torchcell.datasets.pputida.royet2025 import (
     EnvMetalTnseqRoyet2025Dataset,
@@ -1274,6 +1280,20 @@ BACTERIAL: list[Bacterial] = [
         "three_hydroxyacid_titer_schmidt2025",
         ThreeHydroxyacidTiterSchmidt2025Dataset,
         TITER,
+    ),
+    _case(
+        RelativeGrowthRateMohamed2020Adapter,
+        "mohamed2020_relative_growth_rate",
+        "relative_growth_rate_mohamed2020",
+        RelativeGrowthRateMohamed2020Dataset,
+        RESPONSE,
+    ),
+    _case(
+        TaleGrowthRateMohamed2020Adapter,
+        "mohamed2020_tale_growth_rate",
+        "tale_growth_rate_mohamed2020",
+        TaleGrowthRateMohamed2020Dataset,
+        RESPONSE,
     ),
 ]
 IDS = [b.case.adapter_cls.__name__ for b in BACTERIAL]

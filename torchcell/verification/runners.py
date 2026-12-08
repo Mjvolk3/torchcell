@@ -4610,6 +4610,84 @@ ENVIRONMENT_RESPONSE_DATASETS: dict[str, dict[str, Any]] = {
             page="Genetics 2005 169:1915 (doi:10.1534/genetics.104.036871)",
         ),
     },
+    "relative_growth_rate_mohamed2020": {
+        "root": "data/torchcell/relative_growth_rate_mohamed2020",
+        # Mohamed 2020 Results text (P. putida KT2440): 10 growth-rate ratios to wild
+        # type, for the designed deletion strains CJ782 and MJD1 and for six endpoint
+        # populations. A ratio to a control grown in the same assay, so the reference
+        # is exactly 1.0 (the ratio branch of the reference rule).
+        "expected_count": 10,
+        "background_genes": frozenset(),
+        "reference_unit_scaled": True,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-library/mohamedAdaptiveLaboratoryEvolution2020/"
+                "paper.md (Results text, MinerU OCR of the publisher PDF) + "
+                "$DATA_ROOT/torchcell-raw/mohamedAdaptiveLaboratoryEvolution2020/"
+                "data/mmc1.xlsx (the mutation matrix of the sequenced populations)"
+            ),
+            citation_key="mohamedAdaptiveLaboratoryEvolution2020",
+            sha256="b42f4af6a544c4f65c004610bf2e075aa78c0b301b2f7de295eda74af0d8d36e",
+            method=(
+                "One EnvironmentResponseExperiment per ratio the Results text states, "
+                "MeasurementType.relative_growth_rate, assay liquid_od_growth. CJ782 "
+                "and MJD1 carry their designed deletion; an endpoint population "
+                "carries the called variants of its population column in mmc1.xlsx. "
+                "The carbon source at its stated concentration is the environment "
+                "perturbation on carbon-free M9; the reference is wild-type KT2440 "
+                "at 1.0."
+            ),
+            page=(
+                "Metab Eng Commun 2020 11:e00143 (doi:10.1016/j.mec.2020.e00143); "
+                "paper.md "
+                "sha256=b42f4af6a544c4f65c004610bf2e075aa78c0b301b2f7de295eda74af0d8d36e; "
+                "mmc1.xlsx "
+                "sha256=ba596e63c9b0bd004d3a53964427b1f37008567dd8378b156f3f81efe737659e"
+            ),
+        ),
+    },
+    "tale_growth_rate_mohamed2020": {
+        "root": "data/torchcell/tale_growth_rate_mohamed2020",
+        # Mohamed 2020 Table S1 (P. putida KT2440): 4 initial wild-type rates, one per
+        # condition at its starting concentration, plus 22 final rates, one per TALE or
+        # ALE lineage at its ending concentration. An absolute growth rate (h^-1), so
+        # the reference states wild type's own rate; Table S1 releases that rate only
+        # at the starting concentration, so the 18 lineages that ended at a higher
+        # concentration carry a typed gap as their reference value (measured on a
+        # trial build, 2026-12-07: 18 gapped, 8 stated). Every record's carbon source
+        # is an environment perturbation on the carbon-free M9 base, so none is
+        # unperturbed.
+        "expected_count": 26,
+        "background_genes": frozenset(),
+        "reference_centered": False,
+        "expected_gapped_reference": 18,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-library/mohamedAdaptiveLaboratoryEvolution2020/"
+                "si/si2.md (Table S1, MinerU OCR of the Supplementary Information PDF) "
+                "+ $DATA_ROOT/torchcell-raw/mohamedAdaptiveLaboratoryEvolution2020/"
+                "data/mmc1.xlsx (the mutation matrix of the sequenced populations)"
+            ),
+            citation_key="mohamedAdaptiveLaboratoryEvolution2020",
+            sha256="e203f182e6ec8d980b88ad58a45beaa55ad3de37ed4c35eed1e1a203c58889a2",
+            method=(
+                "One EnvironmentResponseExperiment per Table S1 growth rate, "
+                "MeasurementType.growth_rate, assay liquid_od_growth. The 4 initial "
+                "records are wild-type KT2440 with no perturbation; each of the 22 "
+                "final records carries the called variants of that lineage's endpoint "
+                "population column in mmc1.xlsx, stored as released. The carbon "
+                "source (p-coumarate, ferulate, both, or glucose) at the stated total "
+                "concentration is the environment perturbation on carbon-free M9."
+            ),
+            page=(
+                "Metab Eng Commun 2020 11:e00143 (doi:10.1016/j.mec.2020.e00143); "
+                "si/si2.md "
+                "sha256=e203f182e6ec8d980b88ad58a45beaa55ad3de37ed4c35eed1e1a203c58889a2; "
+                "mmc1.xlsx "
+                "sha256=ba596e63c9b0bd004d3a53964427b1f37008567dd8378b156f3f81efe737659e"
+            ),
+        ),
+    },
 }
 
 

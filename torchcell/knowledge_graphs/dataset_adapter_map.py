@@ -230,6 +230,7 @@ from torchcell.adapters import (
     RbTnseqTeteneva2024Adapter,
     RbTnseqWetmore2015Adapter,
     RibosomeFootprintWeinberg2016Adapter,
+    RelativeGrowthRateMohamed2020Adapter,
     RnaseqCaglar2017Adapter,
     RnaseqDong2021Adapter,
     RnaseqGuzman2018Adapter,
@@ -253,6 +254,7 @@ from torchcell.adapters import (
     SynthLethalityYeastSynthLethDbAdapter,
     SynthRescueYeastSynthLethDbAdapter,
     TagFitnessDeutschbauer2005Adapter,
+    TaleGrowthRateMohamed2020Adapter,
     TargetedMetabolomeRapp2026Adapter,
     TcaMetaboliteTengolics2024Adapter,
     TfDeletionPseudobulkJackson2020Adapter,
@@ -434,6 +436,10 @@ from torchcell.datasets.pputida.menasalvas2025 import (
     MetaboliteGrowthPhaseMenasalvas2025Dataset,
     MetaboliteProductionPhaseMenasalvas2025Dataset,
     ProteomeMenasalvas2025Dataset,
+)
+from torchcell.datasets.pputida.mohamed2020 import (
+    RelativeGrowthRateMohamed2020Dataset,
+    TaleGrowthRateMohamed2020Dataset,
 )
 from torchcell.datasets.pputida.royet2025 import (
     EnvMetalTnseqRoyet2025Dataset,
@@ -971,6 +977,8 @@ dataset_adapter_map: dict[type, type] = {
     BetaKetoadipateTiterWerner2023Dataset: BetaKetoadipateTiterWerner2023Adapter,
     CrispriPanelProteomeYunus2026Dataset: CrispriPanelProteomeYunus2026Adapter,
     ThreeHydroxyacidTiterSchmidt2025Dataset: ThreeHydroxyacidTiterSchmidt2025Adapter,
+    RelativeGrowthRateMohamed2020Dataset: RelativeGrowthRateMohamed2020Adapter,
+    TaleGrowthRateMohamed2020Dataset: TaleGrowthRateMohamed2020Adapter,
 }
 
 #: The PRIVATE datasets' adapters (``torchcell/datasets/private_torchcell/``). A private

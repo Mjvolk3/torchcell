@@ -11453,6 +11453,34 @@ class SegregantPerturbationExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# --- begin segregant protein abundance (Grossbach 2022 #1303, Jakobson 2025) ---
+#
+# Bottom-up proteomics of haplotype-mosaic segregant cultures. The phenotype is the
+# existing ``ProteinAbundancePhenotype`` (same released quantity, per-protein
+# abundance); only the genotype differs from ``ProteinAbundanceExperiment``, so the
+# pair narrows ``genotype`` to ``SegregantGenotype`` exactly as the growth and
+# expression segregant pairs do. The pair is the one pull request #1303 adds, with
+# the same names, type keys and bodies.
+# --------------------------------------------------------------------------- #
+class SegregantProteinAbundanceExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a segregant's protein abundance."""
+
+    experiment_reference_type: str = "segregant_protein_abundance"
+    phenotype_reference: ProteinAbundancePhenotype
+
+
+class SegregantProteinAbundanceExperiment(Experiment, ModelStrict):
+    """Protein abundance of a haplotype-mosaic segregant culture."""
+
+    experiment_type: str = "segregant_protein_abundance"
+    genotype: SegregantGenotype  # type: ignore[assignment]  # sibling of Genotype, deliberately narrowed
+    phenotype: ProteinAbundancePhenotype
+
+
+# --- end segregant protein abundance ---
+
+
+# --------------------------------------------------------------------------- #
 # Bacterial phenotypes (plan 3c). Three record types the fifty bacterial rows need
 # and that no existing class can hold; the other eight families they need are
 # REUSED unchanged, and get bacterial experiment pairs further below purely so
@@ -14891,6 +14919,7 @@ ExperimentType = (
     | MrnaNumberFractionExperiment  # issue #854
     | FitnessContrastExperiment  # issue #913
     | SegregantExpressionExperiment  # boocock2025
+    | SegregantProteinAbundanceExperiment
     | LifeCycleExperiment  # De Chiara 2022
     | PseudobulkUmiCountExperiment  # jackson2020
     | FullLengthSingleCellExpressionExperiment  # gasch2017 (#1294)
@@ -14939,6 +14968,7 @@ ExperimentReferenceType = (
     | MrnaNumberFractionExperimentReference  # issue #854
     | FitnessContrastExperimentReference  # issue #913
     | SegregantExpressionExperimentReference  # boocock2025
+    | SegregantProteinAbundanceExperimentReference
     | LifeCycleExperimentReference  # De Chiara 2022
     | PseudobulkUmiCountExperimentReference  # jackson2020
     | FullLengthSingleCellExpressionExperimentReference  # gasch2017 (#1294)
@@ -14991,6 +15021,7 @@ EXPERIMENT_TYPE_MAP = {
     "mrna_number_fraction": MrnaNumberFractionExperiment,  # issue #854
     "fitness_contrast": FitnessContrastExperiment,  # issue #913
     "segregant_expression": SegregantExpressionExperiment,  # boocock2025
+    "segregant_protein_abundance": SegregantProteinAbundanceExperiment,
     "life_cycle": LifeCycleExperiment,  # De Chiara 2022
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     "full_length_single_cell_expression": FullLengthSingleCellExpressionExperiment,  # gasch2017 (#1294)
@@ -15054,6 +15085,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
         FitnessContrastExperimentReference
     ),
     "segregant_expression": SegregantExpressionExperimentReference,  # boocock2025
+    "segregant_protein_abundance": SegregantProteinAbundanceExperimentReference,
     "life_cycle": LifeCycleExperimentReference,  # De Chiara 2022
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     "full_length_single_cell_expression": FullLengthSingleCellExpressionExperimentReference,  # gasch2017 (#1294)

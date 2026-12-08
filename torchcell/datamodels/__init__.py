@@ -154,6 +154,8 @@ from .schema import (
     ReporterReadout,
     SegregantExpressionExperiment,
     SegregantExpressionExperimentReference,
+    SegregantProteinAbundanceExperiment,
+    SegregantProteinAbundanceExperimentReference,
     SgaAllelePerturbation,
     SgaDampPerturbation,
     SgaKanMxDeletionPerturbation,
@@ -334,6 +336,8 @@ __all__ = [
     "SingleCellExpressionPhenotype",
     "SegregantExpressionExperiment",
     "SegregantExpressionExperimentReference",
+    "SegregantProteinAbundanceExperiment",
+    "SegregantProteinAbundanceExperimentReference",
     # De Chiara 2022: the life-cycle family
     "LifeCycleAssay",
     "LifeCycleExperiment",

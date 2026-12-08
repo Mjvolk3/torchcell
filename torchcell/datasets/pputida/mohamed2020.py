@@ -1670,6 +1670,8 @@ class TaleGrowthRateMohamed2020Dataset(_Mohamed2020Dataset):
     the genotype of its endpoint population).
     """
 
+    organism = Organism.pputida
+
     def __init__(self, root: str = TALE_GROWTH_RATE_ROOT_REL, **kwargs: Any) -> None:
         """Initialize at the class's default build root."""
         super().__init__(root, **kwargs)
@@ -1750,6 +1752,8 @@ class RelativeGrowthRateMohamed2020Dataset(_Mohamed2020Dataset):
     CJ782 (KT2440 dPP_3350) and MJD1 (KT2440 dttgB) as designed deletions, and six
     endpoint populations on their population column's called variants.
     """
+
+    organism = Organism.pputida
 
     def __init__(
         self, root: str = RELATIVE_GROWTH_RATE_ROOT_REL, **kwargs: Any

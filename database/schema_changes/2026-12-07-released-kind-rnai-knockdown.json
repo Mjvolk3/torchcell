@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "released-kind-rnai-knockdown",
   "date": "2026-12-07",
-  "pr": null,
+  "pr": 1575,
   "author_kind": "agent",
   "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
   "python_version": "3.13.0",

@@ -24,7 +24,7 @@ run the same code and emit the same messages.
 |---|---|---|
 | L1 | `provenance_gaps` | nothing (informational census), but it now reaches every carrier |
 | L1 | `canonical_gene_names` | one systematic name with two common-name spellings; a stored systematic name that is not the genome's current name; a common name that resolves to another gene |
-| L2 | `uncertainty_sanity` | a `sample_sd` or `variance` uncertainty of exactly 0 |
+| L2 | `uncertainty_sanity` | a `sample_sd` or `variance` uncertainty of exactly 0 that the entry does not declare (`expected_zero_dispersion`, observed must equal declared) |
 | L3 | `compound_identity` | an environment-edit compound with no structure identifier and no typed gap |
 | L3 | `media_compound_identity` | the same, for a `defined` component of the base medium |
 | L3 | `media_membership` | a medium that is neither a `MEDIA_LIBRARY` member nor derived from one |

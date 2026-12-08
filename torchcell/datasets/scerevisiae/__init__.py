@@ -94,6 +94,9 @@ from .vanacloig2022 import (
 from .wildenhain2015 import (
     EnvChemgenWildenhain2015Dataset as EnvChemgenWildenhain2015Dataset,
 )
+from .xiao2014 import (
+    FurfuralToleranceXiao2014Dataset as FurfuralToleranceXiao2014Dataset,
+)
 from .xue2025 import FattyAcidXue2025Dataset as FattyAcidXue2025Dataset
 from .yeastphenome import YeastPhenomeDataset as YeastPhenomeDataset
 from .yoshida2012 import OrganicAcidYoshida2012Dataset as OrganicAcidYoshida2012Dataset
@@ -205,6 +208,8 @@ dechiara_datasets = [
 
 hale_datasets = ["CrispriSegregantHale2024Dataset"]
 
+xiao2014_datasets = ["FurfuralToleranceXiao2014Dataset"]
+
 yoshikawa_datasets = ["EnvChemgenYoshikawa2009Dataset"]
 
 __all__ = (
@@ -252,5 +257,6 @@ __all__ = (
     + baryshnikova_datasets
     + dechiara_datasets
     + hale_datasets
+    + xiao2014_datasets
     + yoshikawa_datasets
 )

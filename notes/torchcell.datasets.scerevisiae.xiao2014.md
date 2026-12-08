@@ -124,3 +124,21 @@ send a second copy back). A loader that skipped the knockdown rows would violate
 no-drop rule (the only sanctioned drop is author withdrawal). So the loader is written
 against `ReleasedKind.rnai_knockdown` and this stage is blocked until #1309 lands, at
 which point the loader (26 records, modeling above) can be committed with passing tests.
+
+## 2026.12.07 - Registration
+
+`FurfuralToleranceXiao2014Dataset` is registered in the environment-response family (`ENVIRONMENT_RESPONSE_DATASETS["furfural_tolerance_xiao2014"]`) and served by `FurfuralToleranceXiao2014Adapter` (`torchcell/adapters/xiao2014_adapter.py`, conf `furfural_tolerance_xiao2014_adapter.yaml`: 17 node and 15 edge methods, the environment-perturbation pair enabled).
+
+The registry entry declares four counts, each an oracle the verifier holds the store to:
+
+| Key | Count | What it is |
+|---|---|---|
+| `expected_count` | 26 | released rows, all stored |
+| `expected_unperturbed` | 7 | Table S3, the no-inhibitor control condition |
+| `expected_gapped_reference` | 26 | every reference carries a typed gap on `environment_response` (absolute rates; the wild-type's rate is its own record) |
+| `expected_duplicated_pairs` | 1 | HZ848 and W303a in Table 2: two unedited parents with empty genotypes that differ only in `genome_reference.strain`, which the pair key does not read |
+| `expected_zero_dispersion` | 6 | rows printed with an SD of 0.00 (Table 1: BAD, siz1Δ, siz1Δ-SIZ1; Table 2: HZ848-siz1Δ; Table S4 1.2 g/L: BAD, siz1Δ) |
+
+`expected_zero_dispersion` is new in the shared rules ([[torchcell.verification.common]]). A trial store built from the committed loader in the onboarding scratch directory passes L0 to L3 with these declarations; the three genome-reference rows (canonical names, containment, current genome) are reported findings, since the store keys genes by the released symbols (SIZ1, GCN4, URA3, ago1, dcr1).
+
+Follow-up, not done here: the HZ848 and W303a rows would key apart without a declaration if their references named a strain background.

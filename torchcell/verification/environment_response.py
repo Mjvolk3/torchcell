@@ -1164,6 +1164,7 @@ def verify_environment_response_dataset(
     expected_non_bracketing: int = 0,
     expected_gapped_reference: int = 0,
     expected_duplicated_pairs: int = 0,
+    expected_zero_dispersion: int = 0,
 ) -> VerificationReport:
     """Run the L0-L4 record-level gate for an environment-response dataset.
 
@@ -1201,6 +1202,9 @@ def verify_environment_response_dataset(
     - ``expected_gapped_reference`` (default 0, absolute branch only, #927) is how many
       records' references carry a typed gap on ``environment_response`` because the
       source releases no reading for the reference; observed must EQUAL declared.
+    - ``expected_zero_dispersion`` (default 0) is how many labeled sample dispersions
+      the source releases as exactly 0 (a printed ``+/- 0.00``), stored as released;
+      observed must EQUAL declared.
     """
     validate: Callable[[Any], object] = declared_first_union_validator()
 
@@ -1217,6 +1221,7 @@ def verify_environment_response_dataset(
         sgd_genes=sgd_genes,
         gene_universe_label=gene_universe_label,
         min_containment=min_containment,
+        expected_zero_dispersion=expected_zero_dispersion,
     )
     shared.add_all(records)
 
@@ -1299,6 +1304,7 @@ def verify_environment_response_dataset_streaming(
     expected_non_bracketing: int = 0,
     expected_gapped_reference: int = 0,
     expected_duplicated_pairs: int = 0,
+    expected_zero_dispersion: int = 0,
 ) -> VerificationReport:
     """Single-pass, memory-bounded L0-L4 gate for LARGE environment-response datasets.
 
@@ -1351,6 +1357,7 @@ def verify_environment_response_dataset_streaming(
         sgd_genes=sgd_genes,
         gene_universe_label=gene_universe_label,
         min_containment=min_containment,
+        expected_zero_dispersion=expected_zero_dispersion,
     )
 
     for i, rec in enumerate(records):

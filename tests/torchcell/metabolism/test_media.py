@@ -254,7 +254,11 @@ _YEAST_MEDIA_KEYS = sorted(set(MEDIA_LIBRARY) - set(BACTERIAL_MEDIA_USES))
 #: boron species. A salt whose OTHER ion has an exchange (sodium molybdate, potassium
 #: iodide) resolves through that ion and is not listed.
 _NO_YEAST_GEM_SPECIES: dict[str, str] = {
-    "boric acid": "yeast-GEM 9.0.2 carries no boron species"
+    "boric acid": "yeast-GEM 9.0.2 carries no boron species",
+    # Pereira 2014 hydrolysate inhibitors; no furan species in model/yeast-GEM.yml
+    # (grep -i furfural finds nothing), checked 2026-12-07.
+    "furfural": "yeast-GEM 9.0.2 carries no furfural species",
+    "5-(hydroxymethyl)furfural": "yeast-GEM 9.0.2 carries no HMF species",
 }
 
 
@@ -708,4 +712,4 @@ def test_the_sga_expansion_replaces_ynb_and_drops_the_selection_amino_acids() ->
     tm_names = [c.compound.name for c in SGA_TM_SELECTION_FBA.components]
     assert sorted(set(dm_names) - set(tm_names)) == ["uracil"]
     assert set(tm_names) - set(dm_names) == set()
-    assert SGA_DM_SELECTION_FBA.name.endswith(" [FBA expansion]")
+    assert (SGA_DM_SELECTION_FBA.name or "").endswith(" [FBA expansion]")

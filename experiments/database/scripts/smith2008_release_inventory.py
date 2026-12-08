@@ -25,6 +25,8 @@ import xlrd
 
 KEY = "smithGeneEnvironmentInteraction2008"
 OUT = "experiments/database/results/smith2008_release_inventory.json"
+#: Dataset S1 opens with five label rows (Name, Strain, Cond, Replicate, Dye).
+S1_HEADER_ROWS = 5
 
 
 def numeric(v: object) -> bool:
@@ -37,19 +39,27 @@ def main() -> None:
 
     p1 = osp.join(root, "si1.xls")
     s1 = xlrd.open_workbook(p1).sheet_by_index(0)
+    # Five header rows: Name (array id), Strain, Cond, Replicate, Dye.
+    header_labels = [s1.row_values(r)[0] for r in range(S1_HEADER_ROWS)]
     hdr = s1.row_values(0)[1:]
     strain = s1.row_values(1)[1:]
     cond = s1.row_values(2)[1:]
-    probes = [s1.row_values(r) for r in range(3, s1.nrows)]
+    dye = s1.row_values(4)[1:]
+    probes = [s1.row_values(r) for r in range(S1_HEADER_ROWS, s1.nrows)]
     cells = sum(numeric(v) for row in probes for v in row[1:])
     out["dataset_S1_parental"] = {
         "sha256": hashlib.sha256(open(p1, "rb").read()).hexdigest(),
         "sheet": s1.name,
         "rows_total": s1.nrows,
-        "header_rows": 3,
+        "header_rows": S1_HEADER_ROWS,
+        "header_labels": header_labels,
         "probe_rows": len(probes),
+        "distinct_names": len({r[0] for r in probes}),
         "arrays": len(hdr),
         "strain_x_condition_arrays": {f"{s}|{c}": n for (s, c), n in Counter(zip(strain, cond)).items()},
+        "strain_x_condition_x_dye_arrays": {
+            f"{s}|{c}|{d}": n for (s, c, d), n in Counter(zip(strain, cond, dye)).items()
+        },
         "numeric_cells": cells,
         "blank_cells": len(probes) * len(hdr) - cells,
     }

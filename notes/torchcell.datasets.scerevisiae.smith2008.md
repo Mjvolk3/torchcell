@@ -29,3 +29,10 @@ Build job 8755 (`MicroarrayRatioSmith2008Dataset`, `--retire-existing --verify`)
 | L4 | loss_of_function_calls_match_release | ok (nonsense_or_sift 199, homozygous_frameshift 140) |
 | Finding (reported, not gated) | canonical_gene_names | ok |
 | Finding (reported, not gated) | feature_containment | 0.9968 of 4342 transcript names are SGD R64 systematic names; stored as released |
+
+## 2026.12.07 - Independent review
+
+- Recount off the raw mirror (`si1.xls`, `si2.xls`, sha256 pinned): Dataset S1 has 5 header rows (Name, Strain, Cond, Replicate, Dye), 4,342 distinct transcript rows by 24 arrays, 104,208 numeric cells and no blanks; 6 arrays per strain and condition, 3 per dye. Dataset S2 has 218 arrays (109 segregants in each condition) by 4,482 probes, 973,116 numeric and 3,960 blank cells.
+- Released 242 arrays; stored 24 records (the dev store's LMDB holds 24 entries; record 0 is BY1E and record 23 is RM11g, value for value). Held out 218 segregant arrays, reason `genotype_not_in_release`: "Genotypes have been previously characterized [21]" (paper.md, sha256 `954ce0b5...`); the Brem and Kruglyak 2005 marker matrix is not mirrored.
+- Quotes re-read against `paper.md`: media, reference RNA, genotype deferral, harvest, retained transcripts, Dataset S1 legend, processing and array platform each occur verbatim exactly once.
+- Fixed: `experiments/database/scripts/smith2008_release_inventory.py` read Dataset S1 with 3 header rows, so it reported 4,344 probe rows, 104,232 numeric cells (the Replicate row counted as data) and 24 blanks (the Dye row). It now reads 5 header rows and reports 4,342 rows, 104,208 numeric cells and 0 blanks, agreeing with the loader.

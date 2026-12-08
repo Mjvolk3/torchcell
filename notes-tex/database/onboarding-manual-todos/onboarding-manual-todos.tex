@@ -18,6 +18,15 @@
 \usepackage[draft]{tcdoc}
 \usepackage{float}
 \usepackage{xurl}
+\usepackage{colortbl}
+
+%% Row shades, the same scheme as the LASER and SPELL publication documents. Yellow
+%% (the yellow fill of the repo palette, PLOT_PALETTE_FILL) marks a decision that holds
+%% up a pull request otherwise ready; every second row of every long table is one step
+%% darker so a row can be followed across the page.
+\definecolor{omthl}{HTML}{FFF2CC}
+\definecolor{omthlalt}{HTML}{FFE699}
+\definecolor{omtband}{HTML}{EFEFEF}
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 

@@ -218,6 +218,8 @@ RUN_ALL_ORDER = [
     "run_morphology_assay",
     # Brogaard 2012: the nucleosome-position family, after the pooled sort-seq one.
     "run_nucleosome_position",
+    # #1318: the ribosome-profiling translation family, called last in run_all.
+    "run_ribosome_profiling",
 ]
 
 
@@ -2926,6 +2928,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "expected_unperturbed": 1183,
         "expected_duplicated_pairs": 8,
     }
+    assert _oracles(runners.RIBOSOME_PROFILING_DATASETS) == {
+        "ribosome_profiling_mcmanus2014": 2
+    }
     assert runners.MIN_JACKSON_FEATURE_CONTAINMENT == 0.999
     assert _oracles(runners.FULL_LENGTH_SINGLE_CELL_DATASETS) == {
         "single_cell_nacl_gasch2017": 163
@@ -2977,6 +2982,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.PROMOTER_ACTIVITY_DATASETS,
         runners.MORPHOLOGY_ASSAY_DATASETS,
         runners.NUCLEOSOME_POSITION_DATASETS,
+        runners.RIBOSOME_PROFILING_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -3014,6 +3020,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
         + 3  # PROMOTER_ACTIVITY_DATASETS
+        + 1  # RIBOSOME_PROFILING_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

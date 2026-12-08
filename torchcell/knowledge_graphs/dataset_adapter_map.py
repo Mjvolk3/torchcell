@@ -237,6 +237,7 @@ from torchcell.adapters import (
     RbTnseqWetmore2015Adapter,
     RelativeGrowthRateMohamed2020Adapter,
     RibosomeFootprintWeinberg2016Adapter,
+    RibosomeProfilingMcManus2014Adapter,
     RnaiToleranceCrook2016Adapter,
     RnaseqCaglar2017Adapter,
     RnaseqDong2021Adapter,
@@ -614,6 +615,9 @@ from torchcell.datasets.scerevisiae.mavor2016 import DmsUbiquitinMavor2016Datase
 from torchcell.datasets.scerevisiae.mcglincy2021 import (
     CrispriGuideFitnessMcGlincy2021Dataset,
 )
+from torchcell.datasets.scerevisiae.mcmanus2014 import (
+    RibosomeProfilingMcManus2014Dataset,
+)
 from torchcell.datasets.scerevisiae.messner2021 import ProteomeMessner2021Dataset
 from torchcell.datasets.scerevisiae.messner2023 import ProteomeMessner2023Dataset
 from torchcell.datasets.scerevisiae.mira2010 import EnvChemgenMira2010Dataset
@@ -865,6 +869,7 @@ dataset_adapter_map: dict[type, type] = {
     ProteomeXia2022Dataset: ProteomeXia2022Adapter,
     ProteomeYu2021Dataset: ProteomeYu2021Adapter,
     RibosomeFootprintWeinberg2016Dataset: RibosomeFootprintWeinberg2016Adapter,
+    RibosomeProfilingMcManus2014Dataset: RibosomeProfilingMcManus2014Adapter,
     RnaSeqRpkmWeinberg2016Dataset: RnaSeqRpkmWeinberg2016Adapter,
     RnaiToleranceCrook2016Dataset: RnaiToleranceCrook2016Adapter,
     # Dong 2021: RNA-seq of the four MAGIC SAM-biosensor strains, one per library

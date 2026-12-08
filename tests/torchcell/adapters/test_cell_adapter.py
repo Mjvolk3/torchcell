@@ -407,6 +407,7 @@ NODE_METHODS = [
     "mrna turnover phenotype (chunked)",  # #1323
     "mrna turnover contrast phenotype (chunked)",  # #1323
     "protein synthesis rate phenotype (chunked)",
+    "ribosome profiling translation phenotype (chunked)",
     "phosphosite intensity phenotype (chunked)",
     "flux phenotype (chunked)",
     "promoter activity phenotype (chunked)",
@@ -448,6 +449,7 @@ NODE_METHODS = [
     "mrna turnover phenotype reference",  # #1323
     "mrna turnover contrast phenotype reference",  # #1323
     "protein synthesis rate phenotype reference",
+    "ribosome profiling translation phenotype reference",
     "phosphosite intensity phenotype reference",
     "flux phenotype reference",
     "promoter activity phenotype reference",

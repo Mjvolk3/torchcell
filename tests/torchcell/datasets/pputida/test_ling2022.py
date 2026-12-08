@@ -68,6 +68,15 @@ def test_the_record_count_is_the_blocks_times_three_plus_five_reactors() -> None
     assert m.EXPECTED_RECORDS == 22 * 3 + 5 == 71
 
 
+def test_the_released_count_is_the_stored_records_plus_the_held_out_isolates() -> None:
+    """71 stored titers + 12 Suppl Fig 3 + 15 Suppl Fig 4 held out = 98 released."""
+    assert dict((src, n) for src, n, _ in m.HELD_OUT) == {
+        "Suppl. Figure 3": 12,
+        "Suppl. Figure 4": 15,
+    }
+    assert m.RECORDS_RELEASED == m.EXPECTED_RECORDS + 12 + 15 == 98
+
+
 def test_the_dataset_declares_the_putida_organism() -> None:
     """The class pins its organism, as the registry and the candidate gate require."""
     assert m.MuconateTiterLing2022Dataset.organism == Organism.pputida

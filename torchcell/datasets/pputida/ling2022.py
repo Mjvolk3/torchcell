@@ -1240,19 +1240,30 @@ def read_titer_rows(source_data_path: str) -> list[TiterRow]:
 #: bioreactor records (Fig 5a 2, Fig 5b 2, Fig 5c 1).
 EXPECTED_RECORDS = len(SHAKE_FLASK_BLOCKS) * len(_SAMPLE_LABELS) + 5
 
-#: Released muconate measurements held out (no identifiable per-strain genotype).
-HELD_OUT: tuple[tuple[str, str], ...] = (
+#: Released muconate-titer measurements held out, with their exact released counts
+#: (source, count, reason). These are titer-family endpoint values of isolates with no
+#: released genotype, so they are counted in records_released and left out of
+#: records_stored under database constitution principle 2. The muconate rows of Figure
+#: 3a-e and Figure 6b are a different phenotype family (metabolite abundance in a
+#: metabolomics panel, not a per-strain endpoint titer) and are not titer records.
+HELD_OUT: tuple[tuple[str, int, str], ...] = (
     (
         "Suppl. Figure 3",
-        "12 ALE pre-screen isolates (lineages L1-L4) with no released genotype; held "
-        "out under database constitution principle 2",
+        12,
+        "12 ALE pre-screen isolates (lineages 1-1 through 4-3) with no released "
+        "genotype, only lineage labels; held out under database constitution principle 2",
     ),
     (
         "Suppl. Figure 4",
-        "5 ALE isolates named only by partial xylE/aroG alleles in prose (isolate 2 is "
-        "QP478, already a named-strain record); held out under principle 2",
+        15,
+        "5 ALE isolates on three carbon sources (30 mM xylose, 30 mM glucose, 30 mM "
+        "glucose + 15 mM xylose) named only by partial xylE/aroG alleles in prose "
+        "(isolate 2 is QP478); held out under principle 2",
     ),
 )
+
+#: Titer records the release holds (stored plus held out), for the build accounting.
+RECORDS_RELEASED = EXPECTED_RECORDS + sum(count for _, count, _ in HELD_OUT)
 
 
 # --------------------------------------------------------------------------- #
@@ -1367,7 +1378,10 @@ class MuconateTiterLing2022Dataset(ExperimentDataset):
             osp.join(self.preprocess_dir, "titer_rows.csv"), index=False
         )
         pd.DataFrame(
-            [{"source": where, "reason": reason} for where, reason in HELD_OUT]
+            [
+                {"source": where, "count": count, "reason": reason}
+                for where, count, reason in HELD_OUT
+            ]
         ).to_csv(osp.join(self.preprocess_dir, "held_out.csv"), index=False)
         log.info(
             "Ling2022 muconate: %d records (%d shake-flask, %d bioreactor); %d quotes "

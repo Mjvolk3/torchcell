@@ -10705,6 +10705,40 @@ class SegregantGenotype(ModelStrict):
     blocks: list[HaplotypeBlock]
     call_method: str
     marker_matrix_sha256: str
+    site_conflict_blocks: list[HaplotypeBlock] = Field(
+        default_factory=list,
+        description="One-marker blocks for the markers of a coordinate at which the "
+        "release lists two or more markers and calls them to DIFFERENT parents in "
+        "this strain (a multi-allelic site released as several variant rows; "
+        "Jakobson 2025 lists 113 coordinates twice). A coordinate has one position on "
+        "the mosaic, so such markers cannot lie in ``blocks`` (two runs would share a "
+        "position); they are stated here, each released call kept, in release order, "
+        "and are excluded from ``blocks`` and its ``n_markers``. Empty when no "
+        "coordinate carries conflicting calls, which is every release whose marker "
+        "coordinates are unique.",
+    )
+
+    @field_validator("site_conflict_blocks", mode="after")
+    @classmethod
+    def _check_site_conflicts(
+        cls, blocks: list[HaplotypeBlock]
+    ) -> list[HaplotypeBlock]:
+        """Each is one marker at one position; each coordinate names both parents."""
+        parents: dict[tuple[str, int], set[int]] = {}
+        for block in blocks:
+            if block.n_markers != 1 or block.start != block.end:
+                raise ValueError(
+                    f"site conflict block {block.chromosome}:{block.start}..{block.end} "
+                    "is not one marker at one position"
+                )
+            parents.setdefault((block.chromosome, block.start), set()).add(block.parent)
+        for (chrom, position), seen in parents.items():
+            if len(seen) < 2:
+                raise ValueError(
+                    f"{chrom}:{position}: site conflict blocks name one parent; a "
+                    "concordant marker belongs in blocks"
+                )
+        return blocks
 
     @field_validator("blocks", mode="after")
     @classmethod

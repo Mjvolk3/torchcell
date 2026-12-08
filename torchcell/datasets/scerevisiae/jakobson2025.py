@@ -44,10 +44,13 @@ counted in ``preprocess/ledger.json``, and ``RELEASE`` pins the counts):
   uracil-auxotroph derivatives whose construction is stated in table S2 and data S1,
   which are not in the mirror; the RM11 replicates supply the reference phenotype
   (their per-protein-group mean, with n and the standard error of the mean);
-- an F6 run whose strain has no called marker, or no quantified protein group;
-- an F6 run whose strain carries two markers at one coordinate called to different
-  parents: ``SegregantGenotype`` requires each block to start after the previous one
-  ends, so that mosaic cannot be stated without a change to that served validator.
+- an F6 run whose strain has no called marker, or no quantified protein group.
+
+The marker table lists 113 coordinates twice (two variant rows of one multi-allelic
+site). In 51 measured strains the two markers of such a coordinate are called to
+different parents; those calls are stored on ``SegregantGenotype.site_conflict_blocks``
+(one entry per marker) and every other called marker is run-length encoded in
+``blocks``, so each released call is on the record.
 
 The genome is not consulted: marker positions are the release's, protein groups are
 the release's, and nothing is resolved against an annotation.
@@ -90,6 +93,7 @@ from torchcell.datamodels.schema import (
     Environment,
     Experiment,
     ExperimentReference,
+    HaplotypeBlock,
     Media,
     MediaComponent,
     MediaComponentRole,
@@ -643,15 +647,49 @@ def read_genotypes(mat_path: str | Path, variant_path: str | Path) -> GenotypeRe
     )
 
 
-def colocated_discordant(markers: CalledMarkers) -> list[tuple[str, int]]:
-    """Coordinates where two called markers of one site name different parents."""
-    return [
-        (markers.chromosomes[i], markers.positions[i])
-        for i in range(1, len(markers.calls))
-        if markers.chromosomes[i] == markers.chromosomes[i - 1]
-        and markers.positions[i] == markers.positions[i - 1]
-        and markers.calls[i] != markers.calls[i - 1]
-    ]
+def split_site_conflicts(
+    markers: CalledMarkers,
+) -> tuple[CalledMarkers, list[HaplotypeBlock]]:
+    """Separate the markers of a coordinate whose called markers disagree.
+
+    The release lists some coordinates twice (two variant rows of one multi-allelic
+    site). Where a strain's called markers at one coordinate name different parents,
+    each of them becomes a one-marker ``site_conflict_blocks`` entry, in release
+    order; every other called marker is returned for run-length encoding.
+    """
+    keep: list[int] = []
+    conflicts: list[HaplotypeBlock] = []
+    n = len(markers.calls)
+    start = 0
+    for i in range(1, n + 1):
+        if (
+            i < n
+            and markers.chromosomes[i] == markers.chromosomes[start]
+            and markers.positions[i] == markers.positions[start]
+        ):
+            continue
+        site = range(start, i)
+        if len({markers.calls[k] for k in site}) > 1:
+            conflicts.extend(
+                HaplotypeBlock(
+                    chromosome=markers.chromosomes[k],
+                    start=markers.positions[k],
+                    end=markers.positions[k],
+                    parent=1 if markers.calls[k] == 0 else 2,
+                    posterior=1.0,
+                    n_markers=1,
+                )
+                for k in site
+            )
+        else:
+            keep.extend(site)
+        start = i
+    kept = CalledMarkers(
+        chromosomes=[markers.chromosomes[k] for k in keep],
+        positions=[markers.positions[k] for k in keep],
+        calls=[markers.calls[k] for k in keep],
+    )
+    return kept, conflicts
 
 
 def parent_assembly_refs() -> ParentAssemblyRefs:
@@ -693,10 +731,17 @@ def segregant_genotype(
     markers: CalledMarkers,
     parents: tuple[SegregantParent, SegregantParent],
 ) -> SegregantGenotype:
-    """One strain's mosaic; re-expanding the blocks must reproduce its called row."""
-    blocks = encode_blocks(markers)
-    if expand_blocks(blocks, markers) != markers.calls:
+    """One strain's mosaic; blocks plus site conflicts must reproduce its called row.
+
+    Re-expanding the blocks gives back every called marker outside a conflicting
+    coordinate, and the conflict blocks carry one entry per marker inside one.
+    """
+    kept, conflicts = split_site_conflicts(markers)
+    blocks = encode_blocks(kept)
+    if expand_blocks(blocks, kept) != kept.calls:
         raise ValueError(f"{strain}: block round trip does not reproduce the row")
+    if len(kept.calls) + len(conflicts) != len(markers.calls):
+        raise ValueError(f"{strain}: blocks and site conflicts lose a called marker")
     return SegregantGenotype(
         cross=CROSS,
         segregant_id=strain,
@@ -705,6 +750,7 @@ def segregant_genotype(
         blocks=blocks,
         call_method=CALL_METHOD,
         marker_matrix_sha256=GENOTYPE_SHA256,
+        site_conflict_blocks=conflicts,
     )
 
 
@@ -819,7 +865,6 @@ class HeldOutReason(StrEnum):
     wild_isolate = "wild_isolate"
     segregant_without_genotype_call = "segregant_without_genotype_call"
     segregant_without_quantity = "segregant_without_quantity"
-    segregant_colocated_discordant_calls = "segregant_colocated_discordant_calls"
 
 
 _ISOLATE_REASON = (
@@ -838,10 +883,6 @@ HELD_OUT_TEXT: dict[HeldOutReason, str] = {
     "phasedGenotype row is 0 (missing), so the release states no genotype for it",
     HeldOutReason.segregant_without_quantity: "the run's column of the protein-group "
     "matrix is empty: there is no measurement to store",
-    HeldOutReason.segregant_colocated_discordant_calls: "the strain carries two "
-    "markers at one coordinate called to different parents; SegregantGenotype "
-    "requires each block to start after the previous block ends, so the released "
-    "calls cannot be stated without changing that served validator",
 }
 _KIND_REASON = {
     RunKind.quality_control_pool: HeldOutReason.quality_control_pool,
@@ -880,7 +921,7 @@ RELEASE = ReleaseCounts(
     n_measured_cells=2719387,
     n_genotype_strains=1152,
     n_markers=12054,
-    n_records=836,
+    n_records=887,
     held_out_runs={
         HeldOutReason.quality_control_pool: 117,
         HeldOutReason.blank: 50,
@@ -888,7 +929,6 @@ RELEASE = ReleaseCounts(
         HeldOutReason.wild_isolate: 132,
         HeldOutReason.segregant_without_genotype_call: 3,
         HeldOutReason.segregant_without_quantity: 3,
-        HeldOutReason.segregant_colocated_discordant_calls: 51,
     },
 )
 
@@ -1088,6 +1128,7 @@ class ProteomeSegregantJakobson2025Dataset(ExperimentDataset):
                         "position": run.position,
                         "batch": run.batch,
                         "n_blocks": genotype.n_blocks,
+                        "n_site_conflict_markers": len(genotype.site_conflict_blocks),
                     }
                 )
         env.close()
@@ -1144,13 +1185,6 @@ class ProteomeSegregantJakobson2025Dataset(ExperimentDataset):
                 continue
             if n_empty == len(cells):
                 hold(HeldOutReason.segregant_without_quantity)
-                continue
-            discordant = colocated_discordant(markers)
-            if discordant:
-                hold(
-                    HeldOutReason.segregant_colocated_discordant_calls,
-                    "; ".join(f"{c}:{p}" for c, p in discordant),
-                )
                 continue
             genotype = segregant_genotype(run.strain, markers, parents)
             fields: dict[str, Any] = {

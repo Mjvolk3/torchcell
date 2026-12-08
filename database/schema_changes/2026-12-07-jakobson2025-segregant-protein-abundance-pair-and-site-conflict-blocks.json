@@ -1,6 +1,6 @@
 {
   "record_version": 1,
-  "slug": "jakobson2025-segregant-protein-abundance-experiment-pair",
+  "slug": "jakobson2025-segregant-protein-abundance-pair-and-site-conflict-blocks",
   "date": "2026-12-07",
   "pr": null,
   "author_kind": "agent",
@@ -60,6 +60,20 @@
       ]
     },
     {
+      "symbol": "SegregantGenotype",
+      "status": "modified",
+      "kinds": [
+        "additive_field"
+      ],
+      "fingerprint_before": "d5364ac3692f31800a0734c72da52232698d4d17b7e3e49cda5b8a6a01157cc8",
+      "fingerprint_after": "446f0aebe234a8546b50b2153c2e017568b5252bf83346606fc591998da84e56",
+      "impact": "stale",
+      "reasons": [
+        "added optional field 'site_conflict_blocks'",
+        "validator/serializer changed: ['_check_site_conflicts']"
+      ]
+    },
+    {
       "symbol": "SegregantProteinAbundanceExperiment",
       "status": "added",
       "kinds": [
@@ -86,7 +100,7 @@
       ]
     }
   ],
-  "correctness_argument": "Jakobson 2025 releases per-protein-group abundance (scanning SWATH-MS, DIA-NN) of F6 haploid segregants of RM11 x YJM975. The released quantity is the one ProteinAbundancePhenotype already states, so the phenotype leaf is reused unchanged. The genotype is a haplotype mosaic, which ProteinAbundanceExperiment cannot hold: its genotype is the gene-keyed Genotype, and SegregantGenotype is deliberately a sibling of Genotype, never a subclass. The pair therefore narrows genotype to SegregantGenotype exactly as SegregantGrowthExperiment and SegregantExpressionExperiment do for their phenotypes. It is the same pair, with the same class names, type keys and bodies, that pull request #1303 (Grossbach 2022) adds; this branch depends on #1303 and carries the identical definition so that whichever branch lands second resolves to one definition. No existing class, field or member changes; the unions and the two type maps gain one member each.",
+  "correctness_argument": "Jakobson 2025 releases per-protein-group abundance (scanning SWATH-MS, DIA-NN) of F6 haploid segregants of RM11 x YJM975. The released quantity is the one ProteinAbundancePhenotype already states, so the phenotype leaf is reused unchanged. The genotype is a haplotype mosaic, which ProteinAbundanceExperiment cannot hold: its genotype is the gene-keyed Genotype, and SegregantGenotype is deliberately a sibling of Genotype, never a subclass. The pair therefore narrows genotype to SegregantGenotype exactly as SegregantGrowthExperiment and SegregantExpressionExperiment do for their phenotypes. It is the same pair, with the same class names, type keys and bodies, that pull request #1303 (Grossbach 2022) adds; this branch depends on #1303 and carries the identical definition so that whichever branch lands second resolves to one definition. No existing class, field or member changes; the unions and the two type maps gain one member each. SegregantGenotype gains site_conflict_blocks (list[HaplotypeBlock], default empty, optional by construction). Jakobson 2025's marker table lists 113 coordinates twice (two variant rows of one multi-allelic site), and in 51 measured segregants the two markers of such a coordinate are called to different parents. A coordinate has one position on a mosaic, so blocks, whose validator requires each block to start after the previous one ends, cannot hold both calls; the validator and the meaning of blocks are unchanged. The new field states each such released call as a one-marker block and is validated (one marker, one position, both parents named at the coordinate), so every released call is on the record and none is dropped or re-called. It is empty for every release with unique marker coordinates, which is every dataset served today, so no served record's genotype changes meaning; the serialized genotype gains one empty list, which is why the scope is a full rebuild.",
   "measurement_type_decision": false,
   "source_quotes": [],
   "alternatives_rejected": [
@@ -101,6 +115,18 @@
     {
       "alternative": "A new phenotype leaf for DIA-NN protein-group quantities",
       "why_rejected": "Same released quantity as ProteinAbundancePhenotype (per-protein abundance of one sample, label-free bottom-up proteomics); measurement_type carries the pipeline, and principle 9 puts the same technology and quantity on one leaf."
+    },
+    {
+      "alternative": "Hold out the 51 segregant runs",
+      "why_rejected": "They are measured records with a released genotype; the data is the data, and an additive field states them."
+    },
+    {
+      "alternative": "Relax SegregantGenotype._check_blocks to admit two blocks at one position",
+      "why_rejected": "It changes the invariant of a served field (blocks would no longer be disjoint runs) and needs the owner's sign-off; the additive field leaves blocks as it is."
+    },
+    {
+      "alternative": "Drop one of the two conflicting markers, or pick one call",
+      "why_rejected": "Both calls are released; choosing one is a re-call of the genotype in the loader."
     }
   ],
   "served_release": "2026.10.17-4295f7ca",
@@ -251,6 +277,32 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/scerevisiae/bloom2019.py",
+      "dataset_classes": [
+        "Bloom2019Dataset"
+      ],
+      "served_classes": [
+        "Bloom2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "SegregantGenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/boocock2025.py",
+      "dataset_classes": [
+        "Boocock2025Dataset"
+      ],
+      "served_classes": [
+        "Boocock2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "SegregantGenotype"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
       "dataset_classes": [
         "_DeChiara2022Dataset",
@@ -268,6 +320,19 @@
       "via": [
         "EXPERIMENT_REFERENCE_TYPE_MAP",
         "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hale2024.py",
+      "dataset_classes": [
+        "CrispriSegregantHale2024Dataset"
+      ],
+      "served_classes": [
+        "CrispriSegregantHale2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "SegregantGenotype"
       ]
     },
     {
@@ -291,8 +356,22 @@
       "served_classes": [],
       "impact": "stale",
       "via": [
+        "SegregantGenotype",
         "SegregantProteinAbundanceExperiment",
         "SegregantProteinAbundanceExperimentReference"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/nguessan2025.py",
+      "dataset_classes": [
+        "Nguessan2025Dataset"
+      ],
+      "served_classes": [
+        "Nguessan2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "SegregantGenotype"
       ]
     },
     {
@@ -310,7 +389,10 @@
     }
   ],
   "served_datasets": [
+    "Bloom2019Dataset",
+    "Boocock2025Dataset",
     "CellYieldDeChiara2022Dataset",
+    "CrispriSegregantHale2024Dataset",
     "DoublingTimeDeChiara2022Dataset",
     "EnvChemgenHoepfner2014Dataset",
     "EnvChemgenPiotrowski2017Dataset",
@@ -322,6 +404,7 @@
     "LifeCycleDeChiara2022Dataset",
     "MetabolomeIshii2007Dataset",
     "MetabolomeSchastnaya2021Dataset",
+    "Nguessan2025Dataset",
     "ProteinFoldChangeCaglar2017Dataset",
     "ProteinSynthesisRateLi2014Dataset",
     "ProteinTurnoverGupta2024Dataset",

@@ -15,11 +15,11 @@ stand-in. Fixture, eleven runs in matrix column order:
         F6 1    1  1  1 -1 | -1 |  1   -> stored: chrI 100-200 RM, 300 YJM, chrII YJM, chrmt RM
         F6 2   -1  0 -1 -1 |  1 |  0   -> stored: chrI 100-300 YJM (n 3), chrII RM
         F6 3    0  0  0  0 |  0 |  0   -> held out: no called marker
-        F6 4    1  1 -1 -1 |  1 |  1   -> held out: chrI:200 called to both parents
+        F6 4    1  1 -1 -1 |  1 |  1   -> stored: chrI:200 called to both parents (site conflict)
         F6 5    1  1  1  1 |  1 |  1   -> held out: its matrix column is empty
 
 Real-data part (``slow`` and ``data``): the store built from the pinned raw mirror,
-836 records, every released run and cell partitioned into stored and held out, named
+887 records, every released run and cell partitioned into stored and held out, named
 cells equal to the matrix, and every quote audited against its source.
 """
 
@@ -105,7 +105,6 @@ _HELD = {
     m.HeldOutReason.wild_isolate: 1,
     m.HeldOutReason.segregant_without_genotype_call: 1,
     m.HeldOutReason.segregant_without_quantity: 1,
-    m.HeldOutReason.segregant_colocated_discordant_calls: 1,
 }
 _SPEC = m.ReleaseCounts(
     n_protein_groups=3,
@@ -113,7 +112,7 @@ _SPEC = m.ReleaseCounts(
     n_measured_cells=21,
     n_genotype_strains=5,
     n_markers=6,
-    n_records=2,
+    n_records=3,
     held_out_runs=_HELD,
 )
 
@@ -205,7 +204,7 @@ def test_build_stores_the_two_statable_segregant_runs(
 ) -> None:
     """Two records in column order, each with its released cells and its mosaic."""
     dataset = _build(tmp_path, synthetic)
-    assert len(dataset) == 2
+    assert len(dataset) == 3
     assert dataset.organism is Organism.scerevisiae
     first = _record(dataset, "F6_haploid_1")["experiment"]
     assert first["experiment_type"] == "segregant_protein_abundance"
@@ -289,10 +288,10 @@ def test_ledger_counts_every_run_and_cell(synthetic: Path, tmp_path: Path) -> No
         21,
         12,
     )
-    assert (ledger["stored_records"], ledger["held_out_runs"]) == (2, 9)
-    assert (ledger["stored_values"], ledger["stored_empty_cell_gaps"]) == (5, 1)
+    assert (ledger["stored_records"], ledger["held_out_runs"]) == (3, 8)
+    assert (ledger["stored_values"], ledger["stored_empty_cell_gaps"]) == (8, 1)
     assert (ledger["held_out_measured_cells"], ledger["held_out_empty_cells"]) == (
-        16,
+        13,
         11,
     )
     assert {r: c["runs"] for r, c in ledger["held_out_by_reason"].items()} == {
@@ -301,14 +300,7 @@ def test_ledger_counts_every_run_and_cell(synthetic: Path, tmp_path: Path) -> No
     by_strain = {h["strain"]: h for h in ledger["held_out"]}
     assert by_strain["F6_haploid_3"]["reason"] == "segregant_without_genotype_call"
     assert by_strain["F6_haploid_5"]["reason"] == "segregant_without_quantity"
-    assert by_strain["F6_haploid_4"] == {
-        "run": "run05.wiff",
-        "strain": "F6_haploid_4",
-        "reason": "segregant_colocated_discordant_calls",
-        "measured_cells": 3,
-        "empty_cells": 0,
-        "detail": "chrI:200",
-    }
+    assert "F6_haploid_4" not in by_strain
     assert set(ledger["held_out_reason_text"]) == {r.value for r in m.HeldOutReason}
     groups = Path(dataset.preprocess_dir, "protein_groups.csv").read_text()
     assert (
@@ -316,15 +308,18 @@ def test_ledger_counts_every_run_and_cell(synthetic: Path, tmp_path: Path) -> No
         == "P00330;P00331,P00330;P00331,P00330;P00331_YEAST,ADH1;ADH2"
     )
     index = Path(dataset.preprocess_dir, "data.csv").read_text().splitlines()
-    assert index[0] == "run,strain,plate,position,batch,n_blocks"
-    assert index[1] == "run02.wiff,F6_haploid_1,P01,E06,1kSegregants-MSbatch1,4"
+    assert (
+        index[0] == "run,strain,plate,position,batch,n_blocks,n_site_conflict_markers"
+    )
+    assert index[1] == "run02.wiff,F6_haploid_1,P01,E06,1kSegregants-MSbatch1,4,0"
+    assert index[3] == "run05.wiff,F6_haploid_4,P01,E06,1kSegregants-MSbatch1,4,2"
 
 
 def test_a_count_off_the_spec_refuses(
     synthetic: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A build whose records differ from the pinned count raises."""
-    monkeypatch.setattr(m, "RELEASE", _SPEC.model_copy(update={"n_records": 3}))
+    monkeypatch.setattr(m, "RELEASE", _SPEC.model_copy(update={"n_records": 2}))
     with pytest.raises(ValueError, match="expected"):
         _build(tmp_path, synthetic)
 
@@ -371,7 +366,7 @@ def test_download_links_the_mirror_after_checking_each_pin(
     )
     monkeypatch.setattr(m, "_data_root", lambda: str(data_root))
     dataset = m.ProteomeSegregantJakobson2025Dataset(root=str(tmp_path / "linked"))
-    assert len(dataset) == 2
+    assert len(dataset) == 3
     assert sorted(os.listdir(dataset.raw_dir)) == sorted(m.RELEASED_FILES)
     assert m.raw_mirror_dir(str(data_root)) == mirror
     with pytest.raises(KeyError):
@@ -478,8 +473,13 @@ def test_read_genotypes_refuses_a_bad_release(tmp_path: Path) -> None:
     assert release.chromosomes == ["chrI"] * 4 + ["chrII", "chrmt"]
     markers = release.called_markers(2)
     assert (markers.positions, markers.calls) == ([100, 200, 300, 50], [1, 1, 1, 0])
-    assert m.colocated_discordant(release.called_markers(4)) == [("chrI", 200)]
-    assert m.colocated_discordant(release.called_markers(1)) == []
+    kept, conflicts = m.split_site_conflicts(release.called_markers(4))
+    assert (kept.positions, kept.calls) == ([100, 300, 50, 10], [0, 1, 0, 0])
+    assert [
+        (b.chromosome, b.start, b.end, b.parent, b.n_markers) for b in conflicts
+    ] == [("chrI", 200, 200, 1, 1), ("chrI", 200, 200, 2, 1)]
+    kept, conflicts = m.split_site_conflicts(release.called_markers(1))
+    assert (kept.calls, conflicts) == ([0, 0, 0, 1, 1, 0], [])
     with pytest.raises(ValueError, match="outside 1..5"):
         release.called_markers(6)
 
@@ -508,9 +508,45 @@ def test_check_release_and_parents_refuse_a_mismatch(tmp_path: Path) -> None:
         m.reference_phenotype(matrix, [])
     with pytest.raises(RuntimeError, match="YBA is not in the member index"):
         m.build_parents(_ASSEMBLIES.model_copy(update={"index": {"AAA": "a.fa"}}))
-    wrong = CalledMarkers(chromosomes=["chrI", "chrI"], positions=[5, 5], calls=[0, 1])
-    with pytest.raises(ValueError):
-        m.segregant_genotype("F6_haploid_9", wrong, m.build_parents(_ASSEMBLIES))
+    parents = m.build_parents(_ASSEMBLIES)
+    only_conflict = CalledMarkers(
+        chromosomes=["chrI", "chrI"], positions=[5, 5], calls=[0, 1]
+    )
+    with pytest.raises(ValueError, match="at least one HaplotypeBlock"):
+        m.segregant_genotype("F6_haploid_9", only_conflict, parents)
+
+
+def test_site_conflicts_are_stated_beside_the_blocks(
+    synthetic: Path, tmp_path: Path
+) -> None:
+    """F6_haploid_4: chrI:200 names both parents; its other markers are the blocks."""
+    dataset = _build(tmp_path, synthetic)
+    experiment = _record(dataset, "F6_haploid_4")["experiment"]
+    genotype = SegregantGenotype.model_validate(experiment["genotype"])
+    assert _blocks(genotype) == [
+        ("chrI", 100, 100, 1, 1),
+        ("chrI", 300, 300, 2, 1),
+        ("chrII", 50, 50, 1, 1),
+        ("chrmt", 10, 10, 1, 1),
+    ]
+    assert [
+        (b.chromosome, b.start, b.end, b.parent, b.n_markers)
+        for b in genotype.site_conflict_blocks
+    ] == [("chrI", 200, 200, 1, 1), ("chrI", 200, 200, 2, 1)]
+    assert experiment["phenotype"]["protein_abundance"] == {
+        "P00330;P00331": 400.0,
+        "A5Z2X5": 401.0,
+        "Q0085": 402.0,
+    }
+    other = _record(dataset, "F6_haploid_1")["experiment"]["genotype"]
+    assert other["site_conflict_blocks"] == []
+    fields = genotype.model_dump()
+    one = fields["site_conflict_blocks"][0]
+    with pytest.raises(ValueError, match="name one parent"):
+        SegregantGenotype.model_validate({**fields, "site_conflict_blocks": [one]})
+    wide = {**one, "end": 250, "n_markers": 2}
+    with pytest.raises(ValueError, match="not one marker at one position"):
+        SegregantGenotype.model_validate({**fields, "site_conflict_blocks": [wide]})
 
 
 def test_medium_and_sourced_values_state_the_recipe() -> None:
@@ -556,19 +592,19 @@ def real(tmp_path_factory: pytest.TempPathFactory) -> Any:
 @pytest.mark.slow
 @pytest.mark.data
 def test_real_counts_partition_every_released_run_and_cell(real: Any) -> None:
-    """836 records; 433 held-out runs by reason; every cell stored or held out."""
-    assert len(real) == 836
+    """887 records; 382 held-out runs by reason; every cell stored or held out."""
+    assert len(real) == 887
     ledger = json.loads(Path(real.preprocess_dir, "ledger.json").read_text())
     assert (ledger["released_protein_groups"], ledger["released_runs"]) == (2856, 1269)
     assert ledger["released_cells"] == 2856 * 1269 == 3624264
     assert ledger["released_measured_cells"] == 2719387
     assert (ledger["stored_values"], ledger["stored_empty_cell_gaps"]) == (
-        1873203,
-        514413,
+        1987581,
+        545691,
     )
     assert (ledger["held_out_measured_cells"], ledger["held_out_empty_cells"]) == (
-        846184,
-        390464,
+        731806,
+        359186,
     )
     assert {r: c["runs"] for r, c in ledger["held_out_by_reason"].items()} == {
         "quality_control_pool": 117,
@@ -577,7 +613,6 @@ def test_real_counts_partition_every_released_run_and_cell(real: Any) -> None:
         "wild_isolate": 132,
         "segregant_without_genotype_call": 3,
         "segregant_without_quantity": 3,
-        "segregant_colocated_discordant_calls": 51,
     }
     assert ledger["stored_records"] + ledger["held_out_runs"] == 1269
     assert (
@@ -616,6 +651,16 @@ def test_real_named_record_equals_the_release(real: Any) -> None:
         record["reference"]["phenotype_reference"]
     )
     assert len(reference.protein_abundance) == 2836
+    conflicted = SegregantGenotype.model_validate(real[82]["experiment"]["genotype"])
+    assert conflicted.segregant_id == "F6_haploid_100"
+    assert conflicted.n_blocks == 546
+    assert [(b.chromosome, b.start, b.parent) for b in conflicted.site_conflict_blocks][
+        :2
+    ] == [("chrV", 266246, 2), ("chrV", 266246, 1)]
+    assert len(conflicted.site_conflict_blocks) == 8
+    index = Path(real.preprocess_dir, "data.csv").read_text().splitlines()[1:]
+    counts = [int(row.rsplit(",", 1)[1]) for row in index]
+    assert (sum(n > 0 for n in counts), sum(counts)) == (51, 178)
     assert max(reference.n_replicates.values()) == 36
 
 

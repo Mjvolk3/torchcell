@@ -5840,6 +5840,35 @@ SEGREGANT_GROWTH_DATASETS: dict[str, dict[str, Any]] = {
             sha256=("8dd1f28f6467a0a3e9fa9817ad81f1d8a53efa225928cc28f7eb0b83b6b7a63a"),
         ),
     },
+    "nguyenba2022": {
+        "root": "data/torchcell/nguyenba2022",
+        # another release layout than Bloom 2019 (a genotype posterior per strain, one
+        # phenotype file per environment), so its gate is the loader module's
+        # ``verify_build`` (``torchcell.verification.segregant_barcode_fitness``)
+        "verify_build_module": "torchcell.datasets.scerevisiae.nguyenba2022",
+        "raw_mirror": "torchcell-raw/nguyenbaBarcodedBulkQTL2022",
+        # 99,950 strains x 18 environment files = 1,799,100 released rows, of which
+        # 38,627 print nan (no fitness inferred) and are not stored
+        "expected_count": 1760473,
+        "provenance": Provenance(
+            source_uri="https://doi.org/10.7554/eLife.73983",
+            citation_key="nguyenbaBarcodedBulkQTL2022",
+            method=(
+                "barcoded bulk QTL (BB-QTL) panel of 99,950 haploid BY4741 x RM11-1a "
+                "segregants; per strain and environment the maximum-likelihood "
+                "relative fitness of its barcode lineage in a pooled serial-dilution "
+                "competition with its released standard error (pheno_data_<env>.txt.gz, "
+                "18 environments), and the strain's HMM posterior P(RM) at 41,594 SNPs "
+                "(geno_data_1..5.txt.gz) encoded as haplotype blocks on a 0.05 grid; "
+                "Dryad 10.5061/dryad.1rn8pk0vd fetched through Zenodo record 6565864; "
+                "raw mirror torchcell-raw/nguyenbaBarcodedBulkQTL2022 with "
+                "manifest.json (README.txt sha256 below)"
+            ),
+            page="eLife 11:e73983; Table 1; Methods 'Strains', 'Bulk phenotyping'; "
+            "Appendix 2; Dryad README.txt",
+            sha256="a4514d32d5fd3058130b05ce4172c10fd3ce20238810e52ab13bffd38ca5612f",
+        ),
+    },
 }
 
 

@@ -1274,6 +1274,40 @@ def sourced_values() -> list[SourcedValue]:
     return list(SOURCED.values())
 
 
+def verify_build(dataset_root: str, *, data_root: str | None = None) -> Any:
+    """L0-L4 report for a built store (``segregant_barcode_fitness``)."""
+    from torchcell.verification import runners
+    from torchcell.verification.segregant_barcode_fitness import (
+        verify_segregant_barcode_fitness_streaming,
+    )
+
+    root = data_root or _data_root()
+    spec = runners.SEGREGANT_GROWTH_DATASETS["nguyenba2022"]
+    genome = SCerevisiaeGenome(
+        genome_root=osp.join(root, "data/sgd/genome"),
+        go_root=osp.join(root, "data/go"),
+        overwrite=False,
+    )
+    with open(osp.join(dataset_root, "preprocess", "gene_set.json")) as handle:
+        gene_set = set(json.load(handle))
+    parents = build_parents(ParentAssemblyRefs.from_tier(root))
+    return verify_segregant_barcode_fitness_streaming(
+        runners.stream_records(dataset_root),
+        dataset_name="nguyenba2022",
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        raw_dir=osp.join(dataset_root, "raw"),
+        library_root=osp.join(root, "torchcell-library"),
+        raw_root=osp.join(root, "torchcell-raw"),
+        expected_parents=[parent.model_dump() for parent in parents],
+        genome=genome,
+        sgd_genes=runners._sgd_gene_set(root),
+        gene_set=gene_set,
+        sourced=sourced_values(),
+        release_sourced=list(RELEASE_SOURCED.values()),
+    )
+
+
 def main() -> None:
     """Build/load the dataset for interactive debugging."""
     data_root = _data_root()

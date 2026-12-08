@@ -575,6 +575,9 @@ from .schmidt2016_srm_set2_adapter import (
 from .schmidt2025_adapter import (
     ThreeHydroxyacidTiterSchmidt2025Adapter as ThreeHydroxyacidTiterSchmidt2025Adapter,
 )
+from .segregant_fitness_nguyenba2022_adapter import (
+    SegregantFitnessNguyenBa2022Adapter as SegregantFitnessNguyenBa2022Adapter,
+)
 from .segregant_growth_bloom2013_adapter import (
     SegregantGrowthBloom2013Adapter as SegregantGrowthBloom2013Adapter,
 )
@@ -944,6 +947,8 @@ mira2010_adapters = ["EnvChemgenMira2010Adapter"]
 
 mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
 
+nguyenba2022_adapters = ["SegregantFitnessNguyenBa2022Adapter"]
+
 pereira2014_adapters = ["EnvChemgenPereira2014Adapter"]
 
 renganaath2020_adapters = ["PooledBarcodeMpraRenganaath2020Adapter"]
@@ -1164,6 +1169,7 @@ __all__ = (
     + mavor2016_adapters
     + mira2010_adapters
     + mulleder2012_adapters
+    + nguyenba2022_adapters
     + pereira2014_adapters
     + renganaath2020_adapters
     + roy2018_adapters

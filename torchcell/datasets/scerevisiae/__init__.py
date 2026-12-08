@@ -211,6 +211,9 @@ from .nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset as NadalRibellesPerturbSeq2025Dataset,
 )
 from .nguessan2025 import Nguessan2025Dataset as Nguessan2025Dataset
+from .nguyenba2022 import (
+    SegregantFitnessNguyenBa2022Dataset as SegregantFitnessNguyenBa2022Dataset,
+)
 from .oduibhir2014 import SmfODuibhir2014Dataset as SmfODuibhir2014Dataset
 from .ohnuki2018 import ScmdOhnuki2018Dataset as ScmdOhnuki2018Dataset
 from .ohnuki2022 import ScmdOhnuki2022Dataset as ScmdOhnuki2022Dataset
@@ -553,6 +556,8 @@ mukherjee_datasets = [
 
 mulleder2012_datasets = ["AuxotrophyGrowthRateMulleder2012Dataset"]
 
+nguyenba2022_datasets = ["SegregantFitnessNguyenBa2022Dataset"]
+
 pereira2014_datasets = ["EnvChemgenPereira2014Dataset"]
 
 renganaath2020_datasets = ["PooledBarcodeMpraRenganaath2020Dataset"]
@@ -685,6 +690,7 @@ __all__ = (
     + momen_roknabadi_datasets
     + mukherjee_datasets
     + mulleder2012_datasets
+    + nguyenba2022_datasets
     + pereira2014_datasets
     + renganaath2020_datasets
     + roy2018_datasets

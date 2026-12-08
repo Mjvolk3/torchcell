@@ -2961,6 +2961,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     assert _oracles(runners.SEGREGANT_GROWTH_DATASETS) == {
         "bloom2019": 558000,
         "segregant_growth_bloom2013": 87456,
+        "nguyenba2022": 1760473,
     }
     # #1323: 50 of the 53 released comparisons in each store; three are held out.
     assert _oracles(runners.MRNA_TURNOVER_DATASETS) == {
@@ -3068,7 +3069,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 11  # RNASEQ_DATASETS
         + 56  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
-        + 2  # SEGREGANT_GROWTH_DATASETS
+        + 3  # SEGREGANT_GROWTH_DATASETS
         + 2  # SEGREGANT_EXPRESSION_DATASETS
         + 2  # SEGREGANT_PERTURBATION_DATASETS
         + 9  # GENE_INTERACTION_DATASETS

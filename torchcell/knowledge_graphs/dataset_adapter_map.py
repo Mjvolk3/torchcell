@@ -271,6 +271,7 @@ from torchcell.adapters import (
     SdlSharifpoor2012Adapter,
     SdlSpotAssaySharifpoor2012Adapter,
     Sec14GrowthRoy2018Adapter,
+    SegregantFitnessNguyenBa2022Adapter,
     SegregantGrowthBloom2013Adapter,
     SingleCellNaClGasch2017Adapter,
     SmfBaryshnikova2010Adapter,
@@ -683,6 +684,9 @@ from torchcell.datasets.scerevisiae.nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset,
 )
 from torchcell.datasets.scerevisiae.nguessan2025 import Nguessan2025Dataset
+from torchcell.datasets.scerevisiae.nguyenba2022 import (
+    SegregantFitnessNguyenBa2022Dataset,
+)
 from torchcell.datasets.scerevisiae.oduibhir2014 import SmfODuibhir2014Dataset
 from torchcell.datasets.scerevisiae.ohnuki2018 import ScmdOhnuki2018Dataset
 from torchcell.datasets.scerevisiae.ohnuki2022 import ScmdOhnuki2022Dataset
@@ -950,6 +954,7 @@ dataset_adapter_map: dict[type, type] = {
     SdlSharifpoor2012Dataset: SdlSharifpoor2012Adapter,
     SdlSpotAssaySharifpoor2012Dataset: SdlSpotAssaySharifpoor2012Adapter,
     Sec14GrowthRoy2018Dataset: Sec14GrowthRoy2018Adapter,
+    SegregantFitnessNguyenBa2022Dataset: SegregantFitnessNguyenBa2022Adapter,
     SegregantGrowthBloom2013Dataset: SegregantGrowthBloom2013Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     SynthRescueSharifpoor2012Dataset: SynthRescueSharifpoor2012Adapter,

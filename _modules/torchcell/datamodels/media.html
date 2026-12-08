@@ -6619,6 +6619,229 @@
 <span class="c1"># --- end aulakh2025 ---</span>
 
 
+<span class="c1"># --- begin pereira2014: the two plates of Pereira 2014 (MM4 agar, WSH agar) ------ #</span>
+<span class="c1">#: The Pereira 2014 paper as the library mirror's MinerU OCR renders it; every quote</span>
+<span class="c1">#: below is cut from it. The loader (``torchcell.datasets.scerevisiae.pereira2014``)</span>
+<span class="c1">#: re-exports these values under its own names.</span>
+<span class="n">_PEREIRA2014</span> <span class="o">=</span> <span class="s2">"pereiraGenomewideScreeningSaccharomyces2014"</span>
+<span class="n">_PEREIRA2014_MD</span> <span class="o">=</span> <span class="s2">"paper.md"</span>
+<span class="n">_PEREIRA2014_MD_SHA</span> <span class="o">=</span> <span class="s2">"92492a662c56e60a10ad90a930c7926cc222267bd431f7947af5b6c5100e23ff"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pereira2014_sv</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">quote</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">note</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SourcedValue</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A value sourced from the mirrored OCR of the Pereira 2014 paper."""</span>
+    <span class="k">return</span> <span class="n">SourcedValue</span><span class="p">(</span>
+        <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span>
+        <span class="n">quote</span><span class="o">=</span><span class="n">quote</span><span class="p">,</span>
+        <span class="n">note</span><span class="o">=</span><span class="n">note</span><span class="p">,</span>
+        <span class="n">provenance</span><span class="o">=</span><span class="n">Provenance</span><span class="p">(</span>
+            <span class="n">source_uri</span><span class="o">=</span><span class="n">_PEREIRA2014_MD</span><span class="p">,</span>
+            <span class="n">citation_key</span><span class="o">=</span><span class="n">_PEREIRA2014</span><span class="p">,</span>
+            <span class="n">sha256</span><span class="o">=</span><span class="n">_PEREIRA2014_MD_SHA</span><span class="p">,</span>
+            <span class="n">method</span><span class="o">=</span><span class="s2">"MinerU OCR of the publisher PDF (library mirror)"</span><span class="p">,</span>
+            <span class="n">page</span><span class="o">=</span><span class="s2">"J Ind Microbiol Biotechnol 2014 41:1753, Methods and Results"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+
+
+<span class="n">PEREIRA2014_MM4_RECIPE</span> <span class="o">=</span> <span class="n">_pereira2014_sv</span><span class="p">(</span>
+    <span class="s2">"per liter: 1.7 g YNB without amino acids or NH4+, 20 g glucose, 2.65 g ammonium "</span>
+    <span class="s2">"sulfate, 20 mg methionine, 20 mg histidine, 60 mg leucine, 20 mg uracil"</span><span class="p">,</span>
+    <span class="s2">"Batch cultures of yeast were pre-grown in liquid minimal medium (MM4) that "</span>
+    <span class="s2">"contains, per liter, 1.7 g yeast nitrogen base without amino acids or NH4+ and 20 "</span>
+    <span class="s2">"g glucose, 2.65 g $(</span><span class="se">\\</span><span class="s2">mathrm</span><span class="si">{NH}</span><span class="s2">_</span><span class="si">{4}</span><span class="s2">)_</span><span class="si">{2}</span><span class="se">\\</span><span class="s2">mathrm</span><span class="si">{SO}</span><span class="s2">_</span><span class="si">{4}</span><span class="s2">,$ 20 mg methionine, 20 mg "</span>
+    <span class="s2">"histidine, 60 mg leucine and 20 mg uracil."</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">PEREIRA2014_MM4_AGAR</span> <span class="o">=</span> <span class="n">_pereira2014_sv</span><span class="p">(</span>
+    <span class="s2">"2 % (w/v) agar"</span><span class="p">,</span>
+    <span class="s2">"Solid YPD and MM4 growth media were obtained by supplementing the liquid medium "</span>
+    <span class="s2">"with 2 % (w/v) agar."</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">PEREIRA2014_SH_RECIPE</span> <span class="o">=</span> <span class="n">_pereira2014_sv</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"acetic acid"</span><span class="p">:</span> <span class="mf">30.0</span><span class="p">,</span> <span class="s2">"furfural"</span><span class="p">:</span> <span class="mf">4.5</span><span class="p">,</span> <span class="s2">"5-hydroxymethylfurfural"</span><span class="p">:</span> <span class="mf">0.67</span><span class="p">},</span>
+    <span class="s2">"A synthetic hydrolysate was also used to test the susceptibility of yeast cells to "</span>
+    <span class="s2">"the inhibitors found in industrial WSH containing the same nutritional base of MM4 "</span>
+    <span class="s2">"medium (see composition above) and supplemented or not with 30 mM acetic acid, 4.5 "</span>
+    <span class="s2">"mM furfural and 0.67 mM HMF."</span><span class="p">,</span>
+    <span class="n">note</span><span class="o">=</span><span class="s2">"millimolar. HMF is 5-hydroxymethyl-2-furaldehyde, as the Introduction spells "</span>
+    <span class="s2">"it out. The paper states no pH for the SH plates"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">PEREIRA2014_WSH_LIQUOR</span> <span class="o">=</span> <span class="n">_pereira2014_sv</span><span class="p">(</span>
+    <span class="s2">"hemicellulosic liquor of a 180 C, 30 min wheat straw autohydrolysis"</span><span class="p">,</span>
+    <span class="s2">"and water were mixed to obtain a ratio 10:1 liquid/solid and treated for 30 min in "</span>
+    <span class="s2">"a 3.75 L stainless steel reactor, at 180 °C for autohydrolysis. After hydrolysis, "</span>
+    <span class="s2">"the liquid phase (hemicellulosic liquor) was collected by filtration and stored at "</span>
+    <span class="s2">"−20 °C."</span><span class="p">,</span>
+    <span class="n">note</span><span class="o">=</span><span class="s2">"the preparation defers to Ruiz et al. 2011 (the paper's ref. 31, "</span>
+    <span class="s2">"doi:10.1007/s12010-011-9163-9); the liquor itself is an undefined natural "</span>
+    <span class="s2">"preparation"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">PEREIRA2014_WSH_PLATE</span> <span class="o">=</span> <span class="n">_pereira2014_sv</span><span class="p">(</span>
+    <span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">,</span> <span class="s2">"sodium hydroxide"</span><span class="p">),</span>
+    <span class="s2">"Prior to its use for yeast growth, the hemicellulosic liquor was centrifuged for "</span>
+    <span class="s2">"10 min at 9,000 rpm (4 °C) to remove the solid fraction, supplemented with 2 % "</span>
+    <span class="s2">"(w/v) agar, the pH was adjusted to 4.5 (NaOH 1 M) and then sterilized at 121 °C "</span>
+    <span class="s2">"during 20 min."</span><span class="p">,</span>
+    <span class="n">note</span><span class="o">=</span><span class="s2">"value = (agar percent w/v, pH, adjusting agent). The pH is not folded into "</span>
+    <span class="s2">"the medium: it is the typed EnvironmentPhysicalPerturbation(factor=ph)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">PEREIRA2014_WSH_SUPPLEMENTS</span> <span class="o">=</span> <span class="n">_pereira2014_sv</span><span class="p">(</span>
+    <span class="s2">"20 g/L glucose, 20 mg/L methionine, 20 mg/L histidine, 60 mg/L leucine, 20 mg/L "</span>
+    <span class="s2">"uracil"</span><span class="p">,</span>
+    <span class="s2">"Afterward, the hemicellulosic liquor at $55^{</span><span class="se">\\</span><span class="s2">circ}</span><span class="se">\\</span><span class="s2">mathrm</span><span class="si">{C}</span><span class="s2">$ was supplemented "</span>
+    <span class="s2">"with glucose and aminoacids to a final concentration of 20 g/L glucose, 20 mg/L "</span>
+    <span class="s2">"methionine, 20 mg/L histidine, 60 mg/L leucine and 20 mg/L uracil to account for "</span>
+    <span class="s2">"the auxotrophies of the BY4741 parental strain and its derived single deletion "</span>
+    <span class="s2">"strains tested."</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">PEREIRA2014_WSH_INHIBITORS</span> <span class="o">=</span> <span class="n">_pereira2014_sv</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"furfural"</span><span class="p">:</span> <span class="mf">4.5</span><span class="p">,</span> <span class="s2">"acetic acid"</span><span class="p">:</span> <span class="mf">30.0</span><span class="p">,</span> <span class="s2">"5-hydroxymethylfurfural"</span><span class="p">:</span> <span class="mf">0.67</span><span class="p">},</span>
+    <span class="s2">"Indeed, using HPLC analysis it was possible to assess that the concentration of "</span>
+    <span class="s2">"furfural, acetic acid and HMF was of 4.5, 30 and 0.67, respectively."</span><span class="p">,</span>
+    <span class="n">note</span><span class="o">=</span><span class="s2">"this sentence prints no unit. The unit is millimolar by the paper's own "</span>
+    <span class="s2">"chain: the SH was made with 'the exact same concentrations' (PEREIRA2014_WSH_SH_SAME) and "</span>
+    <span class="s2">"the Methods give those as 30 mM, 4.5 mM and 0.67 mM (PEREIRA2014_SH_RECIPE)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">PEREIRA2014_WSH_SH_SAME</span> <span class="o">=</span> <span class="n">_pereira2014_sv</span><span class="p">(</span>
+    <span class="s2">"SH inhibitor concentrations equal those measured in the WSH"</span><span class="p">,</span>
+    <span class="s2">"SH was devised, based on the supplementation of minimal YNB-derived medium with "</span>
+    <span class="s2">"the exact same concentrations of furfural, HMF and acetic acid found in the used "</span>
+    <span class="s2">"industrial WSH."</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pereira2014_component</span><span class="p">(</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">role</span><span class="p">:</span> <span class="n">MediaComponentRole</span><span class="p">,</span>
+    <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">unit</span><span class="p">:</span> <span class="n">ConcentrationUnit</span><span class="p">,</span>
+    <span class="o">*</span><span class="n">sources</span><span class="p">:</span> <span class="n">SourcedValue</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MediaComponent</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A single-substance component resolved through the shared identity table."""</span>
+    <span class="k">return</span> <span class="n">MediaComponent</span><span class="p">(</span>
+        <span class="n">compound</span><span class="o">=</span><span class="n">resolved_compound</span><span class="p">(</span><span class="n">name</span><span class="p">),</span>
+        <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span>
+        <span class="n">concentration</span><span class="o">=</span><span class="n">Concentration</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">unit</span><span class="p">),</span>
+        <span class="n">provenance</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">sources</span><span class="p">),</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pereira2014_supplements</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n">SourcedValue</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">MediaComponent</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Glucose plus the four auxotrophy supplements, the same amounts in both media."""</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">_pereira2014_component</span><span class="p">(</span>
+            <span class="s2">"D-glucose"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">carbon_source</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="n">_GL</span><span class="p">,</span> <span class="n">source</span>
+        <span class="p">),</span>
+        <span class="n">_pereira2014_component</span><span class="p">(</span>
+            <span class="s2">"L-methionine"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">amino_acid</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="n">_UGML</span><span class="p">,</span> <span class="n">source</span>
+        <span class="p">),</span>
+        <span class="n">_pereira2014_component</span><span class="p">(</span>
+            <span class="s2">"L-histidine"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">amino_acid</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="n">_UGML</span><span class="p">,</span> <span class="n">source</span>
+        <span class="p">),</span>
+        <span class="n">_pereira2014_component</span><span class="p">(</span>
+            <span class="s2">"L-leucine"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">amino_acid</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="n">_UGML</span><span class="p">,</span> <span class="n">source</span>
+        <span class="p">),</span>
+        <span class="n">_pereira2014_component</span><span class="p">(</span>
+            <span class="s2">"uracil"</span><span class="p">,</span> <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">nucleobase</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="n">_UGML</span><span class="p">,</span> <span class="n">source</span>
+        <span class="p">),</span>
+    <span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pereira2014_agar</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n">SourcedValue</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MediaComponent</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The 2 % (w/v) agar both plates carry."""</span>
+    <span class="k">return</span> <span class="n">_pereira2014_component</span><span class="p">(</span>
+        <span class="s2">"agar"</span><span class="p">,</span>
+        <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">gelling_agent</span><span class="p">,</span>
+        <span class="mf">2.0</span><span class="p">,</span>
+        <span class="n">ConcentrationUnit</span><span class="o">.</span><span class="n">percent_w_v</span><span class="p">,</span>
+        <span class="n">source</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="n">PEREIRA_MM4_AGAR</span><span class="p">:</span> <span class="n">Media</span> <span class="o">=</span> <span class="n">Media</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"MM4 minimal medium (YNB without amino acids or ammonium, ammonium sulfate, "</span>
+    <span class="s2">"glucose, Met/His/Leu/Ura), solid, 2</span><span class="si">% a</span><span class="s2">gar"</span><span class="p">,</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">"solid"</span><span class="p">,</span>
+    <span class="n">is_synthetic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">base_medium</span><span class="o">=</span><span class="s2">"MM4_AGAR_PEREIRA2014"</span><span class="p">,</span>
+    <span class="n">components</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">MediaComponent</span><span class="p">(</span>
+            <span class="n">compound</span><span class="o">=</span><span class="n">Compound</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"yeast nitrogen base (w/o amino acids and ammonium sulfate)"</span>
+            <span class="p">),</span>
+            <span class="n">role</span><span class="o">=</span><span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">other</span><span class="p">,</span>
+            <span class="n">definition</span><span class="o">=</span><span class="n">ComponentDefinition</span><span class="o">.</span><span class="n">composition_deferred</span><span class="p">,</span>
+            <span class="n">concentration</span><span class="o">=</span><span class="n">Concentration</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mf">1.7</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">_GL</span><span class="p">),</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">PEREIRA2014_MM4_RECIPE</span><span class="p">],</span>
+        <span class="p">),</span>
+        <span class="n">_pereira2014_component</span><span class="p">(</span>
+            <span class="s2">"ammonium sulfate"</span><span class="p">,</span>
+            <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">nitrogen_source</span><span class="p">,</span>
+            <span class="mf">2.65</span><span class="p">,</span>
+            <span class="n">_GL</span><span class="p">,</span>
+            <span class="n">PEREIRA2014_MM4_RECIPE</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="o">*</span><span class="n">_pereira2014_supplements</span><span class="p">(</span><span class="n">PEREIRA2014_MM4_RECIPE</span><span class="p">),</span>
+        <span class="n">_pereira2014_agar</span><span class="p">(</span><span class="n">PEREIRA2014_MM4_AGAR</span><span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">PEREIRA2014_MM4_RECIPE</span><span class="p">,</span> <span class="n">PEREIRA2014_MM4_AGAR</span><span class="p">,</span> <span class="n">PEREIRA2014_SH_RECIPE</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="sd">"""The nutritional base of the synthetic hydrolysate (SH) plates."""</span>
+
+<span class="n">PEREIRA_WSH_AGAR</span><span class="p">:</span> <span class="n">Media</span> <span class="o">=</span> <span class="n">Media</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"wheat straw hydrolysate (WSH; autohydrolysis hemicellulosic liquor + glucose "</span>
+    <span class="s2">"+ Met/His/Leu/Ura), solid, 2</span><span class="si">% a</span><span class="s2">gar"</span><span class="p">,</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">"solid"</span><span class="p">,</span>
+    <span class="n">is_synthetic</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">base_medium</span><span class="o">=</span><span class="s2">"WSH_AGAR_PEREIRA2014"</span><span class="p">,</span>
+    <span class="n">components</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">MediaComponent</span><span class="p">(</span>
+            <span class="n">compound</span><span class="o">=</span><span class="n">Compound</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"wheat straw autohydrolysis hemicellulosic liquor"</span><span class="p">),</span>
+            <span class="n">role</span><span class="o">=</span><span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">complex_ingredient</span><span class="p">,</span>
+            <span class="n">definition</span><span class="o">=</span><span class="n">ComponentDefinition</span><span class="o">.</span><span class="n">intrinsically_undefined</span><span class="p">,</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">PEREIRA2014_WSH_LIQUOR</span><span class="p">],</span>
+            <span class="n">note</span><span class="o">=</span><span class="s2">"the bulk of the medium; the three inhibitors listed beside it are "</span>
+            <span class="s2">"what the paper measured IN this liquor, not additions to it"</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="o">*</span><span class="n">_pereira2014_supplements</span><span class="p">(</span><span class="n">PEREIRA2014_WSH_SUPPLEMENTS</span><span class="p">),</span>
+        <span class="n">_pereira2014_agar</span><span class="p">(</span><span class="n">PEREIRA2014_WSH_PLATE</span><span class="p">),</span>
+        <span class="o">*</span><span class="p">[</span>
+            <span class="n">_pereira2014_component</span><span class="p">(</span>
+                <span class="n">name</span><span class="p">,</span>
+                <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">other</span><span class="p">,</span>
+                <span class="n">millimolar</span><span class="p">,</span>
+                <span class="n">ConcentrationUnit</span><span class="o">.</span><span class="n">millimolar</span><span class="p">,</span>
+                <span class="n">PEREIRA2014_WSH_INHIBITORS</span><span class="p">,</span>
+                <span class="n">PEREIRA2014_WSH_SH_SAME</span><span class="p">,</span>
+                <span class="n">PEREIRA2014_SH_RECIPE</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">millimolar</span> <span class="ow">in</span> <span class="n">PEREIRA2014_WSH_INHIBITORS</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">],</span>
+    <span class="p">],</span>
+    <span class="n">provenance</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">PEREIRA2014_WSH_LIQUOR</span><span class="p">,</span>
+        <span class="n">PEREIRA2014_WSH_PLATE</span><span class="p">,</span>
+        <span class="n">PEREIRA2014_WSH_SUPPLEMENTS</span><span class="p">,</span>
+        <span class="n">PEREIRA2014_WSH_INHIBITORS</span><span class="p">,</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="sd">"""The industrial wheat straw hydrolysate plates."""</span>
+
+<span class="c1">#: The Pereira 2014 entries, keyed as MEDIA_LIBRARY keys them. Each is its own base:</span>
+<span class="c1">#: no other library medium is a component subset of either plate.</span>
+<span class="n">PEREIRA2014_MEDIA</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Media</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"MM4_AGAR_PEREIRA2014"</span><span class="p">:</span> <span class="n">PEREIRA_MM4_AGAR</span><span class="p">,</span>
+    <span class="s2">"WSH_AGAR_PEREIRA2014"</span><span class="p">:</span> <span class="n">PEREIRA_WSH_AGAR</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="c1"># --- end pereira2014 ---</span>
+
 <span class="c1"># Registry of the canonical media (name -&gt; object), for discovery/migration.</span>
 <span class="n">MEDIA_LIBRARY</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Media</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"SD_MSG"</span><span class="p">:</span> <span class="n">SD_MSG</span><span class="p">,</span>
@@ -6709,6 +6932,7 @@
     <span class="s2">"M9_MODIFIED_FANG2025"</span><span class="p">:</span> <span class="n">M9_MODIFIED_FANG2025</span><span class="p">,</span>
     <span class="o">**</span><span class="n">JACKSON2020_MEDIA</span><span class="p">,</span>  <span class="c1"># jackson2020: Supplementary file 1, Table 4</span>
     <span class="s2">"SM_ALLELE_AULAKH2025"</span><span class="p">:</span> <span class="n">SM_ALLELE_AULAKH2025</span><span class="p">,</span>  <span class="c1"># aulakh2025: Methods Table S9</span>
+    <span class="o">**</span><span class="n">PEREIRA2014_MEDIA</span><span class="p">,</span>  <span class="c1"># pereira2014: MM4 agar and the wheat straw plate</span>
     <span class="s2">"RCH2_DEFINED_NOCARBON_PRICE2018"</span><span class="p">:</span> <span class="n">RCH2_DEFINED_NOCARBON_PRICE2018</span><span class="p">,</span>
     <span class="s2">"MOPS_RICH_DEFINED_NOCARBON_PRICE2018"</span><span class="p">:</span> <span class="n">MOPS_RICH_DEFINED_NOCARBON_PRICE2018</span><span class="p">,</span>
     <span class="s2">"M9_AA_SCHMIDT2016"</span><span class="p">:</span> <span class="n">M9_AA_SCHMIDT2016</span><span class="p">,</span>

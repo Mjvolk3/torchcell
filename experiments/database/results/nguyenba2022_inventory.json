@@ -1,0 +1,228 @@
+{
+ "zenodo_record": 6565864,
+ "dryad_doi": "10.5061/dryad.1rn8pk0vd",
+ "n_files": 21,
+ "n_phenotype_files": 18,
+ "phenotype_rows_released": 1799100,
+ "phenotype_values_non_nan": 1760473,
+ "phenotype_nan_rows": 38627,
+ "digest_issues": [],
+ "files": {
+  "README.txt": {
+   "bytes": 3400,
+   "sha256": "a4514d32d5fd3058130b05ce4172c10fd3ce20238810e52ab13bffd38ca5612f",
+   "data_rows": 0,
+   "trailer": []
+  },
+  "SNP_list.txt": {
+   "bytes": 1159378,
+   "sha256": "333550aa3a7eecd2c90b5550c36cc7f59257d878142a423fa24402724c3b59b6",
+   "data_rows": 41610,
+   "trailer": []
+  },
+  "pheno_data_23C.txt.gz": {
+   "bytes": 2409113,
+   "sha256": "de15ec3920c3c8b6c8169acf6b521b69674a956f927da31bfd5a0f329b5f472b",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t98329"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1621,
+   "fitness_values": 98329
+  },
+  "pheno_data_25C.txt.gz": {
+   "bytes": 2411553,
+   "sha256": "4e502d42f558c2f0f4949e2e431ebd788f59fa30bcb670a97ef13ce513b6e234",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t98430"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1520,
+   "fitness_values": 98430
+  },
+  "pheno_data_27C.txt.gz": {
+   "bytes": 2411164,
+   "sha256": "2fff6da9282870a429bf1be065bf9bf55a25ac48fb39b835b39eb3b099033c65",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t98389"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1561,
+   "fitness_values": 98389
+  },
+  "pheno_data_30C.txt.gz": {
+   "bytes": 2410070,
+   "sha256": "edf8ff976dc5c0342cc36c83da8c1507adcdf59210b0426c10cb652b047fa3f7",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t98390"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1560,
+   "fitness_values": 98390
+  },
+  "pheno_data_33C.txt.gz": {
+   "bytes": 2327664,
+   "sha256": "22315a86816ec9c106a3bb8fdfa56b4cf06959ffe7881f9f4bd1ea6d8fe8480a",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t95754"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 4196,
+   "fitness_values": 95754
+  },
+  "pheno_data_35C.txt.gz": {
+   "bytes": 2295272,
+   "sha256": "97b2371a599fd96988be5cbd4a050ffcb7d33f5e506908f96ef96882e160cf89",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t94549"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 5401,
+   "fitness_values": 94549
+  },
+  "pheno_data_37C.txt.gz": {
+   "bytes": 2305702,
+   "sha256": "817d3a80f4bf0b0e4cb6197448f7ca2239e3c0a0711fc6c5f32238d137efbbb5",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t95574"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 4376,
+   "fitness_values": 95574
+  },
+  "pheno_data_4NQO.txt.gz": {
+   "bytes": 2435064,
+   "sha256": "b852dd17fcdf4cc799a5175d4ec256ea4f4a93f9b84e874b9e7922bb76dc7719",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t99411"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 539,
+   "fitness_values": 99411
+  },
+  "pheno_data_cu.txt.gz": {
+   "bytes": 2387024,
+   "sha256": "aec75f108f989bad5d5058eae085920fbd8de1d44125616b170ac1f07038454d",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t98224"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1726,
+   "fitness_values": 98224
+  },
+  "pheno_data_eth.txt.gz": {
+   "bytes": 2374132,
+   "sha256": "abb17828295d31886648b4d438928f718b51673ecc58ccb188a912622febbacf",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t97937"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 2013,
+   "fitness_values": 97937
+  },
+  "pheno_data_gu.txt.gz": {
+   "bytes": 2369920,
+   "sha256": "2eb6c00136ae440117209afefc6bf72fc9a907fe18a9992bb7fbfe4f1f00c0e4",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t97862"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 2088,
+   "fitness_values": 97862
+  },
+  "pheno_data_li.txt.gz": {
+   "bytes": 2380238,
+   "sha256": "348f7cec34645527dd0979e4eb65c688d1af9dfa06fe91bd011639eac86502d0",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t98094"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1856,
+   "fitness_values": 98094
+  },
+  "pheno_data_mann.txt.gz": {
+   "bytes": 2373133,
+   "sha256": "685f7c6f916089462df6cf8c7a8e3ac4310a0f077161be8a241e2167d8acadf7",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t97989"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1961,
+   "fitness_values": 97989
+  },
+  "pheno_data_mol.txt.gz": {
+   "bytes": 2419403,
+   "sha256": "0581d70d5433b06c0636b3d4df0578ea2c8000c927bc38a2ee8079ac99a2a558",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t98609"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1341,
+   "fitness_values": 98609
+  },
+  "pheno_data_raff.txt.gz": {
+   "bytes": 2379341,
+   "sha256": "9b9f16ebc01deff61377cefc25523a10646f8393030518feb86751df6413a041",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t98172"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1778,
+   "fitness_values": 98172
+  },
+  "pheno_data_sds.txt.gz": {
+   "bytes": 2379169,
+   "sha256": "9c3f64489d2a43b5d5607473e6b05d2a9247ab50126fc14f348182521d1a25fb",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t97959"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1991,
+   "fitness_values": 97959
+  },
+  "pheno_data_suloc.txt.gz": {
+   "bytes": 2386126,
+   "sha256": "49f556100ec2342c139990cd9b78bd818ed302bf04e6c690eee26db425ad12de",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t98345"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1605,
+   "fitness_values": 98345
+  },
+  "pheno_data_ynb.txt.gz": {
+   "bytes": 2410047,
+   "sha256": "923c699ac9dc22c3d1d14d1d926e3c18aaa32c342dc04c97aa704dc5e7016b69",
+   "data_rows": 99950,
+   "trailer": [
+    "Individuals with phenotypes: \t98456"
+   ],
+   "header": "Number\tFitness\tStd Error",
+   "nan_fitness_rows": 1494,
+   "fitness_values": 98456
+  },
+  "segregant_info.txt": {
+   "bytes": 5691263,
+   "sha256": "0d46317ec9e8c37ae903d1337699baeaacd7f2c8329812498474719dd9c765bc",
+   "data_rows": 99950,
+   "trailer": []
+  }
+ }
+}

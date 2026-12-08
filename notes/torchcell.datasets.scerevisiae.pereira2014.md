@@ -64,3 +64,51 @@ Build: slurm job 8767, `EnvChemgenPereira2014Dataset`, 457 records stored (241 W
 | L3 | compound_identity, media_compound_identity, media_membership | gate | 241 typed gaps (1 compound); 0 media gaps; 2 shared library media |
 | L4 | gene_containment_sgd | finding | 0.038 of 289 genes are S288C reference genes (released as symbols, 444 of 457 records); reported, never gated |
 | L4 | current_genome_genes | finding | 278 names absent from the current genome over 446 records |
+
+## 2026.12.07 - Review: the paper's Table 1 was not stored
+
+An independent review recounted both sheets (241 and 216 scored rows, 20 and 19 headings, matching the ledger) and confirmed every `SourcedValue` quote is a verbatim substring of `paper.md` (sha256 `92492a662c56...`); the HPLC sentence prints no unit on the PDF page either (J Ind Microbiol Biotechnol 41:1756), so the millimolar chain through "the exact same concentrations" stands.
+
+It found one released table the loader did not read. The paper's own Table 1 (page 1758) prints a WSH and an SH call for 29 mutants, 58 cells: 41 `-`, 5 `--` and 12 `(n.i)`. Its footnote: "Two levels of inhibition were considered [(-) and (--)] based on increasing levels of growth deficiency of the deletion mutants, compared to the parental strain. No inhibition (n.i) phenotypes are also represented". The earlier statement that no `n.i` call is released was wrong: Table 1 is the only place a named mutant is called `n.i`.
+
+The loader now quotes Table 1 verbatim from `paper.md` (`_TABLE_1_HTML`, one `SourcedValue`) and stores one record per cell after the two sheets, with `identifier_kind` taken from its own "Gene name" header. The OCR table was checked cell by cell against the printed page, and the test types the 29 rows from the page, independent of the parser.
+
+| Table 1 against Tables S1 and S2 | Cells |
+|---|---|
+| repeat a supplementary row (same medium, token, grade), stored as a second record | 45 |
+| `n.i` for a mutant the supplementary table does not list | 9 (DBP7 on WSH; PAN6, THI2, FZO1, MRPL3, SOD2, LOC1, REI1, RML2 on SH) |
+| `n.i` for a mutant the supplementary table lists as `-` | 3 (PPT2 and SSQ1 on WSH, BUD21 on SH) |
+| `-` for a mutant the supplementary table does not list | 1 (RPL13B on SH) |
+| Total | 58 |
+
+The four disagreements are the source's and are stored as printed, beside the supplementary rows; the ledger lists them under `table_1_disagreements`. Follow-up for the paper note: the paper contradicts its own supplement in these four cells.
+
+### Counts after the fix
+
+| Source | Released | Stored |
+|---|---|---|
+| Table S1 (WSH), `si1.xlsx` | 241 | 241 |
+| Table S2 (SH), `si2.xlsx` | 216 | 216 |
+| Table 1 WSH column, `paper.md` | 29 | 29 |
+| Table 1 SH column, `paper.md` | 29 | 29 |
+| Total | 515 | 515 |
+
+Dropped 0. 13 records on `KanMxDeletionPerturbation`, 502 on `ReleasedIdentifierPerturbation`. Gene set 289 (every Table 1 token is also a supplementary token). Store size 6,379,994 bytes for `processed/` (`du -sb`), 0.0064 GB.
+
+### Dev store build and L0-L4 verification
+
+Build: slurm job 8785 (`--retire-existing --verify`, commit `ec5eef70b`), 515 records, gene set 289, 2 references. The build CLI has no per-dataset verifier for this class; the family runner `verify_environment_response_entry("env_chemgen_pereira2014", ...)` wrote `preprocess/verification_report.json`. Result: PASS.
+
+| Level | Rule | Class | Result |
+|---|---|---|---|
+| L0 | structural | gate | 515 records validated |
+| L1 | count | gate | observed 515, expected 515 |
+| L1 | pair_uniqueness | gate | 50 duplicate (study, strain, condition) triples, all declared (2 PPT2 sheet repeats, 45 Table 1 repeats, 3 Table 1 n.i contradictions); 465 unique |
+| L1 | provenance_gaps | gate | 785 documented gaps over 515/515 records |
+| L1 | canonical_gene_names | finding | 0 conflicting spellings; 278 systematic names not current, 277 common names resolve elsewhere |
+| L2 | value_fidelity | gate | 515 values checked |
+| L2 | se_nonnegative / interval_orientation / uncertainty_sanity | gate | 0 values (no uncertainty released) |
+| L3 | measurement_type, reference_zero, environment_perturbed | gate | ordinal; reference 0 for 515; all 515 carry an environmental edit |
+| L3 | compound_identity, media_compound_identity, media_membership | gate | 270 typed gaps (1 compound, sodium hydroxide on the WSH pH edit); 0 media gaps; 2 shared library media |
+| L4 | gene_containment_sgd | finding | 0.038 of 289 genes are S288C reference genes; reported, never gated |
+| L4 | current_genome_genes | finding | 278 names absent from the current genome over 504 records; reported, never gated |

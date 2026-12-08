@@ -421,7 +421,7 @@ def test_the_quote_inventory_is_every_quote_constant() -> None:
     """Every ``_Q_`` constant is collected, and there are 22 of them."""
     quotes = s25.every_quote()
     assert all(name.startswith("_Q_") for name in quotes)
-    assert len(quotes) == 22
+    assert len(quotes) == 23
     assert "_Q_3H4MHA_25" in quotes
     assert "_Q_FITNESS_BROWSER" in quotes
 
@@ -629,7 +629,7 @@ def test_the_built_store_writes_its_accounting_and_its_ledger(built_store: str) 
     )
     assert accounting["kept_records"] == 3
     assert accounting["dropped_records"] == 0
-    assert accounting["quotes_verified"] == 22
+    assert accounting["quotes_verified"] == 23
     ledger = pd.read_csv(Path(built_store, "preprocess", "titer_rows.csv"))
     assert len(ledger) == 3
 
@@ -659,7 +659,7 @@ def test_every_stored_titer_reference_is_a_null_titer_gap(built_store: str) -> N
 @requires_library
 def test_every_sourced_quote_is_verbatim_in_the_real_mirror() -> None:
     """Re-read every quote out of the real pinned OCR."""
-    assert s25.verify_quotes() == 22
+    assert s25.verify_quotes() == 23
 
 
 @pytest.mark.data

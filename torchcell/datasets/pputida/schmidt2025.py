@@ -250,6 +250,7 @@ _Q_AT_JUNCTION = (
 )
 _Q_LIPPKS = "lipomycin synthase of Streptomyces aureofaciens Tü117 (LipPKS)"
 _Q_MM9_SALTS1 = "13.56 $\\mathrm{g / LNa_2HPO_4}$"
+_Q_MM9_SALTS1B = "$6\\mathrm{g / LKH_2PO_4}$"
 _Q_MM9_SALTS2 = (
     "2 mM MgSO4, 100 μM $\\mathrm{CaCl}_{2}$ and 18 μM $\\mathrm{FeSO_{4},}$"
 )
@@ -311,7 +312,7 @@ MM9_SCHMIDT2025 = Media(
             MediaComponentRole.buffer,
             6.0,
             _GL,
-            _Q_MM9_SALTS1,
+            _Q_MM9_SALTS1B,
         ),
         _mm9_component(
             "sodium chloride", MediaComponentRole.bulk_salt, 1.0, _GL, _Q_MM9_SALTS3
@@ -651,13 +652,13 @@ def _ocr_record(relpath: str, dest: Path, role: str) -> ArtifactRecord:
         role=role,
         bytes=dest.stat().st_size,
         sha256=_sha256(dest),
-        source=f"derived from {PAPER_PDF} via MinerU OCR",
+        source=f"derived from {SI_PDF if 'si' in relpath else PAPER_PDF} via MinerU OCR",
         processing=ProcessingRecord(
             processor="torchcell.literature.ocr.ocr_pdf",
             tool="mineru",
             version=MINERU_VERSION,
             params={"tier": "standard", "method": "auto", "dpi": 200},
-            input_sha256=[PAPER_PDF_SHA256 if "si" not in relpath else SI_PDF_SHA256],
+            input_sha256=[SI_PDF_SHA256 if "si" in relpath else PAPER_PDF_SHA256],
         ),
     )
 

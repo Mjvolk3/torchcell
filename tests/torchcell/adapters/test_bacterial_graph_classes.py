@@ -1722,9 +1722,9 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # intensity phenotype sits beside the protein synthesis-rate leaf, and
     # #1323's mrna turnover phenotype and its contrast leaf directly after its
     # protein counterpart. Gasch 2017's full length single cell expression phenotype
-    # (#1294) is appended. The protein-fragment complementation leaf (#1457) follows
-    # the two reporter leaves, the other pooled-library readouts, and #1516's protein
-    # fluorescence phenotype follows it.
+    # (#1294) is appended. #1516's protein fluorescence phenotype follows the biosensor
+    # leaf, and the protein-fragment complementation leaf (#1457) follows the reporter
+    # leaves, the other pooled-library readouts.
     assert sources[-19:] == [
         "product titer phenotype",
         "protein turnover phenotype",
@@ -1736,8 +1736,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "promoter activity phenotype",
         "pooled sort seq expression phenotype",
         "biosensor fluorescence phenotype",
-        "protein fragment complementation phenotype",
         "protein fluorescence phenotype",
+        "protein fragment complementation phenotype",
         "bacterial morphology phenotype",
         "mrna number fraction phenotype",
         "single cell expression phenotype",

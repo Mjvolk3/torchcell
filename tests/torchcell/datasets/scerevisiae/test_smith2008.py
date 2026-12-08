@@ -672,16 +672,20 @@ def test_verify_build_fails_a_store_whose_values_left_the_release(
 
     import lmdb
 
+    def _must(raw: bytes | None) -> bytes:
+        assert raw is not None
+        return raw
+
     _verifiable(dataset, data_root, monkeypatch)
     env = lmdb.open(osp.join(dataset.processed_dir, "lmdb"), map_size=int(1e9))
     with env.begin(write=True) as txn:
-        first = pickle.loads(txn.get(b"0"))
+        first = pickle.loads(_must(txn.get(b"0")))
         first["experiment"]["phenotype"]["expression_log2_ratio"]["YAL001C"] = 9.0
         txn.put(b"0", pickle.dumps(first))
-        second = pickle.loads(txn.get(b"1"))
+        second = pickle.loads(_must(txn.get(b"1")))
         second["experiment"]["environment"]["temperature"]["value"] = 37.0
         txn.put(b"1", pickle.dumps(second))
-        third = pickle.loads(txn.get(b"2"))
+        third = pickle.loads(_must(txn.get(b"2")))
         third["reference"]["phenotype_reference"]["expression_log2_ratio"]["Q0010"] = (
             1.0
         )

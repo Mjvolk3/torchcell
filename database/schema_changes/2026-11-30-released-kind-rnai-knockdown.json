@@ -4,7 +4,7 @@
   "date": "2026-11-30",
   "pr": 1309,
   "author_kind": "agent",
-  "base_commit": "1692556414003605c716b7b01dfa19ef1f816f3b",
+  "base_commit": "056c130d13e095f2a9318544d6cfc1935db5b705",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "114253e722fb443e3b57abd7b3591e66cc2b084a646b849e34b93b3a53151c1b",
-      "fingerprint_after": "9a418c18df7c5fe6bb54dd7017d1d427f0ca98f887cac753b93158cb8ec497c0",
+      "fingerprint_before": "5233a72c3758f34004dfd944acbf8327b46bf7178bca9d4611edb5365730f13a",
+      "fingerprint_after": "221777ac9b3d1976a95cb1b65b69e9e58643f78f156dcfdb0e1393a050b2ceb3",
       "impact": "stale",
       "reasons": [
         "gained members [\"ReleasedKind.rnai_knockdown: ('SO:0000337', 'RNAi_reagent')\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "10a8766c40734da4e408b106d64abb3e2f24738943d44a877a1752251c6b407d",
-      "fingerprint_after": "83496998e7fa75ac57c38637af02c788229237408c433be5e1adf02f31eaf45f",
+      "fingerprint_before": "3c85d0c5e1a4ade733b66bca113a21d6bb5e2415a054d0057ed5d227267a8048",
+      "fingerprint_after": "5f2148a869811b0bc7658a2f83b1e83bde6c21bfdf6d8499728261baf2aa5607",
       "impact": "stale",
       "reasons": [
         "added member/const 'rnai_knockdown'"
@@ -298,6 +298,18 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/ecoli/silvis2021.py",
+      "dataset_classes": [
+        "MorphologySilvis2021Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/ecoli/teteneva2024.py",
       "dataset_classes": [
         "RbTnseqTeteneva2024Dataset"
@@ -340,6 +352,30 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/pputida/ling2022.py",
+      "dataset_classes": [
+        "MuconateTiterLing2022Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/werner2023.py",
+      "dataset_classes": [
+        "BetaKetoadipateTiterWerner2023Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/auesukaree2009.py",
       "dataset_classes": [
         "EnvChemgenAuesukaree2009Dataset"
@@ -347,6 +383,56 @@
       "served_classes": [
         "EnvChemgenAuesukaree2009Dataset"
       ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/aulakh2025.py",
+      "dataset_classes": [
+        "_Aulakh2025GrowthDataset",
+        "EnvMetalDepletionFitnessAulakh2025Dataset",
+        "EnvMetalDepletionEffectAulakh2025Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/bennett2001.py",
+      "dataset_classes": [
+        "DnaDamageSensitivityBennett2001Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/boer2010.py",
+      "dataset_classes": [
+        "MetabolomeBoer2010Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brogaard2012.py",
+      "dataset_classes": [
+        "NucleosomePositionBrogaard2012Dataset"
+      ],
+      "served_classes": [],
       "impact": "stale",
       "via": [
         "RELEASED_KIND_SO",
@@ -380,6 +466,110 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/scerevisiae/deutschbauer2005.py",
+      "dataset_classes": [
+        "FitnessDeutschbauer2005Dataset",
+        "TagFitnessDeutschbauer2005Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/domingo2018.py",
+      "dataset_classes": [
+        "TrnaFitnessDomingo2018Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dong2021.py",
+      "dataset_classes": [
+        "RnaseqDong2021Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/douglas2012.py",
+      "dataset_classes": [
+        "Douglas2012BarflexOverexpressionDataset",
+        "Douglas2012BarflexColonySizeDataset",
+        "Douglas2012Dun1SdlConfirmationDataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/flynn2020.py",
+      "dataset_classes": [
+        "DmsHsp90Flynn2020Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/guo2018.py",
+      "dataset_classes": [
+        "_Guo2018Dataset",
+        "CrisprSgs1TilingGuo2018Dataset",
+        "CrisprSgs1SubstitutionGuo2018Dataset",
+        "CrisprOrfSmorfDeletionGuo2018Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/kofoed2015.py",
+      "dataset_classes": [
+        "BarcodeIntensityKofoed2015Dataset",
+        "PBodyKofoed2015Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/kuroda2019.py",
+      "dataset_classes": [
+        "ToleranceFactorKuroda2019Dataset",
+        "OpticalDensityKuroda2019Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/lopez2024.py",
       "dataset_classes": [
         "IsobutanolScreenLopez2024Dataset",
@@ -396,6 +586,18 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/scerevisiae/mcglincy2021.py",
+      "dataset_classes": [
+        "CrispriGuideFitnessMcGlincy2021Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/messner2023.py",
       "dataset_classes": [
         "ProteomeMessner2023Dataset"
@@ -403,6 +605,18 @@
       "served_classes": [
         "ProteomeMessner2023Dataset"
       ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mira2010.py",
+      "dataset_classes": [
+        "EnvChemgenMira2010Dataset"
+      ],
+      "served_classes": [],
       "impact": "stale",
       "via": [
         "RELEASED_KIND_SO",
@@ -431,6 +645,18 @@
       "served_classes": [
         "EnvChemgenMota2024Dataset"
       ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/mulleder2012.py",
+      "dataset_classes": [
+        "AuxotrophyGrowthRateMulleder2012Dataset"
+      ],
+      "served_classes": [],
       "impact": "stale",
       "via": [
         "RELEASED_KIND_SO",
@@ -494,6 +720,18 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/scerevisiae/pereira2014.py",
+      "dataset_classes": [
+        "EnvChemgenPereira2014Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/smith2016.py",
       "dataset_classes": [
         "CrispriChemgenSmith2016Dataset"
@@ -501,6 +739,18 @@
       "served_classes": [
         "CrispriChemgenSmith2016Dataset"
       ],
+      "impact": "stale",
+      "via": [
+        "RELEASED_KIND_SO",
+        "ReleasedKind"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/sousa2013b.py",
+      "dataset_classes": [
+        "EnvChemgenSousa2013bDataset"
+      ],
+      "served_classes": [],
       "impact": "stale",
       "via": [
         "RELEASED_KIND_SO",

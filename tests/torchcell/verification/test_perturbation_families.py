@@ -47,10 +47,10 @@ def _tags_of(base: type) -> set[str]:
 
 
 def test_the_type_tag_of_every_union_member_is_unique_and_counted() -> None:
-    """One tag per leaf: 39 genotype leaves on the integrated branch, no tag shared."""
+    """One tag per leaf: 40 genotype leaves on the integrated branch, no tag shared."""
     leaves = get_args(GenePerturbationType)
     tags = [str(leaf.model_fields["perturbation_type"].default) for leaf in leaves]
-    assert len(tags) == len(set(tags)) == len(leaves) == 39
+    assert len(tags) == len(set(tags)) == len(leaves) == 40
     assert gene_perturbation_types() == set(tags)
 
 

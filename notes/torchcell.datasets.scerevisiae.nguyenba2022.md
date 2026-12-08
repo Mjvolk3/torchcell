@@ -64,3 +64,24 @@ Slurm job 8827 (`--retire-existing --verify`), COMPLETED. First attempt (job 882
 | L4 | parents_pinned | report | pass |
 | L4 | marker_reference | report | finding: 0.6500 of 2000 sampled SNPs carry the S288C base as their BY allele (threshold 0.95); a finding, not a gate |
 | L4 | gene_containment_sgd | report | 6326/6326 |
+
+## 2026.12.08 - Independent review
+
+Reviewer recount with `experiments/database/scripts/nguyenba2022_review_recount.py` (plain string parsing of the 18 pinned phenotype files, not the loader's reader), against the dev store of slurm job 8827.
+
+| quantity | count |
+| --- | --- |
+| released rows (18 files x 99,950) | 1,799,100 |
+| rows with a finite fitness and standard error | 1,760,473 |
+| rows printing `nan` for both values, not stored | 38,627 |
+| rows with exactly one of the two values `nan` | 0 |
+| stored records (`counts.json`) | 1,760,473 |
+| strains with at least one stored record | 99,704 |
+| strains whose 18 rows are all `nan`, so no record carries their genotype | 246 |
+| stored records compared with the released decimals (42 strains, seed 0) | 740 of 740 equal |
+
+Each file's closing `Individuals with phenotypes` line equals its finite-row count. The 246 strains have a genotype row in `geno_data_*.txt.gz` and a `segregant_info.txt` row but no phenotype in any environment; their genotypes stay in the pinned files, keyed by `Number` (the record unit is a strain measured in one environment, and the release measured them in none).
+
+The `marker_reference` finding (0.6500 of 2,000 sampled SNPs carry the S288C base as their BY allele) is the same `SNP_list.txt` N'Guessan 2025 reads, where the coordinate audit found the released positions are `BY4742_fixed` coordinates: the BY allele is that reference's base at 41,594 of 41,594 positions and the S288C R64-4-1 base at 0.6544 ([[torchcell.datasets.scerevisiae.nguessan2025]], 2026.10.12 sections). Per the owner's rule recorded there, the blocks keep the released positions and the README's reference name; a lift to S288C is a modeling-time artifact (experiment 036), not loader logic.
+
+Checked and found no violation: no released measurement is filtered, collapsed or deduplicated; the genome is read only by `compute_gene_set`, never to decide a record; three quotes (Table 1 rows `li` and `4NQO`, "All assays were conducted at 30 °C, except when stated otherwise.", "We performed two replicates of each assay and sampled for 49 generations (seven timepoints).") read verbatim in `paper.md` (sha256 `e17faf8d...`), and all 42 paper and 6 README quotes are substrings of the pinned bytes; tests assert exact counts and values.

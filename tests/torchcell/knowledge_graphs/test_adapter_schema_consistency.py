@@ -251,6 +251,12 @@ MULTI_CLASS_MODULE_CONFS: dict[str, dict[str, str]] = {
         "HetHillenmeyer2008Dataset": "het_hillenmeyer2008_adapter.yaml",
         "HomHillenmeyer2008Dataset": "hom_hillenmeyer2008_adapter.yaml",
     },
+    "kofoed2015_adapter.py": {
+        "BarcodeIntensityKofoed2015Dataset": (
+            "barcode_intensity_kofoed2015_adapter.yaml"
+        ),
+        "PBodyKofoed2015Dataset": "pbody_kofoed2015_adapter.yaml",
+    },
     "kuzmin2018_adapter.py": {
         "DmfKuzmin2018Dataset": "dmf_kuzmin2018_adapter.yaml",
         "DmiKuzmin2018Dataset": "dmi_kuzmin2018_adapter.yaml",

@@ -8,9 +8,10 @@
   "main_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
   "review_model": "claude-fable-5-2",
   "review_sessions": [
-    "83d61bf4-0f36-44c2-8c07-2b33d41b8056"
+    "83d61bf4-0f36-44c2-8c07-2b33d41b8056",
+    "5cbb4d4a-35b4-4728-a6bc-bd6fd93f0c43"
   ],
-  "written_at": "2026-12-08T18:23:24+00:00",
+  "written_at": "2026-12-08T18:23:30+00:00",
   "served_release": "2026.10.17-4295f7ca",
   "rebuild_scope": "full_kg_rebuild",
   "served_datasets": [
@@ -560,21 +561,21 @@
         "decision": "new_justified",
         "target": null,
         "change": null,
-        "justification": "A lag is a duration before growth resumes, a separate parameter of the growth curve from the rate or doubling time (`growth_rate`) and not an absorbance (`optical_density`). No existing MeasurementType member, LifeCycleMeasurementType member or phenotype field states a lag, and widening `growth_rate` to cover it would change a served member's meaning.",
+        "justification": "A lag is a duration before growth resumes, a separate growth-curve parameter from the rate or doubling time `growth_rate` names and from the absorbance `optical_density` names; no member, field or class in the schema states a lag, so reusing either would give that member a second meaning.",
         "difference_rows": [
           "MeasurementType.lag_time|MeasurementType|only_new|lag_time",
           "MeasurementType.lag_time|MeasurementType.growth_rate|different|definition",
           "MeasurementType.lag_time|MeasurementType.optical_density|different|definition"
         ],
         "also_read": [
-          "EnvironmentResponsePhenotype",
+          "MeasurementType",
           "AssayType",
+          "EnvironmentResponsePhenotype",
           "ABSOLUTE_MEASUREMENT_TYPES",
+          "RATIO_MEASUREMENT_TYPES",
           "CATEGORICAL_MEASUREMENT_TYPES",
-          "ResponseCategory",
           "LifeCycleMeasurementType",
-          "MeasurementType.relative_growth_rate",
-          "MeasurementType.cell_yield"
+          "PreCultureSource"
         ]
       },
       "decided_by": "review"
@@ -1055,20 +1056,20 @@
         "decision": "new_justified",
         "target": null,
         "change": null,
-        "justification": "The quantity is a growth yield extracted over a whole liquid-culture OD600 curve, in OD units. `optical_density` is defined as one end-point absorbance after a stated incubation (the source states no read time, and the yield may be a gain over the inoculum), and `cell_yield` is a calibrated cell count from colony images, so reusing either would change a served member's meaning.",
+        "justification": "The number is a growth yield extracted over a liquid culture's whole calibrated OD600 curve, in OD units. `optical_density` is defined as one end-point absorbance after a stated incubation and `cell_yield` as a calibrated cell count of a colony population from images, so both differ in the physical quantity or unit and neither can absorb it without changing meaning.",
         "difference_rows": [
           "MeasurementType.optical_density_yield|MeasurementType|only_new|optical_density_yield",
           "MeasurementType.optical_density_yield|MeasurementType.optical_density|different|definition",
           "MeasurementType.optical_density_yield|MeasurementType.cell_yield|different|definition"
         ],
         "also_read": [
-          "EnvironmentResponsePhenotype",
+          "MeasurementType",
           "AssayType",
+          "EnvironmentResponsePhenotype",
           "ABSOLUTE_MEASUREMENT_TYPES",
+          "RATIO_MEASUREMENT_TYPES",
+          "CATEGORICAL_MEASUREMENT_TYPES",
           "ProductYieldUnit",
-          "ProductTiterPhenotype",
-          "MeasurementType.growth_rate",
-          "MeasurementType.colony_size",
           "LifeCycleMeasurementType"
         ]
       },

@@ -3,13 +3,13 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/experiments/015-spell/scripts/spell_publication_tables
 
 """
-LaTeX tables for notes-tex/spell-publications.
+LaTeX tables for notes-tex/database/spell-publications.
 
 Reads the manifest written by `spell_publication_manifest.py`
 (experiments/015-spell/results/spell_publications.csv) and the deletion
 coverage written by `spell_knockout_coverage.py`
 (experiments/015-spell/results/spell_knockout_coverage.csv), and writes every
-file under notes-tex/spell-publications/tables/:
+file under notes-tex/database/spell-publications/tables/:
 
     counts.tex          \\newcommand macros for each number the prose quotes
     t1-summary.tex      studies, datasets and conditions by GEO status
@@ -38,7 +38,7 @@ COVERAGE_PATH = osp.join(
     EXPERIMENT_ROOT, "015-spell", "results", "spell_knockout_coverage.csv"
 )
 TABLES_DIR = osp.join(
-    osp.dirname(EXPERIMENT_ROOT), "notes-tex", "spell-publications", "tables"
+    osp.dirname(EXPERIMENT_ROOT), "notes-tex", "database", "spell-publications", "tables"
 )
 GENERATED = f"%% GENERATED FILE -- do not hand-edit.\n%% SOURCE: {SCRIPT}\n"
 
@@ -278,7 +278,31 @@ one. \emph{Years} is the range of publication years in the folder names.}\label{
     )
 
 
-def longtable(colspec: str, header: str, ncols: int, caption: str, label: str, rows: list[str]) -> str:
+def longtable(
+    colspec: str,
+    header: str,
+    ncols: int,
+    caption: str,
+    label: str,
+    rows: list[str],
+    highlight: list[bool] | None = None,
+) -> str:
+    """A landscape longtable with every second row shaded.
+
+    Even rows are light gray so a row can be followed across the page. A row whose
+    `highlight` entry is true is yellow instead, alternating with a darker yellow.
+    The colors are defined in spell-publications.tex.
+    """
+    marked = highlight if highlight is not None else [False] * len(rows)
+    shaded = []
+    for index, (row, mark) in enumerate(zip(rows, marked, strict=True)):
+        even = index % 2 == 1
+        if mark:
+            shade = r"\rowcolor{spellhlalt}" if even else r"\rowcolor{spellhl}"
+        else:
+            shade = r"\rowcolor{spellband}" if even else ""
+        shaded.append(shade + row)
+    rows = shaded
     return (
         r"\begin{landscape}" + "\n" + r"\begingroup" + "\n" + r"\footnotesize" + "\n"
         + r"\setlength{\tabcolsep}{4pt}" + "\n"
@@ -314,7 +338,9 @@ def all_tex(df: pd.DataFrame) -> str:
         caption=(
             r"Every study in the SPELL archive. The studies that add a perturbed "
             r"genotype come first, most new genotypes first; the rest follow, most "
-            r"conditions first. \emph{new} is the number of genotypes, deletion or "
+            r"conditions first. A yellow row is a study that adds a perturbed genotype, "
+            r"and every second row is shaded darker to mark the rows. "
+            r"\emph{new} is the number of genotypes, deletion or "
             r"gene-named, found in neither Kemmeren 2014 nor Sameith 2015 "
             r"(Sec.~\ref{sec:new}); a dash is zero. The bold label is the "
             r"folder's first author and "
@@ -333,6 +359,7 @@ def all_tex(df: pd.DataFrame) -> str:
         ),
         label="tab:all",
         rows=rows,
+        highlight=[n > 0 for n in df.n_new_genotypes],
     )
 
 

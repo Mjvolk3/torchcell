@@ -5404,6 +5404,14 @@
 <span class="sd">      carries its construct in ``crispr``. The direction of a released guide is its</span>
 <span class="sd">      kind, as it is the class on the placed CRISPR leaves, so there is no second</span>
 <span class="sd">      field for it.</span>
+<span class="sd">    - ``rnai_knockdown``: a double-stranded-RNA expression cassette knocks the gene</span>
+<span class="sd">      down in trans through the RNAi pathway. The source states the class and states</span>
+<span class="sd">      which genes the cassette's released insert maps to (Crook 2016 Tables 1-3 list</span>
+<span class="sd">      every BLAST hit of each cDNA-derived cassette, so one cassette names from one to</span>
+<span class="sd">      ten knocked-down targets, and a target is routinely a chromosome coordinate range</span>
+<span class="sd">      rather than a gene symbol). The effector is the cassette, not a guide, so no</span>
+<span class="sd">      ``crispr`` is set; the cassette itself is the added DNA a</span>
+<span class="sd">      ``GeneAdditionPerturbation`` on the same genotype carries.</span>
 <span class="sd">    """</span>
 
     <span class="n">deletion</span> <span class="o">=</span> <span class="s2">"deletion"</span>
@@ -5417,6 +5425,7 @@
     <span class="n">crispr_interference</span> <span class="o">=</span> <span class="s2">"crispr_interference"</span>
     <span class="n">crispr_activation</span> <span class="o">=</span> <span class="s2">"crispr_activation"</span>
     <span class="n">fluorescent_protein_tag</span> <span class="o">=</span> <span class="s2">"fluorescent_protein_tag"</span>  <span class="c1"># Kofoed 2015 (additive)</span>
+    <span class="n">rnai_knockdown</span> <span class="o">=</span> <span class="s2">"rnai_knockdown"</span>
 
 
 <span class="n">RELEASED_KIND_SO</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">ReleasedKind</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
@@ -5431,12 +5440,16 @@
     <span class="n">ReleasedKind</span><span class="o">.</span><span class="n">crispr_interference</span><span class="p">:</span> <span class="p">(</span><span class="s2">"SO:0001998"</span><span class="p">,</span> <span class="s2">"sgRNA"</span><span class="p">),</span>
     <span class="n">ReleasedKind</span><span class="o">.</span><span class="n">crispr_activation</span><span class="p">:</span> <span class="p">(</span><span class="s2">"SO:0001998"</span><span class="p">,</span> <span class="s2">"sgRNA"</span><span class="p">),</span>
     <span class="n">ReleasedKind</span><span class="o">.</span><span class="n">fluorescent_protein_tag</span><span class="p">:</span> <span class="p">(</span><span class="s2">"SO:0001218"</span><span class="p">,</span> <span class="s2">"transgenic_insertion"</span><span class="p">),</span>
+    <span class="n">ReleasedKind</span><span class="o">.</span><span class="n">rnai_knockdown</span><span class="p">:</span> <span class="p">(</span><span class="s2">"SO:0000337"</span><span class="p">,</span> <span class="s2">"RNAi_reagent"</span><span class="p">),</span>
 <span class="p">}</span>
 <span class="sd">"""Sequence Ontology mechanism of each released kind, every pair one the schema</span>
 <span class="sd">already pins: the deletion leaves' ``deletion``, the marked-allele, degron and</span>
 <span class="sd">transposon leaves' ``transgenic_insertion``, the generic ``sequence_variant`` of the</span>
 <span class="sd">AXIS-3 root and the expression-modulation leaves' ``sgRNA``. A truncation removes part</span>
-<span class="sd">of the gene, which is a deletion."""</span>
+<span class="sd">of the gene, which is a deletion. An RNAi knockdown's mechanism is the double-stranded</span>
+<span class="sd">RNA reagent itself (SO:0000337 ``RNAi_reagent``: "A double stranded RNA duplex, at least</span>
+<span class="sd">20bp long, used experimentally to inhibit gene function by RNA interference"), the</span>
+<span class="sd">dsRNA counterpart of the guide the CRISPR kinds pin."""</span>
 
 <span class="n">RELEASED_CRISPR_KINDS</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="n">ReleasedKind</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
     <span class="p">{</span><span class="n">ReleasedKind</span><span class="o">.</span><span class="n">crispr_interference</span><span class="p">,</span> <span class="n">ReleasedKind</span><span class="o">.</span><span class="n">crispr_activation</span><span class="p">}</span>

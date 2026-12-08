@@ -265,8 +265,9 @@ _TAGS_INDEPENDENT = _sv(
     "Analysis of 39 and 59 barcodes was conducted independently because of the "
     "potential loss of 59 barcodes discussed in the text.",
     note="the OCR reads the publisher's 3' and 5' as '39' and '59'. The 3' barcode is "
-    "the downtag and the 5' barcode the uptag (Results: 'the 3' barcodes (downtags)', "
-    "'the 5' barcodes (uptags)')",
+    "the downtag and the 5' barcode the uptag (Results, as the mirrored text has them: "
+    "'the 39 barcodes (downtags)', where the OCR again reads 3' as '39', and 'the 5' "
+    "barcodes (uptags)')",
 )
 
 _TRIPLICATE = _sv(

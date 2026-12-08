@@ -105,6 +105,8 @@ LANE_ROOTS: dict[str, tuple[str, ...]] = {
         # phenotypes. A called nucleosome center (#1469) derives from the locus.
         "ReleasedLocus",
         "ReleasedGenomeBuild",
+        # One called binding location of a protein-DNA binding phenotype (#1452).
+        "BindingPeak",
         # The evidence behind a gene-essentiality call (#924): it qualifies what the
         # phenotype's boolean means, so it is drawn beside the phenotypes.
         "GeneEssentialityEvidence",

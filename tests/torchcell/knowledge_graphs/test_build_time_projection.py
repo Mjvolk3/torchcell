@@ -770,6 +770,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # Urbonaite 2021 yeastDrop-Seq single cells
         + 1  # ling2022
         + 1  # reyes2011
+        + 1  # rossi2021
         + 1  # roy2018
     )
     served = {d.__name__ for d in dataset_adapter_map}
@@ -884,6 +885,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "Sec14GrowthRoy2018Dataset",
         "SegregantGrowthBloom2013Dataset",
         "DrugTreatmentDropSeqUrbonaite2021Dataset",
+        "ProteinDnaBindingRossi2021Dataset",
         "RnaiToleranceCrook2016Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",

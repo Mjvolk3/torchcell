@@ -1123,6 +1123,27 @@ rnaseq rpkm expression phenotype:
         rna_selection: str
         measurement_type: str
         replicate_id: str
+# ADDITIVE (Rossi 2021 protein-DNA binding, #1452): the called binding locations of
+# one immunoprecipitated sample. `peaks` is a JSON string of the release's BED rows
+# (chromosome, 0-based start, end-exclusive end, score) in release order, so
+# `genome_build` must travel with it: a coordinate is only a position on the build the
+# release names. `target`, `assay` and `antibody` say what was located and how.
+protein dna binding phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        target: str
+        assay: str
+        antibody: str
+        peak_caller: str
+        genome_build: str
+        peaks: str
+        sample_id: str
+        sample_accession: str
+        replicate_id: str
 # PHENOTYPES END
 
 # RELATIONSHIPS
@@ -1240,6 +1261,7 @@ phenotype member of:
             full length single cell expression phenotype,
             ribosome footprint phenotype,
             rnaseq rpkm expression phenotype,
+            protein dna binding phenotype,
         ]
     target: [experiment, experiment reference]
 

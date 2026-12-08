@@ -1,0 +1,437 @@
+{
+  "record_version": 1,
+  "slug": "protein-dna-binding-phenotype",
+  "date": "2026-12-05",
+  "pr": 1455,
+  "author_kind": "agent",
+  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "BindingPeak",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "4971db4e314e12c73d1b6ce0cef1dc68f1a85ba7b1d9df0268dbd1b8afca12ea",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "b80595154e8669ec6b37ed9b6b25cf083392e2b186dc52044993b4eba65d4888",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'protein_dna_binding': ProteinDnaBindingExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "bd15ac993f3639d997384c403592244abcc239086cec546a8db2934e037207e7",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'protein_dna_binding': ProteinDnaBindingExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "a45e72dd89193ffaeb0b0963b8a4cac0b1e361bcd491ce07e3e7fe995b0c0846",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinDnaBindingExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "d5ff19b2fb91f44310af24421cfa0c2a4c152c3c1ec6d7e8cd845a9d840ad6bd",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinDnaBindingExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "a0776deaffed7bcfc7c212030f1583e58745b1173cdc7a4e589244c958b6b29a",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['ProteinDnaBindingPhenotype']"
+      ]
+    },
+    {
+      "symbol": "ProteinDnaBindingAssay",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "fee2bc1adf47fa69cce29f12131d7f61ab0065e980096f813bb80f0949e70292",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinDnaBindingExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "47150ef8ce0f69c411874ad25a28338a7aaaa3138a7d354b1939eef9d07dc801",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinDnaBindingExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "f91f724aa4386492289252fe0d57ceb3b09a5f864c010bd823e44405939dea9a",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "ProteinDnaBindingPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "349ca10234bfdb0b19dfa5566f2b0c46565f9c97f8c440d21aa1e85533a9f4d9",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Rossi 2021 (#1452, GEO GSE147927) releases one ChExMix peak file per sequenced ChIP-exo or MNase ChIP-seq sample: 1,162 files holding 390,836 one-base-pair genomic locations with a score, on sacCer3. No served phenotype can hold a genomic position: the expression, proteome and morphology families are keyed by a gene or a feature symbol, and GenomeArchitecturePhenotype holds copy numbers of named features. The quantity is placed by the physical measurement: a called location of an immunoprecipitated target in one sample, stored as the BED columns the release prints (chromosome name, 0-based start, exclusive end, score) with the genome build the release names. BindingPeak is deliberately not a GenomicSpan, which is 1-based on a deposited assembly set: placing a released coordinate on an assembly is the genome layer's act, made downstream. The target, antibody and assay are phenotype fields because an antibody against a native protein involves no edit to the strain; the tag, when there is one, stays in the genotype as a ReleasedIdentifierPerturbation of kind affinity_tag, an existing leaf. The experiment pair narrows the environment to CultureEnvironment so a sample crosslinked minutes after a temperature shift is a treatment after a pre-culture. Additive: five new symbols no served closure holds, and the three unions and two maps gain one member each; no served record serializes differently.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "GSE147927",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "rossiHighresolutionProteinArchitecture2021",
+        "sha256": "6458a5c5c7e4e73a2da7790621273b6bef7853d1d7f03755f50dfe11592be159",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Methods, 'ChExMix locations'",
+        "retrieved": null
+      },
+      "quote": "All experiments for a given protein target were analysed by ChExMix individually. The resulting peak calls for each individual replicate experiment can be found at yeastepigenome.org or the National Center for Biotechnology Information (NCBI) Gene Expression Omnibus (GEO; https://www.ncbi.nlm.nih.gov/geo/).",
+      "note": null
+    },
+    {
+      "value": "ChExMix version: 0.3",
+      "provenance": {
+        "source_uri": "data/GSE147927_family.soft.gz",
+        "citation_key": "rossiHighresolutionProteinArchitecture2021",
+        "sha256": "91643f518d34273b205d384a1806c151fa41304cce4fd816d10e944d385c44c5",
+        "method": "GEO family SOFT file, gunzipped, read as UTF-8 text",
+        "page": "every ^SAMPLE block",
+        "retrieved": "2026-12-05"
+      },
+      "quote": "!Sample_data_processing = peaks were called using ChExMix version: 0.3 with the following setting: q-value (0.01) and the rest of the options as recommended defaults.",
+      "note": null
+    },
+    {
+      "value": "sacCer3",
+      "provenance": {
+        "source_uri": "data/GSE147927_family.soft.gz",
+        "citation_key": "rossiHighresolutionProteinArchitecture2021",
+        "sha256": "91643f518d34273b205d384a1806c151fa41304cce4fd816d10e944d385c44c5",
+        "method": "GEO family SOFT file, gunzipped, read as UTF-8 text",
+        "page": "every ^SAMPLE block",
+        "retrieved": "2026-12-05"
+      },
+      "quote": "!Sample_data_processing = Genome_build: sacCer3",
+      "note": "the paper agrees: 'Sequence reads were aligned to the yeast (sacCer3) genome using bwa-mem (version 0.7.17).'"
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the paper's target-by-feature 'bound' matrix (Supplementary Data 2) as a feature-keyed binary phenotype",
+      "why_rejected": "It is an analysis of replicate-merged peaks against interval definitions the paper chose, not the physical measurement, and it states no strain or sample set per merged column (19 of its 384 targets pool GEO samples made with two antibodies). It is recomputable from the peaks."
+    },
+    {
+      "alternative": "Hold peaks as GenomicSpan on an assembly set",
+      "why_rejected": "GenomicSpan is 1-based and names a deposited assembly set; converting the released 0-based BED columns and choosing the assembly at load time would make the genome gate the record. The released coordinates and build name are stored verbatim."
+    },
+    {
+      "alternative": "Carry binding locations on GenomeArchitecturePhenotype",
+      "why_rejected": "That class holds copy numbers of a registered feature vocabulary; a coordinate list of an immunoprecipitated target is a different quantity with no feature symbol to key on."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/rossi2021.py",
+      "dataset_classes": [
+        "ProteinDnaBindingRossi2021Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "BindingPeak",
+        "ProteinDnaBindingAssay",
+        "ProteinDnaBindingExperiment",
+        "ProteinDnaBindingExperimentReference",
+        "ProteinDnaBindingPhenotype"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

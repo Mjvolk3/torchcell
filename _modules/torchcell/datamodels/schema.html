@@ -6840,6 +6840,21 @@
         <span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="s2">"sourced (quote + sha256) justifications for the stated fields"</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="c1"># --- begin ADDITIVE (Gibney 2013): the temperature of the pre-culture step ---- #</span>
+    <span class="n">temperature</span><span class="p">:</span> <span class="n">Temperature</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">exclude_if</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the temperature the pre-culture step was held at, when it is part "</span>
+        <span class="s2">"of the experimental design and differs from ``Environment.temperature``, which "</span>
+        <span class="s2">"states the treatment's own. Gibney 2013 heat-shocks the same pooled culture at "</span>
+        <span class="s2">"50 C after steady-state growth at 30 C (Dataset S1) or after a further 1 h at "</span>
+        <span class="s2">"37 C (Dataset S2, acquired thermotolerance): the two experiments share medium, "</span>
+        <span class="s2">"treatment temperature and duration and differ ONLY in this value, so without "</span>
+        <span class="s2">"it they are one environment. None when the source states none, and then left "</span>
+        <span class="s2">"out of the dump, so a pre-culture without it serializes exactly as it did "</span>
+        <span class="s2">"before the field existed (the Environment.growth_phase precedent)."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="c1"># --- end ADDITIVE (Gibney 2013) --------------------------------------------- #</span>
 
     <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_preculture</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"PreCulture"</span><span class="p">:</span>
@@ -10542,6 +10557,16 @@
 <span class="sd">    - ``liquid_od_growth``: liquid-culture optical-density growth curve / MIC.</span>
 <span class="sd">    - ``biosensor_readout``: a biosensor / reporter signal (e.g. fluorescence).</span>
 <span class="sd">    - ``other``: a measured assay not covered above (record detail in ``units``).</span>
+<span class="sd">    - ``pooled_survival_barcode``: a pooled library exposed to a LETHAL treatment for a</span>
+<span class="sd">      stated time, the survivors recovered as colonies on a permissive plate, and each</span>
+<span class="sd">      strain's share of the survivors read out by its molecular barcode (Gibney 2013:</span>
+<span class="sd">      1-mL aliquots of the pooled prototrophic deletion collection held at 50 C for 0 to</span>
+<span class="sd">      15 min, plated on YPD, "at least 1 million separate colonies from each time</span>
+<span class="sd">      point", barcodes sequenced). Distinct from</span>
+<span class="sd">      ``pooled_competitive_growth_barcode``: there the strains differ in how fast they</span>
+<span class="sd">      GROW in the treated culture over generations; here nothing grows during the</span>
+<span class="sd">      treatment and the strains differ in how fast they DIE, so the number is a</span>
+<span class="sd">      survival, not a growth, difference.</span>
 <span class="sd">    """</span>
 
     <span class="n">pooled_competitive_growth_barcode</span> <span class="o">=</span> <span class="s2">"pooled_competitive_growth_barcode"</span>
@@ -10550,7 +10575,8 @@
     <span class="n">halo_zone</span> <span class="o">=</span> <span class="s2">"halo_zone"</span>
     <span class="n">liquid_od_growth</span> <span class="o">=</span> <span class="s2">"liquid_od_growth"</span>
     <span class="n">biosensor_readout</span> <span class="o">=</span> <span class="s2">"biosensor_readout"</span>
-    <span class="n">other</span> <span class="o">=</span> <span class="s2">"other"</span></div>
+    <span class="n">other</span> <span class="o">=</span> <span class="s2">"other"</span>
+    <span class="n">pooled_survival_barcode</span> <span class="o">=</span> <span class="s2">"pooled_survival_barcode"</span>  <span class="c1"># Gibney 2013 (additive)</span></div>
 
 
 

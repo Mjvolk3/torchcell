@@ -283,6 +283,16 @@ molecular barcodes (HIP/HOP, Bar-seq).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">liquid_od_growth</span></code>: liquid-culture optical-density growth curve / MIC.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">biosensor_readout</span></code>: a biosensor / reporter signal (e.g. fluorescence).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">other</span></code>: a measured assay not covered above (record detail in <code class="docutils literal notranslate"><span class="pre">units</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pooled_survival_barcode</span></code>: a pooled library exposed to a LETHAL treatment for a
+stated time, the survivors recovered as colonies on a permissive plate, and each
+strain’s share of the survivors read out by its molecular barcode (Gibney 2013:
+1-mL aliquots of the pooled prototrophic deletion collection held at 50 C for 0 to
+15 min, plated on YPD, “at least 1 million separate colonies from each time
+point”, barcodes sequenced). Distinct from
+<code class="docutils literal notranslate"><span class="pre">pooled_competitive_growth_barcode</span></code>: there the strains differ in how fast they
+GROW in the treated culture over generations; here nothing grows during the
+treatment and the strains differ in how fast they DIE, so the number is a
+survival, not a growth, difference.</p></li>
 </ul>
 </dd></dl>
 

@@ -66,6 +66,7 @@ def test_the_addition_family_is_every_subclass_of_the_addition_leaf() -> None:
     assert addition_perturbation_types() == {
         "gene_addition",
         "heterologous_pathway",
+        "rbs_variant_pathway",
         "promoter_driven_gene_integration",
         "variable_promoter_reporter",
     }
@@ -92,7 +93,10 @@ def test_a_family_can_be_derived_from_a_declared_field() -> None:
     assert pathway_member_perturbation_types() == perturbation_types_declaring(
         "pathway_name"
     )
-    assert pathway_member_perturbation_types() == {"heterologous_pathway"}
+    assert pathway_member_perturbation_types() == {
+        "heterologous_pathway",
+        "rbs_variant_pathway",
+    }
     assert site_keyed_perturbation_types() == {"site_variant_call"}
     assert perturbation_types_declaring("a_field_no_leaf_declares") == frozenset()
 

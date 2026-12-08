@@ -265,6 +265,7 @@ def test_the_addition_family_is_every_subclass_of_the_addition_leaf() -> None:
     assert addition_perturbation_types() == {
         "gene_addition",
         "heterologous_pathway",
+        "rbs_variant_pathway",
         "promoter_driven_gene_integration",
         "variable_promoter_reporter",
     }

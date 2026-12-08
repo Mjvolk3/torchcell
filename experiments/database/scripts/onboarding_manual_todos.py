@@ -383,12 +383,18 @@ def cross_check(
         if is_blocked(run) and not entries_by_slug.get(slug):
             nxt = run.next_stage()
             problems.append(f"uncovered: {slug} is blocked at {nxt} and has no entry")
+    # A dataset that passed every stage has a pull request and no manual action; the
+    # landing decision lists it from the pull requests, so it needs no entry.
+    finished_slugs = {r.candidate.slug for r in runs if r.next_stage() is None}
+    finished_dois = {
+        r.candidate.doi.lower() for r in runs if r.next_stage() is None
+    }
     for crow in campaign:
-        if not entries_by_slug.get(crow.slug):
+        if crow.slug not in finished_slugs and not entries_by_slug.get(crow.slug):
             problems.append(f"uncovered: campaign dataset {crow.slug} has no entry")
     dois_with_entries = {e.doi.lower() for e in curated.entries}
     for b in bacteria:
-        if b.doi.lower() not in dois_with_entries:
+        if b.doi.lower() not in dois_with_entries | finished_dois:
             problems.append(
                 f"uncovered: bacterial row {b.row_name!r} ({b.doi}) has no entry"
             )

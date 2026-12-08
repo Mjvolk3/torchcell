@@ -4,7 +4,7 @@
   "date": "2026-12-05",
   "pr": 1460,
   "author_kind": "agent",
-  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "base_commit": "fd9276f82f9b6299bfffceb2f7e5fcae737a318b",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
-      "fingerprint_after": "db4b7d75e88e5a4538abe687664af3ddd88e6a16427a431fc2df17b903bc60d3",
+      "fingerprint_before": "2f59947c54d4266159c4f380b0f35e2a1e54a847709d7b281a8e3b77e960cb26",
+      "fingerprint_after": "bc137742cc5639d8dbccf3800ce305cbef08b462ec837597d025f447c3e11ab4",
       "impact": "stale",
       "reasons": [
         "gained members [\"'subcellular_localization': SubcellularLocalizationExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
-      "fingerprint_after": "e30cfb43e92269e6525df9046fc8c6eb9ff6abf9fb13fa87ef164e3f91141e0d",
+      "fingerprint_before": "3efd8a30731096d2aa2ca3a8ee4971642ce37bd17254586d78f857918a62b1b4",
+      "fingerprint_after": "8e6d2ece0408647595740b47b7984ddbc990e6a470c0c9f8677d42dc91c6bc19",
       "impact": "stale",
       "reasons": [
         "gained members [\"'subcellular_localization': SubcellularLocalizationExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
-      "fingerprint_after": "f0c5a98d7fe721ee9836a7d03bbaad6935258b4b90e38a51f151584b5975d0c1",
+      "fingerprint_before": "51c8e561ef70df47d7a37f4575a3b8a27eaddeae0767fb4f30649620f6989765",
+      "fingerprint_after": "8fb6ad7560c3385c14d4f8d3b15c92f65dec678f177529054b7cecc2571277d1",
       "impact": "stale",
       "reasons": [
         "gained members ['SubcellularLocalizationExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
-      "fingerprint_after": "d629f1e4a26f4d7a77c7bd0ac80a694d5178908ca9a1f0019014758c8636b3bb",
+      "fingerprint_before": "602a7c566bea8acb1ed262a7a87511e5565867d918b5ea048dbdb0f1dc7a1b0a",
+      "fingerprint_after": "0e47a43b6a7baa832a4c820a612d0de9bca10b9d47d0dab45063fe3cba3ef19d",
       "impact": "stale",
       "reasons": [
         "gained members ['SubcellularLocalizationExperiment']"
@@ -65,8 +65,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
-      "fingerprint_after": "df9e4a2004e9cee8fabf0c989d76b9b8bbce9eb706e50da7e2c7198ef630e6dc",
+      "fingerprint_before": "282c25ea7b078fc65552008fe6a329ff969fd21b122383d2c9a578c6c10d9ba1",
+      "fingerprint_after": "d25b0b885c0791ab3afc684069636f483909d5c077f48ad453089e6779dd1ff3",
       "impact": "stale",
       "reasons": [
         "gained members ['SubcellularLocalizationPhenotype']"
@@ -291,6 +291,28 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/scerevisiae/blank2005.py",
+      "dataset_classes": [
+        "FluxBlank2005Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brauer2008.py",
+      "dataset_classes": [
+        "MicroarrayBrauer2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/chong2015.py",
       "dataset_classes": [
         "ProteinAbundanceChong2015Dataset",
@@ -347,6 +369,17 @@
       "served_classes": [
         "EnvChemgenPiotrowski2017Dataset"
       ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yofe2016.py",
+      "dataset_classes": [
+        "GfpAbundanceYofe2016Dataset"
+      ],
+      "served_classes": [],
       "impact": "stale",
       "via": [
         "ExperimentType"

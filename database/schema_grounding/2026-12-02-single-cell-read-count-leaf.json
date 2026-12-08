@@ -1,0 +1,2897 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-wang2022",
+  "schema_change_records": [
+    "2026-12-02-single-cell-read-count-leaf.json"
+  ],
+  "base_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
+  "main_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "36de1f75-3f0e-448f-8425-0f12b2bdbde0"
+  ],
+  "written_at": "2026-12-08T18:25:20+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains SingleCellReadCountPhenotype",
+    "binding ExperimentType changed; gains SingleCellReadCountExperiment",
+    "binding ExperimentReferenceType changed; gains SingleCellReadCountExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains SingleCellReadCountExperiment, single_cell_read_count",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains SingleCellReadCountExperimentReference, single_cell_read_count"
+  ],
+  "symbols": [
+    {
+      "symbol": "SingleCellReadCountPhenotype",
+      "kind": "class",
+      "definition_sha256": "bd53efea8e137efb91868246033f4c4804bce2ac406caffa4b9f4fe5fee2c366",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "FullLengthSingleCellExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5062,
+            "fields": 0.5797,
+            "names": 0.2772,
+            "bases": 1.0,
+            "doc": 0.336
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'read_count'",
+              "neighbor": "str = 'normalized_read_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|different|read_count",
+              "category": "different",
+              "name": "read_count",
+              "new": "dict[str, int]",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-feature raw read counts summed over the n_cells cells; every feature of the released count matrix is a key, zeros inclu..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|log2_normalized_count",
+              "category": "only_new",
+              "name": "log2_normalized_count",
+              "new": "dict[str, float] | None",
+              "neighbor": "",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|same|total_reads",
+              "category": "same",
+              "name": "total_reads",
+              "new": "int | None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|same|spike_in_reads",
+              "category": "same",
+              "name": "spike_in_reads",
+              "new": "int | None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|same|n_genes_detected",
+              "category": "same",
+              "name": "n_genes_detected",
+              "new": "int | None",
+              "neighbor": "int | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE cell this record is, when the record stores that cell's own counts rather than an aggregate: the source's own cell label. It jo..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "neighbor": "Literal['full_length_scrnaseq_read_count'] = 'full_length_scrnaseq_read_count'",
+              "note": "the leaf's one assay tag: read counts per feature (raw, normalized or both) from full-length, plate-based single-cell RNA-seq; a droplet ..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|normalized_read_count",
+              "category": "only_neighbor",
+              "name": "normalized_read_count",
+              "new": "",
+              "neighbor": "dict[str, float] | None",
+              "note": "SortedDict of the release's normalized value per feature, on the scale `normalization` names; every feature of the released file is a key..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|normalization",
+              "category": "only_neighbor",
+              "name": "normalization",
+              "new": "",
+              "neighbor": "ReadCountNormalization",
+              "note": "the normalization (and scale) normalized_read_count carries; `none` exactly when normalized_read_count is a gap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|spike_in_normalized_read_count",
+              "category": "only_neighbor",
+              "name": "spike_in_normalized_read_count",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "SortedDict of the normalized values of the synthetic spike-in features the release carries beside the genes (e.g. ERCC-00002), over the n..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|cell_ids",
+              "category": "only_neighbor",
+              "name": "cell_ids",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the cells' names as the release labels them, in release order; unique"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|FullLengthSingleCellExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "neighbor": "convert_and_validate_read_count, convert_and_validate_counts, _check_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionPhenotype",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3767,
+            "fields": 0.2652,
+            "names": 0.343,
+            "bases": 1.0,
+            "doc": 0.1926
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'read_count'",
+              "neighbor": "str = 'normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|log2_normalized_count",
+              "category": "only_new",
+              "name": "log2_normalized_count",
+              "new": "dict[str, float] | None",
+              "neighbor": "",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|total_reads",
+              "category": "only_new",
+              "name": "total_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|spike_in_reads",
+              "category": "only_new",
+              "name": "spike_in_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|n_genes_detected",
+              "category": "only_new",
+              "name": "n_genes_detected",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE cell this record is, when the record stores that cell's own counts rather than an aggregate: the source's own cell label. It jo..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "neighbor": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "note": "the leaf's one assay tag: yscRNA-seq (plate-sorted single cells, 5' UMI libraries) UMI counts per transcript feature after cell-wise norm..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|normalized_expression",
+              "category": "only_neighbor",
+              "name": "normalized_expression",
+              "new": "",
+              "neighbor": "dict[str, list[float]]",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|cell_ids",
+              "category": "only_neighbor",
+              "name": "cell_ids",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|normalization",
+              "category": "only_neighbor",
+              "name": "normalization",
+              "new": "",
+              "neighbor": "Literal['deseq2_median_ratio_size_factor']",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "neighbor": "convert_and_validate_expression, _check_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3763,
+            "fields": 0.1805,
+            "names": 0.4231,
+            "bases": 1.0,
+            "doc": 0.2295
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'read_count'",
+              "neighbor": "str = 'umi_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_new|log2_normalized_count",
+              "category": "only_new",
+              "name": "log2_normalized_count",
+              "new": "dict[str, float] | None",
+              "neighbor": "",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_new|total_reads",
+              "category": "only_new",
+              "name": "total_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_new|spike_in_reads",
+              "category": "only_new",
+              "name": "spike_in_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_new|n_genes_detected",
+              "category": "only_new",
+              "name": "n_genes_detected",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE cell this record is, when the record stores that cell's own counts rather than an aggregate: the source's own cell label. It jo..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "neighbor": "Literal['scrnaseq_umi_count'] = 'scrnaseq_umi_count'",
+              "note": "the leaf's one assay tag: 10x Chromium 3' single-cell RNA-seq UMI counts per feature; a non-10x platform is a sibling leaf, not another tag"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_neighbor|umi_count",
+              "category": "only_neighbor",
+              "name": "umi_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-gene UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a ke..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_neighbor|marker_umi_count",
+              "category": "only_neighbor",
+              "name": "marker_umi_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of summed UMI counts of the cassette marker transcripts the release counts beside the genes (e.g. KANMX, NATMX); every marker ..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_neighbor|total_umis",
+              "category": "only_neighbor",
+              "name": "total_umis",
+              "new": "",
+              "neighbor": "int",
+              "note": "UMI total over every feature the source counted in the cells (genes inside and outside the stored universe, and markers); the size factor..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_neighbor|n_features",
+              "category": "only_neighbor",
+              "name": "n_features",
+              "new": "",
+              "neighbor": "int",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_neighbor|feature_universe_sha256",
+              "category": "only_neighbor",
+              "name": "feature_universe_sha256",
+              "new": "",
+              "neighbor": "str",
+              "note": "sha256 of the sorted feature ids of that universe, newline-joined"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_cycle_stage_counts",
+              "category": "only_neighbor",
+              "name": "cell_cycle_stage_counts",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "cells per source cell-cycle stage label; sums to n_cells. None only with a ProvenanceGap, for a source that labels no stage (required, so..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_neighbor|library_cell_counts",
+              "category": "only_neighbor",
+              "name": "library_cell_counts",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "cells per sequencing library (the source's batch); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_barcodes",
+              "category": "only_neighbor",
+              "name": "cell_barcodes",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the summed cells' droplet barcodes as released, in release row order; unique within a library"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_libraries",
+              "category": "only_neighbor",
+              "name": "cell_libraries",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "each summed cell's sequencing library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_total_umis",
+              "category": "only_neighbor",
+              "name": "cell_total_umis",
+              "new": "",
+              "neighbor": "list[int]",
+              "note": "per-cell UMI totals over every feature the source counted, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "neighbor": "convert_and_validate_umi_count, convert_marker_count, _check_totals",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3018,
+            "fields": 0.2887,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.203
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'read_count'",
+              "neighbor": "str = 'expression_tpm'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|only_new|log2_normalized_count",
+              "category": "only_new",
+              "name": "log2_normalized_count",
+              "new": "dict[str, float] | None",
+              "neighbor": "",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|only_new|total_reads",
+              "category": "only_new",
+              "name": "total_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|only_new|spike_in_reads",
+              "category": "only_new",
+              "name": "spike_in_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|only_new|n_genes_detected",
+              "category": "only_new",
+              "name": "n_genes_detected",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "neighbor": "str = 'rnaseq_tpm'",
+              "note": "assay/normalization tag, e.g. 'rnaseq_tpm' (batch-normalized TPM)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+              "category": "only_neighbor",
+              "name": "expression_tpm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene absolute expression in transcripts per million (TPM). Non-negative. A gene absent from the isolate's genome is omi..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_count",
+              "category": "only_neighbor",
+              "name": "expression_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-gene raw mapped-read counts; same keys as expression_tpm. None ONLY with a ProvenanceGap on 'expression_count' (a relea..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|only_neighbor|n_mapped_reads",
+              "category": "only_neighbor",
+              "name": "n_mapped_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "Total clean mapped reads for the isolate (per-sample QC; Caudal kept isolates with >= 1e6 mapped reads). Per-isolate scalar, not per-gene."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "neighbor": "convert_and_validate_tpm, convert_and_validate_count, validate_matching_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqLogExpressionPhenotype",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2902,
+            "fields": 0.308,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1298
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'read_count'",
+              "neighbor": "str = 'expression_log2'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|log2_normalized_count",
+              "category": "only_new",
+              "name": "log2_normalized_count",
+              "new": "dict[str, float] | None",
+              "neighbor": "",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|total_reads",
+              "category": "only_new",
+              "name": "total_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|spike_in_reads",
+              "category": "only_new",
+              "name": "spike_in_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_genes_detected",
+              "category": "only_new",
+              "name": "n_genes_detected",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "neighbor": "str",
+              "note": "the normalization chain, e.g. 'rnaseq_deseq2_rlog_combat_gene_length_log2'"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|expression_log2",
+              "category": "only_neighbor",
+              "name": "expression_log2",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene id as released -> normalized log2 expression in this sample"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RNASeqLogExpressionPhenotype@#1303|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "neighbor": "_check_expression",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeProfilingTranslationPhenotype",
+          "origin": "#1389",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2735,
+            "fields": 0.2583,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1325
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'read_count'",
+              "neighbor": "str = 'ribosome_footprint_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|log2_normalized_count",
+              "category": "only_new",
+              "name": "log2_normalized_count",
+              "new": "dict[str, float] | None",
+              "neighbor": "",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|total_reads",
+              "category": "only_new",
+              "name": "total_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|spike_in_reads",
+              "category": "only_new",
+              "name": "spike_in_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_new|n_genes_detected",
+              "category": "only_new",
+              "name": "n_genes_detected",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "neighbor": "str",
+              "note": "the assay and the count normalization the release applies, e.g. 'ribosome_profiling_allele_specific_downsampled_read_count'"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_neighbor|ribosome_footprint_count",
+              "category": "only_neighbor",
+              "name": "ribosome_footprint_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "released gene identifier -> ribosome-protected-fragment read count over the ORF; non-negative integer"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|only_neighbor|mrna_count",
+              "category": "only_neighbor",
+              "name": "mrna_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "released gene identifier -> read count of the matched mRNA library from the same lysate; same keys as ribosome_footprint_count. None ONLY..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|RibosomeProfilingTranslationPhenotype@#1389|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "neighbor": "validate_counts",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2734,
+            "fields": 0.2737,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1105
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'read_count'",
+              "neighbor": "str = 'expression_log2_ratio'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'dispersion'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|only_new|log2_normalized_count",
+              "category": "only_new",
+              "name": "log2_normalized_count",
+              "new": "dict[str, float] | None",
+              "neighbor": "",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|different|n_cells",
+              "category": "different",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int | None = None",
+              "note": "number of assigned single cells the pseudobulk logFC was estimated from (source column ``cell_number``); a per-genotype confidence weight..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|only_new|total_reads",
+              "category": "only_new",
+              "name": "total_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|only_new|spike_in_reads",
+              "category": "only_new",
+              "name": "spike_in_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|only_new|n_genes_detected",
+              "category": "only_new",
+              "name": "n_genes_detected",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE cell this record is, when the record stores that cell's own counts rather than an aggregate: the source's own cell label. It jo..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "neighbor": "str = 'pseudobulk_scrnaseq_log2fc'",
+              "note": "assay/normalization tag: single-cell RNA-seq collapsed to pseudobulk, log2 fold-change vs same-condition WT (Wilcoxon DE on SCTransform l..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|only_neighbor|expression_log2_ratio",
+              "category": "only_neighbor",
+              "name": "expression_log2_ratio",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene pseudobulk log2 fold-change vs the WT profiled in the SAME condition (log2(genotype/WT); positive = up-, negative ..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|only_neighbor|dispersion",
+              "category": "only_neighbor",
+              "name": "dispersion",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "per-genotype transcriptional heterogeneity: the standard deviation of the scaled (WT-z-scored) SVD leverage score across the genotype's c..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|PseudobulkExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "neighbor": "convert_and_validate_log2_ratio, validate_dispersion, validate_n_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundancePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2664,
+            "fields": 0.2444,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1234
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'read_count'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'protein_abundance_se'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|only_new|log2_normalized_count",
+              "category": "only_new",
+              "name": "log2_normalized_count",
+              "new": "dict[str, float] | None",
+              "neighbor": "",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|only_new|total_reads",
+              "category": "only_new",
+              "name": "total_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|only_new|spike_in_reads",
+              "category": "only_new",
+              "name": "spike_in_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|only_new|n_genes_detected",
+              "category": "only_new",
+              "name": "n_genes_detected",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "neighbor": "str",
+              "note": "what the level is, e.g. 'swath_ms_label_free_log_signal_sva'"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance",
+              "category": "only_neighbor",
+              "name": "protein_abundance",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "protein systematic ORF -> abundance (batch-corrected label-free signal)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance_se",
+              "category": "only_neighbor",
+              "name": "protein_abundance_se",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein ORF -> standard error across replicates"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "protein ORF -> number of independent samples/replicates"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|ProteinAbundancePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "neighbor": "validate_protein_abundance",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionExperimentReference",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0921,
+            "fields": 0.0,
+            "names": 0.343,
+            "bases": 0.0,
+            "doc": 0.0255
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'read_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|log2_normalized_count",
+              "category": "only_new",
+              "name": "log2_normalized_count",
+              "new": "dict[str, float] | None",
+              "neighbor": "",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|total_reads",
+              "category": "only_new",
+              "name": "total_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|spike_in_reads",
+              "category": "only_new",
+              "name": "spike_in_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|n_genes_detected",
+              "category": "only_new",
+              "name": "n_genes_detected",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE cell this record is, when the record stores that cell's own counts rather than an aggregate: the source's own cell label. It jo..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "neighbor": "",
+              "note": "the leaf's one assay tag: full-length (non-UMI) single-cell RNA-seq read counts per feature; a UMI platform is a sibling leaf"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'single_cell_normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "SingleCellNormalizedExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperimentReference@#1293|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionExperiment",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0909,
+            "fields": 0.0,
+            "names": 0.343,
+            "bases": 0.0,
+            "doc": 0.0207
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'read_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|read_count",
+              "category": "only_new",
+              "name": "read_count",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|log2_normalized_count",
+              "category": "only_new",
+              "name": "log2_normalized_count",
+              "new": "dict[str, float] | None",
+              "neighbor": "",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|total_reads",
+              "category": "only_new",
+              "name": "total_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|spike_in_reads",
+              "category": "only_new",
+              "name": "spike_in_reads",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|n_genes_detected",
+              "category": "only_new",
+              "name": "n_genes_detected",
+              "new": "int | None",
+              "neighbor": "",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE cell this record is, when the record stores that cell's own counts rather than an aggregate: the source's own cell label. It jo..."
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "neighbor": "",
+              "note": "the leaf's one assay tag: full-length (non-UMI) single-cell RNA-seq read counts per feature; a UMI platform is a sibling leaf"
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'single_cell_normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "SingleCellNormalizedExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountPhenotype|SingleCellNormalizedExpressionExperiment@#1293|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SingleCellReadCountPhenotype",
+        "decision": "reuse_existing",
+        "target": "FullLengthSingleCellExpressionPhenotype",
+        "change": null,
+        "justification": "Same technology and same released quantity (principle 9): reads per feature of a full-length, non-UMI, one-library-per-cell scRNA-seq library. The existing leaf's docstring names Smart-seq2 in Wang 2022, and the owner ruling of 2026-12-07 in its header says this platform has ONE leaf. Every new field maps: read_count -> read_count (a value); log2_normalized_count -> normalized_read_count with normalization = deseq2_median_ratio_size_factor_log2p1 (member already present for Wang 2022; log2(x+1) is non-negative so the validator holds); replicate_id -> cell_ids (one label for a single cell, the summed cells' labels for the reference aggregate); n_cells, total_reads, spike_in_reads, n_genes_detected are identical fields. A second tag 'scrnaseq_read_count' beside 'full_length_scrnaseq_read_count' would be two classes asserting one fact (principle 5).",
+        "difference_rows": [],
+        "also_read": [
+          "ReadCountNormalization",
+          "SingleCellExpressionPhenotype",
+          "RNASeqExpressionPhenotype",
+          "PseudobulkExpressionPhenotype",
+          "Phenotype",
+          "CultureEnvironment",
+          "PseudobulkUmiCountExperiment",
+          "PseudobulkUmiCountExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SingleCellReadCountExperimentReference",
+      "kind": "class",
+      "definition_sha256": "9cb4541fb2d9e04f80a0bd0e72d532513d2fb7b4a0014330e74d2fd0d007fe5d",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SingleCellNormalizedExpressionExperimentReference",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4144,
+            "fields": 0.2156,
+            "names": 0.343,
+            "bases": 1.0,
+            "doc": 0.4126
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'single_cell_normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "SingleCellNormalizedExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3276,
+            "fields": 0.2192,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.4037
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperimentReference|SegregantExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'segregant_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SegregantExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SegregantExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SegregantExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SegregantExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.325,
+            "fields": 0.1148,
+            "names": 0.2772,
+            "bases": 1.0,
+            "doc": 0.2622
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperimentReference|different|genome_reference",
+              "category": "different",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperimentReference|different|environment_reference",
+              "category": "different",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3245,
+            "fields": 0.2156,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.3963
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperimentReference|PseudobulkExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'pseudobulk_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|PseudobulkExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|PseudobulkExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|PseudobulkExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|PseudobulkExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "PseudobulkExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledBarcodeMpraExperimentReference",
+          "origin": "#1440",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2972,
+            "fields": 0.2156,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.287
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperimentReference|PooledBarcodeMpraExperimentReference@#1440|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'pooled_barcode_mpra'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|PooledBarcodeMpraExperimentReference@#1440|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|PooledBarcodeMpraExperimentReference@#1440|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|PooledBarcodeMpraExperimentReference@#1440|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|PooledBarcodeMpraExperimentReference@#1440|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "PooledBarcodeMpraPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MorphologyExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2955,
+            "fields": 0.2156,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.28
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperimentReference|MorphologyExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'morphology'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|MorphologyExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|MorphologyExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|MorphologyExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|MorphologyExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "MorphologyPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FitnessExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2905,
+            "fields": 0.2156,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2603
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperimentReference|FitnessExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'fitness'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FitnessExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FitnessExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FitnessExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FitnessExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "FitnessPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2825,
+            "fields": 0.2156,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2282
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperimentReference|ProteinLocalizationExperimentReference@#1471|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|ProteinLocalizationExperimentReference@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|ProteinLocalizationExperimentReference@#1471|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|ProteinLocalizationExperimentReference@#1471|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|ProteinLocalizationExperimentReference@#1471|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1715,
+            "fields": 0.0,
+            "names": 0.2772,
+            "bases": 0.0,
+            "doc": 0.4089
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|FullLengthSingleCellExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionExperiment",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.124,
+            "fields": 0.0,
+            "names": 0.343,
+            "bases": 0.0,
+            "doc": 0.153
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperiment@#1293|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperiment@#1293|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperiment@#1293|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperiment@#1293|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperiment@#1293|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperiment@#1293|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'single_cell_normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperiment@#1293|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperiment@#1293|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperiment@#1293|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "SingleCellNormalizedExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperimentReference|SingleCellNormalizedExpressionExperiment@#1293|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SingleCellReadCountExperimentReference",
+        "decision": "reuse_existing",
+        "target": "FullLengthSingleCellExpressionExperimentReference",
+        "change": null,
+        "justification": "Follows the phenotype leaf: the existing reference class holds FullLengthSingleCellExpressionPhenotype and states the strain background on a StrainReferenceGenome and the culture on a CultureEnvironment, whose extra slots are optional and gappable, so Wang 2022's reference fits without weakening anything.",
+        "difference_rows": [],
+        "also_read": [
+          "CultureEnvironment",
+          "PseudobulkUmiCountExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SingleCellReadCountExperiment",
+      "kind": "class",
+      "definition_sha256": "7c2132155bc9cf1a64c186b527ff96bd4a2dc91eda89486fb383d7847f1cfe8a",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.467,
+            "fields": 0.1238,
+            "names": 0.2772,
+            "bases": 1.0,
+            "doc": 0.8174
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperiment|different|environment",
+              "category": "different",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionExperiment",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3297,
+            "fields": 0.165,
+            "names": 0.343,
+            "bases": 1.0,
+            "doc": 0.1448
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperiment@#1293|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'single_cell_normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperiment@#1293|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperiment@#1293|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperiment@#1293|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperiment@#1293|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "SingleCellNormalizedExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkUmiCountExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2798,
+            "fields": 0.125,
+            "names": 0.1487,
+            "bases": 1.0,
+            "doc": 0.1954
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperiment|PseudobulkUmiCountExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'pseudobulk_umi_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|PseudobulkUmiCountExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|PseudobulkUmiCountExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|PseudobulkUmiCountExperiment|different|environment",
+              "category": "different",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|PseudobulkUmiCountExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2522,
+            "fields": 0.165,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1777
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperiment|PseudobulkExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'pseudobulk_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|PseudobulkExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|PseudobulkExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|PseudobulkExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|PseudobulkExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "PseudobulkExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "DropSeqExpressionExperiment",
+          "origin": "#1296",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2482,
+            "fields": 0.1503,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1826
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperiment|DropSeqExpressionExperiment@#1296|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'dropseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|DropSeqExpressionExperiment@#1296|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|DropSeqExpressionExperiment@#1296|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|DropSeqExpressionExperiment@#1296|different|environment",
+              "category": "different",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|DropSeqExpressionExperiment@#1296|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "DropSeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2424,
+            "fields": 0.1671,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1355
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperiment|RNASeqExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|RNASeqExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|RNASeqExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|RNASeqExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|RNASeqExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.242,
+            "fields": 0.165,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1369
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperiment|RNASeqRPKMExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'rnaseq_rpkm_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|RNASeqRPKMExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|RNASeqRPKMExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|RNASeqRPKMExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|RNASeqRPKMExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "RNASeqRPKMExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqLogExpressionExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2355,
+            "fields": 0.1565,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1231
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "str = 'segregant_rnaseq_log_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "RNASeqLogExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1257,
+            "fields": 0.0,
+            "names": 0.2772,
+            "bases": 0.0,
+            "doc": 0.2255
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|FullLengthSingleCellExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionExperimentReference",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1192,
+            "fields": 0.0,
+            "names": 0.343,
+            "bases": 0.0,
+            "doc": 0.1339
+          },
+          "rows": [
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_read_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperimentReference@#1293|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperimentReference@#1293|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "SingleCellReadCountPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperimentReference@#1293|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'single_cell_normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperimentReference@#1293|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperimentReference@#1293|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperimentReference@#1293|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "SingleCellNormalizedExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellReadCountExperiment|SingleCellNormalizedExpressionExperimentReference@#1293|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SingleCellReadCountExperiment",
+        "decision": "reuse_existing",
+        "target": "FullLengthSingleCellExpressionExperiment",
+        "change": null,
+        "justification": "Follows the phenotype leaf: the existing experiment class is 'read counts of one cell in one culture' on the same leaf; its genotype annotation accepts a single Genotype and its CultureEnvironment adds only optional, gappable slots to Environment.",
+        "difference_rows": [],
+        "also_read": [
+          "CultureEnvironment",
+          "PseudobulkUmiCountExperiment"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

@@ -6,8 +6,9 @@
 G2 covers the plan's four outcomes on MG1655 and W3110 (readable; W3110 since #910), a
 set no genome class reads (resolvable, not ingestible: W3110 with its genome class taken
 out of the readable sets, and BL21(DE3), deposited 2026-12-07 with no genome class), a
-named host with no set (BL21 other than BL21(DE3), provisionable), an unnamed host, and a
-Bloom 2019-shaped mosaic. G3 reads a concatenated-archive fixture. G4-value runs on a
+named host with no set (REL606, provisionable), an unnamed host, and a
+Bloom 2019-shaped mosaic. Every BL21-family name resolves to the BL21(DE3) reference and
+records what the source wrote, which is the perturbation-on-reference model. G3 reads a concatenated-archive fixture. G4-value runs on a
 Thompson-shaped fixture (one released column, the right sample and a wrong one).
 """
 
@@ -255,27 +256,41 @@ def test_hosts_named_yeast_and_unknown_organism() -> None:
 
 
 @pytest.mark.parametrize(
-    ("text", "expected"),
+    ("text", "written", "edits"),
     [
-        ("BL21(DE3) fermentation", ("BL21(DE3)",)),
-        ("BL21 (DE3) fermentation", ("BL21(DE3)",)),
-        ("a BL21-DE3 library", ("BL21(DE3)",)),
-        ("BL21 production", ("BL21",)),
-        ("BL21-trxB(DE3) and origami(DE3)", ("BL21",)),
-        ("BL21 Star (DE3) host", ("BL21",)),
-        ("BL21star(DE3) host", ()),
+        ("BL21(DE3) fermentation", "BL21(DE3)", False),
+        ("BL21 (DE3) fermentation", "BL21 (DE3)", False),
+        ("a BL21-DE3 library", "BL21-DE3", False),
+        ("BL21 production", "BL21", True),
+        ("BL21-trxB(DE3) and origami(DE3)", "BL21-trxB(DE3)", True),
+        ("BL21 Star (DE3) host", "BL21 Star (DE3)", True),
+        ("BL21star(DE3) host", "BL21star(DE3)", True),
+        ("BL21(DE3)pLysS cells", "BL21(DE3)pLysS", True),
+        ("the BL21DE3C43 electroporation", "BL21DE3C43", True),
+        ("C41(DE3) cultures", "C41(DE3)", True),
+        ("E. coli BL21 Dub-seq library", "BL21", True),
     ],
 )
-def test_hosts_named_bl21_de3_only_as_written(
-    text: str, expected: tuple[str, ...]
+def test_hosts_named_every_bl21_name_is_the_de3_reference_plus_edits(
+    text: str, written: str, edits: bool
 ) -> None:
-    """Only BL21(DE3) as such takes the BL21(DE3) token; a derivative stays on BL21
-    (no set) or matches no token, and is never mapped onto the BL21(DE3) assembly.
+    """Every BL21-family name resolves to the one BL21(DE3) reference, and the gate
+    records the name the source wrote.
+
+    A paper's strain name is an annotation, not a strain definition, so the token does
+    not enumerate derivatives: ``BL21star(DE3)``, ``BL21(DE3)pLysS``, ``BL21DE3C43``
+    and ``C41(DE3)`` all resolve to the Jeong 2009 assembly with
+    ``edits_on_reference`` set, and only the reference's own spellings clear it. The
+    two-token arrangement this replaced left three of these names matching no token at
+    all, which dropped them from the gate silently.
     """
     row = bacteria_row(
         why=text, seq_basis="reference-only", citation="c", genotypes="g"
     )
-    assert gates.hosts_named(row) == expected
+    assert gates.hosts_named(row) == ("BL21(DE3)",)
+    token = next(h for h in gates.HOSTS if h.name == "BL21(DE3)")
+    assert gates.written_name(token, text) == written
+    assert gates.is_reference_name(token, written) is not edits
 
 
 @pytest.fixture
@@ -300,7 +315,6 @@ def tier(tmp_path: Path) -> Path:
     [
         ("MG1655 screen", "pass", None, "resolvable_readable"),
         ("W3110 screen", "pass", None, "resolvable_readable"),
-        ("BL21 production", "blocked", "provision", "absent_provisionable"),
         ("REL606 lines", "blocked", "provision", "absent_provisionable"),
         ("no strain at all", "fail", None, "absent_unnamed"),
     ],
@@ -369,30 +383,59 @@ def test_g2_bl21_de3_resolves_to_its_deposit_but_no_genome_class_reads_it(
     )
 
 
+def test_g2_a_written_derivative_resolves_and_is_reported_as_edits(tier: Path) -> None:
+    """A row writing BL21star(DE3) resolves to the reference and says so in the reason.
+
+    Jones 2015's ePathOptimize strain is BL21 Star, whose difference from BL21(DE3) is
+    the rne131 allele. The gate places the material (the reference) and keeps the
+    paper's label; stating rne131 as an allele is the loader's job.
+    """
+    row = bacteria_row(
+        why="BL21star(DE3) ePathOptimize libraries",
+        seq_basis="reference-only",
+        citation="c",
+    )
+    run = gates.evaluate_g2(row, str(tier), source_kind="primary")
+    host = run.record.hosts[0]
+    assert (host.name, host.written_as, host.edits_on_reference) == (
+        "BL21(DE3)",
+        "BL21star(DE3)",
+        True,
+    )
+    assert run.result.reason == (
+        "assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves but no genome "
+        "class reads it; the source writes 'BL21star(DE3)', which is that reference "
+        "plus the edits the loader states"
+    )
+
+
 @pytest.mark.parametrize(
-    ("stated", "name", "assembly_set", "g2"),
+    ("stated", "written", "edits"),
     [
-        ("BL21(DE3)", "BL21(DE3)", ECOLI_B_BL21_DE3, "resolvable_not_ingestible"),
-        ("bl21 (de3)", "BL21(DE3)", ECOLI_B_BL21_DE3, "resolvable_not_ingestible"),
-        ("BL21star(DE3)", "BL21star(DE3)", None, "absent_provisionable"),
-        ("BL21 Star (DE3)", "BL21", None, "absent_provisionable"),
+        ("BL21(DE3)", "BL21(DE3)", False),
+        ("bl21 (de3)", "bl21 (de3)", False),
+        ("BL21star(DE3)", "BL21star(DE3)", True),
+        ("BL21 Star (DE3)", "BL21 Star (DE3)", True),
+        ("BL21(DE3)pLysS", "BL21(DE3)pLysS", True),
     ],
 )
 def test_g2_a_stated_bl21_host(
-    tier: Path, stated: str, name: str, assembly_set: str | None, g2: str
+    tier: Path, stated: str, written: str, edits: bool
 ) -> None:
-    """A stated BL21(DE3) resolves to its set whatever the case; BL21 Star, a
-    derivative, is not mapped onto it and stays blocked under its own name or the
-    bare BL21 token until the owner rules on the strain.
+    """A stated BL21-family name resolves to the reference whatever its spelling.
+
+    The case-insensitive match is what makes ``bl21 (de3)`` the reference itself; a
+    derivative resolves to the same bytes and is marked as edits on them.
     """
     row = bacteria_row(why="a production host", seq_basis="reference-only")
     run = gates.evaluate_g2(
         row, str(tier), source_kind="primary", stated_hosts=(stated,)
     )
-    assert run.record.outcome == g2
-    assert [(h.name, h.assembly_set) for h in run.record.hosts] == [
-        (name, assembly_set)
-    ]
+    assert run.record.outcome == "resolvable_not_ingestible"
+    assert [
+        (h.name, h.assembly_set, h.written_as, h.edits_on_reference)
+        for h in run.record.hosts
+    ] == [("BL21(DE3)", ECOLI_B_BL21_DE3, written, edits)]
 
 
 def test_g2_a_set_with_sequence_but_no_annotation_goes_to_the_backlog(

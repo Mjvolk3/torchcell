@@ -217,12 +217,15 @@ def test_model_entries_move_to_their_place_and_are_pinned(main: dict[str, str]) 
     out = r.registered(A, main, head, ROOT)
     keys = _family_keys(out[r.RUNNERS], "PROTEIN_DATASETS")
     served = _family_keys(main[r.RUNNERS], "PROTEIN_DATASETS")
-    # The tail after the last descent starts at proteome_messner2021; the new key sorts
-    # before it, so it moves up from the end where it was written. The position is
-    # recomputed from the served keys, so a dataset added to the tail does not move it.
+    # The new key sorts inside the tail after the last descent, before its last served
+    # key, so it moves up from the end where it was written. The position is recomputed
+    # from the served keys, so a dataset added to the tail does not move it; the check
+    # names the sorted neighbors rather than one served key (Martin-Perez 2017's
+    # proteome_martinperez2017 now sorts between the new key and proteome_messner2021).
     tail = max(i for i in range(1, len(served)) if served[i - 1] > served[i])
     at = tail + bisect_right(served[tail:], "proteome_fakea2099")
-    assert served[at] == "proteome_messner2021"
+    assert at < len(served) and "proteome_fakea2099" < served[at]
+    assert at == tail or served[at - 1] < "proteome_fakea2099"
     assert keys == served[:at] + ["proteome_fakea2099"] + served[at:]
     oracles = r.locate(r.TARGETS[r.TEST_RUNNERS], out[r.TEST_RUNNERS])
     assert ('"proteome_fakea2099": 42,') in [

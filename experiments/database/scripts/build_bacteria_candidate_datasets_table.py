@@ -1931,7 +1931,7 @@ CANDIDATES: list[Candidate] = [
         "a retrospective reanalysis of that dataset and generated no new "
         "neurosporene strains, so the primary citation is Farasat 2014.",
         accession="https://doi.org/10.15252/msb.20134955 (supplementary datasets; 646 characterized genetic variants across six hosts)",
-        accession_confirmed=False,
+        accession_confirmed=True,
         status="candidate",
         confidence="sourced",
         analog=Analog(

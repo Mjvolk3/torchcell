@@ -1062,6 +1062,18 @@ class FurfuralToleranceXiao2014Dataset(ExperimentDataset):
 DATASET_SLUG = "furfural_tolerance_xiao2014"
 
 
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """The environment-response family's L0-L4 gate for this store.
+
+    What ``build_dataset_lmdb --verify`` calls; the registry entry declares the
+    absolute readout and the unperturbed control rows.
+    """
+    from torchcell.verification.runners import verify_environment_response_entry
+
+    root = data_root or os.environ["DATA_ROOT"]
+    return verify_environment_response_entry(DATASET_SLUG, root)
+
+
 def main() -> None:
     """Build/load the dataset for interactive debugging."""
     from dotenv import load_dotenv

@@ -218,6 +218,8 @@
 <span class="n">_SMITH2006_SHA</span> <span class="o">=</span> <span class="s2">"eb5ab21b842365e2138528bbce936bd68134dd97ee99eb9a58502c25ca2948c6"</span>
 <span class="n">_LIAN2019</span> <span class="o">=</span> <span class="s2">"lianMultifunctionalGenomewideCRISPR2019"</span>
 <span class="n">_LIAN2019_SHA</span> <span class="o">=</span> <span class="s2">"63fe2b7101fc48feb297f9e34b83d108b74f03f28bbc280e08c7219bc975086c"</span>
+<span class="n">_DONG2021</span> <span class="o">=</span> <span class="s2">"dongIdentificationNovelMetabolic2021"</span>
+<span class="n">_DONG2021_SHA</span> <span class="o">=</span> <span class="s2">"7c9e1e6edd346707e23a81b9900cd0947a3c124ed4c5d7e8f1e39eb34702cd1c"</span>
 <span class="n">_MORMINO2022</span> <span class="o">=</span> <span class="s2">"morminoIdentificationAceticAcid2022"</span>
 <span class="n">_MORMINO2022_SHA</span> <span class="o">=</span> <span class="s2">"f5d38e486148527bfba9dc9e40a9eb06ba051766aeca3e8ff67663551bf043c3"</span>
 <span class="n">_MOTA2024</span> <span class="o">=</span> <span class="s2">"motaSharedMoreSpecific2024"</span>
@@ -1423,6 +1425,98 @@
     <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_lian_sv</span><span class="p">(</span><span class="s2">"SED-URA with G418 selection"</span><span class="p">)],</span>
 <span class="p">)</span>
 <span class="sd">"""SED-URA with the kanMX selection agent added."""</span>
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># Dong 2021 SAM screening medium. One Methods sentence gives the whole recipe,</span>
+<span class="c1"># G418 included. It is the SED family of the same lab as Lian 2019, dropped out</span>
+<span class="c1"># for METHIONINE as well as uracil (the SAM biosensor responds to methionine) and</span>
+<span class="c1"># carrying 0.079% CSM-MET-URA rather than Lian's 0.077% CSM-URA, so it is its own</span>
+<span class="c1"># medium object and not a derivative of SED_URA_G418.</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="n">_DONG_MEDIA_QUOTE</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"SAM screening medium (SED-MET-URA/G418) consisted of $0 . 1 7 </span><span class="se">\\</span><span class="s2">%$ yeast "</span>
+    <span class="s2">"nitrogen base, $0 . 1 </span><span class="se">\\</span><span class="s2">%$ monosodium glutamate, and $0 . 0 7 9 </span><span class="se">\\</span><span class="s2">%$ CSM-MET-URA "</span>
+    <span class="s2">"(MP Biomedicals, Solon, OH), $2 </span><span class="se">\\</span><span class="s2">%$ glucose, and $2 0 0 ~ </span><span class="se">\\</span><span class="s2">mu </span><span class="se">\\</span><span class="s2">mathrm { g / m "</span>
+    <span class="s2">"L }$ G418."</span>
+<span class="p">)</span>
+
+<span class="n">_MET</span> <span class="o">=</span> <span class="n">resolved_compound</span><span class="p">(</span><span class="s2">"L-methionine"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dong_sv</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">note</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SourcedValue</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_sv</span><span class="p">(</span>
+        <span class="n">value</span><span class="p">,</span>
+        <span class="n">_DONG_MEDIA_QUOTE</span><span class="p">,</span>
+        <span class="n">ck</span><span class="o">=</span><span class="n">_DONG2021</span><span class="p">,</span>
+        <span class="n">sha</span><span class="o">=</span><span class="n">_DONG2021_SHA</span><span class="p">,</span>
+        <span class="n">uri</span><span class="o">=</span><span class="s2">"paper.md"</span><span class="p">,</span>
+        <span class="n">note</span><span class="o">=</span><span class="n">note</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="n">SED_MET_URA</span> <span class="o">=</span> <span class="n">Media</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"SED-MET-URA (YNB + monosodium glutamate + CSM-MET-URA + 2</span><span class="si">% g</span><span class="s2">lucose)"</span><span class="p">,</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">"liquid"</span><span class="p">,</span>
+    <span class="n">is_synthetic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">base_medium</span><span class="o">=</span><span class="s2">"SED_MET_URA"</span><span class="p">,</span>
+    <span class="n">components</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">_mixture</span><span class="p">(</span>
+            <span class="s2">"yeast nitrogen base (w/o amino acids)"</span><span class="p">,</span>
+            <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">other</span><span class="p">,</span>
+            <span class="n">_DEFERRED</span><span class="p">,</span>
+            <span class="n">concentration</span><span class="o">=</span><span class="n">_c</span><span class="p">(</span><span class="mf">0.17</span><span class="p">,</span> <span class="n">_PCT</span><span class="p">),</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_dong_sv</span><span class="p">(</span><span class="s2">"0.17%"</span><span class="p">)],</span>
+            <span class="n">note</span><span class="o">=</span><span class="s2">"0.17% w/v is 1.7 g/L, the same amount as Lian 2019's SED-URA line; "</span>
+            <span class="s2">"the paper does not state whether the YNB is also ammonium-sulfate free, "</span>
+            <span class="s2">"so this medium is its own base rather than a derivative of SD_MSG"</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">_defined</span><span class="p">(</span>
+            <span class="s2">"monosodium L-glutamate"</span><span class="p">,</span>
+            <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">nitrogen_source</span><span class="p">,</span>
+            <span class="n">concentration</span><span class="o">=</span><span class="n">_c</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">_PCT</span><span class="p">),</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_dong_sv</span><span class="p">(</span><span class="s2">"0.1% monosodium glutamate"</span><span class="p">)],</span>
+        <span class="p">),</span>
+        <span class="n">_mixture</span><span class="p">(</span>
+            <span class="s2">"CSM-MET-URA (complete supplement mixture minus methionine and uracil)"</span><span class="p">,</span>
+            <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">amino_acid</span><span class="p">,</span>
+            <span class="n">_DEFERRED</span><span class="p">,</span>
+            <span class="n">concentration</span><span class="o">=</span><span class="n">_c</span><span class="p">(</span><span class="mf">0.079</span><span class="p">,</span> <span class="n">_PCT</span><span class="p">),</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_dong_sv</span><span class="p">(</span><span class="s2">"0.079% CSM-MET-URA"</span><span class="p">)],</span>
+            <span class="n">note</span><span class="o">=</span><span class="s2">"commercial drop-out powder (MP Biomedicals); expand from the "</span>
+            <span class="s2">"vendor's CSM spec"</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">_defined</span><span class="p">(</span>
+            <span class="s2">"D-glucose"</span><span class="p">,</span>
+            <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">carbon_source</span><span class="p">,</span>
+            <span class="n">concentration</span><span class="o">=</span><span class="n">_c</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">_PCT</span><span class="p">),</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_dong_sv</span><span class="p">(</span><span class="s2">"2</span><span class="si">% g</span><span class="s2">lucose"</span><span class="p">)],</span>
+        <span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">dropouts</span><span class="o">=</span><span class="p">[</span><span class="n">_MET</span><span class="p">,</span> <span class="n">_URA</span><span class="p">],</span>
+    <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_dong_sv</span><span class="p">(</span><span class="s2">"SED-MET-URA recipe"</span><span class="p">)],</span>
+<span class="p">)</span>
+<span class="sd">"""Dong 2021's methionine- and uracil-dropout SED base, before the G418 supplement."""</span>
+
+<span class="n">SED_MET_URA_G418</span> <span class="o">=</span> <span class="n">Media</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"SED-MET-URA/G418 (SAM screening medium)"</span><span class="p">,</span>
+    <span class="n">state</span><span class="o">=</span><span class="s2">"liquid"</span><span class="p">,</span>
+    <span class="n">is_synthetic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">base_medium</span><span class="o">=</span><span class="s2">"SED_MET_URA"</span><span class="p">,</span>
+    <span class="n">components</span><span class="o">=</span><span class="p">[</span>
+        <span class="o">*</span><span class="n">SED_MET_URA</span><span class="o">.</span><span class="n">components</span><span class="p">,</span>
+        <span class="n">_defined</span><span class="p">(</span>
+            <span class="s2">"G418 (geneticin)"</span><span class="p">,</span>
+            <span class="n">MediaComponentRole</span><span class="o">.</span><span class="n">selection_agent</span><span class="p">,</span>
+            <span class="n">concentration</span><span class="o">=</span><span class="n">_c</span><span class="p">(</span><span class="mf">200.0</span><span class="p">,</span> <span class="n">_UGML</span><span class="p">),</span>
+            <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_dong_sv</span><span class="p">(</span><span class="s2">"200 ug/mL G418"</span><span class="p">)],</span>
+            <span class="n">note</span><span class="o">=</span><span class="s2">"same compound spelling as the SGA and SED-URA selection media, so "</span>
+            <span class="s2">"every G418-selected family shares one selection-agent identity"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">dropouts</span><span class="o">=</span><span class="p">[</span><span class="n">_MET</span><span class="p">,</span> <span class="n">_URA</span><span class="p">],</span>
+    <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">_dong_sv</span><span class="p">(</span><span class="s2">"SED-MET-URA/G418 recipe, the SAM screening medium"</span><span class="p">)],</span>
+<span class="p">)</span>
+<span class="sd">"""Dong 2021's SAM screening medium: the methionine/uracil-dropout SED with G418."""</span>
 
 <span class="c1"># --------------------------------------------------------------------------- #</span>
 <span class="c1"># Bloom 2019 segregant-panel media (eLife 8:e49212). The assay plates are solid</span>
@@ -6326,6 +6420,8 @@
     <span class="s2">"YPBA"</span><span class="p">:</span> <span class="n">YPBA</span><span class="p">,</span>
     <span class="s2">"SED_URA"</span><span class="p">:</span> <span class="n">SED_URA</span><span class="p">,</span>
     <span class="s2">"SED_URA_G418"</span><span class="p">:</span> <span class="n">SED_URA_G418</span><span class="p">,</span>
+    <span class="s2">"SED_MET_URA"</span><span class="p">:</span> <span class="n">SED_MET_URA</span><span class="p">,</span>
+    <span class="s2">"SED_MET_URA_G418"</span><span class="p">:</span> <span class="n">SED_MET_URA_G418</span><span class="p">,</span>
     <span class="s2">"YP"</span><span class="p">:</span> <span class="n">YP</span><span class="p">,</span>
     <span class="s2">"YP_FRUCTOSE"</span><span class="p">:</span> <span class="n">YP_FRUCTOSE</span><span class="p">,</span>
     <span class="s2">"YP_GALACTOSE"</span><span class="p">:</span> <span class="n">YP_GALACTOSE</span><span class="p">,</span>

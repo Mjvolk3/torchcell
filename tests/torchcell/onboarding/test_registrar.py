@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import sys
+from bisect import bisect_right
 from pathlib import Path
 
 import pytest
@@ -216,9 +217,13 @@ def test_model_entries_move_to_their_place_and_are_pinned(main: dict[str, str]) 
     out = r.registered(A, main, head, ROOT)
     keys = _family_keys(out[r.RUNNERS], "PROTEIN_DATASETS")
     served = _family_keys(main[r.RUNNERS], "PROTEIN_DATASETS")
-    # The tail after the last descent is [proteome_messner2021]; the new key sorts
-    # before it, so it moves up from the end where it was written.
-    assert keys == served[:-1] + ["proteome_fakea2099", served[-1]]
+    # The tail after the last descent starts at proteome_messner2021; the new key sorts
+    # before it, so it moves up from the end where it was written. The position is
+    # recomputed from the served keys, so a dataset added to the tail does not move it.
+    tail = max(i for i in range(1, len(served)) if served[i - 1] > served[i])
+    at = tail + bisect_right(served[tail:], "proteome_fakea2099")
+    assert served[at] == "proteome_messner2021"
+    assert keys == served[:at] + ["proteome_fakea2099"] + served[at:]
     oracles = r.locate(r.TARGETS[r.TEST_RUNNERS], out[r.TEST_RUNNERS])
     assert ('"proteome_fakea2099": 42,') in [
         e.text for e in oracles["oracles:PROTEIN_DATASETS"].elements

@@ -697,6 +697,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # faure2022
         + 1  # gasch2017
         + 1  # gibney2013
+        + 1  # jakobson2025
         + 2  # kofoed2015
         + 2  # sun2013
         + 2  # valenti2025
@@ -747,6 +748,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "ProteinFluorescenceValenti2025Dataset",
         "ProteinFragmentComplementationFaure2022Dataset",
         "ProteinTurnoverMuenzner2024Dataset",
+        "ProteomeSegregantJakobson2025Dataset",
         "ProteomeTimecourseMuenzner2024Dataset",
         "SingleCellNaClGasch2017Dataset",
         "SmfBaryshnikova2010Dataset",

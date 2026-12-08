@@ -120,7 +120,12 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -692,9 +697,9 @@ def split_site_conflicts(
     return kept, conflicts
 
 
-def parent_assembly_refs() -> ParentAssemblyRefs:
+def parent_assembly_refs(data_root: str | None = None) -> ParentAssemblyRefs:
     """The genomes-tier refs both parents are pinned to (a seam for hermetic tests)."""
-    return ParentAssemblyRefs.from_tier(_data_root())
+    return ParentAssemblyRefs.from_tier(data_root or _data_root())
 
 
 def build_parents(
@@ -1243,6 +1248,289 @@ def check_release(
 def sourced_values() -> list[SourcedValue]:
     """Every quote the records rest on (``paper.md`` and the mirrored code)."""
     return list(SOURCED.values())
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4) of a built store
+# --------------------------------------------------------------------------- #
+DATASET_NAME = "proteome_segregant_jakobson2025"
+
+
+def _result(
+    level: Level, name: str, passed: bool, message: str, **details: Any
+) -> LevelResult:
+    return LevelResult(
+        level=level, name=name, passed=passed, message=message, details=details
+    )
+
+
+def check_runs(
+    records: Sequence[dict[str, Any]], ledger: dict[str, Any], spec: ReleaseCounts
+) -> list[LevelResult]:
+    """L1: one record per stored run, and records plus held-out runs are the release."""
+    labels = [rec["experiment"]["phenotype"]["replicate_id"] for rec in records]
+    strains = [rec["experiment"]["genotype"]["segregant_id"] for rec in records]
+    held = {r: c["runs"] for r, c in ledger["held_out_by_reason"].items()}
+    expected_held = {r.value: n for r, n in spec.held_out_runs.items()}
+    partition = (
+        ledger["stored_records"] == len(records)
+        and len(records) + ledger["held_out_runs"] == ledger["released_runs"]
+        and ledger["released_runs"] == spec.n_runs
+        and held == expected_held
+    )
+    return [
+        _result(
+            Level.L1,
+            "run_uniqueness",
+            len(set(labels)) == len(labels) and None not in labels,
+            f"{len(set(labels))} distinct run labels over {len(labels)} records "
+            f"({len(set(strains))} segregants)",
+            n_runs=len(set(labels)),
+            n_segregants=len(set(strains)),
+        ),
+        _result(
+            Level.L1,
+            "release_partition",
+            partition,
+            f"{len(records)} records + {ledger['held_out_runs']} held-out runs of "
+            f"{ledger['released_runs']} released runs (pinned {spec.n_runs}); held "
+            f"out by reason {held}",
+            held_out_by_reason=held,
+            expected_held_out_by_reason=expected_held,
+        ),
+    ]
+
+
+def check_values_match_release(
+    records: Sequence[dict[str, Any]], matrix: ProteinGroupMatrix
+) -> list[LevelResult]:
+    """L2: each record is its run's matrix column, cell for cell, acquired once."""
+    column_of = {run: j for j, run in enumerate(matrix.runs)}
+    n_values = 0
+    bad_runs: list[str] = []
+    bad_shape = 0
+    for rec in records:
+        phenotype = rec["experiment"]["phenotype"]
+        run = phenotype["replicate_id"]
+        released = {
+            g: v
+            for g, v in zip(
+                matrix.protein_groups, matrix.column(column_of[run]), strict=True
+            )
+            if v is not None
+        }
+        n_values += len(phenotype["protein_abundance"])
+        if phenotype["protein_abundance"] != released:
+            bad_runs.append(run)
+        counts = set(phenotype["n_replicates"].values())
+        if counts != {1} or phenotype["protein_abundance_se"] is not None:
+            bad_shape += 1
+    return [
+        _result(
+            Level.L2,
+            "values_match_release",
+            not bad_runs,
+            f"{n_values} stored quantities over {len(records)} runs equal their "
+            f"{PG_MATRIX_FILE} cells; {len(bad_runs)} runs differ",
+            n_values=n_values,
+            differing_runs=bad_runs[:20],
+        ),
+        _result(
+            Level.L2,
+            "single_acquisition",
+            bad_shape == 0,
+            f"{bad_shape} records are not one run's quantities (n_replicates 1, no SE)",
+            n_bad=bad_shape,
+        ),
+    ]
+
+
+def check_genotypes_match_release(
+    records: Sequence[dict[str, Any]], release: GenotypeRelease
+) -> LevelResult:
+    """L2: each stored mosaic is the strain's phasedGenotype row, re-encoded."""
+    bad: list[str] = []
+    n_blocks = 0
+    n_conflicts = 0
+    for rec in records:
+        stored = SegregantGenotype.model_validate(rec["experiment"]["genotype"])
+        markers = release.called_markers(segregant_index(stored.segregant_id))
+        kept, conflicts = split_site_conflicts(markers)
+        n_blocks += len(stored.blocks)
+        n_conflicts += len(stored.site_conflict_blocks)
+        if (
+            stored.blocks != encode_blocks(kept)
+            or stored.site_conflict_blocks != conflicts
+            or stored.marker_matrix_sha256 != GENOTYPE_SHA256
+        ):
+            bad.append(stored.segregant_id)
+    return _result(
+        Level.L2,
+        "genotypes_match_release",
+        not bad,
+        f"{n_blocks} blocks and {n_conflicts} site-conflict markers over "
+        f"{len(records)} records re-derive from {GENOTYPE_FILE}; {len(bad)} differ",
+        n_blocks=n_blocks,
+        n_site_conflict_markers=n_conflicts,
+        differing=sorted(set(bad))[:20],
+    )
+
+
+def check_reference(
+    records: Sequence[dict[str, Any]], matrix: ProteinGroupMatrix, runs: Sequence[Run]
+) -> list[LevelResult]:
+    """L3: one shared reference, the RM11 parental mean; one measurement type."""
+    rm_columns = [
+        j
+        for j, run in enumerate(runs)
+        if run.kind is RunKind.parental_isolate
+        and isolate_name(run.strain) == RM_PARENT
+    ]
+    expected = reference_phenotype(matrix, rm_columns)
+    bad = 0
+    for rec in records:
+        stored = rec["reference"]["phenotype_reference"]
+        if (
+            stored["protein_abundance"] != expected.protein_abundance
+            or stored["protein_abundance_se"] != expected.protein_abundance_se
+            or stored["n_replicates"] != expected.n_replicates
+        ):
+            bad += 1
+    types = sorted(
+        {rec["experiment"]["phenotype"]["measurement_type"] for rec in records}
+    )
+    return [
+        _result(
+            Level.L3,
+            "reference_is_rm11_parental_mean",
+            bad == 0,
+            f"{len(records) - bad}/{len(records)} records carry the mean of the "
+            f"{len(rm_columns)} {RM_PARENT} parental runs over "
+            f"{len(expected.protein_abundance)} protein groups",
+            n_parental_runs=len(rm_columns),
+            n_reference_groups=len(expected.protein_abundance),
+            n_bad=bad,
+        ),
+        _result(
+            Level.L3,
+            "measurement_type_consistent",
+            types == [MEASUREMENT_TYPE],
+            f"measurement types {types}",
+            measurement_types=types,
+        ),
+    ]
+
+
+def check_sourced(library_root: str, raw_root: str) -> LevelResult:
+    """L3: every quote is a verbatim substring of its sha256-pinned mirror file.
+
+    ``paper.md`` quotes are read in the library mirror, code quotes in the raw mirror.
+    """
+    from torchcell.verification.sourced import audit_sourced_value
+
+    results = [
+        audit_sourced_value(
+            sv, library_root if sv.provenance.source_uri == PAPER_MD else raw_root
+        )
+        for sv in sourced_values()
+    ]
+    failed = [r.details for r in results if not r.passed]
+    return _result(
+        Level.L3,
+        "sourced_quotes_verbatim",
+        not failed,
+        f"{len(results) - len(failed)}/{len(results)} quotes verbatim in the mirrors",
+        failed=failed,
+    )
+
+
+def check_parents(
+    records: Sequence[dict[str, Any]], parents: tuple[SegregantParent, SegregantParent]
+) -> LevelResult:
+    """L4: both parents of every record are the genomes-tier 1,011-panel members."""
+    expected = tuple(parent.model_dump(mode="json") for parent in parents)
+    bad = 0
+    for rec in records:
+        stored = SegregantGenotype.model_validate(rec["experiment"]["genotype"])
+        pair = (
+            stored.parent_1.model_dump(mode="json"),
+            stored.parent_2.model_dump(mode="json"),
+        )
+        if pair != expected:
+            bad += 1
+    return _result(
+        Level.L4,
+        "parents_on_genomes_tier",
+        bad == 0,
+        f"{len(records) - bad}/{len(records)} records pin {RM_PARENT} "
+        f"({PARENT_PETER_ID[RM_PARENT]}) and {YJM_PARENT} "
+        f"({PARENT_PETER_ID[YJM_PARENT]}) to the genomes-tier assembly members",
+        n_bad=bad,
+    )
+
+
+def verify_build(
+    dataset_root: str, *, data_root: str | None = None
+) -> VerificationReport:
+    """L0-L4 report for a built ``proteome_segregant_jakobson2025`` store.
+
+    The released matrix, run table and genotype matrix are re-read from the store's
+    own ``raw/`` (pinned by sha256), so every L2 rule compares the stored records
+    with the release and not with the loader's intermediate state.
+    """
+    from torchcell.verification.levels import (
+        l0_structural,
+        l1_count,
+        validate_by_type_tag,
+    )
+    from torchcell.verification.runners import load_records
+
+    root = data_root or _data_root()
+    raw_dir = osp.join(dataset_root, "raw")
+    verify_raw_files(
+        raw_dir, {name: released.sha256 for name, released in RELEASED_FILES.items()}
+    )
+    records = load_records(dataset_root)
+    matrix = read_pg_matrix(osp.join(raw_dir, PG_MATRIX_FILE))
+    runs = read_metadata(osp.join(raw_dir, METADATA_FILE))
+    release = read_genotypes(
+        osp.join(raw_dir, GENOTYPE_FILE), osp.join(raw_dir, VARIANT_FILE)
+    )
+    with open(osp.join(dataset_root, "preprocess", "ledger.json")) as handle:
+        ledger = json.load(handle)
+    report = VerificationReport(
+        dataset_name=DATASET_NAME,
+        provenance=Provenance(
+            source_uri=ZENODO_RECORD,
+            citation_key=CITATION_KEY,
+            sha256=PG_MATRIX_SHA256,
+            method=(
+                "scanning SWATH, DIA-NN 1.8 protein-group quantities "
+                f"({PG_MATRIX_FILE}); one record per F6 segregant run of the "
+                f"{CROSS} cross whose {GENOTYPE_FILE} row carries a call, vs the "
+                f"mean of the {RM_PARENT} parental runs"
+            ),
+            page=f"PRIDE {PRIDE_ACCESSION} {PG_MATRIX_FILE}; Zenodo 14933903",
+        ),
+    )
+    report.add(
+        l0_structural((rec["experiment"] for rec in records), validate_by_type_tag)
+    )
+    report.add(l1_count(len(records), RELEASE.n_records))
+    for result in check_runs(records, ledger, RELEASE):
+        report.add(result)
+    for result in check_values_match_release(records, matrix):
+        report.add(result)
+    report.add(check_genotypes_match_release(records, release))
+    for result in check_reference(records, matrix, runs):
+        report.add(result)
+    report.add(
+        check_sourced(
+            osp.join(root, "torchcell-library"), osp.join(root, "torchcell-raw")
+        )
+    )
+    report.add(check_parents(records, build_parents(parent_assembly_refs(root))))
+    return report
 
 
 def main() -> None:

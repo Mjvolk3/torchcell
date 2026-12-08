@@ -213,6 +213,9 @@ from .ishii2007_proteome_adapter import (
 from .jackson2020_adapter import (
     TfDeletionPseudobulkJackson2020Adapter as TfDeletionPseudobulkJackson2020Adapter,
 )
+from .jakobson2025_adapter import (
+    ProteomeSegregantJakobson2025Adapter as ProteomeSegregantJakobson2025Adapter,
+)
 from .kang2026_adapter import (
     IsoprenylAcetateTiterKang2026Adapter as IsoprenylAcetateTiterKang2026Adapter,
 )
@@ -594,6 +597,8 @@ gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
 gibney2013_adapters = ["HeatShockSurvivalGibney2013Adapter"]
 
+jakobson2025_adapters = ["ProteomeSegregantJakobson2025Adapter"]
+
 kofoed2015_adapters = ["BarcodeIntensityKofoed2015Adapter", "PBodyKofoed2015Adapter"]
 
 sun2013_adapters = ["MrnaTurnoverContrastSun2013Adapter", "MrnaTurnoverSun2013Adapter"]
@@ -733,6 +738,7 @@ __all__ = (
     + faure2022_adapters
     + gasch2017_adapters
     + gibney2013_adapters
+    + jakobson2025_adapters
     + kofoed2015_adapters
     + sun2013_adapters
     + valenti2025_adapters

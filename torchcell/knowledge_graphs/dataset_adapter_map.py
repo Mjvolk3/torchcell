@@ -166,6 +166,7 @@ from torchcell.adapters import (
     ProteomePercentDeSiqueira2025Adapter,
     ProteomeReplicateIntensitySchmidt2016Adapter,
     ProteomeSchmidt2016Adapter,
+    ProteomeSegregantJakobson2025Adapter,
     ProteomeSrmSet1Schmidt2016Adapter,
     ProteomeSrmSet2Schmidt2016Adapter,
     ProteomeTimecourseMuenzner2024Adapter,
@@ -435,6 +436,9 @@ from torchcell.datasets.scerevisiae.hu2007 import MicroarrayScoreHu2007Dataset
 from torchcell.datasets.scerevisiae.jackson2020 import (
     TfDeletionPseudobulkJackson2020Dataset,
 )
+from torchcell.datasets.scerevisiae.jakobson2025 import (
+    ProteomeSegregantJakobson2025Dataset,
+)
 from torchcell.datasets.scerevisiae.kemmeren2014 import MicroarrayKemmeren2014Dataset
 from torchcell.datasets.scerevisiae.kofoed2015 import (
     BarcodeIntensityKofoed2015Dataset,
@@ -607,6 +611,7 @@ dataset_adapter_map: dict[type, type] = {
     PromoterActivitySingleSiteDuveau2021Dataset: PromoterActivitySingleSiteDuveau2021Adapter,
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
+    ProteomeSegregantJakobson2025Dataset: ProteomeSegregantJakobson2025Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.
     GeneInteractionBabu2014Dataset: GeneInteractionBabu2014Adapter,

@@ -25,6 +25,7 @@ cells equal to the matrix, and every quote audited against its source.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
@@ -46,7 +47,8 @@ from torchcell.datamodels.schema import (
 )
 from torchcell.datasets.scerevisiae.bloom2019 import ParentAssemblyRefs
 from torchcell.datasets.scerevisiae.hale2024 import CalledMarkers
-from torchcell.verification.sourced import ProvenanceGapReason
+from torchcell.verification.report import Provenance
+from torchcell.verification.sourced import ProvenanceGapReason, SourcedValue
 
 _TAR_SHA = "1" * 64
 _ASSEMBLIES = ParentAssemblyRefs(
@@ -168,7 +170,7 @@ def _write_raw(raw: Path) -> None:
 def synthetic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """The synthetic release counts, the stand-in parent refs and a raw dir."""
     monkeypatch.setattr(m, "RELEASE", _SPEC)
-    monkeypatch.setattr(m, "parent_assembly_refs", lambda: _ASSEMBLIES)
+    monkeypatch.setattr(m, "parent_assembly_refs", lambda data_root=None: _ASSEMBLIES)
     raw = tmp_path / "raw_source"
     _write_raw(raw)
     return raw
@@ -682,3 +684,109 @@ def test_quotes_are_verbatim_in_their_sources() -> None:
         if value.quote not in texts[value.provenance.source_uri]
     ]
     assert missing == []
+
+
+# --------------------------------------------------------------------------- #
+# verify_build (hermetic)
+# --------------------------------------------------------------------------- #
+def _sourced_in(data_root: Path) -> dict[str, SourcedValue]:
+    """One paper quote and one code quote, each in a pinned file under ``data_root``."""
+    out: dict[str, SourcedValue] = {}
+    for key, tree, relpath in (
+        ("paper", "torchcell-library", m.PAPER_MD),
+        ("code", "torchcell-raw", "code/plot_locus_effect.m"),
+    ):
+        path = data_root / tree / m.CITATION_KEY / relpath
+        path.parent.mkdir(parents=True)
+        path.write_text(f"before the {key} quote after")
+        out[key] = SourcedValue(
+            value=key,
+            provenance=Provenance(
+                source_uri=relpath,
+                citation_key=m.CITATION_KEY,
+                sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+            ),
+            quote=f"the {key} quote",
+        )
+    return out
+
+
+def test_verify_build_passes_the_built_store_and_names_each_rule(
+    synthetic: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The synthetic store passes L0-L4; the report names every rule once."""
+    dataset = _build(tmp_path, synthetic)
+    data_root = tmp_path / "data_root"
+    monkeypatch.setattr(m, "SOURCED", _sourced_in(data_root))
+    report = m.verify_build(dataset.root, data_root=str(data_root))
+    assert report.dataset_name == "proteome_segregant_jakobson2025"
+    assert [(r.level.name, r.name, r.passed) for r in report.results] == [
+        ("L0", "structural", True),
+        ("L1", "count", True),
+        ("L1", "run_uniqueness", True),
+        ("L1", "release_partition", True),
+        ("L2", "values_match_release", True),
+        ("L2", "single_acquisition", True),
+        ("L2", "genotypes_match_release", True),
+        ("L3", "reference_is_rm11_parental_mean", True),
+        ("L3", "measurement_type_consistent", True),
+        ("L3", "sourced_quotes_verbatim", True),
+        ("L4", "parents_on_genomes_tier", True),
+    ]
+    assert report.passed
+    by_name = {r.name: r for r in report.results}
+    assert by_name["values_match_release"].details["n_values"] == 8
+    assert by_name["run_uniqueness"].details == {"n_runs": 3, "n_segregants": 3}
+
+
+def test_verify_rules_fail_a_store_that_departs_from_the_release(
+    synthetic: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A changed value, mosaic, reference, parent, run label or quote fails its rule."""
+    dataset = _build(tmp_path, synthetic)
+    records = [copy.deepcopy(dict(dataset[i])) for i in range(len(dataset))]
+    raw = Path(dataset.raw_dir)
+    matrix = m.read_pg_matrix(raw / m.PG_MATRIX_FILE)
+    runs = m.read_metadata(raw / m.METADATA_FILE)
+    release = m.read_genotypes(raw / m.GENOTYPE_FILE, raw / m.VARIANT_FILE)
+    ledger = json.loads(Path(dataset.preprocess_dir, "ledger.json").read_text())
+    parents = m.build_parents(_ASSEMBLIES)
+
+    phenotype = records[0]["experiment"]["phenotype"]
+    key = next(iter(phenotype["protein_abundance"]))
+    phenotype["protein_abundance"][key] += 1.0
+    phenotype["n_replicates"][key] = 2
+    values, single = m.check_values_match_release(records, matrix)
+    assert not values.passed
+    assert values.details["differing_runs"] == [phenotype["replicate_id"]]
+    assert not single.passed and single.details == {"n_bad": 1}
+
+    genotype = records[1]["experiment"]["genotype"]
+    genotype["blocks"][0]["parent"] = 3 - genotype["blocks"][0]["parent"]
+    mosaic = m.check_genotypes_match_release(records, release)
+    assert not mosaic.passed
+    assert mosaic.details["differing"] == [genotype["segregant_id"]]
+
+    reference = records[2]["reference"]["phenotype_reference"]
+    reference["protein_abundance"][next(iter(reference["protein_abundance"]))] += 1.0
+    records[2]["experiment"]["phenotype"]["measurement_type"] = "other"
+    shared, types = m.check_reference(records, matrix, runs)
+    assert not shared.passed and shared.details["n_bad"] == 1
+    assert not types.passed
+
+    records[0]["experiment"]["genotype"]["parent_1"]["peter_strain_id"] = "ZZZ"
+    assert m.check_parents(records, parents).details == {"n_bad": 1}
+
+    phenotype["replicate_id"] = records[1]["experiment"]["phenotype"]["replicate_id"]
+    unique, partition = m.check_runs(records[:2], ledger, _SPEC)
+    assert not unique.passed and unique.details["n_runs"] == 1
+    assert not partition.passed
+
+    data_root = tmp_path / "data_root"
+    sourced = _sourced_in(data_root)
+    sourced["paper"] = sourced["paper"].model_copy(update={"quote": "not in the file"})
+    monkeypatch.setattr(m, "SOURCED", sourced)
+    quotes = m.check_sourced(
+        str(data_root / "torchcell-library"), str(data_root / "torchcell-raw")
+    )
+    assert not quotes.passed and len(quotes.details["failed"]) == 1

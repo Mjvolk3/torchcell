@@ -1180,6 +1180,31 @@ PROTEIN_DATASETS: dict[str, dict[str, Any]] = {
             page="Nat Biotechnol 2021; PRIDE PXD023613 DIA-NN report",
         ),
     },
+    # Segregant proteomes: one record per F6 segregant run, a haplotype-mosaic genotype
+    # (no knocked-out ORF) and the RM11 parental mean as the reference. The gate is the
+    # loader module's ``verify_build``, which re-reads the released matrix, run table and
+    # genotype matrix from the store's own ``raw/``.
+    "proteome_segregant_jakobson2025": {
+        "root": "data/torchcell/proteome_segregant_jakobson2025",
+        # 1,269 released runs: 887 stored; 117 QC pools, 50 blanks, 77 parental and 132
+        # wild-isolate runs, 3 segregants without a genotype call and 3 without a
+        # quantity are held out and ledgered.
+        "expected_count": 887,
+        "verify_build_module": "torchcell.datasets.scerevisiae.jakobson2025",
+        "provenance": Provenance(
+            source_uri="https://zenodo.org/records/14933903",
+            citation_key="jakobsonGenometoproteomeMapReveals2025",
+            sha256="8ea16067c79329a8d178cc06ca382445548b9af3b78f2bf4b55decddbe46c1b2",
+            method=(
+                "scanning SWATH, DIA-NN 1.8 protein-group quantities "
+                "(report.pg_matrix.tsv); one record per F6 haploid segregant run of the "
+                "RM11 x YJM975 cross whose phasedGenotype.mat row carries a call, the "
+                "mosaic run-length encoded from that row; reference = mean of the RM11 "
+                "parental runs; protein keys are the released protein-group ids"
+            ),
+            page="Science 2025; PRIDE PXD062635 report.pg_matrix.tsv; Zenodo 14933903",
+        ),
+    },
 }
 
 

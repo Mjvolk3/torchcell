@@ -1,0 +1,55 @@
+# torchcell/adapters/conf/proteome_segregant_jakobson2025_adapter.yaml
+# [[torchcell.adapters.conf.proteome_segregant_jakobson2025_adapter.yaml]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/conf/proteome_segregant_jakobson2025_adapter.yaml
+# Test file: tests/torchcell/adapters/test_jakobson2025_adapter.py
+#
+# Jakobson 2025 segregant proteomes: 887 SegregantProteinAbundanceExperiment records,
+# one per F6 segregant run of the RM11 x YJM975 cross. The genotype is a haplotype
+# mosaic served as a "segregant genotype" node; there is deliberately NO
+# "perturbation (chunked)" / "perturbation to genotype (chunked)" pair, because a
+# segregant carries no gene-keyed perturbation, and no environment perturbation.
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "segregant genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "protein abundance phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "protein abundance phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

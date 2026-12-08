@@ -1,0 +1,115 @@
+{
+  "record_version": 1,
+  "slug": "morphology-phenotype-object-class-and-unmeasured-reference-gap",
+  "date": "2026-12-07",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "MorphologyPhenotype",
+      "status": "modified",
+      "kinds": [
+        "additive_field",
+        "typed_gap",
+        "equivalent_refactor"
+      ],
+      "fingerprint_before": "82d9bf666c2498be3238c9e6b31871141b47910676969a5f232e0746aa50dc76",
+      "fingerprint_after": "79526d50a1e4c6014a7fe85285d36dab45392a2b8d00f809c84b44d8eec084e4",
+      "impact": "breaking",
+      "reasons": [
+        "added optional field 'object_class'",
+        "field 'morphology' type changed: dict[str, float] -> dict[str, float] | None",
+        "validator/serializer changed: ['validate_against_the_assay']"
+      ]
+    }
+  ],
+  "correctness_argument": "Handfield 2013 releases its GFP-collection imaging as one row per segmented object (1,818,979 rows, 103 columns), not as a per-strain profile, and constitution principle 2 stores what the source released without collapsing it. MorphologyPhenotype already holds a named-feature dict validated against an assay vocabulary, with replicate_id for a per-replicate record, so a per-object record is the same shape one level down and needs two things the class could not say. (1) object_class (optional, default None): the release's Cell_type column is the one non-numeric column, a closed five-letter class the authors' pipeline assigns to each object (m mother, b bud, d daughter, l lone, a artifact). It is a typed field with a closed vocabulary declared by the assay (MorphologyAssay.object_classes), never a free string or a suffix on replicate_id (principle 5: one fact, one field). An assay that declares no object classes (Campos 2018) still refuses a value, so no stored Campos record changes meaning and every stored record still validates with object_class None. (2) morphology becomes dict | None, None admitted only beside a ProvenanceGap naming 'morphology': every imaged strain carries a GFP fusion and no untagged strain was imaged, so the reference of a tagged object was never measured. Storing each record's own measurement as its reference would both assert a comparison nobody made and give the reference index 1.8 million distinct references; a typed gap is the honest statement (principle 7) and follows ProductTiterPhenotype.titer, whose None is admitted the same way for an unreleased parental titer. A None without the gap is still refused, and an empty dict is still refused, so the accepted set of stated profiles is unchanged. The validator edit only adds those two branches.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "one row per identified object, classed m, b, l, d or a",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "handfieldUnsupervisedClusteringSubcellular2013",
+        "sha256": "c51fee0cdbc0019ee2b714f81cdaa8b5dd87beba4c634468cd2eefd533d33361",
+        "method": null,
+        "page": "Results, Model-based identification of yeast cells",
+        "retrieved": null
+      },
+      "quote": "We therefore assigned a \u2018type\u2019 to each object: either artifact or one of three cell types (\u2018mother\u2019, \u2018bud\u2019 or \u2018lone\u2019 cell).",
+      "note": null
+    },
+    {
+      "value": "every imaged strain carries a GFP fusion",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "handfieldUnsupervisedClusteringSubcellular2013",
+        "sha256": "c51fee0cdbc0019ee2b714f81cdaa8b5dd87beba4c634468cd2eefd533d33361",
+        "method": null,
+        "page": "Results, Model-based identification of yeast cells",
+        "retrieved": null
+      },
+      "quote": "Starting with a collection of 4004 strains where each protein has been systematically tagged with green fluorescent protein (GFP) [14], a red-fluorescent protein (RFP) which appears everywhere in the cell was introduced into each strain using SGA [23].",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "A new sibling leaf (a per-object image-feature phenotype with its own experiment and reference classes)",
+      "why_rejected": "It would repeat MorphologyPhenotype field for field (assay, a feature dict validated against the assay, n_samples, sample_unit, replicate_id) and differ by one optional field; the same microscopy technology and the same kind of released quantity share a leaf (principle 9), and two classes asserting the same fact are a defect (principle 5)."
+    },
+    {
+      "alternative": "Collapse the objects to one per-strain profile (a weighted mean per feature and cell type, as the paper's figures do) and store that under the unchanged class",
+      "why_rejected": "The release is per object and the per-strain averages are not released; computing them in the loader drops 1.8 million released rows for 4,006 derived ones (principle 2, and the one-record-per-released-replicate rule)."
+    },
+    {
+      "alternative": "Carry the cell type inside replicate_id, or as five one-hot numeric features",
+      "why_rejected": "replicate_id is the source's label of which object the record is, and a class packed into it is a second fact in one string that no validator can check; one-hot features would store numbers the source never released."
+    },
+    {
+      "alternative": "Use each record's own measurement as its reference phenotype (the Chong 2015 loader's choice for per-strain means)",
+      "why_rejected": "It states a reference measurement that does not exist, and at one distinct reference per record the experiment reference index would hold 1,815,851 references."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/campos2018.py",
+      "dataset_classes": [
+        "GrowthRateCampos2018Dataset",
+        "MorphologyCampos2018Dataset"
+      ],
+      "served_classes": [
+        "GrowthRateCampos2018Dataset",
+        "MorphologyCampos2018Dataset"
+      ],
+      "impact": "breaking",
+      "via": [
+        "MorphologyPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/handfield2013.py",
+      "dataset_classes": [
+        "ObjectFeaturesHandfield2013Dataset"
+      ],
+      "served_classes": [],
+      "impact": "breaking",
+      "via": [
+        "MorphologyPhenotype"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "GrowthRateCampos2018Dataset",
+    "MorphologyCampos2018Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

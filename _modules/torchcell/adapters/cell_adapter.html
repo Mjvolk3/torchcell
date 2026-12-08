@@ -558,6 +558,10 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">_full_length_single_cell_expression_phenotype_node</span><span class="p">,</span>
             <span class="p">),</span>
             <span class="p">(</span>
+                <span class="s2">"nucleosome position phenotype (chunked)"</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_nucleosome_position_phenotype_node</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="p">(</span>
                 <span class="s2">"fitness phenotype reference"</span><span class="p">,</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_get_fitness_phenotype_reference_nodes</span><span class="p">,</span>
             <span class="p">),</span>
@@ -715,6 +719,10 @@
             <span class="p">(</span>
                 <span class="s2">"full length single cell expression phenotype reference"</span><span class="p">,</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_get_full_length_single_cell_expression_phenotype_reference_nodes</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="p">(</span>
+                <span class="s2">"nucleosome position phenotype reference"</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_get_nucleosome_position_phenotype_reference_nodes</span><span class="p">,</span>
             <span class="p">),</span>
             <span class="p">(</span><span class="s2">"dataset"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_dataset_nodes</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"publication (chunked)"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_publication_node</span><span class="p">),</span>
@@ -4349,6 +4357,93 @@
         <span class="k">return</span> <span class="n">nodes</span>
 
     <span class="c1"># --- end gasch2017 -------------------------------------------------------- #</span>
+
+    <span class="c1"># --- begin Brogaard 2012 (#1469): the nucleosome-position phenotype ------- #</span>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_nucleosome_position_properties</span><span class="p">(</span><span class="n">phenotype</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Node properties of a ``NucleosomePositionPhenotype`` (experiment or reference).</span>
+
+<span class="sd">        The calls serialize to one JSON string, the multi-valued phenotype convention:</span>
+<span class="sd">        a list of ``[chromosome, start, ncp_score, ncp_score_noise_ratio]`` rows in</span>
+<span class="sd">        release order, whose column names are the ``NucleosomeCall`` fields a point</span>
+<span class="sd">        locus sets (``end`` and ``strand`` are ``None`` on every call). A map is</span>
+<span class="sd">        hundreds of thousands of calls, so the row form is used instead of a dict per</span>
+<span class="sd">        call. ``genome_build`` rides beside it as the JSON of the</span>
+<span class="sd">        ``ReleasedGenomeBuild`` (build name, coordinate convention and its typed gap),</span>
+<span class="sd">        because a position means nothing without the build and the counting</span>
+<span class="sd">        convention the release names, and ``call_ref`` as the JSON of the</span>
+<span class="sd">        ``ArtifactRef`` pinning the released table the calls are read from. The</span>
+<span class="sd">        properties are exactly the</span>
+<span class="sd">        phenotype's fields, which is what pairs the node class with the schema class.</span>
+<span class="sd">        A reference map, which does not exist, has no string.</span>
+<span class="sd">        """</span>
+        <span class="n">calls</span> <span class="o">=</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">nucleosomes</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"graph_level"</span><span class="p">:</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">graph_level</span><span class="p">,</span>
+            <span class="s2">"label_name"</span><span class="p">:</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">label_name</span><span class="p">,</span>
+            <span class="s2">"label_statistic_name"</span><span class="p">:</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">label_statistic_name</span><span class="p">,</span>
+            <span class="s2">"map_kind"</span><span class="p">:</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">map_kind</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+            <span class="s2">"genome_build"</span><span class="p">:</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">genome_build</span><span class="o">.</span><span class="n">model_dump_json</span><span class="p">(),</span>
+            <span class="s2">"nucleosomes"</span><span class="p">:</span> <span class="p">(</span>
+                <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
+                    <span class="p">[</span>
+                        <span class="p">[</span>
+                            <span class="n">call</span><span class="o">.</span><span class="n">chromosome</span><span class="p">,</span>
+                            <span class="n">call</span><span class="o">.</span><span class="n">start</span><span class="p">,</span>
+                            <span class="n">call</span><span class="o">.</span><span class="n">ncp_score</span><span class="p">,</span>
+                            <span class="n">call</span><span class="o">.</span><span class="n">ncp_score_noise_ratio</span><span class="p">,</span>
+                        <span class="p">]</span>
+                        <span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">calls</span>
+                    <span class="p">]</span>
+                <span class="p">)</span>
+                <span class="k">if</span> <span class="n">calls</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="k">else</span> <span class="kc">None</span>
+            <span class="p">),</span>
+            <span class="s2">"call_ref"</span><span class="p">:</span> <span class="p">(</span>
+                <span class="n">phenotype</span><span class="o">.</span><span class="n">call_ref</span><span class="o">.</span><span class="n">model_dump_json</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">call_ref</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="k">else</span> <span class="kc">None</span>
+            <span class="p">),</span>
+            <span class="s2">"n_samples"</span><span class="p">:</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">n_samples</span><span class="p">,</span>
+        <span class="p">}</span>
+
+    <span class="nd">@data_chunker</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_nucleosome_position_phenotype_node</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">method_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BioCypherNode</span><span class="p">:</span>
+        <span class="n">phenotype</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"experiment"</span><span class="p">]</span><span class="o">.</span><span class="n">phenotype</span>
+        <span class="n">phenotype_id</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span>
+            <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">phenotype</span><span class="o">.</span><span class="n">model_dump</span><span class="p">())</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">BioCypherNode</span><span class="p">(</span>
+            <span class="n">node_id</span><span class="o">=</span><span class="n">phenotype_id</span><span class="p">,</span>
+            <span class="n">preferred_id</span><span class="o">=</span><span class="sa">f</span><span class="s2">"phenotype_</span><span class="si">{</span><span class="n">phenotype_id</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">node_label</span><span class="o">=</span><span class="s2">"nucleosome position phenotype"</span><span class="p">,</span>
+            <span class="n">properties</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_nucleosome_position_properties</span><span class="p">(</span><span class="n">phenotype</span><span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_nucleosome_position_phenotype_reference_nodes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">BioCypherNode</span><span class="p">]:</span>
+        <span class="n">nodes</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">seen_node_ids</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dataset</span><span class="o">.</span><span class="n">experiment_reference_index</span><span class="p">):</span>
+            <span class="n">phenotype</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">reference</span><span class="o">.</span><span class="n">phenotype_reference</span>
+            <span class="n">phenotype_id</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span>
+                <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">phenotype</span><span class="o">.</span><span class="n">model_dump</span><span class="p">())</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">phenotype_id</span> <span class="ow">in</span> <span class="n">seen_node_ids</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">seen_node_ids</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">phenotype_id</span><span class="p">)</span>
+            <span class="n">nodes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="n">BioCypherNode</span><span class="p">(</span>
+                    <span class="n">node_id</span><span class="o">=</span><span class="n">phenotype_id</span><span class="p">,</span>
+                    <span class="n">preferred_id</span><span class="o">=</span><span class="s2">"nucleosome position phenotype"</span><span class="p">,</span>
+                    <span class="n">node_label</span><span class="o">=</span><span class="s2">"nucleosome position phenotype"</span><span class="p">,</span>
+                    <span class="n">properties</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_nucleosome_position_properties</span><span class="p">(</span><span class="n">phenotype</span><span class="p">),</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">nodes</span>
+
+    <span class="c1"># --- end Brogaard 2012 --------------------------------------------------- #</span>
 
     <span class="c1"># --- begin #913: the fitness-contrast phenotype --------------------------- #</span>
     <span class="nd">@staticmethod</span>

@@ -124,7 +124,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">posixpath</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Final</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Self</span><span class="p">,</span> <span class="n">get_args</span>
 
@@ -15533,6 +15533,328 @@
 <span class="c1"># --------------------------------------------------------------------------- #</span>
 
 
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># RELEASED LOCUS BLOCK START (owner ruling 2026-12-07, schema audit P7) -- ADDITIVE</span>
+<span class="c1">#</span>
+<span class="c1"># One sub-model for a coordinate a release prints, shared by every call-set leaf:</span>
+<span class="c1"># nucleosome centers (Brogaard 2012, #1472, the anchor), ChIP-exo peaks (#1455) and</span>
+<span class="c1"># transcript isoforms (#1515). Each leaf keeps its own call class for its own scores</span>
+<span class="c1"># and counts, and derives it from ``ReleasedLocus``; each leaf's phenotype names its</span>
+<span class="c1"># build and its counting convention once, in ``ReleasedGenomeBuild``.</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CoordinateConvention</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""How a release counts the coordinates it prints.</span>
+
+<span class="sd">    - ``zero_based_half_open``: the first base of a chromosome is 0 and an interval</span>
+<span class="sd">      ends one past its last base (BED). A single coordinate is the 0-based index of</span>
+<span class="sd">      its base.</span>
+<span class="sd">    - ``one_based_closed``: the first base is 1 and an interval includes its end</span>
+<span class="sd">      (GFF, VCF, SGD). A single coordinate is the 1-based index of its base.</span>
+
+<span class="sd">    The member is sourced from the release (its format or its own statement). A</span>
+<span class="sd">    release that states neither carries a typed gap, never a guessed member.</span>
+<span class="sd">    """</span>
+
+    <span class="n">zero_based_half_open</span> <span class="o">=</span> <span class="s2">"zero_based_half_open"</span>
+    <span class="n">one_based_closed</span> <span class="o">=</span> <span class="s2">"one_based_closed"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ReleasedGenomeBuild</span><span class="p">(</span><span class="n">ProvenanceGapMixin</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The genome build a release names for its coordinates, and how they count.</span>
+
+<span class="sd">    A released coordinate is a number on a build the authors aligned to, counted the</span>
+<span class="sd">    way their file format counts. Both facts belong to the release, not to the</span>
+<span class="sd">    genomes tier: ``name`` is the build as the source names it (``'UCSC SAC2'``,</span>
+<span class="sd">    ``'sacCer3'``), a released name and deliberately not an ``AssemblySet`` id, because</span>
+<span class="sd">    placing a released coordinate on a deposited assembly set is the genome layer's</span>
+<span class="sd">    act, made downstream, never the loader's. ``coordinate_convention`` is stated once</span>
+<span class="sd">    here rather than on every locus: one released table has one convention, and a</span>
+<span class="sd">    release that does not state it needs one typed gap, not one per row.</span>
+<span class="sd">    """</span>
+
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the genome build as the source names it, verbatim; the released "</span>
+        <span class="s2">"name, not an assembly-set id"</span>
+    <span class="p">)</span>
+    <span class="n">coordinate_convention</span><span class="p">:</span> <span class="n">CoordinateConvention</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"how the release counts its coordinates; None only with a "</span>
+        <span class="s2">"ProvenanceGap(field='coordinate_convention') when the release states none"</span>
+    <span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ReleasedGenomeBuild"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The build is named verbatim and the convention is stated or gapped."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"ReleasedGenomeBuild needs a verbatim build name, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="n">_require_value_or_gap</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="p">(</span><span class="s2">"coordinate_convention"</span><span class="p">,))</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ReleasedLocus</span><span class="p">(</span><span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One location on a genome, in the coordinates its release prints.</span>
+
+<span class="sd">    ``chromosome`` is the chromosome name the release writes. ``start`` and ``end``</span>
+<span class="sd">    are the release's coordinate columns verbatim, counted the way the owning</span>
+<span class="sd">    phenotype's ``ReleasedGenomeBuild`` states. A release that prints one coordinate</span>
+<span class="sd">    per row (a point, such as a nucleosome center) sets ``start`` and leaves ``end``</span>
+<span class="sd">    ``None``; a release that prints an interval sets both, lower coordinate first.</span>
+<span class="sd">    ``strand`` is the strand the release prints, ``None`` when it prints none.</span>
+
+<span class="sd">    Deliberately not a :class:`GenomicSpan`: that class is 1-based on a deposited</span>
+<span class="sd">    assembly set, and placing a released coordinate on an assembly is the genome</span>
+<span class="sd">    layer's act. A call-set leaf derives its call class from this one and adds its own</span>
+<span class="sd">    scores, counts and labels.</span>
+<span class="sd">    """</span>
+
+    <span class="n">chromosome</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"the chromosome name as the release writes it"</span><span class="p">)</span>
+    <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the release's coordinate verbatim: the position of a point "</span>
+        <span class="s2">"locus, or the lower coordinate of an interval"</span>
+    <span class="p">)</span>
+    <span class="n">end</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the upper coordinate of an interval, verbatim; None for a point "</span>
+        <span class="s2">"locus, where the release prints one coordinate"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">strand</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the strand the release prints; None when it prints none"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_locus</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ReleasedLocus"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""A named chromosome and ordered, non-negative coordinates."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">chromosome</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">chromosome</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">chromosome</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> needs a verbatim chromosome name, got "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">chromosome</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">start</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> needs a non-negative start, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">end</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> needs start &lt;= end, got "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="si">}</span><span class="s2">..</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">end</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_released_loci</span><span class="p">(</span>
+    <span class="n">build</span><span class="p">:</span> <span class="n">ReleasedGenomeBuild</span><span class="p">,</span> <span class="n">loci</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ReleasedLocus</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise when a locus cannot be read under the build's stated convention.</span>
+
+<span class="sd">    ``one_based_closed`` has no coordinate 0; ``zero_based_half_open`` has no empty</span>
+<span class="sd">    interval, so an ``end`` must exceed its ``start``. A gapped convention checks</span>
+<span class="sd">    nothing: the coordinates are stored as printed.</span>
+<span class="sd">    """</span>
+    <span class="n">convention</span> <span class="o">=</span> <span class="n">build</span><span class="o">.</span><span class="n">coordinate_convention</span>
+    <span class="k">if</span> <span class="n">convention</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="k">for</span> <span class="n">locus</span> <span class="ow">in</span> <span class="n">loci</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">convention</span> <span class="ow">is</span> <span class="n">CoordinateConvention</span><span class="o">.</span><span class="n">one_based_closed</span> <span class="ow">and</span> <span class="n">locus</span><span class="o">.</span><span class="n">start</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">locus</span><span class="o">.</span><span class="n">chromosome</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">locus</span><span class="o">.</span><span class="n">start</span><span class="si">}</span><span class="s2"> is not a one_based_closed coordinate"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">convention</span> <span class="ow">is</span> <span class="n">CoordinateConvention</span><span class="o">.</span><span class="n">zero_based_half_open</span>
+            <span class="ow">and</span> <span class="n">locus</span><span class="o">.</span><span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="n">locus</span><span class="o">.</span><span class="n">end</span> <span class="o">&lt;=</span> <span class="n">locus</span><span class="o">.</span><span class="n">start</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">locus</span><span class="o">.</span><span class="n">chromosome</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">locus</span><span class="o">.</span><span class="n">start</span><span class="si">}</span><span class="s2">..</span><span class="si">{</span><span class="n">locus</span><span class="o">.</span><span class="n">end</span><span class="si">}</span><span class="s2"> is an empty "</span>
+                <span class="s2">"zero_based_half_open interval"</span>
+            <span class="p">)</span>
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># RELEASED LOCUS BLOCK END (owner ruling 2026-12-07)</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># NUCLEOSOME POSITION BLOCK START (Brogaard 2012, issue #1469) -- ADDITIVE</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">NucleosomeMapKind</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Which selection of called nucleosome centers a released map is.</span>
+
+<span class="sd">    One mapping data set yields more than one released list of centers, and the</span>
+<span class="sd">    lists differ in the rule that admitted a position, not in the measurement:</span>
+
+<span class="sd">    - ``unique``: at most one nucleosome per stretch of DNA, chosen so that two</span>
+<span class="sd">      neighbors overlap by no more than a stated number of base pairs (Brogaard</span>
+<span class="sd">      2012: 40 bp).</span>
+<span class="sd">    - ``redundant``: every position whose score-to-noise ratio passes a threshold,</span>
+<span class="sd">      so alternative overlapping positions of one nucleosome are all listed.</span>
+<span class="sd">    """</span>
+
+    <span class="n">unique</span> <span class="o">=</span> <span class="s2">"unique"</span>
+    <span class="n">redundant</span> <span class="o">=</span> <span class="s2">"redundant"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">NucleosomeCall</span><span class="p">(</span><span class="n">ReleasedLocus</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One called nucleosome center: a released point locus and its two scores.</span>
+
+<span class="sd">    The location is the shared :class:`ReleasedLocus`: ``chromosome`` and ``start``</span>
+<span class="sd">    are the release's chromosome and position columns verbatim, ``end`` is ``None``</span>
+<span class="sd">    because a center is one coordinate, and ``strand`` is ``None`` because a center</span>
+<span class="sd">    has none. ``ncp_score`` is the nucleosome center positioning score of the</span>
+<span class="sd">    chemical-cleavage deconvolution and ``ncp_score_noise_ratio`` its ratio to the</span>
+<span class="sd">    local noise estimate, both as printed.</span>
+<span class="sd">    """</span>
+
+    <span class="n">ncp_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"nucleosome center positioning (NCP) score at the position, verbatim"</span>
+    <span class="p">)</span>
+    <span class="n">ncp_score_noise_ratio</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"NCP score divided by the noise estimate at the position, verbatim"</span>
+    <span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_call</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"NucleosomeCall"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""A point locus with finite, non-negative scores."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">strand</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"NucleosomeCall is a point locus: end and strand stay None, got "</span>
+                <span class="sa">f</span><span class="s2">"end=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">end</span><span class="si">!r}</span><span class="s2">, strand=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">strand</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ncp_score"</span><span class="p">,</span> <span class="s2">"ncp_score_noise_ratio"</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"NucleosomeCall.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be finite and non-negative, got "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">NucleosomePositionPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The nucleosome centers one chemical-cleavage map calls across a genome.</span>
+
+<span class="sd">    The quantity is where nucleosome centers sit on the genome of one strain in one</span>
+<span class="sd">    culture condition, read out by site-directed hydroxyl-radical cleavage from a</span>
+<span class="sd">    cysteine engineered into histone H4 and a deconvolution of the cleavage pattern</span>
+<span class="sd">    into a nucleosome center positioning (NCP) score per position. Brogaard et al.</span>
+<span class="sd">    2012 (Nature 486:496) released two lists of called centers from one combined data</span>
+<span class="sd">    set, a unique map and a redundant map, each row a chromosome, a position, the NCP</span>
+<span class="sd">    score and the NCP score-to-noise ratio.</span>
+
+<span class="sd">    Why its own class. No served phenotype holds a genomic coordinate: the</span>
+<span class="sd">    expression, proteome and morphology families are keyed by a gene or a feature</span>
+<span class="sd">    symbol, and ``GenomeArchitecturePhenotype`` holds copy numbers of named features.</span>
+<span class="sd">    A nucleosome center is a coordinate with a score, so it fits no gene-keyed dict.</span>
+<span class="sd">    The scores are those of the chemical method, which is why the call fields carry</span>
+<span class="sd">    its names: a micrococcal-nuclease map measures protected fragments, a different</span>
+<span class="sd">    technology with a different score, and is a sibling leaf, not a mode of this one.</span>
+<span class="sd">    This class is additive: no served record changes.</span>
+
+<span class="sd">    One record is one released map, the whole list of calls under one selection rule.</span>
+<span class="sd">    The sample is the mapped culture population, so the calls are features of one</span>
+<span class="sd">    measurement and not separate experiments: every call shares the genotype, the</span>
+<span class="sd">    environment and the combined cleavage data. Two maps released from the same data</span>
+<span class="sd">    are two records, kept apart by ``map_kind``, and neither is derived here from the</span>
+<span class="sd">    other. A table the source deposited more than once with different rows (Brogaard</span>
+<span class="sd">    2012's author-manuscript and version-of-record copies) is one record per deposited</span>
+<span class="sd">    file, kept apart by ``call_ref``.</span>
+
+<span class="sd">    - ``nucleosomes`` are the calls in release order. ``None`` only beside a typed</span>
+<span class="sd">      gap, which is how a reference states that no map of the untagged parent exists.</span>
+<span class="sd">    - ``genome_build`` is the shared :class:`ReleasedGenomeBuild`: the build the</span>
+<span class="sd">      source names for its coordinates and the convention they count in.</span>
+<span class="sd">    - ``call_ref`` is the sha256-pinned released table the calls are read from, the</span>
+<span class="sd">      pointer ``NaturalLossOfFunctionPerturbation.call_ref`` uses for its matrix.</span>
+<span class="sd">      ``None`` exactly when ``nucleosomes`` is ``None``.</span>
+<span class="sd">    - ``n_samples`` counts the independent mapping experiments whose cleavage data</span>
+<span class="sd">      were combined into the map.</span>
+
+<span class="sd">    The growth phase the culture was harvested in is not a field here: it is a</span>
+<span class="sd">    property of the culture and is stated in ``Environment.growth_phase``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"global"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"nucleosomes"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">map_kind</span><span class="p">:</span> <span class="n">NucleosomeMapKind</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which selection of called centers this map is"</span>
+    <span class="p">)</span>
+    <span class="n">genome_build</span><span class="p">:</span> <span class="n">ReleasedGenomeBuild</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the genome build the source names for its coordinates and the "</span>
+        <span class="s2">"convention they count in"</span>
+    <span class="p">)</span>
+    <span class="n">nucleosomes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">NucleosomeCall</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the called nucleosome centers of this map, in release order; "</span>
+        <span class="s2">"None only with a ProvenanceGap(field='nucleosomes')"</span><span class="p">,</span>
+        <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">call_ref</span><span class="p">:</span> <span class="n">ArtifactRef</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the sha256-pinned released table the calls are read from; None "</span>
+        <span class="s2">"exactly when nucleosomes is None"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">n_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"independent mapping experiments whose cleavage data were "</span>
+        <span class="s2">"combined into the map"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Summary repr instead of dumping the call list."""</span>
+        <span class="n">n_calls</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">nucleosomes</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nucleosomes</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"NucleosomePositionPhenotype(map_kind=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">map_kind</span><span class="o">.</span><span class="n">value</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"genome_build=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">genome_build</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">, nucleosomes=</span><span class="si">{</span><span class="n">n_calls</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_map</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"NucleosomePositionPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The calls are stated or gapped and readable, the count is positive."""</span>
+        <span class="n">_require_value_or_gap</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="p">(</span><span class="s2">"nucleosomes"</span><span class="p">,))</span>
+        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">call_ref</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nucleosomes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"call_ref names the released table the calls are read from: it is "</span>
+                <span class="s2">"set exactly when nucleosomes is set"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">nucleosomes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_check_released_loci</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">genome_build</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nucleosomes</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_samples must be at least 1, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">NucleosomePositionExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference for a nucleosome-position experiment.</span>
+
+<span class="sd">    ``genome_reference`` is a ``StrainReferenceGenome`` so the background the mapped</span>
+<span class="sd">    strain was engineered in is stated. The reference phenotype is the map of that</span>
+<span class="sd">    untagged parent, which the chemical method cannot produce (cleavage needs the</span>
+<span class="sd">    engineered cysteine), so it carries a typed gap on ``nucleosomes``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"nucleosome_position"</span>
+    <span class="n">genome_reference</span><span class="p">:</span> <span class="n">StrainReferenceGenome</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">NucleosomePositionPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">NucleosomePositionExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One released nucleosome-center map of one strain in one culture condition."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"nucleosome_position"</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">NucleosomePositionPhenotype</span>
+
+
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+<span class="c1"># NUCLEOSOME POSITION BLOCK END (Brogaard 2012, issue #1469)</span>
+<span class="c1"># --------------------------------------------------------------------------- #</span>
+
+
 <span class="n">PhenotypeType</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">Phenotype</span>
     <span class="o">|</span> <span class="n">FitnessPhenotype</span>
@@ -15575,6 +15897,8 @@
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitecturePhenotype</span>
     <span class="o">|</span> <span class="n">ProteinFragmentComplementationPhenotype</span>  <span class="c1"># Faure 2022 (#1457)</span>
+    <span class="c1"># ADDITIVE (Brogaard 2012 nucleosome positions, #1469)</span>
+    <span class="o">|</span> <span class="n">NucleosomePositionPhenotype</span>
 <span class="p">)</span>
 
 <span class="n">ExperimentType</span> <span class="o">=</span> <span class="p">(</span>
@@ -15624,6 +15948,8 @@
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitectureExperiment</span>
     <span class="o">|</span> <span class="n">ProteinFragmentComplementationExperiment</span>  <span class="c1"># Faure 2022 (#1457)</span>
+    <span class="c1"># ADDITIVE (Brogaard 2012 nucleosome positions, #1469)</span>
+    <span class="o">|</span> <span class="n">NucleosomePositionExperiment</span>
 <span class="p">)</span>
 
 <span class="n">ExperimentReferenceType</span> <span class="o">=</span> <span class="p">(</span>
@@ -15673,6 +15999,8 @@
     <span class="c1"># ADDITIVE (Puddu 2019 genome architecture)</span>
     <span class="o">|</span> <span class="n">GenomeArchitectureExperimentReference</span>
     <span class="o">|</span> <span class="n">ProteinFragmentComplementationExperimentReference</span>  <span class="c1"># Faure 2022 (#1457)</span>
+    <span class="c1"># ADDITIVE (Brogaard 2012 nucleosome positions, #1469)</span>
+    <span class="o">|</span> <span class="n">NucleosomePositionExperimentReference</span>
 <span class="p">)</span>
 
 
@@ -15728,6 +16056,8 @@
     <span class="s2">"protein_fragment_complementation"</span><span class="p">:</span> <span class="p">(</span>  <span class="c1"># Faure 2022 (#1457)</span>
         <span class="n">ProteinFragmentComplementationExperiment</span>
     <span class="p">),</span>
+    <span class="c1"># ADDITIVE (Brogaard 2012 nucleosome positions, #1469)</span>
+    <span class="s2">"nucleosome_position"</span><span class="p">:</span> <span class="n">NucleosomePositionExperiment</span><span class="p">,</span>
 <span class="p">}</span>
 
 <span class="n">EXPERIMENT_REFERENCE_TYPE_MAP</span> <span class="o">=</span> <span class="p">{</span>
@@ -15792,6 +16122,8 @@
     <span class="s2">"protein_fragment_complementation"</span><span class="p">:</span> <span class="p">(</span>  <span class="c1"># Faure 2022 (#1457)</span>
         <span class="n">ProteinFragmentComplementationExperimentReference</span>
     <span class="p">),</span>
+    <span class="c1"># ADDITIVE (Brogaard 2012 nucleosome positions, #1469)</span>
+    <span class="s2">"nucleosome_position"</span><span class="p">:</span> <span class="n">NucleosomePositionExperimentReference</span><span class="p">,</span>
 <span class="p">}</span>
 
 

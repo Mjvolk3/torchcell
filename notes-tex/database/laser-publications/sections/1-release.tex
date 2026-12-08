@@ -1,0 +1,67 @@
+%% notes-tex/database/laser-publications/sections/1-release.tex
+%% [[experiments.database.laser-publications]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/laser-publications/sections/1-release.tex
+%% SOURCE: numbers and tables from
+%% experiments/database/scripts/laser_publication_tables.py; prose hand-authored
+
+\section{What the release holds\secstatus{todo}}\label{sec:release}
+
+LASER was published in two papers by Winkler, Halweg-Edwards and Gill, both in
+\emph{Metabolic Engineering Communications}:
+\href{https://doi.org/10.1016/j.meteno.2015.06.003}{the 2015 database paper}
+and \href{https://doi.org/10.1016/j.meteno.2016.07.002}{the 2016 complexity
+analysis}. The data are distributed as one Bitbucket repository,
+\href{https://bitbucket.org/jdwinkler/laser_release}{\texttt{jdwinkler/laser\_release}}.
+The repository has nine commits, dated 10 March 2016 to 28 April 2016. The
+first is labeled as the frozen commit for publication and the other eight edit
+the README. The newest publication year in any record is \laserYearMax{}.
+
+The directory \file{database_store} holds one plain-text file per curated
+paper, \laserNFiles{} files in all. A file is a list of key and value pairs in
+three levels. The paper level gives the title, the journal, the year, the
+research group and a DOI field. Each mutant block under it describes one
+strain with its host, growth conditions, product and titer, and LASER calls a
+mutant block a design. Each mutation block under a mutant describes one
+genetic change. Table~\ref{tab:summary} counts the three levels by host
+organism.
+
+\input{tables/t1-summary}
+
+\subsection{Strains built and designs\secstatus{todo}}\label{sec:total}
+
+Each paper record has a field named \texttt{total}, the number of strains the
+curator counted in the paper. A design is one of those strains written out in
+full. LASER curated the best-performing strains of each paper, so the
+\texttt{total} field is the only record of how large the paper's strain set
+was. The field sums to several million across the release because a pooled
+library is counted at its population size.
+
+\subsection{Where each field comes from\secstatus{todo}}\label{sec:fields}
+
+The host, the products, the method tags, the strain count and the mutation
+count are read from the LASER record. The DOI field is free text. It holds a
+DOI in \laserNDoi{} of the \laserNFiles{} records, sometimes behind a
+\texttt{doi:} prefix or a resolver URL, and the DOI is extracted from it by
+pattern. The other \laserNNoDoi{} records hold a journal citation, a publisher
+copyright code or, in one record, a person's name. Those papers predate DOI
+assignment or were entered without one, and
+Tables~\ref{tab:ecoli-all} and~\ref{tab:yeast-all} print the field as LASER
+wrote it. The \laserNDoi{} records hold \laserNUniqueDoi{} distinct DOIs, so a
+few papers were curated twice.
+
+The author list, the journal abbreviation, the PMID, the PMC id and the
+open-access flag come from the Europe PMC record of each DOI. Europe PMC
+returned a record for \laserNEpmc{} of the \laserNDoi{} DOIs. The remaining
+\laserNNotEpmc{} are listed under LASER's own title and research group.
+\laserNPmc{} records carry a PMC id and \laserNOpen{} are in the Europe PMC
+open-access subset. Whether a paper has supplementary tables was not read from
+Europe PMC, because its supplement flag was wrong for a paper whose additional
+files had been checked by hand.
+
+\subsection{Journals\secstatus{todo}}\label{sec:journals}
+
+LASER spells the journal names of its \laserNFiles{} papers in
+\laserNJournalStrings{} ways after case is ignored.
+Table~\ref{tab:journals} lists the most frequent.
+
+\input{tables/t2-journals}

@@ -1,0 +1,42 @@
+%% notes-tex/database/laser-publications/sections/2-ranking.tex
+%% [[experiments.database.laser-publications]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/laser-publications/sections/2-ranking.tex
+%% SOURCE: numbers and tables from
+%% experiments/database/scripts/laser_publication_tables.py; prose hand-authored
+
+\section{Papers ranked by strains built\secstatus{todo}}\label{sec:ranking}
+
+A paper that measured many strains one at a time is a candidate dataset, and a
+paper that reports the winners of a selection is not. LASER does not record
+which of the two a paper is, but its method tags separate them in part.
+A paper is treated here as pooled when any of its designs carries one of the
+tags \emph{random mutagenesis}, \emph{evolution}, \emph{selection},
+\emph{facs screening}, \emph{protein engineering}, \emph{antimetabolite} or
+\emph{metagenomics}. \laserNPooled{} papers carry such a tag,
+\laserNEcoliPooled{} in \emph{E.~coli} and \laserNYeastPooled{} in
+\emph{S.~cerevisiae}.
+
+Tables~\ref{tab:ecoli} and~\ref{tab:yeast} keep the papers with no pooled tag
+that built \laserArrayedMin{} strains or more, \laserNEcoliArrayed{} for
+\emph{E.~coli} and \laserNYeastArrayed{} for \emph{S.~cerevisiae}. The order is
+by strains built. This order is a first sort and not a measured data volume:
+no supplementary file of any paper was opened to produce it, and a paper with
+the tag \emph{library} can still be a pooled screen. The count of released
+per-strain values has to be read from each paper's tables and supplementary
+files.
+
+\subsection{\emph{Escherichia coli}\secstatus{todo}}\label{sec:ecoli}
+
+\input{tables/t3-ecoli}
+
+\subsection{\emph{Saccharomyces cerevisiae}\secstatus{todo}}\label{sec:yeast}
+
+\input{tables/t4-yeast}
+
+\subsection{Pooled populations\secstatus{todo}}\label{sec:pooled}
+
+Table~\ref{tab:pooled} lists the papers with a pooled tag that built
+\laserPooledMin{} strains or more. They are kept apart from the ranking above
+because the strain count is a population size.
+
+\input{tables/t5-pooled}

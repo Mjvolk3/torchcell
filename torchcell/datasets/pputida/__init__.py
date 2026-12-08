@@ -107,14 +107,14 @@ from .thompson2019_valerolactam import (
 from .thompson2019_valerolactam import (
     ValerolactamTiterThompson2019Dataset as ValerolactamTiterThompson2019Dataset,
 )
-from .werner2023 import (
-    BetaKetoadipateTiterWerner2023Dataset as BetaKetoadipateTiterWerner2023Dataset,
-)
 from .valencia2022 import (
     FreeFattyAcidDegradationValencia2022Dataset as FreeFattyAcidDegradationValencia2022Dataset,
 )
 from .valencia2022 import (
     FreeFattyAcidTiterValencia2022Dataset as FreeFattyAcidTiterValencia2022Dataset,
+)
+from .werner2023 import (
+    BetaKetoadipateTiterWerner2023Dataset as BetaKetoadipateTiterWerner2023Dataset,
 )
 from .yunus2026 import CrispriArrayYunus2026Dataset as CrispriArrayYunus2026Dataset
 from .yunus2026 import (

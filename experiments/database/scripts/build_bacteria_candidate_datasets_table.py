@@ -4336,7 +4336,7 @@ CANDIDATES: list[Candidate] = [
         "promoter activities and 47 metabolites, not a per-sample vector "
         "measured in every condition. No fluxes were measured.",
         accession="Tables EV1-EV8 (no external accession)",
-        accession_confirmed=False,
+        accession_confirmed=True,
         status="candidate",
         confidence="sourced",
         analog=Analog(

@@ -5,8 +5,8 @@
   "gates": [
     {
       "gate": "G1",
-      "outcome": "unmeasured",
-      "reason": "accession_confirmed=False: whether the values sit in a deposited artifact is not established",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Multi-omics campaign', no aggregation marker",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -45,7 +45,7 @@
     }
   ],
   "zotero_item": "present",
-  "source_kind": null,
+  "source_kind": "primary",
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
@@ -1239,5 +1239,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-07",
-  "torchcell_commit": "161a41bc551ef8fe2ab639b6d05ce2e8652cf5a1"
+  "torchcell_commit": "ab50780cfa99faa29e6aef09e0a3ad0482c1e6ec"
 }

@@ -1727,7 +1727,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # leaf, and the protein-fragment complementation leaf (#1457) follows the reporter
     # leaves, the other pooled-library readouts. Weinberg 2016's two RPKM leaves (#1519)
     # are appended last, then Urbonaite 2021's dropseq expression phenotype.
-    assert sources[-22:] == [
+    # Breker 2013's two fusion-library leaves (#1468) follow.
+    assert sources[-24:] == [
         "product titer phenotype",
         "protein turnover phenotype",
         "mrna turnover phenotype",
@@ -1740,6 +1741,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "biosensor fluorescence phenotype",
         "protein fluorescence phenotype",
         "protein fragment complementation phenotype",
+        "gfp fluorescence abundance phenotype",
+        "protein localization phenotype",
         "bacterial morphology phenotype",
         "mrna number fraction phenotype",
         "single cell expression phenotype",

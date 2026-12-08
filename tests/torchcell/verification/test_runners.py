@@ -218,6 +218,8 @@ RUN_ALL_ORDER = [
     "run_morphology_assay",
     # Brogaard 2012: the nucleosome-position family, after the pooled sort-seq one.
     "run_nucleosome_position",
+    # #1468: the imaged fusion-library family, called last in run_all.
+    "run_fusion_fluorescence",
 ]
 
 
@@ -2975,6 +2977,18 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "expected_unperturbed": 1183,
         "expected_duplicated_pairs": 8,
     }
+    assert _oracles(runners.FUSION_FLUORESCENCE_DATASETS) == {
+        "gfp_abundance_breker2013": 30776,
+        "protein_localization_breker2013": 31779,
+    }
+    # Each fusion-library entry names the leaf whose rules verify it.
+    assert {
+        name: spec["experiment_type"]
+        for name, spec in runners.FUSION_FLUORESCENCE_DATASETS.items()
+    } == {
+        "gfp_abundance_breker2013": "gfp_fluorescence_abundance",
+        "protein_localization_breker2013": "protein_localization",
+    }
     assert runners.MIN_JACKSON_FEATURE_CONTAINMENT == 0.999
     assert _oracles(runners.FULL_LENGTH_SINGLE_CELL_DATASETS) == {
         "single_cell_nacl_gasch2017": 163
@@ -3026,6 +3040,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.PROMOTER_ACTIVITY_DATASETS,
         runners.MORPHOLOGY_ASSAY_DATASETS,
         runners.NUCLEOSOME_POSITION_DATASETS,
+        runners.FUSION_FLUORESCENCE_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -3059,6 +3074,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 2  # MRNA_TURNOVER_DATASETS
         + 1  # MORPHOLOGY_ASSAY_DATASETS
         + 1  # NUCLEOSOME_POSITION_DATASETS
+        + 2  # FUSION_FLUORESCENCE_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS

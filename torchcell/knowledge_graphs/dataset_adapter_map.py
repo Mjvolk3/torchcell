@@ -117,6 +117,7 @@ from torchcell.adapters import (
     GeneInteractionButland2008Adapter,
     GenerationTimeMukherjee2021Adapter,
     GenomeArchitecturePuddu2019Adapter,
+    GfpAbundanceBreker2013Adapter,
     GfpAbundanceYofe2016Adapter,
     GradedGeneEssentialityGoodall2018Adapter,
     GradedGeneEssentialityRoyet2025Adapter,
@@ -200,6 +201,7 @@ from torchcell.adapters import (
     ProteinFoldChangeCaglar2017Adapter,
     ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Adapter,
+    ProteinLocalizationBreker2013Adapter,
     ProteinSynthesisRateLi2014Adapter,
     ProteinTurnoverChristiano2014Adapter,
     ProteinTurnoverGupta2024Adapter,
@@ -503,6 +505,10 @@ from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
 from torchcell.datasets.scerevisiae.boer2010 import MetabolomeBoer2010Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
 from torchcell.datasets.scerevisiae.brauer2008 import MicroarrayBrauer2008Dataset
+from torchcell.datasets.scerevisiae.breker2013 import (
+    GfpAbundanceBreker2013Dataset,
+    ProteinLocalizationBreker2013Dataset,
+)
 from torchcell.datasets.scerevisiae.brogaard2012 import (
     NucleosomePositionBrogaard2012Dataset,
 )
@@ -854,6 +860,7 @@ dataset_adapter_map: dict[type, type] = {
     FitnessDeutschbauer2005Dataset: FitnessDeutschbauer2005Adapter,
     FluxBlank2005Dataset: FluxBlank2005Adapter,
     GenerationTimeMukherjee2021Dataset: GenerationTimeMukherjee2021Adapter,
+    GfpAbundanceBreker2013Dataset: GfpAbundanceBreker2013Adapter,
     GfpAbundanceYofe2016Dataset: GfpAbundanceYofe2016Adapter,
     HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
     IsolateBarseqDutta2026Dataset: IsolateBarseqDutta2026Adapter,
@@ -878,6 +885,7 @@ dataset_adapter_map: dict[type, type] = {
     ProteinFluorescenceValenti2025Dataset: ProteinFluorescenceValenti2025Adapter,
     ProteinFoldChangeTkach2012Dataset: ProteinFoldChangeTkach2012Adapter,
     ProteinFragmentComplementationFaure2022Dataset: ProteinFragmentComplementationFaure2022Adapter,
+    ProteinLocalizationBreker2013Dataset: ProteinLocalizationBreker2013Adapter,
     ProteinTurnoverChristiano2014Dataset: ProteinTurnoverChristiano2014Adapter,
     ProteinTurnoverLahtvee2017Dataset: ProteinTurnoverLahtvee2017Adapter,
     ProteinTurnoverMartinPerez2017Dataset: ProteinTurnoverMartinPerez2017Adapter,

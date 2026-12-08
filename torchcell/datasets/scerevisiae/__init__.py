@@ -28,6 +28,10 @@ from .bloom2019 import Bloom2019Dataset as Bloom2019Dataset
 from .boer2010 import MetabolomeBoer2010Dataset as MetabolomeBoer2010Dataset
 from .boocock2025 import Boocock2025Dataset as Boocock2025Dataset
 from .brauer2008 import MicroarrayBrauer2008Dataset as MicroarrayBrauer2008Dataset
+from .breker2013 import GfpAbundanceBreker2013Dataset as GfpAbundanceBreker2013Dataset
+from .breker2013 import (
+    ProteinLocalizationBreker2013Dataset as ProteinLocalizationBreker2013Dataset,
+)
 from .brogaard2012 import (
     NucleosomePositionBrogaard2012Dataset as NucleosomePositionBrogaard2012Dataset,
 )
@@ -458,6 +462,11 @@ boer2010_datasets = ["MetabolomeBoer2010Dataset"]
 
 brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
+breker2013_datasets = [
+    "GfpAbundanceBreker2013Dataset",
+    "ProteinLocalizationBreker2013Dataset",
+]
+
 christiano2014_datasets = ["ProteinTurnoverChristiano2014Dataset"]
 
 crook2016_datasets = ["RnaiToleranceCrook2016Dataset"]
@@ -619,6 +628,7 @@ __all__ = (
     + bloom2025_datasets
     + boer2010_datasets
     + brauer2008_datasets
+    + breker2013_datasets
     + christiano2014_datasets
     + crook2016_datasets
     + deutschbauer2005_datasets

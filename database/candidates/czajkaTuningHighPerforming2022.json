@@ -53,7 +53,7 @@
     {
       "gate": "G3",
       "outcome": "pass",
-      "reason": "234 file(s) in library, 0 worksheet row(s) counted; all intact",
+      "reason": "241 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -97,7 +97,8 @@
   "g3": {
     "citation_key": "czajkaTuningHighPerforming2022",
     "trees_read": [
-      "library"
+      "library",
+      "raw"
     ],
     "files": [
       {
@@ -3141,6 +3142,97 @@
         "zip_ok": null,
         "leading_archive_sha256": null,
         "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/si1.zip",
+        "role": "raw_data",
+        "bytes": 1678,
+        "sha256_manifest": "d89fb00ce5a9036486b9f9cdb579a5681cf5838412751922361768bc0273494f",
+        "sha256_disk": "d89fb00ce5a9036486b9f9cdb579a5681cf5838412751922361768bc0273494f",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/si2.zip",
+        "role": "raw_data",
+        "bytes": 1886198,
+        "sha256_manifest": "2f1901a73ab31ed75c22db0adccf01a397375698be2d7261894cfdf16ca611eb",
+        "sha256_disk": "2f1901a73ab31ed75c22db0adccf01a397375698be2d7261894cfdf16ca611eb",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/si3.zip",
+        "role": "raw_data",
+        "bytes": 210673,
+        "sha256_manifest": "acd1b555ac09bda63206f871caf28bd681504b642c834070172bd138a8fbd22f",
+        "sha256_disk": "acd1b555ac09bda63206f871caf28bd681504b642c834070172bd138a8fbd22f",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/si4.pdf",
+        "role": "raw_data",
+        "bytes": 2037910,
+        "sha256_manifest": "93b859c2471c5b389ae17bd98a0ceefa315b2b13c546057d58bde68438a37128",
+        "sha256_disk": "93b859c2471c5b389ae17bd98a0ceefa315b2b13c546057d58bde68438a37128",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/si5.zip",
+        "role": "raw_data",
+        "bytes": 54259,
+        "sha256_manifest": "dc4886b91f387699dab19bd8b11909e3dd68a2b7f591d10c88b67aebd9e630da",
+        "sha256_disk": "dc4886b91f387699dab19bd8b11909e3dd68a2b7f591d10c88b67aebd9e630da",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/si6.zip",
+        "role": "raw_data",
+        "bytes": 54259,
+        "sha256_manifest": "5404567abe93502007bd2388131a03959fa1d5a5dd8165ef5512688a6867f475",
+        "sha256_disk": "5404567abe93502007bd2388131a03959fa1d5a5dd8165ef5512688a6867f475",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/si7.zip",
+        "role": "raw_data",
+        "bytes": 54143,
+        "sha256_manifest": "951827f1ff3ce0d933f43075123ff1b2632448a1e09da45e2345839d4a2678f9",
+        "sha256_disk": "951827f1ff3ce0d933f43075123ff1b2632448a1e09da45e2345839d4a2678f9",
+        "retrieval_method": "pmc_cloud",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
       }
     ],
     "walls": []
@@ -3161,5 +3253,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-07",
-  "torchcell_commit": "2af64f0e7e501d615f2e80ebd1aadf8848b83ef3"
+  "torchcell_commit": "b059c2a64c308181c7ef6158b826f32ea56f923e"
 }

@@ -274,6 +274,7 @@ def test_synthetic_titer_build(
     exp = ProductTiterExperiment.model_validate(rec["experiment"])
     assert exp.phenotype.titer == 0.073
     assert exp.phenotype.titer_unit == ConcentrationUnit.g_per_l
+    ds.close_lmdb()
     report = v.verify_build(ds.root, str(synthetic_env), family="titer")
     assert report.passed, report.summary()
     assert osp.exists(osp.join(ds.preprocess_dir, "verification_report.json"))
@@ -305,6 +306,7 @@ def test_synthetic_degradation_build(
     assert list(mex.phenotype.metabolite_level.values())[0] in (184.0, 389.0)
     ref = rec["reference"]["phenotype_reference"]
     assert set(ref["metabolite_level"]) == set(mex.phenotype.metabolite_level)
+    ds.close_lmdb()
     report = v.verify_build(ds.root, str(synthetic_env), family="degradation")
     assert report.passed, report.summary()
     by_name = {result.name: result for result in report.results}

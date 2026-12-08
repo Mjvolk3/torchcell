@@ -3716,6 +3716,7 @@ def test_the_bioproduction_registries_name_every_landed_store() -> None:
         "indigoidine_titer_banerjee2020": (
             "data/torchcell/indigoidine_titer_banerjee2020"
         ),
+        "muconate_titer_ling2022": "data/torchcell/muconate_titer_ling2022",
         "valerolactam_titer_thompson2019": (
             "data/torchcell/valerolactam_titer_thompson2019"
         ),

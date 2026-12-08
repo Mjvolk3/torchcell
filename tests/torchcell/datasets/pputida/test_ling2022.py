@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 import openpyxl
+import pandas as pd
 import pytest
 
 import torchcell.datasets.pputida.ling2022 as m
@@ -560,3 +561,122 @@ def test_the_real_build_holds_one_record_per_released_replicate(tmp_path: Path) 
     assert (
         tmp_path / "muconate_titer_ling2022" / "preprocess" / "held_out.csv"
     ).exists()
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0 to L4) on a synthetic store, no mirror needed
+# --------------------------------------------------------------------------- #
+def _synthetic_rows() -> list[m.TiterRow]:
+    """Eleven shake-flask rows and one reactor, so byte order differs from row order."""
+    rows = [
+        m.TiterRow(
+            source="Figure 1c",
+            strain="QP328",
+            condition="GX",
+            format="shake_flask",
+            titer=1.5 + i / 7,
+            titer_unit=ConcentrationUnit.millimolar,
+            product_yield=0.1 + i / 300,
+            productivity=None,
+            duration_hours=None,
+            replicate_id=f"Sample {i + 1}",
+        )
+        for i in range(11)
+    ]
+    rows.append(
+        m.TiterRow(
+            source="Figure 5c",
+            strain="LC224",
+            condition="bioreactor",
+            format="bioreactor",
+            titer=33.7,
+            titer_unit=ConcentrationUnit.g_per_l,
+            product_yield=0.46,
+            productivity=0.18,
+            duration_hours=191.0,
+            replicate_id="Reactor 1",
+        )
+    )
+    return rows
+
+
+def _synthetic_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, rows: list[m.TiterRow]
+) -> str:
+    """A ledger on disk plus patched record and mirror readers; returns the root."""
+    from torchcell.verification import runners
+
+    records_by_key = {}
+    for i, row in enumerate(rows):
+        environment = (
+            m.shake_flask_environment(row.condition)
+            if row.duration_hours is None
+            else m.bioreactor_environment(row.duration_hours)
+        )
+        experiment = ProductTiterExperiment(
+            dataset_name="muconate_titer_ling2022",
+            genotype=m.strain_genotype(row.strain),
+            environment=environment,
+            phenotype=m.titer_phenotype(
+                titer=row.titer,
+                titer_unit=row.titer_unit,
+                product_yield=row.product_yield,
+                replicate_id=row.replicate_id,
+                productivity=row.productivity,
+            ),
+        )
+        records_by_key[str(i).encode()] = {
+            "experiment": experiment.model_dump(mode="json")
+        }
+    records = [records_by_key[key] for key in sorted(records_by_key)]
+    root = tmp_path / "muconate_titer_ling2022"
+    (root / "preprocess").mkdir(parents=True)
+    pd.DataFrame([row.model_dump() for row in rows]).to_csv(
+        root / "preprocess" / "titer_rows.csv", index=False
+    )
+    monkeypatch.setattr(runners, "load_records", lambda _root: records)
+    monkeypatch.setattr(m, "load_manifest", lambda _data_root=None: None)
+    monkeypatch.setattr(
+        m, "manifest_sha256", lambda _manifest, _relpath: m.SOURCE_DATA_SHA256
+    )
+    monkeypatch.setattr(m, "read_titer_rows", lambda _path: list(rows))
+    monkeypatch.setattr(m, "EXPECTED_RECORDS", len(rows))
+    return str(root)
+
+
+def test_verify_build_passes_every_level_and_joins_by_row_index(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The store iterates in byte-key order; the join still pairs each row with itself."""
+    rows = _synthetic_rows()
+    root = _synthetic_store(tmp_path, monkeypatch, rows)
+    report = m.verify_build(root, str(tmp_path))
+    assert report.passed
+    assert report.dataset_name == "MuconateTiterLing2022Dataset"
+    assert report.provenance is not None
+    assert report.provenance.sha256 == m.SOURCE_DATA_SHA256
+    assert [(r.level, r.name) for r in report.results] == [
+        (0, "structural"),
+        (1, "count"),
+        (2, "value_fidelity"),
+        (2, "cross_method"),
+        (3, "every_titer_is_on_the_unit_its_block_released"),
+        (3, "every_record_is_one_replicate_with_typed_absent_uncertainty"),
+        (3, "productivity_is_stored_exactly_where_the_release_carries_one"),
+        (2, "cross_method"),
+        (4, "cross_source"),
+    ]
+
+
+def test_verify_build_fails_l4_when_a_released_titer_differs_from_the_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One released cell that disagrees with its stored record fails the join."""
+    rows = _synthetic_rows()
+    root = _synthetic_store(tmp_path, monkeypatch, rows)
+    changed = [rows[0].model_copy(update={"titer": rows[0].titer + 1.0}), *rows[1:]]
+    monkeypatch.setattr(m, "read_titer_rows", lambda _path: changed)
+    report = m.verify_build(root, str(tmp_path))
+    assert not report.passed
+    failed = [(r.level, r.name) for r in report.results if not r.passed]
+    assert failed == [(4, "cross_source")]

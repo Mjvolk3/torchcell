@@ -129,6 +129,7 @@ from torchcell.adapters import (
     MorphologyCampos2018Adapter,
     MorphologySilvis2021Adapter,
     MrnaFractionBalakrishnan2022Adapter,
+    MuconateTiterLing2022Adapter,
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
     PineneFoldChangeNiu2019Adapter,
@@ -319,6 +320,7 @@ from torchcell.datasets.pputida.lim2025 import (
     ProteomeLim2025Dataset,
     TaleGrowthRateLim2025Dataset,
 )
+from torchcell.datasets.pputida.ling2022 import MuconateTiterLing2022Dataset
 from torchcell.datasets.pputida.menasalvas2025 import (
     IsoprenolSelectionMenasalvas2025Dataset,
     MetaboliteGrowthPhaseMenasalvas2025Dataset,
@@ -1318,6 +1320,13 @@ BACTERIAL: list[Bacterial] = [
         "schmidt2025",
         "three_hydroxyacid_titer_schmidt2025",
         ThreeHydroxyacidTiterSchmidt2025Dataset,
+        TITER,
+    ),
+    _case(
+        MuconateTiterLing2022Adapter,
+        "ling2022",
+        "muconate_titer_ling2022",
+        MuconateTiterLing2022Dataset,
         TITER,
     ),
     _case(

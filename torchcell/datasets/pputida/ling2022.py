@@ -120,7 +120,15 @@ from torchcell.datamodels.schema import (
 from torchcell.datasets.bacteria_common import assembly_reference
 from torchcell.datasets.dataset_registry import register_dataset
 from torchcell.literature.manifest import Manifest
-from torchcell.verification.report import Provenance
+from torchcell.verification.levels import (
+    l0_structural,
+    l1_count,
+    l2_cross_method,
+    l2_value_fidelity,
+    l3_convention,
+    l4_cross_source,
+)
+from torchcell.verification.report import Provenance, VerificationReport
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -149,6 +157,8 @@ SI_STRAINS_SHA256 = "564c5571e89aa1f266425401f037e2ce4766950e1c9723bdfae9f53ee83
 SOURCE_DATA_FILENAME = "si9.xlsx"
 SOURCE_DATA_REL = f"si/{SOURCE_DATA_FILENAME}"
 SOURCE_DATA_SHA256 = "c19d9b9f10fab2b728177e456423d23b5f65b073a88ebbbe102fcdb804d89f28"
+#: The day the Source Data workbook was deposited (the raw manifest's ``created_at``).
+SOURCE_DATA_RETRIEVED_AT = "2026-12-08"
 
 #: The pinned OCR the environment quotes are read from (library mirror, not raw).
 PAPER_MD = "paper.md"
@@ -1391,3 +1401,118 @@ class MuconateTiterLing2022Dataset(ExperimentDataset):
             idx - len(SHAKE_FLASK_BLOCKS) * len(_SAMPLE_LABELS),
             n_quotes,
         )
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0 to L4)
+# --------------------------------------------------------------------------- #
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """Run L0 to L4 over a built tree; the family runner adds its L4 and writes it.
+
+    L2 compares the store with the ledger the build wrote. L4 is independent of the
+    build tree: it re-reads the sha256-pinned Source Data workbook from the raw mirror
+    and joins every stored titer to the cell it was read out of, by row index.
+    """
+    from torchcell.verification.runners import load_records
+
+    records = load_records(dataset_root)
+    ledger = pd.read_csv(
+        osp.join(dataset_root, "preprocess", "titer_rows.csv"),
+        float_precision="round_trip",
+    )
+    experiments = [record["experiment"] for record in records]
+    phenotypes = [exp["phenotype"] for exp in experiments]
+    source_path = raw_mirror_dir(data_root) / SOURCE_DATA_REL
+    check_manifest_pin(
+        SOURCE_DATA_REL,
+        manifest_sha256(load_manifest(data_root), SOURCE_DATA_REL),
+        SOURCE_DATA_SHA256,
+    )
+    in_release_order = read_titer_rows(str(source_path))
+    # The store is keyed by the decimal row index, and LMDB iterates keys as bytes.
+    store_order = sorted(range(len(in_release_order)), key=lambda i: str(i).encode())
+    released = [in_release_order[i] for i in store_order]
+    ledger = ledger.iloc[store_order[: len(ledger)]]
+    report = VerificationReport(
+        dataset_name=MuconateTiterLing2022Dataset.__name__,
+        provenance=Provenance(
+            source_uri=SOURCE_DATA_REL,
+            citation_key=CITATION_KEY,
+            sha256=SOURCE_DATA_SHA256,
+            method=(
+                "muconate titer by UHPLC-DAD at 265 nm, one record per released "
+                "replicate: the selected (maximum) muconate in mM and its molar yield "
+                "from each shake-flask Yield calculation block, and the final muconate "
+                "in g/L with yield and productivity per bioreactor"
+            ),
+            page="Source Data: Figures 1c, 2c, 2d, 4g-i, 5a-c; Suppl. Figures 6g-j, "
+            "10a-e, 11d-f",
+            retrieved=SOURCE_DATA_RETRIEVED_AT,
+        ),
+    )
+    report.add(l0_structural(experiments, ProductTiterExperiment.model_validate))
+    report.add(l1_count(len(records), EXPECTED_RECORDS))
+    report.add(l2_value_fidelity([p["titer"] for p in phenotypes], minimum=0.0))
+    report.add(
+        l2_cross_method(
+            [float(p["titer"]) for p in phenotypes],
+            [float(value) for value in ledger["titer"]],
+            tol=0.0,
+        )
+    )
+    report.add(
+        l3_convention(
+            "every_titer_is_on_the_unit_its_block_released",
+            [p["titer_unit"] for p in phenotypes]
+            == [row.titer_unit.value for row in released],
+            detail="shake-flask blocks release mM and bioreactor blocks g/L; no "
+            "source value was scaled",
+        )
+    )
+    report.add(
+        l3_convention(
+            "every_record_is_one_replicate_with_typed_absent_uncertainty",
+            all(
+                p["n_samples"] == 1
+                and p["titer_uncertainty"] is None
+                and p["titer_uncertainty_type"] is None
+                and {"titer_uncertainty", "titer_uncertainty_type"}
+                <= {gap["field"] for gap in p["provenance_gaps"]}
+                for p in phenotypes
+            )
+            and [p["replicate_id"] for p in phenotypes]
+            == [row.replicate_id for row in released],
+            detail="each released sample or reactor is its own record; a single "
+            "measurement has no dispersion of its own",
+        )
+    )
+    report.add(
+        l3_convention(
+            "productivity_is_stored_exactly_where_the_release_carries_one",
+            [p["productivity"] for p in phenotypes]
+            == [row.productivity for row in released],
+            detail="only the bioreactor blocks release a volumetric productivity; the "
+            "shake-flask records carry a typed gap",
+        )
+    )
+    report.add(
+        l2_cross_method(
+            [float(p["product_yield"]) for p in phenotypes],
+            [float(row.product_yield) for row in released],
+            tol=0.0,
+        )
+    )
+    report.add(
+        l4_cross_source(
+            [
+                (
+                    (row.source, row.strain, row.condition, row.replicate_id),
+                    float(p["titer"]),
+                    float(row.titer),
+                )
+                for p, row in zip(phenotypes, released, strict=True)
+            ],
+            tol=0.0,
+        )
+    )
+    return report

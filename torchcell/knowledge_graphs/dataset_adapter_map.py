@@ -168,6 +168,7 @@ from torchcell.adapters import (
     MrnaFractionBalakrishnan2022Adapter,
     MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Adapter,
+    MuconateTiterLing2022Adapter,
     NadalRibellesPerturbSeq2025Adapter,
     Nguessan2025Adapter,
     NucleosomePositionBrogaard2012Adapter,
@@ -437,6 +438,7 @@ from torchcell.datasets.pputida.lim2025 import (
     ProteomeLim2025Dataset,
     TaleGrowthRateLim2025Dataset,
 )
+from torchcell.datasets.pputida.ling2022 import MuconateTiterLing2022Dataset
 from torchcell.datasets.pputida.menasalvas2025 import (
     IsoprenolSelectionMenasalvas2025Dataset,
     MetaboliteGrowthPhaseMenasalvas2025Dataset,
@@ -993,6 +995,7 @@ dataset_adapter_map: dict[type, type] = {
     IndigoidineTiterBanerjee2020Dataset: IndigoidineTiterBanerjee2020Adapter,
     FreeFattyAcidDegradationValencia2022Dataset: FreeFattyAcidDegradationValencia2022Adapter,
     FreeFattyAcidTiterValencia2022Dataset: FreeFattyAcidTiterValencia2022Adapter,
+    MuconateTiterLing2022Dataset: MuconateTiterLing2022Adapter,
 }
 
 #: The PRIVATE datasets' adapters (``torchcell/datasets/private_torchcell/``). A private

@@ -342,6 +342,9 @@ from .lim2025_tale_growth_rate_adapter import (
 from .lim2025_tolerance_adapter import (
     IsoprenolToleranceLim2025Adapter as IsoprenolToleranceLim2025Adapter,
 )
+from .ling2022_adapter import (
+    MuconateTiterLing2022Adapter as MuconateTiterLing2022Adapter,
+)
 from .lopez2024_adapter import (
     IsobutanolScreenLopez2024Adapter as IsobutanolScreenLopez2024Adapter,
 )
@@ -1004,6 +1007,7 @@ pputida_adapters = [
     "FreeFattyAcidTiterValencia2022Adapter",
     "IndigoidineTiterBanerjee2020Adapter",
     "IsoprenolTiterYunus2026Adapter",
+    "MuconateTiterLing2022Adapter",
     "RelativeGrowthRateMohamed2020Adapter",
     "TaleGrowthRateMohamed2020Adapter",
     "ThreeHydroxyacidTiterSchmidt2025Adapter",

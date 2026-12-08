@@ -7554,6 +7554,15 @@ def _verify_banerjee_indigoidine_titer(
     return banerjee2020.verify_build(dataset_root, data_root)
 
 
+def _verify_ling_muconate_titer(
+    dataset_root: str, data_root: str
+) -> VerificationReport:
+    """Ling 2022: the 71 per-replicate muconate titers, re-read from the Source Data."""
+    from torchcell.datasets.pputida import ling2022
+
+    return ling2022.verify_build(dataset_root, data_root)
+
+
 def _verify_thompson_valerolactam_titer(
     dataset_root: str, data_root: str
 ) -> VerificationReport:
@@ -7689,6 +7698,12 @@ PRODUCT_TITER_DATASETS: dict[str, dict[str, Any]] = {
     "three_hydroxyacid_titer_schmidt2025": {
         "root": "data/torchcell/three_hydroxyacid_titer_schmidt2025",
         "verify": _verify_schmidt_titer,
+    },
+    "muconate_titer_ling2022": {
+        "root": "data/torchcell/muconate_titer_ling2022",
+        # 71 = 22 shake-flask Yield calculation blocks x 3 samples + 5 bioreactors.
+        "expected_count": 71,
+        "verify": _verify_ling_muconate_titer,
     },
     "valerolactam_titer_thompson2019": {
         "root": "data/torchcell/valerolactam_titer_thompson2019",

@@ -167,5 +167,6 @@ datasets:
   - FreeFattyAcidTiterValencia2022Dataset
   - PhosphositeIntensityPotel2018Dataset
   - ThreeHydroxyacidTiterSchmidt2025Dataset
+  - MuconateTiterLing2022Dataset
   - RelativeGrowthRateMohamed2020Dataset
   - TaleGrowthRateMohamed2020Dataset

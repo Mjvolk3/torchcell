@@ -580,6 +580,7 @@ BACTERIAL_DATASETS = {
     "IndigoidineTiterBanerjee2020Dataset",
     "FreeFattyAcidDegradationValencia2022Dataset",
     "FreeFattyAcidTiterValencia2022Dataset",
+    "MuconateTiterLing2022Dataset",
     "RbTnseqBorchert2024Dataset",
     "RbTnseqPrice2018EcoliDataset",
     "RbTnseqTeteneva2024Dataset",
@@ -761,6 +762,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 2  # mohamed2020
         + 1  # banerjee2020
         + 2  # valencia2022
+        + 1  # ling2022
         + 1  # reyes2011
     )
     served = {d.__name__ for d in dataset_adapter_map}

@@ -25,7 +25,7 @@ Build: slurm job 8796, 27 s, 63716 records stored (63716 released rows), gene se
 | L3 | environment_perturbed | gate | 32166 experiments with no edit, as declared |
 | L3 | compound_identity, media_compound_identity, media_membership | gate | pass |
 | L4 | gene_containment_sgd | finding | 0.000 of 4060 genes are BW25113 locus genes |
-| L4 | current_genome_genes | finding | 4060 systematic names absent from the BW25113 annotation: the release keys probes by MG1655 b-numbers (3,549 stored) and CFT073, EDL933, Sakai and ABE accessions (511), none of them BW25113 locus tags; stored as released |
+| L4 | current_genome_genes | finding | 4060 systematic names absent from the BW25113 annotation: the release keys probes by MG1655 b-numbers (3,550 with a stored value) and CFT073, EDL933, Sakai and ABE accessions (510), none of them BW25113 locus tags; stored as released |
 
 Genome-reference rules are findings and never gate a store.
 

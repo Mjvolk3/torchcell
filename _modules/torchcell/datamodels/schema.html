@@ -10072,6 +10072,98 @@
 
 
 
+<span class="c1"># --- begin #1459: the subcellular-localization leaf ---------------------------- #</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SubcellularLocalizationPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Where one tagged protein is in the cell, as a score per localization class.</span>
+
+<span class="sd">    For imaging screens of fluorescent-protein fusion collections (Chong 2015's</span>
+<span class="sd">    CYCLoPs: the yeast ORF-GFP array imaged by confocal microscopy, every segmented</span>
+<span class="sd">    cell assigned to localization classes by an ensemble of classifiers). The strain</span>
+<span class="sd">    carries ONE tagged protein, named by ``protein`` under the identifier the release</span>
+<span class="sd">    gives, and ``localization_score`` maps each localization class, spelled as the</span>
+<span class="sd">    release spells it, to that protein's score for the class. ``score_type`` states</span>
+<span class="sd">    WHAT the number is (Chong 2015: the proportion of the strain's cells assigned to</span>
+<span class="sd">    the class), so a fraction of cells, a probability and a z-score are never mixed.</span>
+
+<span class="sd">    This is its own leaf rather than a use of ``ProteinAbundancePhenotype`` because the</span>
+<span class="sd">    physical measurement differs: abundance reads how much signal a cell carries,</span>
+<span class="sd">    localization reads where in the cell the signal is, and the two are released as</span>
+<span class="sd">    separate tables from the same images. The scores of one record need not sum to 1:</span>
+<span class="sd">    Chong 2015 scores each class with its own classifiers and releases rows summing</span>
+<span class="sd">    from 0.03 to 2.2.</span>
+
+<span class="sd">    ``n_cells`` is the number of cells the scores were computed over. It is a value or</span>
+<span class="sd">    a typed ``ProvenanceGap``, never a silent ``None``: the standard error of a</span>
+<span class="sd">    proportion depends on it, and a release that prints scores without their</span>
+<span class="sd">    denominator has to say so. ``replicate_id`` tells apart repeated screens of one</span>
+<span class="sd">    (strain, condition), exactly as on ``ProteinAbundancePhenotype``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"node"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"localization_score"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">protein</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the tagged protein whose localization this is, under the "</span>
+        <span class="s2">"identifier the release gives (Chong 2015: the systematic ORF)"</span>
+    <span class="p">)</span>
+    <span class="n">localization_score</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"localization class, verbatim from the release -&gt; score of that "</span>
+        <span class="s2">"class for ``protein``; a class the release scores 0 is stored as 0"</span>
+    <span class="p">)</span>
+    <span class="n">score_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"what the score is, e.g. 'fraction_of_cells_assigned_to_class'"</span>
+    <span class="p">)</span>
+    <span class="n">n_cells</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"number of cells the scores were computed over; None only beside "</span>
+        <span class="s2">"a ProvenanceGap, when the release prints scores without their denominator"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">replicate_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which ONE screen or replicate this record is, as the source "</span>
+        <span class="s2">"labels it (Chong 2015: 'WT1', 'WT2', 'rpd3D_3'). It joins the uniqueness key "</span>
+        <span class="s2">"so repeated screens of one (strain, condition) stay distinct records. None "</span>
+        <span class="s2">"on a record that states an aggregate over replicates."</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_localization</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SubcellularLocalizationPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Named protein, non-empty finite scores, a stated or gapped cell count."""</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"protein"</span><span class="p">,</span> <span class="s2">"score_type"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> cannot be empty"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">localization_score</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"localization_score cannot be empty"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">localization_score</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">key</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a localization class name cannot be empty"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">score</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"localization_score for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be finite"</span><span class="p">)</span>
+        <span class="n">_require_value_or_gap</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="p">(</span><span class="s2">"n_cells"</span><span class="p">,))</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_cells</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"n_cells must be &gt;= 1"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SubcellularLocalizationExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference context for a subcellular-localization experiment."""</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"subcellular_localization"</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">SubcellularLocalizationPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SubcellularLocalizationExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Experiment scoring where one tagged protein localizes."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"subcellular_localization"</span>
+    <span class="n">genotype</span><span class="p">:</span> <span class="n">Genotype</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,]</span>  <span class="c1"># type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">SubcellularLocalizationPhenotype</span>
+
+
+<span class="c1"># --- end #1459 ----------------------------------------------------------------- #</span>
+
+
 <span class="c1"># --- begin #770: the protein fold-change family -------------------------------- #</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FoldChangeScale</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The scale a relative measurement is RELEASED on, which fixes its neutral value.</span>
@@ -16450,6 +16542,7 @@
     <span class="o">|</span> <span class="n">PooledBarcodeMpraPhenotype</span>  <span class="c1"># Renganaath 2020 (#1427)</span>
     <span class="o">|</span> <span class="n">BiosensorFluorescencePhenotype</span>  <span class="c1"># Zhang 2020 (#990)</span>
     <span class="o">|</span> <span class="n">ProteinFluorescencePhenotype</span>  <span class="c1"># Valenti 2025 (#1516)</span>
+    <span class="o">|</span> <span class="n">SubcellularLocalizationPhenotype</span>  <span class="c1"># Chong 2015 (#1459)</span>
     <span class="o">|</span> <span class="n">MorphologyPhenotype</span>  <span class="c1"># issue #774</span>
     <span class="o">|</span> <span class="n">MrnaNumberFractionPhenotype</span>  <span class="c1"># issue #854</span>
     <span class="o">|</span> <span class="n">FitnessContrastPhenotype</span>  <span class="c1"># issue #913</span>
@@ -16501,6 +16594,7 @@
     <span class="o">|</span> <span class="n">PooledBarcodeMpraExperiment</span>  <span class="c1"># Renganaath 2020 (#1427)</span>
     <span class="o">|</span> <span class="n">BiosensorFluorescenceExperiment</span>  <span class="c1"># Zhang 2020 (#990)</span>
     <span class="o">|</span> <span class="n">ProteinFluorescenceExperiment</span>  <span class="c1"># Valenti 2025 (#1516)</span>
+    <span class="o">|</span> <span class="n">SubcellularLocalizationExperiment</span>  <span class="c1"># Chong 2015 (#1459)</span>
     <span class="o">|</span> <span class="n">GradedGeneEssentialityExperiment</span>  <span class="c1"># #909</span>
     <span class="o">|</span> <span class="n">PhosphositeIntensityExperiment</span>  <span class="c1"># issue #921</span>
     <span class="o">|</span> <span class="n">MorphologyExperiment</span>  <span class="c1"># issue #774</span>
@@ -16556,6 +16650,7 @@
     <span class="o">|</span> <span class="n">PooledBarcodeMpraExperimentReference</span>  <span class="c1"># Renganaath 2020 (#1427)</span>
     <span class="o">|</span> <span class="n">BiosensorFluorescenceExperimentReference</span>  <span class="c1"># Zhang 2020 (#990)</span>
     <span class="o">|</span> <span class="n">ProteinFluorescenceExperimentReference</span>  <span class="c1"># Valenti 2025 (#1516)</span>
+    <span class="o">|</span> <span class="n">SubcellularLocalizationExperimentReference</span>  <span class="c1"># Chong 2015 (#1459)</span>
     <span class="o">|</span> <span class="n">GradedGeneEssentialityExperimentReference</span>  <span class="c1"># #909</span>
     <span class="o">|</span> <span class="n">PhosphositeIntensityExperimentReference</span>  <span class="c1"># issue #921</span>
     <span class="o">|</span> <span class="n">MorphologyExperimentReference</span>  <span class="c1"># issue #774</span>
@@ -16611,6 +16706,7 @@
     <span class="s2">"pooled_barcode_mpra"</span><span class="p">:</span> <span class="n">PooledBarcodeMpraExperiment</span><span class="p">,</span>  <span class="c1"># #1427</span>
     <span class="s2">"biosensor_fluorescence"</span><span class="p">:</span> <span class="n">BiosensorFluorescenceExperiment</span><span class="p">,</span>  <span class="c1"># #990</span>
     <span class="s2">"protein_fluorescence"</span><span class="p">:</span> <span class="n">ProteinFluorescenceExperiment</span><span class="p">,</span>  <span class="c1"># #1516</span>
+    <span class="s2">"subcellular_localization"</span><span class="p">:</span> <span class="n">SubcellularLocalizationExperiment</span><span class="p">,</span>  <span class="c1"># #1459</span>
     <span class="s2">"graded_gene_essentiality"</span><span class="p">:</span> <span class="n">GradedGeneEssentialityExperiment</span><span class="p">,</span>
     <span class="c1"># --- begin #770: the protein fold-change family ---</span>
     <span class="c1"># --- end #770 ---</span>
@@ -16681,6 +16777,7 @@
     <span class="s2">"pooled_barcode_mpra"</span><span class="p">:</span> <span class="n">PooledBarcodeMpraExperimentReference</span><span class="p">,</span>  <span class="c1"># #1427</span>
     <span class="s2">"biosensor_fluorescence"</span><span class="p">:</span> <span class="n">BiosensorFluorescenceExperimentReference</span><span class="p">,</span>  <span class="c1"># #990</span>
     <span class="s2">"protein_fluorescence"</span><span class="p">:</span> <span class="n">ProteinFluorescenceExperimentReference</span><span class="p">,</span>  <span class="c1"># #1516</span>
+    <span class="s2">"subcellular_localization"</span><span class="p">:</span> <span class="n">SubcellularLocalizationExperimentReference</span><span class="p">,</span>  <span class="c1"># #1459</span>
     <span class="s2">"graded_gene_essentiality"</span><span class="p">:</span> <span class="p">(</span><span class="n">GradedGeneEssentialityExperimentReference</span><span class="p">),</span>
     <span class="c1"># --- begin #770: the protein fold-change family ---</span>
     <span class="c1"># --- end #770 ---</span>

@@ -1,4 +1,4 @@
-import React, {lazy, Suspense, type ReactNode} from 'react';
+import React, {lazy, Suspense, useEffect, useRef, type ReactNode} from 'react';
 import type {Config, Data, Layout} from 'plotly.js';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import {useColorMode} from '@docusaurus/theme-common';
@@ -96,19 +96,49 @@ type Props = {
   layout: Partial<Layout>;
   /** Accessible name for the chart; the table on the same page carries the values. */
   ariaLabel: string;
+  /** Height in pixels, for a chart whose height follows its row count. */
+  height?: number;
 };
 
-export default function Plot({data, layout, ariaLabel}: Props): ReactNode {
+export default function Plot({data, layout, ariaLabel, height}: Props): ReactNode {
   // Plotly is never loaded during static generation, even if a chart is rendered
   // outside <BrowserOnly>.
   const isBrowser = useIsBrowser();
-  const fallback = <div className={styles.plotFallback}>Loading chart</div>;
+  const style = height === undefined ? undefined : {height};
+  const fallback = (
+    <div className={styles.plotFallback} style={style}>
+      Loading chart
+    </div>
+  );
+
+  // Plotly redraws on a window resize only. The page-width toggle and the sidebar
+  // resizer change the chart's box without one, so the box itself is observed and a
+  // resize is announced whenever its width changes; a chart left at its old width
+  // would overflow its card onto the next one.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = box.current;
+    if (element === null) {
+      return undefined;
+    }
+    let width = element.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (element.clientWidth !== width) {
+        width = element.clientWidth;
+        window.dispatchEvent(new Event('resize'));
+      }
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div role="img" aria-label={ariaLabel}>
+    <div ref={box} className={styles.plotBox} role="img" aria-label={ariaLabel}>
       {isBrowser ? (
         <Suspense fallback={fallback}>
           <PlotlyPlot
             className={styles.plot}
+            style={style}
             data={data}
             layout={layout}
             config={PLOT_CONFIG}

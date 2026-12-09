@@ -333,6 +333,87 @@ export function BestOverTime({
   );
 }
 
+/**
+ * One small chart per test metric, a point per submission. The rows are the board's
+ * ranks, 1 at the top, so every chart reads against the table and a metric that orders
+ * the methods differently from the ranking metric shows as a line that is not
+ * monotonic. Markers follow the scatter: circle for a submission, diamond for a
+ * baseline, filled when verified.
+ */
+export function TestMetricCharts({
+  rows,
+  metric,
+  metrics,
+  theme,
+}: {
+  rows: RankedRow[];
+  metric: MetricName;
+  metrics: readonly MetricInfo[];
+  theme: PlotTheme;
+}): ReactNode {
+  const base = baseLayout(theme);
+  const height = Math.max(200, rows.length * 16 + 64);
+  const symbol = (r: RankedRow): string =>
+    (r.is_baseline ? 'diamond' : 'circle') + (r.status === 'verified' ? '' : '-open');
+  return (
+    <div className={styles.metricCharts}>
+      {metrics.map((m) => {
+        const plotted = rows.filter((r) => (r.testValues[m.key] ?? null) !== null);
+        if (plotted.length === 0) {
+          return null;
+        }
+        const data: Data[] = [
+          {
+            type: 'scatter',
+            mode: 'markers',
+            x: plotted.map((r) => r.testValues[m.key] as number),
+            y: plotted.map((r) => r.rank),
+            customdata: plotted.map((r) => [r.method_name, r.display_name]),
+            marker: {
+              symbol: plotted.map(symbol),
+              size: 8,
+              color: plotted.map((r) => (r.is_baseline ? theme.neutral : SERIES_COLORS[0])),
+              line: {width: 1.5},
+            },
+            hovertemplate:
+              '<b>%{customdata[0]}</b><br>%{customdata[1]}<br>rank %{y}' +
+              `<br>test ${m.label} %{x:.4f}<extra></extra>`,
+          },
+        ];
+        const layout: Partial<Layout> = {
+          ...base,
+          showlegend: false,
+          margin: {l: 34, r: 10, t: 6, b: 30},
+          xaxis: {...base.xaxis, nticks: 5},
+          yaxis: {
+            ...base.yaxis,
+            autorange: false,
+            range: [rows.length + 0.6, 0.4],
+            dtick: rows.length > 12 ? 5 : 1,
+            tick0: rows.length > 12 ? 5 : 1,
+            title: {text: 'Rank', standoff: 4},
+          },
+        };
+        return (
+          <div key={m.key} className={styles.metricChart}>
+            <p className={styles.metricChartTitle}>
+              {m.label}
+              {m.key === metric ? ' (ranking metric)' : ''}
+            </p>
+            <p className={styles.chartNote}>{m.higherIsBetter ? 'Higher' : 'Lower'} is better</p>
+            <Plot
+              data={data}
+              layout={layout}
+              height={height}
+              ariaLabel={`Test ${m.label} of each submission, by rank`}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Table
 // ---------------------------------------------------------------------------
@@ -457,7 +538,7 @@ export function BoardTable({
           {sorted.map((row) => (
             <tr key={row.submission_id} className={clsx(row.is_baseline && styles.baselineRow)}>
               <td className={styles.num}>{row.rank}</td>
-              <td>
+              <td className={styles.method}>
                 {row.method_name} {row.is_baseline ? <StatusBadge status="baseline" /> : null}
               </td>
               <td className={styles.num}>{fmtMetric(row.valValue)}</td>
@@ -683,6 +764,15 @@ function Board({
               bold. Select a column heading to sort by it.
             </p>
             <BoardTable rows={ranked} metric={metric} metrics={metrics} />
+            <div className={clsx(styles.chart, styles.chartWide)}>
+              <p className={styles.chartTitle}>Every test metric, by rank</p>
+              <p className={styles.chartNote}>
+                One point per submission in each chart, placed on the row of its rank in
+                the table (rank 1 at the top). Circles are submissions and diamonds are
+                baselines; a filled marker is verified. Hover a point for the method.
+              </p>
+              <TestMetricCharts rows={ranked} metric={metric} metrics={metrics} theme={theme} />
+            </div>
             <div className={styles.charts}>
               <div className={styles.chart}>
                 <p className={styles.chartTitle}>Validation against test</p>

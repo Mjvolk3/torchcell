@@ -535,8 +535,9 @@ guo2018_datasets = [
     "CrisprOrfSmorfDeletionGuo2018Dataset",
 ]
 
-keren2013_datasets = ["PromoterReporterKeren2013Dataset"]
 handfield2013_datasets = ["ObjectFeaturesHandfield2013Dataset"]
+
+keren2013_datasets = ["PromoterReporterKeren2013Dataset"]
 
 kuroda2019_datasets = [
     "ToleranceFactorKuroda2019Dataset",
@@ -696,8 +697,8 @@ __all__ = (
     + gameiro2025_datasets
     + gasch2000_datasets
     + guo2018_datasets
-    + keren2013_datasets
     + handfield2013_datasets
+    + keren2013_datasets
     + kuroda2019_datasets
     + lahtvee2017_datasets
     + mavor2016_datasets

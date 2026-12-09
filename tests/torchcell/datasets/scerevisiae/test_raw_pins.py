@@ -383,10 +383,6 @@ def _pins_from_constants(
         "MetaboliteZelezniak2018Dataset": lambda: {
             m.METABOLITE_DATA_FILENAME: m.METABOLITE_DATA_SHA256
         },
-        "ObjectFeaturesHandfield2013Dataset": lambda: {
-            m.FEATURES_NAME: m.FEATURES_SHA256,
-            m.SUMMARY_NAME: m.SUMMARY_SHA256,
-        },
         "MicroarrayRatioSmith2008Dataset": lambda: {
             **m.RAW_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
@@ -434,6 +430,10 @@ def _pins_from_constants(
         },
         "MicroarrayRatioSpellman1998Dataset": lambda: {
             raw.name: raw.sha256 for raw in m.RAW_FILES
+        },
+        "ObjectFeaturesHandfield2013Dataset": lambda: {
+            m.FEATURES_NAME: m.FEATURES_SHA256,
+            m.SUMMARY_NAME: m.SUMMARY_SHA256,
         },
         "PooledBarcodeMpraRenganaath2020Dataset": lambda: dict(m.RAW_FILES),
         "PromoterReporterKeren2013Dataset": lambda: dict(m.RAW_FILES),

@@ -83,6 +83,18 @@ Provenance is written into the parent item's ``extra`` field: the git commit and
 branch the build came from. A reviewer who finds a problem can go from the Zotero
 item to the exact source state without asking anyone.
 
+Authorship. A notes-tex document is drafted with AI assistance, and its Zotero
+item says so: the creator is the single name ``volk-ai``, whatever ``\\author``
+the PDF prints. That keeps these items apart from the owner's own writing when
+the library is filtered or sorted by author. The label is not permanent. Once a
+document is final (every section green, no review markup left) and the owner
+says so, ``--final-author`` records the PDF's own authors instead and writes
+``Authorship: final`` into ``extra``, so later publishes keep them. Never pass
+``--final-author`` on your own judgment: ask the owner at finalization.
+``--relabel-ai-author`` applies the label to every notes-tex item already in
+the library that is not marked final. The manuscript (``paper/``) and the
+thesis repo's documents keep the authors their PDFs print.
+
 Credentials via repo-root ``.env`` (``ZOTERO_USER_ID``, ``ZOTERO_API_KEY``). The
 key needs user-library write and file access; ``--dry-run`` needs neither beyond
 read.
@@ -141,6 +153,15 @@ NOTES_TEX_DEPTH = 3
 # on when deciding whether a parent already exists. Matching on the title would
 # break the moment someone edits the title in Zotero.
 DOC_KEY_PREFIX = "Doc Key:"
+
+# The creator a notes-tex item carries until the owner declares the document final.
+AI_AUTHOR = "volk-ai"
+# Written into `extra` by --final-author; a publish that finds it keeps the PDF's
+# own authors on the item.
+AUTHORSHIP_FINAL = "Authorship: final"
+# Doc keys the AI label applies to: notes-tex documents, and the Dendron notes that
+# were published into torchcell/notes-tex before the documents moved to notes-tex/.
+AI_AUTHOR_DOC_PREFIXES = ("notes-tex/", "notes/")
 
 
 class BuiltDoc(BaseModel):
@@ -218,14 +239,39 @@ class BuiltDoc(BaseModel):
     def full_title(self) -> str:
         return f"{self.title}: {self.subtitle}" if self.subtitle else self.title
 
-    def extra_field(self) -> str:
-        return "\n".join(
-            [
-                f"{DOC_KEY_PREFIX} {self.doc_key}",
-                f"Git Commit: {self.git_commit}",
-                f"Git Branch: {self.git_branch}",
-            ]
-        )
+    def extra_field(self, final: bool = False) -> str:
+        lines = [
+            f"{DOC_KEY_PREFIX} {self.doc_key}",
+            f"Git Commit: {self.git_commit}",
+            f"Git Branch: {self.git_branch}",
+        ]
+        if final:
+            lines.append(AUTHORSHIP_FINAL)
+        return "\n".join(lines)
+
+    def creators(self, final: bool) -> list[dict[str, str]]:
+        """The Zotero creators: `volk-ai` for a notes-tex document not yet final."""
+        if ai_authored(self.doc_key) and not final:
+            return [ai_creator()]
+        return [
+            {"creatorType": "author", "firstName": first, "lastName": last}
+            for first, last in self.authors
+        ]
+
+
+def ai_authored(doc_key: str) -> bool:
+    """Whether a doc key names a notes-tex document, which takes the AI label."""
+    return doc_key.startswith(AI_AUTHOR_DOC_PREFIXES)
+
+
+def ai_creator() -> dict[str, str]:
+    """The single-name creator `volk-ai`."""
+    return {"creatorType": "author", "name": AI_AUTHOR}
+
+
+def is_final(extra: str) -> bool:
+    """Whether an item's `extra` carries the owner's finalization marker."""
+    return AUTHORSHIP_FINAL in extra.splitlines()
 
 
 def _git(repo: str, *args: str) -> str:
@@ -403,8 +449,14 @@ def load_built_doc(repo: str, rel_dir: str, pdf_stem: str, tex_rel: str) -> Buil
     )
 
 
-def refresh_provenance(zot: zotero.Zotero, parent: dict, built: BuiltDoc) -> None:
+def refresh_provenance(
+    zot: zotero.Zotero, parent: dict, built: BuiltDoc, final: bool = False
+) -> None:
     """Point the parent item at the build the top attachment came from.
+
+    The creators are set here too, so an item created before the `volk-ai` label
+    existed takes it on its next publish, and `--final-author` takes effect even
+    when the bytes are unchanged.
 
     Both the upload path and the identical-bytes path call this: the stamp is a
     property of the SOURCE, not of the file, so it can go stale even when nothing
@@ -412,9 +464,18 @@ def refresh_provenance(zot: zotero.Zotero, parent: dict, built: BuiltDoc) -> Non
     """
     item = parent if parent.get("data") else zot.item(parent["key"])
     was = item["data"].get("extra", "")
-    item["data"]["extra"] = built.extra_field()
+    final = final or is_final(was)
+    creators_were = item["data"].get("creators", [])
+    item["data"]["extra"] = built.extra_field(final)
+    item["data"]["creators"] = built.creators(final)
     item["data"]["date"] = built.built_at[:10]
-    if item["data"]["extra"] == was:
+    if item["data"]["creators"] != creators_were:
+        names = "; ".join(
+            c.get("name") or f"{c['firstName']} {c['lastName']}"
+            for c in item["data"]["creators"]
+        )
+        print(f"  author recorded as {names}")
+    if item["data"]["extra"] == was and item["data"]["creators"] == creators_were:
         print(f"  parent provenance already current -> {built.git_branch} @ {built.git_commit}")
         return
     zot.update_item(item)
@@ -520,9 +581,51 @@ def existing_hashes(zot: zotero.Zotero, parent_key: str) -> dict[str, str]:
     return out
 
 
+def relabel_ai_author(zot: zotero.Zotero, dry: bool) -> None:
+    """Record `volk-ai` on every notes-tex item that is not marked final.
+
+    Walks every live collection under torchcell/notes-tex and takes the items this
+    script published, which are the ones carrying a notes-tex doc key in `extra`.
+    """
+    root = find_collection(zot, ROOT_COLLECTION, None)
+    top = find_collection(zot, DEFAULT_PARENT_DIR, root) if root else None
+    if not top:
+        sys.exit(f"no {ROOT_COLLECTION}/{DEFAULT_PARENT_DIR} collection.")
+    live = [c["data"] for c in zot.everything(zot.collections()) if not c["data"].get("deleted")]
+    tree, grew = {top}, True
+    while grew:
+        below = {c["key"] for c in live if c.get("parentCollection") in tree}
+        grew = not below <= tree
+        tree |= below
+    items: dict[str, dict] = {}
+    for coll in sorted(tree):
+        for it in zot.everything(zot.collection_items_top(coll)):
+            items[it["key"]] = it
+    changed = kept = final = 0
+    for key, it in sorted(items.items()):
+        extra = it["data"].get("extra", "")
+        keys = [ln[len(DOC_KEY_PREFIX):].strip() for ln in extra.splitlines()
+                if ln.startswith(DOC_KEY_PREFIX)]
+        if not keys or not ai_authored(keys[0]):
+            continue
+        if is_final(extra):
+            final += 1
+            continue
+        if it["data"].get("creators") == [ai_creator()]:
+            kept += 1
+            continue
+        changed += 1
+        print(f"  {key}  {keys[0]}" + ("  [dry-run]" if dry else ""))
+        if not dry:
+            it["data"]["creators"] = [ai_creator()]
+            zot.update_item(it)
+    verb = "would change" if dry else "changed"
+    print(f"{verb} {changed}; already {AI_AUTHOR} {kept}; marked final {final}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("doc", help="repo-relative document directory, e.g. "
+    ap.add_argument("doc", nargs="?", help="repo-relative document directory, e.g. "
                                 "paper/nature-biotech or notes-tex/<group>/<slug>; "
                                 "a bare name is found under notes-tex/*/<name>")
     ap.add_argument("--pdf", default=None, metavar="STEM",
@@ -536,7 +639,15 @@ def main() -> None:
     ap.add_argument("--clean", action="store_true",
                     help="shorthand for --pdf <doc>-clean, the share view")
     ap.add_argument("--list", action="store_true", help="list published versions and exit")
+    ap.add_argument("--final-author", action="store_true",
+                    help="the owner has declared this notes-tex document final: "
+                         f"record the PDF's own authors in place of {AI_AUTHOR}")
+    ap.add_argument("--relabel-ai-author", action="store_true",
+                    help=f"record {AI_AUTHOR} on every notes-tex item not marked "
+                         "final, and exit (takes no document)")
     args = ap.parse_args()
+    if bool(args.doc) == args.relabel_ai_author:
+        ap.error("pass a document, or --relabel-ai-author alone")
 
     common_dir = osp.dirname(osp.abspath(__file__))
     repo = _git(common_dir, "rev-parse", "--show-toplevel")
@@ -547,6 +658,10 @@ def main() -> None:
     if not (user_id and api_key):
         sys.exit("Set ZOTERO_USER_ID and ZOTERO_API_KEY in repo-root .env.")
     zot = zotero.Zotero(user_id, "user", api_key)
+
+    if args.relabel_ai_author:
+        relabel_ai_author(zot, args.dry_run)
+        return
 
     if args.clean and args.pdf:
         sys.exit("--clean and --pdf say the same thing; pass only one.")
@@ -615,14 +730,11 @@ def main() -> None:
     else:
         tmpl = zot.item_template("report")
         tmpl["title"] = built.full_title
-        tmpl["creators"] = [
-            {"creatorType": "author", "firstName": first, "lastName": last}
-            for first, last in built.authors
-        ]
+        tmpl["creators"] = built.creators(args.final_author)
         tmpl["reportType"] = "Internal document"
         tmpl["institution"] = "University of Illinois Urbana-Champaign"
         tmpl["date"] = built.built_at[:10]
-        tmpl["extra"] = built.extra_field()
+        tmpl["extra"] = built.extra_field(args.final_author)
         # The per-document collection AND every index above it.
         tmpl["collections"] = chain
         resp = zot.create_items([tmpl])
@@ -641,7 +753,7 @@ def main() -> None:
         # dirty tree and then committing leaves the PDF identical while the commit
         # it can be traced to changes, and returning here used to strand the parent
         # on the older stamp for good. Refresh it, then stop.
-        refresh_provenance(zot, parent, built)
+        refresh_provenance(zot, parent, built, args.final_author)
         return
 
     # Upload from a temp copy so the versioned name is what lands in Zotero
@@ -670,7 +782,7 @@ def main() -> None:
         sys.exit(f"upload failed: {resp}")
     print(f"\nuploaded {built.filename}")
 
-    refresh_provenance(zot, parent, built)
+    refresh_provenance(zot, parent, built, args.final_author)
     print(f"  {len(have) + 1} version(s) now in the collection")
 
 

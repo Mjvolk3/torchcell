@@ -1,39 +1,40 @@
 \documentclass[10pt]{article}
 \usepackage[a4paper,landscape,margin=14mm]{geometry}
 \usepackage{booktabs,array,helvet,caption}
+\usepackage[table]{xcolor}
+\definecolor{gain}{HTML}{FFF2CC}
 \renewcommand{\familydefault}{\sfdefault}
-\captionsetup{font=footnotesize,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\captionsetup{font=footnotesize,labelfont=bf,justification=raggedright,
+  singlelinecheck=false,width=150mm}
 \pagestyle{empty}
 \begin{document}
 \begin{table}[t]
-\caption{\textbf{Estimated database holdings after the onboarding work in flight, by
-organism.} Rows are cumulative stages; each organism column pair gives datasets and
-experiment records. \emph{Served now} is knowledge-graph release 2026.10.17-4295f7ca.
-\emph{On main, not yet served} is every class in the build's dataset map that the
-release lacks, so the next rebuild adds it. Record counts in the first three rows are
-stored counts. The last two rows use a stored count where a dev store exists and
-otherwise the count the source releases, which can exceed what a loader stores; the
-\emph{No count} column gives the datasets that add nothing to the record total. The
-first two rows count dataset classes and the last three count pipeline rows, one per
-paper. 19 datasets nothing can load are excluded, as are SPELL and LASER. Of the
-41,641,116 records held by a manual action,
-most are the released count of one dataset, de Boer 2020.}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}l rr rr rr rrr rr@{}}
+\centering
+\caption{\textbf{Estimated database holdings, and what each step gains.} Datasets
+per organism and experiment records in millions, cumulative; the shaded cells are the
+gain over the row above. \emph{Served now} is knowledge-graph release
+2026.10.17-4295f7ca. \emph{After the next rebuild} adds every dataset already on main,
+with stored record counts. \emph{After the remaining onboarding} adds the datasets
+with an open pull request, those the pipeline is carrying and those held by a manual
+action; its record gain uses the count the source releases where no store exists,
+which can exceed what a loader stores, and 41.6 M of it is held by a
+manual action, mostly the released count of de Boer 2020. 28 datasets have no
+count and add nothing to the records. SPELL, LASER and the
+19 datasets nothing can load are excluded.}
+\small
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l rrr rr rr@{}}
 \toprule
- & \multicolumn{2}{c}{\emph{S. cerevisiae}} & \multicolumn{2}{c}{\emph{E. coli}}
- & \multicolumn{2}{c}{\emph{P. putida}} & \multicolumn{3}{c}{This stage}
- & \multicolumn{2}{c}{Cumulative} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(l){11-12}
-\textbf{Stage} & Datasets & Records & Datasets & Records & Datasets & Records
- & Datasets & Records & No count & Datasets & Records (M) \\
+ & \multicolumn{3}{c}{Datasets} & \multicolumn{2}{c}{Total}
+ & \multicolumn{2}{c}{Gain} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+ & \emph{S. cerevisiae} & \emph{E. coli} & \emph{P. putida}
+ & Datasets & Records (M) & Datasets & Records (M) \\
 \midrule
-Served now & 70 & 65,889,107 & 68 & 4,561,865 & 32 & 2,695,603 & 170 & 73,146,575 & 0 & \textbf{170} & \textbf{73.1} \\
-On main, not yet served & 95 & 9,778,111 & 11 & 70,278 & 9 & 3,146 & 115 & 9,851,535 & 6 & \textbf{285} & \textbf{83.0} \\
-Finished, pull request open & 10 & 1,416,132 & 0 & 0 & 0 & 0 & 10 & 1,416,132 & 0 & \textbf{295} & \textbf{84.4} \\
-Carried by the pipeline & 16 & 4,613,834 & 3 & 68 & 0 & 0 & 19 & 4,613,902 & 4 & \textbf{314} & \textbf{89.0} \\
-Held by a manual action & 33 & 41,626,529 & 8 & 3,887 & 3 & 10,700 & 44 & 41,641,116 & 18 & \textbf{358} & \textbf{130.7} \\
+Served now & 70 & 68 & 32 & 170 & 73.1 & \multicolumn{2}{c}{} \\
+After the next rebuild & 165 & 79 & 41 & 285 & 83.0 & \cellcolor{gain}\textbf{+115} & \cellcolor{gain}\textbf{+9.9} \\
+After the remaining onboarding & 224 & 90 & 44 & 358 & 130.7 & \cellcolor{gain}\textbf{+73} & \cellcolor{gain}\textbf{+47.7} \\
 \bottomrule
 \end{tabular}
 \end{table}

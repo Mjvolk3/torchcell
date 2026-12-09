@@ -1,0 +1,689 @@
+{
+ "summary": {
+  "n_backgrounds_hashed": 41,
+  "n_functions_needing_arguments": 9,
+  "n_distinct_names": 30,
+  "n_distinct_identities": 31,
+  "n_fully_described": 17,
+  "n_collisions": 2,
+  "n_alias_groups": 0,
+  "n_indistinguishable_groups": 1,
+  "n_no_edit_named_otherwise": 2
+ },
+ "collisions": {
+  "BY4741": [
+   "04a8dfd32ee6f55b8a2ef42c3b1827e9aa67939ee90b3325df2483898fad45fc",
+   "080632133f1ff6394196e410a7b8d068d7b2a11ada8a312419617c566642d2cc"
+  ],
+  "BY4743": [
+   "4173318b61655a272e7b235ecd1354741e8d8c97d1d176e580d6791a361237d1",
+   "e8cbc983eb7ad14d54f38997a6c0c7a255207abe3190399cb970fdc674b8b2eb"
+  ]
+ },
+ "alias_groups": {},
+ "indistinguishable_groups": {
+  "f5ebbfbec39d15dfaa16deca53f73a4a93cb5f210ff9ccf438ad4e9b2166f7ba": [
+   "Hfr Cavalli x Keio (K-12 BW25113) eSGA conjugant",
+   "NCM3722"
+  ]
+ },
+ "no_edit_named_otherwise": [
+  "torchcell.datasets.ecoli.brunk2016.host_background",
+  "torchcell.datasets.scerevisiae.jackson2020.fy_background"
+ ],
+ "functions_needing_arguments": [
+  "torchcell.datasets.ecoli.choe2019_growth_rate.control_background",
+  "torchcell.datasets.ecoli.cui2018.strain_background",
+  "torchcell.datasets.ecoli.foo2014.chassis_background",
+  "torchcell.datasets.ecoli.lamoureux2023.strain_background",
+  "torchcell.datasets.pputida.carruthers2025.chassis_background",
+  "torchcell.datasets.pputida.kang2026.chassis_background",
+  "torchcell.datasets.pputida.lim2022.released_background",
+  "torchcell.datasets.pputida.lim2025.ipl_background",
+  "torchcell.datasets.scerevisiae.hackett2020.build_background"
+ ],
+ "backgrounds": [
+  {
+   "function": "torchcell.datasets.scerevisiae.vanacloig2022.library_background",
+   "name": "3DeltaAlpha SGA MATa progeny (Y13206 x MATa xxxΔ::kanMX array)",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "can1Δ::STE2pr-Sp_his5",
+    "lyp1Δ",
+    "pdr1Δ::natMX",
+    "pdr3Δ::KlURA3",
+    "snq2Δ::KlLEU2",
+    "his3Δ1",
+    "leu2Δ0",
+    "ura3Δ0",
+    "met15Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "6624e09c5271e234c26228e1bfdd3bf5ece3f2361125227f7e61358162a661ed",
+   "site_sha256": "4f9785424badaa4b51a71f0140cd72eeec1e2ec1b4a9776e7557d96ffae27bc9",
+   "n_edits": 9,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.jariani2020.an63_background",
+   "name": "AN63",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "lys2Δ0",
+    "ura3Δ0",
+    "SAL1+"
+   ],
+   "genotype_statement": "AN62 MATa",
+   "sha256": "4647df71cabb307db0e051866ef9c10f86e86556e2c8a9d69455e7e6cccb01ea",
+   "site_sha256": "fa1814f6229e322dad64ef6281c569a02722902ee78d6f819710aadcee6bcf8b",
+   "n_edits": 6,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.ecoli.li2021.reference_background",
+   "name": "BW-P BF",
+   "reference_strain": "BW25113",
+   "assembly_set": "ecoli_K12_BW25113_ASM75055v1",
+   "alleles": [],
+   "genotype_statement": "BW25113 derivative, ∆pfkA:FRT",
+   "sha256": "140a4daf4d61841fa9f9b017d50771588981f329c7335cda5f1de3404805e70d",
+   "site_sha256": "6a593c6b869e007f3f9029c734ce3f3670479ace8e14133a0a20e8138ed16fdb",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.schmidt2016_srm.undescribed_background",
+   "name": "BW25113",
+   "reference_strain": "BW25113",
+   "assembly_set": "ecoli_K12_BW25113_ASM75055v1",
+   "alleles": [],
+   "genotype_statement": null,
+   "sha256": "caa6991ba0fc21451e6881cfa402ffeef3ef790c8b7a45146093741b32a1cebc",
+   "site_sha256": "f90a8719776615ca8fbc6720f996435e3a1e221d5434fc9fe6939822337bf067",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.brogaard2012.brogaard_background",
+   "name": "BY4741",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "04a8dfd32ee6f55b8a2ef42c3b1827e9aa67939ee90b3325df2483898fad45fc",
+   "site_sha256": "82d67103fe5fb66b8ca706a52f98f3c5f3c7ec37eac41ab559df7d3b4d1bf47d",
+   "n_edits": 4,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.gasch2017.by4741_background",
+   "name": "BY4741",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "080632133f1ff6394196e410a7b8d068d7b2a11ada8a312419617c566642d2cc",
+   "site_sha256": "82d67103fe5fb66b8ca706a52f98f3c5f3c7ec37eac41ab559df7d3b4d1bf47d",
+   "n_edits": 4,
+   "unknowns": [
+    "mating_type"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.kuroda2019.kuroda_background",
+   "name": "BY4741",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "04a8dfd32ee6f55b8a2ef42c3b1827e9aa67939ee90b3325df2483898fad45fc",
+   "site_sha256": "82d67103fe5fb66b8ca706a52f98f3c5f3c7ec37eac41ab559df7d3b4d1bf47d",
+   "n_edits": 4,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.parsons2006.parsons_background",
+   "name": "BY4741",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "04a8dfd32ee6f55b8a2ef42c3b1827e9aa67939ee90b3325df2483898fad45fc",
+   "site_sha256": "82d67103fe5fb66b8ca706a52f98f3c5f3c7ec37eac41ab559df7d3b4d1bf47d",
+   "n_edits": 4,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.urbonaite2021.by4741_background",
+   "name": "BY4741",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "04a8dfd32ee6f55b8a2ef42c3b1827e9aa67939ee90b3325df2483898fad45fc",
+   "site_sha256": "82d67103fe5fb66b8ca706a52f98f3c5f3c7ec37eac41ab559df7d3b4d1bf47d",
+   "n_edits": 4,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.weill2018.acceptor_background",
+   "name": "BY4741",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "04a8dfd32ee6f55b8a2ef42c3b1827e9aa67939ee90b3325df2483898fad45fc",
+   "site_sha256": "82d67103fe5fb66b8ca706a52f98f3c5f3c7ec37eac41ab559df7d3b4d1bf47d",
+   "n_edits": 4,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.wildenhain2015._by4741_background",
+   "name": "BY4741",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "04a8dfd32ee6f55b8a2ef42c3b1827e9aa67939ee90b3325df2483898fad45fc",
+   "site_sha256": "82d67103fe5fb66b8ca706a52f98f3c5f3c7ec37eac41ab559df7d3b4d1bf47d",
+   "n_edits": 4,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.weill2018.swapped_background",
+   "name": "BY4741 SWAT-GFP x yMS2085 donor, MATalpha haploid progeny",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [],
+   "genotype_statement": "can1Δ::GAL1pr-SceI::STE2pr-SpHIS5",
+   "sha256": "90ce6e8064d03da1b730649125d717b52c67462727c1b4b32130f5816eec89da",
+   "site_sha256": "ef8aa279afc6c535203317ac630698fa6d5c29957e9d67a7aaef9f41255975cd",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.christiano2014.christiano_background",
+   "name": "BY4742",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "lys2Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "87b03129bbf689631bc0a16c4b5c5d96ec040d13cbd457c4c291ea6c63620d60",
+   "site_sha256": "a96aef4fc250bd0984c47c93ab5e8737dcf2670a3ff20f836bda9b5b76ab90d3",
+   "n_edits": 4,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.yoshikawa2009.yoshikawa_background",
+   "name": "BY4742",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "lys2Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "87b03129bbf689631bc0a16c4b5c5d96ec040d13cbd457c4c291ea6c63620d60",
+   "site_sha256": "a96aef4fc250bd0984c47c93ab5e8737dcf2670a3ff20f836bda9b5b76ab90d3",
+   "n_edits": 4,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.deutschbauer2005.deutschbauer_background",
+   "name": "BY4743",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "lys2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "4173318b61655a272e7b235ecd1354741e8d8c97d1d176e580d6791a361237d1",
+   "site_sha256": "24cdc493bafebe322d3f9c119937014c26573a028664a2df5a37993cd8eacc8f",
+   "n_edits": 5,
+   "unknowns": [
+    "mating_type"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.hillenmeyer2008.hillenmeyer_background",
+   "name": "BY4743",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "lys2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "4173318b61655a272e7b235ecd1354741e8d8c97d1d176e580d6791a361237d1",
+   "site_sha256": "24cdc493bafebe322d3f9c119937014c26573a028664a2df5a37993cd8eacc8f",
+   "n_edits": 5,
+   "unknowns": [
+    "mating_type"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.hoepfner2014.hoepfner_background",
+   "name": "BY4743",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "lys2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "e8cbc983eb7ad14d54f38997a6c0c7a255207abe3190399cb970fdc674b8b2eb",
+   "site_sha256": "24cdc493bafebe322d3f9c119937014c26573a028664a2df5a37993cd8eacc8f",
+   "n_edits": 5,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.puddu2019.puddu_background",
+   "name": "BY4743",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "lys2Δ0",
+    "met15Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "4173318b61655a272e7b235ecd1354741e8d8c97d1d176e580d6791a361237d1",
+   "site_sha256": "24cdc493bafebe322d3f9c119937014c26573a028664a2df5a37993cd8eacc8f",
+   "n_edits": 5,
+   "unknowns": [
+    "mating_type"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.hawkins2020.host_background",
+   "name": "CAG78830",
+   "reference_strain": "BW25113",
+   "assembly_set": "ecoli_K12_BW25113_ASM75055v1",
+   "alleles": [],
+   "genotype_statement": "Escherichia coli BW25113 Tn7att::PlLac-O1-dcas9(Gent)",
+   "sha256": "d9b2667b95182ebdb57fab8008a4f71eee40ca9e05f9f5a66684ecb49bd3a871",
+   "site_sha256": "73973796f0bc50321ed5b12cfa362a58c662d11354c48affb02d745f0e083ed8",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.blank2005.host_background",
+   "name": "CEN.PK113-7D",
+   "reference_strain": "CENPK113-7D",
+   "assembly_set": "scerevisiae_CENPK113-7D_ASM257140v2",
+   "alleles": [],
+   "genotype_statement": "Mata MAL2-8<sup>c</sup> SUC2",
+   "sha256": "4a5a98b518df0880d63e97b1952ee49b0048a80c56fdd10002dd71fff000af76",
+   "site_sha256": "afbd4d4fe0990d18d998a4a6032c4b4b53da1067d37ca1dd3ba9fde2966bc6fe",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.fang2025.host_background",
+   "name": "CF",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": "an MG1655 (DE3) derivative with fadE deletion) carrying the pCF plasmid for expression of dCas9 and the truncated fatty acyl-ACP thioesterase TesA'",
+   "sha256": "4214e050651a2f5dc5c9a58bf67f5d067462ef34153e9fba415c2482837e3470",
+   "site_sha256": "1e5fbc98ca8e78686f9f3254f9299d96bd552275b22fc19b08f657bdbcb00f64",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.pputida.banerjee2025.chassis_background",
+   "name": "D1b_gf",
+   "reference_strain": "KT2440",
+   "assembly_set": "pputida_KT2440_ASM756v2",
+   "alleles": [
+    "ΔPP_1378",
+    "ΔPP_1755",
+    "ΔPP_0944",
+    "ΔfleQ/ΔPP_4373"
+   ],
+   "genotype_statement": "P. putida KT2440PP_5402-intergenic::PBAD-Sc.bpsA,Bc.sfp,Ps.glnAΔPP_1378 ΔPP_1755 ΔPP_0944ΔfleQ/ΔPP_4373 serial passaging via ALE(\"D1b_gf')",
+   "sha256": "513ae0eda267908e25b486b3cad02a1828c01dfc42102ba221d10700c72eb24d",
+   "site_sha256": "f5b0709c370baafb4ac81741b8c14be044c930bf712e54e230ab92f4d5737ce1",
+   "n_edits": 4,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.ecoli.brunk2016.host_background",
+   "name": "DH1",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": null,
+   "sha256": "4913fb95d0fadbcbbc6213cec6370f0dbc8185760f4e3ed69d8cbbda856f479b",
+   "site_sha256": "d2806da8f901a48e576c882ae099f39dc6fa11bf08ec20ed743223ed1c4126f0",
+   "n_edits": 0,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.ecoli.farasat2014.chassis_background",
+   "name": "EcHW2f",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": "K12 MG1655 λ-prophage::bioA/bioB, KanR::mutS",
+   "sha256": "c5f35e2dc81ec234320aa2407d873ebaa3840fe8f4fad400ca9b6b148ff53a82",
+   "site_sha256": "22b8bb7b1335f3980eada5e57076a688f8302e48f2132bfc184c8cad62be5a4b",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.airoldi2016.fy4_background",
+   "name": "FY4",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [],
+   "genotype_statement": "MATa",
+   "sha256": "b7d7b7f66e9685327836dacfc05c038e5bfb015c50f08c053169887304a0927b",
+   "site_sha256": "43a7667713e5770b35e1867c27c726bf6ae4e4a40f774c94effc940b63aa4702",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.jackson2020.fy_background",
+   "name": "FY4/FY5",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [],
+   "genotype_statement": null,
+   "sha256": "8332d550c3c9829ff1bc9f2ece3250c797770f6ae103aec91697f0d7b4748dab",
+   "site_sha256": "420fd305dbc5d9e17d806e47e582ee68d99fc3edd256307dc00fefee5654e07e",
+   "n_edits": 0,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.ecoli.babu2014.chassis_background",
+   "name": "Hfr Cavalli x Keio (K-12 BW25113) eSGA conjugant",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": null,
+   "sha256": "f5ebbfbec39d15dfaa16deca53f73a4a93cb5f210ff9ccf438ad4e9b2166f7ba",
+   "site_sha256": "fc2c281bd21f929b9d2755b891d4ac16c9c447114e8efc13df206da1e11dd316",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.butland2008.chassis_background",
+   "name": "Hfr Cavalli x Keio (K-12 BW25113) eSGA conjugant",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": null,
+   "sha256": "f5ebbfbec39d15dfaa16deca53f73a4a93cb5f210ff9ccf438ad4e9b2166f7ba",
+   "site_sha256": "fc2c281bd21f929b9d2755b891d4ac16c9c447114e8efc13df206da1e11dd316",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.pputida.yunus2026.chassis_background",
+   "name": "IY1452",
+   "reference_strain": "KT2440",
+   "assembly_set": "pputida_KT2440_ASM756v2",
+   "alleles": [],
+   "genotype_statement": null,
+   "sha256": "b7c8b8a9af695331ef92d3aee9056dc445a8ceaefd7d520f15bea37103e7d42d",
+   "site_sha256": "ec94e0a60b166a710b06ba14b236ae08af4f01034757462392963db7064085bd",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.fang2025.tesa_free_background",
+   "name": "MG with plasmid pC",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": "MG with plasmid pC",
+   "sha256": "9368026fdc1dc07c99d26749d2c9383983c44835af06e740b07d8192c5ca8fe2",
+   "site_sha256": "96df4c82521d93e9e14afb182a827bf5b87e5cdccbb0373f3f691d2f55f62511",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.girgis2009.library_background",
+   "name": "MG1655 delta-lacZ",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": "MG1655 ∆lacZ",
+   "sha256": "6979d868db4ac4ed4a81a188ac06dc2e02c1709dce101e9306841fae867ab0b7",
+   "site_sha256": "0878196b07d9e680170b22085d0af6f191d1def004249676fb885400848a2c4a",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.schastnaya2021.wild_type_background",
+   "name": "MG1655 dmutS kan",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": "MG1655 ΔmutS with kanamycin resistance",
+   "sha256": "ae0aefdf1acc7770b56809d7f083388db9efef3ae38c4da53743c05274cb9889",
+   "site_sha256": "9a9f0c440be969d951cd8f83e0ed4527f858aa929a899e7877de1f17508580a6",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.choe2019_growth_rate.parent_background",
+   "name": "MS56",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": "E. coli MG1655 with large deletions MD1 toMD56",
+   "sha256": "f056a5d741b270da3dfd98588c0878e648d725f144df9f279828f41b20e4fb92",
+   "site_sha256": "20adb2fb4273d95fe70cd03a65caf5bc34fdb6520995204cd57b2401ad50982c",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.gupta2024.ncm3722_background",
+   "name": "NCM3722",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": null,
+   "sha256": "f5ebbfbec39d15dfaa16deca53f73a4a93cb5f210ff9ccf438ad4e9b2166f7ba",
+   "site_sha256": "fc2c281bd21f929b9d2755b891d4ac16c9c447114e8efc13df206da1e11dd316",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.pputida.desiqueira2025.pt_background",
+   "name": "PT",
+   "reference_strain": "KT2440",
+   "assembly_set": "pputida_KT2440_ASM756v2",
+   "alleles": [
+    "ΔPP_2675",
+    "Δ14-PP_2676"
+   ],
+   "genotype_statement": "P. putida KT2440 ΔPP_2675 Δ14-PP_2676",
+   "sha256": "283d2c2cbc1579db61eeaef853e6424c57da893af2f6ebbc70104a1f159b3fbe",
+   "site_sha256": "588e9f31b0e3dc37e851252d1c8df28549ee0adbe2e2a63069faa6f71b8f49a8",
+   "n_edits": 2,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.mavor2016.strain_background",
+   "name": "SUB328",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [],
+   "genotype_statement": "MATa lys2-801 leu2-3,2–112 ura3-52 his3-**D**200 trp1-1 ubi1-**D**1::TRP1 ubi2-**D**2:: ura3 ubi3-**D**ub-2 ubi4-**D**2::LEU2 (pUB146) (pUB100)",
+   "sha256": "086e2d1c1d8899fecfea0b2398f3ec7695b446af411b978c01e8e3c41665229b",
+   "site_sha256": "c14a7d4e6f1cd4bbfddd08de66c37c12f4074a7a7f63e9033e38689265b4b21b",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.teteneva2024.host_background",
+   "name": "W3110 RpoS+",
+   "reference_strain": "W3110",
+   "assembly_set": "ecoli_K12_W3110_ASM1024v1",
+   "alleles": [],
+   "genotype_statement": "RpoS+",
+   "sha256": "32045034e23c14e5b3f32d905db9a0b675bf9dfd29b58ad3041a2fd223c957a6",
+   "site_sha256": "e481eba9fbb50f168e3c180601a6f92a0cdfc9ba0f7992e5d396ad57f68ce1c8",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.ecoli.rapp2026.host_background",
+   "name": "YYdCas9",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": "BW25993 intC:tetR-dcas9-aadA lacY:ypet-cat",
+   "sha256": "ce2f6f773a99e3bda788885520928605f6d30b360cd9bd3eebb8b992b0f118ff",
+   "site_sha256": "8cfd9dc7a3defb6ea01cadb7f18e255b4142492ad479830d3dddd42ea5a8d49d",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.dong2021.biosensor_background",
+   "name": "bAID6-SAM-VP16",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "his3Δ1",
+    "leu2Δ0",
+    "lys2Δ0",
+    "ura3Δ0"
+   ],
+   "genotype_statement": null,
+   "sha256": "1cefe5947861022d724113bc4ac5c08780970de1c27543a50daf0b51f8a8b1bc",
+   "site_sha256": "9b8c4642fe5dba85692cd19469fdb7fc5f49d2023b4060956a80af0d95e92887",
+   "n_edits": 6,
+   "unknowns": []
+  },
+  {
+   "function": "torchcell.datasets.ecoli.choe2019_growth_rate.evolved_background",
+   "name": "eMS57",
+   "reference_strain": "MG1655",
+   "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+   "alleles": [],
+   "genotype_statement": "E. coli MS56 adaptively evolved in M9 glucosemedium",
+   "sha256": "6d25b2d21145e2032f29be107e620283a7eaf57a14c62793c6d305b5b9cb9d22",
+   "site_sha256": "544bebfb4212aeac97a882e81c17ed63b80001d411db7a19613f745cdd9564d9",
+   "n_edits": 0,
+   "unknowns": [
+    "genotype_statement"
+   ]
+  },
+  {
+   "function": "torchcell.datasets.scerevisiae.gibney2013.collection_background",
+   "name": "prototrophic deletion collection (Gibney 2013)",
+   "reference_strain": "S288C",
+   "assembly_set": "sgd_S288C_R64-4-1_20230830",
+   "alleles": [
+    "can1Δ::STE2pr-Sp_his5",
+    "lyp1Δ",
+    "his3Δ1"
+   ],
+   "genotype_statement": null,
+   "sha256": "3d5f76121828ace888cc5c81e5614a7ded3e4f21f15099e7f2cf9f5149b02f75",
+   "site_sha256": "2ee468b546d2b883e925d28badb05b34f37480a1b2dcb880425e0e545ea24a64",
+   "n_edits": 3,
+   "unknowns": []
+  }
+ ]
+}

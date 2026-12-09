@@ -63,6 +63,34 @@ def name_pattern(name: str) -> str:
     return rf"(?<!\w){re.escape(name)}(?!\w)"
 
 
+#: A part of a name that is a plain word: lowercase letters only, hyphenated or not
+#: (``strains``, ``wild-type``). ``yph-499`` and ``sigma1278b`` are not plain words.
+_PROSE_WORD: Final = re.compile(r"[a-z]{2,}(?:-[a-z]+)*")
+_NAME_PARTS: Final = re.compile(r"[\s()\[\],;]+")
+
+
+def strain_name_problem(name: str) -> str | None:
+    """Why ``name`` is not a strain name, or None when it has a name's shape.
+
+    A strain name is a code a source writes (``FY4``, ``ATCC 201388``, ``RM11-1a``,
+    ``EthanolRed``). A phrase about strains (``FY derivative strains``) and a
+    placeholder (``(no strain named in Ho 2018)``) are not names, and a model's
+    wording is untrusted input, so the rule is on shape: split at whitespace and
+    brackets, no part of a name is a lowercase word. A real
+    name that breaks the rule (``BL21 star``) is a hand-written token, never a row.
+    """
+    if not name.strip():
+        return "the name is empty"
+    prose = [part for part in _NAME_PARTS.split(name) if _PROSE_WORD.fullmatch(part)]
+    if not prose:
+        return None
+    return (
+        f"{name!r} is a phrase, not a strain name (it holds the plain word"
+        f"{'s' if len(prose) > 1 else ''} {', '.join(prose)}): a host is the name "
+        "itself, as the source writes it"
+    )
+
+
 class StrainAlias(_Frozen):
     """A written strain name beside the reference it was placed on.
 
@@ -115,6 +143,16 @@ class HostRow(_Frozen):
 
     @model_validator(mode="after")
     def _one_fact(self) -> HostRow:
+        not_a_name = strain_name_problem(self.name)
+        if not_a_name is not None:
+            raise ValueError(not_a_name)
+        if not any(
+            re.search(name_pattern(self.name), " ".join(e.quote.split()), re.IGNORECASE)
+            for e in self.evidence
+        ):
+            raise ValueError(
+                f"no quote of the row's evidence contains the name {self.name!r}"
+            )
         if strain_key(self.name) == strain_key(self.reference):
             raise ValueError(
                 f"{self.name!r} is its own reference: a reference strain is a host "

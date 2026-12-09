@@ -1169,12 +1169,34 @@ def with_host_table(worktree: Path) -> None:
 def test_the_host_precondition_needs_a_verdict_and_a_branch_with_the_host_table(
     tmp_path: Path,
 ) -> None:
-    bare = make_run(str(tmp_path / "bare"))
-    bare.citation_key = "k"
+    """Strope 2015 in the sweep: no committed verdict on its branch (defect 8).
+
+    The stage says exactly that, and the command that writes the verdict.
+    """
+    key = "strope100genomesStrainsCerevisiae2015"
+    bare = CandidateRun(
+        candidate=Candidate(
+            slug="strope2015",
+            row_name="Strope 2015 (100 clinical and natural genomes)",
+            doi="10.1101/gr.185538.114",
+        ),
+        worktree=str(tmp_path / "bare"),
+        citation_key=key,
+    )
     first = stages_module.host_precondition(bare, CONFIG)
+    assert (first.ok, first.tags) == (False, [StatusTag.needs_owner_decision])
     assert first.blockers == [
-        f"no verdict at {tmp_path}/bare/database/candidates/k.json: the gate stage "
-        "writes it"
+        f"no committed verdict at database/candidates/{key}.json on "
+        "feat/scerevisiae-strope2015: the host stage reads G2 from the verdict and "
+        "has no other input. The gate stage writes it; by hand, in the worktree "
+        f"{tmp_path}/bare: `python -m torchcell.candidates gate --table yeast --row "
+        f'"Strope 2015 (100 clinical and natural genomes)" --citation-key {key} '
+        "--write`, then commit that file"
+    ]
+    keyless = make_run(str(tmp_path / "keyless"))
+    assert stages_module.host_precondition(keyless, CONFIG).blockers == [
+        "the candidate has no citation key, so no verdict can be read: the mirror "
+        "stage sets the key and the gate stage writes the verdict"
     ]
     old = host_run(tmp_path / "old", "YPH499")
     second = stages_module.host_precondition(old, CONFIG)
@@ -1289,6 +1311,114 @@ def test_the_host_precondition_blocks_a_g2_no_reading_session_can_move(
     )
     assert host.needs_session(four) is False
     assert host.needs_session(host.read_verdict(tmp_path, "k")) is True
+
+
+def liti_shaped(key: str = "k") -> str:
+    """Liti 2009's G2 in small: YS2 has no public genome, YS4 and BC187 no set."""
+    hosts = (
+        G2Host(
+            name="YS2",
+            assembly_set=None,
+            resolvable=False,
+            readable=False,
+            public=False,
+        ),
+        G2Host(name="YS4", assembly_set=None, resolvable=False, readable=False),
+        G2Host(name="BC187", assembly_set=None, resolvable=False, readable=False),
+    )
+    reason = (
+        "assembly_set: YS2 has no public genome (refused: FASTA and GFF required); "
+        "YS4 has no assembly set (genomes-tier deposit PR first); BC187 has no "
+        "assembly set (genomes-tier deposit PR first)"
+    )
+    return admissible_verdict(
+        citation_key=key,
+        gates=(
+            gate("G1"),
+            GateResult(gate="G2", outcome="fail", reason=reason),
+            gate("G3"),
+            gate("G4"),
+            gate("G5"),
+        ),
+        g2=G2Record(
+            branch="assembly_set", outcome="absent_no_public_genome", hosts=hosts
+        ),
+    ).model_dump_json()
+
+
+def test_the_host_stage_works_the_other_hosts_of_a_g2_one_host_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Liti 2009 and Sardi 2018 (defect 7): YS2 refuses G2, the isolates still run.
+
+    The precondition lets the session go, the prompt asks about every host that has
+    no set and not about YS2, and the stage follows a gate that ended blocked.
+    """
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    run = write_verdict(tmp_path / "wt", liti_shaped())
+    with_host_table(tmp_path / "wt")
+    unchanged = host.read_verdict(tmp_path / "wt", "k")
+    monkeypatch.setattr(host, "rehost", lambda worktree, key: unchanged)
+    monkeypatch.setattr(host, "commit", lambda worktree, paths, subject: None)
+    result = stages_module.host_precondition(run, CONFIG)
+    assert (result.ok, result.blockers) == (True, [])
+    assert result.message.startswith("re-evaluated: G2 fail: assembly_set: YS2 has no")
+    assert stages_module.host_can_follow_blocked_gate(run) is True
+    text = stages_module.stage_named(StageName.host).prompt(run, CONFIG)
+    assert "Names to resolve:\n\n- `YS4`\n- `BC187`\n" in text
+    assert "- `YS2`: no assembly set in the tier, no public genome exists\n" in text
+
+
+def test_audit_host_ends_passed_when_g2_passes_on_names_the_table_places(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Jackson 2023 (defect 2): G2 read pass and the stage ended blocked.
+
+    The session could not read Winston 1995 and called FY4 and FY5 undetermined; the
+    host table places both, the gate passes, and so does the stage.
+    """
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    sentence = (
+        "All yeast strains used in this work are derived from the prototrophic FY4 "
+        "(MATa) and FY5 (MAT\u03b1) parental strains (47)."
+    )
+    paper = tmp_path / "torchcell-library" / "k" / "paper.md"
+    paper.parent.mkdir(parents=True)
+    paper.write_text(sentence + "\n")
+    run = write_verdict(tmp_path / "wt", refused_at_g2())
+    host_session(
+        run,
+        *(
+            StrainResolution(
+                written_name=name,
+                outcome="undetermined",
+                quotes=[HostQuote(citation_key="k", file="paper.md", quote=sentence)],
+                settling_source="Winston 1995, DOI 10.1002/yea.320110107",
+            )
+            for name in ("FY4", "FY5")
+        ),
+    )
+    passing = admissible_verdict(citation_key="k")
+    asked: list[tuple[str, ...]] = []
+
+    def rehost(worktree: Path, key: str, hosts: tuple[str, ...] = ()) -> object:
+        asked.append(hosts)
+        host.verdict_file(worktree, key).write_text(passing.model_dump_json())
+        return passing
+
+    monkeypatch.setattr(host, "rehost", rehost)
+    monkeypatch.setattr(host, "commit", lambda worktree, paths, subject: None)
+    result = stages_module.audit_host(run, CONFIG)
+    assert (result.ok, result.blockers, result.ask_session) == (True, [], False)
+    assert asked == [("FY4", "FY5")]
+    assert stages_module.check_host(run).ok is True
+    assert result.message.splitlines()[2:] == [
+        "FY4: resolved_to_existing_set (S288C; set sgd_S288C_R64-4-1_20230830); "
+        "placed by the host table (torchcell/candidates/gates.py)",
+        "FY5: resolved_to_existing_set (S288C; set sgd_S288C_R64-4-1_20230830); "
+        "placed by the host table (torchcell/candidates/gates.py)",
+    ]
+    assert not (tmp_path / "wt" / "database" / "host_tokens").exists()
 
 
 def host_session(run: CandidateRun, *resolutions: StrainResolution) -> None:

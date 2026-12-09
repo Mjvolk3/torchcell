@@ -743,14 +743,34 @@ def host_precondition(run: CandidateRun, config: PipelineConfig) -> CheckResult:
     no session is spent on a four-parent mosaic or a set no genome class reads.
     """
     path = verdict_path(run)
+    if run.citation_key is None:
+        return CheckResult(
+            ok=False,
+            message="no citation key",
+            blockers=[
+                "the candidate has no citation key, so no verdict can be read: the "
+                "mirror stage sets the key and the gate stage writes the verdict"
+            ],
+            tags=[StatusTag.needs_owner_decision],
+        )
     if not path.exists():
+        c = run.candidate
+        command = host.gate_command(
+            ORGANISM_TEXT[c.organism].candidate_table, c.row_name, run.citation_key
+        )
         return CheckResult(
             ok=False,
             message=f"no verdict at {path}",
-            blockers=[f"no verdict at {path}: the gate stage writes it"],
+            blockers=[
+                f"no committed verdict at {host.VERDICTS_RELPATH}/"
+                f"{run.citation_key}.json on {c.branch}: the host stage reads G2 "
+                "from the verdict and has no other input. The gate stage writes "
+                f"it; by hand, in the worktree {run.worktree}: `{command}`, then "
+                "commit that file"
+            ],
             tags=[StatusTag.needs_owner_decision],
         )
-    worktree, key = Path(run.worktree), str(run.citation_key)
+    worktree, key = Path(run.worktree), run.citation_key
     if not (worktree / HOST_TABLE_RELPATH).exists():
         return CheckResult(
             ok=False,
@@ -762,7 +782,8 @@ def host_precondition(run: CandidateRun, config: PipelineConfig) -> CheckResult:
             tags=[StatusTag.needs_owner_decision],
         )
     verdict = host.read_verdict(worktree, key)
-    if verdict.gate("G2").outcome not in ("fail", "blocked"):
+    if verdict.gate("G2").outcome not in host.OUTSTANDING:
+        # A passing G2 is never re-evaluated: there is nothing for the stage to do.
         return CheckResult(ok=True, message=host.g2_line(verdict))
     after = host.rehost(worktree, key)
     # A no-op when the re-evaluation left the verdict file as it was.
@@ -799,6 +820,12 @@ def host_summary(record: host.HostStageRecord) -> str:
         if h.reference is not None:
             edits = f" plus {', '.join(h.edits)}" if h.edits else ""
             line += f" ({h.reference}{edits}; set {h.assembly_set or 'none'})"
+        if h.placed_by is not None:
+            line += f"; placed by the host table ({h.placed_by})"
+        if h.species is not None:
+            line += f"; species {h.species}"
+        if not h.name_verified:
+            line += "; not given to the gate (no verified quote writes the name)"
         if h.genome is not None:
             line += f"; genome {h.genome.outcome}"
         lines.append(line)

@@ -26,7 +26,7 @@ The session only reads and quotes. Code decides:
 - The verified quotes must between them contain the written name and the reference's name (or a spelling the reference's host token matches). A reference no quote names was reached by elimination, and that is `undetermined`.
 - Every edit must sit in a verified quote.
 - A name the host table already places on another reference is not placed again.
-- A name in `gates.OWNER_HELD_HOSTS` (today `SK1`) is not resolved and its genome is not looked up.
+- A name in `gates.OWNER_HELD_HOSTS` is not resolved and its genome is not looked up (`SK1` on 2026-12-08; none since #1603).
 
 A claim that fails any check is `undetermined` with one problem per defect, whatever the session called it. The stage's audit sends such a claim back to the session once (`CheckResult.ask_session`) before it stands.
 

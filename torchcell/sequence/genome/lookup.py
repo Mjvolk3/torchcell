@@ -46,7 +46,7 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Final, Literal
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -239,16 +239,23 @@ class GenomeLookup(_Frozen):
         return f"{self.strain}: {self.outcome} ({listed})"
 
 
-def search_url(taxon: int, strain: str, page_token: str | None = None) -> str:
-    """The Datasets v2 genome report of ``taxon`` filtered by ``strain``."""
+def search_url(taxon: int | str, strain: str, page_token: str | None = None) -> str:
+    """The Datasets v2 genome report of ``taxon`` filtered by ``strain``.
+
+    ``taxon`` is an NCBI Taxonomy id or a species' scientific name; the endpoint
+    takes either.
+    """
     params = {"filters.search_text": strain, "page_size": str(PAGE_SIZE)}
     if page_token:
         params["page_token"] = page_token
-    return f"{DATASETS_API}/genome/taxon/{taxon}/dataset_report?{urlencode(params)}"
+    return (
+        f"{DATASETS_API}/genome/taxon/{quote(str(taxon))}/dataset_report"
+        f"?{urlencode(params)}"
+    )
 
 
 def _reports(
-    taxon: int, strain: str, get: Get, read: list[str]
+    taxon: int | str, strain: str, get: Get, read: list[str]
 ) -> list[dict[str, Any]]:
     reports: list[dict[str, Any]] = []
     token: str | None = None
@@ -291,7 +298,7 @@ def _measure(
 
 
 def ncbi_candidates(
-    strain: str, organism: Organism, get: Get, read: list[str]
+    strain: str, taxon: int | str, get: Get, read: list[str]
 ) -> tuple[tuple[AssemblyCandidate, ...], tuple[str, ...]]:
     """NCBI assemblies whose strain label is ``strain``, each measured on its directory.
 
@@ -304,7 +311,7 @@ def ncbi_candidates(
     candidates: list[AssemblyCandidate] = []
     others: list[str] = []
     seen: set[str] = set()
-    for report in _reports(organism.taxon, strain, get, read):
+    for report in _reports(taxon, strain, get, read):
         accession = str(report["accession"])
         paired = report.get("paired_accession")
         pair = tuple(sorted(a for a in (accession, paired) if a))
@@ -343,23 +350,14 @@ def ncbi_candidates(
 
 
 def site_candidates(
-    strain: str,
-    organism: Organism,
-    sites: tuple[KnownSite, ...],
-    get: Get,
-    read: list[str],
+    strain: str, binomial: str, sites: tuple[KnownSite, ...], get: Get, read: list[str]
 ) -> tuple[AssemblyCandidate, ...]:
     """Known-site assemblies of ``strain``, each measured on the site's index page."""
     wanted = strain_key(strain)
     candidates = []
     for site in sites:
         spelled = next(
-            (
-                s
-                for s in site.strains.get(organism.binomial, ())
-                if strain_key(s) == wanted
-            ),
-            None,
+            (s for s in site.strains.get(binomial, ()) if strain_key(s) == wanted), None
         )
         if spelled is None:
             continue
@@ -400,12 +398,22 @@ def lookup(
     looked_up_on: str,
     get: Get = direct_get,
     sites: tuple[KnownSite, ...] | None = None,
+    species: str | None = None,
 ) -> GenomeLookup:
-    """Every public assembly carrying ``strain``'s name, classified."""
+    """Every public assembly carrying ``strain``'s name, classified.
+
+    ``species`` is the binomial a source states for the strain when it is not the
+    candidate table's organism (an S. paradoxus isolate in a yeast panel). NCBI is
+    then searched under that species by its name and the known sites under that
+    binomial, so a strain of another species is never reported as having no
+    assembly because it was looked for under the wrong taxon.
+    """
     read: list[str] = []
-    found, others = ncbi_candidates(strain, organism, get, read)
+    binomial = species or organism.binomial
+    taxon: int | str = organism.taxon if binomial == organism.binomial else binomial
+    found, others = ncbi_candidates(strain, taxon, get, read)
     known = load_sites() if sites is None else sites
-    candidates = (*found, *site_candidates(strain, organism, known, get, read))
+    candidates = (*found, *site_candidates(strain, binomial, known, get, read))
     annotated = [c for c in candidates if c.annotated]
     outcome: LookupOutcome
     if len(annotated) == 1:
@@ -418,7 +426,7 @@ def lookup(
         outcome = "none"
     return GenomeLookup(
         strain=strain,
-        organism=organism.binomial,
+        organism=binomial,
         outcome=outcome,
         candidates=candidates,
         chosen=annotated[0] if outcome == "annotated" else None,

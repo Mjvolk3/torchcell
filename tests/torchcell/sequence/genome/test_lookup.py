@@ -469,3 +469,51 @@ def test_a_site_row_filed_under_another_name_is_refused(tmp_path: Path) -> None:
     (tmp_path / "other.json").write_text(SITE.model_dump_json())
     with pytest.raises(ValueError, match="holds the site 'yue2017'"):
         lk.load_sites(tmp_path)
+
+
+def test_a_strain_of_another_species_is_looked_up_under_that_species() -> None:
+    """Yue 2017's CBS432 is S. paradoxus: asked under 4932, NCBI returns nothing.
+
+    The sweep of 2026-12-09 reported "no public assembly" for five S. paradoxus
+    strains because the lookup used the candidate table's taxon. Asked under the
+    species the source states, NCBI holds GCA_002079055.1 for CBS432.
+    """
+    web = Web()
+    url = lk.search_url("Saccharomyces paradoxus", "CBS432")
+    assert url == (
+        "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/"
+        "Saccharomyces%20paradoxus/dataset_report"
+        "?filters.search_text=CBS432&page_size=200"
+    )
+    web.pages[url] = json.dumps(
+        {"reports": [report("GCA_002079055.1", "ASM207905v1", "CBS432")]}
+    ).encode()
+    web.directory("GCA_002079055.1", "ASM207905v1", gff=True)
+    paradoxus_site = SITE.model_copy(
+        update={"strains": {"Saccharomyces paradoxus": ("CBS432",)}}
+    )
+    web.pages[SITE.index_url] = b"no member of CBS432 is linked here"
+    found = lk.lookup(
+        "CBS432",
+        YEAST,
+        looked_up_on="2026-12-09",
+        get=web,
+        sites=(paradoxus_site,),
+        species="Saccharomyces paradoxus",
+    )
+    assert (found.outcome, found.organism) == ("annotated", "Saccharomyces paradoxus")
+    assert found.chosen is not None and found.chosen.accession == "GCA_002079055.1"
+    assert web.read[0] == url and SITE.index_url in web.read
+    assert not any("/taxon/4932/" in read for read in web.read)
+    # The candidate's own species named explicitly is the ordinary lookup.
+    own = Web()
+    own.search(YEAST, "CBS432", [])
+    same = lk.lookup(
+        "CBS432",
+        YEAST,
+        looked_up_on="2026-12-09",
+        get=own,
+        sites=(),
+        species="Saccharomyces cerevisiae",
+    )
+    assert (same.outcome, own.read) == ("none", [lk.search_url(4932, "CBS432")])

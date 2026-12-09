@@ -52,6 +52,7 @@ from torchcell.candidates.host_table import (
     load_rows,
     name_pattern,
     row_path,
+    strain_name_problem,
 )
 from torchcell.candidates.verdict import CandidateVerdict, G2Host
 from torchcell.literature.manifest import sha256_file
@@ -81,14 +82,22 @@ RESOLUTIONS_RELPATH: Final = "database/host_resolutions"
 VERDICTS_RELPATH: Final = "database/candidates"
 #: A quote shorter than this could be the strain name alone, found anywhere.
 MIN_QUOTE_CHARS: Final = 20
-#: G2 outcomes the stage can act on: a named host with no set, or no host named at all
-#: (the session then states the hosts). The other outstanding outcomes need a genome
-#: class, an annotation or a ruling, which no lookup supplies.
+#: G2 outcomes the stage can act on whatever the hosts are: a named host with no set,
+#: or no host named at all (the session then states the hosts). Any other outstanding
+#: outcome is acted on only for the hosts that still have no set
+#: (:func:`unresolved_hosts`); a genome class, an annotation or a ruling is supplied
+#: by no lookup.
 ACTIONABLE_G2: Final = frozenset({"absent_provisionable", "absent_unnamed"})
+OUTSTANDING: Final = frozenset({"fail", "blocked"})
 
 GenomeOutcome = Literal[
-    "in_tier", "deposited", "several_annotated", "fasta_only", "none"
+    "in_tier", "deposited", "several_annotated", "fasta_only", "none", "other_species"
 ]
+BINOMIAL: Final = re.compile(r"[A-Z][a-z]+ [a-z]+")
+
+
+class NoVerdict(FileNotFoundError):
+    """The candidate's branch holds no committed verdict, so the stage has no input."""
 
 
 class _Frozen(BaseModel):
@@ -120,6 +129,14 @@ class GenomeResolution(_Frozen):
     def blocker(self) -> tuple[str, StatusTag] | None:
         """The line and tag this outcome leaves for the owner; None when a set exists."""
         found = self.lookup.summary
+        if self.outcome == "other_species":
+            return (
+                f"host {self.reference}: the source states {self.lookup.organism}, "
+                f"which is not the candidate's organism; looked up under that "
+                f"species ({found}); nothing was deposited, because the host table "
+                "places a strain of another species nowhere (the owner's decision)",
+                StatusTag.needs_owner_decision,
+            )
         if self.outcome == "fasta_only":
             held = (
                 f"; the tier holds the sequence as {', '.join(self.sequence_sets)}, "
@@ -170,6 +187,23 @@ class HostResolution(_Frozen):
     token_row: str | None = Field(
         default=None, description="The HostRow written, relative to the worktree."
     )
+    name_verified: bool = Field(
+        default=False,
+        description="The written name has a strain name's shape and a verified "
+        "quote writes it as a whole name. Only such a name is given to the gate: "
+        "what a session returns is untrusted until the mirror shows it.",
+    )
+    placed_by: str | None = Field(
+        default=None,
+        description="Where the host table already places the name (the token's "
+        "origin). The reference and the set are then the table's, the session's "
+        "claim is not used, and no row is written.",
+    )
+    species: str | None = Field(
+        default=None,
+        description="The binomial a verified quote states for the strain when it "
+        "is not the candidate's organism; the genome is looked up under it.",
+    )
 
     def alias(self) -> StrainAlias | None:
         """The name beside its reference and edits; None while undetermined."""
@@ -211,11 +245,25 @@ def verdict_file(worktree: Path, citation_key: str) -> Path:
     return worktree / VERDICTS_RELPATH / f"{citation_key}.json"
 
 
-def read_verdict(worktree: Path, citation_key: str) -> CandidateVerdict:
-    """The verdict as the worktree holds it."""
-    return CandidateVerdict.model_validate_json(
-        verdict_file(worktree, citation_key).read_text()
+def gate_command(table: str, row_name: str, citation_key: str) -> str:
+    """The command that writes a candidate's verdict, run in its worktree."""
+    return (
+        f'python -m torchcell.candidates gate --table {table} --row "{row_name}" '
+        f"--citation-key {citation_key} --write"
     )
+
+
+def read_verdict(worktree: Path, citation_key: str) -> CandidateVerdict:
+    """The verdict as the worktree holds it; :class:`NoVerdict` when it holds none."""
+    path = verdict_file(worktree, citation_key)
+    if not path.is_file():
+        raise NoVerdict(
+            f"no committed verdict at {VERDICTS_RELPATH}/{citation_key}.json in "
+            f"{worktree}: the host stage reads G2 from it and has no other input. "
+            "`python -m torchcell.candidates gate --table <yeast|bacteria> --row "
+            f'"<row name>" --citation-key {citation_key} --write` writes it'
+        )
+    return CandidateVerdict.model_validate_json(path.read_text())
 
 
 def g2_line(verdict: CandidateVerdict) -> str:
@@ -226,8 +274,15 @@ def g2_line(verdict: CandidateVerdict) -> str:
 
 
 def actionable(verdict: CandidateVerdict) -> bool:
-    """Whether G2 is outstanding in a way the stage can act on."""
-    return verdict.g2 is not None and verdict.g2.outcome in ACTIONABLE_G2
+    """Whether G2 is outstanding in a way the stage can act on.
+
+    Decided per host, not by the worst host: one strain with no public genome (YS2
+    in Liti 2009) makes G2 a refusal, and every other isolate that has no set yet is
+    still a name to establish and a genome to look up.
+    """
+    if verdict.g2 is None or verdict.gate("G2").outcome not in OUTSTANDING:
+        return False
+    return verdict.g2.outcome in ACTIONABLE_G2 or bool(unresolved_hosts(verdict))
 
 
 def deferrable(verdict: CandidateVerdict) -> bool:
@@ -242,11 +297,12 @@ def deferrable(verdict: CandidateVerdict) -> bool:
 def needs_session(verdict: CandidateVerdict) -> bool:
     """Whether a reading session could move G2: there is a name left to establish.
 
-    A host with no assembly set is one; so is a verdict that names no host at all
-    (the session then states the hosts). A G2 that is open with every named host
-    resolved (a mosaic of four parents, a set no genome class reads, a host with no
-    public genome) is not: reading the paper again changes nothing, and the line goes
-    to the owner as it stands.
+    A host with no assembly set is one, whatever else the verdict holds (a host with
+    no public genome beside it does not stop the others); so is a verdict that names
+    no host at all (the session then states the hosts). A G2 that is open with every
+    named host resolved or refused (a mosaic of four parents, a set no genome class
+    reads, only hosts with no public genome) is not: reading the paper again changes
+    nothing, and the line goes to the owner as it stands.
     """
     if not actionable(verdict) or verdict.g2 is None:
         return False
@@ -338,6 +394,53 @@ def _names(strain: str, quotes: tuple[SourcedValue, ...]) -> bool:
     )
 
 
+def placing_token(
+    name: str, organism: str, tokens: tuple[gates.HostToken, ...]
+) -> gates.HostToken | None:
+    """The token that already places ``name``, whole, on a reference with a set.
+
+    The same reading the gate makes of a stated name (``gates.named_token``), held to
+    the whole name: ``FY4`` is placed by the ``S288C`` token, ``BY4741 derivative
+    strains`` is not placed by it, because what the token matched is not the name.
+    """
+    for token in tokens:
+        if token.organism != organism or token.assembly_set is None:
+            continue
+        if token.name == name or gates.written_name(token, name) == name:
+            return token
+    return None
+
+
+def stated_species(
+    resolution: StrainResolution,
+    name: str,
+    organism: str,
+    quotes: tuple[SourcedValue, ...],
+) -> tuple[str | None, str]:
+    """The other species a quote states for the strain, or why the claim fails.
+
+    ``(None, "")`` when the session states none or states the candidate's own. A
+    claimed species stands only as a full binomial that a verified quote naming the
+    strain also writes, in full or with the genus abbreviated (``S. paradoxus``).
+    """
+    own = next(
+        o.binomial for o in genome_lookup.ORGANISMS.values() if o.label == organism
+    )
+    species = " ".join(resolution.species.split())
+    if not species or species == own:
+        return None, ""
+    if BINOMIAL.fullmatch(species) is None:
+        return None, f"the species {species!r} is not a full binomial"
+    genus, epithet = species.split()
+    written = rf"(?<!\w)(?:{genus}|{genus[0]}\.)\s*{epithet}(?!\w)"
+    naming = [q for q in quotes if _names(name, (q,))]
+    if not any(re.search(written, " ".join(q.quote.split())) for q in naming):
+        return None, (
+            f"no verified quote that names {name!r} states the species {species!r}"
+        )
+    return species, ""
+
+
 def decide(
     resolution: StrainResolution,
     *,
@@ -345,13 +448,23 @@ def decide(
     organism: str,
     tokens: tuple[gates.HostToken, ...],
     library_root: Path,
+    gate_names: frozenset[str] = frozenset(),
 ) -> HostResolution:
     """Hold one session resolution to the mirror and the host table.
 
-    Returns the resolution code stands behind: the session's own when every check
-    holds (with the reference named as the table names it and the outcome set by
-    whether that reference has an assembly set), else ``undetermined`` with one
-    problem per defect.
+    What a session returns is untrusted input. The written name is checked first: it
+    must have a strain name's shape (``strain_name_problem``) and a verified quote
+    must write it as a whole name, or it is not a host and is never given to the
+    gate. ``gate_names`` are the names the verdict's G2 already holds (strain keys):
+    the gate asked about those itself, so a session that found nothing on one leaves
+    it undetermined without a defect.
+
+    A name the host table already places is resolved by the table, whatever the
+    session claimed, because that is how the gate reads it. Any other name gets the
+    resolution code stands behind: the session's own when every check holds (with
+    the reference named as the table names it and the outcome set by whether that
+    reference has an assembly set), else ``undetermined`` with one problem per
+    defect.
     """
     name = resolution.written_name.strip()
     problems: list[str] = []
@@ -365,6 +478,9 @@ def decide(
         else:
             evidence.append(value)
     quotes = tuple(evidence)
+    not_a_name = strain_name_problem(name)
+    quoted = not_a_name is None and _names(name, quotes)
+    asked = strain_key(name) in gate_names
 
     def undetermined(*more: str) -> HostResolution:
         return HostResolution(
@@ -377,9 +493,34 @@ def decide(
             evidence=quotes,
             settling_source=resolution.settling_source,
             problems=(*problems, *more),
+            name_verified=quoted,
         )
 
+    if not_a_name is not None:
+        return undetermined(not_a_name)
+    unquoted = f"no verified quote contains the written name {name!r}"
+    placed = placing_token(name, organism, tokens)
+    if placed is not None:
+        if not quoted and not asked:
+            return undetermined(unquoted)
+        same = gates.is_reference_name(placed, name)
+        return HostResolution(
+            written_name=name,
+            citation_key=citation_key,
+            outcome="resolved_to_existing_set",
+            reference=gates.reference_of(placed),
+            same_strain=same,
+            edits=()
+            if same
+            else tuple(e for e in resolution.edits if _says(e, quotes)),
+            evidence=quotes,
+            assembly_set=placed.assembly_set,
+            name_verified=quoted,
+            placed_by=placed.origin or gates.HAND_ORIGIN,
+        )
     if resolution.outcome == "undetermined" or not resolution.reference:
+        if not quoted and not asked:
+            return undetermined(unquoted)
         return undetermined()
     token = reference_token(resolution.reference, organism, tokens)
     reference = token.name if token is not None else resolution.reference.strip()
@@ -388,8 +529,8 @@ def decide(
         return undetermined(f"{reference} is held for the owner: {held}")
     if not quotes:
         return undetermined("no quote of the resolution is in the mirror")
-    if not _names(name, quotes):
-        problems.append(f"no verified quote contains the written name {name!r}")
+    if not quoted:
+        problems.append(unquoted)
     names_reference = _names(resolution.reference, quotes) or (
         token is not None
         and any(re.search(token.pattern, q.quote, re.IGNORECASE) for q in quotes)
@@ -400,6 +541,8 @@ def decide(
             f"no verified quote names the reference {reference!r}: a background "
             "reached by elimination is undetermined"
         )
+    if not own_reference and strain_name_problem(reference) is not None:
+        problems.append(str(strain_name_problem(reference)))
     for edit in resolution.edits:
         if not _says(edit, quotes):
             problems.append(f"the edit {edit!r} is in no verified quote")
@@ -418,6 +561,9 @@ def decide(
             f"({rivals[0].origin or gates.HAND_ORIGIN}); one name never maps to two "
             "references"
         )
+    species, no_species = stated_species(resolution, name, organism, quotes)
+    if no_species:
+        problems.append(no_species)
     if problems:
         return undetermined()
     assembly_set = token.assembly_set if token is not None else None
@@ -430,6 +576,8 @@ def decide(
         edits=() if own_reference else tuple(resolution.edits),
         evidence=quotes,
         assembly_set=assembly_set,
+        name_verified=True,
+        species=species,
     )
 
 
@@ -444,6 +592,7 @@ def genome_step(
     today: str,
     get: provision.Get = provision.direct_get,
     sites: tuple[genome_lookup.KnownSite, ...] | None = None,
+    species: str | None = None,
 ) -> GenomeResolution:
     """Look a reference strain's genome up by name and bring it into the tier.
 
@@ -451,11 +600,24 @@ def genome_step(
     holds it, verified and adopted) and its source row written to ``sources_dir``,
     which is what points the strain's host token at the set; every other outcome is
     returned as it was found, with nothing fetched.
+
+    ``species`` is the binomial a verified quote states for the strain when it is
+    not ``organism``. The lookup then runs under that species, and whatever it finds
+    is returned as ``other_species`` with nothing deposited: the host table and the
+    tier's set ids are per candidate-table organism, and where a strain of another
+    species belongs is the owner's decision.
     """
     known = genome_lookup.load_sites() if sites is None else sites
     found = genome_lookup.lookup(
-        reference, organism, looked_up_on=today, get=get, sites=known
+        reference, organism, looked_up_on=today, get=get, sites=known, species=species
     )
+    if species is not None and species != organism.binomial:
+        return GenomeResolution(
+            reference=reference,
+            outcome="other_species",
+            assembly_set=None,
+            lookup=found,
+        )
     if found.chosen is None:
         if found.outcome == "annotated":
             raise ValueError(f"{reference}: an annotated lookup chose no candidate")
@@ -648,6 +810,12 @@ def resolve(
     key = str(run.citation_key)
     before = read_verdict(worktree, key)
     tokens = worktree_tokens(worktree)
+    gate_names = frozenset(
+        strain_key(n)
+        for h in (before.g2.hosts if before.g2 is not None else ())
+        for n in (h.name, h.written_as)
+        if n
+    )
     decided = [
         decide(
             r,
@@ -655,6 +823,7 @@ def resolve(
             organism=organism.label,
             tokens=tokens,
             library_root=library_root,
+            gate_names=gate_names,
         )
         for r in resolutions
     ]
@@ -674,6 +843,7 @@ def resolve(
                 today=today,
                 get=get,
                 sites=sites,
+                species=decision.species,
             )
     by = f"onboarding host stage, session {session_id or 'unknown'} ({model})"
     hosts: list[HostResolution] = []
@@ -687,9 +857,11 @@ def resolve(
             decision = decision.model_copy(
                 update={"genome": genome, "assembly_set": genome.assembly_set}
             )
-        if decision.reference is not None and strain_key(
-            decision.written_name
-        ) != strain_key(decision.reference):
+        if (
+            decision.reference is not None
+            and decision.placed_by is None
+            and strain_key(decision.written_name) != strain_key(decision.reference)
+        ):
             path = ensure_row(
                 host_row(decision, organism.label, by=by, on=today),
                 worktree / HOST_TOKENS_RELPATH,
@@ -697,7 +869,11 @@ def resolve(
             written.append(str(path.relative_to(worktree)))
             decision = decision.model_copy(update={"token_row": written[-1]})
         hosts.append(decision)
-    after = rehost(worktree, key, tuple(h.written_name for h in hosts))
+    # Only a name the mirror shows is given to the gate. The names the verdict
+    # already holds are restated by the re-evaluation itself.
+    after = rehost(
+        worktree, key, tuple(h.written_name for h in hosts if h.name_verified)
+    )
     record = HostStageRecord(
         citation_key=key,
         row_name=run.candidate.row_name,
@@ -725,10 +901,14 @@ def blockers(
 ) -> list[tuple[str, StatusTag]]:
     """What the stage leaves for the owner, one line and one tag each.
 
-    Every undetermined name with what would settle it, every genome lookup that
-    stopped, and, last, the G2 line itself when the gate is still outstanding (a set
-    no genome class reads, a host the session returned nothing for).
+    Nothing when G2 is not outstanding: the gate was given every name the mirror
+    shows and resolved each, so the stage ends where the gate does. Otherwise every
+    undetermined name with what would settle it, every genome lookup that stopped,
+    and, last, the G2 line itself (a set no genome class reads, a host the session
+    returned nothing for).
     """
+    if after.gate("G2").outcome not in OUTSTANDING:
+        return []
     lines: list[tuple[str, StatusTag]] = []
     seen: set[str] = set()
     for host in record.hosts:
@@ -747,11 +927,10 @@ def blockers(
             seen.add(blocker[0])
             lines.append(blocker)
     gate = after.gate("G2")
-    if gate.outcome in ("fail", "blocked"):
-        tag = {
-            "provision": StatusTag.needs_genome,
-            "ingest": StatusTag.needs_genome,
-            "annotation": StatusTag.needs_annotation,
-        }.get(str(gate.blocked_kind), StatusTag.needs_owner_decision)
-        lines.append((g2_line(after), tag))
+    tag = {
+        "provision": StatusTag.needs_genome,
+        "ingest": StatusTag.needs_genome,
+        "annotation": StatusTag.needs_annotation,
+    }.get(str(gate.blocked_kind), StatusTag.needs_owner_decision)
+    lines.append((g2_line(after), tag))
     return lines

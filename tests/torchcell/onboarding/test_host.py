@@ -305,7 +305,15 @@ def test_what_the_session_calls_undetermined_stays_so_with_its_settling_source(
     assert len(found.evidence) == 1
 
 
-def test_a_name_the_owner_holds_is_not_resolved(library: Path) -> None:
+def test_a_name_the_owner_holds_is_not_resolved(
+    library: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No name is held today (SK1 was); the rule is kept for the next one."""
+    monkeypatch.setattr(
+        gates,
+        "OWNER_HELD_HOSTS",
+        {("S. cerevisiae", "SK1"): "SK1 names both an isolate and an assembly"},
+    )
     found = decide(
         claim(
             written_name="SK1",
@@ -320,9 +328,10 @@ def test_a_name_the_owner_holds_is_not_resolved(library: Path) -> None:
     assert found.problems[0].startswith("SK1 is held for the owner: SK1 names both")
 
 
-def test_a_name_the_table_already_places_elsewhere_is_not_placed_again(
+def test_a_name_the_table_already_places_is_resolved_by_the_table(
     library: Path,
 ) -> None:
+    """The session claims another reference; the table's placement is the gate's."""
     sentence = "from S. cerevisiae\nBY4741 and YPH499 (Sikorski and Hieter, 1989)."
     found = decide(
         claim(
@@ -333,10 +342,32 @@ def test_a_name_the_table_already_places_elsewhere_is_not_placed_again(
         ),
         library,
     )
+    assert (found.outcome, found.reference, found.assembly_set, found.problems) == (
+        "resolved_to_existing_set",
+        "S288C",
+        "sgd_set",
+        (),
+    )
+    assert found.placed_by == "torchcell/candidates/gates.py"
+
+
+def test_a_name_a_token_matches_in_part_is_not_placed_elsewhere(library: Path) -> None:
+    """The token matched ``BY4741``, not the whole name, which maps to no second one."""
+    paper = library / KEY / "paper.md"
+    paper.write_text(PAPER + "\nStrain BY4741 trp1 was derived from YPH499 here.\n")
+    found = decide(
+        claim(
+            written_name="BY4741 trp1",
+            reference="YPH499",
+            edits=[],
+            quotes=[quote("Strain BY4741 trp1 was derived from YPH499 here.")],
+        ),
+        library,
+    )
     assert found.outcome == "undetermined"
     assert found.problems == (
-        "'BY4741' already maps to 'S288C' (torchcell/candidates/gates.py); one name "
-        "never maps to two references",
+        "'BY4741 trp1' already maps to 'S288C' (torchcell/candidates/gates.py); one "
+        "name never maps to two references",
     )
 
 
@@ -350,7 +381,15 @@ GFF = gzip.compress(b"chrI\tx\tgene\t1\t4\t.\t+\t.\tID=g1\n")
 class Web:
     """URL to bytes for one NCBI assembly of one strain; records what was read."""
 
-    def __init__(self, strain: str, accession: str, name: str, *, gff: bool) -> None:
+    def __init__(
+        self,
+        strain: str,
+        accession: str,
+        name: str,
+        *,
+        gff: bool,
+        taxon: int | str = 4932,
+    ) -> None:
         """Serve the search page, the md5 listing and the five members."""
         stem = ncbi_stem(accession, name)
         directory = ncbi_directory_url(accession, name)
@@ -368,7 +407,7 @@ class Web:
         )
         self.pages = {f"{directory}/{k}": v for k, v in members.items()}
         self.pages[f"{directory}/{MD5_LISTING}"] = listing.encode()
-        self.pages[lk.search_url(4932, strain)] = json.dumps(
+        self.pages[lk.search_url(taxon, strain)] = json.dumps(
             {
                 "reports": [
                     {
@@ -735,7 +774,10 @@ def test_resolve_leaves_an_undetermined_name_and_a_fasta_only_genome_as_blockers
     assert record.hosts[1].genome is not None
     assert record.hosts[1].genome.outcome == "fasta_only"
     assert load_rows(worktree / "database" / "host_tokens") == ()
-    assert recorder.hosts == [("DBY7286", "W303")]
+    # DBY7286 is the verdict's own name, which the re-evaluation restates itself;
+    # the session quoted nothing that writes it, so the stage does not hand it on.
+    assert recorder.hosts == [("W303",)]
+    assert [h.name_verified for h in record.hosts] == [False, True]
     assert host.blockers(record, still) == [
         (
             "host DBY7286: undetermined (no source read states its background); "
@@ -897,3 +939,469 @@ def test_commit_commits_only_the_named_paths_and_nothing_when_nothing_changed(
     host.commit(tmp_path, ["a.json"], "feat(hosts): two")
     assert git(tmp_path, "rev-list", "--count", "HEAD").strip() == "1"
     assert "other.txt" in git(tmp_path, "status", "--short")
+
+
+# --------------------------------------------------------------------------- #
+# Defects observed in the host sweep of 2026-12-09, each with the row's own strings
+# --------------------------------------------------------------------------- #
+JACKSON_KEY = "jacksonSimultaneousEstimationGene2023"
+JACKSON = (
+    "All yeast strains used in this work are derived from the prototrophic FY4 "
+    "(MATa) and FY5 (MAT\u03b1) parental strains (47)."
+)
+HO_KEY = "hoUnificationProteinAbundance2018"
+HACKETT_KEY = "hackettSystemslevelAnalysisMechanisms2016"
+BOER_KEY = "boerGrowthlimitingIntracellularMetabolites2010"
+HACKETT = (
+    "FY derivative strains of Saccharomyces cerevisiae were grown at 25 distinct "
+    "steady states in chemostats"
+)
+BOER = "Three isogenic FY derivative strains (Winston et al., 1995) were used"
+WINSTON_TITLE = (
+    "Construction of a set of convenient Saccharomyces cerevisiae strains that are "
+    "isogenic to S288C."
+)
+YUE_KEY = "yueContrastingEvolutionaryGenome2017"
+YUE = (
+    "The reference strains for S. cerevisiae (S288C) and S. paradoxus (CBS432) were "
+    "included for quality control"
+)
+EDER_KEY = "ederQTLMappingModelled2020"
+
+
+def sweep_library(tmp_path: Path) -> Path:
+    """A mirror holding the sentences the sweep's sessions quoted, file by file."""
+    root = tmp_path / "torchcell-library"
+    pages = {
+        JACKSON_KEY: f"## 4.1 Strains\n\n{JACKSON}\n",
+        HO_KEY: "We unified 21 protein abundance datasets into molecules per cell.\n",
+        HACKETT_KEY: f"## Strains and culture conditions\n\n{HACKETT}.\n",
+        BOER_KEY: f"{BOER}.\n\n## References\n\nWinston F. {WINSTON_TITLE}\n",
+        YUE_KEY: f"## Strain sampling\n\n{YUE}.\n",
+    }
+    for key, text in pages.items():
+        (root / key).mkdir(parents=True)
+        (root / key / "paper.md").write_text(text)
+    return root
+
+
+def sweep_quote(key: str, text: str) -> HostQuote:
+    return HostQuote(citation_key=key, file="paper.md", quote=text)
+
+
+def sweep_decide(
+    resolution: StrainResolution, key: str, root: Path, **more: Any
+) -> host.HostResolution:
+    """``decide`` against the hand-written host table, as the stage runs it."""
+    return host.decide(
+        resolution,
+        citation_key=key,
+        organism="S. cerevisiae",
+        tokens=gates.HAND_HOSTS,
+        library_root=root,
+        **more,
+    )
+
+
+def unnamed_verdict(key: str) -> CandidateVerdict:
+    """G2 as the sweep found it for Jackson 2023, Ho 2018 and Hackett 2016."""
+    reason = (
+        "assembly_set: the row names 0 host(s) (none); refused like "
+        "Excluded.rule='no-sequence'"
+    )
+    return admissible_verdict(
+        citation_key=key,
+        gates=(
+            gate("G1"),
+            GateResult(gate="G2", outcome="fail", reason=reason),
+            gate("G3"),
+            gate("G4"),
+            gate("G5"),
+        ),
+        g2=G2Record(branch="assembly_set", outcome="absent_unnamed", hosts=()),
+    )
+
+
+def sweep_resolve(
+    tmp_path: Path,
+    key: str,
+    resolutions: list[StrainResolution],
+    after: CandidateVerdict,
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[host.HostStageRecord, Recorder, Path]:
+    worktree = tmp_path / "wt"
+    write_verdict(worktree, unnamed_verdict(key))
+    recorder = Recorder(after)
+    monkeypatch.setattr(host, "rehost", recorder.rehost)
+    monkeypatch.setattr(host, "commit", recorder.commit)
+    run = CandidateRun(
+        candidate=Candidate(slug="sweep", row_name="Sweep row", doi="d"),
+        worktree=str(worktree),
+        citation_key=key,
+    )
+    record = host.resolve(
+        run,
+        resolutions,
+        organism=YEAST,
+        library_root=sweep_library(tmp_path),
+        data_root=str(tmp_path / "data"),
+        staging_root=tmp_path / "staging",
+        today="2026-12-09",
+        session_id="s1",
+        model="m",
+        get=Web("unused", "GCA_000000001.1", "A1", gff=False),
+        sites=(),
+    )
+    return record, recorder, worktree
+
+
+def jackson_resolutions() -> list[StrainResolution]:
+    settle = "Winston 1995, Yeast 11:53-55, DOI 10.1002/yea.320110107"
+    return [
+        StrainResolution(
+            written_name=name,
+            outcome="undetermined",
+            quotes=[sweep_quote(JACKSON_KEY, JACKSON)],
+            settling_source=settle,
+        )
+        for name in ("FY4", "FY5")
+    ]
+
+
+def test_jackson2023_names_the_table_places_end_resolved_as_g2_reads_them(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Defect 2: G2 read pass on FY4 while the stage ended blocked on FY4 and FY5.
+
+    The session called both undetermined (it could not read Winston 1995). The host
+    table places both on S288C, which is how the gate reads them, so the stage's
+    record says the same and leaves no blocker.
+    """
+    passing = admissible_verdict(citation_key=JACKSON_KEY)
+    record, recorder, worktree = sweep_resolve(
+        tmp_path, JACKSON_KEY, jackson_resolutions(), passing, monkeypatch
+    )
+    assert [
+        (h.written_name, h.outcome, h.reference, h.same_strain, h.placed_by)
+        for h in record.hosts
+    ] == [
+        ("FY4", "resolved_to_existing_set", "S288C", False, gates.HAND_ORIGIN),
+        ("FY5", "resolved_to_existing_set", "S288C", False, gates.HAND_ORIGIN),
+    ]
+    assert recorder.hosts == [("FY4", "FY5")]
+    # The table already holds the names: no row is written for them.
+    assert load_rows(worktree / "database" / "host_tokens") == ()
+    assert host.blockers(record, passing) == []
+
+
+def test_a_passing_g2_leaves_the_stage_no_blocker_whatever_a_host_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Defect 2, the rule itself: the stage ends where the gate does."""
+    passing = admissible_verdict(citation_key=JACKSON_KEY)
+    stray = StrainResolution(
+        written_name="YPH499", outcome="undetermined", settling_source="nobody"
+    )
+    record, _, _ = sweep_resolve(tmp_path, JACKSON_KEY, [stray], passing, monkeypatch)
+    assert record.hosts[0].outcome == "undetermined"
+    assert host.blockers(record, passing) == []
+    open_g2 = unnamed_verdict(JACKSON_KEY)
+    assert [line for line, _ in host.blockers(record, open_g2)] == [
+        "host YPH499: undetermined (no verified quote contains the written name "
+        "'YPH499'); what would settle it: nobody",
+        "G2 fail: assembly_set: the row names 0 host(s) (none); refused like "
+        "Excluded.rule='no-sequence'",
+    ]
+
+
+def test_ho2018_a_placeholder_is_not_a_host_and_never_reaches_the_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Defect 3: '(no strain named in Ho 2018)' became G2's host."""
+    placeholder = StrainResolution(
+        written_name="(no strain named in Ho 2018)",
+        outcome="undetermined",
+        settling_source="Huh 2003 doi 10.1038/nature02026",
+    )
+    still = unnamed_verdict(HO_KEY)
+    record, recorder, worktree = sweep_resolve(
+        tmp_path, HO_KEY, [placeholder], still, monkeypatch
+    )
+    found = record.hosts[0]
+    assert (found.outcome, found.name_verified) == ("undetermined", False)
+    assert found.problems == (
+        "'(no strain named in Ho 2018)' is a phrase, not a strain name (it holds "
+        "the plain words no, strain, named, in): a host is the name itself, as the "
+        "source writes it",
+    )
+    assert recorder.hosts == [()]
+    assert load_rows(worktree / "database" / "host_tokens") == ()
+
+
+@pytest.mark.parametrize(
+    ("name", "quotes", "problems"),
+    [
+        (
+            "BY4741",
+            [sweep_quote(HO_KEY, "We unified 21 protein abundance datasets")],
+            ("no verified quote contains the written name 'BY4741'",),
+        ),
+        (
+            "BY4741",
+            [sweep_quote(HO_KEY, "All strains were BY4741 derivatives, as shown.")],
+            (
+                f"a quote is not in {HO_KEY}/paper.md: 'All strains were BY4741 "
+                "derivatives, as shown.'",
+                "no verified quote contains the written name 'BY4741'",
+            ),
+        ),
+        ("BY4741", [], ("no verified quote contains the written name 'BY4741'",)),
+    ],
+)
+def test_a_name_no_mirror_quote_writes_is_not_given_to_the_gate(
+    tmp_path: Path, name: str, quotes: list[HostQuote], problems: tuple[str, ...]
+) -> None:
+    """Defect 3, the rule: the name verbatim in a quote, the quote in the mirror.
+
+    BY4741 is a name the table places, and the gate would pass on it; a session
+    that returns it for a paper that never writes it has stated nothing.
+    """
+    found = sweep_decide(
+        StrainResolution(
+            written_name=name,
+            outcome="resolved_to_existing_set",
+            reference="S288C",
+            quotes=quotes,
+        ),
+        HO_KEY,
+        sweep_library(tmp_path),
+    )
+    assert (found.outcome, found.name_verified) == ("undetermined", False)
+    assert found.problems == problems
+
+
+def test_hackett2016_a_phrase_about_strains_is_not_written_as_a_host_token(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Defect 4: 'FY derivative strains' was placed on S288C and committed as a row."""
+    phrase = StrainResolution(
+        written_name="FY derivative strains",
+        outcome="resolved_to_existing_set",
+        reference="S288C",
+        quotes=[
+            sweep_quote(HACKETT_KEY, HACKETT),
+            sweep_quote(BOER_KEY, BOER),
+            sweep_quote(BOER_KEY, WINSTON_TITLE),
+        ],
+    )
+    still = unnamed_verdict(HACKETT_KEY)
+    record, recorder, worktree = sweep_resolve(
+        tmp_path, HACKETT_KEY, [phrase], still, monkeypatch
+    )
+    found = record.hosts[0]
+    assert (found.outcome, found.reference, found.token_row) == (
+        "undetermined",
+        None,
+        None,
+    )
+    assert found.problems == (
+        "'FY derivative strains' is a phrase, not a strain name (it holds the plain "
+        "words derivative, strains): a host is the name itself, as the source "
+        "writes it",
+    )
+    assert len(found.evidence) == 3
+    assert recorder.hosts == [()]
+    assert not (worktree / "database" / "host_tokens").exists()
+
+
+def test_hackett2016_the_name_itself_is_placed_by_the_table(tmp_path: Path) -> None:
+    """What a session sent back returns: ``FY``, which the table places on S288C."""
+    found = sweep_decide(
+        StrainResolution(
+            written_name="FY",
+            outcome="undetermined",
+            quotes=[sweep_quote(BOER_KEY, BOER)],
+        ),
+        HACKETT_KEY,
+        sweep_library(tmp_path),
+    )
+    assert (found.outcome, found.reference, found.name_verified) == (
+        "resolved_to_existing_set",
+        "S288C",
+        True,
+    )
+
+
+def test_no_row_committed_in_this_checkout_is_a_phrase() -> None:
+    """Every committed row loads, and loading refuses a name that is not one."""
+    for row in load_rows():
+        assert row.name.strip() == row.name
+
+
+def cbs432(**overrides: Any) -> StrainResolution:
+    fields: dict[str, Any] = {
+        "written_name": "CBS432",
+        "outcome": "resolved_needs_genome",
+        "reference": "CBS432",
+        "species": "Saccharomyces paradoxus",
+        "quotes": [sweep_quote(YUE_KEY, YUE)],
+    }
+    fields.update(overrides)
+    return StrainResolution(**fields)
+
+
+def test_yue2017_a_strain_of_another_species_carries_the_species_a_quote_states(
+    tmp_path: Path,
+) -> None:
+    """Defect 6: CBS432 is S. paradoxus, and the quote that names it says so."""
+    root = sweep_library(tmp_path)
+    found = sweep_decide(cbs432(), YUE_KEY, root)
+    assert (found.outcome, found.reference, found.species, found.problems) == (
+        "resolved_needs_genome",
+        "CBS432",
+        "Saccharomyces paradoxus",
+        (),
+    )
+    own = sweep_decide(cbs432(species="Saccharomyces cerevisiae"), YUE_KEY, root)
+    assert (own.outcome, own.species) == ("resolved_needs_genome", None)
+    unstated = sweep_decide(cbs432(species="Saccharomyces uvarum"), YUE_KEY, root)
+    assert unstated.problems == (
+        "no verified quote that names 'CBS432' states the species 'Saccharomyces "
+        "uvarum'",
+    )
+    short = sweep_decide(cbs432(species="S. paradoxus"), YUE_KEY, root)
+    assert short.problems == ("the species 'S. paradoxus' is not a full binomial",)
+
+
+def test_yue2017_the_genome_is_looked_up_under_the_species_the_source_states(
+    tmp_path: Path,
+) -> None:
+    """Defect 6: the sweep asked taxon 4932 and reported "no public assembly".
+
+    The fake serves CBS432 only under Saccharomyces paradoxus, as NCBI does
+    (GCA_002079055.1, ASM207905v1); a query under 4932 is an unexpected fetch.
+    """
+    web = Web(
+        "CBS432",
+        "GCA_002079055.1",
+        "ASM207905v1",
+        gff=True,
+        taxon="Saccharomyces paradoxus",
+    )
+    found = host.genome_step(
+        "CBS432",
+        YEAST,
+        citation_key=YUE_KEY,
+        staging_root=tmp_path / "staging",
+        data_root=str(tmp_path / "data"),
+        sources_dir=tmp_path / "wt" / "database" / "genome_sources",
+        today="2026-12-09",
+        get=web,
+        sites=(),
+        species="Saccharomyces paradoxus",
+    )
+    assert web.read[0] == (
+        "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/"
+        "Saccharomyces%20paradoxus/dataset_report"
+        "?filters.search_text=CBS432&page_size=200"
+    )
+    assert (found.outcome, found.assembly_set, found.lookup.outcome) == (
+        "other_species",
+        None,
+        "annotated",
+    )
+    assert found.lookup.organism == "Saccharomyces paradoxus"
+    # Nothing is deposited for a species the host table has no place for.
+    assert not (tmp_path / "data").exists()
+    assert not (tmp_path / "wt").exists()
+    assert found.blocker == (
+        "host CBS432: the source states Saccharomyces paradoxus, which is not the "
+        "candidate's organism; looked up under that species (CBS432: annotated "
+        "(GCA_002079055.1 ASM207905v1 (Chromosome, A University))); nothing was "
+        "deposited, because the host table places a strain of another species "
+        "nowhere (the owner's decision)",
+        StatusTag.needs_owner_decision,
+    )
+
+
+def liti_verdict(*unplaced: str) -> CandidateVerdict:
+    """Liti 2009's G2 in small: S288C reads, YS2 has no public genome, others no set."""
+    hosts = (
+        G2Host(
+            name="S288C",
+            assembly_set="sgd_S288C_R64-4-1_20230830",
+            resolvable=True,
+            readable=True,
+            annotated=True,
+        ),
+        G2Host(
+            name="YS2",
+            assembly_set=None,
+            resolvable=False,
+            readable=False,
+            public=False,
+        ),
+        *(
+            G2Host(name=n, assembly_set=None, resolvable=False, readable=False)
+            for n in unplaced
+        ),
+    )
+    reason = "assembly_set: " + "; ".join(
+        [
+            "S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+            "YS2 has no public genome (refused: FASTA and GFF required)",
+            *(
+                f"{n} has no assembly set (genomes-tier deposit PR first)"
+                for n in unplaced
+            ),
+        ]
+    )
+    return admissible_verdict(
+        citation_key="litiPopulationGenomicsDomestic2009",
+        gates=(
+            gate("G1"),
+            GateResult(gate="G2", outcome="fail", reason=reason),
+            gate("G3"),
+            gate("G4"),
+            gate("G5"),
+        ),
+        g2=G2Record(
+            branch="assembly_set", outcome="absent_no_public_genome", hosts=hosts
+        ),
+    )
+
+
+def test_liti2009_one_host_with_no_public_genome_does_not_stop_the_other_isolates() -> (
+    None
+):
+    """Defect 7: YS2 made G2 a refusal, and the stage skipped YS4, YS9 and BC187."""
+    verdict = liti_verdict("YS4", "YS9", "BC187")
+    assert verdict.gate("G2").outcome == "fail"
+    assert [h.name for h in host.unresolved_hosts(verdict)] == ["YS4", "YS9", "BC187"]
+    assert (host.actionable(verdict), host.needs_session(verdict)) == (True, True)
+    # A refusal is still not a G2 a gate stage may pass on.
+    assert host.deferrable(verdict) is False
+    only_ys2 = liti_verdict()
+    assert (host.actionable(only_ys2), host.needs_session(only_ys2)) == (False, False)
+
+
+def test_strope2015_a_worktree_with_no_verdict_says_so_and_names_the_command(
+    tmp_path: Path,
+) -> None:
+    """Defect 8: the branch holds no committed verdict."""
+    key = "strope100genomesStrainsCerevisiae2015"
+    with pytest.raises(host.NoVerdict) as raised:
+        host.read_verdict(tmp_path, key)
+    assert str(raised.value) == (
+        f"no committed verdict at database/candidates/{key}.json in {tmp_path}: the "
+        "host stage reads G2 from it and has no other input. `python -m "
+        'torchcell.candidates gate --table <yeast|bacteria> --row "<row name>" '
+        f"--citation-key {key} --write` writes it"
+    )
+    assert host.gate_command(
+        "yeast", "Strope 2015 (100 clinical and natural genomes)", key
+    ) == (
+        "python -m torchcell.candidates gate --table yeast --row "
+        f'"Strope 2015 (100 clinical and natural genomes)" --citation-key {key} '
+        "--write"
+    )

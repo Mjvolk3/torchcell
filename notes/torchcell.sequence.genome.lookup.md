@@ -38,3 +38,7 @@ The first version of the measurement trusted a listed GFF. W303 then came back `
 | T73 | `fasta_only` | 2 NCBI assemblies |
 | YJM1628 | `none` | 0 |
 | DH1 (E. coli) | `several_annotated` | GCA_000023365.1 and GCA_000270105.1 |
+
+## 2026.12.09 - The lookup takes the species the source states
+
+`lookup(..., species=<binomial>)` searches NCBI under that species by name (`genome/taxon/Saccharomyces%20paradoxus/dataset_report`; the endpoint takes a scientific name as well as a taxonomy id) and the known sites under that binomial. Without it, the candidate table's organism is used as before. Observed on 2026-12-09: CBS432 under taxon 4932 returns no report, and under `Saccharomyces paradoxus` returns GCA_002079055.1 (ASM207905v1) with its RefSeq copy, one direct query to the Datasets API. The host sweep had reported "no public assembly" for the five S. paradoxus strains of Yue 2017 for that reason.

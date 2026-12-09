@@ -20,6 +20,7 @@ from torchcell.candidates.host_table import (
     name_pattern,
     row_filename,
     row_path,
+    strain_name_problem,
     write_row,
 )
 from torchcell.sequence.genome.provision import (
@@ -37,7 +38,7 @@ def row(name: str = "YPH499", reference: str = "S288C", **overrides: Any) -> Hos
         "reference": reference,
         "same_strain": False,
         "edits": ("ura3-52", "lys2-801"),
-        "evidence": (evidence("YPH499 is congenic with S288C"),),
+        "evidence": (evidence(f"{name} is congenic with {reference}"),),
         "citation_key": "schulteKey2023",
         "resolved_on": "2026-12-08",
         "resolved_by": "onboarding host stage, session s1 (m)",
@@ -291,3 +292,40 @@ def test_the_served_table_is_the_hand_tokens_plus_the_committed_rows() -> None:
         for s in gates.SOURCE_ROWS
         if s.source.strain not in {t.name for t in gates.HAND_HOSTS}
     }
+
+
+@pytest.mark.parametrize(
+    ("name", "words"),
+    [
+        ("FY derivative strains", "words derivative, strains"),
+        ("(no strain named in Ho 2018)", "words no, strain, named, in"),
+        ("BY4741 wild-type", "word wild-type"),
+        ("the parental strain", "words the, parental, strain"),
+    ],
+)
+def test_a_phrase_or_a_placeholder_is_not_a_strain_name(name: str, words: str) -> None:
+    """Hackett 2016 and Ho 2018: what a session returned in place of a name."""
+    problem = strain_name_problem(name)
+    assert problem == (
+        f"{name!r} is a phrase, not a strain name (it holds the plain {words}): a "
+        "host is the name itself, as the source writes it"
+    )
+    with pytest.raises(ValueError, match="is a phrase, not a strain name"):
+        row(name)
+
+
+def test_strain_names_the_sweep_met_have_a_names_shape() -> None:
+    names = [
+        "FY4", "FY", "S288C", "BY4741", "ATCC 201388", "GSY 6704", "RM11-1a",
+        "CEN.PK113-7D", "EthanolRed", "UWOPS83-787.3", "YIIc17_E5", "4CAR1", "T73",
+        "MTF2621", "Sigma1278b", "BL21star(DE3)", "DOT-T1E", "L-1374", "W303-1a",
+        "yph-499",
+    ]  # fmt: skip
+    assert {n: strain_name_problem(n) for n in names} == dict.fromkeys(names)
+
+
+def test_a_row_whose_evidence_never_writes_its_name_is_refused() -> None:
+    """A row is about the name its quotes hold; ``FY46`` does not write ``FY4``."""
+    with pytest.raises(ValueError, match="no quote of the row's evidence contains"):
+        row("FY4", evidence=(evidence("Strain FY46 is isogenic to S288C"),))
+    assert strain_name_problem("  ") == "the name is empty"

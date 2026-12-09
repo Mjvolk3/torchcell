@@ -24,11 +24,21 @@ already placed on a reference):
    mirror under its own citation key (`ls` the mirror's parent folder and search by
    author and year); read it there when it is.
 2. For each name return one entry of `host_resolutions`:
-   - `written_name`: the name exactly as the paper writes it.
+   - `written_name`: the name exactly as the paper writes it, and only the name:
+     `FY4`, never `FY derivative strains` or `the parental strain`. The pipeline
+     rejects a phrase, and rejects a name that no quote you return writes. A paper
+     that names no strain gets no entry at all: return an empty `host_resolutions`
+     and say so in `summary`; never put a placeholder in `written_name`.
    - `reference`: the reference strain, named as the table above names it when it
      is listed there. A natural isolate, or a parent strain known by its own name,
      is its own reference (`reference` equal to `written_name`). A constructed lab
      strain is the strain a quoted source says it was built in or is isogenic to.
+     A spore, a segregant or a marked derivative of a named strain is that strain
+     plus edits: its `reference` is the strain it came from, so that the two count
+     as one host.
+   - `species`: the species the source states for the strain, as a full binomial
+     (`Saccharomyces paradoxus`), only when it is not this candidate's organism; a
+     quote that names the strain must state it. The genome is looked up under it.
    - `same_strain`: true only when the name is the reference strain itself under
      another name (a catalog number, a synonym).
    - `edits`: each edit on the reference the source states, copied verbatim from a

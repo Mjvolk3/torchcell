@@ -176,7 +176,9 @@ class StrainResolution(BaseModel):
     """
 
     written_name: str = Field(
-        description="The strain name exactly as the paper writes it."
+        description="The strain name exactly as the paper writes it: the name "
+        "alone (FY4), never a phrase about the strains (FY derivative strains) and "
+        "never a placeholder. A paper that names no strain gets no entry."
     )
     outcome: HostOutcomeKind = Field(
         description="resolved_to_existing_set: a quoted source places the strain on "
@@ -190,6 +192,12 @@ class StrainResolution(BaseModel):
         default=None,
         description="The reference strain, named as the host table names it when it "
         "is listed there; None when undetermined.",
+    )
+    species: str = Field(
+        default="",
+        description="The species the source states for this strain, as a full "
+        "binomial (Saccharomyces paradoxus), when it is not the candidate's "
+        "organism; empty otherwise. A quote that names the strain must state it.",
     )
     same_strain: bool = Field(
         default=False,

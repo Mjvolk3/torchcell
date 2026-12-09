@@ -1054,7 +1054,7 @@ AUDIT: Final[tuple[AuditEntry, ...]] = (
                 "G3",
                 quote(
                     "leeMappingCellularResponse2014",
-                    "paper.md",
+                    "si/si2.md",
                     "08b07462d8cd9a709c54db1e4f88faa4bc47c373f5dabcaeb7ec49666e82ac38",
                     "(available at www.sciencemag.org/344/6180/208/suppl/DC1 and at http://chemogenomics.pharmacy.ubc.ca/HIPHOP/index.php?q=&f=fixed&fr=0&restr=download)",
                     "data availability: Science SI plus the HIPHOP portal download page (the probed URL)",
@@ -1064,7 +1064,7 @@ AUDIT: Final[tuple[AuditEntry, ...]] = (
                 "G3",
                 quote(
                     "leeMappingCellularResponse2014",
-                    "paper.md",
+                    "si/si2.md",
                     "08b07462d8cd9a709c54db1e4f88faa4bc47c373f5dabcaeb7ec49666e82ac38",
                     "The scores are used throughout the manuscript and are searchable on our webpage (http://chemogenomics.pharmacy.ubc.ca/HIPHOP/).",
                     "the FD scores were released via the lab portal, not the SI tables",
@@ -1074,7 +1074,7 @@ AUDIT: Final[tuple[AuditEntry, ...]] = (
                 "G3",
                 quote(
                     "leeMappingCellularResponse2014",
-                    "paper.md",
+                    "si/si2.md",
                     "08b07462d8cd9a709c54db1e4f88faa4bc47c373f5dabcaeb7ec49666e82ac38",
                     "and for each screen, the median FD score is 0 and the MAD is 1",
                     "statistic: FD is a robust z-score (sensitivity_score)",

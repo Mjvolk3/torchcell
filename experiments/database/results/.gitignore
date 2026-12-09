@@ -72,3 +72,9 @@
 # strains, and the marker gene models of the Yue 2017 annotations (2026-12-08): the
 # measurement the SK1 host token and its note cite.
 !host_two_representation_kmer_identity.json
+# The article-slot audit of the literature mirror (2026-12-09), run BEFORE the Lee 2014
+# key was repaired, and the record of that repair: the audit's Lee finding is not
+# reproducible after the repair and the moves were made once, so both are tracked.
+!mirror_article_slot_audit.json
+!mirror_article_slot_audit.csv
+!lee2014_article_slot_repair.json

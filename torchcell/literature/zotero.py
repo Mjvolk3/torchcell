@@ -36,8 +36,16 @@ BASE_DELAY = 2.0
 # words ("supplement", "supporting", publisher SI tokens "moesm"/"esm") match as
 # substrings, but bare "si" must match only as a delimited token or prefix
 # (``SI-...``, ``_si1``, `` si ``) -- never inside a word like "analysis".
+# Science names its supplement files ``<author>.sm.pdf``, ``<id>_<author>_sm.pdf`` and
+# ``<id>-<author>-som.pdf`` ("supplementary materials", "supporting online material").
+# ``sm`` and ``som`` therefore count only between filename punctuation (``.``, ``_``,
+# ``-``) or at an end, with an optional number: a space does not delimit them, so the
+# prose of a title ("Sm proteins", "some", "small", "plasma", "smith") never matches.
 _SI_WORD_INDICATORS = ("supplement", "supporting", "moesm", "esm")
 _SI_TOKEN_RE = re.compile(r"(^|[^a-z])si([^a-z]|$)")
+_SM_TOKEN_RE = re.compile(r"(^|[._-])(sm|som)\d*([._-]|$)")
+# Zotero titles the article it imports itself "Full Text PDF".
+_FULL_TEXT_TITLE = "full text"
 
 
 class ZoteroConfig(BaseModel):
@@ -127,13 +135,18 @@ def _is_si_attachment(attachment: dict[str, Any]) -> bool:
 
     Matches whole-word indicators anywhere in the title/filename, plus a bare
     ``si`` token only when delimited (``SI-...``, ``_si1``) so it never trips on
-    words like "analysis".
+    words like "analysis", plus Science's ``sm`` / ``som`` token when it sits between
+    filename punctuation (``lee.sm.v2.pdf``, ``aaf0965_puchta_sm.pdf``,
+    ``1158441-nagalakshmi-som.pdf``). The title and the filename are tested one at a
+    time, so a token at the end of the title is still at an end.
     """
     data = attachment["data"]
-    text = f"{data.get('title') or ''} {data.get('filename') or ''}".lower()
-    if any(w in text for w in _SI_WORD_INDICATORS):
+    fields = [(data.get(name) or "").lower() for name in ("title", "filename")]
+    if any(w in field for field in fields for w in _SI_WORD_INDICATORS):
         return True
-    return bool(_SI_TOKEN_RE.search(text))
+    return any(
+        _SI_TOKEN_RE.search(field) or _SM_TOKEN_RE.search(field) for field in fields
+    )
 
 
 def _is_main_article(attachment: dict[str, Any]) -> bool:
@@ -142,10 +155,26 @@ def _is_main_article(attachment: dict[str, Any]) -> bool:
     Zotero auto-imports often title the main PDF "Full Text PDF"; otherwise the
     main article is simply the attachment that does not look like SI.
     """
-    title = (attachment["data"].get("title") or "").lower()
-    if "full text" in title:
+    if _is_full_text(attachment):
         return True
     return not _is_si_attachment(attachment)
+
+
+def _is_full_text(attachment: dict[str, Any]) -> bool:
+    """True if the attachment's title says "Full Text", Zotero's name for the article."""
+    return _FULL_TEXT_TITLE in (attachment["data"].get("title") or "").lower()
+
+
+def _article_rank(attachment: dict[str, Any]) -> int:
+    """Sort rank for the article slot: 0 "Full Text" title, 1 not SI, 2 SI.
+
+    A "Full Text PDF" outranks every other PDF, including one that merely does not
+    look like SI: a supplement with a name no rule knows would otherwise tie with the
+    article and take ``paper.pdf`` on attachment order alone.
+    """
+    if _is_full_text(attachment):
+        return 0
+    return 2 if _is_si_attachment(attachment) else 1
 
 
 def _resolve_citation_key(item: dict[str, Any]) -> str:
@@ -349,6 +378,9 @@ class ZoteroLibrary:
     def pdf_attachments(self, item_key: str) -> list[dict[str, Any]]:
         """PDF attachments of an item, main article first then SI.
 
+        Ordered by :func:`_article_rank` (stable within a rank), so an attachment
+        titled "Full Text PDF" is first whenever the item has one.
+
         Auto-paginates: heavily-annotated items can accrue more than the default
         100-item page, which would otherwise hide the source PDF.
         """
@@ -358,7 +390,7 @@ class ZoteroLibrary:
         pdfs = [
             c for c in children if c["data"].get("contentType") == "application/pdf"
         ]
-        pdfs.sort(key=lambda a: 0 if _is_main_article(a) else 1)
+        pdfs.sort(key=_article_rank)
         return pdfs
 
     def download_artifact(

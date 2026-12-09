@@ -1,0 +1,134 @@
+{
+  "citation_key": "leeMappingCellularResponse2014",
+  "applied": true,
+  "n_moved": 415,
+  "n_figures_moved": 398,
+  "moves": [
+    {
+      "before": "ocr/mineru-4.2.3-standard/paper.md",
+      "after": "ocr/mineru-4.2.3-standard/si/si2.md",
+      "bytes": 137463,
+      "sha256": "cbf7564653c22f09d2870936ede8c4cfadede00f7629a719ce99e212ece39394"
+    },
+    {
+      "before": "ocr/mineru-4.2.3-standard/paper_content_list.json",
+      "after": "ocr/mineru-4.2.3-standard/si/si2_content_list.json",
+      "bytes": 199813,
+      "sha256": "de3fa0df0b1157a07803a0ffd87e78130d7d14eb01dba495b126bc487c511301"
+    },
+    {
+      "before": "ocr/mineru-4.2.3-standard/paper_middle.json",
+      "after": "ocr/mineru-4.2.3-standard/si/si2_middle.json",
+      "bytes": 422668,
+      "sha256": "dc112e9b991cb8253addee131be53c8ef7df0b1f9bc576ae217a47e72aa49398"
+    },
+    {
+      "before": "ocr/mineru-4.2.3-standard/paper_ocr_provenance.json",
+      "after": "ocr/mineru-4.2.3-standard/si/si2_ocr_provenance.json",
+      "bytes": 10785,
+      "sha256": "f85dd1bd673b13a5004a7fb3791a97acfb9c857d45ff60d57a03f9a71c8d6899"
+    },
+    {
+      "before": "ocr/mineru-4.2.3-standard/si/si2.md",
+      "after": "ocr/mineru-4.2.3-standard/paper.md",
+      "bytes": 24601,
+      "sha256": "dddee8cb0812a520dc736c0ee0628dc2c1e94788a25e2687eca02293e2616e8f"
+    },
+    {
+      "before": "ocr/mineru-4.2.3-standard/si/si2_content_list.json",
+      "after": "ocr/mineru-4.2.3-standard/paper_content_list.json",
+      "bytes": 35039,
+      "sha256": "5dd6966397be9e4c4f939da4ef57c055921c478f487040a56f12a652da0c478b"
+    },
+    {
+      "before": "ocr/mineru-4.2.3-standard/si/si2_middle.json",
+      "after": "ocr/mineru-4.2.3-standard/paper_middle.json",
+      "bytes": 75306,
+      "sha256": "d843b065e020308c869553f96d59546988de5e24d1bdeb2b2b6a14b414b5a80f"
+    },
+    {
+      "before": "ocr/mineru-4.2.3-standard/si/si2_ocr_provenance.json",
+      "after": "ocr/mineru-4.2.3-standard/paper_ocr_provenance.json",
+      "bytes": 10789,
+      "sha256": "076e14d54ab350a986e58c40de562537d3d367ecf567163e6667a3b758bb50fd"
+    },
+    {
+      "before": "paper.md",
+      "after": "si/si2.md",
+      "bytes": 156136,
+      "sha256": "08b07462d8cd9a709c54db1e4f88faa4bc47c373f5dabcaeb7ec49666e82ac38"
+    },
+    {
+      "before": "paper.pdf",
+      "after": "si/si2.pdf",
+      "bytes": 18572603,
+      "sha256": "d0c1a4f7b2c594f3e931fd357e06bce583842bdd4db60822992dca31a73366ca"
+    },
+    {
+      "before": "paper_content_list.json",
+      "after": "si/si2_content_list.json",
+      "bytes": 296736,
+      "sha256": "c89430f933d28928d4b8c6f5d718ec46c9ea3a18055ed11f42775aabd007a300"
+    },
+    {
+      "before": "paper_middle.json",
+      "after": "si/si2_middle.json",
+      "bytes": 6254252,
+      "sha256": "0e33acf28a85bcac9bf39bda1242f8ae34afda34b05cf05af4524ae68f79fcf8"
+    },
+    {
+      "before": "si/si2.md",
+      "after": "paper.md",
+      "bytes": 21353,
+      "sha256": "f26c71c1952043e17cb9cd1a80bea99d74a985bc9e9ea86279db8249361e98a9"
+    },
+    {
+      "before": "si/si2.pdf",
+      "after": "paper.pdf",
+      "bytes": 1394277,
+      "sha256": "01e3cc7bfb440a27c03ce8388c9ec2c9524ac4c649f49d025859a35e7efeb91e"
+    },
+    {
+      "before": "si/si2_content_list.json",
+      "after": "paper_content_list.json",
+      "bytes": 33927,
+      "sha256": "4ac9e276e4560716d0ff26e0078a37297f6b3623d33d7681aa22e563b8c2f460"
+    },
+    {
+      "before": "si/si2_middle.json",
+      "after": "paper_middle.json",
+      "bytes": 971623,
+      "sha256": "2b30244e5f84c1f0c141230d367c6f5d5f5ac53301b8b1e4b2b3175e58c6b410"
+    },
+    {
+      "before": "si/si2_ocr_provenance.json",
+      "after": "paper_ocr_provenance.json",
+      "bytes": 964,
+      "sha256": "bb5255ef5607d039bf6ddbb869a167c32d9745d001da7d9cf3cf94b51bda456c"
+    }
+  ],
+  "rewritten": [
+    "ocr/mineru-4.2.3-standard/versioned_ocr.json",
+    "manifest.json",
+    "SHA256SUMS"
+  ],
+  "trashed": [
+    "ocr/mineru-4.2.3-standard/versioned_ocr.json",
+    "manifest.json",
+    "SHA256SUMS"
+  ],
+  "unmoved_checked": {
+    "si/si1.pdf": "3ebc5cd1c4c165ad17476c7ef8b7de2b621b1c734192ad9f46bc03069c90aca9",
+    "si/si10.xlsx": "ea2edac28253f1ddfdaf448749d815f579277bc32209dbf51e62a25423e47e5a",
+    "si/si11.xlsx": "3e17eb703f5b4349ab8bfeb4e8b08661df5524e780229265854d801b0a960c90",
+    "si/si12.xlsx": "b685ad54496b0a74f83692a4e3c4dc27fdefe162761929e165bae3c69f4449fe",
+    "si/si13.xlsx": "b0cc930b7fbc634af0bb4958327f4224c73392f2ee2de2a833b0e3617408dd07",
+    "si/si3.xlsx": "9b7164589921745a197380bf2235148eca437b7f633d66b6d005b5a6647c885c",
+    "si/si4.xlsx": "6a74854a3e7ef3802e7cc3ed355e98bc168882387f36bff4159b8ff8c262a0c7",
+    "si/si5.xlsx": "ecd0bc9b3767836c13a7c4a9757266c04e2bd556dc30daf67cb6ec7e1a2c0b48",
+    "si/si6.xlsx": "b766d8b638d952c502d941fca9e688b4af445d3f5a29801483c25a9dd1efa526",
+    "si/si7.xlsx": "f06631b6831ee5ca5cd0a9683518906118dd3dfda461b788655c45d832ecaa67",
+    "si/si8.xlsx": "3fda01a80b85f1c2625ca028917f379d60a64ff0c86161a4061e9c7bb47b0773",
+    "si/si9.xlsx": "0e134bcf8a8dd83fba1e397a1966974926f80a42a94a2ecfc392110056acebb9"
+  }
+}

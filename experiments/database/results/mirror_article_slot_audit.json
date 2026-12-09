@@ -1,0 +1,70 @@
+{
+  "library_root": "/scratch/projects/torchcell-scratch/torchcell-library",
+  "zotero_library_id": "6582362",
+  "n_keys": 1020,
+  "n_with_paper_md": 889,
+  "n_with_manifest": 891,
+  "n_manifest_unreadable": 0,
+  "n_zotero_pdf_attachments": 584,
+  "n_flagged": 2,
+  "findings": [
+    {
+      "citation_key": "hillenmeyerChemicalGenomicPortrait2008",
+      "supplement_heading": true,
+      "heading_line": "# Supporting Online Material for",
+      "full_text_in_si": false,
+      "paper_pdf_is_si_named": true,
+      "attachments": [
+        {
+          "path": "paper.pdf",
+          "attachment_key": "XTV9UEMJ",
+          "title": "hillenmeyer.som",
+          "filename": "hillenmeyer.som.pdf",
+          "is_full_text": false,
+          "is_si": true
+        },
+        {
+          "path": "si/si1.pdf",
+          "attachment_key": "YRYJLZ8X",
+          "title": "Hillenmeyer et al_2008_The Chemical Genomic Portrait of Yeast.pdf",
+          "filename": "Hillenmeyer et al_2008_The Chemical Genomic Portrait of Yeast.pdf",
+          "is_full_text": false,
+          "is_si": false
+        }
+      ]
+    },
+    {
+      "citation_key": "leeMappingCellularResponse2014",
+      "supplement_heading": true,
+      "heading_line": "# Supplementary Materials for",
+      "full_text_in_si": true,
+      "paper_pdf_is_si_named": true,
+      "attachments": [
+        {
+          "path": "paper.pdf",
+          "attachment_key": "BHWSNAU4",
+          "title": "lee.sm.v2",
+          "filename": "lee.sm.v2.pdf",
+          "is_full_text": false,
+          "is_si": true
+        },
+        {
+          "path": "si/si1.pdf",
+          "attachment_key": "2KTGTDMA",
+          "title": "lee.sm",
+          "filename": "lee.sm.pdf",
+          "is_full_text": false,
+          "is_si": true
+        },
+        {
+          "path": "si/si2.pdf",
+          "attachment_key": "8RWWPSFH",
+          "title": "Full Text PDF",
+          "filename": "Lee et al. - 2014 - Mapping the Cellular Response to Small Molecules Using Chemogenomic Fitness Signatures.pdf",
+          "is_full_text": true,
+          "is_si": false
+        }
+      ]
+    }
+  ]
+}

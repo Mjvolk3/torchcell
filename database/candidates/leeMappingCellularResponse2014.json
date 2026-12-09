@@ -27,7 +27,7 @@
         {
           "value": "data availability: Science SI plus the HIPHOP portal download page (the probed URL)",
           "provenance": {
-            "source_uri": "paper.md",
+            "source_uri": "si/si2.md",
             "citation_key": "leeMappingCellularResponse2014",
             "sha256": "08b07462d8cd9a709c54db1e4f88faa4bc47c373f5dabcaeb7ec49666e82ac38",
             "method": null,
@@ -40,7 +40,7 @@
         {
           "value": "the FD scores were released via the lab portal, not the SI tables",
           "provenance": {
-            "source_uri": "paper.md",
+            "source_uri": "si/si2.md",
             "citation_key": "leeMappingCellularResponse2014",
             "sha256": "08b07462d8cd9a709c54db1e4f88faa4bc47c373f5dabcaeb7ec49666e82ac38",
             "method": null,
@@ -53,7 +53,7 @@
         {
           "value": "statistic: FD is a robust z-score (sensitivity_score)",
           "provenance": {
-            "source_uri": "paper.md",
+            "source_uri": "si/si2.md",
             "citation_key": "leeMappingCellularResponse2014",
             "sha256": "08b07462d8cd9a709c54db1e4f88faa4bc47c373f5dabcaeb7ec49666e82ac38",
             "method": null,

@@ -42,6 +42,7 @@ from torchcell.literature.zotero import (
     CollectionNode,
     ZoteroConfig,
     ZoteroLibrary,
+    _article_rank,
     _is_main_article,
     _is_retryable,
     _is_si_attachment,
@@ -193,6 +194,20 @@ def test_retry_does_not_retry_a_404() -> None:
         ("", "data_si1.pdf", True, False),
         ("Network analysis", "analysis.pdf", False, True),
         ("Full text with supplement", "", True, True),
+        # Science supplement names, the real files of five mirrored keys.
+        ("lee.sm", "lee.sm.pdf", True, False),
+        ("lee.sm.v2", "lee.sm.v2.pdf", True, False),
+        ("", "aaf0965_puchta_sm.pdf", True, False),
+        ("", "aaz4910_braberg_sm.pdf", True, False),
+        ("", "1158441-nagalakshmi-som.pdf", True, False),
+        ("SOM", "SOM.pdf", True, False),
+        ("", "paper_sm2.pdf", True, False),
+        # "sm" and "som" inside or beside ordinary words are not supplement tokens.
+        ("Small molecules in plasma", "small.pdf", False, True),
+        ("Some results", "Smith et al. - 2010 - Some plasma results.pdf", False, True),
+        ("PDF", "Tan - 2011 - Sm proteins and the SOM network.pdf", False, True),
+        ("", "plasma.pdf", False, True),
+        ("", "smith_2010.pdf", False, True),
     ],
 )
 def test_si_and_main_article_classification(
@@ -361,6 +376,39 @@ def test_pdf_attachments_main_first(monkeypatch: pytest.MonkeyPatch) -> None:
     zot = FakeZot(children={"ITEM": [si1, html, main, si2]})
     lib = make_library(monkeypatch, zot)
     assert [a["key"] for a in lib.pdf_attachments("ITEM")] == ["M", "S1", "S2"]
+
+
+def test_pdf_attachments_full_text_outranks_unrecognized_pdf(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A "Full Text PDF" takes the article slot over an earlier PDF no SI rule knows."""
+    unknown = _pdf("U", "Reviewer file", "reviewer_file.pdf")
+    main = _pdf("M", "Full Text PDF")
+    zot = FakeZot(children={"ITEM": [unknown, main]})
+    lib = make_library(monkeypatch, zot)
+    assert (_is_si_attachment(unknown), _is_main_article(unknown)) == (False, True)
+    assert [a["key"] for a in lib.pdf_attachments("ITEM")] == ["M", "U"]
+    assert [_article_rank(a) for a in (main, unknown)] == [0, 1]
+
+
+def test_pdf_attachments_lee2014_article_first(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The Lee 2014 item as Zotero returns it: the article leads, supplements keep order.
+
+    Titles, filenames and child order are the group library's item 6BWAYPY5, read
+    2026-12-09; before the fix the corrected supplement ``lee.sm.v2`` led.
+    """
+    children = [
+        _pdf("BHWSNAU4", "lee.sm.v2", "lee.sm.v2.pdf"),
+        _pdf("2KTGTDMA", "lee.sm", "lee.sm.pdf"),
+        _pdf(
+            "8RWWPSFH", "Full Text PDF", "Lee et al. - 2014 - Mapping the Cellular.pdf"
+        ),
+    ]
+    zot = FakeZot(children={"6BWAYPY5": children})
+    lib = make_library(monkeypatch, zot)
+    ordered = lib.pdf_attachments("6BWAYPY5")
+    assert [a["key"] for a in ordered] == ["8RWWPSFH", "BHWSNAU4", "2KTGTDMA"]
+    assert [_article_rank(a) for a in ordered] == [0, 2, 2]
 
 
 def test_download_artifact_writes_paper_and_si(

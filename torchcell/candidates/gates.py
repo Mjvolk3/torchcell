@@ -395,8 +395,6 @@ def evaluate_g1(row: CandidateRow, finding: SourceKindFinding | None) -> G1Run:
     )
 
 
-
-
 class HostToken(_Frozen):
     """A host strain name as candidate rows write it, and its assembly set if deposited."""
 

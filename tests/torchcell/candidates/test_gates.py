@@ -48,6 +48,17 @@ from torchcell.sequence.genome.registry import (
     ECOLI_K12_W3110,
     HALE2024_3S_VARIANTS,
     PETER2018_1011,
+    SCEREVISIAE_DBVPG6765_YUE2017,
+    SCEREVISIAE_SK1_YUE2017,
+    SCEREVISIAE_Y12_YUE2017,
+    SCEREVISIAE_Y55,
+    SCEREVISIAE_YJM320,
+    SCEREVISIAE_YJM326,
+    SCEREVISIAE_YJM428,
+    SCEREVISIAE_YJM470,
+    SCEREVISIAE_YJM789,
+    SCEREVISIAE_YJM981,
+    SCEREVISIAE_YJM1133,
     SGD_S288C_R64,
 )
 
@@ -1358,3 +1369,117 @@ def test_with_decomposition_only_for_an_aggregation(
     primary = gates.evaluate_g1(bacteria_row(), finding("primary"))
     with pytest.raises(ValueError, match="k: G1 settled on 'primary'"):
         gates.with_decomposition(primary, decomposition, index)
+
+
+# --------------------------------------------------------------------------- #
+# 2026.12.08: yeast hosts with a deposited, annotated assembly set
+# --------------------------------------------------------------------------- #
+YEAST_HOST_TOKENS = [
+    ("DBVPG6765", SCEREVISIAE_DBVPG6765_YUE2017, "scerevisiae_DBVPG6765_yue2017"),
+    ("Y12", SCEREVISIAE_Y12_YUE2017, "scerevisiae_Y12_yue2017"),
+    ("YJM789", SCEREVISIAE_YJM789, "scerevisiae_YJM789_ASM18143v1"),
+    ("YJM320", SCEREVISIAE_YJM320, "scerevisiae_YJM320_Sc_YJM320_v1"),
+    ("YJM326", SCEREVISIAE_YJM326, "scerevisiae_YJM326_Sc_YJM326_v1"),
+    ("YJM428", SCEREVISIAE_YJM428, "scerevisiae_YJM428_Sc_YJM428_v1"),
+    ("YJM470", SCEREVISIAE_YJM470, "scerevisiae_YJM470_Sc_YJM470_v1"),
+    ("YJM981", SCEREVISIAE_YJM981, "scerevisiae_YJM981_Sc_YJM981_v1"),
+    ("YJM1133", SCEREVISIAE_YJM1133, "scerevisiae_YJM1133_Sc_YJM1133_v1"),
+    ("Y55", SCEREVISIAE_Y55, "scerevisiae_Y55_Y55_Assembly_v2"),
+]
+
+
+@pytest.mark.parametrize(("name", "assembly_set", "literal"), YEAST_HOST_TOKENS)
+def test_g2_a_yeast_host_with_a_deposited_annotated_set_is_blocked_on_ingest_only(
+    tier: Path, name: str, assembly_set: str, literal: str
+) -> None:
+    """Each strain's token is pinned to its own set, which is annotated and unread.
+
+    Before the 2026-12-08 deposits a stated ``YJM320`` had no assembly set and the row
+    was ``blocked:provision`` ("genomes-tier deposit PR first"). With the set in the
+    tier the same row is ``blocked:ingest``: it waits on a genome class, not a deposit.
+    """
+    assert assembly_set == literal
+    token = next(h for h in gates.HOSTS if h.name == name)
+    assert (token.organism, token.assembly_set) == ("S. cerevisiae", literal)
+    assert literal in gates.ANNOTATED_ASSEMBLY_SETS
+    assert literal not in gates.READABLE_ASSEMBLY_SETS
+    write_assembly_set(tier, assembly_set)
+    row = yeast_row(why="a panel of isolates", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row, str(tier), source_kind="primary", stated_hosts=(name,), isolates=ISOLATES
+    )
+    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "ingest")
+    assert run.record.outcome == "resolvable_not_ingestible"
+    assert [
+        (h.name, h.assembly_set, h.resolvable, h.annotated, h.readable, h.member)
+        for h in run.record.hosts
+    ] == [(name, literal, True, True, False, None)]
+    assert run.result.reason == (
+        f"assembly_set: {name} -> {literal} resolves but no genome class reads it"
+    )
+
+
+def test_g2_a_yeast_host_whose_set_is_not_in_the_tier_is_still_provisionable(
+    tier: Path,
+) -> None:
+    """The token names the set; a machine that has not seeded it says so by id."""
+    row = yeast_row(why="a panel of isolates", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row, str(tier), source_kind="primary", stated_hosts=("Y55",), isolates=ISOLATES
+    )
+    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "provision")
+    assert run.result.reason == (
+        "assembly_set: Y55 -> scerevisiae_Y55_Y55_Assembly_v2 is not in the tier"
+    )
+
+
+SUFFIXED_ISOLATES = {**ISOLATES, "Y12_1b": "SACE_YAA", "YJM320b": "SACE_YAB"}
+
+
+def test_g2_a_suffixed_isolate_name_is_not_the_strains_own_deposit(tier: Path) -> None:
+    """``Y12_1b`` and ``YJM320b`` are Peter 2018 isolate names, not ``Y12`` and
+    ``YJM320``: the word boundary keeps them off the strain tokens, so each resolves
+    to its own member of the 1,011 assemblies and never to the strain's deposit.
+    """
+    write_assembly_set(tier, SCEREVISIAE_Y12_YUE2017)
+    write_assembly_set(tier, SCEREVISIAE_YJM320)
+    row = yeast_row(why="a panel of isolates", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("Y12_1b", "YJM320b", "Y12"),
+        isolates=SUFFIXED_ISOLATES,
+    )
+    assert [(h.name, h.assembly_set, h.member) for h in run.record.hosts] == [
+        ("Y12_1b", PETER2018_1011, "SACE_YAA"),
+        ("YJM320b", PETER2018_1011, "SACE_YAB"),
+        ("Y12", "scerevisiae_Y12_yue2017", None),
+    ]
+
+
+def test_g2_sk1_keeps_its_isolate_resolution_and_no_token_names_the_yue_sk1_set(
+    tier: Path,
+) -> None:
+    """The Yue 2017 SK1 set is deposited and annotated, and no host resolves to it.
+
+    ``SK1`` is an exact Peter 2018 isolate name (``SACE_GAL``); which of the two a
+    row's "SK1" means is the owner's open decision, so the token keeps no set and a
+    stated ``SK1`` still resolves to the isolate.
+    """
+    assert SCEREVISIAE_SK1_YUE2017 == "scerevisiae_SK1_yue2017"
+    assert SCEREVISIAE_SK1_YUE2017 in gates.ANNOTATED_ASSEMBLY_SETS
+    assert SCEREVISIAE_SK1_YUE2017 not in {h.assembly_set for h in gates.HOSTS}
+    assert next(h for h in gates.HOSTS if h.name == "SK1").assembly_set is None
+    write_assembly_set(tier, SCEREVISIAE_SK1_YUE2017)
+    row = yeast_row(why="a lab strain", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("SK1",),
+        isolates=LAB_ISOLATES,
+    )
+    assert [(h.name, h.assembly_set, h.member) for h in run.record.hosts] == [
+        ("SK1", PETER2018_1011, "SACE_GAL")
+    ]

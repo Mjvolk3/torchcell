@@ -122,3 +122,12 @@ assemblies are in [[scripts.provision_bacterial_genomes]].
 No genome class reads it and the id is in no schema vocabulary (`schema.py` untouched), so
 `test_schema.py`'s registry-equals-vocabulary check excludes it with its reason, as it does
 `PKUDRIAVZEVII_SD108`. `test_registry.py` pins the id and runs the tmp-tier cases over it.
+
+## 2026.12.08 - Eleven annotated yeast host sets added, deposited but not yet readable
+
+Eleven ids for yeast hosts whose public assembly is released with an annotation, deposited by `scripts/provision_yeast_genomes.py` ([[scripts.provision_yeast_genomes]] holds the sources, the sha256 table and the read-back counts):
+
+- NCBI GenBank, five members each: `SCEREVISIAE_YJM789` (`scerevisiae_YJM789_ASM18143v1`, GCA_000181435.1, scaffold level), `SCEREVISIAE_YJM320`, `SCEREVISIAE_YJM326`, `SCEREVISIAE_YJM428`, `SCEREVISIAE_YJM470`, `SCEREVISIAE_YJM981`, `SCEREVISIAE_YJM1133` (`scerevisiae_<strain>_Sc_<strain>_v1`, the Duke 100-genomes assemblies) and `SCEREVISIAE_Y55` (`scerevisiae_Y55_Y55_Assembly_v2`, GCA_903819135.2).
+- Yue 2017 author page, eight members each: `SCEREVISIAE_DBVPG6765_YUE2017`, `SCEREVISIAE_Y12_YUE2017`, `SCEREVISIAE_SK1_YUE2017` (`scerevisiae_<strain>_yue2017`). These carry `citation_key = yueContrastingEvolutionaryGenome2017` and no NCBI accession.
+
+`verify_assembly_set` returned every member for all eleven on 2026-12-08. No genome class reads them and the ids are in no schema vocabulary (`schema.py` untouched), so `test_schema.py`'s registry-equals-vocabulary check excludes the eleven by name with the reason, as it does `PKUDRIAVZEVII_SD108` and `ECOLI_B_BL21_DE3`. `test_registry.py` pins each id to its literal and runs a resolve, verify and corrupted-copy case per set on a tmp tier.

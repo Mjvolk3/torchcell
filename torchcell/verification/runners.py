@@ -302,13 +302,23 @@ def run_expression_ratio(data_root: str) -> bool:
 # is the log-ratio leaf EXPRESSION_DATASETS verifies, but that family's gate orients
 # every record against a deleted gene and compares one platform's gene universe, and
 # these records have neither. Each loader owns its released-value re-read, so the
-# registry dispatches to the loader's verify_build, as the score family does.
+# registry dispatches to the loader's verify_build, as the score family does. The
+# family is the environment series, not the array technology: Causton 2001's
+# single-sample GeneChip time courses (the single-channel leaf, #1608) are verified
+# here by their own loader too.
 # --------------------------------------------------------------------------- #
 def _verify_brauer_expression(dataset_root: str, data_root: str) -> VerificationReport:
     """Brauer 2008 GSE8825: every stored record re-read against the pinned SOFT file."""
     from torchcell.datasets.scerevisiae import brauer2008
 
     return brauer2008.verify_build(dataset_root, data_root)
+
+
+def _verify_causton_expression(dataset_root: str, data_root: str) -> VerificationReport:
+    """Causton 2001: every stored array re-read against the pinned released table."""
+    from torchcell.datasets.scerevisiae import causton2001
+
+    return causton2001.verify_build(dataset_root, data_root)
 
 
 ENVIRONMENT_EXPRESSION_DATASETS: dict[str, dict[str, Any]] = {
@@ -323,7 +333,22 @@ ENVIRONMENT_EXPRESSION_DATASETS: dict[str, dict[str, Any]] = {
             "array of a nutrient-limited chemostat at a set dilution rate",
             page="Mol Biol Cell 19:352, Materials and Methods",
         ),
-    }
+    },
+    "single_channel_microarray_causton2001": {
+        "root": "data/torchcell/single_channel_microarray_causton2001",
+        "verify": _verify_causton_expression,
+        # One record per released sample column of environ.txt (si/si1.txt).
+        "expected_count": 45,
+        "provenance": Provenance(
+            source_uri="https://doi.org/10.1091/mbc.12.2.323",
+            citation_key="caustonRemodelingYeastGenome2001",
+            method="the Young-lab table environ.txt: the control-scaled Affymetrix "
+            "GeneChip signal floored at 20 and its present/absent call per released "
+            "ORF, one record per array of a culture before or after a change of "
+            "environment",
+            page="Mol Biol Cell 12:323, Materials and Methods",
+        ),
+    },
 }
 
 

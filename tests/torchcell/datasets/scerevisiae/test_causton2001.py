@@ -13,14 +13,18 @@ is not mounted.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
 import shutil
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from torchcell.data import RawSha256MismatchError
+from torchcell.data.experiment_dataset import verify_raw_files
 from torchcell.datamodels.schema import (
     EnvironmentPhysicalPerturbation,
     GeneAdditionPerturbation,
@@ -33,6 +37,8 @@ from torchcell.datamodels.schema import (
 )
 from torchcell.datasets.scerevisiae import causton2001 as m
 from torchcell.literature.manifest import ArtifactRecord, Manifest
+from torchcell.verification import runners
+from torchcell.verification.report import FindingClass, Provenance, VerificationReport
 from torchcell.verification.sourced import SourcedValue, audit_sourced_value
 
 DATA_ROOT = os.environ.get("DATA_ROOT")
@@ -601,6 +607,197 @@ def test_the_loader_has_no_separate_preprocess_or_create_step(
     assert synthetic.preprocess_raw(marker) is marker
     with pytest.raises(NotImplementedError):
         synthetic.create_experiment()
+
+
+# --------------------------------------------------------------------------- #
+# verify_build (L0-L4) on the synthetic store
+# --------------------------------------------------------------------------- #
+SYNTHETIC_SGD = {"YAL001C", "YAL002W", "YAL003W"}
+
+
+@pytest.fixture
+def store(
+    synthetic: m.SingleChannelMicroarrayCauston2001Dataset,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Path:
+    """The synthetic store's root, with a three-ORF stand-in for the SGD gene set."""
+    monkeypatch.setattr(runners, "_sgd_gene_set", lambda data_root: SYNTHETIC_SGD)
+    return Path(synthetic.root)
+
+
+def _stored(store: Path) -> tuple[list[dict[str, Any]], m.ReleasedTable]:
+    """The store's records in released column order, and the table its ``raw/`` holds.
+
+    LMDB returns keys in byte order, and the records of one series share one interned
+    reference object, so each record is copied to stand alone before a test edits it.
+    """
+    records = sorted(
+        (copy.deepcopy(record) for record in runners.load_records(str(store))),
+        key=lambda r: m.SAMPLE_COLUMNS.index(
+            r["experiment"]["phenotype"]["replicate_id"]
+        ),
+    )
+    return records, m.parse_release(store / "raw" / m.SI1_FILENAME)
+
+
+def test_verify_build_passes_a_store_that_is_the_release(store: Path) -> None:
+    """Every rule holds; the quote audit is skipped where no library is mounted."""
+    report = m.verify_build(str(store), str(store.parent / "dr"))
+    assert report.dataset_name == "single_channel_microarray_causton2001"
+    assert report.provenance.sha256 == m.VERIFICATION_PROVENANCE.sha256
+    assert [(r.name, r.passed) for r in report.results] == [
+        ("structural", True),
+        ("count", True),
+        ("released_value_count", True),
+        ("released_value_fidelity", True),
+        ("reference_is_series_time_zero", True),
+        ("released_name_containment_sgd", True),
+    ]
+    assert report.passed is True
+    by_name = {r.name: r for r in report.results}
+    assert by_name["count"].details == {"observed": 45, "expected": 45}
+    assert by_name["released_value_count"].details == {
+        "n_stored_values": SYNTHETIC_VALUES,
+        "n_stored_calls": SYNTHETIC_VALUES,
+        "n_released_values": SYNTHETIC_VALUES,
+    }
+    assert by_name["released_value_fidelity"].details["n_released"] == 45
+    finding = by_name["released_name_containment_sgd"]
+    assert finding.finding_class is FindingClass.report
+    assert finding.details["absent_head"] == ["YBR999W"]
+    assert finding.message.startswith("finding: 3 of 4 released ORF names")
+
+
+def test_verify_build_reads_data_root_from_the_environment(store: Path) -> None:
+    assert m.verify_build(str(store)).passed is True
+
+
+def test_verify_build_refuses_a_raw_table_off_its_pin(
+    store: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The conftest recorder stands in for the pin check, so the real one is restored."""
+    monkeypatch.setattr(m, "verify_raw_files", verify_raw_files)
+    monkeypatch.setattr(m, "SI1_SHA256", "0" * 64)
+    with pytest.raises(RawSha256MismatchError):
+        m.verify_build(str(store))
+
+
+def test_verify_build_audits_the_sourced_quotes_when_the_library_is_mounted(
+    store: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One audit row for all quotes; a quote the pinned text lacks fails the store."""
+    data_root = store.parent / "dr"
+    paper = data_root / "torchcell-library" / m.CITATION_KEY / m.PAPER_MD
+    paper.parent.mkdir(parents=True)
+    paper.write_text("The normalized data were floored at 20.\n", encoding="utf-8")
+    monkeypatch.setattr(
+        m, "PAPER_MD_SHA256", hashlib.sha256(paper.read_bytes()).hexdigest()
+    )
+    backed = m._paper(20.0, "floored at 20", page="Methods")
+    monkeypatch.setattr(m, "sourced_values", lambda: [backed])
+    report = m.verify_build(str(store), str(data_root))
+    audit = {r.name: r for r in report.results}["sourced_value_audit"]
+    assert (audit.passed, audit.details) == (True, {"n_sourced": 1, "failed": []})
+    assert audit.message == "1 sourced values backed by verbatim quotes"
+    assert report.passed is True
+
+    unbacked = m._paper(30.0, "floored at 30", page="Methods")
+    monkeypatch.setattr(m, "sourced_values", lambda: [backed, unbacked])
+    report = m.verify_build(str(store), str(data_root))
+    audit = {r.name: r for r in report.results}["sourced_value_audit"]
+    assert audit.passed is False
+    assert audit.message == "1/2 sourced values failed the audit"
+    assert [d["value"] for d in audit.details["failed"]] == ["30.0"]
+    assert report.passed is False
+
+
+def test_sourced_values_are_the_module_constants() -> None:
+    values = m.sourced_values()
+    assert len(values) == 32
+    assert m.INTENSITY_FLOOR in values and m.CALL_CODES in values
+
+
+def test_the_fidelity_rule_names_a_dropped_a_repeated_and_a_changed_column(
+    store: Path,
+) -> None:
+    records, table = _stored(store)
+    assert m._l2_released_fidelity(records, table).passed is True
+
+    dropped = m._l2_released_fidelity(records[1:], table)
+    assert dropped.passed is False
+    assert dropped.details["not_stored"] == [m.SAMPLE_COLUMNS[0]]
+
+    repeated = m._l2_released_fidelity([*records, records[3]], table)
+    assert repeated.details["repeated"] == [m.SAMPLE_COLUMNS[3]]
+    assert repeated.passed is False
+
+    changed = copy.deepcopy(records)
+    changed[5]["experiment"]["phenotype"]["expression_intensity"]["YAL001C"] += 1.0
+    changed[6]["experiment"]["phenotype"]["detection_call"]["YAL001C"] = "absent"
+    changed[7]["experiment"]["phenotype"]["replicate_id"] = "Heat 999'"
+    result = m._l2_released_fidelity(changed, table)
+    assert result.details["drifted"] == m.SAMPLE_COLUMNS[5:7]
+    assert result.details["not_released"] == ["Heat 999'"]
+    assert result.details["not_stored"] == [m.SAMPLE_COLUMNS[7]]
+    assert result.message == (
+        "1 records are not released columns, 2 differ from their column, 0 columns "
+        "are stored more than once and 1 are not stored"
+    )
+
+
+def test_the_value_count_rule_counts_signals_and_calls(store: Path) -> None:
+    records, table = _stored(store)
+    assert m._l1_released_value_count(records, table).passed is True
+    short = m._l1_released_value_count(records[:-1], table)
+    assert short.passed is False
+    assert short.details["n_stored_values"] == SYNTHETIC_VALUES - 3
+    uncalled = copy.deepcopy(records)
+    uncalled[0]["experiment"]["phenotype"]["detection_call"] = None
+    result = m._l1_released_value_count(uncalled, table)
+    assert result.passed is False
+    assert result.details["n_stored_calls"] == SYNTHETIC_VALUES - 4
+
+
+def test_the_reference_rule_refuses_another_profile_platform_or_series(
+    store: Path,
+) -> None:
+    records, table = _stored(store)
+    assert m._l3_reference_is_series_time_zero(records, table).passed is True
+    changed = copy.deepcopy(records)
+    changed[2]["reference"]["phenotype_reference"]["expression_intensity"][
+        "YAL001C"
+    ] += 1.0
+    changed[4]["reference"]["phenotype_reference"]["array_platform"] = "another array"
+    changed[8]["experiment"]["phenotype"]["replicate_id"] = "Heat 999'"
+    result = m._l3_reference_is_series_time_zero(changed, table)
+    assert result.passed is False
+    assert result.message.startswith("3 of 45 records carry a reference")
+    assert result.message.endswith(
+        str([m.SAMPLE_COLUMNS[2], m.SAMPLE_COLUMNS[4], "Heat 999'"])
+    )
+
+
+def test_the_environment_expression_family_dispatches_to_verify_build(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The registry entry is this store's dev-tree root, its count and its verifier."""
+    spec = runners.ENVIRONMENT_EXPRESSION_DATASETS[m.DATASET_NAME]
+    assert spec["root"] == m.DATASET_ROOT
+    assert spec["root"] == "data/torchcell/single_channel_microarray_causton2001"
+    assert spec["expected_count"] == m.N_RELEASED_SAMPLES == 45
+    assert spec["provenance"].citation_key == m.CITATION_KEY
+    sentinel = VerificationReport(
+        dataset_name=m.DATASET_NAME, provenance=Provenance(source_uri="synthetic")
+    )
+    seen: list[tuple[str, str]] = []
+
+    def fake(dataset_root: str, data_root: str) -> VerificationReport:
+        seen.append((dataset_root, data_root))
+        return sentinel
+
+    monkeypatch.setattr(m, "verify_build", fake)
+    assert spec["verify"]("/store", "/root") is sentinel
+    assert seen == [("/store", "/root")]
 
 
 # --------------------------------------------------------------------------- #

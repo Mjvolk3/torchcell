@@ -82,6 +82,9 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.MicroarrayExpressionPhenotype: "microarray expression phenotype",
     s.MicroarrayExpressionScorePhenotype: "microarray expression score phenotype",
     s.MicroarrayExpressionRatioPhenotype: "microarray expression ratio phenotype",
+    s.SingleChannelMicroarrayExpressionPhenotype: (
+        "single channel microarray expression phenotype"
+    ),
     s.InductionTimecourseExpressionPhenotype: "induction timecourse expression phenotype",
     s.PooledSortSeqExpressionPhenotype: "pooled sort seq expression phenotype",
     s.PooledBarcodeMpraPhenotype: "pooled barcode mpra phenotype",

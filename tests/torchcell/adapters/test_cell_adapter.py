@@ -394,6 +394,7 @@ NODE_METHODS = [
     "microarray expression phenotype (chunked)",
     "microarray expression score phenotype (chunked)",
     "microarray expression ratio phenotype (chunked)",
+    "single channel microarray expression phenotype (chunked)",
     "induction timecourse expression phenotype (chunked)",
     "rnaseq expression phenotype (chunked)",
     "pseudobulk expression phenotype (chunked)",
@@ -438,6 +439,7 @@ NODE_METHODS = [
     "microarray expression phenotype reference",
     "microarray expression score phenotype reference",
     "microarray expression ratio phenotype reference",
+    "single channel microarray expression phenotype reference",
     "induction timecourse expression phenotype reference",
     "rnaseq expression phenotype reference",
     "pseudobulk expression phenotype reference",
@@ -500,7 +502,7 @@ EDGE_METHODS = [
 def test_supported_method_names_are_the_registration_tables_in_order(
     recorder: _WandbRecorder,
 ) -> None:
-    """103 node methods and 17 edge methods, in the order ``__init__`` registers them;
+    """105 node methods and 17 edge methods, in the order ``__init__`` registers them;
     every "(chunked)" name maps to a decorated handler and every other name to a
     ``_get_`` collector, which is how ``get_nodes`` routes them.
     """

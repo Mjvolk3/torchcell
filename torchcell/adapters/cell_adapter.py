@@ -338,6 +338,10 @@ class CellAdapter:
                 "microarray expression ratio phenotype (chunked)",
                 self._microarray_expression_ratio_phenotype_node,
             ),
+            (  # issue #1608
+                "single channel microarray expression phenotype (chunked)",
+                self._single_channel_microarray_expression_phenotype_node,
+            ),
             (  # Hackett 2020 (additive)
                 "induction timecourse expression phenotype (chunked)",
                 self._induction_timecourse_expression_phenotype_node,
@@ -515,6 +519,10 @@ class CellAdapter:
             (  # issue #989
                 "microarray expression ratio phenotype reference",
                 self._get_microarray_expression_ratio_phenotype_reference_nodes,
+            ),
+            (  # issue #1608
+                "single channel microarray expression phenotype reference",
+                self._get_single_channel_microarray_expression_phenotype_reference_nodes,
             ),
             (  # Hackett 2020 (additive)
                 "induction timecourse expression phenotype reference",
@@ -2547,6 +2555,78 @@ class CellAdapter:
         return nodes
 
     # --- end #989 ---
+
+    # --- begin #1608: the single-channel microarray leaf ---
+    @staticmethod
+    def _single_channel_microarray_expression_properties(
+        phenotype: Any,
+    ) -> dict[str, Any]:
+        """Node properties of a ``SingleChannelMicroarrayExpressionPhenotype``.
+
+        The per-gene signal and call dicts serialize to JSON strings, the multi-valued
+        phenotype convention; a gapped ``detection_call`` (an aggregate over arrays)
+        stays ``None``, as do an unstated ``intensity_floor`` and the ``replicate_id``
+        of an aggregate. The platform and the scaling stay typed, so a query can hold a
+        comparison to arrays of one platform without parsing.
+        """
+        calls = phenotype.detection_call
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "expression_intensity": json.dumps(phenotype.expression_intensity),
+            "detection_call": (
+                json.dumps({gene: call.value for gene, call in calls.items()})
+                if calls is not None
+                else None
+            ),
+            "measurement_type": phenotype.measurement_type,
+            "array_platform": phenotype.array_platform,
+            "intensity_floor": phenotype.intensity_floor,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @data_chunker
+    def _single_channel_microarray_expression_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="single channel microarray expression phenotype",
+            properties=self._single_channel_microarray_expression_properties(phenotype),
+        )
+
+    def _get_single_channel_microarray_expression_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="single channel microarray expression phenotype",
+                    node_label="single channel microarray expression phenotype",
+                    properties=self._single_channel_microarray_expression_properties(
+                        phenotype
+                    ),
+                )
+            )
+        return nodes
+
+    # --- end #1608 ---
 
     # --- begin ADDITIVE (Hackett 2020): induction time course arrays -------------- #
     @data_chunker

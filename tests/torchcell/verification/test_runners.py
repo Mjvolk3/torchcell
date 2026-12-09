@@ -4865,7 +4865,10 @@ def test_the_brauer_entry_dispatches_to_the_loader_verify_build(
         return sentinel
 
     monkeypatch.setattr(brauer2008, "verify_build", fake)
-    assert list(runners.ENVIRONMENT_EXPRESSION_DATASETS) == ["microarray_brauer2008"]
+    assert list(runners.ENVIRONMENT_EXPRESSION_DATASETS) == [
+        "microarray_brauer2008",
+        "single_channel_microarray_causton2001",
+    ]
     spec = runners.ENVIRONMENT_EXPRESSION_DATASETS["microarray_brauer2008"]
     assert (
         spec["root"]

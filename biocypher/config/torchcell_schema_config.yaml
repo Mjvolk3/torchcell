@@ -415,6 +415,29 @@ microarray expression ratio phenotype:
         n_replicates: str
 # --- end #989 ---
 
+# --- begin #1608: the single-channel microarray leaf ---
+# One single-sample oligonucleotide array (SingleChannelMicroarrayExpressionPhenotype;
+# Causton 2001 Affymetrix GeneChips): the array's own per-gene signal on a linear scale
+# and the array software's present/absent call beside it. A SIBLING of the two-channel
+# classes above, not a reuse: there is no reference channel, so the node carries no
+# ratio, and a comparison between two samples is made from two nodes. Each dict is a
+# JSON string (the multi-valued convention). Every property is named by its field (the
+# phenotype <-> node class bijection).
+single channel microarray expression phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        expression_intensity: str
+        detection_call: str
+        measurement_type: str
+        array_platform: str
+        intensity_floor: float
+        replicate_id: str
+# --- end #1608 ---
+
 # One array of an induction time course (InductionTimecourseExpressionPhenotype, Hackett
 # 2020 IDEA): the cleaned log2 ratio vs the same culture at t = 0 with the authors' noise
 # SD, the shrunken layer the paper's analyses use, and the release's identity of the
@@ -1275,6 +1298,7 @@ phenotype member of:
             microarray expression phenotype,
             microarray expression score phenotype,
             microarray expression ratio phenotype,
+            single channel microarray expression phenotype,
             induction timecourse expression phenotype,
             rnaseq expression phenotype,
             pseudobulk expression phenotype,

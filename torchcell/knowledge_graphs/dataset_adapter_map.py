@@ -274,6 +274,7 @@ from torchcell.adapters import (
     SegregantFitnessNguyenBa2022Adapter,
     SegregantGrowthBloom2013Adapter,
     SingleCellNaClGasch2017Adapter,
+    SingleChannelMicroarrayCauston2001Adapter,
     SmfBaryshnikova2010Adapter,
     SmfCostanzo2016Adapter,
     SmfKuzmin2018Adapter,
@@ -534,6 +535,9 @@ from torchcell.datasets.scerevisiae.brogaard2012 import (
 )
 from torchcell.datasets.scerevisiae.cachera2023 import BetaxanthinCachera2023Dataset
 from torchcell.datasets.scerevisiae.caudal2024 import CaudalPanTranscriptome2024Dataset
+from torchcell.datasets.scerevisiae.causton2001 import (
+    SingleChannelMicroarrayCauston2001Dataset,
+)
 from torchcell.datasets.scerevisiae.chong2015 import (
     LocalizationChong2015Dataset,
     ProteinAbundanceChong2015Dataset,
@@ -957,6 +961,7 @@ dataset_adapter_map: dict[type, type] = {
     SegregantFitnessNguyenBa2022Dataset: SegregantFitnessNguyenBa2022Adapter,
     SegregantGrowthBloom2013Dataset: SegregantGrowthBloom2013Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
+    SingleChannelMicroarrayCauston2001Dataset: SingleChannelMicroarrayCauston2001Adapter,
     SynthRescueSharifpoor2012Dataset: SynthRescueSharifpoor2012Adapter,
     TagFitnessDeutschbauer2005Dataset: TagFitnessDeutschbauer2005Adapter,
     TcaMetaboliteTengolics2024Dataset: TcaMetaboliteTengolics2024Adapter,

@@ -8771,6 +8771,196 @@ class MicroarrayExpressionRatioExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# begin #1608: the single-channel (one-sample-per-array) microarray leaf
+#
+# An oligonucleotide array hybridized with ONE labeled sample (Affymetrix GeneChip):
+# the value is an absolute per-gene signal on that array, not a ratio to a reference
+# co-hybridized on the same spots. A different physical measurement from the
+# two-channel family above, so its own leaf and NOT a leaf of
+# ``TwoChannelMicroarrayExpressionPhenotype``; no served closure holds it.
+# --------------------------------------------------------------------------- #
+class MicroarrayDetectionCall(StrEnum):
+    """The per-gene detection call an array's software makes for one hybridization.
+
+    Affymetrix GeneChip software scores each probe set of an array as detected or not
+    from its perfect-match / mismatch probe pairs, and a release prints the call beside
+    the signal (Causton 2001: ``Call:1=P, 0=A``; "scored as 'present' (P) according to
+    the GeneChip software"). The call is the release's own statement of whether a
+    signal is distinguishable from background on that array, so it is stored beside
+    the value and never used to drop it.
+
+    The vocabulary is the calls stored releases print. GeneChip software also has a
+    marginal call; no stored release prints one, and a release that does adds the
+    member then.
+    """
+
+    present = "present"
+    absent = "absent"
+
+
+class SingleChannelMicroarrayExpressionPhenotype(Phenotype, ModelStrict):
+    """Per-gene absolute signal of one single-sample oligonucleotide array.
+
+    The physical measurement is ONE labeled sample hybridized to an array of
+    oligonucleotide probe sets and scanned in one channel (Causton 2001:
+    "biotin-labeled cRNA generation", "Affymetrix (Santa Clara, CA) YE6100 gene chips
+    were used", stained with streptavidin-phycoerythrin). Each value is that array's
+    own signal for a gene, in the scanner's arbitrary fluorescence units after
+    whatever scaling the release states, so a comparison between two samples is a
+    ratio of two records and never a value one record carries. That is what separates
+    it from every leaf of ``TwoChannelMicroarrayExpressionPhenotype``, whose values
+    are computed from a sample and a reference on the same spots:
+    ``MicroarrayExpressionRatioPhenotype.expression_log2_ratio`` needs a reference
+    channel this measurement does not have, and
+    ``MicroarrayExpressionPhenotype.expression`` exists only beside a required log2
+    ratio. The conversion a consumer makes is explicit and is theirs:
+    ``log2(expression_intensity[g] of a sample / expression_intensity[g] of its
+    reference record)``, over arrays of one ``array_platform`` and one scaling.
+
+    ``expression_intensity`` is keyed by the gene name the release prints; a gene with
+    no value on an array (a probe set a platform does not carry) is not a key.
+    ``detection_call`` is the software's per-gene call, keyed exactly like the
+    signal, or ``None`` beside a typed gap on a profile that has none (an aggregate
+    over arrays). ``intensity_floor`` is the value a release clips its signals up to
+    (Causton 2001: "The normalized data were floored at 20"): a stored value equal to
+    the floor is a signal at or below it, not a measurement of that number, and
+    ``None`` says the release states no floor. ``measurement_type`` names the signal
+    and its scaling, ``array_platform`` the array as the source names it.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "expression_intensity"
+    label_statistic_name: str | None = None
+
+    expression_intensity: dict[str, float] = Field(
+        description="SortedDict of gene name as released -> the array's signal for "
+        "that gene on a linear scale, in the release's own arbitrary fluorescence "
+        "units; a gene the array has no value for is not a key",
+        repr=False,
+    )
+    detection_call: dict[str, MicroarrayDetectionCall] | None = Field(
+        description="SortedDict of the array software's per-gene detection call, "
+        "keyed exactly like expression_intensity; None only with a typed gap",
+        repr=False,
+    )
+    measurement_type: str = Field(
+        description="what the signal is and how it was scaled, e.g. "
+        "'affymetrix_genechip_signal_control_scaled_floored'"
+    )
+    array_platform: str = Field(
+        description="the array the signal was measured on, as the source names it"
+    )
+    intensity_floor: float | None = Field(
+        default=None,
+        description="the value the release clips its signals up to, in the units of "
+        "expression_intensity; a stored value equal to it is a signal at or below "
+        "the floor. None when the release states no floor",
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE array this record is: the source's own label of the "
+        "array (the release's column label) where it prints one, so two arrays of "
+        "one condition stay distinct records. None on an aggregate over arrays",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the per-gene dicts."""
+        n_call = len(self.detection_call) if self.detection_call is not None else 0
+        return (
+            "SingleChannelMicroarrayExpressionPhenotype("
+            f"genes={len(self.expression_intensity)}, calls={n_call})"
+        )
+
+    @field_validator("expression_intensity", mode="before")
+    @classmethod
+    def convert_and_validate_intensity(cls, v: Any) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict; refuse an empty map or a non-finite signal."""
+        if not isinstance(v, dict):
+            raise ValueError(
+                f"expression_intensity must be a per-gene dict, got {type(v).__name__}"
+            )
+        if not v:
+            raise ValueError("expression_intensity cannot be empty")
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        for key, value in v.items():
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"expression_intensity for {key} is not a number")
+            if not math.isfinite(value):
+                raise ValueError(
+                    f"expression_intensity for {key} is not finite: {value}"
+                )
+        return v
+
+    @field_validator("detection_call", mode="before")
+    @classmethod
+    def convert_detection_call(cls, v: Any) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict, or keep None; refuse an empty map."""
+        if v is None:
+            return v
+        if not isinstance(v, dict):
+            raise ValueError(
+                f"detection_call must be a per-gene dict, got {type(v).__name__}"
+            )
+        if not v:
+            raise ValueError("detection_call cannot be empty; use None with a gap")
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        return v
+
+    @field_validator("measurement_type", "array_platform")
+    @classmethod
+    def validate_named(cls, v: str) -> str:
+        """The signal and the array are named, never blank."""
+        if not v.strip():
+            raise ValueError("measurement_type and array_platform cannot be blank")
+        return v
+
+    @model_validator(mode="after")
+    def validate_calls_and_floor(self) -> "SingleChannelMicroarrayExpressionPhenotype":
+        """Calls are stated or gapped and keyed like the signal; no value is below the floor."""
+        _require_value_or_gap(self, ("detection_call",))
+        calls = self.detection_call
+        if calls is not None and set(calls) != set(self.expression_intensity):
+            raise ValueError(
+                "detection_call must have the same keys as expression_intensity"
+            )
+        floor = self.intensity_floor
+        if floor is not None:
+            if not math.isfinite(floor):
+                raise ValueError(f"intensity_floor is not finite: {floor}")
+            below = [g for g, x in self.expression_intensity.items() if x < floor]
+            if below:
+                raise ValueError(
+                    f"{len(below)} expression_intensity value(s) lie below "
+                    f"intensity_floor {floor} (first: {below[0]})"
+                )
+        return self
+
+
+class SingleChannelMicroarrayExpressionExperimentReference(
+    ExperimentReference, ModelStrict
+):
+    """Reference context for a single-channel microarray expression experiment."""
+
+    experiment_reference_type: str = "single_channel_microarray_expression"
+    phenotype_reference: SingleChannelMicroarrayExpressionPhenotype
+
+
+class SingleChannelMicroarrayExpressionExperiment(Experiment, ModelStrict):
+    """Experiment measuring per-gene signal on one single-sample array."""
+
+    experiment_type: str = "single_channel_microarray_expression"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: SingleChannelMicroarrayExpressionPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# end #1608: the single-channel microarray leaf
+# --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
 # begin ADDITIVE (Hackett 2020): one array of an induction time course.
 #
 # A two-colour microarray time course after a transcription factor is induced in a
@@ -16091,6 +16281,7 @@ PhenotypeType = (
     | MicroarrayExpressionPhenotype
     | MicroarrayExpressionScorePhenotype  # issue #1022
     | MicroarrayExpressionRatioPhenotype  # issue #989
+    | SingleChannelMicroarrayExpressionPhenotype  # issue #1608
     | InductionTimecourseExpressionPhenotype  # Hackett 2020 (additive)
     | RNASeqExpressionPhenotype
     | PseudobulkExpressionPhenotype
@@ -16142,6 +16333,7 @@ ExperimentType = (
     | MicroarrayExpressionExperiment
     | MicroarrayExpressionScoreExperiment  # issue #1022
     | MicroarrayExpressionRatioExperiment  # issue #989
+    | SingleChannelMicroarrayExpressionExperiment  # issue #1608
     | InductionTimecourseExpressionExperiment  # Hackett 2020 (additive)
     | RNASeqExpressionExperiment
     | PseudobulkExpressionExperiment
@@ -16199,6 +16391,7 @@ ExperimentReferenceType = (
     | MicroarrayExpressionExperimentReference
     | MicroarrayExpressionScoreExperimentReference  # issue #1022
     | MicroarrayExpressionRatioExperimentReference  # issue #989
+    | SingleChannelMicroarrayExpressionExperimentReference  # issue #1608
     | InductionTimecourseExpressionExperimentReference  # Hackett 2020 (additive)
     | RNASeqExpressionExperimentReference
     | PseudobulkExpressionExperimentReference
@@ -16256,6 +16449,9 @@ EXPERIMENT_TYPE_MAP = {
     "microarray_expression": MicroarrayExpressionExperiment,
     "microarray_expression_score": MicroarrayExpressionScoreExperiment,  # issue #1022
     "microarray_expression_ratio": MicroarrayExpressionRatioExperiment,  # issue #989
+    "single_channel_microarray_expression": (  # issue #1608
+        SingleChannelMicroarrayExpressionExperiment
+    ),
     "induction_timecourse_expression": InductionTimecourseExpressionExperiment,  # Hackett 2020
     "rnaseq_expression": RNASeqExpressionExperiment,
     "pseudobulk_expression": PseudobulkExpressionExperiment,
@@ -16321,6 +16517,9 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     ),
     "microarray_expression_ratio": (  # issue #989
         MicroarrayExpressionRatioExperimentReference
+    ),
+    "single_channel_microarray_expression": (  # issue #1608
+        SingleChannelMicroarrayExpressionExperimentReference
     ),
     "induction_timecourse_expression": (  # Hackett 2020
         InductionTimecourseExpressionExperimentReference

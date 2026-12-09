@@ -1,0 +1,161 @@
+{
+  "citation_key": "caustonRemodelingYeastGenome2001",
+  "table": "yeast",
+  "row_name": "Causton 2001 (environmental change transcriptome)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Expression / single cell', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; W303 -> peter2018_1011_assemblies member SACE_GAV (matched by isolate name) resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "4 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "gap",
+      "reason": "no Phenotype subclass 'SingleChannelMicroarrayExpressionPhenotype' in schema.py",
+      "evidence": [],
+      "issue": 1608,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "member": null,
+        "isolate_name": null,
+        "annotated": true,
+        "written_as": "S288C",
+        "edits_on_reference": false,
+        "panel_member": null
+      },
+      {
+        "name": "W303",
+        "assembly_set": "peter2018_1011_assemblies",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "member": "SACE_GAV",
+        "isolate_name": null,
+        "annotated": true,
+        "written_as": null,
+        "edits_on_reference": null,
+        "panel_member": null
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "caustonRemodelingYeastGenome2001",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.txt",
+        "role": "si_data",
+        "bytes": 2125203,
+        "sha256_manifest": "45384dd50d0839ce38d7384dbde0cfb6916bea188d98db51b20b6af01864ed26",
+        "sha256_disk": "45384dd50d0839ce38d7384dbde0cfb6916bea188d98db51b20b6af01864ed26",
+        "retrieval_method": "internet_archive",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.txt",
+        "role": "si_data",
+        "bytes": 2125223,
+        "sha256_manifest": "0540fdd41248f92d85cf0a3cfcfaafce988b188343c372433519e3b096228592",
+        "sha256_disk": "0540fdd41248f92d85cf0a3cfcfaafce988b188343c372433519e3b096228592",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/si1.txt",
+        "role": "si_data",
+        "bytes": 2125203,
+        "sha256_manifest": "45384dd50d0839ce38d7384dbde0cfb6916bea188d98db51b20b6af01864ed26",
+        "sha256_disk": "45384dd50d0839ce38d7384dbde0cfb6916bea188d98db51b20b6af01864ed26",
+        "retrieval_method": "internet_archive",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "si/si2.txt",
+        "role": "si_data",
+        "bytes": 2125223,
+        "sha256_manifest": "0540fdd41248f92d85cf0a3cfcfaafce988b188343c372433519e3b096228592",
+        "sha256_disk": "0540fdd41248f92d85cf0a3cfcfaafce988b188343c372433519e3b096228592",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1091/mbc.12.2.323",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "SingleChannelMicroarrayExpressionPhenotype",
+    "class_exists": false,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-09",
+  "torchcell_commit": "42fd75911a73605cf581631936e29cfb92b339f7"
+}

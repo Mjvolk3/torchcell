@@ -431,6 +431,10 @@ def _pins_from_constants(
         "ProteinFoldChangeChong2015Dataset": lambda: {m.S4_NAME: m.S4_SHA256},
         "ProteinMoleculesChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
         "SegregantFitnessNguyenBa2022Dataset": lambda: dict(m.RAW_SHA256),
+        "SingleChannelMicroarrayCauston2001Dataset": lambda: {
+            m.SI1_FILENAME: m.SI1_SHA256,
+            m.SI2_FILENAME: m.SI2_SHA256,
+        },
     }
     return by_class[cls.__name__]()
 
@@ -943,6 +947,20 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         (("PDF_REL", "PDF_SHA256", "PDF_FILENAME"),),
     ),
     ("crook2016", "RnaiToleranceCrook2016Dataset", "PDF_REL", "PDF_SHA256", ()),
+    (
+        "causton2001",
+        "SingleChannelMicroarrayCauston2001Dataset",
+        "SI1_REL",
+        "SI1_SHA256",
+        (),
+    ),
+    (
+        "causton2001",
+        "SingleChannelMicroarrayCauston2001Dataset",
+        "SI2_REL",
+        "SI2_SHA256",
+        (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),
+    ),
     (
         "crook2016",
         "RnaiToleranceCrook2016Dataset",

@@ -60,3 +60,11 @@
 !spell_papers.csv
 !spell_paper_links.md
 !spell_index_provenance.json
+# The strain-identity census (2026-12-08, jobs 8922 to 8924): per store, the distinct
+# strain statements with their name-free identity hash, and the global alias table
+# [[torchcell.datamodels.strain_identity]] cites. Reproducible only against the dev
+# stores as they stood that day, so the two files are tracked, with the loader-level
+# table the cross-loader collision test is prototyped on.
+!strain_identity_census.json
+!strain_identity_alias_table.json
+!strain_identity_loader_backgrounds.json

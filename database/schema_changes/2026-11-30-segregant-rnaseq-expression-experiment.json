@@ -4,7 +4,7 @@
   "date": "2026-11-30",
   "pr": 1300,
   "author_kind": "agent",
-  "base_commit": "1692556414003605c716b7b01dfa19ef1f816f3b",
+  "base_commit": "c310678769661a03301a4c4e6dd794914bbee31f",
   "python_version": "3.13.0",
   "symbols": [
     {
@@ -13,8 +13,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
-      "fingerprint_after": "4dfa52e033d129d4483591c1c90bc8a7acc725d4c653c532567db079e2ad6105",
+      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
+      "fingerprint_after": "5ba28355edf1ef54a25792f19fdea0c6e23dbebdef70fd13364b49f20c02e790",
       "impact": "stale",
       "reasons": [
         "gained members [\"'segregant_rnaseq_expression': SegregantRNASeqExpressionExperimentReference\"]"
@@ -26,8 +26,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
-      "fingerprint_after": "20700a5ed43f04285ed3563fe24b4762c95dabbd2e565c2bc4ecc23f4d264cb2",
+      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
+      "fingerprint_after": "ce93c8c5742ff60933d9d90ff032354d001ef675cd3456764f0b314259c91d1f",
       "impact": "stale",
       "reasons": [
         "gained members [\"'segregant_rnaseq_expression': SegregantRNASeqExpressionExperiment\"]"
@@ -39,8 +39,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
-      "fingerprint_after": "9a37f747b14924cc768bbdcd1e918f661438e2185e8e9fccf22375cfbd8e5fe3",
+      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
+      "fingerprint_after": "7b93bd6ac7b69622f1111f393da50b063c9055726fe35edc7ec721e92411151a",
       "impact": "stale",
       "reasons": [
         "gained members ['SegregantRNASeqExpressionExperimentReference']"
@@ -52,8 +52,8 @@
       "kinds": [
         "enum_member_added"
       ],
-      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
-      "fingerprint_after": "6fd832d4e601de17007bc929d6e9f69163838cf51f295c0651c2816a16d047ff",
+      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
+      "fingerprint_after": "13eefcca03820151e8a64b8ade1b1a14cc030d57f21a8433aafcd8a0580cbbae",
       "impact": "stale",
       "reasons": [
         "gained members ['SegregantRNASeqExpressionExperiment']"
@@ -323,6 +323,28 @@
       ]
     },
     {
+      "loader": "torchcell/datasets/scerevisiae/blank2005.py",
+      "dataset_classes": [
+        "FluxBlank2005Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brauer2008.py",
+      "dataset_classes": [
+        "MicroarrayBrauer2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
       "dataset_classes": [
         "_DeChiara2022Dataset",
@@ -363,6 +385,17 @@
       "served_classes": [
         "EnvChemgenPiotrowski2017Dataset"
       ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yofe2016.py",
+      "dataset_classes": [
+        "GfpAbundanceYofe2016Dataset"
+      ],
+      "served_classes": [],
       "impact": "stale",
       "via": [
         "ExperimentType"

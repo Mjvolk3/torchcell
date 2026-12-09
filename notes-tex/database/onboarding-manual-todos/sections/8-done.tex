@@ -1,0 +1,45 @@
+%% notes-tex/database/onboarding-manual-todos/sections/8-done.tex
+%% [[experiments.database.scripts.onboarding_manual_todos]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/onboarding-manual-todos/sections/8-done.tex
+%% SOURCE: prose hand-authored from the pull requests landed 2026-12-08 and 2026-12-09
+%% and the host-stage sweep of 2026-12-09; no generating script yet
+
+\section{Done since the version of 2026-12-08\secstatus{todo}}\label{sec:done}
+
+These items were on the previous list and need nothing further by hand.
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Genomes and strain names are pipeline work.} The pipeline has a
+\texttt{host} stage (\#1604, on main) that runs when the host check fails: it re-reads
+the host table, resolves a written strain name to a reference plus edits from a quote
+it verifies against the mirror, and fetches a single annotated assembly by name. A
+sweep of the 52 rows stopped at the gate (47 yeast, 3 \org{E. coli}, 2 \org{P.
+putida}) found 11 that now pass the host check, 25 stopped by another gate, 8 with an
+undetermined strain, 3 with a FASTA-only genome, 4 with no public assembly, and 1 not
+run. The sweep exposed eight defects in the stage; all eight are fixed with a
+regression test each.
+\item \textbf{Twelve host genomes deposited and readable} (\#1587, \#1598, \#1600):
+\org{E. coli} BL21(DE3), and the yeast strains YJM789, YJM320, YJM326, YJM428, YJM470,
+YJM981, YJM1133, Y55, DBVPG6765, Y12 and SK1.
+\item \textbf{Strain names placed on S288C from quoted sources} (\#1599, \#1603):
+ATCC 201388, FY, FY4, FY5, Y8205, DBY7286, DBY8724, DBY9435, DBY9439 to DBY9441,
+GSY5306, GSY5929, GSY6704 and YLK3218. YMS196 follows in \#1609.
+\item \textbf{SK1 is one strain held twice.} The Peter 2018 isolate and the Yue 2017
+assembly share 99.81\% of 31-mers, against 81.33\% with S288C, so SK1 resolves to its
+own assembly and the panel entry is recorded as a second representation (\#1603).
+\item \textbf{The 43 files downloaded by hand on 2026-12-08 are deposited} with
+checksums and provenance records (\#1605). Eight download items closed: Nagalakshmi
+2008, Puchta 2016, Hackett 2016, Braberg 2020, Chica 2026, Sadhu 2016, Brettner 2024
+and Causton 2001. For Causton 2001 the two archived copies hold 6,191 ORFs by 45
+samples with no value differences; 287 gene symbols are corrupted in the ExpressDB
+copy, so the Young laboratory copy is the one to read.
+\item \textbf{Four papers filed in the group library}: Jain 2015, Alper 2005, Kumar
+2021 and Wang 2018.
+\item \textbf{The Lee 2014 mirror is repaired} (\#1606). The mirror took a Science
+supplement named \file{lee.sm.v2.pdf} for the article; the detector now reads
+\texttt{sm} and \texttt{som} file names as supplements. One other key has the same
+layout, Hillenmeyer 2008, and stays as it is: its served loader pins quotes into that
+layout, so moving the files is a loader change and a rebuild.
+\item \textbf{Any available account may run reopened stages}, and a duplicate Zotero
+item may be deleted by an agent through the guarded script (\#1595).
+\end{itemize}

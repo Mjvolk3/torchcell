@@ -6,11 +6,13 @@
 
 \section{Datasets with nothing a person can do\secstatus{todo}}\label{sec:nothing}
 
-These \omtNNothing{} datasets stay unloaded whatever is done here
-(Table~\ref{tab:nothing}). Each reason was confirmed by a second, read-only pass on
-2026-12-07 that re-read the paper's data statement, compared the publisher's supplement
-list with the library mirror, looked up deposits by PMID in NCBI and Europe PMC, and
-tested each dead source URL against the Internet Archive. Where the candidate row itself misdescribes the paper, the second line
-says so.
+These \omtNNothing{} datasets need nothing by hand (Table~\ref{tab:nothing}). Most stay
+unloaded whatever is done here: the source releases no per-record values or is gone.
+Each such reason was confirmed by a second, read-only pass on 2026-12-07 that re-read
+the paper's data statement, compared the publisher's supplement list with the library
+mirror, looked up deposits by PMID in NCBI and Europe PMC, and tested each dead source
+URL against the Internet Archive. The rest left the manual lists on 2026-12-09 because
+the pipeline now carries them by itself, and their reason names the stage that runs
+next. Where the candidate row itself misdescribes the paper, the second line says so.
 
 \input{tables/t7-nothing}

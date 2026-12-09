@@ -187,14 +187,15 @@ class Group(BaseModel):
         description="landing: holds up a pull request that is otherwise ready.",
     )
 
-
     @model_validator(mode="after")
     def _options_are_a_choice(self) -> Group:
         """A decision offers two or more answers, or none; one answer is not a choice."""
         if len(self.options) == 1:
             raise ValueError(f"{self.id}: one option is not a decision")
         if self.options and self.kind is not Kind.decision:
-            raise ValueError(f"{self.id}: options belong to a decision, not {self.kind}")
+            raise ValueError(
+                f"{self.id}: options belong to a decision, not {self.kind}"
+            )
         return self
 
 
@@ -415,9 +416,7 @@ def cross_check(
     # A dataset that passed every stage has a pull request and no manual action; the
     # landing decision lists it from the pull requests, so it needs no entry.
     finished_slugs = {r.candidate.slug for r in runs if r.next_stage() is None}
-    finished_dois = {
-        r.candidate.doi.lower() for r in runs if r.next_stage() is None
-    }
+    finished_dois = {r.candidate.doi.lower() for r in runs if r.next_stage() is None}
     for crow in campaign:
         if crow.slug not in finished_slugs and not entries_by_slug.get(crow.slug):
             problems.append(f"uncovered: campaign dataset {crow.slug} has no entry")
@@ -873,7 +872,7 @@ def write_tables(
         longtable(
             "tab:nothing",
             r"\textbf{Datasets with nothing a person can do.} The source releases no "
-            r"per-record values, the source is gone, or the values are already served.",
+            r"per-record values, the source is gone, the values are already served, or the pipeline now carries the dataset by itself and the reason names its next stage.",
             r"@{}L{48mm} L{128mm}@{}",
             ["Dataset", "Reason"],
             rows,

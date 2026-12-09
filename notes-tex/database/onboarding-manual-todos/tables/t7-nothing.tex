@@ -5,7 +5,7 @@
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
 \begin{longtable}{@{}L{48mm} L{128mm}@{}}
-\caption[]{\textbf{Datasets with nothing a person can do.} The source releases no per-record values, the source is gone, or the values are already served.}
+\caption[]{\textbf{Datasets with nothing a person can do.} The source releases no per-record values, the source is gone, the values are already served, or the pipeline now carries the dataset by itself and the reason names its next stage.}
 \label{tab:nothing}\\
 \toprule
 \textbf{Dataset} & \textbf{Reason} \\
@@ -22,13 +22,21 @@
 \addlinespace[4pt]
 \rowcolor{omtband}\textbf{Blount 2018 (SCRaMbLE for phenotype improvement)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1498}{issue~\#1498} & Data shown only in figures; the data statement reads ``available from the corresponding author on request''. \\
 \addlinespace[4pt]
+\textbf{Braberg 2020 (point-mutant E-MAP)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1436}{issue~\#1436} & Files deposited 2026-12-08 (\#1605). The one name the host gate blocked on, YMS196, is placed on S288C from the deposited checklist (\#1609, in CI); the pipeline re-runs its gate once that lands. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Chica 2026 (AutoDRY autophagy screen)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1390}{issue~\#1390} & Dryad bundle deposited 2026-12-08 (\#1605); gate and raw stages passed on 2026-12-09 and the loader stage is next. \\
+\addlinespace[4pt]
 \textbf{Costello 2020 (bioreactor Bar-seq)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1409}{issue~\#1409} & Data statement reads ``available from the corresponding author on reasonable request''; si1.docx holds only summary counts. \\
 \addlinespace[4pt]
 \rowcolor{omtband}\textbf{Ehrenreich 2010 (X-QTL bulk segregant mapping)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1439}{issue~\#1439} & No deposit named in the paper or SI and none found by PMID; the phenotype would be a pooled allele-frequency track. \\
 \addlinespace[4pt]
 \textbf{Foss 2007 (BY x RM segregant proteome)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1312}{issue~\#1312} & The Nature Genetics page lists one SI PDF (6 linkage rows); the peptide by segregant matrix is only with the authors. \\
 \addlinespace[4pt]
-\rowcolor{omtband}\textbf{Giaever 2004 (chemogenomic drug-target profiling)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1508}{issue~\#1508} & Source gone: the per-experiment files were at insertion.stanford.edu, which no longer resolves and has no Internet Archive capture.\newline The PNAS SI holds four tables of excluded and saturated strains, not the per-record values. \\
+\rowcolor{omtband}\textbf{Ghaemmaghami 2003 (absolute protein abundance)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1487}{issue~\#1487} & ATCC 201388 resolves to S288C (\#1599). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate. \\
+\addlinespace[4pt]
+\textbf{Giaever 2004 (chemogenomic drug-target profiling)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1508}{issue~\#1508} & Source gone: the per-experiment files were at insertion.stanford.edu, which no longer resolves and has no Internet Archive capture.\newline The PNAS SI holds four tables of excluded and saturated strains, not the per-record values. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Hackett 2016 (SIMMER multi-omic flux)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1367}{issue~\#1367} & Supplement deposited 2026-12-08 (\#1605); FY resolves to S288C (\#1599). The repaired host stage ends blocked on one further name, DBY12045, which the next host-stage session works. \\
 \addlinespace[4pt]
 \textbf{Hillenmeyer 2010 (systematic fitness reanalysis)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1435}{issue~\#1435} & Duplicate: the fitness data are the Hillenmeyer 2008 release, already served as HetHillenmeyer2008Dataset and HomHillenmeyer2008Dataset.\newline The paper's own supplement holds only derived co-fitness correlations. \\
 \addlinespace[4pt]
@@ -36,21 +44,49 @@
 \addlinespace[4pt]
 \textbf{Hughes 2000 (compendium of expression profiles)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1313}{issue~\#1313} & Source gone: PC.ZIP sat behind the Rosetta EULA at rii.com, now a parked domain, with no archived copy of the zip.\newline SGD holds 2010.Hughes00.flt.knn.avg.pcl, a filtered, imputed and averaged derivative; using it would be a separate decision. \\
 \addlinespace[4pt]
-\rowcolor{omtband}\textbf{Lian 2017 (CRISPR-AID, beta-carotene)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1317}{issue~\#1317} & Beta-carotene values appear only in Fig. 3b and 3c; the data statement defers to the corresponding author (issue \#997). \\
+\rowcolor{omtband}\textbf{Huh 2003 (GFP localization atlas)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1488}{issue~\#1488} & ATCC 201388 resolves to S288C (\#1599). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate. \\
 \addlinespace[4pt]
-\textbf{Liti 2009 (population genomics of S. cerevisiae and S. paradoxus)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1499}{issue~\#1499} & The row describes genome content; the per-strain growth values exist only as the Figure S9 heatmap.\newline Its phenotype release is Warringer 2011, its own row. \\
+\textbf{Jackson 2023 (wild-type scRNA-seq time course for RNA kinetics)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1337}{issue~\#1337} & FY4 and FY5 resolve to S288C (\#1599); the host stage re-runs the gate. Not re-run with a session after the repair of 2026-12-09. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Kinsler 2020 (barcoded pleiotropy across environments)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1480}{issue~\#1480} & GSY5306 and GSY6704 resolve to S288C (\#1603). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate. \\
+\addlinespace[4pt]
+\textbf{Lian 2017 (CRISPR-AID, beta-carotene)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1317}{issue~\#1317} & Beta-carotene values appear only in Fig. 3b and 3c; the data statement defers to the corresponding author (issue \#997). \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Liti 2009 (population genomics of S. cerevisiae and S. paradoxus)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1499}{issue~\#1499} & The row describes genome content; the per-strain growth values exist only as the Figure S9 heatmap.\newline Its phenotype release is Warringer 2011, its own row. \\
+\addlinespace[4pt]
+\textbf{Nagalakshmi 2008 (RNA-seq transcriptome annotation)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1512}{issue~\#1512} & Supplement deposited 2026-12-08 (\#1605); gate and raw stages passed on 2026-12-09 and the loader stage is next. \\
 \addlinespace[4pt]
 \rowcolor{omtband}\textbf{Peeters 2021 (fermentation-trait QTL atlas)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1372}{issue~\#1372} & Source gone: the She and Jarosz 2018 segregant genotypes were in a Dropbox folder that is deleted, with no archived copy.\newline Possible source, unverified: the Jakobson 2025 Zenodo dependencies tarball, which campaign 08 is fetching for jakobson2025. \\
 \addlinespace[4pt]
-\textbf{She 2018 (natural variant effects across a large isolate panel)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1408}{issue~\#1408} & Source gone: the per-segregant colony areas and genotypes were in a Dropbox folder that is now deleted (``Dropbox - File Deleted''), with no archived copy.\newline Possible source of the genotypes only, unverified: the Jakobson 2025 Zenodo dependencies tarball. \\
+\textbf{Sharon 2012 (designed promoter library)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1492}{issue~\#1492} & Y8205 resolves to S288C (\#1599). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{She 2018 (natural variant effects across a large isolate panel)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1408}{issue~\#1408} & Source gone: the per-segregant colony areas and genotypes were in a Dropbox folder that is now deleted (``Dropbox - File Deleted''), with no archived copy.\newline Possible source of the genotypes only, unverified: the Jakobson 2025 Zenodo dependencies tarball. \\
+\addlinespace[4pt]
+\textbf{Si 2017 (RAGE RNAi, isobutanol titer)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1415}{issue~\#1415} & Pull request \#1309 (Crook 2016) is merged, so ReleasedKind.rnai\_knockdown is on main and the pipeline reruns this loader. \\
 \addlinespace[4pt]
 \rowcolor{omtband}\textbf{Sousa 2013 (acetate resistance overexpression screen)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1484}{issue~\#1484} & The screen isolated one clone (ENA2); values appear only in prose and Figures 1 to 5.\newline Row error: PMID 23262128 is Pena, Glasker and Srienc 2013, and the row's 10,000 instances assume a scored library. \\
 \addlinespace[4pt]
 \textbf{Trikka 2015 (carotenogenic heterozygous screen)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1429}{issue~\#1429} & Additional file 1 is a 97-ORF hit list with no scores; the carotenoid, sclareol and ergosterol values are bar charts. \\
 \addlinespace[4pt]
-\rowcolor{omtband}\textbf{Yue 2017 (wild vs domesticated assemblies)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1500}{issue~\#1500} & The row describes genome content; the copper and arsenite growth values (12 strains) are figure-only.\newline Its assemblies are the Yue 2017 genome source in the genomes table. \\
+\rowcolor{omtband}\textbf{Venkataram 2016 (barcoded adaptive lineages, sequenced)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1496}{issue~\#1496} & GSY5306 resolves to S288C (\#1603). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate. \\
 \addlinespace[4pt]
-\textbf{Zackrisson 2016 (Scan-o-matic growth curves)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1501}{issue~\#1501} & The data statement reads that all data ``are represented fully within the article''; SI is figures, methods and movies. \\
+\textbf{Yue 2017 (wild vs domesticated assemblies)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1500}{issue~\#1500} & The row describes genome content; the copper and arsenite growth values (12 strains) are figure-only.\newline Its assemblies are the Yue 2017 genome source in the genomes table. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Zackrisson 2016 (Scan-o-matic growth curves)}\newline \org{S.~cerevisiae} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1501}{issue~\#1501} & The data statement reads that all data ``are represented fully within the article''; SI is figures, methods and movies. \\
+\addlinespace[4pt]
+\textbf{ActiveOpt valine (Kumar 2021)}\newline \org{E.~coli} \textperiodcentered{} no issue & Filed in the group library database collection with its PDF; the pipeline mirrors it next. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Alper 2005 lycopene}\newline \org{E.~coli} \textperiodcentered{} no issue & Filed in the group library database collection with its PDF; the pipeline mirrors it next. \\
+\addlinespace[4pt]
+\textbf{Fang 2021 FFA CRISPRi}\newline \org{E.~coli} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1548}{issue~\#1548} & BL21(DE3) is deposited and readable (\#1587, \#1600). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Jain 2015 1,2-propanediol}\newline \org{E.~coli} \textperiodcentered{} no issue & Filed in the group library database collection with its PDF; the pipeline mirrors it next. \\
+\addlinespace[4pt]
+\textbf{Jones 2015 ePathOptimize}\newline \org{E.~coli} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1553}{issue~\#1553} & BL21(DE3) is deposited and readable (\#1587, \#1600). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate. \\
+\addlinespace[4pt]
+\rowcolor{omtband}\textbf{Van Brempt 2022 naringenin biosensor}\newline \org{E.~coli} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1593}{issue~\#1593} & Ran every pipeline stage through its pull request on 2026-12-09; the pull request's CI is failing and the pipeline's repair step works it. \\
+\addlinespace[4pt]
+\textbf{Wang 2018 phosphatase CRISPRi}\newline \org{E.~coli} \textperiodcentered{} no issue & Filed in the group library database collection with its PDF; the pipeline mirrors it next. \\
 \addlinespace[4pt]
 \rowcolor{omtband}\textbf{Yu 2016 PHBA}\newline \org{P.~putida} \textperiodcentered{} \href{https://github.com/Mjvolk3/torchcell/issues/1561}{issue~\#1561} & PHBA titer and yield for strains S1 to S6 are in a bar chart (Fig 3) and a few prose numbers; S2 to S5 are tabulated nowhere in the paper or SI. \\
 \addlinespace[4pt]

@@ -1,0 +1,36 @@
+%% SOURCE: torchcell experiments/043-expression-proteome-morphology/scripts/table_data_size_043.py (reads results/build_043_store_census_v2.json, results/genotype_census_043.json and results/data_shapes_043.json)
+%% AUTO-GENERATED -- do not hand-edit; edits are lost on the next run.
+%% Regenerate: ~/miniconda3/envs/torchcell/bin/python experiments/043-expression-proteome-morphology/scripts/table_data_size_043.py --thesis-tables-dir <thesis>/thesis/tables
+%% Records: the served store census (KG release 2026.10.17-4295f7ca, store v2, GilaHyper job 6187). Genotypes and environments: genotype_census_043.py on the same store. Per-record counts: medians over the full data pass of data_shapes_043.py.
+%% Hu 2007 and N'Guessan 2025 carry no \cite because references.bib has no key for them (checked 2026-11-02).
+\begin{table}[!ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Expression and proteome datasets joined in the TorchCell database.} One row per dataset. A record is one genotype in one environment, and the description gives the genotype class and the median genes or proteins per record. Genotypes and environments shared across datasets count once in the total.}
+\label{tab:ch08-omics-data-size}
+\begin{tabular}{@{}l l r r r@{}}
+\toprule
+Source & Description & Genotypes & Environments & Records \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Expression}} \\
+Kemmeren 2014 \cite{kemmerenLargeScaleGeneticPerturbationsReveal2014} & single deletions (6,169 genes) & 1,484 & 1 & 1,484 \\
+Sameith 2015, singles \cite{sameithHighResolutionGeneExpressionAtlas2015} & single deletions (6,169 genes) & 82 & 1 & 82 \\
+Sameith 2015, doubles \cite{sameithHighResolutionGeneExpressionAtlas2015} & double deletions (6,169 genes) & 72 & 1 & 72 \\
+Hu 2007 & single deletions (6,381 genes) & 263 & 1 & 263 \\
+Jackson 2020 \cite{jacksonGeneRegulatoryNetworkReconstructionUsing2020} & single deletions (4,028 genes) & 72 & 11 & 784 \\
+Nadal-Ribelles 2025 \cite{nadalribellesSingleCellResolvedGenotypePhenotype2025} & single deletions (5,866 genes) & 3,150 & 2 & 6,188 \\
+Caudal 2024 \cite{caudalPanTranscriptomeRevealsLargeAccessory2024} & natural isolates (6,050 genes) & 943 & 1 & 943 \\
+Boocock 2025 \cite{boocockSinglecellEQTLMapping2025} & segregants (962 genes) & 79,516 & 2 & 79,516 \\
+N'Guessan 2025 & segregants (2,592 genes) & 2,951 & 1 & 2,951 \\
+Vaishnav 2022 \cite{vaishnavEvolutionEvolvabilityEngineeringGeneRegulatory2022} & 80-mer promoter variants (1 reporter) & 71,158 & 1 & 71,158 \\
+\addlinespace
+\multicolumn{5}{@{}l}{\textbf{Protein abundance}} \\
+Messner 2023 \cite{messnerProteomicLandscapeGenomeWideGenetic2023} & single deletions (1,819 proteins) & 4,549 & 1 & 4,699 \\
+Muenzner 2024 \cite{muenznerNaturalProteomeDiversityLinksAneuploidy2024} & natural isolates (1,540 proteins) & 795 & 1 & 795 \\
+Zelezniak 2018 \cite{zelezniakMachineLearningPredictsYeastMetabolome2018} & single deletions (726 proteins) & 97 & 1 & 97 \\
+\midrule
+All & & 163,971 & 23 & 169,032 \\
+\bottomrule
+\end{tabular}
+\end{table}

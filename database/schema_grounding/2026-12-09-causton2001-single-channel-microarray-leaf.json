@@ -1,0 +1,3007 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-causton2001",
+  "schema_change_records": [
+    "2026-12-09-causton2001-single-channel-microarray-leaf.json"
+  ],
+  "base_commit": "2c0ab52330d9695f6308a6802a1577262e6da386",
+  "main_commit": "2c0ab52330d9695f6308a6802a1577262e6da386",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "134e7547-b2f3-48ad-8f87-6af1fb726a78"
+  ],
+  "written_at": "2026-12-09T09:56:00+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains SingleChannelMicroarrayExpressionPhenotype",
+    "binding ExperimentType changed; gains SingleChannelMicroarrayExpressionExperiment",
+    "binding ExperimentReferenceType changed; gains SingleChannelMicroarrayExpressionExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains SingleChannelMicroarrayExpressionExperiment, single_channel_microarray_expression",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains SingleChannelMicroarrayExpressionExperimentReference, single_channel_microarray_expression"
+  ],
+  "symbols": [
+    {
+      "symbol": "MicroarrayDetectionCall",
+      "kind": "enum",
+      "definition_sha256": "b0076e2f64cc0b14078e7bcdc6e28ea83614aa2ee1fd2f15685fc0494a66d0dd",
+      "present": true,
+      "family": [
+        "MicroarrayDetectionCall"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "FootprintingCall",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": false,
+          "score": {
+            "total": 0.0558,
+            "fields": 0.0,
+            "names": 0.194,
+            "bases": 0.0,
+            "doc": 0.0293
+          },
+          "rows": [
+            {
+              "id": "MicroarrayDetectionCall|FootprintingCall|only_new|present",
+              "category": "only_new",
+              "name": "present",
+              "new": "'present'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|FootprintingCall|only_new|absent",
+              "category": "only_new",
+              "name": "absent",
+              "new": "'absent'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|FootprintingCall|only_neighbor|essential",
+              "category": "only_neighbor",
+              "name": "essential",
+              "new": "",
+              "neighbor": "'E'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|FootprintingCall|only_neighbor|non_essential",
+              "category": "only_neighbor",
+              "name": "non_essential",
+              "new": "",
+              "neighbor": "'N'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|FootprintingCall|only_neighbor|non_essential_flagged",
+              "category": "only_neighbor",
+              "name": "non_essential_flagged",
+              "new": "",
+              "neighbor": "'N*'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|FootprintingCall|only_neighbor|not_covered",
+              "category": "only_neighbor",
+              "name": "not_covered",
+              "new": "",
+              "neighbor": "'X'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|FootprintingCall|only_neighbor|ambiguous",
+              "category": "only_neighbor",
+              "name": "ambiguous",
+              "new": "",
+              "neighbor": "'?'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TradisCall",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": false,
+          "score": {
+            "total": 0.0516,
+            "fields": 0.0,
+            "names": 0.194,
+            "bases": 0.0,
+            "doc": 0.0126
+          },
+          "rows": [
+            {
+              "id": "MicroarrayDetectionCall|TradisCall|only_new|present",
+              "category": "only_new",
+              "name": "present",
+              "new": "'present'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|TradisCall|only_new|absent",
+              "category": "only_new",
+              "name": "absent",
+              "new": "'absent'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|TradisCall|only_neighbor|essential",
+              "category": "only_neighbor",
+              "name": "essential",
+              "new": "",
+              "neighbor": "'essential'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|TradisCall|only_neighbor|non_essential",
+              "category": "only_neighbor",
+              "name": "non_essential",
+              "new": "",
+              "neighbor": "'non_essential'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|TradisCall|only_neighbor|unclear",
+              "category": "only_neighbor",
+              "name": "unclear",
+              "new": "",
+              "neighbor": "'unclear'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MRNAContrastCall",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": false,
+          "score": {
+            "total": 0.0502,
+            "fields": 0.0,
+            "names": 0.1662,
+            "bases": 0.0,
+            "doc": 0.0345
+          },
+          "rows": [
+            {
+              "id": "MicroarrayDetectionCall|MRNAContrastCall|only_new|present",
+              "category": "only_new",
+              "name": "present",
+              "new": "'present'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|MRNAContrastCall|only_new|absent",
+              "category": "only_new",
+              "name": "absent",
+              "new": "'absent'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|MRNAContrastCall|only_neighbor|not_significant",
+              "category": "only_neighbor",
+              "name": "not_significant",
+              "new": "",
+              "neighbor": "'not'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|MRNAContrastCall|only_neighbor|induced",
+              "category": "only_neighbor",
+              "name": "induced",
+              "new": "",
+              "neighbor": "'induced'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|MRNAContrastCall|only_neighbor|repressed",
+              "category": "only_neighbor",
+              "name": "repressed",
+              "new": "",
+              "neighbor": "'repressed'",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "VariantCallMode",
+          "origin": "main",
+          "kind": "enum",
+          "same_family": false,
+          "score": {
+            "total": 0.0488,
+            "fields": 0.0,
+            "names": 0.1595,
+            "bases": 0.0,
+            "doc": 0.0356
+          },
+          "rows": [
+            {
+              "id": "MicroarrayDetectionCall|VariantCallMode|only_new|present",
+              "category": "only_new",
+              "name": "present",
+              "new": "'present'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|VariantCallMode|only_new|absent",
+              "category": "only_new",
+              "name": "absent",
+              "new": "'absent'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|VariantCallMode|only_neighbor|clone",
+              "category": "only_neighbor",
+              "name": "clone",
+              "new": "",
+              "neighbor": "'clone'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayDetectionCall|VariantCallMode|only_neighbor|population",
+              "category": "only_neighbor",
+              "name": "population",
+              "new": "",
+              "neighbor": "'population'",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "MicroarrayDetectionCall",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "It states whether the array software scored a probe set's signal as detected above background on one hybridization, stored beside the value. The existing call vocabularies state other facts (gene essentiality, the direction of a sample-versus-reference contrast, clone versus population frequency); PhosphositeQuantification marks a missing value rather than a call beside a present one, and PresenceAbsencePerturbation.state is a genotype fact. An enum rather than a bool is right because GeneChip software also has a marginal call.",
+        "difference_rows": [
+          "MicroarrayDetectionCall|FootprintingCall|only_new|present",
+          "MicroarrayDetectionCall|FootprintingCall|only_new|absent",
+          "MicroarrayDetectionCall|FootprintingCall|only_neighbor|essential",
+          "MicroarrayDetectionCall|TradisCall|only_new|present",
+          "MicroarrayDetectionCall|TradisCall|only_new|absent",
+          "MicroarrayDetectionCall|TradisCall|only_neighbor|essential",
+          "MicroarrayDetectionCall|MRNAContrastCall|only_new|present",
+          "MicroarrayDetectionCall|MRNAContrastCall|only_new|absent",
+          "MicroarrayDetectionCall|MRNAContrastCall|only_neighbor|induced",
+          "MicroarrayDetectionCall|MRNAContrastCall|only_neighbor|repressed",
+          "MicroarrayDetectionCall|VariantCallMode|only_new|present",
+          "MicroarrayDetectionCall|VariantCallMode|only_neighbor|clone"
+        ],
+        "also_read": [
+          "PhosphositeQuantification",
+          "PresenceAbsencePerturbation",
+          "HmmEssentialityState"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SingleChannelMicroarrayExpressionPhenotype",
+      "kind": "class",
+      "definition_sha256": "668de99ea20c18091a77ba9d9638f114fb48310315d3212c5c66c7912117e826",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "RNASeqLogExpressionPhenotype",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3353,
+            "fields": 0.3937,
+            "names": 0.103,
+            "bases": 1.0,
+            "doc": 0.0869
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'expression_intensity'",
+              "neighbor": "str = 'expression_log2'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|expression_intensity",
+              "category": "only_new",
+              "name": "expression_intensity",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|detection_call",
+              "category": "only_new",
+              "name": "detection_call",
+              "new": "dict[str, MicroarrayDetectionCall] | None",
+              "neighbor": "",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the signal was measured on, as the source names it"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|intensity_floor",
+              "category": "only_new",
+              "name": "intensity_floor",
+              "new": "float | None = None",
+              "neighbor": "",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|expression_log2",
+              "category": "only_neighbor",
+              "name": "expression_log2",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene id as released -> normalized log2 expression in this sample"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "neighbor": "_check_expression",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionRatioPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3315,
+            "fields": 0.3616,
+            "names": 0.3523,
+            "bases": 0.5,
+            "doc": 0.1674
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'expression_intensity'",
+              "neighbor": "str = 'expression_log2_ratio'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_new|expression_intensity",
+              "category": "only_new",
+              "name": "expression_intensity",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_new|detection_call",
+              "category": "only_new",
+              "name": "detection_call",
+              "new": "dict[str, MicroarrayDetectionCall] | None",
+              "neighbor": "",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|same|array_platform",
+              "category": "same",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_new|intensity_floor",
+              "category": "only_new",
+              "name": "intensity_floor",
+              "new": "float | None = None",
+              "neighbor": "",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE array this record is: the source's own label of the array (the release's column label) where it prints one, so two arrays of on..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_neighbor|expression_log2_ratio",
+              "category": "only_neighbor",
+              "name": "expression_log2_ratio",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of the per-gene log2(sample/reference) as released; a gene the release left null is not a key"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_neighbor|reference_basis",
+              "category": "only_neighbor",
+              "name": "reference_basis",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the reference channel is, in the source's own terms"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int] | None = None",
+              "note": "SortedDict of the measurements behind each gene's ratio, keyed exactly like expression_log2_ratio; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "TwoChannelMicroarrayExpressionPhenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "neighbor": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3236,
+            "fields": 0.3515,
+            "names": 0.099,
+            "bases": 1.0,
+            "doc": 0.1032
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'expression_intensity'",
+              "neighbor": "str = 'expression_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|expression_intensity",
+              "category": "only_new",
+              "name": "expression_intensity",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|detection_call",
+              "category": "only_new",
+              "name": "detection_call",
+              "new": "dict[str, MicroarrayDetectionCall] | None",
+              "neighbor": "",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str = 'rnaseq_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the signal was measured on, as the source names it"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|intensity_floor",
+              "category": "only_new",
+              "name": "intensity_floor",
+              "new": "float | None = None",
+              "neighbor": "",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|expression_rpkm",
+              "category": "only_neighbor",
+              "name": "expression_rpkm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene name as released -> mRNA abundance in reads per kilobase per million mapped reads (RPKM); non-negative"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|rna_selection",
+              "category": "only_neighbor",
+              "name": "rna_selection",
+              "new": "",
+              "neighbor": "str",
+              "note": "how mRNA was enriched before library preparation, as the source names it, e.g. 'total_rna_unselected', 'poly_a_selected', 'rrna_depleted'"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "neighbor": "validate_expression_rpkm",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionPhenotype",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3197,
+            "fields": 0.2132,
+            "names": 0.291,
+            "bases": 1.0,
+            "doc": 0.0892
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'expression_intensity'",
+              "neighbor": "str = 'normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|expression_intensity",
+              "category": "only_new",
+              "name": "expression_intensity",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|detection_call",
+              "category": "only_new",
+              "name": "detection_call",
+              "new": "dict[str, MicroarrayDetectionCall] | None",
+              "neighbor": "",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "note": "the leaf's one assay tag: yscRNA-seq (plate-sorted single cells, 5' UMI libraries) UMI counts per transcript feature after cell-wise norm..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the signal was measured on, as the source names it"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|intensity_floor",
+              "category": "only_new",
+              "name": "intensity_floor",
+              "new": "float | None = None",
+              "neighbor": "",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE array this record is: the source's own label of the array (the release's column label) where it prints one, so two arrays of on..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|normalized_expression",
+              "category": "only_neighbor",
+              "name": "normalized_expression",
+              "new": "",
+              "neighbor": "dict[str, list[float]]",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|n_cells",
+              "category": "only_neighbor",
+              "name": "n_cells",
+              "new": "",
+              "neighbor": "int",
+              "note": "number of cells the values are taken over: 1 for a single cell, more for a reference that averages cells"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|cell_ids",
+              "category": "only_neighbor",
+              "name": "cell_ids",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|normalization",
+              "category": "only_neighbor",
+              "name": "normalization",
+              "new": "",
+              "neighbor": "Literal['deseq2_median_ratio_size_factor']",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "neighbor": "convert_and_validate_expression, _check_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TwoChannelMicroarrayExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3185,
+            "fields": 0.0,
+            "names": 0.5409,
+            "bases": 1.0,
+            "doc": 0.1333
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'expression_intensity'",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|only_new|expression_intensity",
+              "category": "only_new",
+              "name": "expression_intensity",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|only_new|detection_call",
+              "category": "only_new",
+              "name": "detection_call",
+              "new": "dict[str, MicroarrayDetectionCall] | None",
+              "neighbor": "",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the signal is and how it was scaled, e.g. 'affymetrix_genechip_signal_control_scaled_floored'"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the signal was measured on, as the source names it"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|only_new|intensity_floor",
+              "category": "only_new",
+              "name": "intensity_floor",
+              "new": "float | None = None",
+              "neighbor": "",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE array this record is: the source's own label of the array (the release's column label) where it prints one, so two arrays of on..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.315,
+            "fields": 0.3139,
+            "names": 0.1192,
+            "bases": 1.0,
+            "doc": 0.1014
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'expression_intensity'",
+              "neighbor": "str = 'expression_tpm'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|only_new|expression_intensity",
+              "category": "only_new",
+              "name": "expression_intensity",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|only_new|detection_call",
+              "category": "only_new",
+              "name": "detection_call",
+              "new": "dict[str, MicroarrayDetectionCall] | None",
+              "neighbor": "",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str = 'rnaseq_tpm'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the signal was measured on, as the source names it"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|only_new|intensity_floor",
+              "category": "only_new",
+              "name": "intensity_floor",
+              "new": "float | None = None",
+              "neighbor": "",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+              "category": "only_neighbor",
+              "name": "expression_tpm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene absolute expression in transcripts per million (TPM). Non-negative. A gene absent from the isolate's genome is omi..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_count",
+              "category": "only_neighbor",
+              "name": "expression_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-gene raw mapped-read counts; same keys as expression_tpm. None ONLY with a ProvenanceGap on 'expression_count' (a relea..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|n_mapped_reads",
+              "category": "only_neighbor",
+              "name": "n_mapped_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "Total clean mapped reads for the isolate (per-sample QC; Caudal kept isolates with >= 1e6 mapped reads). Per-isolate scalar, not per-gene."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "neighbor": "convert_and_validate_tpm, convert_and_validate_count, validate_matching_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScorePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3096,
+            "fields": 0.2998,
+            "names": 0.3611,
+            "bases": 0.5,
+            "doc": 0.1577
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'expression_intensity'",
+              "neighbor": "str = 'expression_score'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'expression_score_p_value'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_new|expression_intensity",
+              "category": "only_new",
+              "name": "expression_intensity",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_new|detection_call",
+              "category": "only_new",
+              "name": "detection_call",
+              "new": "dict[str, MicroarrayDetectionCall] | None",
+              "neighbor": "",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|same|array_platform",
+              "category": "same",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_new|intensity_floor",
+              "category": "only_new",
+              "name": "intensity_floor",
+              "new": "float | None = None",
+              "neighbor": "",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE array this record is: the source's own label of the array (the release's column label) where it prints one, so two arrays of on..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|expression_score",
+              "category": "only_neighbor",
+              "name": "expression_score",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of the per-gene error-model score of the sample against the reference, as released (signed: positive = higher in the sample); ..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|expression_score_p_value",
+              "category": "only_neighbor",
+              "name": "expression_score_p_value",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "SortedDict of the released per-gene p-value of the score, a probability in [0, 1], keyed exactly like expression_score; None on a reference"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|reference_basis",
+              "category": "only_neighbor",
+              "name": "reference_basis",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the reference channel is, in the source's own terms"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "int",
+              "note": "independent cultures profiled for this strain (a strain-level count; the release does not resolve it per gene)"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|harvest_optical_density",
+              "category": "only_neighbor",
+              "name": "harvest_optical_density",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "culture optical density at harvest as released (averaged over the replicate cultures when the source says so); None when not released"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "TwoChannelMicroarrayExpressionPhenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "neighbor": "convert_and_validate_score, convert_and_validate_p_value, validate_named, validate_n_replicates, validate_harvest_optical_density, validate_p_value_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellReadCountPhenotype",
+          "origin": "#1344",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2877,
+            "fields": 0.2003,
+            "names": 0.1506,
+            "bases": 1.0,
+            "doc": 0.12
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'expression_intensity'",
+              "neighbor": "str = 'read_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|expression_intensity",
+              "category": "only_new",
+              "name": "expression_intensity",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|detection_call",
+              "category": "only_new",
+              "name": "detection_call",
+              "new": "dict[str, MicroarrayDetectionCall] | None",
+              "neighbor": "",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "note": "the leaf's one assay tag: full-length (non-UMI) single-cell RNA-seq read counts per feature; a UMI platform is a sibling leaf"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the signal was measured on, as the source names it"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|intensity_floor",
+              "category": "only_new",
+              "name": "intensity_floor",
+              "new": "float | None = None",
+              "neighbor": "",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|replicate_id",
+              "category": "same",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|log2_normalized_count",
+              "category": "only_neighbor",
+              "name": "log2_normalized_count",
+              "new": "",
+              "neighbor": "dict[str, float] | None",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|n_cells",
+              "category": "only_neighbor",
+              "name": "n_cells",
+              "new": "",
+              "neighbor": "int",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|total_reads",
+              "category": "only_neighbor",
+              "name": "total_reads",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|spike_in_reads",
+              "category": "only_neighbor",
+              "name": "spike_in_reads",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|n_genes_detected",
+              "category": "only_neighbor",
+              "name": "n_genes_detected",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|SingleCellReadCountPhenotype@#1344|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "neighbor": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1124,
+            "fields": 0.0,
+            "names": 0.4385,
+            "bases": 0.0,
+            "doc": 0.011
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'expression_intensity'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_new|expression_intensity",
+              "category": "only_new",
+              "name": "expression_intensity",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_new|detection_call",
+              "category": "only_new",
+              "name": "detection_call",
+              "new": "dict[str, MicroarrayDetectionCall] | None",
+              "neighbor": "",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the signal is and how it was scaled, e.g. 'affymetrix_genechip_signal_control_scaled_floored'"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the signal was measured on, as the source names it"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_new|intensity_floor",
+              "category": "only_new",
+              "name": "intensity_floor",
+              "new": "float | None = None",
+              "neighbor": "",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE array this record is: the source's own label of the array (the release's column label) where it prints one, so two arrays of on..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperimentReference|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1112,
+            "fields": 0.0,
+            "names": 0.4385,
+            "bases": 0.0,
+            "doc": 0.0063
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'expression_intensity'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_new|expression_intensity",
+              "category": "only_new",
+              "name": "expression_intensity",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_new|detection_call",
+              "category": "only_new",
+              "name": "detection_call",
+              "new": "dict[str, MicroarrayDetectionCall] | None",
+              "neighbor": "",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the signal is and how it was scaled, e.g. 'affymetrix_genechip_signal_control_scaled_floored'"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the signal was measured on, as the source names it"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_new|intensity_floor",
+              "category": "only_new",
+              "name": "intensity_floor",
+              "new": "float | None = None",
+              "neighbor": "",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_new|replicate_id",
+              "category": "only_new",
+              "name": "replicate_id",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": "which ONE array this record is: the source's own label of the array (the release's column label) where it prints one, so two arrays of on..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionExperiment|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SingleChannelMicroarrayExpressionPhenotype",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "A single-sample oligonucleotide array (Affymetrix GeneChip) yields an absolute per-gene signal in arbitrary fluorescence units with no co-hybridized reference, so it cannot sit under TwoChannelMicroarrayExpressionPhenotype, whose leaves all require a ratio, score or reference_basis derived from a sample/reference spot pair (MicroarrayExpressionPhenotype.expression exists only beside a required log2 ratio and per-gene replicate counts). It is also a different technology and unit from the RNA-seq leaves (TPM, RPKM, counts, with rna_selection), and it carries a per-gene detection call and clipping floor that no existing leaf has.",
+        "difference_rows": [
+          "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_new|expression_intensity",
+          "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_new|detection_call",
+          "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_new|intensity_floor",
+          "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_neighbor|expression_log2_ratio",
+          "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|only_neighbor|reference_basis",
+          "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionRatioPhenotype|bases|bases",
+          "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|expression_score",
+          "SingleChannelMicroarrayExpressionPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|reference_basis",
+          "SingleChannelMicroarrayExpressionPhenotype|TwoChannelMicroarrayExpressionPhenotype|only_new|expression_intensity",
+          "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|expression_rpkm",
+          "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|rna_selection",
+          "SingleChannelMicroarrayExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|array_platform",
+          "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+          "SingleChannelMicroarrayExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_count"
+        ],
+        "also_read": [
+          "MicroarrayExpressionPhenotype",
+          "InductionTimecourseExpressionPhenotype",
+          "MeasurementType",
+          "PhosphositeIntensityPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SingleChannelMicroarrayExpressionExperimentReference",
+      "kind": "class",
+      "definition_sha256": "c849034a49cc66f1cf5c2406be5c491b07cea92946a30d29bf71033436529f83",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "MicroarrayExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5026,
+            "fields": 0.2153,
+            "names": 0.4385,
+            "bases": 1.0,
+            "doc": 0.6707
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScoreExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4632,
+            "fields": 0.2153,
+            "names": 0.3611,
+            "bases": 1.0,
+            "doc": 0.5904
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'microarray_expression_score'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "MicroarrayExpressionScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionRatioExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.432,
+            "fields": 0.2153,
+            "names": 0.3523,
+            "bases": 1.0,
+            "doc": 0.4744
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionRatioExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'microarray_expression_ratio'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionRatioExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionRatioExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionRatioExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionRatioExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "MicroarrayExpressionRatioPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionExperimentReference",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4217,
+            "fields": 0.2153,
+            "names": 0.291,
+            "bases": 1.0,
+            "doc": 0.4946
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'single_cell_normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SingleCellNormalizedExpressionExperimentReference@#1293|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "SingleCellNormalizedExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3831,
+            "fields": 0.2188,
+            "names": 0.1442,
+            "bases": 1.0,
+            "doc": 0.4817
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SegregantExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'segregant_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SegregantExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SegregantExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SegregantExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SegregantExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3775,
+            "fields": 0.2153,
+            "names": 0.1371,
+            "bases": 1.0,
+            "doc": 0.4714
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|PseudobulkExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'pseudobulk_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|PseudobulkExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|PseudobulkExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|PseudobulkExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|PseudobulkExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "PseudobulkExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellReadCountExperimentReference",
+          "origin": "#1344",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3344,
+            "fields": 0.2153,
+            "names": 0.1506,
+            "bases": 1.0,
+            "doc": 0.2855
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SingleCellReadCountExperimentReference@#1344|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'single_cell_read_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SingleCellReadCountExperimentReference@#1344|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SingleCellReadCountExperimentReference@#1344|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SingleCellReadCountExperimentReference@#1344|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SingleCellReadCountExperimentReference@#1344|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "SingleCellReadCountPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqExpressionExperimentReference",
+          "origin": "#1300",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3232,
+            "fields": 0.2188,
+            "names": 0.1026,
+            "bases": 1.0,
+            "doc": 0.2836
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'segregant_rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1929,
+            "fields": 0.0,
+            "names": 0.4385,
+            "bases": 0.0,
+            "doc": 0.333
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScoreExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1656,
+            "fields": 0.0,
+            "names": 0.3611,
+            "bases": 0.0,
+            "doc": 0.3013
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'microarray_expression_score'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "MicroarrayExpressionScorePhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SingleChannelMicroarrayExpressionExperimentReference",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows the justified SingleChannelMicroarrayExpressionPhenotype leaf: every reference class types phenotype_reference to one phenotype leaf, and no existing reference class accepts this one.",
+        "difference_rows": [
+          "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionExperimentReference|different|phenotype_reference",
+          "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|different|phenotype_reference",
+          "SingleChannelMicroarrayExpressionExperimentReference|MicroarrayExpressionRatioExperimentReference|different|phenotype_reference"
+        ],
+        "also_read": [
+          "RNASeqExpressionExperimentReference",
+          "RNASeqRPKMExpressionExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SingleChannelMicroarrayExpressionExperiment",
+      "kind": "class",
+      "definition_sha256": "c704c558905b55360f3fffa2feb73e78ea27aa45d6d3213b8cabd28043892cb5",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "MicroarrayExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5844,
+            "fields": 0.7821,
+            "names": 0.4385,
+            "bases": 1.0,
+            "doc": 0.2042
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionRatioExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5627,
+            "fields": 0.7821,
+            "names": 0.3523,
+            "bases": 1.0,
+            "doc": 0.2034
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionRatioExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'microarray_expression_ratio'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionRatioExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionRatioExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionRatioExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionRatioExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "MicroarrayExpressionRatioPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScoreExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5605,
+            "fields": 0.7821,
+            "names": 0.3611,
+            "bases": 1.0,
+            "doc": 0.186
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionScoreExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'microarray_expression_score'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionScoreExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionScoreExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionScoreExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionScoreExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "MicroarrayExpressionScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionExperiment",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5185,
+            "fields": 0.7821,
+            "names": 0.291,
+            "bases": 1.0,
+            "doc": 0.088
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|SingleCellNormalizedExpressionExperiment@#1293|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'single_cell_normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|SingleCellNormalizedExpressionExperiment@#1293|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|SingleCellNormalizedExpressionExperiment@#1293|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|SingleCellNormalizedExpressionExperiment@#1293|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|SingleCellNormalizedExpressionExperiment@#1293|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "SingleCellNormalizedExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5126,
+            "fields": 0.7821,
+            "names": 0.1371,
+            "bases": 1.0,
+            "doc": 0.2182
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|PseudobulkExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'pseudobulk_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|PseudobulkExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|PseudobulkExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|PseudobulkExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|PseudobulkExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "PseudobulkExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5005,
+            "fields": 0.7821,
+            "names": 0.099,
+            "bases": 1.0,
+            "doc": 0.208
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|RNASeqRPKMExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'rnaseq_rpkm_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|RNASeqRPKMExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|RNASeqRPKMExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|RNASeqRPKMExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|RNASeqRPKMExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "RNASeqRPKMExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoiseExperiment",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4703,
+            "fields": 0.7821,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1863
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|ProteinNoiseExperiment@#1388|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'protein_noise'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|ProteinNoiseExperiment@#1388|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|ProteinNoiseExperiment@#1388|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|ProteinNoiseExperiment@#1388|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|ProteinNoiseExperiment@#1388|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "ProteinNoisePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RibosomeProfilingTranslationExperiment",
+          "origin": "#1389",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4698,
+            "fields": 0.7821,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1844
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|RibosomeProfilingTranslationExperiment@#1389|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "str = 'ribosome_profiling_translation'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|RibosomeProfilingTranslationExperiment@#1389|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|RibosomeProfilingTranslationExperiment@#1389|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|RibosomeProfilingTranslationExperiment@#1389|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|RibosomeProfilingTranslationExperiment@#1389|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "RibosomeProfilingTranslationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TwoChannelMicroarrayExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1394,
+            "fields": 0.0,
+            "names": 0.5409,
+            "bases": 0.0,
+            "doc": 0.0168
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|TwoChannelMicroarrayExpressionPhenotype|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|TwoChannelMicroarrayExpressionPhenotype|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|TwoChannelMicroarrayExpressionPhenotype|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|TwoChannelMicroarrayExpressionPhenotype|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|TwoChannelMicroarrayExpressionPhenotype|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|TwoChannelMicroarrayExpressionPhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|TwoChannelMicroarrayExpressionPhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str",
+              "note": "most natural level of graph at which phenotype is observed"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|TwoChannelMicroarrayExpressionPhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str",
+              "note": "name of label"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|TwoChannelMicroarrayExpressionPhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "name of error or confidence statistic related to label"
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|TwoChannelMicroarrayExpressionPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1291,
+            "fields": 0.0,
+            "names": 0.4385,
+            "bases": 0.0,
+            "doc": 0.0779
+          },
+          "rows": [
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'single_channel_microarray_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "SingleChannelMicroarrayExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SingleChannelMicroarrayExpressionExperiment",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows the justified SingleChannelMicroarrayExpressionPhenotype leaf: every experiment class types phenotype to one phenotype leaf, and no existing experiment class accepts this one.",
+        "difference_rows": [
+          "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionExperiment|different|phenotype",
+          "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionRatioExperiment|different|phenotype",
+          "SingleChannelMicroarrayExpressionExperiment|MicroarrayExpressionScoreExperiment|different|phenotype",
+          "SingleChannelMicroarrayExpressionExperiment|RNASeqRPKMExpressionExperiment|different|phenotype"
+        ],
+        "also_read": [
+          "RNASeqExpressionExperiment",
+          "InductionTimecourseExpressionExperiment"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

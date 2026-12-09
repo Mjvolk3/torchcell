@@ -3092,11 +3092,11 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 2  # MRNA_TURNOVER_DATASETS
         + 1  # MORPHOLOGY_ASSAY_DATASETS
         + 1  # NUCLEOSOME_POSITION_DATASETS
-        + 1  # OBJECT_MORPHOLOGY_DATASETS
         + 1  # PHOSPHOSITE_INTENSITY_DATASETS
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
         + 4  # PROMOTER_ACTIVITY_DATASETS
+        + 1  # OBJECT_MORPHOLOGY_DATASETS
         + 1  # POOLED_BARCODE_MPRA_DATASETS
     )
     assert all(

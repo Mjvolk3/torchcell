@@ -1029,6 +1029,8 @@ class _Nagalakshmi2008Dataset(ExperimentDataset):
 class RnaSeqLogExpressionNagalakshmi2008Dataset(_Nagalakshmi2008Dataset):
     """Nagalakshmi 2008 transcription levels: 1 record, 5,099 ORFs, log2 tag count."""
 
+    organism = Organism.scerevisiae
+
     def __init__(
         self,
         root: str = "data/torchcell/rnaseq_log_expression_nagalakshmi2008",
@@ -1075,6 +1077,8 @@ class RnaSeqLogExpressionNagalakshmi2008Dataset(_Nagalakshmi2008Dataset):
 class TranscriptBoundaryNagalakshmi2008Dataset(_Nagalakshmi2008Dataset):
     """Nagalakshmi 2008 transcript ends: 1 record, 5,238 ORFs with a called end."""
 
+    organism = Organism.scerevisiae
+
     def __init__(
         self,
         root: str = "data/torchcell/transcript_boundary_nagalakshmi2008",
@@ -1115,6 +1119,28 @@ class TranscriptBoundaryNagalakshmi2008Dataset(_Nagalakshmi2008Dataset):
             phenotype_reference=reference_boundary_phenotype(),
         )
         return experiment, reference, len(calls)
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """L0-L4 report for a built store (``build_dataset_lmdb --verify`` calls this).
+
+    The module builds two stores, so the gate is picked by the store root's basename
+    and a root that is neither store is refused.
+    """
+    from torchcell.verification import runners
+
+    name = osp.basename(osp.normpath(dataset_root))
+    root = data_root or _data_root()
+    if name in runners.RNASEQ_DATASETS:
+        return runners.verify_rnaseq_store(name, root, abs_root=dataset_root)
+    if name in runners.TRANSCRIPT_BOUNDARY_DATASETS:
+        return runners.verify_transcript_boundary_dataset(
+            name, root, abs_root=dataset_root
+        )
+    raise ValueError(
+        f"{dataset_root} is not a Nagalakshmi 2008 store: expected a root named "
+        "rnaseq_log_expression_nagalakshmi2008 or transcript_boundary_nagalakshmi2008"
+    )
 
 
 def main() -> None:

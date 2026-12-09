@@ -57,12 +57,17 @@ def _expr_map(phenotype: dict[str, Any]) -> tuple[dict[str, Any], str]:
     issue #854) stores a count-less per-gene ``mrna_number_fraction``. The two RPKM
     leaves of #1519 (Weinberg 2016) are the ``rpkm`` kind: ``RNASeqRPKMExpressionPhenotype``
     stores ``expression_rpkm`` and ``RibosomeFootprintPhenotype`` stores
-    ``footprint_rpkm``, both count-less and non-negative. One verifier serves all of them.
+    ``footprint_rpkm``, both count-less and non-negative. ``RNASeqLogExpressionPhenotype``
+    (Nagalakshmi 2008) is the ``log2`` kind: an absolute log2 level per gene in
+    ``expression_log2``, count-less, where a negative value is a released level and
+    not a down-regulation. One verifier serves all of them.
     """
     if "expression_rpkm" in phenotype:
         return phenotype["expression_rpkm"], "rpkm"
     if "footprint_rpkm" in phenotype:
         return phenotype["footprint_rpkm"], "rpkm"
+    if "expression_log2" in phenotype:
+        return phenotype["expression_log2"], "log2"
     if "expression_log2_ratio" in phenotype:
         return phenotype["expression_log2_ratio"], "log2_ratio"
     if "mrna_number_fraction" in phenotype:
@@ -371,6 +376,10 @@ def verify_rnaseq_dataset(
             expr_values, allow_nan=False, minimum=0.0, maximum=1.0
         )
         fidelity_name = "number_fraction_value_fidelity"
+    elif kind == "log2":
+        # An absolute level on a log2 scale: finite, any sign.
+        fidelity = l2_value_fidelity(expr_values, allow_nan=False)
+        fidelity_name = "log2_value_fidelity"
     else:
         # Pseudobulk log2 fold-change vs WT: finite, negatives allowed (down-regulation).
         fidelity = l2_value_fidelity(expr_values, allow_nan=False)

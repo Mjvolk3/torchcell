@@ -475,6 +475,12 @@ from .mutalik2020_adapter import (
 from .nadal_ribelles2025_adapter import (
     NadalRibellesPerturbSeq2025Adapter as NadalRibellesPerturbSeq2025Adapter,
 )
+from .nagalakshmi2008_adapter import (
+    RnaSeqLogExpressionNagalakshmi2008Adapter as RnaSeqLogExpressionNagalakshmi2008Adapter,
+)
+from .nagalakshmi2008_boundary_adapter import (
+    TranscriptBoundaryNagalakshmi2008Adapter as TranscriptBoundaryNagalakshmi2008Adapter,
+)
 from .nguessan2025_adapter import Nguessan2025Adapter as Nguessan2025Adapter
 from .nichols2011_adapter import (
     EnvChemgenNichols2011Adapter as EnvChemgenNichols2011Adapter,
@@ -947,6 +953,11 @@ mira2010_adapters = ["EnvChemgenMira2010Adapter"]
 
 mulleder2012_adapters = ["AuxotrophyGrowthRateMulleder2012Adapter"]
 
+nagalakshmi2008_adapters = [
+    "RnaSeqLogExpressionNagalakshmi2008Adapter",
+    "TranscriptBoundaryNagalakshmi2008Adapter",
+]
+
 nguyenba2022_adapters = ["SegregantFitnessNguyenBa2022Adapter"]
 
 pereira2014_adapters = ["EnvChemgenPereira2014Adapter"]
@@ -1169,6 +1180,7 @@ __all__ = (
     + mavor2016_adapters
     + mira2010_adapters
     + mulleder2012_adapters
+    + nagalakshmi2008_adapters
     + nguyenba2022_adapters
     + pereira2014_adapters
     + renganaath2020_adapters

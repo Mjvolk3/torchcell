@@ -346,8 +346,6 @@ def _pins_from_constants(
         "NucleosomePositionBrogaard2012Dataset": lambda: {
             released.filename: released.sha256 for released in m.RELEASED_MAPS
         },
-        "RnaSeqLogExpressionNagalakshmi2008Dataset": lambda: dict(m.RAW_PINS),
-        "TranscriptBoundaryNagalakshmi2008Dataset": lambda: dict(m.RAW_PINS),
         "PBodyKofoed2015Dataset": lambda: {m.TABLE_S5_NAME: m.TABLE_S5_SHA256},
         "RibosomeFootprintWeinberg2016Dataset": lambda: {m.RPF_FILENAME: m.RPF_SHA256},
         "RnaSeqRpkmWeinberg2016Dataset": lambda: {
@@ -432,7 +430,9 @@ def _pins_from_constants(
         "ProteinAbundanceChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
         "ProteinFoldChangeChong2015Dataset": lambda: {m.S4_NAME: m.S4_SHA256},
         "ProteinMoleculesChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
+        "RnaSeqLogExpressionNagalakshmi2008Dataset": lambda: dict(m.RAW_PINS),
         "SegregantFitnessNguyenBa2022Dataset": lambda: dict(m.RAW_SHA256),
+        "TranscriptBoundaryNagalakshmi2008Dataset": lambda: dict(m.RAW_PINS),
     }
     return by_class[cls.__name__]()
 

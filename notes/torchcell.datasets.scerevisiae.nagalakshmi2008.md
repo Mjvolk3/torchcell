@@ -71,7 +71,16 @@ Record: `database/schema_changes/2026-12-09-nagalakshmi2008-rnaseq-log-expressio
 - `RNASeqLogExpressionExperiment`, `RNASeqLogExpressionExperimentReference`: the pair for a strain with a gene-keyed genotype; #1303's pair narrows the genotype to a segregant.
 - `TranscriptBoundaryCall` (a `ReleasedLocus`), `TranscriptBoundaryPhenotype`, `TranscriptBoundaryExperiment`, `TranscriptBoundaryExperimentReference`.
 
-Until the register stage adds the two phenotype node classes to the graph schema, `tests/torchcell/datamodels/test_ontology_coherence.py::test_phenotype_classes_and_node_classes_are_in_bijection` reports the two new phenotypes as unmapped.
+The register stage added the two phenotype node classes to the graph schema, so `tests/torchcell/datamodels/test_ontology_coherence.py::test_phenotype_classes_and_node_classes_are_in_bijection` maps both new phenotypes.
+
+### Registration
+
+- Graph: `rnaseq log expression phenotype` (the node class pull request #1303 also adds, with the same properties and method names) and `transcript boundary phenotype`, each with a chunked and a reference `CellAdapter` method. The boundary node carries the calls as a JSON string of `[gene, chromosome, start, end, strand, five_prime_end, three_prime_end, five_prime_utr_length, three_prime_utr_length, five_prime_utr_flag]` rows in release order, beside the JSON of the released genome build and of the pinned table.
+- Adapters: `RnaSeqLogExpressionNagalakshmi2008Adapter` (`torchcell/adapters/nagalakshmi2008_adapter.py`) and `TranscriptBoundaryNagalakshmi2008Adapter` (`torchcell/adapters/nagalakshmi2008_boundary_adapter.py`), one module each. Neither conf enables a perturbation or an environment-perturbation method: the one genotype is the unperturbed strain in one medium.
+- Verification, levels: `rnaseq_log_expression_nagalakshmi2008` is an `RNASEQ_DATASETS` entry (`replicate_aware`, since the record has no strain id). `torchcell/verification/rnaseq.py` reads `expression_log2` as its own `log2` kind: finite values of any sign, no count rule.
+- Verification, ends: no existing family holds a coordinate call set keyed by gene, so `TRANSCRIPT_BOUNDARY_DATASETS` and `torchcell/verification/transcript_boundary.py` are new. The gate re-reads Table S4 from the store's own raw zip and compares every stored call with its released row on all ten columns. It also reads the release against itself: every printed untranslated-region length is the distance from the ORF coordinate to the called end on the call's strand (4,419 5' lengths and 5,212 3' lengths, none differing), and all 141 flagged 5' ends lie inside the ORF the table prints. The L4 rule is the paper's own count of 5,212 genes with a 3' boundary. No rule consults a genome.
+- `verify_build` picks the gate by the store root's basename and refuses any other root.
+- Both gates pass on stores built in full into the scratch directory; the L0-L4 table is appended when the dev stores are built.
 
 ### Store size
 

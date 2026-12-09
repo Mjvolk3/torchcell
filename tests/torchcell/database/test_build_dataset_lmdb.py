@@ -1285,6 +1285,10 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "proteome_muenzner2024",
             "proteome_timecourse_muenzner2024",
         ],
+        "torchcell.datasets.scerevisiae.nagalakshmi2008.verify_build": [
+            "rnaseq_log_expression_nagalakshmi2008",
+            "transcript_boundary_nagalakshmi2008",
+        ],
         "torchcell.datasets.scerevisiae.sun2013.verify_build": [
             "mrna_turnover_contrast_sun2013",
             "mrna_turnover_sun2013",

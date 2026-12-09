@@ -2145,6 +2145,36 @@ RNASEQ_DATASETS: dict[str, dict[str, Any]] = {
             page="Cell Rep. 14:1787; GEO GSE75897_RPF_RPKMs.txt.gz",
         ),
     },
+    # Nagalakshmi 2008 (Science 320:1344): the log2 transcription level Table S4 prints
+    # for 5,099 of its 6,604 ORFs, one record of the one BY4741 culture. The record is
+    # the unperturbed strain, so there is no strain id to key on and L1 is
+    # `replicate_groups`. The names are the release's own ORF names, stored as released.
+    "rnaseq_log_expression_nagalakshmi2008": {
+        "root": "data/torchcell/rnaseq_log_expression_nagalakshmi2008",
+        # one record: every released level of the one culture
+        "expected_count": 1,
+        "replicate_aware": True,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/nagalakshmiTranscriptionalLandscapeYeast2008/"
+                "si/si2.zip (member TableS4.xls; the Science Supporting Online "
+                "Material tables, raw mirror, deposited by hand)"
+            ),
+            citation_key="nagalakshmiTranscriptionalLandscapeYeast2008",
+            sha256="3f4fbe1db9fdf88997183a710e0d9023f47826c22dc4bb0811027ad131437260",
+            method=(
+                "Table S4 column Transcription_level(log2): one "
+                "RNASeqLogExpressionExperiment for BY4741 in liquid YPAD at 30 C, the "
+                "released log2 median poly(A) RNA-seq tag count of the last 30 bp of "
+                "each ORF verbatim for the 5,099 rows that print one (1,505 rows print "
+                "none); the record is its own reference"
+            ),
+            page=(
+                "Science 320:1344 (doi:10.1126/science.1158441); Supporting Online "
+                "Material, Materials and Methods; Table S4"
+            ),
+        ),
+    },
     "rnaseq_rpkm_weinberg2016": {
         "root": "data/torchcell/rnaseq_rpkm_weinberg2016",
         # one record per mRNA enrichment: Ribo-Zero, unselected, Dynabeads, RiboMinus
@@ -6619,6 +6649,122 @@ def run_nucleosome_position(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# ADDITIVE (Nagalakshmi 2008): the transcript-boundary family. One record is one
+# released table of called transcript ends; the verifier re-reads the released table
+# from the store's own raw directory and compares every call with its row.
+# --------------------------------------------------------------------------- #
+TRANSCRIPT_BOUNDARY_DATASETS: dict[str, dict[str, Any]] = {
+    "transcript_boundary_nagalakshmi2008": {
+        "root": "data/torchcell/transcript_boundary_nagalakshmi2008",
+        "raw_mirror": "torchcell-raw/nagalakshmiTranscriptionalLandscapeYeast2008",
+        # One record: Table S4, every row that prints a 5' end, a 3' end or both.
+        "expected_count": 1,
+        # 5,238 of the 6,604 released rows print an end; the other 1,366 print none.
+        "expected_calls": {"si/si2.zip::TableS4.xls": 5238},
+        # Counted from the workbook: 4,560 rows print a 5' end (4,419 with a length
+        # and 141 with the flag in its place) and 5,212 print a 3' end and its length.
+        "expected_ends": {
+            "si/si2.zip::TableS4.xls": {
+                "five_prime_end": 4560,
+                "three_prime_end": 5212,
+                "five_prime_utr_length": 4419,
+                "three_prime_utr_length": 5212,
+                "five_prime_utr_flag": 141,
+            }
+        },
+        # The one token Table S4 prints in place of a 5' length: the called 5' end
+        # lies inside the annotated ORF (measured: all 141).
+        "inside_flags": ("Potential_AUG_annotation_error",),
+        # "boundaries of 5212 transcribed yeast genes" (paper.md).
+        "paper_three_prime_genes": 5212,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/nagalakshmiTranscriptionalLandscapeYeast2008/"
+                "si/si2.zip (member TableS4.xls; the Science Supporting Online "
+                "Material tables, raw mirror, deposited by hand)"
+            ),
+            citation_key="nagalakshmiTranscriptionalLandscapeYeast2008",
+            sha256="3f4fbe1db9fdf88997183a710e0d9023f47826c22dc4bb0811027ad131437260",
+            method=(
+                "one record for Table S4: every ORF row that prints a called "
+                "transcript end as the ORF name, its annotated interval and strand, "
+                "the 5' end, the 3' end, the two untranslated-region lengths and the "
+                "token printed in place of a 5' length, in release order, called "
+                "from poly(A) RNA-seq coverage of BY4741 in liquid YPAD at 30 C"
+            ),
+            page=(
+                "Science 320:1344 (doi:10.1126/science.1158441); Supporting Online "
+                "Material, Materials and Methods; Table S4"
+            ),
+        ),
+    }
+}
+
+
+def verify_transcript_boundary_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One TRANSCRIPT_BOUNDARY_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built. Table S4 is re-read from the
+    store's own ``raw/`` directory, and the released rows are laid out here from the
+    printed cells, so L2 compares every stored call with the bytes the build consumed.
+    """
+    import torchcell.datasets.scerevisiae.nagalakshmi2008 as nagalakshmi
+    from torchcell.verification.transcript_boundary import (
+        ReleasedRow,
+        table_id,
+        verify_transcript_boundary_records,
+    )
+
+    spec = TRANSCRIPT_BOUNDARY_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    rows: list[ReleasedRow] = [
+        (
+            row.name,
+            row.chromosome,
+            min(row.sgd_start, row.sgd_end),
+            max(row.sgd_start, row.sgd_end),
+            "+" if row.sgd_start < row.sgd_end else "-",
+            row.five_prime_utr_start,
+            row.three_prime_utr_end,
+            row.five_prime_utr_length,
+            row.three_prime_utr_length,
+            row.five_prime_utr_flag,
+        )
+        for row in nagalakshmi.table_s4_rows(osp.join(root, "raw"))
+        if row.five_prime_utr_start is not None or row.three_prime_utr_end is not None
+    ]
+    table = table_id(nagalakshmi.table_s4_ref().model_dump(mode="json"))
+    return verify_transcript_boundary_records(
+        list(stream_records(root)),
+        dataset_name=nagalakshmi.TranscriptBoundaryNagalakshmi2008Dataset.__name__,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        expected_calls=spec["expected_calls"],
+        expected_ends=spec["expected_ends"],
+        released={table: rows},
+        inside_flags=frozenset(spec["inside_flags"]),
+        paper_three_prime_genes=spec["paper_three_prime_genes"],
+        sourced_values=list(nagalakshmi.SOURCED_VALUES.values()),
+        library_root=osp.join(data_root, "torchcell-library"),
+    )
+
+
+def run_transcript_boundary(data_root: str) -> bool:
+    """Verify transcript-boundary datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in TRANSCRIPT_BOUNDARY_DATASETS.items():
+        report = verify_transcript_boundary_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Pooled sort-seq expression datasets (#991): a massively parallel reporter assay,
 # where the identity of a record is the SEQUENCE rather than a well.
 # --------------------------------------------------------------------------- #
@@ -9645,6 +9791,7 @@ def run_all(data_root: str) -> bool:
     morphology_assay_ok = run_morphology_assay(data_root)
     nucleosome_position_ok = run_nucleosome_position(data_root)
     pooled_barcode_mpra_ok = run_pooled_barcode_mpra(data_root)
+    transcript_boundary_ok = run_transcript_boundary(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -9687,6 +9834,7 @@ def run_all(data_root: str) -> bool:
         and morphology_assay_ok
         and nucleosome_position_ok
         and pooled_barcode_mpra_ok
+        and transcript_boundary_ok
     )
 
 

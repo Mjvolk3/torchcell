@@ -428,6 +428,8 @@ NODE_METHODS = [
     "ribosome footprint phenotype (chunked)",  # #1519
     "rnaseq rpkm expression phenotype (chunked)",  # #1519
     "subcellular localization phenotype (chunked)",
+    "rnaseq log expression phenotype (chunked)",  # Nagalakshmi 2008
+    "transcript boundary phenotype (chunked)",  # Nagalakshmi 2008
     "fitness phenotype reference",
     "gene interaction phenotype reference",
     "gene essentiality phenotype reference",
@@ -472,6 +474,8 @@ NODE_METHODS = [
     "ribosome footprint phenotype reference",  # #1519
     "rnaseq rpkm expression phenotype reference",  # #1519
     "subcellular localization phenotype reference",
+    "rnaseq log expression phenotype reference",  # Nagalakshmi 2008
+    "transcript boundary phenotype reference",  # Nagalakshmi 2008
     "dataset",
     "publication (chunked)",
 ]

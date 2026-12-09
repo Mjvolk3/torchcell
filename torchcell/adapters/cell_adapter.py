@@ -474,6 +474,16 @@ class CellAdapter:
                 self._subcellular_localization_phenotype_node,
             ),
             # --- end Chong 2015 ---
+            # --- begin Nagalakshmi 2008: log2 RNA-seq levels and transcript ends ---
+            (
+                "rnaseq log expression phenotype (chunked)",
+                self._rnaseq_log_expression_phenotype_node,
+            ),
+            (
+                "transcript boundary phenotype (chunked)",
+                self._transcript_boundary_phenotype_node,
+            ),
+            # --- end Nagalakshmi 2008 ---
             (
                 "fitness phenotype reference",
                 self._get_fitness_phenotype_reference_nodes,
@@ -667,6 +677,16 @@ class CellAdapter:
                 self._get_subcellular_localization_phenotype_reference_nodes,
             ),
             # --- end Chong 2015 ---
+            # --- begin Nagalakshmi 2008: log2 RNA-seq levels and transcript ends ---
+            (
+                "rnaseq log expression phenotype reference",
+                self._get_rnaseq_log_expression_phenotype_reference_nodes,
+            ),
+            (
+                "transcript boundary phenotype reference",
+                self._get_transcript_boundary_phenotype_reference_nodes,
+            ),
+            # --- end Nagalakshmi 2008 ---
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
         ]
@@ -4798,6 +4818,147 @@ class CellAdapter:
         return nodes
 
     # --- end #1519 --------------------------------------------------------------- #
+
+    # --- begin Nagalakshmi 2008: log2 RNA-seq levels and transcript ends -------- #
+
+    @staticmethod
+    def _rnaseq_log_expression_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of an ``RNASeqLogExpressionPhenotype`` (either side).
+
+        The per-gene log2 level dict serializes to a JSON string, the multi-valued
+        phenotype convention, keyed by the gene names the release prints. Every
+        property is named by its field.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "expression_log2": json.dumps(phenotype.expression_log2),
+            "measurement_type": phenotype.measurement_type,
+            "replicate_id": phenotype.replicate_id,
+        }
+
+    @data_chunker
+    def _rnaseq_log_expression_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="rnaseq log expression phenotype",
+            properties=self._rnaseq_log_expression_properties(phenotype),
+        )
+
+    def _get_rnaseq_log_expression_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="rnaseq log expression phenotype",
+                    node_label="rnaseq log expression phenotype",
+                    properties=self._rnaseq_log_expression_properties(phenotype),
+                )
+            )
+        return nodes
+
+    @staticmethod
+    def _transcript_boundary_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``TranscriptBoundaryPhenotype`` (experiment or reference).
+
+        The calls serialize to one JSON string, the multi-valued phenotype convention:
+        a list of ``[gene, chromosome, start, end, strand, five_prime_end,
+        three_prime_end, five_prime_utr_length, three_prime_utr_length,
+        five_prime_utr_flag]`` rows in release order, whose column names are the
+        ``TranscriptBoundaryCall`` fields; an end, a length or a flag the release does
+        not print is ``null`` in its column. ``genome_build`` rides beside it as the
+        JSON of the shared ``ReleasedGenomeBuild``, because a coordinate means nothing
+        without the build the release names, and ``call_ref`` as the JSON of the
+        ``ArtifactRef`` pinning the released table. A reference map, which does not
+        exist, has neither a call string nor a table.
+        """
+        calls = phenotype.boundaries
+        call_ref = phenotype.call_ref
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "genome_build": phenotype.genome_build.model_dump_json(),
+            "boundaries": (
+                json.dumps(
+                    [
+                        [
+                            call.gene,
+                            call.chromosome,
+                            call.start,
+                            call.end,
+                            call.strand,
+                            call.five_prime_end,
+                            call.three_prime_end,
+                            call.five_prime_utr_length,
+                            call.three_prime_utr_length,
+                            call.five_prime_utr_flag,
+                        ]
+                        for call in calls
+                    ]
+                )
+                if calls is not None
+                else None
+            ),
+            "call_ref": call_ref.model_dump_json() if call_ref is not None else None,
+        }
+
+    @data_chunker
+    def _transcript_boundary_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="transcript boundary phenotype",
+            properties=self._transcript_boundary_properties(phenotype),
+        )
+
+    def _get_transcript_boundary_phenotype_reference_nodes(self) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="transcript boundary phenotype",
+                    node_label="transcript boundary phenotype",
+                    properties=self._transcript_boundary_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end Nagalakshmi 2008 ---------------------------------------------------- #
 
     def _get_dataset_nodes(self) -> list[BioCypherNode]:
         nodes = [

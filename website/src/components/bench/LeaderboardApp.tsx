@@ -31,6 +31,8 @@ type RankedRow = LeaderboardRow & {
   testValue: number | null;
   /** The test value of every metric of the task, for the selected target. */
   testValues: Partial<Record<MetricName, number | null>>;
+  /** The validation value of every metric of the task, for the selected target. */
+  valValues: Partial<Record<MetricName, number | null>>;
 };
 
 type SortKey =
@@ -65,6 +67,9 @@ export function rankRows(
     testValue: metricValue(row.test, metric, target),
     testValues: Object.fromEntries(
       metrics.map((m) => [m.key, metricValue(row.test, m.key, target)]),
+    ) as Partial<Record<MetricName, number | null>>,
+    valValues: Object.fromEntries(
+      metrics.map((m) => [m.key, metricValue(row.val, m.key, target)]),
     ) as Partial<Record<MetricName, number | null>>,
   }));
   withValues.sort((a, b) => {
@@ -138,32 +143,39 @@ function userHref(userId: string): string {
 
 type PlottedRow = RankedRow & {valValue: number; testValue: number};
 
+/** A row with its validation and test value of one metric. */
+type MetricPoint = {row: RankedRow; val: number; test: number};
+
 function hoverData(rows: RankedRow[]): string[][] {
   return rows.map((r) => [r.method_name, r.display_name, fmtDate(r.submitted_at)]);
 }
 
 /**
- * Validation against test, one point per submission, with the y = x line. Kind and
- * status each use two channels: submissions are filled orange and baselines open
- * gray; provisional is a circle and verified a diamond.
+ * Validation against test for one metric, one point per submission, with the y = x
+ * line. Shape says who (circle = submission, diamond = baseline) and fill says status
+ * (open = provisional, filled = verified); the card above the charts carries that key,
+ * so the small chart has no legend of its own.
  */
 export function ValTestScatter({
   rows,
-  metricLabel,
+  metric,
   theme,
 }: {
   rows: RankedRow[];
-  metricLabel: string;
+  metric: MetricInfo;
   theme: PlotTheme;
 }): ReactNode {
-  const plotted = rows.filter(
-    (r): r is PlottedRow => r.valValue !== null && r.testValue !== null,
-  );
+  const metricLabel = metric.label;
+  const plotted: MetricPoint[] = rows.flatMap((row) => {
+    const val = row.valValues[metric.key] ?? null;
+    const test = row.testValues[metric.key] ?? null;
+    return val === null || test === null ? [] : [{row, val, test}];
+  });
   if (plotted.length === 0) {
     return <p className={styles.muted}>No submissions to plot.</p>;
   }
 
-  const values = plotted.flatMap((r) => [r.valValue, r.testValue]);
+  const values = plotted.flatMap((p) => [p.val, p.test]);
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const pad = (hi - lo || Math.abs(hi) || 1) * 0.08;
@@ -191,7 +203,7 @@ export function ValTestScatter({
   ];
   for (const group of groups) {
     const members = plotted.filter(
-      (r) => r.is_baseline === group.baseline && r.status === group.status,
+      (p) => p.row.is_baseline === group.baseline && p.row.status === group.status,
     );
     if (members.length === 0) {
       continue;
@@ -200,12 +212,12 @@ export function ValTestScatter({
       type: 'scatter',
       mode: 'markers',
       name: group.name,
-      x: members.map((r) => r.valValue),
-      y: members.map((r) => r.testValue),
-      customdata: hoverData(members),
+      x: members.map((p) => p.val),
+      y: members.map((p) => p.test),
+      customdata: hoverData(members.map((p) => p.row)),
       marker: {
         symbol: group.symbol,
-        size: 11,
+        size: 9,
         color: group.baseline ? theme.neutral : SERIES_COLORS[0],
         line: {
           color: group.baseline ? theme.neutral : theme.surface,
@@ -221,13 +233,16 @@ export function ValTestScatter({
   const base = baseLayout(theme);
   const layout: Partial<Layout> = {
     ...base,
-    xaxis: {...base.xaxis, range, title: {text: `Validation ${metricLabel}`}},
-    yaxis: {...base.yaxis, range, title: {text: `Test ${metricLabel}`}},
+    showlegend: false,
+    margin: {l: 48, r: 10, t: 6, b: 40},
+    xaxis: {...base.xaxis, range, nticks: 5, title: {text: 'Validation', standoff: 4}},
+    yaxis: {...base.yaxis, range, nticks: 5, title: {text: 'Test', standoff: 4}},
   };
   return (
     <Plot
       data={data}
       layout={layout}
+      height={250}
       ariaLabel={`Scatter of validation against test ${metricLabel}, one point per submission`}
     />
   );
@@ -342,12 +357,10 @@ export function BestOverTime({
  */
 export function TestMetricCharts({
   rows,
-  metric,
   metrics,
   theme,
 }: {
   rows: RankedRow[];
-  metric: MetricName;
   metrics: readonly MetricInfo[];
   theme: PlotTheme;
 }): ReactNode {
@@ -396,10 +409,7 @@ export function TestMetricCharts({
         };
         return (
           <div key={m.key} className={styles.metricChart}>
-            <p className={styles.metricChartTitle}>
-              {m.label}
-              {m.key === metric ? ' (ranking metric)' : ''}
-            </p>
+            <p className={styles.metricChartTitle}>{m.label}</p>
             <p className={styles.chartNote}>{m.higherIsBetter ? 'Higher' : 'Lower'} is better</p>
             <Plot
               data={data}
@@ -759,9 +769,9 @@ function Board({
         return (
           <>
             <p className={styles.chartNote}>
-              Ranked by test {metricLabel}; the Rank by selector changes it
-              and the charts. Every test metric is shown, with the best value of each in
-              bold. Select a column heading to sort by it.
+              Ranked by test {metricLabel}; the Rank by selector changes it. Every
+              test metric is shown, with the best value of each in bold. Select a column
+              heading to sort by it.
             </p>
             <BoardTable rows={ranked} metric={metric} metrics={metrics} />
             <div className={clsx(styles.chart, styles.chartWide)}>
@@ -771,29 +781,36 @@ function Board({
                 the table (rank 1 at the top). Circles are submissions and diamonds are
                 baselines; a filled marker is verified. Hover a point for the method.
               </p>
-              <TestMetricCharts rows={ranked} metric={metric} metrics={metrics} theme={theme} />
+              <TestMetricCharts rows={ranked} metrics={metrics} theme={theme} />
             </div>
-            <div className={styles.charts}>
-              <div className={styles.chart}>
-                <p className={styles.chartTitle}>Validation against test</p>
-                <p className={styles.chartNote}>
-                  One point per submission. Points above the dotted line score higher on test
-                  than on validation.
-                </p>
-                <ValTestScatter rows={ranked} metricLabel={metricLabel} theme={theme} />
+            <div className={clsx(styles.chart, styles.chartWide)}>
+              <p className={styles.chartTitle}>Validation against test, every metric</p>
+              <p className={styles.chartNote}>
+                One point per submission in each chart, its validation score across and
+                its test score up, with the dotted line where the two are equal. Circles
+                are submissions and diamonds are baselines; a filled marker is verified.
+              </p>
+              <div className={styles.metricCharts}>
+                {metrics.map((m) => (
+                  <div key={m.key} className={styles.metricChart}>
+                    <p className={styles.metricChartTitle}>{m.label}</p>
+                    <ValTestScatter rows={ranked} metric={m} theme={theme} />
+                  </div>
+                ))}
               </div>
-              <div className={styles.chart}>
-                <p className={styles.chartTitle}>Best test {metricLabel} over time</p>
-                <p className={styles.chartNote}>
-                  Running best among non-baseline submissions; a marker shows each new best.
-                </p>
-                <BestOverTime
-                  rows={ranked}
-                  metric={metric}
-                  metricLabel={metricLabel}
-                  theme={theme}
-                />
-              </div>
+            </div>
+            <div className={clsx(styles.chart, styles.chartWide)}>
+              <p className={styles.chartTitle}>Best test {metricLabel} over time</p>
+              <p className={styles.chartNote}>
+                Running best among non-baseline submissions; a marker shows each new best.
+                The Rank by selector chooses the metric.
+              </p>
+              <BestOverTime
+                rows={ranked}
+                metric={metric}
+                metricLabel={metricLabel}
+                theme={theme}
+              />
             </div>
           </>
         );

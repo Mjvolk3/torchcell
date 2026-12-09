@@ -226,8 +226,10 @@ RUN_ALL_ORDER = [
     "run_pooled_barcode_mpra",
     # Handfield 2013: the per-object morphology family.
     "run_object_morphology",
-    # #1292: the single-cell normalized-expression family, called last in run_all.
+    # #1292: the single-cell normalized-expression family.
     "run_single_cell_normalized_expression",
+    # Nagalakshmi 2008: the transcript-boundary family.
+    "run_transcript_boundary",
 ]
 
 
@@ -2833,6 +2835,7 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "mrna_fraction_balakrishnan2022": 28,
         "putida_precise321_lim2022": 321,
         "ribosome_footprint_weinberg2016": 1,
+        "rnaseq_log_expression_nagalakshmi2008": 1,
         "rnaseq_rpkm_weinberg2016": 4,
         "segregant_rnaseq_albert2018": 1012,
     }
@@ -2854,6 +2857,8 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "mrna_fraction_balakrishnan2022",
         "putida_precise321_lim2022",
         "ribosome_footprint_weinberg2016",
+        # Nagalakshmi 2008: one record of the unperturbed strain, no strain id.
+        "rnaseq_log_expression_nagalakshmi2008",
         "rnaseq_rpkm_weinberg2016",
     }
     # #1171: the PRECISE-1K arms name each library by the release's sample_id, and
@@ -3153,6 +3158,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.POOLED_BARCODE_MPRA_DATASETS,
         runners.OBJECT_MORPHOLOGY_DATASETS,
         runners.SINGLE_CELL_NORMALIZED_EXPRESSION_DATASETS,
+        runners.TRANSCRIPT_BOUNDARY_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -3166,7 +3172,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # VISUAL_SCORE_DATASETS
         + 18  # METABOLITE_DATASETS
         + 26  # PROTEIN_DATASETS
-        + 12  # RNASEQ_DATASETS
+        + 13  # RNASEQ_DATASETS
         + 56  # ENVIRONMENT_RESPONSE_DATASETS
         + 11  # FITNESS_DATASETS
         + 3  # SEGREGANT_GROWTH_DATASETS
@@ -3194,6 +3200,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # POOLED_BARCODE_MPRA_DATASETS
         + 1  # SINGLE_CELL_NORMALIZED_EXPRESSION_DATASETS
         + 1  # SPLITSEQ_EXPRESSION_DATASETS
+        + 1  # TRANSCRIPT_BOUNDARY_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

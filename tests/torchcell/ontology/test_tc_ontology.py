@@ -143,7 +143,7 @@ def _lines(out: str) -> list[str]:
 def test_real_schema_compact_table(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The committed ``torchcell_schema_config.yaml``: 64 nodes (60 under six Biolink
+    """The committed ``torchcell_schema_config.yaml``: 66 nodes (62 under six Biolink
     parents and one torchcell parent, 4 auto-mapped by name), 15 edges under six
     relations, 13 concepts in all. The ontology unification (G, 2026-10-15) retired
     ``bacterial perturbation`` and ``bacterial sequence variant perturbation``, put
@@ -173,7 +173,8 @@ def test_real_schema_compact_table(
     and #1292's single cell normalized expression phenotype (Nadal-Ribelles 2019),
     and Brettner 2024's splitseq expression phenotype, the split-pool sibling of the
     two droplet leaves, and #1608's single channel microarray expression phenotype
-    (Causton 2001).
+    (Causton 2001), and Nagalakshmi 2008's rnaseq log expression phenotype and
+    transcript boundary phenotype.
     ``phage perturbation`` adds the SIXTH parent, ``biotic exposure``: Biolink defines
     ``environmental exposure`` as abiotic, and the two are siblings under
     ``exposure event``, so a phage node carries neither the other's label.
@@ -219,8 +220,9 @@ def test_real_schema_compact_table(
         "phenotype, protein fragment complementation phenotype, protein synthesis rate "
         "phenotype, protein turnover phenotype, pseudobulk expression phenotype, "
         "ribosome footprint phenotype, rnaseq expression "
-        "phenotype, rnaseq rpkm expression phenotype, single cell expression phenotype, single cell normalized expression phenotype, single channel microarray expression phenotype, specific productivity phenotype, splitseq expression phenotype, subcellular localization phenotype, synthetic lethality phenotype, "
-        "synthetic rescue phenotype, visual score phenotype",
+        "phenotype, rnaseq log expression phenotype, rnaseq rpkm expression phenotype, single cell expression phenotype, single cell normalized expression phenotype, single channel microarray expression phenotype, specific productivity phenotype, splitseq expression phenotype, subcellular localization phenotype, synthetic lethality phenotype, "
+        "synthetic rescue phenotype, transcript boundary phenotype, "
+        "visual score phenotype",
         f"{'✓ auto-mapped':25} → dataset, genome, genotype, publication",
         f"{'coexists with':25} → experiment reference of",
         "genetically associated with → perturbation member of",
@@ -232,7 +234,7 @@ def test_real_schema_compact_table(
         f"{'participates in':25} → environment member of, genome member of, "
         "genotype member of, phenotype member of",
     ]
-    assert "Nodes:    60/64 explicit + 4 auto-mapped = 64/64 total" in lines
+    assert "Nodes:    62/66 explicit + 4 auto-mapped = 66/66 total" in lines
     assert "Edges:    15/15 mapped to 6 Biolink concepts" in lines
     assert "Total:    13 unique Biolink concepts used" in lines
     assert "✓ 4 nodes auto-mapped by name matching" in lines
@@ -243,7 +245,7 @@ def test_compact_headers_count_the_schema(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The compact headers print ``len(nodes)`` and ``len(edges)`` (issue #532; they were
-    the literals 16 and 11): the committed schema has 64 nodes (``interned constant``
+    the literals 16 and 11): the committed schema has 66 nodes (``interned constant``
     joined in tcdb-002, then the four bacterial-program classes, ``phage
     perturbation``, ``promoter activity phenotype``, ``bacterial sequence
     variant perturbation``, ``bacterial morphology phenotype``, for #770
@@ -265,7 +267,8 @@ def test_compact_headers_count_the_schema(
     ``ribosome footprint phenotype`` and ``rnaseq rpkm expression phenotype``, then Urbonaite 2021's ``dropseq
     expression phenotype``, then #1427's ``pooled barcode mpra phenotype``, then #1292's ``single cell normalized
     expression phenotype``, then Brettner 2024's ``splitseq expression phenotype``, then #1608's
-    ``single channel microarray expression phenotype``) and 15
+    ``single channel microarray expression phenotype``, then Nagalakshmi 2008's ``rnaseq
+    log expression phenotype`` and ``transcript boundary phenotype``) and 15
     edges (the last ``perturbation of genome``), the
     small test schema 3 nodes and 2 edges (its stray string entry is neither).
     """
@@ -274,7 +277,7 @@ def test_compact_headers_count_the_schema(
 
     small = tmp_path / "schema.yaml"
     small.write_text(yaml.safe_dump(SCHEMA))
-    for path, n_nodes, n_edges in ((REAL_SCHEMA, 64, 15), (small, 3, 2)):
+    for path, n_nodes, n_edges in ((REAL_SCHEMA, 66, 15), (small, 3, 2)):
         print_schema_mappings(str(path), compact=True)
         lines = _lines(capsys.readouterr().out)
         assert f"📦 NODES ({n_nodes} total)" in lines

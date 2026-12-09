@@ -228,6 +228,12 @@ from .nadal_ribelles2019 import (
 from .nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset as NadalRibellesPerturbSeq2025Dataset,
 )
+from .nagalakshmi2008 import (
+    RnaSeqLogExpressionNagalakshmi2008Dataset as RnaSeqLogExpressionNagalakshmi2008Dataset,
+)
+from .nagalakshmi2008 import (
+    TranscriptBoundaryNagalakshmi2008Dataset as TranscriptBoundaryNagalakshmi2008Dataset,
+)
 from .nguessan2025 import Nguessan2025Dataset as Nguessan2025Dataset
 from .nguyenba2022 import (
     SegregantFitnessNguyenBa2022Dataset as SegregantFitnessNguyenBa2022Dataset,
@@ -589,6 +595,11 @@ mukherjee_datasets = [
 
 mulleder2012_datasets = ["AuxotrophyGrowthRateMulleder2012Dataset"]
 
+nagalakshmi2008_datasets = [
+    "RnaSeqLogExpressionNagalakshmi2008Dataset",
+    "TranscriptBoundaryNagalakshmi2008Dataset",
+]
+
 nguyenba2022_datasets = ["SegregantFitnessNguyenBa2022Dataset"]
 
 pereira2014_datasets = ["EnvChemgenPereira2014Dataset"]
@@ -731,6 +742,7 @@ __all__ = (
     + momen_roknabadi_datasets
     + mukherjee_datasets
     + mulleder2012_datasets
+    + nagalakshmi2008_datasets
     + nguyenba2022_datasets
     + pereira2014_datasets
     + renganaath2020_datasets

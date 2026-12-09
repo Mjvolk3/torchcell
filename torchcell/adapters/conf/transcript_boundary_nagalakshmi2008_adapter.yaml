@@ -1,0 +1,60 @@
+# torchcell/adapters/conf/transcript_boundary_nagalakshmi2008_adapter.yaml
+# [[torchcell.adapters.conf.transcript_boundary_nagalakshmi2008_adapter.yaml]]
+# https://github.com/Mjvolk3/torchcell/tree/main/torchcell/adapters/conf/transcript_boundary_nagalakshmi2008_adapter.yaml
+# Test file: tests/torchcell/adapters/test_nagalakshmi2008_boundary_adapter.py
+#
+# Nagalakshmi 2008 transcript ends (Table S4): 1 TranscriptBoundaryExperiment record,
+# the called 5' and 3' transcript ends of 5,238 ORFs in BY4741 grown in liquid YPAD at
+# 30 C. The genotype is the unperturbed strain (0 perturbations), so neither
+# `perturbation` nor `perturbation to genotype` is enabled, and the environment carries
+# no perturbation, so the environment-perturbation pair is off too. The phenotype node
+# carries the calls as a JSON string of [gene, chromosome, start, end, strand,
+# five_prime_end, three_prime_end, five_prime_utr_length, three_prime_utr_length,
+# five_prime_utr_flag] rows in release order, beside the released genome build and the
+# pinned table; the reference phenotype is a typed gap and carries no calls.
+
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "transcript boundary phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "transcript boundary phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

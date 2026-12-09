@@ -127,6 +127,8 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.SingleCellNormalizedExpressionPhenotype: (
         "single cell normalized expression phenotype"
     ),
+    s.RNASeqLogExpressionPhenotype: "rnaseq log expression phenotype",
+    s.TranscriptBoundaryPhenotype: "transcript boundary phenotype",
 }
 
 PHENOTYPE_CHUNKED = "<phenotype> (chunked)"

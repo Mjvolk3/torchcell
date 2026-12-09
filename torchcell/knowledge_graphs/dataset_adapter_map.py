@@ -266,6 +266,7 @@ from torchcell.adapters import (
     RnaseqDong2021Adapter,
     RnaseqGuzman2018Adapter,
     RnaseqLamoureux2023Adapter,
+    RnaSeqLogExpressionNagalakshmi2008Adapter,
     RnaseqPublicK12Lamoureux2023Adapter,
     RnaSeqRpkmWeinberg2016Adapter,
     ScmdOhnuki2018Adapter,
@@ -303,6 +304,7 @@ from torchcell.adapters import (
     TmiKuzmin2018Adapter,
     TmiKuzmin2020Adapter,
     ToleranceFactorKuroda2019Adapter,
+    TranscriptBoundaryNagalakshmi2008Adapter,
     TranscriptionFactorKnockoutChoe2019Adapter,
     TrnaFitnessDomingo2018Adapter,
     UntargetedMetabolomeTengolics2024Adapter,
@@ -704,6 +706,10 @@ from torchcell.datasets.scerevisiae.nadal_ribelles2019 import (
 from torchcell.datasets.scerevisiae.nadal_ribelles2025 import (
     NadalRibellesPerturbSeq2025Dataset,
 )
+from torchcell.datasets.scerevisiae.nagalakshmi2008 import (
+    RnaSeqLogExpressionNagalakshmi2008Dataset,
+    TranscriptBoundaryNagalakshmi2008Dataset,
+)
 from torchcell.datasets.scerevisiae.nguessan2025 import Nguessan2025Dataset
 from torchcell.datasets.scerevisiae.nguyenba2022 import (
     SegregantFitnessNguyenBa2022Dataset,
@@ -972,6 +978,7 @@ dataset_adapter_map: dict[type, type] = {
     ProteomeXia2022Dataset: ProteomeXia2022Adapter,
     ProteomeYu2021Dataset: ProteomeYu2021Adapter,
     RibosomeFootprintWeinberg2016Dataset: RibosomeFootprintWeinberg2016Adapter,
+    RnaSeqLogExpressionNagalakshmi2008Dataset: RnaSeqLogExpressionNagalakshmi2008Adapter,
     RnaSeqRpkmWeinberg2016Dataset: RnaSeqRpkmWeinberg2016Adapter,
     RnaiToleranceCrook2016Dataset: RnaiToleranceCrook2016Adapter,
     # Dong 2021: RNA-seq of the four MAGIC SAM-biosensor strains, one per library
@@ -995,6 +1002,7 @@ dataset_adapter_map: dict[type, type] = {
     TagFitnessDeutschbauer2005Dataset: TagFitnessDeutschbauer2005Adapter,
     TcaMetaboliteTengolics2024Dataset: TcaMetaboliteTengolics2024Adapter,
     ToleranceFactorKuroda2019Dataset: ToleranceFactorKuroda2019Adapter,
+    TranscriptBoundaryNagalakshmi2008Dataset: TranscriptBoundaryNagalakshmi2008Adapter,
     TrnaFitnessDomingo2018Dataset: TrnaFitnessDomingo2018Adapter,
     UntargetedMetabolomeTengolics2024Dataset: UntargetedMetabolomeTengolics2024Adapter,
     # Bacteria (plan.bacteria-ontology-genome step 9): E. coli, then P. putida.

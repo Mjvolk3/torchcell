@@ -686,6 +686,103 @@ def test_a_slice_build_stores_the_transcript_ends_as_one_record(
     assert ledger["rows_without_boundary"] == 4
 
 
+#: The zip's pinned digest, read before any test patches the module's pins.
+_REAL_ZIP_SHA256 = n.ZIP_SHA256
+#: What the ten-row slice holds, for the gates ``verify_build`` runs on a slice store.
+_SLICE_TABLE = "si/si2.zip::TableS4.xls"
+_SLICE_ENDS = {
+    "five_prime_end": 5,
+    "three_prime_end": 5,
+    "five_prime_utr_length": 3,
+    "three_prime_utr_length": 5,
+    "five_prime_utr_flag": 2,
+}
+
+
+def test_verify_build_gates_the_level_store_with_the_rnaseq_family(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The level store is an ``RNASEQ_DATASETS`` entry: six record rules and L4."""
+    from torchcell.verification import runners
+
+    _stage_slice(tmp_path, monkeypatch, manifest_digest=None)
+    root = tmp_path / "data/torchcell/rnaseq_log_expression_nagalakshmi2008"
+    n.RnaSeqLogExpressionNagalakshmi2008Dataset(root=str(root))
+    genes = set(n.transcription_levels(_rows()))
+    monkeypatch.setattr(runners, "_sgd_gene_set", lambda data_root: genes)
+    spec = runners.RNASEQ_DATASETS["rnaseq_log_expression_nagalakshmi2008"]
+    assert (spec["expected_count"], spec["replicate_aware"]) == (1, True)
+    assert spec["provenance"].citation_key == n.CITATION_KEY
+    assert spec["provenance"].sha256 == _REAL_ZIP_SHA256
+    report = n.verify_build(str(root))
+    assert report.passed is True
+    assert [r.name for r in report.results] == [
+        "structural",
+        "count",
+        "replicate_groups",
+        "log2_value_fidelity",
+        "measurement_type_consistent",
+        "reference_finite",
+        "gene_containment_sgd",
+    ]
+    fidelity = next(r for r in report.results if r.name == "log2_value_fidelity")
+    assert fidelity.details["n_values"] == N_SLICE_LEVELS
+
+
+def test_verify_build_gates_the_boundary_store_against_the_released_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The boundary store is re-read from its own raw zip and compared row by row."""
+    from torchcell.verification import runners
+
+    _stage_slice(tmp_path, monkeypatch, manifest_digest=None)
+    name = "transcript_boundary_nagalakshmi2008"
+    root = tmp_path / "data/torchcell" / name
+    n.TranscriptBoundaryNagalakshmi2008Dataset(root=str(root))
+    spec = runners.TRANSCRIPT_BOUNDARY_DATASETS[name]
+    assert spec["expected_count"] == 1
+    assert spec["expected_calls"] == {_SLICE_TABLE: n.N_BOUNDARY_ROWS}
+    assert spec["expected_ends"][_SLICE_TABLE] == {
+        "five_prime_end": n.N_FIVE_PRIME_ENDS,
+        "three_prime_end": n.N_THREE_PRIME_ENDS,
+        "five_prime_utr_length": n.N_FIVE_PRIME_ENDS - n.N_FIVE_PRIME_FLAGS,
+        "three_prime_utr_length": n.N_THREE_PRIME_ENDS,
+        "five_prime_utr_flag": n.N_FIVE_PRIME_FLAGS,
+    }
+    assert spec["inside_flags"] == (_FLAG,)
+    assert str(spec["paper_three_prime_genes"]) in n.THREE_PRIME_COUNT_QUOTE
+    assert spec["provenance"].sha256 == _REAL_ZIP_SHA256
+    # The full table's pins refuse the slice: the counts and the paper's count differ.
+    refused = n.verify_build(str(root), data_root=str(tmp_path))
+    assert [r.name for r in refused.results if not r.passed] == [
+        "call_count",
+        "end_counts",
+        "paper_three_prime_gene_count",
+    ]
+    monkeypatch.setitem(spec, "expected_calls", {_SLICE_TABLE: N_SLICE_CALLS})
+    monkeypatch.setitem(spec, "expected_ends", {_SLICE_TABLE: _SLICE_ENDS})
+    monkeypatch.setitem(spec, "paper_three_prime_genes", 5)
+    report = n.verify_build(str(root), data_root=str(tmp_path))
+    assert report.passed is True
+    assert report.dataset_name == "TranscriptBoundaryNagalakshmi2008Dataset"
+    released = next(r for r in report.results if r.name == "released_calls")
+    assert released.details["n_compared"] == N_SLICE_CALLS
+    flags = next(
+        r
+        for r in report.results
+        if r.name == "flagged_five_prime_ends_lie_inside_the_released_orf"
+    )
+    assert flags.details["flags"] == {_FLAG: 2}
+    # The family runner reads the same store under the data root and writes its report.
+    assert runners.run_transcript_boundary(str(tmp_path)) is True
+    assert (root / "preprocess" / "verification_report.json").is_file()
+
+
+def test_verify_build_refuses_a_root_that_is_neither_store(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="is not a Nagalakshmi 2008 store"):
+        n.verify_build(str(tmp_path / "data/torchcell/other_store"), data_root="x")
+
+
 def test_main_builds_both_stores_under_the_data_root(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -527,7 +527,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 62 and 110 since #1292's `single cell normalized expression phenotype` (Nadal-Ribelles 2019) joined.
     # 63 and 112 since Brettner 2024's `splitseq expression phenotype` joined.
     # 64 and 114 since #1608's `single channel microarray expression phenotype` joined.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (64, 15, 114)
+    # 66 and 118 since Nagalakshmi 2008's `rnaseq log expression phenotype` and
+    # `transcript boundary phenotype` joined.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (66, 15, 118)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -555,7 +557,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 265 = 261 + 4 for #1292's `single cell normalized expression phenotype`.
     # 269 = 265 + 4 for Brettner 2024's splitseq expression phenotype.
     # 273 = 269 + 4 for #1608's single channel microarray expression phenotype.
-    assert len(lines) == 273
+    # 281 = 273 + 8 for Nagalakshmi 2008's `rnaseq log expression phenotype` and
+    # `transcript boundary phenotype`.
+    assert len(lines) == 281
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [

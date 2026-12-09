@@ -1734,7 +1734,9 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # #1292's single cell normalized expression phenotype (Nadal-Ribelles 2019)
     # follows it.
     # Brettner 2024's splitseq expression phenotype is appended after it.
-    assert sources[-27:] == [
+    # Nagalakshmi 2008's rnaseq log expression phenotype and transcript boundary
+    # phenotype are appended after them.
+    assert sources[-29:] == [
         "product titer phenotype",
         "specific productivity phenotype",
         "protein turnover phenotype",
@@ -1762,6 +1764,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "subcellular localization phenotype",
         "single cell normalized expression phenotype",
         "splitseq expression phenotype",
+        "rnaseq log expression phenotype",
+        "transcript boundary phenotype",
     ]
 
 

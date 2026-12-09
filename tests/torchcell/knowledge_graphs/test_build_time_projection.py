@@ -790,6 +790,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # gasch2000
         + 1  # handfield2013
         + 4  # kochanowski2017
+        + 2  # nagalakshmi2008
         + 1  # spellman1998
     )
     served = {d.__name__ for d in dataset_adapter_map}
@@ -924,12 +925,14 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "MicroarrayRatioGasch2000Dataset",
         "MicroarrayRatioSpellman1998Dataset",
         "ObjectFeaturesHandfield2013Dataset",
+        "RnaSeqLogExpressionNagalakshmi2008Dataset",
         "SegregantRNASeqAlbert2018Dataset",
         "SingleCellExpressionNadalRibelles2019Dataset",
         "SingleChannelMicroarrayCauston2001Dataset",
         "SynthRescueSharifpoor2012Dataset",
         "TfDeletionPseudobulkJackson2020Dataset",
         "ToleranceFactorKuroda2019Dataset",
+        "TranscriptBoundaryNagalakshmi2008Dataset",
         "TrnaFitnessDomingo2018Dataset",
         "UntargetedMetabolomeTengolics2024Dataset",
     }

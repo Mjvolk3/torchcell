@@ -131,3 +131,7 @@ Eleven ids for yeast hosts whose public assembly is released with an annotation,
 - Yue 2017 author page, eight members each: `SCEREVISIAE_DBVPG6765_YUE2017`, `SCEREVISIAE_Y12_YUE2017`, `SCEREVISIAE_SK1_YUE2017` (`scerevisiae_<strain>_yue2017`). These carry `citation_key = yueContrastingEvolutionaryGenome2017` and no NCBI accession.
 
 `verify_assembly_set` returned every member for all eleven on 2026-12-08. No genome class reads them and the ids are in no schema vocabulary (`schema.py` untouched), so `test_schema.py`'s registry-equals-vocabulary check excludes the eleven by name with the reason, as it does `PKUDRIAVZEVII_SD108` and `ECOLI_B_BL21_DE3`. `test_registry.py` pins each id to its literal and runs a resolve, verify and corrupted-copy case per set on a tmp tier.
+
+## 2026.12.08 - The 2026-12-07 and 2026-12-08 deposits are read by genome classes
+
+No constant changes. The comments on `ECOLI_B_BL21_DE3` and on the eleven yeast ids now name their readers: `EcoliBBL21DE3Genome` ([[torchcell.sequence.genome.ecoli.bl21de3]]), the seven classes bound by `ncbi_yeast_classes` ([[torchcell.sequence.genome.scerevisiae.ncbi]]) and the seven bound by `gff3_fasta_classes` over Y55 and the Yue 2017 sets ([[torchcell.sequence.genome.scerevisiae.gff3_fasta]]). The ids stay outside the schema's `AssemblySet`, as `PKUDRIAVZEVII_SD108` does: a vocabulary member is owed by the first loader that writes records against a set.

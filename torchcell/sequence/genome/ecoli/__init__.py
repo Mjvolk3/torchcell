@@ -1,5 +1,8 @@
-"""E. coli genome implementations (K-12 MG1655, BW25113 and W3110, B REL606)."""
+"""E. coli genome implementations (K-12 MG1655, BW25113 and W3110, B REL606 and
+BL21(DE3)).
+"""
 
+from .bl21de3 import BL21_DE3_ASSEMBLY, EcoliBBL21DE3Gene, EcoliBBL21DE3Genome
 from .k12 import (
     BW25113_ASSEMBLY,
     MG1655_ASSEMBLY,
@@ -16,6 +19,7 @@ from .rel606 import REL606_ASSEMBLY, EcoliBREL606Gene, EcoliBREL606Genome
 from .w3110 import W3110_ASSEMBLY, EcoliK12W3110Gene, EcoliK12W3110Genome
 
 __all__ = [
+    "BL21_DE3_ASSEMBLY",
     "BW25113_ASSEMBLY",
     "MG1655_ASSEMBLY",
     "REL606_ASSEMBLY",
@@ -23,6 +27,8 @@ __all__ = [
     "DerivedGoAnnotation",
     "EckCrosswalk",
     "EckPair",
+    "EcoliBBL21DE3Gene",
+    "EcoliBBL21DE3Genome",
     "EcoliBREL606Gene",
     "EcoliBREL606Genome",
     "EcoliK12BW25113Genome",

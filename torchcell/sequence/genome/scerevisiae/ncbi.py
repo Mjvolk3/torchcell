@@ -33,7 +33,7 @@ from __future__ import annotations
 import os.path as osp
 import re
 from types import MappingProxyType
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Final, cast
 
 from attrs import define, field
 from pydantic import BaseModel, ConfigDict, Field
@@ -56,6 +56,13 @@ from torchcell.sequence.genome.base import (
 from torchcell.sequence.genome.registry import (
     GO_RELEASE_20260805,
     SCEREVISIAE_CENPK113_7D,
+    SCEREVISIAE_YJM320,
+    SCEREVISIAE_YJM326,
+    SCEREVISIAE_YJM428,
+    SCEREVISIAE_YJM470,
+    SCEREVISIAE_YJM789,
+    SCEREVISIAE_YJM981,
+    SCEREVISIAE_YJM1133,
     resolve,
 )
 
@@ -108,6 +115,16 @@ class NcbiYeastAssembly(BaseModel):
     notes: str
 
     @property
+    def accession(self) -> str:
+        """The GenBank assembly accession, the ``GCA_`` head of ``genbank_assembly``."""
+        return "_".join(self.genbank_assembly.split("_")[:2])
+
+    @property
+    def assembly_name(self) -> str:
+        """NCBI's assembly name, what follows the accession in ``genbank_assembly``."""
+        return self.genbank_assembly.removeprefix(self.accession + "_")
+
+    @property
     def genbank_member(self) -> str:
         """The GenBank flat file, the primary ingest."""
         return f"{self.genbank_assembly}_genomic.gbff.gz"
@@ -133,34 +150,102 @@ class NcbiYeastAssembly(BaseModel):
         return f"{self.genbank_assembly}_assembly_report.txt"
 
 
+#: Scaffold keys start past this offset, so the key of an unplaced scaffold is never
+#: read as a chromosome number (1-16), the mitochondrion (0) or the 2-micron plasmid (17).
+SCAFFOLD_KEY_OFFSET: Final = 1000
+
+#: The "Assigned-Molecule" names NCBI assembly reports of S. cerevisiae use, to the
+#: chromosome key. Each spelling was read off a deposited report: Roman numerals
+#: (CEN.PK113-7D, the Duke YJM strains), arabic numbers (Y55, YJM789), ``MT`` and ``MIT``
+#: for the mitochondrion (Y55 writes ``MIT``), ``p2uM`` and ``2 micron`` for the plasmid
+#: (the Duke strains write ``2 micron``).
+_MOLECULE_KEYS: Final = MappingProxyType(
+    {
+        **_ROMAN,
+        **{str(n): n for n in range(1, 17)},
+        "MT": MITOCHONDRION,
+        "MIT": MITOCHONDRION,
+        "p2uM": PLASMID_2MICRON,
+        "2 micron": PLASMID_2MICRON,
+    }
+)
+_ASSEMBLED_MOLECULE: Final = "assembled-molecule"
+_UNLOCALIZED_SCAFFOLD: Final = "unlocalized-scaffold"
+
+
+def _report_rows(path: str) -> list[list[str]]:
+    """The table rows of an NCBI assembly report (comment and blank lines dropped)."""
+    with open(path) as handle:
+        rows = [
+            line.rstrip("\n").split("\t")
+            for line in handle
+            if line.strip() and not line.startswith("#")
+        ]
+    if not rows:
+        raise ValueError(f"{osp.basename(path)} lists no replicon")
+    return rows
+
+
 def read_assembly_report(path: str) -> dict[str, int]:
     """The replicon table of an NCBI assembly report: GenBank accession to chromosome key.
 
-    Roman-numbered chromosomes take their own number, ``MT`` the mitochondrion's 0 and
-    ``p2uM`` the 2-micron plasmid's 17. A molecule name outside those is refused rather
-    than given a key, because a wrong key silently moves a gene to another chromosome.
+    For an assembly whose every sequence is an assembled molecule. A chromosome takes
+    its own number, the mitochondrion 0 and the 2-micron plasmid 17
+    (:data:`_MOLECULE_KEYS`). A molecule name outside those is refused rather than given
+    a key, because a wrong key silently moves a gene to another chromosome, and so is a
+    row that is not an assembled molecule (a scaffold-level report is read by
+    :func:`read_scaffold_report`).
     """
     out: dict[str, int] = {}
-    with open(path) as handle:
-        for line in handle:
-            if line.startswith("#") or not line.strip():
-                continue
-            fields = line.rstrip("\n").split("\t")
-            molecule, accession = fields[2], fields[4]
-            if molecule in _ROMAN:
-                key = _ROMAN[molecule]
-            elif molecule == "MT":
-                key = MITOCHONDRION
-            elif molecule == "p2uM":
-                key = PLASMID_2MICRON
-            else:
-                raise ValueError(
-                    f"{osp.basename(path)}: molecule {molecule!r} has no chromosome key"
-                )
-            out[accession] = key
-    if not out:
-        raise ValueError(f"{osp.basename(path)} lists no replicon")
+    for fields in _report_rows(path):
+        role, molecule, accession = fields[1], fields[2], fields[4]
+        if role != _ASSEMBLED_MOLECULE:
+            raise ValueError(
+                f"{osp.basename(path)}: {accession} is a {role}, not an assembled "
+                "molecule"
+            )
+        if molecule not in _MOLECULE_KEYS:
+            raise ValueError(
+                f"{osp.basename(path)}: molecule {molecule!r} has no chromosome key"
+            )
+        out[accession] = _MOLECULE_KEYS[molecule]
     return out
+
+
+def read_scaffold_report(path: str) -> dict[str, int]:
+    """A scaffold-level NCBI assembly report: scaffold accession to the chromosome the
+    report assigns it to.
+
+    Every row must be an unlocalized scaffold: the chromosome is known and the position
+    on it is not, so the value is where the scaffold belongs and NOT a sequence key (two
+    scaffolds of one chromosome share it). A genome class keys such a set by scaffold
+    (:func:`scaffold_keys`) and this table is how a scaffold is placed on a chromosome.
+    """
+    out: dict[str, int] = {}
+    for fields in _report_rows(path):
+        role, molecule, accession = fields[1], fields[2], fields[4]
+        if role != _UNLOCALIZED_SCAFFOLD:
+            raise ValueError(
+                f"{osp.basename(path)}: {accession} is a {role}, not an unlocalized "
+                "scaffold"
+            )
+        if molecule not in _MOLECULE_KEYS:
+            raise ValueError(
+                f"{osp.basename(path)}: molecule {molecule!r} has no chromosome key"
+            )
+        out[accession] = _MOLECULE_KEYS[molecule]
+    return out
+
+
+def scaffold_keys(wgs_prefix: str, count: int) -> dict[str, int]:
+    """The sequence keys of a WGS scaffold set: ``<prefix><6-digit ordinal>.1`` to
+    :data:`SCAFFOLD_KEY_OFFSET` plus the ordinal, for ordinals 1 to ``count``.
+
+    A scaffold's key is its ordinal in the WGS project, never a chromosome number.
+    """
+    return {
+        f"{wgs_prefix}{n:06d}.1": SCAFFOLD_KEY_OFFSET + n for n in range(1, count + 1)
+    }
 
 
 #: CEN.PK113-7D (GCA_002571405.2, ASM257140v2), deposited by
@@ -377,3 +462,308 @@ class CenPk1137DGenome(NcbiYeastGenome[CenPk1137DGene]):
     def gene_class(cls) -> type[CenPk1137DGene]:
         """CEN.PK113-7D genes are :class:`CenPk1137DGene`."""
         return CenPk1137DGene
+
+
+# --------------------------------------------------------------------------- #
+# One general class per deposited NCBI set: ``ncbi_yeast_classes`` binds
+# ``NcbiYeastGenome`` to an ``NcbiYeastAssembly``, so a newly deposited GenBank assembly
+# is a spec and one assignment, never a copied class body.
+# --------------------------------------------------------------------------- #
+def ncbi_yeast_classes(
+    assembly: NcbiYeastAssembly, stem: str
+) -> tuple[type[NcbiYeastGene], type[NcbiYeastGenome[NcbiYeastGene]]]:
+    """The gene and genome class that read ``assembly``: ``<stem>Gene``, ``<stem>Genome``.
+
+    The classes are what a hand-written subclass of :class:`NcbiYeastGenome` would be
+    (:class:`CenPk1137DGenome` is one): the gene class carries the assembly's replicon
+    table, the genome class its set, its accession as the annotation release, NCBI's
+    assembly name as the genome version, and ``assembly.default_genome_root`` as the
+    default cache root. Assign both results to module-level names equal to their class
+    names, which is what lets pickle find them.
+    """
+    gene_cls = define(repr=False)(
+        type(
+            f"{stem}Gene",
+            (NcbiYeastGene,),
+            {
+                "__module__": __name__,
+                "__doc__": f"A {assembly.strain} gene, keyed by its own locus tag.",
+                "REPLICONS": MappingProxyType(dict(assembly.replicons)),
+            },
+        )
+    )
+
+    def gene_class(cls: type[Any]) -> type[NcbiYeastGene]:
+        """The gene class bound to this assembly's replicon table."""
+        return cast("type[NcbiYeastGene]", gene_cls)
+
+    genome_cls = define(eq=False)(
+        type(
+            f"{stem}Genome",
+            (NcbiYeastGenome,),
+            {
+                "__module__": __name__,
+                "__doc__": (
+                    f"The {assembly.strain} genome ({assembly.accession}), read "
+                    "GenBank first from its deposited NCBI set."
+                ),
+                "__annotations__": {"genome_root": str, "overwrite": bool},
+                "ASSEMBLY": assembly,
+                "ASSEMBLY_SET": assembly.assembly_set,
+                "GENOME_VERSION": assembly.assembly_name,
+                "ANNOTATION_NAME": "GenBank",
+                "ANNOTATION_RELEASE": assembly.accession,
+                "genome_root": field(
+                    init=True, repr=False, default=assembly.default_genome_root
+                ),
+                "overwrite": field(init=True, repr=True, default=False),
+                "gene_class": classmethod(gene_class),
+            },
+        )
+    )
+    return (
+        cast("type[NcbiYeastGene]", gene_cls),
+        cast("type[NcbiYeastGenome[NcbiYeastGene]]", genome_cls),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# The Duke 100-genomes strains (Strope et al. 2015) and YJM789, deposited 2026-12-08 by
+# ``scripts/provision_yeast_genomes.py``. Every replicon table is the literal of the
+# set's deposited assembly report and every locus-tag pattern was measured on its GFF;
+# ``test_ncbi_deposits.py`` re-reads both from the tier.
+# --------------------------------------------------------------------------- #
+_DUKE_NOTES: Final = (
+    "A Duke University 100-genomes strain (Strope et al. 2015), chromosome-level "
+    "GenBank assembly. Locus tags are the strain's own H<nnn>_<strain><replicon "
+    "letter><5 digits> namespace, never S288C systematic names, and the set carries "
+    "no GO file."
+)
+
+YJM320_ASSEMBLY = NcbiYeastAssembly(
+    organism="Saccharomyces cerevisiae",
+    strain="YJM320",
+    assembly_set=SCEREVISIAE_YJM320,
+    genbank_assembly="GCA_000975885.2_Sc_YJM320_v1",
+    locus_tag_pattern=r"H754_YJM320[A-R]\d{5}",
+    replicons={
+        "CP004417.2": 1,
+        "CP004621.2": 2,
+        "CP006338.2": 3,
+        "CP004667.2": 4,
+        "CP004761.2": 5,
+        "CP004897.2": 6,
+        "CP005201.2": 7,
+        "CP006126.1": 8,
+        "CP004989.2": 9,
+        "CP005121.2": 10,
+        "CP005298.2": 11,
+        "CP006442.1": 12,
+        "CP005399.2": 13,
+        "CP005501.2": 14,
+        "CP005595.2": 15,
+        "CP006218.2": 16,
+        "CP004507.1": PLASMID_2MICRON,
+        "CP006481.1": MITOCHONDRION,
+    },
+    default_genome_root="data/ncbi/yjm320",
+    notes=_DUKE_NOTES,
+)
+
+YJM326_ASSEMBLY = NcbiYeastAssembly(
+    organism="Saccharomyces cerevisiae",
+    strain="YJM326",
+    assembly_set=SCEREVISIAE_YJM326,
+    genbank_assembly="GCA_000975915.3_Sc_YJM326_v1",
+    locus_tag_pattern=r"H755_YJM326[A-R]\d{5}",
+    replicons={
+        "CP004418.2": 1,
+        "CP004622.2": 2,
+        "CP006339.2": 3,
+        "CP004668.2": 4,
+        "CP004762.2": 5,
+        "CP004898.2": 6,
+        "CP005202.2": 7,
+        "CP006127.2": 8,
+        "CP004990.2": 9,
+        "CP005122.2": 10,
+        "CP005299.2": 11,
+        "CP006443.1": 12,
+        "CP005400.2": 13,
+        "CP005502.2": 14,
+        "CP005596.2": 15,
+        "CP006219.2": 16,
+        "CP004508.1": PLASMID_2MICRON,
+        "CP006482.2": MITOCHONDRION,
+    },
+    default_genome_root="data/ncbi/yjm326",
+    notes=_DUKE_NOTES,
+)
+
+YJM428_ASSEMBLY = NcbiYeastAssembly(
+    organism="Saccharomyces cerevisiae",
+    strain="YJM428",
+    assembly_set=SCEREVISIAE_YJM428,
+    genbank_assembly="GCA_000975945.2_Sc_YJM428_v1",
+    locus_tag_pattern=r"H756_YJM428[A-R]\d{5}",
+    replicons={
+        "CP004419.2": 1,
+        "CP004623.2": 2,
+        "CP006340.2": 3,
+        "CP004669.1": 4,
+        "CP004763.2": 5,
+        "CP004899.2": 6,
+        "CP005203.2": 7,
+        "CP006128.2": 8,
+        "CP004991.2": 9,
+        "CP005123.2": 10,
+        "CP005300.2": 11,
+        "CP006444.1": 12,
+        "CP005401.2": 13,
+        "CP005503.2": 14,
+        "CP005597.2": 15,
+        "CP006220.2": 16,
+        "CP004509.1": PLASMID_2MICRON,
+        "CP006483.1": MITOCHONDRION,
+    },
+    default_genome_root="data/ncbi/yjm428",
+    notes=_DUKE_NOTES,
+)
+
+YJM470_ASSEMBLY = NcbiYeastAssembly(
+    organism="Saccharomyces cerevisiae",
+    strain="YJM470",
+    assembly_set=SCEREVISIAE_YJM470,
+    genbank_assembly="GCA_000976095.2_Sc_YJM470_v1",
+    locus_tag_pattern=r"H761_YJM470[A-R]\d{5}",
+    replicons={
+        "CP004424.2": 1,
+        "CP004628.2": 2,
+        "CP006345.2": 3,
+        "CP004674.2": 4,
+        "CP004768.2": 5,
+        "CP004904.2": 6,
+        "CP005208.2": 7,
+        "CP006133.1": 8,
+        "CP004996.2": 9,
+        "CP005128.2": 10,
+        "CP005305.2": 11,
+        "CP006449.1": 12,
+        "CP005406.1": 13,
+        "CP005508.2": 14,
+        "CP005602.2": 15,
+        "CP006225.2": 16,
+        "CP006488.1": MITOCHONDRION,
+    },
+    default_genome_root="data/ncbi/yjm470",
+    notes=_DUKE_NOTES,
+)
+
+YJM981_ASSEMBLY = NcbiYeastAssembly(
+    organism="Saccharomyces cerevisiae",
+    strain="YJM981",
+    assembly_set=SCEREVISIAE_YJM981,
+    genbank_assembly="GCA_000976515.2_Sc_YJM981_v1",
+    locus_tag_pattern=r"H775_YJM981[A-R]\d{5}",
+    replicons={
+        "CP004438.2": 1,
+        "CP004597.2": 2,
+        "CP006359.2": 3,
+        "CP004688.2": 4,
+        "CP004782.2": 5,
+        "CP004918.2": 6,
+        "CP005222.2": 7,
+        "CP006147.2": 8,
+        "CP005010.2": 9,
+        "CP005105.2": 10,
+        "CP005319.2": 11,
+        "CP006463.1": 12,
+        "CP005420.2": 13,
+        "CP005522.2": 14,
+        "CP005616.2": 15,
+        "CP006239.2": 16,
+        "CP004524.1": PLASMID_2MICRON,
+        "CP006502.1": MITOCHONDRION,
+    },
+    default_genome_root="data/ncbi/yjm981",
+    notes=_DUKE_NOTES,
+)
+
+YJM1133_ASSEMBLY = NcbiYeastAssembly(
+    organism="Saccharomyces cerevisiae",
+    strain="YJM1133",
+    assembly_set=SCEREVISIAE_YJM1133,
+    genbank_assembly="GCA_000976695.3_Sc_YJM1133_v1",
+    locus_tag_pattern=r"H781_YJM1133[A-R]\d{5}",
+    replicons={
+        "CP004446.2": 1,
+        "CP004605.2": 2,
+        "CP006275.2": 3,
+        "CP004696.1": 4,
+        "CP004790.2": 5,
+        "CP004926.2": 6,
+        "CP005230.2": 7,
+        "CP006063.1": 8,
+        "CP005018.2": 9,
+        "CP005113.2": 10,
+        "CP005327.2": 11,
+        "CP006379.1": 12,
+        "CP005428.2": 13,
+        "CP005530.2": 14,
+        "CP005624.2": 15,
+        "CP006155.2": 16,
+        "CP004532.1": PLASMID_2MICRON,
+        "CP006510.1": MITOCHONDRION,
+    },
+    default_genome_root="data/ncbi/yjm1133",
+    notes=_DUKE_NOTES,
+)
+
+#: The WGS project of the YJM789 assembly and its scaffold count, read off the
+#: deposited assembly report (258 rows, AAFW02000001.1 to AAFW02000258.1).
+YJM789_WGS_PREFIX: Final = "AAFW02"
+YJM789_SCAFFOLDS: Final = 258
+
+YJM789_ASSEMBLY = NcbiYeastAssembly(
+    organism="Saccharomyces cerevisiae",
+    strain="YJM789",
+    assembly_set=SCEREVISIAE_YJM789,
+    genbank_assembly="GCA_000181435.1_ASM18143v1",
+    # MEASURED on the deposited GFF: 5,903 loci, every tag SCY_<4 digits>.
+    locus_tag_pattern=r"SCY_\d{4}",
+    replicons=scaffold_keys(YJM789_WGS_PREFIX, YJM789_SCAFFOLDS),
+    default_genome_root="data/ncbi/yjm789",
+    notes=(
+        "Scaffold level (Stanford University, 2007, WGS project AAFW02): 258 "
+        "unlocalized scaffolds, each assigned to a chromosome by the assembly report "
+        "and none placed on it. A sequence key is therefore a scaffold key "
+        "(SCAFFOLD_KEY_OFFSET plus the WGS ordinal), never a chromosome number; "
+        "read_scaffold_report gives the chromosome a scaffold belongs to. Locus tags "
+        "are SCY_*, never S288C systematic names, and the set carries no GO file."
+    ),
+)
+
+YJM320Gene, YJM320Genome = ncbi_yeast_classes(YJM320_ASSEMBLY, "YJM320")
+YJM326Gene, YJM326Genome = ncbi_yeast_classes(YJM326_ASSEMBLY, "YJM326")
+YJM428Gene, YJM428Genome = ncbi_yeast_classes(YJM428_ASSEMBLY, "YJM428")
+YJM470Gene, YJM470Genome = ncbi_yeast_classes(YJM470_ASSEMBLY, "YJM470")
+YJM981Gene, YJM981Genome = ncbi_yeast_classes(YJM981_ASSEMBLY, "YJM981")
+YJM1133Gene, YJM1133Genome = ncbi_yeast_classes(YJM1133_ASSEMBLY, "YJM1133")
+YJM789Gene, YJM789Genome = ncbi_yeast_classes(YJM789_ASSEMBLY, "YJM789")
+
+#: Every deposited NCBI yeast set this module reads, by assembly-set id.
+NCBI_YEAST_GENOMES: Final = MappingProxyType(
+    {
+        cls.ASSEMBLY_SET: cls
+        for cls in (
+            CenPk1137DGenome,
+            YJM320Genome,
+            YJM326Genome,
+            YJM428Genome,
+            YJM470Genome,
+            YJM981Genome,
+            YJM1133Genome,
+            YJM789Genome,
+        )
+    }
+)

@@ -11754,6 +11754,288 @@ class DropSeqExpressionExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# --- begin brettner2024 (#1339): SPLiT-seq combinatorial-barcode UMI counts ---
+#
+# Brettner 2024 (Yeast 41:242, doi 10.1002/yea.3927) profiles yeast by SPLiT-seq: fixed,
+# permeabilized cells are reverse transcribed in situ with well-specific barcoded
+# primers, then pooled and split through two ligation plates, so a transcript's cell is
+# read off a combination of three well barcodes and no cell is ever isolated. The
+# release (GEO GSE251966) is the unfiltered STARsolo matrix of every barcode
+# combination, counted with multi-mapping UMIs spread uniformly over their genes, so a
+# count is a fraction. Neither single-cell UMI leaf holds that:
+# ``SingleCellExpressionPhenotype`` (10x Chromium 3') and ``DropSeqExpressionPhenotype``
+# (Drop-seq) are droplet platforms with one tag each, their counts are whole molecules
+# (``dict[str, int]``, a non-integer is refused) and their unit is a called cell with
+# one barcode. A SPLiT-seq barcode combination is not a called cell: the release is
+# unfiltered, and a cell carries two round-1 barcodes (its dT and its random-hexamer
+# primer). The leaf below is the sibling for the platform, keyed by barcode
+# combination, with the round-1 well and primer of each. The experiment pair is the
+# wild-type-in-a-culture design of the Drop-seq pair.
+# --------------------------------------------------------------------------- #
+#: Absolute slack on a float UMI total compared with the sum of its parts: STARsolo
+#: prints six significant digits, so a sum of printed fractions drifts in the last ones.
+SPLITSEQ_TOTAL_TOLERANCE = 1e-6
+#: The six aligned lists that name a SPLiT-seq phenotype's barcode combinations.
+SPLITSEQ_PER_BARCODE_FIELDS: tuple[str, ...] = (
+    "barcodes",
+    "barcode_libraries",
+    "barcode_total_umis",
+    "round1_primer_wells",
+    "round1_primer_types",
+    "rt_wells",
+)
+
+
+class SplitSeqExpressionPhenotype(Phenotype, ModelStrict):
+    """SPLiT-seq UMI counts per feature, over one or more barcode combinations.
+
+    The physical measurement is split-pool combinatorial barcoding (Rosenberg 2018):
+    cDNA is made inside fixed cells with a well-specific round-1 primer and two more
+    well barcodes are ligated on after pooling and splitting, so the three barcodes
+    name the path a cell took through the plates. It is the sibling of
+    ``SingleCellExpressionPhenotype`` and ``DropSeqExpressionPhenotype`` under
+    ``Phenotype``; a comparison with either is an explicit conversion.
+
+    ``splitseq_umi_count`` holds every feature with a NONZERO count, keyed by the
+    feature name the release gives. A count is a float: the aligner assigns a UMI that
+    maps to several genes to each of them in equal parts (STARsolo
+    ``--soloMultiMappers Uniform``), so 0.25 is a quarter of one molecule. The
+    quantified feature universe is pinned by ``n_features`` and
+    ``feature_universe_sha256`` (sha256 of the sorted feature names joined by newlines),
+    so a feature of that universe that is not a key had no UMI under these barcodes.
+
+    ``n_barcodes`` is how many barcode combinations the counts are summed over: 1 for a
+    record, more for a pooled reference. A barcode combination is NOT a called cell.
+    The release is unfiltered, so most combinations carry ambient RNA; and the
+    round-1 well holds two barcoded primers, so one cell appears under two
+    combinations that share the round-2 and round-3 barcodes. ``barcodes``,
+    ``barcode_libraries`` and ``barcode_total_umis`` name the combinations as released,
+    the sublibrary each was sequenced in and its total over every feature, aligned;
+    the (library, barcode) pair identifies a combination.
+    ``library_barcode_counts`` partitions ``n_barcodes`` by sublibrary and, when the
+    combinations are listed, is the count of ``barcode_libraries``.
+
+    The six per-combination lists (those three and the three round-1 lists below) are
+    given together or not at all. A single combination always lists itself. A pool may
+    leave all six ``None``: a split-pool run yields 10^5 combinations per sample, each
+    of them a record of its own in the same store, so a pooled reference states how
+    many it summed per sublibrary and does not repeat them. That ``None`` is the
+    leaf's stated rule for a pool, not a value the source lacks, so it carries no
+    ``ProvenanceGap``.
+
+    ``round1_primer_wells``, ``round1_primer_types`` and ``rt_wells`` are the round-1
+    barcode read out, aligned with ``barcodes``: the plate position of the primer
+    that carries it, the primer's kind as the source's oligonucleotide table words it
+    (an oligo-dT or a random-hexamer primer capture different RNA), and the
+    reverse-transcription well the primer was dispensed into, which is the well a
+    sample was loaded into. The two primer kinds of one ``rt_wells`` value are the two
+    views of the same cells.
+
+    ``measurement_type`` is the leaf's one assay tag, ``splitseq_umi_count``, the same
+    word as the label field.
+
+    Provenance: Brettner et al. 2024, Yeast. See
+    ``[[torchcell.datasets.scerevisiae.brettner2024]]``.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "splitseq_umi_count"
+    label_statistic_name: str | None = None
+
+    splitseq_umi_count: dict[str, float] = Field(
+        description=(
+            "SortedDict of per-feature UMI counts summed over the n_barcodes barcode "
+            "combinations, fractional where a UMI maps to several genes; only nonzero "
+            "counts are keys, a pinned-universe feature that is not a key had 0"
+        ),
+        repr=False,
+    )
+    total_umis: float = Field(
+        description=(
+            "UMI total over every feature of the release's count matrix under the "
+            "barcode combinations; never smaller than the stored splitseq_umi_count"
+        )
+    )
+    n_features: int = Field(
+        description="size of the quantified feature universe the counts are taken over"
+    )
+    feature_universe_sha256: str = Field(
+        description="sha256 of the sorted feature names of that universe, newline-joined"
+    )
+    n_barcodes: int = Field(
+        description="number of barcode combinations the counts are summed over; a "
+        "combination is not a called cell"
+    )
+    library_barcode_counts: dict[str, int] = Field(
+        description="barcode combinations per sublibrary; sums to n_barcodes and, "
+        "when the combinations are listed, equals the count of barcode_libraries"
+    )
+    barcodes: list[str] | None = Field(
+        description="the summed barcode combinations as released, in release order; "
+        "unique within a sublibrary. None only for a pool that does not list its "
+        "members, and then all six per-combination lists are None",
+        repr=False,
+    )
+    barcode_libraries: list[str] | None = Field(
+        description="each combination's sublibrary, aligned with barcodes; the "
+        "(library, barcode) pair identifies the combination",
+        repr=False,
+    )
+    barcode_total_umis: list[float] | None = Field(
+        description="per-combination UMI totals over every feature of the release's "
+        "count matrix, aligned with barcodes; sums to total_umis",
+        repr=False,
+    )
+    round1_primer_wells: list[str] | None = Field(
+        description="plate position of the round-1 primer carrying each combination's "
+        "round-1 barcode, as the source's oligonucleotide table gives it; aligned "
+        "with barcodes",
+        repr=False,
+    )
+    round1_primer_types: list[str] | None = Field(
+        description="kind of that round-1 primer, verbatim from the source's "
+        "oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned "
+        "with barcodes",
+        repr=False,
+    )
+    rt_wells: list[str] | None = Field(
+        description="the reverse-transcription well each combination's round-1 primer "
+        "was dispensed into, the well a sample was loaded into; aligned with barcodes",
+        repr=False,
+    )
+    measurement_type: Literal["splitseq_umi_count"] = Field(
+        default="splitseq_umi_count",
+        description="the leaf's one assay tag: SPLiT-seq combinatorial-barcode UMI "
+        "counts per feature, multi-mapping UMIs spread uniformly",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the per-feature dict."""
+        return (
+            f"SplitSeqExpressionPhenotype(features={len(self.splitseq_umi_count)}, "
+            f"total_umis={self.total_umis}, n_barcodes={self.n_barcodes})"
+        )
+
+    @field_validator("splitseq_umi_count", mode="before")
+    @classmethod
+    def convert_and_validate_umi_count(cls, v: Any) -> Any:  # raw pre-validation input
+        """Coerce to a SortedDict; refuse empty input and any count that is not > 0."""
+        if not isinstance(v, dict):
+            raise ValueError(
+                f"splitseq_umi_count must be a per-feature dict, got {type(v).__name__}"
+            )
+        if not v:
+            raise ValueError("splitseq_umi_count cannot be empty")
+        if not isinstance(v, SortedDict):
+            v = SortedDict(v)
+        for key, value in v.items():
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or value <= 0
+            ):
+                raise ValueError(
+                    f"splitseq_umi_count for {key} must be a positive finite number "
+                    f"(zeros are omitted, not stored), got {value!r}"
+                )
+        return v
+
+    @model_validator(mode="after")
+    def _check_totals(self) -> "SplitSeqExpressionPhenotype":
+        """Totals, the library partition, per-barcode lists and the universe pin agree."""
+        if self.n_barcodes < 1:
+            raise ValueError(
+                f"n_barcodes must be a positive integer, got {self.n_barcodes}"
+            )
+        slack = SPLITSEQ_TOTAL_TOLERANCE * max(1.0, abs(self.total_umis))
+        stored = math.fsum(self.splitseq_umi_count.values())
+        if self.total_umis < stored - slack:
+            raise ValueError(
+                f"total_umis {self.total_umis} is smaller than the stored counts "
+                f"{stored}"
+            )
+        if self.n_features < len(self.splitseq_umi_count):
+            raise ValueError(
+                f"n_features {self.n_features} is smaller than the "
+                f"{len(self.splitseq_umi_count)} keyed features"
+            )
+        if not re.fullmatch(r"[0-9a-f]{64}", self.feature_universe_sha256):
+            raise ValueError("feature_universe_sha256 must be 64 lowercase hex digits")
+        if any(n < 1 for n in self.library_barcode_counts.values()):
+            raise ValueError("library_barcode_counts holds a non-positive count")
+        if sum(self.library_barcode_counts.values()) != self.n_barcodes:
+            raise ValueError(
+                f"library_barcode_counts sums to "
+                f"{sum(self.library_barcode_counts.values())}, not n_barcodes "
+                f"{self.n_barcodes}"
+            )
+        lists: dict[str, list[Any] | None] = {
+            name: getattr(self, name) for name in SPLITSEQ_PER_BARCODE_FIELDS
+        }
+        absent = [name for name, listed in lists.items() if listed is None]
+        if absent and len(absent) != len(lists):
+            raise ValueError(
+                f"the per-combination lists are given together or not at all; only "
+                f"{absent} are None"
+            )
+        if absent and self.n_barcodes == 1:
+            raise ValueError("a single barcode combination lists itself")
+        if absent:
+            return self
+        for list_name, listed in lists.items():
+            if listed is not None and len(listed) != self.n_barcodes:
+                raise ValueError(
+                    f"{list_name} lists {len(listed)} barcode combinations for "
+                    f"n_barcodes {self.n_barcodes}"
+                )
+        libraries: list[str] = lists["barcode_libraries"] or []
+        totals: list[float] = lists["barcode_total_umis"] or []
+        combinations = set(zip(libraries, lists["barcodes"] or [], strict=True))
+        if len(combinations) != self.n_barcodes:
+            raise ValueError("a (library, barcode) combination repeats")
+        if dict(Counter(libraries)) != dict(self.library_barcode_counts):
+            raise ValueError(
+                "library_barcode_counts is not the count of barcode_libraries"
+            )
+        if any(not math.isfinite(n) or n < 0 for n in totals):
+            raise ValueError("barcode_total_umis holds a negative or non-finite total")
+        if abs(math.fsum(totals) - self.total_umis) > slack:
+            raise ValueError(
+                f"barcode_total_umis sums to {math.fsum(totals)}, not total_umis "
+                f"{self.total_umis}"
+            )
+        return self
+
+
+class SplitSeqExpressionExperimentReference(ExperimentReference, ModelStrict):
+    """Reference for a SPLiT-seq expression experiment (typed strain background).
+
+    ``genome_reference`` is a ``StrainReferenceGenome`` (the strain loaded into the
+    reverse-transcription wells); ``environment_reference`` is the reference culture
+    as a ``CultureEnvironment``; ``phenotype_reference`` is that culture's barcode
+    combinations pooled (unlisted: each is a record of the store).
+    """
+
+    experiment_reference_type: str = "splitseq_expression"
+    # Narrowed to subclasses: this family states its background and culture protocol.
+    genome_reference: StrainReferenceGenome
+    environment_reference: CultureEnvironment
+    phenotype_reference: SplitSeqExpressionPhenotype
+
+
+class SplitSeqExpressionExperiment(Experiment, ModelStrict):
+    """SPLiT-seq UMI counts under one barcode combination of one strain in one culture."""
+
+    experiment_type: str = "splitseq_expression"
+    environment: CultureEnvironment  # narrowed: this family states its culture protocol
+    phenotype: SplitSeqExpressionPhenotype
+
+
+# --- end brettner2024 ---
+
+
+# --------------------------------------------------------------------------- #
 # begin ADDITIVE (Hale 2024): an ENGINEERED perturbation on a SEGREGANT background.
 #
 # Hale 2024 integrates a CRISPRi guide into each of 169 barcoded segregants of a
@@ -16123,6 +16405,7 @@ PhenotypeType = (
     | SingleCellExpressionPhenotype  # boocock2025
     | FullLengthSingleCellExpressionPhenotype  # gasch2017 (#1294)
     | DropSeqExpressionPhenotype  # urbonaite2021
+    | SplitSeqExpressionPhenotype  # brettner2024 (#1339)
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
@@ -16181,6 +16464,7 @@ ExperimentType = (
     | PseudobulkUmiCountExperiment  # jackson2020
     | FullLengthSingleCellExpressionExperiment  # gasch2017 (#1294)
     | DropSeqExpressionExperiment  # urbonaite2021
+    | SplitSeqExpressionExperiment  # brettner2024 (#1339)
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
     | ProteinFragmentComplementationExperiment  # Faure 2022 (#1457)
@@ -16238,6 +16522,7 @@ ExperimentReferenceType = (
     | PseudobulkUmiCountExperimentReference  # jackson2020
     | FullLengthSingleCellExpressionExperimentReference  # gasch2017 (#1294)
     | DropSeqExpressionExperimentReference  # urbonaite2021
+    | SplitSeqExpressionExperimentReference  # brettner2024 (#1339)
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
     | ProteinFragmentComplementationExperimentReference  # Faure 2022 (#1457)
@@ -16299,6 +16584,7 @@ EXPERIMENT_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     "full_length_single_cell_expression": FullLengthSingleCellExpressionExperiment,  # gasch2017 (#1294)
     "dropseq_expression": DropSeqExpressionExperiment,  # urbonaite2021
+    "splitseq_expression": SplitSeqExpressionExperiment,  # brettner2024 (#1339)
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
     "protein_fragment_complementation": (  # Faure 2022 (#1457)
@@ -16373,6 +16659,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     "full_length_single_cell_expression": FullLengthSingleCellExpressionExperimentReference,  # gasch2017 (#1294)
     "dropseq_expression": DropSeqExpressionExperimentReference,  # urbonaite2021
+    "splitseq_expression": SplitSeqExpressionExperimentReference,  # brettner2024 (#1339)
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
     "protein_fragment_complementation": (  # Faure 2022 (#1457)

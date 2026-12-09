@@ -123,6 +123,7 @@ from torchcell.adapters import (
     GradedGeneEssentialityGoodall2018Adapter,
     GradedGeneEssentialityRoyet2025Adapter,
     GrowthAucRapp2026Adapter,
+    GrowthCurveSplitSeqBrettner2024Adapter,
     GrowthRateCampos2018Adapter,
     GrowthRateChoe2019Adapter,
     GrowthRateKochanowski2017Adapter,
@@ -529,6 +530,9 @@ from torchcell.datasets.scerevisiae.bloom2019 import Bloom2019Dataset
 from torchcell.datasets.scerevisiae.boer2010 import MetabolomeBoer2010Dataset
 from torchcell.datasets.scerevisiae.boocock2025 import Boocock2025Dataset
 from torchcell.datasets.scerevisiae.brauer2008 import MicroarrayBrauer2008Dataset
+from torchcell.datasets.scerevisiae.brettner2024 import (
+    GrowthCurveSplitSeqBrettner2024Dataset,
+)
 from torchcell.datasets.scerevisiae.brogaard2012 import (
     NucleosomePositionBrogaard2012Dataset,
 )
@@ -905,6 +909,7 @@ dataset_adapter_map: dict[type, type] = {
     FurfuralToleranceXiao2014Dataset: FurfuralToleranceXiao2014Adapter,
     GenerationTimeMukherjee2021Dataset: GenerationTimeMukherjee2021Adapter,
     GfpAbundanceYofe2016Dataset: GfpAbundanceYofe2016Adapter,
+    GrowthCurveSplitSeqBrettner2024Dataset: GrowthCurveSplitSeqBrettner2024Adapter,
     HeatShockSurvivalGibney2013Dataset: HeatShockSurvivalGibney2013Adapter,
     IsolateBarseqDutta2026Dataset: IsolateBarseqDutta2026Adapter,
     LocalizationChong2015Dataset: LocalizationChong2015Adapter,

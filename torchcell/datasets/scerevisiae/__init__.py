@@ -28,6 +28,9 @@ from .bloom2019 import Bloom2019Dataset as Bloom2019Dataset
 from .boer2010 import MetabolomeBoer2010Dataset as MetabolomeBoer2010Dataset
 from .boocock2025 import Boocock2025Dataset as Boocock2025Dataset
 from .brauer2008 import MicroarrayBrauer2008Dataset as MicroarrayBrauer2008Dataset
+from .brettner2024 import (
+    GrowthCurveSplitSeqBrettner2024Dataset as GrowthCurveSplitSeqBrettner2024Dataset,
+)
 from .brogaard2012 import (
     NucleosomePositionBrogaard2012Dataset as NucleosomePositionBrogaard2012Dataset,
 )
@@ -488,6 +491,8 @@ boer2010_datasets = ["MetabolomeBoer2010Dataset"]
 
 brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
+brettner2024_datasets = ["GrowthCurveSplitSeqBrettner2024Dataset"]
+
 chong2015cyclops_datasets = [
     "ProteinAbundanceChong2015Dataset",
     "ProteinMoleculesChong2015Dataset",
@@ -671,6 +676,7 @@ __all__ = (
     + bloom2025_datasets
     + boer2010_datasets
     + brauer2008_datasets
+    + brettner2024_datasets
     + chong2015cyclops_datasets
     + christiano2014_datasets
     + crook2016_datasets

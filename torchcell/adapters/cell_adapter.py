@@ -443,6 +443,12 @@ class CellAdapter:
                 self._dropseq_expression_phenotype_node,
             ),
             # --- end urbonaite2021 ---
+            # --- begin brettner2024: the SPLiT-seq sibling leaf ---
+            (
+                "splitseq expression phenotype (chunked)",
+                self._splitseq_expression_phenotype_node,
+            ),
+            # --- end brettner2024 ---
             # --- begin De Chiara 2022: the life-cycle family ---
             ("life cycle phenotype (chunked)", self._life_cycle_phenotype_node),
             # --- end De Chiara 2022 ---
@@ -633,6 +639,12 @@ class CellAdapter:
                 self._get_dropseq_expression_phenotype_reference_nodes,
             ),
             # --- end urbonaite2021 ---
+            # --- begin brettner2024: the SPLiT-seq sibling leaf ---
+            (
+                "splitseq expression phenotype reference",
+                self._get_splitseq_expression_phenotype_reference_nodes,
+            ),
+            # --- end brettner2024 ---
             # --- begin De Chiara 2022: the life-cycle family ---
             (
                 "life cycle phenotype reference",
@@ -4275,6 +4287,81 @@ class CellAdapter:
         return nodes
 
     # --- end urbonaite2021 ----------------------------------------------------- #
+
+    # --- begin brettner2024: the SPLiT-seq sibling leaf ----------------------- #
+    @staticmethod
+    def _json_or_none(value: Any) -> str | None:
+        """A list as a JSON string; ``None`` (a pool that lists no member) stays None."""
+        return None if value is None else json.dumps(value)
+
+    @staticmethod
+    def _splitseq_expression_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``SplitSeqExpressionPhenotype`` (experiment or reference).
+
+        The two dicts and the six per-combination lists serialize to JSON strings, the
+        multi-valued phenotype convention; the totals, the feature-universe pin and
+        ``n_barcodes`` stay typed, as on the droplet siblings' nodes, so a query can
+        size-normalize or tell one combination from a pooled reference without
+        parsing. A pool that does not list its combinations carries ``None`` for the
+        six lists, and the property is then absent, not the string ``"null"``.
+        """
+        lists = CellAdapter._json_or_none
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "splitseq_umi_count": json.dumps(phenotype.splitseq_umi_count),
+            "total_umis": phenotype.total_umis,
+            "n_features": phenotype.n_features,
+            "feature_universe_sha256": phenotype.feature_universe_sha256,
+            "n_barcodes": phenotype.n_barcodes,
+            "library_barcode_counts": json.dumps(phenotype.library_barcode_counts),
+            "barcodes": lists(phenotype.barcodes),
+            "barcode_libraries": lists(phenotype.barcode_libraries),
+            "barcode_total_umis": lists(phenotype.barcode_total_umis),
+            "round1_primer_wells": lists(phenotype.round1_primer_wells),
+            "round1_primer_types": lists(phenotype.round1_primer_types),
+            "rt_wells": lists(phenotype.rt_wells),
+            "measurement_type": phenotype.measurement_type,
+        }
+
+    @data_chunker
+    def _splitseq_expression_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="splitseq expression phenotype",
+            properties=self._splitseq_expression_properties(phenotype),
+        )
+
+    def _get_splitseq_expression_phenotype_reference_nodes(self) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="splitseq expression phenotype",
+                    node_label="splitseq expression phenotype",
+                    properties=self._splitseq_expression_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end brettner2024 ----------------------------------------------------- #
 
     # --- begin De Chiara 2022: the life-cycle family -------------------------- #
     @staticmethod

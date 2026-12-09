@@ -41,3 +41,12 @@ No row in this run reached `resolved_to_existing_set` through a session's quote.
 ### A finding about the blocked rows
 
 Of the 55 gate-blocked state records, 49 name a worktree that no longer exists; the branches remain, and 32 of them hold a verdict whose G2 is outstanding (counted from the state records and `git show <branch>:database/candidates/<key>.json` on 2026-12-08). Running the stage on those rows for real needs their worktrees recreated and their branches rebased onto a `main` that carries the stage.
+
+## 2026.12.09 - A free pass, and a separate output file
+
+Two options were added for the re-run after the host sweep's defects were fixed ([[torchcell.onboarding.host]]).
+
+- `--free-pass OUT.json` runs only the stage's precondition for each `--slug` (G2 re-evaluated by code, no session), under its own state root `torchcell-onboarding-host-proof-free`, and also forces one re-evaluation of each verdict so that a regression of a passing G2 shows. A branch with no committed verdict gets none in the throwaway worktree, and the entry records the stage's own blocker.
+- `--out FILE` writes the proof entries to another file, so a confirmation run does not replace the seven rows this note describes.
+
+Outputs of 2026-12-09: `experiments/database/results/host_stage_free_pass_2026-12-09_yeast.json`, `host_stage_free_pass_2026-12-09_ecoli.json` and `host_stage_confirm_2026-12-09.json`.

@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "fang2021",
+    "pipeline_commit": "be46126ad12814362f046a48978143994985c7a2",
+    "row_name": "Fang 2021 FFA CRISPRi",
+    "citation_key": "fangGenomescaleTargetIdentification2021",
+    "g2_before": "G2 blocked:provision: assembly_set: MG1655 -> ecoli_K12_MG1655_ASM584v2 resolves and reads; BW25113 -> ecoli_K12_BW25113_ASM75055v1 resolves and reads; BL21 has no assembly set (genomes-tier deposit PR first)",
+    "g2_after": "G2 pass: assembly_set: MG1655 -> ecoli_K12_MG1655_ASM584v2 resolves and reads; BW25113 -> ecoli_K12_BW25113_ASM75055v1 resolves and reads; BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves and reads; the source writes 'BL21', which is that reference plus the edits the loader states",
+    "g2_after_a_forced_re_evaluation": "G2 pass: assembly_set: MG1655 -> ecoli_K12_MG1655_ASM584v2 resolves and reads; BW25113 -> ecoli_K12_BW25113_ASM75055v1 resolves and reads; BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves and reads; the source writes 'BL21', which is that reference plus the edits the loader states",
+    "precondition_ok": true,
+    "precondition_message": "re-evaluated: G2 pass: assembly_set: MG1655 -> ecoli_K12_MG1655_ASM584v2 resolves and reads; BW25113 -> ecoli_K12_BW25113_ASM75055v1 resolves and reads; BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves and reads; the source writes 'BL21', which is that reference plus the edits the loader states",
+    "blockers": [],
+    "session_would_follow": false,
+    "unresolved_after": [],
+    "sessions": 0
+  },
+  {
+    "slug": "jones2015",
+    "pipeline_commit": "be46126ad12814362f046a48978143994985c7a2",
+    "row_name": "Jones 2015 ePathOptimize",
+    "citation_key": "jonesEPathOptimizeCombinatorialApproach2015",
+    "g2_before": "G2 blocked:provision: assembly_set: BL21star(DE3) has no assembly set (genomes-tier deposit PR first)",
+    "g2_after": "G2 pass: assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves and reads; the source writes 'BL21star(DE3)', which is that reference plus the edits the loader states",
+    "g2_after_a_forced_re_evaluation": "G2 pass: assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves and reads; the source writes 'BL21star(DE3)', which is that reference plus the edits the loader states",
+    "precondition_ok": true,
+    "precondition_message": "re-evaluated: G2 pass: assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves and reads; the source writes 'BL21star(DE3)', which is that reference plus the edits the loader states",
+    "blockers": [],
+    "session_would_follow": false,
+    "unresolved_after": [],
+    "sessions": 0
+  }
+]

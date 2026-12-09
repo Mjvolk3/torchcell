@@ -82,3 +82,10 @@
 # for seven gate-blocked rows, with the model sessions' cost. Reproducible only by
 # spending those sessions again and only while the rows are still blocked, so it is tracked.
 !host_stage_proof.json
+# The host stage after the eight defects of the 2026-12-09 sweep were fixed
+# (host_stage_proof.py --free-pass and --out): the free pass on fourteen rows and three
+# rows run with sessions. Reproducible only while those rows are still blocked and, for
+# the three, by spending the sessions again, so the files are tracked.
+!host_stage_free_pass_2026-12-09_yeast.json
+!host_stage_free_pass_2026-12-09_ecoli.json
+!host_stage_confirm_2026-12-09.json

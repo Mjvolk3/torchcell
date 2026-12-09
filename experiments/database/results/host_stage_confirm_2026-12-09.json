@@ -1,0 +1,509 @@
+{
+  "pipeline_dirty": false,
+  "run_on": "2026-12-09",
+  "state_root": "/scratch/projects/torchcell-scratch/torchcell-onboarding-host-proof",
+  "account": "MJVOLK",
+  "total_cost_usd": 1.6891,
+  "rows": [
+    {
+      "slug": "hackett2016",
+      "pipeline_commit": "a3972413597ac50f4cac60ea66ee6f02f5f50dbe",
+      "row_name": "Hackett 2016 (SIMMER multi-omic flux)",
+      "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+      "gate_stage_status": "blocked",
+      "g2_before": "G2 fail: assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+      "g2_after": "G2 blocked:provision: assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; the source writes 'FY', which is that reference plus the edits the loader states; DBY12045 has no assembly set (genomes-tier deposit PR first)",
+      "verdict_before": "refused",
+      "verdict_after": "blocked:provision",
+      "unresolved_before": [],
+      "unresolved_after": [
+        "DBY12045"
+      ],
+      "host_stage_status": "blocked",
+      "check_message": "host DBY12045: undetermined (no source read states its background); what would settle it: The DBY strain collection record for DBY12045 (Botstein lab strain list), or the authors (Hackett, Rabinowitz); no mirrored source states its background.; G2 blocked:provision: assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; the source writes 'FY', which is that reference plus the edits the loader states; DBY12045 has no assembly set (genomes-tier deposit PR first)",
+      "blockers": [
+        "host DBY12045: undetermined (no source read states its background); what would settle it: The DBY strain collection record for DBY12045 (Botstein lab strain list), or the authors (Hackett, Rabinowitz); no mirrored source states its background.",
+        "G2 blocked:provision: assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; the source writes 'FY', which is that reference plus the edits the loader states; DBY12045 has no assembly set (genomes-tier deposit PR first)"
+      ],
+      "sessions": 2,
+      "turns": 9,
+      "cost_usd": 0.823,
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "record": {
+        "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+        "row_name": "Hackett 2016 (SIMMER multi-omic flux)",
+        "organism": "S. cerevisiae",
+        "resolved_on": "2026-12-09",
+        "session_id": "998e54a7-b88c-4374-bf63-539acf49ffe0",
+        "model": "claude-sonnet-5-5",
+        "g2_before": "G2 pass: assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; the source writes 'FY', which is that reference plus the edits the loader states",
+        "g2_after": "G2 blocked:provision: assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; the source writes 'FY', which is that reference plus the edits the loader states; DBY12045 has no assembly set (genomes-tier deposit PR first)",
+        "hosts": [
+          {
+            "written_name": "FY",
+            "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+            "outcome": "resolved_to_existing_set",
+            "reference": "S288C",
+            "same_strain": false,
+            "edits": [
+              "MATa ura3-52",
+              "MATa leu2D1"
+            ],
+            "evidence": [
+              {
+                "value": "S288C",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+                  "sha256": "cf4b264196641762fbf3ccacaa59c9d3502f66847c81182f4c0d9464cb66fcdd",
+                  "method": null,
+                  "page": "Methods, Strains and culture conditions",
+                  "retrieved": null
+                },
+                "quote": "FY derivative strains of Saccharomyces cerevisiae were grown at 25 distinct steady states in chemostats",
+                "note": null
+              },
+              {
+                "value": "S288C",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+                  "sha256": "cf4b264196641762fbf3ccacaa59c9d3502f66847c81182f4c0d9464cb66fcdd",
+                  "method": null,
+                  "page": "Methods, Strains and culture conditions",
+                  "retrieved": null
+                },
+                "quote": "with the exception of uracil limitation (MATa ura3-52) and leucine limitation (MATa leu2D1)",
+                "note": null
+              },
+              {
+                "value": "S288C",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "boerGrowthlimitingIntracellularMetabolites2010",
+                  "sha256": "454e2a04122c437665895fcb2ce2b47dacae1a8d3d28a77ae90f2f6e121bf701",
+                  "method": null,
+                  "page": "Materials and Methods, line 43",
+                  "retrieved": null
+                },
+                "quote": "Three isogenic FY derivative strains (Winston et al., 1995) were used",
+                "note": null
+              },
+              {
+                "value": "S288C",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "boerGrowthlimitingIntracellularMetabolites2010",
+                  "sha256": "454e2a04122c437665895fcb2ce2b47dacae1a8d3d28a77ae90f2f6e121bf701",
+                  "method": null,
+                  "page": "References, line 459",
+                  "retrieved": null
+                },
+                "quote": "Construction of a set of convenient Saccharomyces cerevisiae strains that are isogenic to S288C.",
+                "note": null
+              }
+            ],
+            "assembly_set": "sgd_S288C_R64-4-1_20230830",
+            "genome": null,
+            "settling_source": "",
+            "problems": [],
+            "token_row": null,
+            "name_verified": true,
+            "placed_by": "torchcell/candidates/gates.py",
+            "species": null
+          },
+          {
+            "written_name": "DBY12045",
+            "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+            "outcome": "undetermined",
+            "reference": null,
+            "same_strain": false,
+            "edits": [],
+            "evidence": [
+              {
+                "value": "DBY12045",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+                  "sha256": "cf4b264196641762fbf3ccacaa59c9d3502f66847c81182f4c0d9464cb66fcdd",
+                  "method": null,
+                  "page": "Methods, protein expression (line 491)",
+                  "retrieved": null
+                },
+                "quote": "transformed into DBY12045 (MATa, HAP1+ ura3D0) to generate strains expressing Arg3-His6, Aro3-His6, Aro4-His6 and His1-His6",
+                "note": null
+              }
+            ],
+            "assembly_set": null,
+            "genome": null,
+            "settling_source": "The DBY strain collection record for DBY12045 (Botstein lab strain list), or the authors (Hackett, Rabinowitz); no mirrored source states its background.",
+            "problems": [],
+            "token_row": null,
+            "name_verified": true,
+            "placed_by": null,
+            "species": null
+          }
+        ]
+      },
+      "commits": [
+        "feat(hosts): host resolution for Hackett 2016 (SIMMER multi-omic flux)",
+        "feat(hosts): host resolution for Hackett 2016 (SIMMER multi-omic flux)",
+        "chore(proof): hackett2016 verdict as its branch holds it"
+      ]
+    },
+    {
+      "slug": "ho2018",
+      "pipeline_commit": "a3972413597ac50f4cac60ea66ee6f02f5f50dbe",
+      "row_name": "Ho 2018 (unified absolute protein abundance)",
+      "citation_key": "hoUnificationProteinAbundance2018",
+      "gate_stage_status": "blocked",
+      "g2_before": "G2 fail: assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+      "g2_after": "G2 fail: assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+      "verdict_before": "refused",
+      "verdict_after": "refused",
+      "unresolved_before": [],
+      "unresolved_after": [],
+      "host_stage_status": "blocked",
+      "check_message": "G2 fail: assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+      "blockers": [
+        "G2 fail: assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'"
+      ],
+      "sessions": 1,
+      "turns": 7,
+      "cost_usd": 0.3007,
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "record": {
+        "citation_key": "hoUnificationProteinAbundance2018",
+        "row_name": "Ho 2018 (unified absolute protein abundance)",
+        "organism": "S. cerevisiae",
+        "resolved_on": "2026-12-09",
+        "session_id": "227cd2ae-84dc-4d6c-9061-132e3de8e524",
+        "model": "claude-sonnet-5-5",
+        "g2_before": "G2 fail: assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+        "g2_after": "G2 fail: assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+        "hosts": []
+      },
+      "commits": [
+        "feat(hosts): host resolution for Ho 2018 (unified absolute protein abundance)",
+        "chore(proof): ho2018 verdict as its branch holds it",
+        "test(onboarding): the proof driver can write its entries beside the tracked proof"
+      ]
+    },
+    {
+      "slug": "eder2020",
+      "pipeline_commit": "a3972413597ac50f4cac60ea66ee6f02f5f50dbe",
+      "row_name": "Eder 2020 (flux QTL)",
+      "citation_key": "ederQTLMappingModelled2020",
+      "gate_stage_status": "blocked",
+      "g2_before": "G2 fail: haplotype_mosaic: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+      "g2_after": "G2 fail: haplotype_mosaic: 4CAR1 has no public genome (refused: FASTA and GFF required); T73 has no assembly set (genomes-tier deposit PR first)",
+      "verdict_before": "refused",
+      "verdict_after": "refused",
+      "unresolved_before": [],
+      "unresolved_after": [
+        "T73"
+      ],
+      "host_stage_status": "blocked",
+      "check_message": "host 4CAR1: no public assembly carries this strain name (1 queries; other strains returned: none); host T73: FASTA only, no public gene annotation (T73: fasta_only (GCA_019394065.1 ASM1939406v1 (Contig, The University of Hong Kong); GCA_000209305.1 Saccharomyces_cerevisiae_T73-1.0 (Scaffold, Genome Sequencing Center (GSC) at Washington University (WashU) School of Medicine))); the annotation has to be developed before a loader; G2 fail: haplotype_mosaic: 4CAR1 has no public genome (refused: FASTA and GFF required); T73 has no assembly set (genomes-tier deposit PR first)",
+      "blockers": [
+        "host 4CAR1: no public assembly carries this strain name (1 queries; other strains returned: none)",
+        "host T73: FASTA only, no public gene annotation (T73: fasta_only (GCA_019394065.1 ASM1939406v1 (Contig, The University of Hong Kong); GCA_000209305.1 Saccharomyces_cerevisiae_T73-1.0 (Scaffold, Genome Sequencing Center (GSC) at Washington University (WashU) School of Medicine))); the annotation has to be developed before a loader",
+        "G2 fail: haplotype_mosaic: 4CAR1 has no public genome (refused: FASTA and GFF required); T73 has no assembly set (genomes-tier deposit PR first)"
+      ],
+      "sessions": 2,
+      "turns": 7,
+      "cost_usd": 0.5654,
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "record": {
+        "citation_key": "ederQTLMappingModelled2020",
+        "row_name": "Eder 2020 (flux QTL)",
+        "organism": "S. cerevisiae",
+        "resolved_on": "2026-12-09",
+        "session_id": "6dc9202a-d6b7-4c8b-808e-953cf3ef32fd",
+        "model": "claude-sonnet-5-5",
+        "g2_before": "G2 fail: haplotype_mosaic: 4 parent(s) named (MTF2621, 4CAR1, MTF2622, T73); a mosaic needs exactly two",
+        "g2_after": "G2 fail: haplotype_mosaic: 4CAR1 has no public genome (refused: FASTA and GFF required); T73 has no assembly set (genomes-tier deposit PR first)",
+        "hosts": [
+          {
+            "written_name": "MTF2621",
+            "citation_key": "ederQTLMappingModelled2020",
+            "outcome": "resolved_needs_genome",
+            "reference": "4CAR1",
+            "same_strain": false,
+            "edits": [
+              "\u0394HO::Neo<sup>r</sup>"
+            ],
+            "evidence": [
+              {
+                "value": "4CAR1",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "ederQTLMappingModelled2020",
+                  "sha256": "0c04cdb2a0d37a0deb77620bb86d3f5146be651b4dd2cd66f3b5e3762279f81e",
+                  "method": null,
+                  "page": "Methods, Strain generation (line 198)",
+                  "retrieved": null
+                },
+                "quote": "strain MTF2621 (haploid spore of 4CAR1 [\u0394HO::Neo<sup>r</sup>])",
+                "note": null
+              }
+            ],
+            "assembly_set": null,
+            "genome": {
+              "reference": "4CAR1",
+              "outcome": "none",
+              "assembly_set": null,
+              "lookup": {
+                "strain": "4CAR1",
+                "organism": "Saccharomyces cerevisiae",
+                "outcome": "none",
+                "candidates": [],
+                "chosen": null,
+                "other_strains": [],
+                "queries": [
+                  "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/4932/dataset_report?filters.search_text=4CAR1&page_size=200"
+                ],
+                "looked_up_on": "2026-12-09"
+              },
+              "readback": null,
+              "source_row": null,
+              "sequence_sets": []
+            },
+            "settling_source": "",
+            "problems": [],
+            "token_row": "database/host_tokens/scerevisiae/MTF2621.json",
+            "name_verified": true,
+            "placed_by": null,
+            "species": null
+          },
+          {
+            "written_name": "4CAR1",
+            "citation_key": "ederQTLMappingModelled2020",
+            "outcome": "resolved_needs_genome",
+            "reference": "4CAR1",
+            "same_strain": true,
+            "edits": [],
+            "evidence": [
+              {
+                "value": "4CAR1",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "ederQTLMappingModelled2020",
+                  "sha256": "0c04cdb2a0d37a0deb77620bb86d3f5146be651b4dd2cd66f3b5e3762279f81e",
+                  "method": null,
+                  "page": "Methods, Strain generation (line 198)",
+                  "retrieved": null
+                },
+                "quote": "whereas strain 4CAR1 belongs to the group of champagne strains",
+                "note": null
+              }
+            ],
+            "assembly_set": null,
+            "genome": {
+              "reference": "4CAR1",
+              "outcome": "none",
+              "assembly_set": null,
+              "lookup": {
+                "strain": "4CAR1",
+                "organism": "Saccharomyces cerevisiae",
+                "outcome": "none",
+                "candidates": [],
+                "chosen": null,
+                "other_strains": [],
+                "queries": [
+                  "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/4932/dataset_report?filters.search_text=4CAR1&page_size=200"
+                ],
+                "looked_up_on": "2026-12-09"
+              },
+              "readback": null,
+              "source_row": null,
+              "sequence_sets": []
+            },
+            "settling_source": "",
+            "problems": [],
+            "token_row": null,
+            "name_verified": true,
+            "placed_by": null,
+            "species": null
+          },
+          {
+            "written_name": "MTF2622",
+            "citation_key": "ederQTLMappingModelled2020",
+            "outcome": "resolved_needs_genome",
+            "reference": "T73",
+            "same_strain": false,
+            "edits": [
+              "\u0394HO::Nat<sup>r</sup>"
+            ],
+            "evidence": [
+              {
+                "value": "T73",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "ederQTLMappingModelled2020",
+                  "sha256": "0c04cdb2a0d37a0deb77620bb86d3f5146be651b4dd2cd66f3b5e3762279f81e",
+                  "method": null,
+                  "page": "Methods, Strain generation (line 198)",
+                  "retrieved": null
+                },
+                "quote": "MTF2622 (haploid spore of T73 [\u0394HO::Nat<sup>r</sup>])",
+                "note": null
+              }
+            ],
+            "assembly_set": null,
+            "genome": {
+              "reference": "T73",
+              "outcome": "fasta_only",
+              "assembly_set": null,
+              "lookup": {
+                "strain": "T73",
+                "organism": "Saccharomyces cerevisiae",
+                "outcome": "fasta_only",
+                "candidates": [
+                  {
+                    "origin": "ncbi",
+                    "strain": "T73",
+                    "fasta": true,
+                    "gff": false,
+                    "gff_genes": 0,
+                    "accession": "GCA_019394065.1",
+                    "assembly_name": "ASM1939406v1",
+                    "level": "Contig",
+                    "release_date": "2021-07-29",
+                    "submitter": "The University of Hong Kong",
+                    "site": null,
+                    "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/019/394/065/GCA_019394065.1_ASM1939406v1"
+                  },
+                  {
+                    "origin": "ncbi",
+                    "strain": "T73",
+                    "fasta": true,
+                    "gff": false,
+                    "gff_genes": 0,
+                    "accession": "GCA_000209305.1",
+                    "assembly_name": "Saccharomyces_cerevisiae_T73-1.0",
+                    "level": "Scaffold",
+                    "release_date": "2011-04-26",
+                    "submitter": "Genome Sequencing Center (GSC) at Washington University (WashU) School of Medicine",
+                    "site": null,
+                    "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/209/305/GCA_000209305.1_Saccharomyces_cerevisiae_T73-1.0"
+                  }
+                ],
+                "chosen": null,
+                "other_strains": [],
+                "queries": [
+                  "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/4932/dataset_report?filters.search_text=T73&page_size=200",
+                  "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/019/394/065/GCA_019394065.1_ASM1939406v1/md5checksums.txt",
+                  "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/209/305/GCA_000209305.1_Saccharomyces_cerevisiae_T73-1.0/md5checksums.txt"
+                ],
+                "looked_up_on": "2026-12-09"
+              },
+              "readback": null,
+              "source_row": null,
+              "sequence_sets": []
+            },
+            "settling_source": "",
+            "problems": [],
+            "token_row": "database/host_tokens/scerevisiae/MTF2622.json",
+            "name_verified": true,
+            "placed_by": null,
+            "species": null
+          },
+          {
+            "written_name": "T73",
+            "citation_key": "ederQTLMappingModelled2020",
+            "outcome": "resolved_needs_genome",
+            "reference": "T73",
+            "same_strain": true,
+            "edits": [],
+            "evidence": [
+              {
+                "value": "T73",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "ederQTLMappingModelled2020",
+                  "sha256": "0c04cdb2a0d37a0deb77620bb86d3f5146be651b4dd2cd66f3b5e3762279f81e",
+                  "method": null,
+                  "page": "Methods, Strain generation (line 198)",
+                  "retrieved": null
+                },
+                "quote": "Strain T73 belongs to the phylogenetic clade of wine strains",
+                "note": null
+              }
+            ],
+            "assembly_set": null,
+            "genome": {
+              "reference": "T73",
+              "outcome": "fasta_only",
+              "assembly_set": null,
+              "lookup": {
+                "strain": "T73",
+                "organism": "Saccharomyces cerevisiae",
+                "outcome": "fasta_only",
+                "candidates": [
+                  {
+                    "origin": "ncbi",
+                    "strain": "T73",
+                    "fasta": true,
+                    "gff": false,
+                    "gff_genes": 0,
+                    "accession": "GCA_019394065.1",
+                    "assembly_name": "ASM1939406v1",
+                    "level": "Contig",
+                    "release_date": "2021-07-29",
+                    "submitter": "The University of Hong Kong",
+                    "site": null,
+                    "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/019/394/065/GCA_019394065.1_ASM1939406v1"
+                  },
+                  {
+                    "origin": "ncbi",
+                    "strain": "T73",
+                    "fasta": true,
+                    "gff": false,
+                    "gff_genes": 0,
+                    "accession": "GCA_000209305.1",
+                    "assembly_name": "Saccharomyces_cerevisiae_T73-1.0",
+                    "level": "Scaffold",
+                    "release_date": "2011-04-26",
+                    "submitter": "Genome Sequencing Center (GSC) at Washington University (WashU) School of Medicine",
+                    "site": null,
+                    "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/209/305/GCA_000209305.1_Saccharomyces_cerevisiae_T73-1.0"
+                  }
+                ],
+                "chosen": null,
+                "other_strains": [],
+                "queries": [
+                  "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/4932/dataset_report?filters.search_text=T73&page_size=200",
+                  "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/019/394/065/GCA_019394065.1_ASM1939406v1/md5checksums.txt",
+                  "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/209/305/GCA_000209305.1_Saccharomyces_cerevisiae_T73-1.0/md5checksums.txt"
+                ],
+                "looked_up_on": "2026-12-09"
+              },
+              "readback": null,
+              "source_row": null,
+              "sequence_sets": []
+            },
+            "settling_source": "",
+            "problems": [],
+            "token_row": null,
+            "name_verified": true,
+            "placed_by": null,
+            "species": null
+          }
+        ]
+      },
+      "commits": [
+        "feat(hosts): host resolution for Eder 2020 (flux QTL)",
+        "feat(hosts): host resolution for Eder 2020 (flux QTL)",
+        "chore(proof): eder2020 verdict as its branch holds it"
+      ]
+    }
+  ],
+  "in_tier": []
+}

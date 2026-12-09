@@ -21,8 +21,8 @@
     },
     {
       "gate": "G3",
-      "outcome": "unmeasured",
-      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "outcome": "pass",
+      "reason": "2 file(s) in library, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -37,10 +37,10 @@
     },
     {
       "gate": "G5",
-      "outcome": "pass",
-      "reason": "MicroarrayExpressionRatioPhenotype exists; compounds resolve",
+      "outcome": "gap",
+      "reason": "no Phenotype subclass 'SingleChannelMicroarrayExpressionPhenotype' in schema.py",
       "evidence": [],
-      "issue": null,
+      "issue": 1608,
       "blocked_kind": null
     }
   ],
@@ -73,7 +73,41 @@
       }
     ]
   },
-  "g3": null,
+  "g3": {
+    "citation_key": "caustonRemodelingYeastGenome2001",
+    "trees_read": [
+      "library"
+    ],
+    "files": [
+      {
+        "tree": "library",
+        "path": "si/si1.txt",
+        "role": "si_data",
+        "bytes": 2125203,
+        "sha256_manifest": "45384dd50d0839ce38d7384dbde0cfb6916bea188d98db51b20b6af01864ed26",
+        "sha256_disk": "45384dd50d0839ce38d7384dbde0cfb6916bea188d98db51b20b6af01864ed26",
+        "retrieval_method": "internet_archive",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.txt",
+        "role": "si_data",
+        "bytes": 2125223,
+        "sha256_manifest": "0540fdd41248f92d85cf0a3cfcfaafce988b188343c372433519e3b096228592",
+        "sha256_disk": "0540fdd41248f92d85cf0a3cfcfaafce988b188343c372433519e3b096228592",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
   "g4_key": {
     "doi": "10.1091/mbc.12.2.323",
     "pmid": null,
@@ -83,12 +117,12 @@
   },
   "g4_value": null,
   "g5": {
-    "phenotype_class": "MicroarrayExpressionRatioPhenotype",
-    "class_exists": true,
+    "phenotype_class": "SingleChannelMicroarrayExpressionPhenotype",
+    "class_exists": false,
     "unresolved_compounds": [],
-    "proposed_class": null
+    "proposed_class": "SingleChannelMicroarrayExpressionPhenotype"
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-07",
-  "torchcell_commit": "3e8358b587bfe1790f092c90e99d3cfb2ea03800"
+  "decided_at": "2026-12-09",
+  "torchcell_commit": "885e4da38bc75392e4a0ab01d89167efba95991f"
 }

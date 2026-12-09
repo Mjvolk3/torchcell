@@ -50,3 +50,18 @@ stated identity, and a typed gap never stands in for the identity of a perturbat
 - The Additional file prints every Table S1 fragment twice, in the `mc:Choice` and
   `mc:Fallback` branches of one text box. `read_si_tables` asserts the two copies are
   identical and reads one; the duplication is a Word rendering artifact.
+
+## Dev build verification (L0-L4)
+
+Stores: `naringenin_titer_vanbrempt2022` and `naringenin_biosensor_vanbrempt2022`, 34 records each (35 released rows; strain 232 held out, failed sequencing, 'NA' coding sequence). Reports written by `runners.run_pathway_library`.
+
+| Level | Rule | Titer | Biosensor | Kind |
+|---|---|---|---|---|
+| L0 | structural | 34 validated | 34 validated | gate |
+| L1 | count | 34 of 34 | 34 of 34 | gate |
+| L2 | value_fidelity | 34 checked | 34 checked | gate |
+| L3 | units as released (ug/mL; Fluo/OD600 a.u.) | pass | pass | gate |
+| L3 | single culture carries typed gaps, no zero SD | pass | pass | gate |
+| L3 | platform reference is a typed gap | pass | pass | gate |
+| L4 | every value rejoins its Table S1 row | 34 agree within 1e-06 | 34 agree within 1e-06 | gate |
+| L4 | genome-reference containment | not applicable (pathway cassettes only, no host gene) | not applicable | finding only |

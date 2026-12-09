@@ -1,0 +1,38 @@
+{
+  "name": "yue2017",
+  "citation_key": "yueContrastingEvolutionaryGenome2017",
+  "source": "Yue et al. 2017 (Yeast_PacBio_2016 data page)",
+  "release": "2018-08-22 (yjx1217/Yeast_PacBio_2016 fabfe0f6)",
+  "index_url": "https://yjx1217.github.io/Yeast_PacBio_2016/data/",
+  "base_url": "https://yjx1217.github.io/Yeast_PacBio_2016/data",
+  "strains": {
+    "Saccharomyces cerevisiae": [
+      "S288C",
+      "DBVPG6044",
+      "DBVPG6765",
+      "SK1",
+      "Y12",
+      "YPS128",
+      "UWOPS034614"
+    ],
+    "Saccharomyces paradoxus": [
+      "CBS432",
+      "N44",
+      "YPS138",
+      "UFRJ50816",
+      "UWOPS919171"
+    ]
+  },
+  "layout": [
+    {"directory": "Nuclear_Genome", "suffix": "genome.fa.gz", "role": "sequence"},
+    {"directory": "Nuclear_GFF", "suffix": "all_feature.gff.gz", "role": "annotation"},
+    {"directory": "Nuclear_CDS", "suffix": "cds.fa.gz", "role": "sequence"},
+    {"directory": "Nuclear_PEP", "suffix": "pep.fa.gz", "role": "sequence"},
+    {"directory": "Mitochondrial_Genome", "suffix": "mt.genome.fa.gz", "role": "sequence"},
+    {"directory": "Mitochondrial_GFF", "suffix": "mt.all_feature.gff.gz", "role": "annotation"},
+    {"directory": "Mitochondrial_CDS", "suffix": "mt.cds.fa.gz", "role": "sequence"},
+    {"directory": "Mitochondrial_PEP", "suffix": "mt.pep.fa.gz", "role": "sequence"}
+  ],
+  "gff_directory": "Nuclear_GFF",
+  "notes": "A PacBio assembly and annotation of Yue et al. 2017 (Nat. Genet. 49:913, doi:10.1038/ng.3847), from the authors' data page, the location the paper's data-availability statement gives. Nuclear and mitochondrial genome are separate FASTA files, each with its own GFF3, CDS and protein file. The same assemblies are in ENA PRJEB7245 without annotation, which is why the set is taken here. The strain list was read off the page's links on 2026-12-08."
+}

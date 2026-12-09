@@ -1,0 +1,40 @@
+---
+id: 9109kcgmvp4p40n0orc9ln3
+title: Lookup
+desc: ''
+updated: 1796792427005
+created: 1796792427005
+---
+
+
+## 2026.12.08 - Genome lookup by strain name
+
+`lookup(strain, organism)` reads two documented sources with plain GETs:
+
+- NCBI Datasets v2, `GET /genome/taxon/<taxon>/dataset_report?filters.search_text=<strain>`. A report is kept only when its `organism.infraspecific_names.strain` is the name asked for, ignoring case and punctuation. The search is fuzzy and a fuzzy hit is listed in `other_strains`, never used.
+- Known author sites, one `KnownSite` row per site in `database/genome_sites/`. The first row is the Yue 2017 PacBio page.
+
+Annotation is measured, not read off metadata: the assembly directory's `md5checksums.txt` must list the genome FASTA, and the GFF it lists is fetched and its `gene` rows counted.
+
+| Outcome | Meaning | The host stage then |
+|---|---|---|
+| `annotated` | exactly one source has a FASTA and a GFF with gene rows | deposits it, or adopts the set the tier holds |
+| `several_annotated` | more than one does | stops: which is the reference is the owner's decision |
+| `fasta_only` | assemblies exist, none annotated | stops: `needs-annotation` |
+| `none` | no assembly carries the name | stops: `needs-genome` |
+
+### Measured on 2026-12-08
+
+`python -m torchcell.onboarding genome --organism scerevisiae --strain <name>` for the ten strains deposited by hand in #1598 that were tried (YJM789, Y55, YJM320, YJM326, YJM428, YJM470, YJM981, YJM1133, DBVPG6765, Y12): each lookup returned `annotated` and named the set the tier already holds (10 of 10). SK1 was not tried; it is held for the owner.
+
+The first version of the measurement trusted a listed GFF. W303 then came back `annotated`, because the Princeton assembly GCA_002163515.1 lists `GCA_002163515.1_ASM216351v1_genomic.gff.gz`. That file holds 21 `region` rows and 3 `sequence_feature` rows and no gene (counted from the downloaded file). The lookup now counts gene rows, and W303 is `fasta_only`.
+
+| Strain | Outcome | Candidates |
+|---|---|---|
+| W303 | `fasta_only` | 4 NCBI assemblies, none with a gene row |
+| YPS606 | `fasta_only` | 2 NCBI assemblies |
+| Sigma1278b | `fasta_only` | 1 NCBI assembly |
+| M22 | `fasta_only` | 3 NCBI assemblies |
+| T73 | `fasta_only` | 2 NCBI assemblies |
+| YJM1628 | `none` | 0 |
+| DH1 (E. coli) | `several_annotated` | GCA_000023365.1 and GCA_000270105.1 |

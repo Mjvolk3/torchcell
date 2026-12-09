@@ -1887,14 +1887,10 @@ def test_restated_hosts_are_the_stated_names_under_the_spelling_the_source_wrote
         row,
         str(tier),
         source_kind="primary",
-        stated_hosts=("YPS128", "DBY7286", "CEN.PK2-1C"),
+        stated_hosts=("YPS128", "YPH499", "CEN.PK2-1C"),
         isolates=ISOLATES,
     )
-    assert gates.restated_hosts(first.record, row) == (
-        "YPS128",
-        "DBY7286",
-        "CEN.PK2-1C",
-    )
+    assert gates.restated_hosts(first.record, row) == ("YPS128", "YPH499", "CEN.PK2-1C")
     again = gates.evaluate_g2(
         row,
         str(tier),
@@ -1914,3 +1910,136 @@ def test_the_owner_held_names_are_tokens_with_no_set() -> None:
         assert token.assembly_set is None, name
     # SK1 was the one held name; it resolves to its own Yue 2017 assembly now.
     assert list(gates.OWNER_HELD_HOSTS) == []
+
+
+# --------------------------------------------------------------------------- #
+# Defects observed in the host sweep of 2026-12-09
+# --------------------------------------------------------------------------- #
+PEETERS_TEXT = (
+    "Peeters B, Reijbroek F, Verbaet J, et al., Jarosz DF, Verstrepen KJ. 2021. "
+    "PMID 34727964.\n1,125 sequenced segregants"
+)
+
+
+def test_g2_restating_a_passing_records_own_host_names_still_passes(tier: Path) -> None:
+    """Peeters 2021: the stored G2 holds ``Peter 2018 isolates``, a token's name.
+
+    No token pattern matches that name (the pattern is ``1,011``), and the row's text
+    names no host, so the re-evaluation is handed the name back; it must reach the
+    token it came from and pass as before.
+    """
+    row = yeast_row(
+        name="Peeters 2021 (fermentation-trait QTL atlas)",
+        citation=PEETERS_TEXT,
+        why="The only large sequenced panel with direct isobutanol titers.",
+    )
+    assert gates.hosts_named(row) == ()
+    first = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("1,011", "RM11-1a"),
+        isolates=ISOLATES,
+    )
+    assert first.result.outcome == "pass"
+    assert first.record is not None
+    # A verdict written before the gate recorded the written name holds none.
+    stored = first.record.model_copy(
+        update={
+            "hosts": tuple(
+                h.model_copy(update={"written_as": None, "edits_on_reference": None})
+                for h in first.record.hosts
+            )
+        }
+    )
+    restated = gates.restated_hosts(stored, row)
+    assert restated == ("Peter 2018 isolates", "RM11-1a")
+    again = gates.evaluate_g2(
+        row, str(tier), source_kind="primary", stated_hosts=restated, isolates=ISOLATES
+    )
+    assert (again.result.outcome, again.result.blocked_kind) == ("pass", None)
+    assert again.result.reason == (
+        "haplotype_mosaic: Peter 2018 isolates -> peter2018_1011_assemblies resolves "
+        "and reads; RM11-1a -> peter2018_1011_assemblies resolves and reads"
+    )
+
+
+def test_every_host_tokens_own_name_denotes_that_token() -> None:
+    """The invariant a re-evaluation rests on: a stored host name finds its token."""
+    for token in gates.HOSTS:
+        assert gates.named_token(token.name, token.organism) is token, token.name
+
+
+def _spore(name: str, parent: str, *, public: bool) -> gates.HostToken:
+    """The token of a name the host stage placed on a parent that has no set."""
+    return gates.HostToken(
+        name=name,
+        organism="S. cerevisiae",
+        pattern=rf"(?<!\w){name}(?!\w)",
+        assembly_set=None,
+        public_assembly=public,
+        reference_spellings=gates.NO_REFERENCE_SPELLING,
+        reference=parent,
+        origin=f"database/host_tokens/scerevisiae/{name}.json",
+    )
+
+
+@pytest.mark.parametrize(
+    "stated",
+    [("MTF2621", "MTF2622", "4CAR1", "T73"), ("4CAR1", "T73", "MTF2621", "MTF2622")],
+)
+def test_g2_a_spore_and_the_strain_it_came_from_are_one_mosaic_parent(
+    tier: Path, monkeypatch: pytest.MonkeyPatch, stated: tuple[str, ...]
+) -> None:
+    """Eder 2020: MTF2621 is a spore of 4CAR1 and MTF2622 a spore of T73.
+
+    The sweep counted "4 parent(s) named (MTF2621, MTF2622, 4CAR1, T73)". The cross
+    has two parents, and each is named by its reference.
+    """
+    monkeypatch.setattr(
+        gates,
+        "HOSTS",
+        (
+            *gates.HAND_HOSTS,
+            _spore("MTF2621", "4CAR1", public=False),
+            _spore("MTF2622", "T73", public=True),
+        ),
+    )
+    row = yeast_row(name="Eder 2020 (flux QTL)", why="modelled fluxes")
+    run = gates.evaluate_g2(
+        row, str(tier), source_kind="primary", stated_hosts=stated, isolates=ISOLATES
+    )
+    assert run.record is not None
+    assert sorted(h.name for h in run.record.hosts) == ["4CAR1", "T73"]
+    assert "parent(s) named" not in run.result.reason
+    assert run.record.outcome == "absent_no_public_genome"
+    assert "4CAR1 has no public genome (refused: FASTA and GFF required)" in (
+        run.result.reason
+    )
+    assert "T73 has no assembly set (genomes-tier deposit PR first)" in (
+        run.result.reason
+    )
+
+
+def test_g2_two_spores_alone_are_two_parents_named_as_written(
+    tier: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        gates,
+        "HOSTS",
+        (
+            *gates.HAND_HOSTS,
+            _spore("MTF2621", "4CAR1", public=False),
+            _spore("MTF2622", "T73", public=True),
+        ),
+    )
+    row = yeast_row(name="Eder 2020 (flux QTL)", why="modelled fluxes")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("MTF2621", "MTF2622"),
+        isolates=ISOLATES,
+    )
+    assert run.record is not None
+    assert [h.name for h in run.record.hosts] == ["MTF2621", "MTF2622"]

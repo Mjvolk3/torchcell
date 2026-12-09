@@ -239,3 +239,12 @@ Sadhu 2016 evidence for `YLK3218` is quoted from the owner's deposited supplemen
 - `ANNOTATED_ASSEMBLY_SETS` includes a deposited set whose read-back holds a sequence and gene rows. `READABLE_ASSEMBLY_SETS` is unchanged: a genome class is still bound by hand.
 - `OWNER_HELD_HOSTS` lists names whose genome is the owner's open decision. The host stage resolves nothing onto them and looks nothing up. It is empty: `SK1` was the one held name until it resolved to its own Yue 2017 assembly (#1603).
 - `restated_hosts` gives the names an earlier G2 was asked about beyond the row's text, so that `candidates rehost` re-evaluates the same strains.
+
+## 2026.12.09 - A stored host name finds its token, and a mosaic counts references
+
+Two defects observed in the host sweep of 2026-12-09 were in this module ([[torchcell.onboarding.host]] lists all eight).
+
+- `named_token(name, organism)` is how a stated name finds its host token: by the token's own name first, then by pattern. `Peter 2018 isolates` is matched by the pattern `1,011`, not by its own name, so `candidates rehost` on Peeters 2021 handed the stored name back and got `blocked:provision` from a G2 that passed. `test_every_host_tokens_own_name_denotes_that_token` holds the invariant for every token.
+- A mosaic's parents are counted by reference (`_distinct_references`). A name the host stage placed on a strain (`MTF2621`, a spore of `4CAR1`) and that strain are one parent; the host kept is the reference itself when it was named. Eder 2020 read "4 parent(s) named (MTF2621, MTF2622, 4CAR1, T73)" and now reads two. The `assembly_set` branch is unchanged and still lists each written name.
+
+Not fixed here: when two stated names resolve to one hand-written token (`Y8205` and the row's own `S288C`), the record keeps one host and the second written name is not recorded (Sharon 2012, Ghaemmaghami 2003 and Huh 2003 in the sweep). Recording several written names per host changes `G2Host`, which is a verdict schema decision.

@@ -1205,12 +1205,28 @@ def _probe_token(
     return probe_host(token.name, data_root, verify=verify)
 
 
+def named_token(name: str, organism: str) -> HostToken | None:
+    """The host token a stated name denotes: by the token's own name, then by pattern.
+
+    A token's name is not always a name its pattern matches (``Peter 2018 isolates``
+    is matched by ``1,011``), and a stored G2 names a host by its token, so the
+    token's own name always denotes it: a re-evaluation that restates a host by the
+    name the record holds reaches the token that host came from.
+    """
+    own = [h for h in HOSTS if h.organism == organism]
+    exact = next((h for h in own if h.name == name), None)
+    if exact is not None:
+        return exact
+    return next((h for h in own if re.search(h.pattern, name, re.IGNORECASE)), None)
+
+
 def probe_named(
     name: str, organism: str, data_root: str, isolates: Isolates, *, verify: bool = True
 ) -> G2Host:
     """Resolve one strain name the paper gives, stated outside the row's text.
 
-    A name a host token matches resolves as that token does (:func:`_probe_token`);
+    A name a host token denotes (:func:`named_token`) resolves as that token does
+    (:func:`_probe_token`);
     the match ignores case, because papers write ``S288c`` and ``BY4741`` alike. A
     name that is an isolate name of Peter 2018 Table S1 (:func:`match_isolate`)
     resolves to that member of the 1,011 assemblies; the match is by name alone and
@@ -1218,14 +1234,7 @@ def probe_named(
     so the row is blocked until one is deposited: a strain the gate cannot place is
     never skipped.
     """
-    token = next(
-        (
-            h
-            for h in HOSTS
-            if h.organism == organism and re.search(h.pattern, name, re.IGNORECASE)
-        ),
-        None,
-    )
+    token = named_token(name, organism)
     if token is not None:
         host = _probe_token(token, name, data_root, isolates, verify=verify)
         return host if host.member is not None else _with_written(host, token, name)
@@ -1319,12 +1328,17 @@ def _g2_with_stated_hosts(
         for n in row_names
         for token in (next(h for h in HOSTS if h.name == n),)
     ]
-    seen = {h.name for h in hosts}
+    references = {h.name: strain_key(h.name) for h in hosts}
     for name in stated:
         host = probe_named(name, row.organism, data_root, table, verify=verify)
-        if host.name not in seen:
+        if host.name not in references:
             hosts.append(host)
-            seen.add(host.name)
+            token = named_token(name, row.organism)
+            references[host.name] = strain_key(
+                reference_of(token) if token is not None else host.name
+            )
+    if branch == "haplotype_mosaic":
+        hosts = _distinct_references(hosts, references)
     if branch == "haplotype_mosaic" and len(hosts) != 2:
         record = G2Record(branch=branch, outcome="absent_unnamed", hosts=tuple(hosts))
         reason = (
@@ -1341,6 +1355,24 @@ def _g2_with_stated_hosts(
         result=GateResult(gate="G2", outcome=outcome, reason=reason, blocked_kind=kind),
         record=record,
     )
+
+
+def _distinct_references(
+    hosts: list[G2Host], references: dict[str, str]
+) -> list[G2Host]:
+    """One host per reference strain, in the order the references were first named.
+
+    A mosaic's parents are genomes. A strain and a name placed on it (a spore of the
+    strain, a marked derivative: ``MTF2621`` on ``4CAR1``) are one parent, so they
+    count once; the host kept is the reference itself when it was named, else the
+    first name placed on it.
+    """
+    kept: dict[str, G2Host] = {}
+    for host in hosts:
+        key = references[host.name]
+        if key not in kept or strain_key(host.name) == key:
+            kept[key] = host
+    return list(kept.values())
 
 
 def restated_hosts(record: G2Record, row: CandidateRow) -> tuple[str, ...]:

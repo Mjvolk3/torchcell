@@ -68,3 +68,17 @@ pinned release:
 | L3 | reference_is_series_time_zero | pass, 0 of 45 off their series' time-0 profile |
 | L3 | sourced_value_audit | pass, 32 sourced values backed by verbatim quotes |
 | L4 | released_name_containment_sgd | finding, never a gate: 6,146 of 6,191 released ORF names are S288C gene ids |
+
+## Dev build verification (L0-L4)
+
+Store: `$DATA_ROOT/data/torchcell/single_channel_microarray_causton2001`, 45 records, ~0.009 GB (10.6 MB on disk).
+
+| Level | Rule | Result |
+| --- | --- | --- |
+| L0 | structural | pass, 45 records validated |
+| L1 | count | pass, observed 45 = expected 45 |
+| L1 | released_value_count | pass, 275419 signals and 275419 calls = 275419 released cells |
+| L2 | released_value_fidelity | pass, 45 records equal the 45 released sample columns |
+| L3 | reference_is_series_time_zero | pass, 0 violations |
+| L3 | sourced_value_audit | pass, 32 sourced values with verbatim quotes |
+| L4 | released_name_containment_sgd | finding only (not gated): 6146 of 6191 released ORF names are S288C gene ids |

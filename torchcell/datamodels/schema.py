@@ -16079,6 +16079,292 @@ class NucleosomePositionExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# RNA-SEQ LOG EXPRESSION BLOCK START (Nagalakshmi 2008, issue #1512) -- ADDITIVE
+#
+# ``RNASeqLogExpressionPhenotype`` is the leaf pull request #1303 (Grossbach 2022) adds,
+# carried here with the identical body so that whichever branch lands second resolves
+# to one definition (the Jakobson 2025 precedent). This branch depends on #1303 for it
+# and adds only the experiment pair below, which #1303 does not have: its pair narrows
+# the genotype to a segregant mosaic.
+# --------------------------------------------------------------------------- #
+
+
+class RNASeqLogExpressionPhenotype(Phenotype, ModelStrict):
+    """Per-gene normalized RNA-seq expression on a log2 scale, as released.
+
+    For a release that publishes normalized log2 expression (DESeq2 rlog, optionally
+    batch- or length-corrected) and neither TPM nor read counts. The number is absolute
+    per sample on the release's own normalized scale, not a ratio against a reference;
+    ``measurement_type`` names the normalization chain so two releases are never mixed
+    silently. A sibling of ``RNASeqExpressionPhenotype`` (TPM), not a mode of it.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "expression_log2"
+    label_statistic_name: str | None = None
+
+    expression_log2: dict[str, float] = Field(
+        description="gene id as released -> normalized log2 expression in this sample",
+        repr=False,
+    )
+    measurement_type: str = Field(
+        description="the normalization chain, e.g. "
+        "'rnaseq_deseq2_rlog_combat_gene_length_log2'"
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE sample (culture) this record is, the release's own label; "
+        "None on an aggregate such as a phenotype_reference",
+    )
+
+    @model_validator(mode="after")
+    def _check_expression(self) -> "RNASeqLogExpressionPhenotype":
+        """Non-empty, finite values and a stated measurement type."""
+        if not self.expression_log2:
+            raise ValueError("expression_log2 cannot be empty")
+        for gene, value in self.expression_log2.items():
+            if not math.isfinite(value):
+                raise ValueError(f"expression_log2 for {gene} is not finite: {value}")
+        if not self.measurement_type.strip():
+            raise ValueError("measurement_type cannot be blank")
+        return self
+
+
+class RNASeqLogExpressionExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a log2 RNA-seq expression experiment of a defined strain."""
+
+    experiment_reference_type: str = "rnaseq_log_expression"
+    phenotype_reference: RNASeqLogExpressionPhenotype
+
+
+class RNASeqLogExpressionExperiment(Experiment, ModelStrict):
+    """Log2 RNA-seq expression of one culture of a strain with a gene-keyed genotype.
+
+    The same phenotype leaf as ``SegregantRNASeqLogExpressionExperiment`` and a
+    different experiment above it: that pair narrows ``genotype`` to a
+    ``SegregantGenotype`` (a haplotype mosaic), which a named laboratory strain is
+    not. Here the genotype is the base ``Genotype``, empty for the unperturbed strain.
+    """
+
+    experiment_type: str = "rnaseq_log_expression"
+    phenotype: RNASeqLogExpressionPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# RNA-SEQ LOG EXPRESSION BLOCK END (Nagalakshmi 2008, issue #1512)
+# --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
+# TRANSCRIPT BOUNDARY BLOCK START (Nagalakshmi 2008, issue #1512) -- ADDITIVE
+# --------------------------------------------------------------------------- #
+
+
+class TranscriptBoundaryCall(ReleasedLocus):
+    """The called transcript ends of one annotated gene, as a release prints them.
+
+    The location is the shared :class:`ReleasedLocus` and it is the ANNOTATED coding
+    region the release keys the call to, not the transcript: ``chromosome`` is the
+    release's chromosome name, ``start`` and ``end`` the release's two annotation
+    coordinates with the lower one first, and ``strand`` the direction the release
+    prints them in (``'+'`` when it prints the start codon's coordinate first and
+    lower, ``'-'`` when it prints it first and higher). Both are required here, so the
+    printed pair is recovered exactly: on ``'-'`` the start codon is at ``end``.
+
+    ``five_prime_end`` is the coordinate where the transcript begins and
+    ``three_prime_end`` the coordinate where it ends, each ``None`` when the release
+    prints none for the gene; a call states at least one. The two lengths are the
+    untranslated-region lengths the release prints beside them. ``five_prime_utr_flag``
+    is the token a release prints in place of a 5' length (Nagalakshmi 2008 prints
+    ``Potential_AUG_annotation_error`` where the called 5' end lies inside the
+    annotated coding region), verbatim.
+    """
+
+    gene: str = Field(description="the gene or ORF name the release prints, verbatim")
+    five_prime_end: int | None = Field(
+        default=None,
+        description="the coordinate where the transcript begins (the start of the 5' "
+        "untranslated region), verbatim; None when the release prints none",
+    )
+    three_prime_end: int | None = Field(
+        default=None,
+        description="the coordinate where the transcript ends (the end of the 3' "
+        "untranslated region), verbatim; None when the release prints none",
+    )
+    five_prime_utr_length: int | None = Field(
+        default=None,
+        description="the 5' untranslated region length in nucleotides the release "
+        "prints; None when it prints none or prints a flag in its place",
+    )
+    three_prime_utr_length: int | None = Field(
+        default=None,
+        description="the 3' untranslated region length in nucleotides the release "
+        "prints; None when it prints none",
+    )
+    five_prime_utr_flag: str | None = Field(
+        default=None,
+        description="the token the release prints in place of a 5' untranslated "
+        "region length, verbatim; None when it prints a length or nothing",
+    )
+
+    @model_validator(mode="after")
+    def _check_boundary_call(self) -> "TranscriptBoundaryCall":
+        """A named gene on a stranded interval, with at least one stated end."""
+        if not self.gene or self.gene != self.gene.strip():
+            raise ValueError(
+                f"TranscriptBoundaryCall needs a verbatim gene name, got {self.gene!r}"
+            )
+        if self.end is None or self.strand is None:
+            raise ValueError(
+                f"TranscriptBoundaryCall {self.gene}: the annotated interval and its "
+                f"strand are required, got end={self.end!r}, strand={self.strand!r}"
+            )
+        if self.five_prime_end is None and self.three_prime_end is None:
+            raise ValueError(
+                f"TranscriptBoundaryCall {self.gene}: a call states a 5' end, a 3' "
+                "end or both"
+            )
+        for name in (
+            "five_prime_end",
+            "three_prime_end",
+            "five_prime_utr_length",
+            "three_prime_utr_length",
+        ):
+            value = getattr(self, name)
+            if value is not None and value < 0:
+                raise ValueError(
+                    f"TranscriptBoundaryCall {self.gene}: {name} must be "
+                    f"non-negative, got {value}"
+                )
+        if self.five_prime_end is None and (
+            self.five_prime_utr_length is not None
+            or self.five_prime_utr_flag is not None
+        ):
+            raise ValueError(
+                f"TranscriptBoundaryCall {self.gene}: a 5' length or flag describes "
+                "a 5' end that is not stated"
+            )
+        if self.three_prime_end is None and self.three_prime_utr_length is not None:
+            raise ValueError(
+                f"TranscriptBoundaryCall {self.gene}: a 3' length describes a 3' end "
+                "that is not stated"
+            )
+        if (
+            self.five_prime_utr_length is not None
+            and self.five_prime_utr_flag is not None
+        ):
+            raise ValueError(
+                f"TranscriptBoundaryCall {self.gene}: a flag is printed in place of "
+                "the 5' length, never beside it"
+            )
+        flag = self.five_prime_utr_flag
+        if flag is not None and (not flag or flag != flag.strip()):
+            raise ValueError(
+                f"TranscriptBoundaryCall {self.gene}: five_prime_utr_flag must be a "
+                f"non-empty verbatim string or None, got {flag!r}"
+            )
+        return self
+
+
+class TranscriptBoundaryPhenotype(Phenotype, ModelStrict):
+    """Where the transcripts of annotated genes begin and end, called from RNA-seq.
+
+    The quantity is the 5' end and the 3' end of each gene's transcript in one strain
+    and one culture condition, called from short-read RNA-seq coverage of
+    polyadenylated RNA: the position where the read signal falls off sharply and,
+    at the 3' end, reads that carry a poly(A) run next to genomic sequence.
+    Nagalakshmi et al. 2008 (Science 320:1344) released one such call per annotated
+    ORF beside the ORF's own coordinates.
+
+    Why its own class. The expression families hold one abundance per gene; this holds
+    coordinates, which no abundance dict can state, and the abundance released from
+    the same reads is a separate record of ``RNASeqLogExpressionPhenotype``.
+    ``NucleosomePositionPhenotype`` holds scored point loci of another molecule. A
+    paired-end isoform map (one molecule's two ends read together, with a read count)
+    is a different measurement: here the two ends of a gene are called independently
+    from pooled coverage, either can be absent, and no count supports a call. An end
+    map by another technology (5' RACE, cap or poly(A) site sequencing) is a sibling
+    leaf, not a mode of this one. This class is additive: no served record changes.
+
+    One record is one released table: every gene with a called end. The calls are
+    features of one measurement and not separate experiments, since every row shares
+    the genotype, the environment and the pooled reads.
+
+    - ``boundaries`` are the calls in release order. ``None`` only beside a typed
+      gap, which is how a reference states that no separate reference map exists.
+    - ``genome_build`` is the shared :class:`ReleasedGenomeBuild`: the build the
+      source names for its coordinates and the convention they count in.
+    - ``call_ref`` is the sha256-pinned released table the calls are read from.
+      ``None`` exactly when ``boundaries`` is ``None``.
+    """
+
+    graph_level: str = "global"
+    label_name: str = "boundaries"
+    label_statistic_name: str | None = None
+    genome_build: ReleasedGenomeBuild = Field(
+        description="the genome build the source names for its coordinates and the "
+        "convention they count in"
+    )
+    boundaries: list[TranscriptBoundaryCall] | None = Field(
+        description="the called transcript ends, one entry per released row, in "
+        "release order; None only with a ProvenanceGap(field='boundaries')",
+        repr=False,
+    )
+    call_ref: ArtifactRef | None = Field(
+        default=None,
+        description="the sha256-pinned released table the calls are read from; None "
+        "exactly when boundaries is None",
+    )
+
+    def __repr__(self) -> str:
+        """Summary repr instead of dumping the call list."""
+        n_calls = None if self.boundaries is None else len(self.boundaries)
+        return (
+            f"TranscriptBoundaryPhenotype(genome_build={self.genome_build.name!r}, "
+            f"boundaries={n_calls})"
+        )
+
+    @model_validator(mode="after")
+    def _check_boundaries(self) -> "TranscriptBoundaryPhenotype":
+        """The calls are stated or gapped, readable, and tied to their table."""
+        _require_value_or_gap(self, ("boundaries",))
+        if (self.call_ref is None) != (self.boundaries is None):
+            raise ValueError(
+                "call_ref names the released table the calls are read from: it is "
+                "set exactly when boundaries is set"
+            )
+        if self.boundaries is not None:
+            _check_released_loci(self.genome_build, self.boundaries)
+        return self
+
+
+class TranscriptBoundaryExperimentReference(ExperimentReference, ModelStrict):
+    """Reference for a transcript-boundary experiment.
+
+    ``genome_reference`` is a ``StrainReferenceGenome`` so the strain whose RNA was
+    sequenced is stated with its ploidy and background. The reference phenotype is the
+    boundary map of the unperturbed strain in the reference condition; a release that
+    carries no separate reference map states that with a typed gap on ``boundaries``.
+    """
+
+    experiment_reference_type: str = "transcript_boundary"
+    genome_reference: StrainReferenceGenome
+    phenotype_reference: TranscriptBoundaryPhenotype
+
+
+class TranscriptBoundaryExperiment(Experiment, ModelStrict):
+    """One released transcript-boundary table of one strain in one culture condition."""
+
+    experiment_type: str = "transcript_boundary"
+    phenotype: TranscriptBoundaryPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# TRANSCRIPT BOUNDARY BLOCK END (Nagalakshmi 2008, issue #1512)
+# --------------------------------------------------------------------------- #
+
+
 PhenotypeType = (
     Phenotype
     | FitnessPhenotype
@@ -16129,6 +16415,9 @@ PhenotypeType = (
     | ProteinFragmentComplementationPhenotype  # Faure 2022 (#1457)
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     | NucleosomePositionPhenotype
+    # ADDITIVE (Nagalakshmi 2008 log2 RNA-seq expression and transcript ends, #1512)
+    | RNASeqLogExpressionPhenotype
+    | TranscriptBoundaryPhenotype
 )
 
 ExperimentType = (
@@ -16186,6 +16475,9 @@ ExperimentType = (
     | ProteinFragmentComplementationExperiment  # Faure 2022 (#1457)
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     | NucleosomePositionExperiment
+    # ADDITIVE (Nagalakshmi 2008 log2 RNA-seq expression and transcript ends, #1512)
+    | RNASeqLogExpressionExperiment
+    | TranscriptBoundaryExperiment
 )
 
 ExperimentReferenceType = (
@@ -16243,6 +16535,9 @@ ExperimentReferenceType = (
     | ProteinFragmentComplementationExperimentReference  # Faure 2022 (#1457)
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     | NucleosomePositionExperimentReference
+    # ADDITIVE (Nagalakshmi 2008 log2 RNA-seq expression and transcript ends, #1512)
+    | RNASeqLogExpressionExperimentReference
+    | TranscriptBoundaryExperimentReference
 )
 
 
@@ -16306,6 +16601,9 @@ EXPERIMENT_TYPE_MAP = {
     ),
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     "nucleosome_position": NucleosomePositionExperiment,
+    # ADDITIVE (Nagalakshmi 2008 log2 RNA-seq expression and transcript ends, #1512)
+    "rnaseq_log_expression": RNASeqLogExpressionExperiment,
+    "transcript_boundary": TranscriptBoundaryExperiment,
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -16380,6 +16678,9 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     ),
     # ADDITIVE (Brogaard 2012 nucleosome positions, #1469)
     "nucleosome_position": NucleosomePositionExperimentReference,
+    # ADDITIVE (Nagalakshmi 2008 log2 RNA-seq expression and transcript ends, #1512)
+    "rnaseq_log_expression": RNASeqLogExpressionExperimentReference,
+    "transcript_boundary": TranscriptBoundaryExperimentReference,
 }
 
 

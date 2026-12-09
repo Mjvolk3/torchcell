@@ -346,6 +346,8 @@ def _pins_from_constants(
         "NucleosomePositionBrogaard2012Dataset": lambda: {
             released.filename: released.sha256 for released in m.RELEASED_MAPS
         },
+        "RnaSeqLogExpressionNagalakshmi2008Dataset": lambda: dict(m.RAW_PINS),
+        "TranscriptBoundaryNagalakshmi2008Dataset": lambda: dict(m.RAW_PINS),
         "PBodyKofoed2015Dataset": lambda: {m.TABLE_S5_NAME: m.TABLE_S5_SHA256},
         "RibosomeFootprintWeinberg2016Dataset": lambda: {m.RPF_FILENAME: m.RPF_SHA256},
         "RnaSeqRpkmWeinberg2016Dataset": lambda: {

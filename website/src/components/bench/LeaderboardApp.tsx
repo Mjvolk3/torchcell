@@ -115,6 +115,19 @@ function compareRows(a: RankedRow, b: RankedRow, key: SortKey): number {
   }
 }
 
+/** The rows in the table's order: sorted by one column, ascending or descending. */
+export function sortRows(rows: RankedRow[], sort: SortState): RankedRow[] {
+  const copy = [...rows];
+  copy.sort((a, b) => {
+    const order = compareRows(a, b, sort.key);
+    return sort.ascending ? order : -order;
+  });
+  return copy;
+}
+
+/** The charts draw this many best-ranked submissions unless the reader asks for all. */
+export const CHART_TOP_N = 200;
+
 /** The best test value of each metric over the rows; null when no row has one. */
 export function bestTestValues(
   rows: RankedRow[],
@@ -349,10 +362,10 @@ export function BestOverTime({
 }
 
 /**
- * One small chart per test metric, a point per submission. The rows are the board's
- * ranks, 1 at the top, so every chart reads against the table and a metric that orders
- * the methods differently from the ranking metric shows as a line that is not
- * monotonic. Markers follow the scatter: circle for a submission, diamond for a
+ * One small chart per test metric, a point per submission. `rows` arrive in the
+ * table's current order and are drawn top to bottom in it, so the charts re-order with
+ * the Rank by selector and with a sort on any column, and a metric that orders the
+ * methods differently from the sorted one shows as a line that is not monotonic. Markers follow the scatter: circle for a submission, diamond for a
  * baseline, filled when verified.
  */
 export function TestMetricCharts({
@@ -365,7 +378,10 @@ export function TestMetricCharts({
   theme: PlotTheme;
 }): ReactNode {
   const base = baseLayout(theme);
-  const height = Math.max(200, rows.length * 16 + 64);
+  const height = Math.min(520, Math.max(200, rows.length * 16 + 64));
+  const dense = rows.length > 40;
+  const position = new Map(rows.map((r, index) => [r.submission_id, index + 1]));
+  const tick = rows.length > 60 ? 25 : rows.length > 12 ? 5 : 1;
   const symbol = (r: RankedRow): string =>
     (r.is_baseline ? 'diamond' : 'circle') + (r.status === 'verified' ? '' : '-open');
   return (
@@ -380,16 +396,16 @@ export function TestMetricCharts({
             type: 'scatter',
             mode: 'markers',
             x: plotted.map((r) => r.testValues[m.key] as number),
-            y: plotted.map((r) => r.rank),
-            customdata: plotted.map((r) => [r.method_name, r.display_name]),
+            y: plotted.map((r) => position.get(r.submission_id) as number),
+            customdata: plotted.map((r) => [r.method_name, r.display_name, r.rank]),
             marker: {
               symbol: plotted.map(symbol),
-              size: 8,
+              size: dense ? 5 : 8,
               color: plotted.map((r) => (r.is_baseline ? theme.neutral : SERIES_COLORS[0])),
-              line: {width: 1.5},
+              line: {width: dense ? 1 : 1.5},
             },
             hovertemplate:
-              '<b>%{customdata[0]}</b><br>%{customdata[1]}<br>rank %{y}' +
+              '<b>%{customdata[0]}</b><br>%{customdata[1]}<br>rank %{customdata[2]}' +
               `<br>test ${m.label} %{x:.4f}<extra></extra>`,
           },
         ];
@@ -402,9 +418,9 @@ export function TestMetricCharts({
             ...base.yaxis,
             autorange: false,
             range: [rows.length + 0.6, 0.4],
-            dtick: rows.length > 12 ? 5 : 1,
-            tick0: rows.length > 12 ? 5 : 1,
-            title: {text: 'Rank', standoff: 4},
+            dtick: tick,
+            tick0: tick,
+            title: {text: 'Table row', standoff: 4},
           },
         };
         return (
@@ -415,7 +431,7 @@ export function TestMetricCharts({
               data={data}
               layout={layout}
               height={height}
-              ariaLabel={`Test ${m.label} of each submission, by rank`}
+              ariaLabel={`Test ${m.label} of each submission, in the table's order`}
             />
           </div>
         );
@@ -472,25 +488,19 @@ export function BoardTable({
   rows,
   metric,
   metrics,
+  sort,
+  onSort,
 }: {
+  /** The rows in the order to show them (see `sortRows`). */
   rows: RankedRow[];
   metric: MetricName;
   metrics: readonly MetricInfo[];
+  sort: SortState;
+  onSort: (key: SortKey) => void;
 }): ReactNode {
   const metricLabel = metricInfo(metric).label;
   const best = useMemo(() => bestTestValues(rows, metrics), [rows, metrics]);
-  const [sort, setSort] = useState<SortState>({key: 'rank', ascending: true});
-  const onSort = (key: SortKey): void =>
-    setSort((prev) => ({key, ascending: prev.key === key ? !prev.ascending : true}));
-
-  const sorted = useMemo(() => {
-    const copy = [...rows];
-    copy.sort((a, b) => {
-      const order = compareRows(a, b, sort.key);
-      return sort.ascending ? order : -order;
-    });
-    return copy;
-  }, [rows, sort]);
+  const sorted = rows;
 
   // Every column outside the test group spans both header rows.
   const header = (label: string, key: SortKey, numeric?: boolean): ReactNode => (
@@ -748,6 +758,11 @@ function Board({
     [api, dataset.slug, verifiedOnly],
   );
   const metricLabel = metricInfo(metric).label;
+  // The table's sort lives here so the charts can follow the same order.
+  const [sort, setSort] = useState<SortState>({key: 'rank', ascending: true});
+  const onSort = (key: SortKey): void =>
+    setSort((prev) => ({key, ascending: prev.key === key ? !prev.ascending : true}));
+  const [chartAll, setChartAll] = useState(false);
 
   return (
     <LoadGate state={state} onRetry={reload}>
@@ -766,6 +781,10 @@ function Board({
         }
         const metrics = metricsFor(dataset.task);
         const ranked = rankRows(rows, metric, target, metrics);
+        const sorted = sortRows(ranked, sort);
+        // The charts draw the best-ranked submissions only, in the table's order.
+        const limited = ranked.length > CHART_TOP_N && !chartAll;
+        const charted = limited ? sorted.filter((r) => r.rank <= CHART_TOP_N) : sorted;
         return (
           <>
             <p className={styles.chartNote}>
@@ -773,15 +792,33 @@ function Board({
               test metric is shown, with the best value of each in bold. Select a column
               heading to sort by it.
             </p>
-            <BoardTable rows={ranked} metric={metric} metrics={metrics} />
+            <BoardTable
+              rows={sorted}
+              metric={metric}
+              metrics={metrics}
+              sort={sort}
+              onSort={onSort}
+            />
+            {ranked.length > CHART_TOP_N ? (
+              <label className={styles.checkbox}>
+                <input
+                  type="checkbox"
+                  checked={chartAll}
+                  onChange={(e) => setChartAll(e.target.checked)}
+                />
+                Chart all {ranked.length.toLocaleString('en-US')} submissions (the charts
+                show the {CHART_TOP_N} best-ranked by default)
+              </label>
+            ) : null}
             <div className={clsx(styles.chart, styles.chartWide)}>
-              <p className={styles.chartTitle}>Every test metric, by rank</p>
+              <p className={styles.chartTitle}>Every test metric, in the table's order</p>
               <p className={styles.chartNote}>
-                One point per submission in each chart, placed on the row of its rank in
-                the table (rank 1 at the top). Circles are submissions and diamonds are
-                baselines; a filled marker is verified. Hover a point for the method.
+                One point per submission in each chart, top to bottom in the order of the
+                table above, so the charts re-order when the Rank by selector changes or
+                a column is sorted. Circles are submissions and diamonds are baselines; a
+                filled marker is verified. Hover a point for the method.
               </p>
-              <TestMetricCharts rows={ranked} metrics={metrics} theme={theme} />
+              <TestMetricCharts rows={charted} metrics={metrics} theme={theme} />
             </div>
             <div className={clsx(styles.chart, styles.chartWide)}>
               <p className={styles.chartTitle}>Validation against test, every metric</p>
@@ -794,7 +831,7 @@ function Board({
                 {metrics.map((m) => (
                   <div key={m.key} className={styles.metricChart}>
                     <p className={styles.metricChartTitle}>{m.label}</p>
-                    <ValTestScatter rows={ranked} metric={m} theme={theme} />
+                    <ValTestScatter rows={charted} metric={m} theme={theme} />
                   </div>
                 ))}
               </div>

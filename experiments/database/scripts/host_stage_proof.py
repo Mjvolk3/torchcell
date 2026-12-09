@@ -213,6 +213,11 @@ def main() -> None:
         help="run only the stage's precondition (no session, no cost) for each "
         "--slug and write the entries to this file, leaving the proof file alone",
     )
+    parser.add_argument(
+        "--out",
+        default=str(RESULTS),
+        help="where the proof entries are written (default: the tracked proof file)",
+    )
     args = parser.parse_args()
     real = {slug: load_run(slug) for slug in args.slug}
     # From here on every state read and write is the proof's own.
@@ -244,7 +249,8 @@ def main() -> None:
         print(json.dumps({k: entries[-1][k] for k in ("slug", "g2_before", "g2_after",
               "host_stage_status", "cost_usd")}, indent=1), flush=True)  # fmt: skip
     tier = [in_tier_entry(s, args.organism, root) for s in args.in_tier]
-    previous = json.loads(RESULTS.read_text()) if RESULTS.exists() else {}
+    results = Path(args.out)
+    previous = json.loads(results.read_text()) if results.exists() else {}
     rows = {e["slug"]: e for e in previous.get("rows", [])}
     for kept in rows.values():
         # An entry written before each row carried its own commit: the commit of the
@@ -253,7 +259,7 @@ def main() -> None:
     rows.update({e["slug"]: e for e in entries})
     strains = {e["strain"]: e for e in previous.get("in_tier", [])}
     strains.update({e["strain"]: e for e in tier})
-    RESULTS.write_text(
+    results.write_text(
         json.dumps(
             {
                 "pipeline_dirty": ctx.dirty,
@@ -268,7 +274,7 @@ def main() -> None:
         )
         + "\n"
     )
-    print(RESULTS)
+    print(results)
 
 
 if __name__ == "__main__":

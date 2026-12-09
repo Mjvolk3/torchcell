@@ -22,7 +22,7 @@
     {
       "gate": "G3",
       "outcome": "pass",
-      "reason": "93 file(s) in library, 9859 worksheet row(s) counted; all intact",
+      "reason": "112 file(s) in library+raw, 1045176 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -64,7 +64,8 @@
   "g3": {
     "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
     "trees_read": [
-      "library"
+      "library",
+      "raw"
     ],
     "files": [
       {
@@ -1386,6 +1387,672 @@
         "zip_ok": null,
         "leading_archive_sha256": null,
         "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/Chica_et_al_Data_description_Readme_20251105.rtf",
+        "role": "raw_data",
+        "bytes": 342559,
+        "sha256_manifest": "3804a7eadea013c6620455948dd4238768a8480c11a3b19c7b7f04bb62cfde35",
+        "sha256_disk": "3804a7eadea013c6620455948dd4238768a8480c11a3b19c7b7f04bb62cfde35",
+        "retrieval_method": "manual_browser",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S1.xlsx",
+        "role": "raw_data",
+        "bytes": 1128102,
+        "sha256_manifest": "3b97c101ee4800597240260bb86f412450d34989687bc98ac39e3fdb66afea68",
+        "sha256_disk": "3b97c101ee4800597240260bb86f412450d34989687bc98ac39e3fdb66afea68",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 1001
+          },
+          {
+            "sheet": "YKO_A_library",
+            "rows": 5162
+          },
+          {
+            "sheet": "DAmP_A_library",
+            "rows": 1000
+          },
+          {
+            "sheet": "Mixed_library",
+            "rows": 1000
+          },
+          {
+            "sheet": "Recovery_library",
+            "rows": 1000
+          },
+          {
+            "sheet": "Repetition_library",
+            "rows": 1000
+          },
+          {
+            "sheet": "Rapamycin_library",
+            "rows": 1000
+          },
+          {
+            "sheet": "Strains_experimental purpose",
+            "rows": 986
+          },
+          {
+            "sheet": "Primers",
+            "rows": 999
+          },
+          {
+            "sheet": "Plasmids",
+            "rows": 999
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S10.xlsx",
+        "role": "raw_data",
+        "bytes": 1856727,
+        "sha256_manifest": "726c302225bd86812e1a57a92544a72c8026c3a7da3a5326f197159763054741",
+        "sha256_disk": "726c302225bd86812e1a57a92544a72c8026c3a7da3a5326f197159763054741",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 989
+          },
+          {
+            "sheet": "Repetition responses",
+            "rows": 2641
+          },
+          {
+            "sheet": "Validation responses",
+            "rows": 8007
+          },
+          {
+            "sheet": "Validation statistics",
+            "rows": 11287
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S11.xlsx",
+        "role": "raw_data",
+        "bytes": 1506440,
+        "sha256_manifest": "a838832fc4fe432eaba5c0368d5a0725eba5331317dc10d76a0b3d4e1c315ab5",
+        "sha256_disk": "a838832fc4fe432eaba5c0368d5a0725eba5331317dc10d76a0b3d4e1c315ab5",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 1000
+          },
+          {
+            "sheet": "Autophagy % DNN predictions",
+            "rows": 10928
+          },
+          {
+            "sheet": "UMAP Bayes factors",
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S12.xlsx",
+        "role": "raw_data",
+        "bytes": 295062,
+        "sha256_manifest": "578f1f816741890f604db48e7748599a65075ee66780ab6fd31b37f4ffd75b0a",
+        "sha256_disk": "578f1f816741890f604db48e7748599a65075ee66780ab6fd31b37f4ffd75b0a",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 999
+          },
+          {
+            "sheet": "GFP measures",
+            "rows": 1000
+          },
+          {
+            "sheet": "GFP quant.",
+            "rows": 1000
+          },
+          {
+            "sheet": "GFP stats._RTGs",
+            "rows": 1000
+          },
+          {
+            "sheet": "GFP_BF comp.",
+            "rows": 1000
+          },
+          {
+            "sheet": "GFP_BF time comp.",
+            "rows": 1000
+          },
+          {
+            "sheet": "GFP_parameter comp.",
+            "rows": 1000
+          },
+          {
+            "sheet": "Rps6_Act1 measures",
+            "rows": 1000
+          },
+          {
+            "sheet": "Rps6 quant.",
+            "rows": 1000
+          },
+          {
+            "sheet": "Rps6_BF comp.",
+            "rows": 1000
+          },
+          {
+            "sheet": "Pho8d60 measures MutvsWT",
+            "rows": 1000
+          },
+          {
+            "sheet": "Pho8d60 stats MutvsWT.",
+            "rows": 1000
+          },
+          {
+            "sheet": "Pho8d60 measures DKOvsRTG1",
+            "rows": 25
+          },
+          {
+            "sheet": "Pho8d60 stats DKOvsRTG1",
+            "rows": 9
+          },
+          {
+            "sheet": "EM AB area",
+            "rows": 163
+          },
+          {
+            "sheet": "Ape1 WB quant.",
+            "rows": 25
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S13.xlsx",
+        "role": "raw_data",
+        "bytes": 175017,
+        "sha256_manifest": "9b0d5ce1cec2b62bc9f66f0e18d1e78f3875e3a58252c0dad7e2266c848a2df9",
+        "sha256_disk": "9b0d5ce1cec2b62bc9f66f0e18d1e78f3875e3a58252c0dad7e2266c848a2df9",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 1000
+          },
+          {
+            "sheet": "Input data",
+            "rows": 1000
+          },
+          {
+            "sheet": "Statistics pairwise",
+            "rows": 1000
+          },
+          {
+            "sheet": "Statistics per phase",
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S14.xlsx",
+        "role": "raw_data",
+        "bytes": 5232451,
+        "sha256_manifest": "c65888771151983182e3ea5c89787aaa553460a8114518415b5529344ea6a71a",
+        "sha256_disk": "c65888771151983182e3ea5c89787aaa553460a8114518415b5529344ea6a71a",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 1000
+          },
+          {
+            "sheet": "Importance scores",
+            "rows": 65536
+          },
+          {
+            "sheet": "SHAP scores",
+            "rows": 53833
+          },
+          {
+            "sheet": "SHAP stats",
+            "rows": 45
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S18.xlsx",
+        "role": "raw_data",
+        "bytes": 64495448,
+        "sha256_manifest": "8ced2ddc6b38baead07404674bad5369f51326e787d52fb95f42f27f00c71441",
+        "sha256_disk": "8ced2ddc6b38baead07404674bad5369f51326e787d52fb95f42f27f00c71441",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 16
+          },
+          {
+            "sheet": "RTG measures",
+            "rows": 91797
+          },
+          {
+            "sheet": "RTG stat. area",
+            "rows": 5
+          },
+          {
+            "sheet": "RTG stat. counts",
+            "rows": 37
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S2.xlsx",
+        "role": "raw_data",
+        "bytes": 52670822,
+        "sha256_manifest": "a016f8b36468dba0a737fcf7e485a63918338d4dad49a0ef2481419a37dfb240",
+        "sha256_disk": "a016f8b36468dba0a737fcf7e485a63918338d4dad49a0ef2481419a37dfb240",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 35
+          },
+          {
+            "sheet": "Autophagy % DNN predictions",
+            "rows": 126199
+          },
+          {
+            "sheet": "Autophagy % curvefits",
+            "rows": 260411
+          },
+          {
+            "sheet": "Goodness-of-fit measures",
+            "rows": 6459
+          },
+          {
+            "sheet": "Parameter statistics",
+            "rows": 101530
+          },
+          {
+            "sheet": "Parameter controls",
+            "rows": 12637
+          },
+          {
+            "sheet": "Mutant profiles",
+            "rows": 1614
+          },
+          {
+            "sheet": "Parameter groups",
+            "rows": 19
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S3.xlsx",
+        "role": "raw_data",
+        "bytes": 1249928,
+        "sha256_manifest": "0b18e3554a43004caf83849ab18a51a28580540b4bbeb3b81caca576489202d0",
+        "sha256_disk": "0b18e3554a43004caf83849ab18a51a28580540b4bbeb3b81caca576489202d0",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 1000
+          },
+          {
+            "sheet": "Parameter GSEA_GO-BP_results",
+            "rows": 6949
+          },
+          {
+            "sheet": "Parameter GSEA_GO-BP_matrix",
+            "rows": 1000
+          },
+          {
+            "sheet": "HMP GSEA_GO_results_emap",
+            "rows": 1000
+          },
+          {
+            "sheet": "HMP GSEA_GO_results_emap edges",
+            "rows": 2195
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S4.xlsx",
+        "role": "raw_data",
+        "bytes": 4492658,
+        "sha256_manifest": "13617725600dc357fd6b1a2fbda409c6f336cc9f4b99fded027674fc7f433ade",
+        "sha256_disk": "13617725600dc357fd6b1a2fbda409c6f336cc9f4b99fded027674fc7f433ade",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 998
+          },
+          {
+            "sheet": "Costanzo2016_node",
+            "rows": 3972
+          },
+          {
+            "sheet": "Costanzo2016_edge",
+            "rows": 28203
+          },
+          {
+            "sheet": "Costanzo2016_SAFE_Node",
+            "rows": 3972
+          },
+          {
+            "sheet": "Costanzo2016_SAFE_Domain",
+            "rows": 1000
+          },
+          {
+            "sheet": "Costanzo2016_SAFE_Attribute",
+            "rows": 1000
+          },
+          {
+            "sheet": "Costanzo2016_SAFE_Profiles",
+            "rows": 3975
+          },
+          {
+            "sheet": "STRING 990_node",
+            "rows": 3932
+          },
+          {
+            "sheet": "STRING 990_edge",
+            "rows": 30709
+          },
+          {
+            "sheet": "STRING 990_SAFE_node",
+            "rows": 3932
+          },
+          {
+            "sheet": "STRING 990_SAFE_domain",
+            "rows": 1000
+          },
+          {
+            "sheet": "STRING 990_SAFE_attribute",
+            "rows": 1000
+          },
+          {
+            "sheet": "STRING_990_SAFE_Profiles",
+            "rows": 3935
+          },
+          {
+            "sheet": "Distance stats",
+            "rows": 97
+          },
+          {
+            "sheet": "Shortest path",
+            "rows": 97
+          },
+          {
+            "sheet": "Int. cor. stats",
+            "rows": 61
+          },
+          {
+            "sheet": "Fisher stats",
+            "rows": 16
+          },
+          {
+            "sheet": "SGA-PCC_GSEA stats",
+            "rows": 337
+          },
+          {
+            "sheet": "SGA-PCC_GSEA group stats",
+            "rows": 15
+          },
+          {
+            "sheet": "Dist. per. profile",
+            "rows": 55
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S5.xlsx",
+        "role": "raw_data",
+        "bytes": 298213,
+        "sha256_manifest": "85dc2397de7dabefeee4b9c6a347180eadf025160bd1f204cf7983f64460c6b5",
+        "sha256_disk": "85dc2397de7dabefeee4b9c6a347180eadf025160bd1f204cf7983f64460c6b5",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 1000
+          },
+          {
+            "sheet": "Autophagy_node",
+            "rows": 1000
+          },
+          {
+            "sheet": "Autophagy_edge",
+            "rows": 1000
+          },
+          {
+            "sheet": "RNA _ translation_node",
+            "rows": 1000
+          },
+          {
+            "sheet": "RNA_translation_edge",
+            "rows": 1197
+          },
+          {
+            "sheet": "Gene_expression_node",
+            "rows": 1000
+          },
+          {
+            "sheet": "Gene_expression_edge",
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S6.xlsx",
+        "role": "raw_data",
+        "bytes": 4009978,
+        "sha256_manifest": "5b0435a2a2b7e555923a1568a142414540d4691f838bc0bd336db7c0d243ae50",
+        "sha256_disk": "5b0435a2a2b7e555923a1568a142414540d4691f838bc0bd336db7c0d243ae50",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 1000
+          },
+          {
+            "sheet": "UMAP statistics and entropy",
+            "rows": 12491
+          },
+          {
+            "sheet": "LS and UMAP statistics",
+            "rows": 18537
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S7.xlsx",
+        "role": "raw_data",
+        "bytes": 13419728,
+        "sha256_manifest": "7542b3bfe15edcb8e12c1e4c5d37dc29168595d67b4de97e9282e35cf6220026",
+        "sha256_disk": "7542b3bfe15edcb8e12c1e4c5d37dc29168595d67b4de97e9282e35cf6220026",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 26
+          },
+          {
+            "sheet": "Bayes factors overall",
+            "rows": 6470
+          },
+          {
+            "sheet": "Bayes factors -N",
+            "rows": 6471
+          },
+          {
+            "sheet": "Bayes factors +N",
+            "rows": 6197
+          },
+          {
+            "sheet": "Bayes factors per time",
+            "rows": 65536
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S8.xlsx",
+        "role": "raw_data",
+        "bytes": 2139178,
+        "sha256_manifest": "f4a7f92804683684491226accd7984a375d4b051808e5e9615a6516fc4642613",
+        "sha256_disk": "f4a7f92804683684491226accd7984a375d4b051808e5e9615a6516fc4642613",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 995
+          },
+          {
+            "sheet": "BF GSE overall",
+            "rows": 1000
+          },
+          {
+            "sheet": "BF GSE phase comp.",
+            "rows": 2969
+          },
+          {
+            "sheet": "BF z-scores overall",
+            "rows": 5630
+          },
+          {
+            "sheet": "BF z-scores phase comp.",
+            "rows": 5390
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/Data_File_S9.xlsx",
+        "role": "raw_data",
+        "bytes": 595878,
+        "sha256_manifest": "3cd6c9e99b3c149c53770089e0c06916b28cf0bb6ced66916a22c517b3c4b8e3",
+        "sha256_disk": "3cd6c9e99b3c149c53770089e0c06916b28cf0bb6ced66916a22c517b3c4b8e3",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "Readme",
+            "rows": 992
+          },
+          {
+            "sheet": "Nearest neighbour selection",
+            "rows": 5573
+          },
+          {
+            "sheet": "GO selection",
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/README.md",
+        "role": "raw_data",
+        "bytes": 22823,
+        "sha256_manifest": "86aa16755355077231b67eb0849206e25dca1d35b08692028763c1496a874b57",
+        "sha256_disk": "86aa16755355077231b67eb0849206e25dca1d35b08692028763c1496a874b57",
+        "retrieval_method": "manual_browser",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/R_code_Chica_et_al.zip",
+        "role": "raw_data",
+        "bytes": 168171,
+        "sha256_manifest": "ce47fd6d04b28d3e99a45b5a4edf58396607a938b824af65af1d34da1e8848b1",
+        "sha256_disk": "ce47fd6d04b28d3e99a45b5a4edf58396607a938b824af65af1d34da1e8848b1",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+        "role": "raw_data",
+        "bytes": 9422820263,
+        "sha256_manifest": "a9e8826eb2943f81644f113720e4c2d332e5f94011d60f1f29e50194fc82ddaa",
+        "sha256_disk": "a9e8826eb2943f81644f113720e4c2d332e5f94011d60f1f29e50194fc82ddaa",
+        "retrieval_method": "manual_browser",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": "40059a5056e5f5b7ffaed8ce86aec3844cc645d94e8f0b9a735525ce22dd03ab",
+        "sheets": []
       }
     ],
     "walls": []
@@ -1407,6 +2074,6 @@
     "proposed_class": "AutophagyImagingPhenotype"
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-05",
-  "torchcell_commit": "da349c0639547197fce049f1eb1b9bad3d42be2c"
+  "decided_at": "2026-12-09",
+  "torchcell_commit": "9c7eea71d5037a90eaf648410d8198706fd9d810"
 }

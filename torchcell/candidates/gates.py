@@ -50,6 +50,7 @@ import logging
 import os.path as osp
 import pickle
 import re
+import xml.etree.ElementTree as ET
 import zipfile
 import zlib
 from collections.abc import Iterable, Mapping
@@ -770,8 +771,36 @@ def _zip_ok(data: bytes) -> bool:
         return False
 
 
+def _sheet_counts_from_xml(data: bytes) -> tuple[SheetCount, ...]:
+    """Row counts read from the worksheet XML, for a workbook openpyxl cannot open.
+
+    Some Excel-written workbooks (the Chica 2026 Data_File_S8 to S10) carry a
+    ``styles.xml`` that openpyxl's parser rejects (``unbound prefix``), though the
+    archive and its worksheets are intact. A sheet's rows are the ``<row`` elements
+    of its XML, matched to the sheet names through ``workbook.xml`` and its rels.
+    """
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        ns = {
+            "m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+            "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+        }
+        workbook = ET.fromstring(archive.read("xl/workbook.xml"))
+        rels = ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+        targets = {rel.get("Id"): rel.get("Target") for rel in rels}
+        counts = []
+        for sheet in workbook.find("m:sheets", ns):  # type: ignore[union-attr]
+            target = str(targets[sheet.get(f"{{{ns['r']}}}id")]).lstrip("/")
+            member = target if target.startswith("xl/") else f"xl/{target}"
+            rows = len(re.findall(rb"<row[ >]", archive.read(member)))
+            counts.append(SheetCount(sheet=str(sheet.get("name")), rows=rows))
+        return tuple(counts)
+
+
 def _sheet_counts(data: bytes) -> tuple[SheetCount, ...]:
-    workbook = load_workbook(io.BytesIO(data), read_only=True)
+    try:
+        workbook = load_workbook(io.BytesIO(data), read_only=True)
+    except ET.ParseError:
+        return _sheet_counts_from_xml(data)
     counts = tuple(
         SheetCount(sheet=ws.title, rows=sum(1 for _ in ws.iter_rows(values_only=True)))
         for ws in workbook.worksheets

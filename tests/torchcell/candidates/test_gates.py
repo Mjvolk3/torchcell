@@ -1056,3 +1056,26 @@ def test_with_decomposition_only_for_an_aggregation(
     primary = gates.evaluate_g1(bacteria_row(), finding("primary"))
     with pytest.raises(ValueError, match="k: G1 settled on 'primary'"):
         gates.with_decomposition(primary, decomposition, index)
+
+
+def test_sheet_counts_survive_a_stylesheet_openpyxl_rejects() -> None:
+    """A workbook whose styles.xml has an unbound prefix still gets its row counts."""
+    from openpyxl import Workbook
+
+    workbook = Workbook()
+    workbook.active.title = "A"
+    for i in range(3):
+        workbook.active.append([i])
+    workbook.create_sheet("B").append([1])
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    source = zipfile.ZipFile(io.BytesIO(buffer.getvalue()))
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as target:
+        for info in source.infolist():
+            body = source.read(info.filename)
+            if info.filename == "xl/styles.xml":
+                body = body.replace(b"<styleSheet ", b"<styleSheet bad:x='1' ", 1)
+            target.writestr(info.filename, body)
+    counts = gates._sheet_counts(out.getvalue())
+    assert [(c.sheet, c.rows) for c in counts] == [("A", 3), ("B", 1)]

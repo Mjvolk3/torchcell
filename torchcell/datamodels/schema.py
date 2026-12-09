@@ -4097,6 +4097,20 @@ class HeterologousPathwayPerturbation(GeneAdditionPerturbation, ModelStrict):
         default=None,
         description="the promoter driving this gene on the cassette, verbatim",
     )
+    # --- begin Van Brempt 2022: the released strain label of a combinatorial library - #
+    strain_id: str | None = Field(
+        default=None,
+        exclude_if=lambda v: v is None,
+        description="the library strain label the source releases for the strain this "
+        "cassette was read in, verbatim (Van Brempt 2022's picked-colony ids '135', "
+        "'220'), so a combinatorial pathway library keeps the identity its paper "
+        "argues about. The same strain discriminator ``MarkerDeletionPerturbation`` "
+        "and ``ReleasedIdentifierPerturbation`` carry, on the gene-addition leaf a "
+        "pathway library varies. None for a source that names no strain, and then "
+        "left out of the dump, so a record that predates the field serializes to "
+        "exactly the bytes it did before.",
+    )
+    # --- end Van Brempt 2022 ------------------------------------------------------- #
 
     @field_validator("copy_number", mode="after")
     @classmethod
@@ -13887,14 +13901,31 @@ class BiosensorFluorescencePhenotype(Phenotype, ModelStrict):
     ``reporter_gene`` is the fluorophore; ``readout`` names the instrument, which decides
     what the number can be compared with (a plate-reader population average is not a
     cytometer's per-cell summary).
+
+    A signal the source never RELEASED is a typed gap, not a substitute: the
+    ``ProductTiterPhenotype.titer`` contract (#788) applied to this leaf. Van Brempt 2022
+    reads 35 pathway strains through pSynSens1.100 and releases no number for the
+    platform strain the screen was run against (its basal signal appears only as the
+    dose-response curve of Additional file 1: Fig. S1), so the reference carries
+    ``biosensor_signal=None`` with a ``ProvenanceGap`` naming 'biosensor_signal'.
+    Putting a 0.0 there instead would state that a sensor strain fluoresces not at all,
+    which is false of every transcriptional biosensor, and borrowing a member's own
+    value would state a measurement nobody made. ``biosensor_signal`` therefore ADMITS
+    ``None`` without becoming optional: it keeps no default, so every record states it
+    explicitly, and ``_check`` refuses a ``None`` that no gap declares and refuses an
+    uncertainty about a value that is not there.
     """
 
     graph_level: str = "node"
     label_name: str = "biosensor_signal"
     label_statistic_name: str | None = "biosensor_signal_se"
 
-    biosensor_signal: float = Field(
-        description="the biosensor reporter's signal as released, in signal_units"
+    biosensor_signal: float | None = Field(
+        description="the biosensor reporter's signal as released, in signal_units. "
+        "REQUIRED to be stated: there is no default, so every record passes it "
+        "explicitly. ``None`` is admitted ONLY with a ``ProvenanceGap`` naming "
+        "'biosensor_signal' -- a reference whose platform-strain signal the source "
+        "never released (see the class docstring)"
     )
     biosensor_signal_se: float | None = Field(
         default=None,
@@ -13937,9 +13968,9 @@ class BiosensorFluorescencePhenotype(Phenotype, ModelStrict):
     )
 
     @field_validator("biosensor_signal")
-    def validate_signal(cls, v: float) -> float:
+    def validate_signal(cls, v: float | None) -> float | None:
         """Reject a non-finite signal (NaN or infinity is not a measurement)."""
-        if not math.isfinite(v):
+        if v is not None and not math.isfinite(v):
             raise ValueError(f"biosensor_signal must be finite, got {v}")
         return v
 
@@ -13969,7 +14000,30 @@ class BiosensorFluorescencePhenotype(Phenotype, ModelStrict):
 
     @model_validator(mode="after")
     def _check(self) -> "BiosensorFluorescencePhenotype":
-        """Enforce the uncertainty invariant and non-empty identifiers."""
+        """Enforce the declared-absence contract, the uncertainty invariant and identifiers.
+
+        An absent signal must be a DECLARED absence (the #788 titer contract):
+        ``ProvenanceGapMixin`` already refuses a gap beside a stored value, and this is
+        the other half -- a ``None`` signal with no gap naming it would be a silent hole
+        rather than a typed one. An absent signal also carries no uncertainty and no
+        standard error, because there is no value for either to be about.
+        """
+        if self.biosensor_signal is None:
+            if "biosensor_signal" not in {gap.field for gap in self.provenance_gaps}:
+                raise ValueError(
+                    "biosensor_signal is None without a ProvenanceGap naming "
+                    "'biosensor_signal': an absent signal is a declared absence, "
+                    "never a silent None"
+                )
+            if (
+                self.biosensor_signal_se is not None
+                or self.biosensor_signal_uncertainty is not None
+                or self.biosensor_signal_uncertainty_type is not None
+            ):
+                raise ValueError(
+                    "an absent biosensor_signal carries no uncertainty and no "
+                    "standard error"
+                )
         for name in ("sensor_name", "reporter_gene", "signal_units"):
             if not getattr(self, name).strip():
                 raise ValueError(f"{name} cannot be empty")

@@ -1,0 +1,347 @@
+{
+  "record_version": 1,
+  "slug": "vanbrempt2022-biosensor-signal-typed-gap-and-library-strain-id",
+  "date": "2026-12-08",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "76aef01891c60c7ccd0d634e4344007b19c40506",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "BiosensorFluorescencePhenotype",
+      "status": "modified",
+      "kinds": [
+        "typed_gap"
+      ],
+      "fingerprint_before": "57b1dbd6a172fa11a3d6d98b29192ef5f855f71b8ffc5555ee2afb97ebcf45c0",
+      "fingerprint_after": "d0d0eb2861e1a6217da39e97e49c6ef9ce646ecb303e8541e45868ded2ce54ab",
+      "impact": "breaking",
+      "reasons": [
+        "field 'biosensor_signal' type changed: float -> float | None",
+        "validator/serializer changed: ['_check', 'validate_signal']"
+      ]
+    },
+    {
+      "symbol": "HeterologousPathwayPerturbation",
+      "status": "modified",
+      "kinds": [
+        "additive_field"
+      ],
+      "fingerprint_before": "b1eaf6f48fcce1d54ddab363b24c4c1a5d153ffe6b256cd500fd69b5ebd76b7b",
+      "fingerprint_after": "0c67d1f8bd8a843265fd9997f177ba3402a0c167c78de832aa57a458e11b9b6e",
+      "impact": "stale",
+      "reasons": [
+        "added optional field 'strain_id'"
+      ]
+    }
+  ],
+  "correctness_argument": "A BiosensorFluorescenceExperimentReference must carry a phenotype_reference, and BiosensorFluorescencePhenotype.biosensor_signal was a required float, so a screen whose PLATFORM-strain signal the source never released had no honest representation. Van Brempt 2022 is that case: 35 pathway strains are read through the pSynSens1.100 naringenin biosensor in one microtiter-plate screen and Additional file 1: Table S1 releases one Fluo/OD600 number per strain, while the biosensor-only strain (E. coli MG1655 + pSynSens1.100) was characterized as a dose-response curve in Additional file 1: Fig. S1 and no number for it is printed anywhere in the mirror. The required field left three options, and each is forbidden: store 0.0, which asserts that a sensor strain fluoresces not at all and is itself a measurement no one made; borrow a screened strain's own signal, which makes a strain its own control; or refuse the 35 released fluorescence values, which deletes measured data. The typed gap is the fourth route, and it is exactly the contract ProductTiterPhenotype.titer took in #788 (2026-10-12-product-titer-unreleased-parental-titer-typed-gap): biosensor_signal ADMITS None without becoming optional, since the field keeps no default, every record still states it explicitly, and _check refuses a None that no ProvenanceGap names. An absent signal additionally carries no uncertainty and no standard error, since each is a statement about a value and no value was released. No served record changes: no dataset in the repository produces a BiosensorFluorescencePhenotype yet, so no store holds one, and for any future float-valued record the serialization is byte-identical. This is a widening of what the class admits, not a change to what the field means. LANDING NOTE: this record lands UNSIGNED, as #788 did, under the owner's standing instruction quoted in that record; the owner may sign later, which is a one-field edit. SECOND SYMBOL, HeterologousPathwayPerturbation.strain_id (additive, optional, excluded from the dump when None): Van Brempt 2022 releases a combinatorial pathway library whose records are keyed by picked-colony strain labels ('135', '220', '133', the strains Fig. 7 then re-characterizes), and the only thing that varies between those strains is the four cassettes of the pathway, which is a gene-addition leaf. Before this field the released strain label had nowhere to go on such a record, so the stored genotype would drop a released identity the paper argues about, which rule 1 of the add-dataset contract forbids. The field is the same strain DISCRIMINATOR that MarkerDeletionPerturbation.strain_id and ReleasedIdentifierPerturbation.strain_id already carry, with the same meaning and the same non-breaking default; those live on deletion and released-identifier leaves, so neither can hold the label of a strain whose only edit is an added pathway. It is optional with default None and exclude_if=None, so every existing HeterologousPathwayPerturbation in every store serializes to byte-identical JSON and no content-addressed id moves.",
+  "measurement_type_decision": false,
+  "source_quotes": [
+    {
+      "value": "no released platform-strain signal",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "vanbremptBiosensordrivenModelbasedOptimization2022",
+        "sha256": "971ac4b89902d46f38abf1a104b46f9a6823f7a69fc62f51c056c91bfc9f4c26",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Methods, Library screening and characterization",
+        "retrieved": null
+      },
+      "quote": "The biosensor was also characterized on its own (E. coli MG1655 + pSynSens1.100), simultaneously with the screening process and in similar manner, with addition of the indicated naringenin concentrations to the medium.",
+      "note": "the platform strain WAS read, but only as the Fig. S1 dose-response curve; no number for it is printed in the paper or the Additional file"
+    },
+    {
+      "value": "released per-strain fluorescence",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "vanbremptBiosensordrivenModelbasedOptimization2022",
+        "sha256": "971ac4b89902d46f38abf1a104b46f9a6823f7a69fc62f51c056c91bfc9f4c26",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Additional file 1 index",
+        "retrieved": null
+      },
+      "quote": "**Additional file 1: Table S1.** Pathway architecture of the strains selected through the biosensor-driven combinatorial engineering process. The naringenin titer determined by UPLC analysis and the biosensor output is also given for each strain (n = 1).",
+      "note": "the 35 released signals that the reference's typed gap keeps storable"
+    },
+    {
+      "value": "released strain labels",
+      "provenance": {
+        "source_uri": "si/si1.docx",
+        "citation_key": "vanbremptBiosensordrivenModelbasedOptimization2022",
+        "sha256": "30d54b762d26b70a300ebead64f897455b67a48de0587c36ee8d7463820a31be",
+        "method": "Additional file 1 (.docx) read as the w:t runs of word/document.xml with the stdlib XML parser",
+        "page": "Additional file 1: Table S1, header and first data row",
+        "retrieved": null
+      },
+      "quote": "Strain ID Part TAL 4CL CHS CHI Nar. (mg/L) Fluo/OD600 (a.u.) 135 Promoter B5 B3 B10 B1 27.0 a 1737",
+      "note": "the release keys every row by a strain label; the paper then re-characterizes strains 135, 220 and 133 by name in Fig. 7"
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Give the reference biosensor_signal = 0.0.",
+      "why_rejected": "A sensor strain's basal fluorescence is never zero; 0.0 is itself a measurement, and an unsourced one."
+    },
+    {
+      "alternative": "Use a screened strain's own signal as the reference.",
+      "why_rejected": "Makes a strain its own control and states a platform measurement nobody made."
+    },
+    {
+      "alternative": "Read the basal value off the Fig. S1 dose-response chart.",
+      "why_rejected": "The figure is an image; a number read off it would be this loader's estimate, not a released value."
+    },
+    {
+      "alternative": "Refuse the 35 released Fluo/OD600 values.",
+      "why_rejected": "Deletes measured values, which the 2026-10-12 rule forbids: the data is the data."
+    },
+    {
+      "alternative": "Store the fluorescence under ProductTiterPhenotype or MetabolitePhenotype.",
+      "why_rejected": "A biosensor signal is not a concentration; the class comment above BiosensorFluorescencePhenotype rejects exactly that promotion."
+    },
+    {
+      "alternative": "Drop the library strain label and let the unique promoter/CDS combination identify the strain.",
+      "why_rejected": "The label is a released identity the paper reasons with by name (strains 135, 220, 133 in Fig. 7); rule 1 stores released strain names."
+    },
+    {
+      "alternative": "Add strain_id to the shared GeneAdditionPerturbation base instead of this leaf.",
+      "why_rejected": "A wider move than the evidence needs; the yeast gene-addition loaders release no such label, and the leaf is where the combinatorial library lives."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/brunk2016.py",
+      "dataset_classes": [
+        "_MetaboliteBrunk2016Dataset",
+        "MetabolomeBrunk2016Dataset",
+        "ExometaboliteBrunk2016Dataset",
+        "ProteomeBrunk2016Dataset",
+        "BiofuelTiterBrunk2016Dataset"
+      ],
+      "served_classes": [
+        "BiofuelTiterBrunk2016Dataset",
+        "ExometaboliteBrunk2016Dataset",
+        "MetabolomeBrunk2016Dataset",
+        "ProteomeBrunk2016Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/foo2014.py",
+      "dataset_classes": [
+        "IsopentenolTiterFoo2014Dataset"
+      ],
+      "served_classes": [
+        "IsopentenolTiterFoo2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/mohiuddin2022.py",
+      "dataset_classes": [
+        "PromoterReporterMohiuddin2022Dataset"
+      ],
+      "served_classes": [
+        "PromoterReporterMohiuddin2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/banerjee2020.py",
+      "dataset_classes": [
+        "IndigoidineTiterBanerjee2020Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/banerjee2024.py",
+      "dataset_classes": [
+        "IsoprenolTiterBanerjee2024Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterBanerjee2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/carruthers2025.py",
+      "dataset_classes": [
+        "IsoprenolTiterCarruthers2025Dataset",
+        "ProteomeCarruthers2025Dataset",
+        "CampaignProteomeCarruthers2025Dataset",
+        "ProteomeFoldChangeCarruthers2025Dataset"
+      ],
+      "served_classes": [
+        "CampaignProteomeCarruthers2025Dataset",
+        "IsoprenolTiterCarruthers2025Dataset",
+        "ProteomeCarruthers2025Dataset",
+        "ProteomeFoldChangeCarruthers2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/kang2026.py",
+      "dataset_classes": [
+        "IsoprenylAcetateTiterKang2026Dataset"
+      ],
+      "served_classes": [
+        "IsoprenylAcetateTiterKang2026Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/ling2022.py",
+      "dataset_classes": [
+        "MuconateTiterLing2022Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/menasalvas2025.py",
+      "dataset_classes": [
+        "IsoprenolSelectionMenasalvas2025Dataset",
+        "ProteomeMenasalvas2025Dataset",
+        "_MetabolitePhaseDataset",
+        "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+        "MetaboliteProductionPhaseMenasalvas2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolSelectionMenasalvas2025Dataset",
+        "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+        "MetaboliteProductionPhaseMenasalvas2025Dataset",
+        "ProteomeMenasalvas2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/schmidt2025.py",
+      "dataset_classes": [
+        "ThreeHydroxyacidTiterSchmidt2025Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/thompson2019_valerolactam.py",
+      "dataset_classes": [
+        "_Thompson2019Dataset",
+        "ValerolactamTiterThompson2019Dataset",
+        "LactamGrowthRateThompson2019Dataset"
+      ],
+      "served_classes": [
+        "LactamGrowthRateThompson2019Dataset",
+        "ValerolactamTiterThompson2019Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/valencia2022.py",
+      "dataset_classes": [
+        "_Valencia2022Dataset",
+        "FreeFattyAcidTiterValencia2022Dataset",
+        "FreeFattyAcidDegradationValencia2022Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/werner2023.py",
+      "dataset_classes": [
+        "BetaKetoadipateTiterWerner2023Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "HeterologousPathwayPerturbation"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "BiofuelTiterBrunk2016Dataset",
+    "CampaignProteomeCarruthers2025Dataset",
+    "ExometaboliteBrunk2016Dataset",
+    "IsopentenolTiterFoo2014Dataset",
+    "IsoprenolSelectionMenasalvas2025Dataset",
+    "IsoprenolTiterBanerjee2024Dataset",
+    "IsoprenolTiterCarruthers2025Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "IsoprenylAcetateTiterKang2026Dataset",
+    "LactamGrowthRateThompson2019Dataset",
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+    "MetaboliteProductionPhaseMenasalvas2025Dataset",
+    "MetabolomeBrunk2016Dataset",
+    "PromoterReporterMohiuddin2022Dataset",
+    "ProteomeBrunk2016Dataset",
+    "ProteomeCarruthers2025Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeFoldChangeCarruthers2025Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomeMenasalvas2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "ValerolactamTiterThompson2019Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

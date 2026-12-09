@@ -1,0 +1,192 @@
+{
+  "release": "2026.10.17-4295f7ca",
+  "excluded": "names containing spell or laser",
+  "unit": "datasets / experiment records",
+  "table": {
+    "served_now": {
+      "scerevisiae": {
+        "n_datasets": 70,
+        "n_records": 65889107,
+        "n_without_count": 0,
+        "datasets_without_count": []
+      },
+      "ecoli": {
+        "n_datasets": 68,
+        "n_records": 4561865,
+        "n_without_count": 0,
+        "datasets_without_count": []
+      },
+      "pputida": {
+        "n_datasets": 32,
+        "n_records": 2695603,
+        "n_without_count": 0,
+        "datasets_without_count": []
+      }
+    },
+    "on_main_not_served": {
+      "scerevisiae": {
+        "n_datasets": 95,
+        "n_records": 9778111,
+        "n_without_count": 1,
+        "datasets_without_count": [
+          "ProteomeTimecourseMuenzner2024Dataset"
+        ]
+      },
+      "ecoli": {
+        "n_datasets": 11,
+        "n_records": 70278,
+        "n_without_count": 4,
+        "datasets_without_count": [
+          "AbsoluteGrowthRateChoe2019Dataset",
+          "MetaboliteChoe2019Dataset",
+          "ProteomeReplicateIntensitySchmidt2016Dataset",
+          "FfaTiterFang2025Dataset"
+        ]
+      },
+      "pputida": {
+        "n_datasets": 9,
+        "n_records": 3146,
+        "n_without_count": 1,
+        "datasets_without_count": [
+          "TaleGrowthRateLim2025Dataset"
+        ]
+      }
+    },
+    "finished_pr_open": {
+      "scerevisiae": {
+        "n_datasets": 10,
+        "n_records": 1416132,
+        "n_without_count": 0,
+        "datasets_without_count": []
+      },
+      "ecoli": {
+        "n_datasets": 0,
+        "n_records": 0,
+        "n_without_count": 0,
+        "datasets_without_count": []
+      },
+      "pputida": {
+        "n_datasets": 0,
+        "n_records": 0,
+        "n_without_count": 0,
+        "datasets_without_count": []
+      }
+    },
+    "carried_by_pipeline": {
+      "scerevisiae": {
+        "n_datasets": 16,
+        "n_records": 4613834,
+        "n_without_count": 2,
+        "datasets_without_count": [
+          "hackett2016",
+          "huh2003"
+        ]
+      },
+      "ecoli": {
+        "n_datasets": 3,
+        "n_records": 68,
+        "n_without_count": 2,
+        "datasets_without_count": [
+          "fang2021",
+          "jones2015"
+        ]
+      },
+      "pputida": {
+        "n_datasets": 0,
+        "n_records": 0,
+        "n_without_count": 0,
+        "datasets_without_count": []
+      }
+    },
+    "held_by_manual_action": {
+      "scerevisiae": {
+        "n_datasets": 33,
+        "n_records": 41626529,
+        "n_without_count": 9,
+        "datasets_without_count": [
+          "cubillos2013",
+          "eder2020",
+          "kaplan2009",
+          "lee2014",
+          "lenstra2011",
+          "melamed2013",
+          "sadhu2016",
+          "skelly2013",
+          "spellman1998"
+        ]
+      },
+      "ecoli": {
+        "n_datasets": 8,
+        "n_records": 3887,
+        "n_without_count": 7,
+        "datasets_without_count": [
+          "fong2005",
+          "jervis2019",
+          "opgenorth2019",
+          "oyetunde2019",
+          "taniguchi2010",
+          "tian2019",
+          "wang2023"
+        ]
+      },
+      "pputida": {
+        "n_datasets": 3,
+        "n_records": 10700,
+        "n_without_count": 2,
+        "datasets_without_count": [
+          "wang2022putida",
+          "yang2019"
+        ]
+      }
+    }
+  },
+  "cumulative": [
+    {
+      "stage": "served_now",
+      "cumulative_datasets": 170,
+      "cumulative_records": 73146575
+    },
+    {
+      "stage": "on_main_not_served",
+      "cumulative_datasets": 285,
+      "cumulative_records": 82998110
+    },
+    {
+      "stage": "finished_pr_open",
+      "cumulative_datasets": 295,
+      "cumulative_records": 84414242
+    },
+    {
+      "stage": "carried_by_pipeline",
+      "cumulative_datasets": 314,
+      "cumulative_records": 89028144
+    },
+    {
+      "stage": "held_by_manual_action",
+      "cumulative_datasets": 358,
+      "cumulative_records": 130669260
+    }
+  ],
+  "not_loadable_excluded": [
+    "ambroset2014",
+    "blount2018",
+    "costello2020",
+    "ehrenreich2010",
+    "foss2007",
+    "giaever2004",
+    "hillenmeyer2010",
+    "ho2009",
+    "hughes2000",
+    "lian2017",
+    "liti2009",
+    "peeters2021",
+    "she2018",
+    "sousa2013",
+    "trikka2015",
+    "yu2016",
+    "yue2017",
+    "zackrisson2016",
+    "zou2022"
+  ],
+  "n_dataset_classes_in_build_map": 285
+}

@@ -438,8 +438,8 @@ export type MetricInfo = {
 
 /** Every metric, in display order within its task. */
 export const METRICS: readonly MetricInfo[] = [
-  {key: 'pearson', label: 'Pearson', higherIsBetter: true, task: 'regression'},
   {key: 'spearman', label: 'Spearman', higherIsBetter: true, task: 'regression'},
+  {key: 'pearson', label: 'Pearson', higherIsBetter: true, task: 'regression'},
   {key: 'r2', label: 'R2', higherIsBetter: true, task: 'regression'},
   {key: 'rmse', label: 'RMSE', higherIsBetter: false, task: 'regression'},
   {key: 'mse', label: 'MSE', higherIsBetter: false, task: 'regression'},

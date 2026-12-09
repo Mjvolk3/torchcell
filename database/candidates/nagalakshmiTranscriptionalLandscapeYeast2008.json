@@ -58,7 +58,11 @@
         "readable": true,
         "public": true,
         "member": null,
-        "annotated": true
+        "isolate_name": null,
+        "annotated": true,
+        "written_as": "BY4741",
+        "edits_on_reference": false,
+        "panel_member": null
       }
     ]
   },
@@ -360,5 +364,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-09",
-  "torchcell_commit": "261e829e0f78dfee42997f4c67c533f146edeed9"
+  "torchcell_commit": "b8d3a52bdfabe2932cf194b0ae16416fb1066aae"
 }

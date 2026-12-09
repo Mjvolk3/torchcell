@@ -3,6 +3,7 @@
 
 Usage: python nagalakshmi2008_inventory.py <si2.zip> <scratch_dir>
 """
+
 import sys
 import zipfile
 from pathlib import Path

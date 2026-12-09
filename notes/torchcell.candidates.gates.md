@@ -229,3 +229,13 @@ panel member. `tests/torchcell/candidates/test_gates.py` pins the pass and its r
 string (1,203 passed across candidates, sequence and onboarding on this branch). The
 Sadhu 2016 evidence for `YLK3218` is quoted from the owner's deposited supplement
 (`si/si1.md` lines 27 and 242) beside Boocock 2025 (`paper.md` line 344).
+
+## 2026.12.09 - The host table is the hand-written tokens plus data rows
+
+`HOSTS` is now `merge_host_rows(HAND_HOSTS, load_rows(), SOURCE_ROWS)`. `HAND_HOSTS` is the literal that was `HOSTS`, unchanged. The rows are names the onboarding pipeline's host stage resolved (`database/host_tokens/`, [[torchcell.candidates.host_table]]) and sets it deposited (`database/genome_sources/`, [[torchcell.sequence.genome.provision]]). Both directories are empty on this branch, so `HOSTS == HAND_HOSTS` here (34 tokens).
+
+- `HostToken.reference` names the reference a resolved name was placed on, and `HostToken.origin` the row file it was loaded from. Both are `None` for a hand-written token.
+- A resolved name that is its reference plus edits carries `reference_spellings = NO_REFERENCE_SPELLING`, so G2 reports `edits_on_reference` for it.
+- `ANNOTATED_ASSEMBLY_SETS` includes a deposited set whose read-back holds a sequence and gene rows. `READABLE_ASSEMBLY_SETS` is unchanged: a genome class is still bound by hand.
+- `OWNER_HELD_HOSTS` lists names whose genome is the owner's open decision. The host stage resolves nothing onto them and looks nothing up. It is empty: `SK1` was the one held name until it resolved to its own Yue 2017 assembly (#1603).
+- `restated_hosts` gives the names an earlier G2 was asked about beyond the row's text, so that `candidates rehost` re-evaluates the same strains.

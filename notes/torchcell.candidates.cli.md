@@ -32,3 +32,7 @@ Smoke runs on GilaHyper at the commit of this section, with the mirror and genom
 ## 2026.10.11 - `gate --decomposition`
 
 `--decomposition <aggregation_decomposition_audit.json>` folds the audit's per-source decomposition into the row's aggregation record before the later gates run; a file without the key, or a row whose G1 is not an aggregation, exits 2. The summary adds a line: studies, loadable from own release (scriptable, walled), compendium-only, loaded as own dataset. Run on GilaHyper 2026-10-11 at `aac409119` (the branch rebased onto main `785c71e72`; first run at the pre-rebase `6c516821f`, same counts) for Price 2018, Borchert 2024 fModules, Lim 2022 putidaPRECISE321 and PRECISE-1K with their phenotype classes: all four `admissible`; `candidate-gate audit` re-read all 15 evidence quotes, ok 15.
+
+## 2026.12.08 - `rehost`
+
+`python -m torchcell.candidates rehost --citation-key K [--host NAME ...] [--write]` re-evaluates G2 alone on a stored verdict against the current host table. G1, G3, G4 and G5 are kept as stored; the date and the commit become those of the re-evaluation. The hosts are the ones the stored G2 was given (`gates.restated_hosts`) plus any `--host`. The onboarding host stage runs it in the candidate's worktree, so no gate session is spent recomputing a verdict after a name or a genome is added.

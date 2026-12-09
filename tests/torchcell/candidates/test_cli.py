@@ -664,3 +664,106 @@ def test_gate_compendium_flags_go_together(
     )
     assert code == 2
     assert "go together" in capsys.readouterr().err
+
+
+def _gate_with_host(env: dict[str, Path], host: str) -> None:
+    run(
+        env,
+        "gate",
+        "--row",
+        "Fixture 2020",
+        "--data-root",
+        str(env["root"]),
+        "--phenotype-class",
+        "FitnessPhenotype",
+        "--host",
+        host,
+        "--write",
+    )
+
+
+def test_rehost_re_evaluates_g2_alone_against_the_current_host_table(
+    env: dict[str, Path],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A stated strain the table could not place is resolved by a row added later."""
+    _gate_with_host(env, "XYZ1")
+    before = store.read_verdict("fixtureKey2020", env["store"])
+    assert before.outcome == "blocked:provision"
+    resolved = gates.HostToken(
+        name="XYZ1",
+        organism="E. coli",
+        pattern=r"(?<!\w)XYZ1(?!\w)",
+        assembly_set=ECOLI_K12_MG1655,
+        reference_spellings=gates.NO_REFERENCE_SPELLING,
+        reference="MG1655",
+    )
+    monkeypatch.setattr(gates, "HOSTS", (*gates.HOSTS, resolved))
+    monkeypatch.setattr(cli, "git_commit", lambda: "f" * 40)
+    capsys.readouterr()
+    code = run(
+        env,
+        "rehost",
+        "--citation-key",
+        "fixtureKey2020",
+        "--data-root",
+        str(env["root"]),
+        "--write",
+    )
+    assert code == 0
+    assert capsys.readouterr().out == (
+        "G2 before: blocked: assembly_set: MG1655 -> ecoli_K12_MG1655_ASM584v2 "
+        "resolves and reads; XYZ1 has no assembly set (genomes-tier deposit PR "
+        "first)\n"
+        "G2 after:  pass: assembly_set: MG1655 -> ecoli_K12_MG1655_ASM584v2 resolves "
+        "and reads; XYZ1 -> ecoli_K12_MG1655_ASM584v2 resolves and reads; the source "
+        "writes 'XYZ1', which is that reference plus the edits the loader states\n"
+        "verdict:   blocked:provision -> admissible\n"
+        f"wrote {env['store'] / 'fixtureKey2020.json'}\n"
+    )
+    after = store.read_verdict("fixtureKey2020", env["store"])
+    assert after.torchcell_commit == "f" * 40
+    assert after.g2 is not None
+    assert [(h.name, h.written_as, h.edits_on_reference) for h in after.g2.hosts] == [
+        ("MG1655", "MG1655", False),
+        ("XYZ1", "XYZ1", True),
+    ]
+    assert [g for g in after.gates if g.gate != "G2"] == [
+        g for g in before.gates if g.gate != "G2"
+    ]
+    assert (after.g3, after.g4_key, after.g5) == (before.g3, before.g4_key, before.g5)
+
+
+def test_rehost_adds_a_stated_host_and_writes_nothing_without_the_flag(
+    env: dict[str, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    _gate_with_host(env, "MG1655")
+    stored = (env["store"] / "fixtureKey2020.json").read_text()
+    capsys.readouterr()
+    code = run(
+        env,
+        "rehost",
+        "--citation-key",
+        "fixtureKey2020",
+        "--data-root",
+        str(env["root"]),
+        "--host",
+        "QQ9",
+    )
+    assert code == 0
+    out = capsys.readouterr().out
+    assert out.splitlines()[2] == "verdict:   admissible -> blocked:provision"
+    assert "QQ9 has no assembly set" in out.splitlines()[1]
+    assert (env["store"] / "fixtureKey2020.json").read_text() == stored
+
+
+def test_rehost_refuses_a_verdict_whose_g2_was_never_evaluated(
+    env: dict[str, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    store.write_verdict(verdict(citation_key="fixtureKey2020"), env["store"])
+    code = run(env, "rehost", "--citation-key", "fixtureKey2020")
+    assert code == 2
+    assert capsys.readouterr().err == (
+        "candidate-gate: fixtureKey2020: G2 was not evaluated (G2 unmeasured)\n"
+    )

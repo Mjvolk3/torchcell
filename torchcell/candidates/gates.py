@@ -60,6 +60,13 @@ import lmdb
 from openpyxl import load_workbook
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from torchcell.candidates.host_table import (
+    HOST_TOKENS_DIR,
+    HostRow,
+    load_rows,
+    name_pattern,
+    row_path,
+)
 from torchcell.candidates.verdict import (
     G2_GATE,
     AggregationRecord,
@@ -92,6 +99,13 @@ from torchcell.literature.manifest import (
     Manifest,
     RetrievalMethod,
     scan_mirror,
+)
+from torchcell.sequence.genome.lookup import ORGANISMS, strain_key
+from torchcell.sequence.genome.provision import (
+    SOURCES_DIR,
+    GenomeSourceRow,
+    load_source_rows,
+    source_row_path,
 )
 from torchcell.sequence.genome.registry import (
     ECOLI_B_BL21_DE3,
@@ -414,6 +428,16 @@ class HostToken(_Frozen):
         "spelled differently (BY4716 and S288C). When set, any other name the pattern "
         "matches is that reference plus edits the loader states.",
     )
+    reference: str | None = Field(
+        default=None,
+        description="the reference strain a resolved name was placed on (a HostRow); "
+        "None for a token that is its own reference",
+    )
+    origin: str | None = Field(
+        default=None,
+        description="the committed data row the token was loaded from; None for a "
+        "token written in this module",
+    )
     panel_member: str | None = Field(
         default=None,
         description="the Peter 2018 standardized name of this same strain's member of "
@@ -428,7 +452,9 @@ class HostToken(_Frozen):
 #: yet, so naming it makes the row ``blocked:provision``, never refused. A strain with
 #: no public genome at all carries ``public_assembly=False`` and refuses the row: "if
 #: we don't know the material we don't know what we are modeling" (owner, 2026-12-04).
-HOSTS: Final[tuple[HostToken, ...]] = (
+#: These are the tokens a person wrote. ``HOSTS``, below, is these plus the names the
+#: onboarding pipeline's host stage resolved, which are committed data rows.
+HAND_HOSTS: Final[tuple[HostToken, ...]] = (
     HostToken(
         name="MG1655",
         organism="E. coli",
@@ -740,6 +766,164 @@ HOSTS: Final[tuple[HostToken, ...]] = (
     ),
 )
 
+#: Names whose genome is the owner's open decision. The onboarding pipeline's host
+#: stage looks nothing up for them and places no name on them; it reports the reason.
+#: None is held today: SK1 was, until it resolved to its own Yue 2017 assembly.
+OWNER_HELD_HOSTS: Final[dict[tuple[str, str], str]] = {}
+
+#: The ``reference_spellings`` of a resolved name that is its reference plus edits:
+#: it matches no name, so the gate always reports the written name as an edit on the
+#: reference.
+NO_REFERENCE_SPELLING: Final = r"(?!)"
+HAND_ORIGIN: Final = "torchcell/candidates/gates.py"
+
+
+class HostCollision(ValueError):
+    """One strain name would map to two references; both rows are named."""
+
+
+def reference_of(token: HostToken) -> str:
+    """The reference strain a token places a name on: its own name unless resolved."""
+    return token.reference or token.name
+
+
+def _origin(token: HostToken) -> str:
+    return f"{token.name!r} in {token.origin or HAND_ORIGIN}"
+
+
+def _rivals(tokens: list[HostToken], organism: str, name: str) -> list[HostToken]:
+    """Tokens of the organism whose pattern already matches ``name``."""
+    return [
+        t
+        for t in tokens
+        if t.organism == organism and re.search(t.pattern, name, re.IGNORECASE)
+    ]
+
+
+def merge_host_rows(
+    hand: tuple[HostToken, ...],
+    rows: tuple[HostRow, ...],
+    sources: tuple[GenomeSourceRow, ...],
+    *,
+    rows_dir: Path | None = None,
+    sources_dir: Path | None = None,
+) -> tuple[HostToken, ...]:
+    """The host table: the hand-written tokens plus the committed data rows.
+
+    A genome source row (a set the host stage deposited) gives its strain a set: it
+    fills the hand-written token of that strain when the token has none, and is a new
+    reference token otherwise. A resolved name (a ``HostRow``) becomes a token that
+    carries its reference's set, so a reference that gains a genome gives it to every
+    name placed on it; a name whose reference has no token resolves to no set.
+
+    One name never maps to two references. A row whose name another token already
+    matches with a different reference, a source row whose strain a token already
+    places on another set, and two rows for one name each raise :class:`HostCollision`
+    naming both. A row that repeats what a token already says is allowed: it is the
+    same fact written twice, not a second reference.
+    """
+    tokens = list(hand)
+    labels = {o.binomial: o.label for o in ORGANISMS.values()}
+    for source_row in sources:
+        source = source_row.source
+        organism = labels[source.organism]
+        origin = str(source_row_path(source.assembly_set, sources_dir or SOURCES_DIR))
+        named = next(
+            (
+                i
+                for i, t in enumerate(tokens)
+                if t.organism == organism
+                and t.reference is None
+                and strain_key(t.name) == strain_key(source.strain)
+            ),
+            None,
+        )
+        if named is not None:
+            token = tokens[named]
+            if token.assembly_set is None:
+                tokens[named] = token.model_copy(
+                    update={
+                        "assembly_set": source.assembly_set,
+                        "public_assembly": True,
+                    }
+                )
+            elif token.assembly_set != source.assembly_set:
+                raise HostCollision(
+                    f"{source.strain!r} maps to two assembly sets: {origin} deposits "
+                    f"{source.assembly_set}, {_origin(token)} says {token.assembly_set}"
+                )
+            continue
+        rivals = _rivals(tokens, organism, source.strain)
+        if rivals:
+            raise HostCollision(
+                f"{source.strain!r} maps to two references: {origin} deposits it as "
+                f"its own reference, {_origin(rivals[0])} places it on "
+                f"{reference_of(rivals[0])!r}"
+            )
+        tokens.append(
+            HostToken(
+                name=source.strain,
+                organism=organism,
+                pattern=name_pattern(source.strain),
+                assembly_set=source.assembly_set,
+                origin=origin,
+            )
+        )
+    for row in rows:
+        origin = str(row_path(row, rows_dir or HOST_TOKENS_DIR))
+        twin = next(
+            (
+                t
+                for t in tokens
+                if t.organism == row.organism
+                and t.reference is not None
+                and strain_key(t.name) == strain_key(row.name)
+            ),
+            None,
+        )
+        if twin is not None:
+            raise HostCollision(
+                f"{row.name!r} has two rows: {origin} and {twin.origin}"
+            )
+        for rival in _rivals(tokens, row.organism, row.name):
+            if reference_of(rival) != row.reference:
+                raise HostCollision(
+                    f"{row.name!r} maps to two references: {origin} says "
+                    f"{row.reference!r}, {_origin(rival)} says {reference_of(rival)!r}"
+                )
+        reference = next(
+            (
+                t
+                for t in tokens
+                if t.organism == row.organism
+                and t.reference is None
+                and t.name == row.reference
+            ),
+            None,
+        )
+        tokens.append(
+            HostToken(
+                name=row.name,
+                organism=row.organism,
+                pattern=name_pattern(row.name),
+                assembly_set=reference.assembly_set if reference else None,
+                public_assembly=reference.public_assembly if reference else True,
+                reference_spellings=None if row.same_strain else NO_REFERENCE_SPELLING,
+                reference=row.reference,
+                origin=origin,
+            )
+        )
+    return tuple(tokens)
+
+
+#: Sets the host stage deposited, each with what its deposit read back as.
+SOURCE_ROWS: Final[tuple[GenomeSourceRow, ...]] = load_source_rows()
+#: Hosts a row can name: :data:`HAND_HOSTS` plus the committed data rows
+#: (``database/host_tokens``, ``database/genome_sources``).
+HOSTS: Final[tuple[HostToken, ...]] = merge_host_rows(
+    HAND_HOSTS, load_rows(), SOURCE_ROWS
+)
+
 #: "K-12" names the lineage, not the strain (the bacteria table's SeqBasis note: the
 #: exact background is a per-row provenance item recorded when the loader is written).
 #: A row naming only the lineage resolves to the K-12 sets the tier can read.
@@ -830,6 +1014,10 @@ ANNOTATED_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
         SCEREVISIAE_DBVPG6765_YUE2017,
         SCEREVISIAE_Y12_YUE2017,
         SCEREVISIAE_SK1_YUE2017,
+        # Sets the onboarding pipeline's host stage deposited: annotated when the
+        # deposit read back with a sequence and gene rows on it
+        # (database/genome_sources/<set>.json, GenomeSourceRow.readback).
+        *(row.source.assembly_set for row in SOURCE_ROWS if row.annotated),
     )
 )
 
@@ -1153,6 +1341,18 @@ def _g2_with_stated_hosts(
         result=GateResult(gate="G2", outcome=outcome, reason=reason, blocked_kind=kind),
         record=record,
     )
+
+
+def restated_hosts(record: G2Record, row: CandidateRow) -> tuple[str, ...]:
+    """The host names an earlier G2 was given beyond the row's own text.
+
+    What a re-evaluation of G2 passes as ``stated_hosts`` so that it asks about the
+    same strains: every host of the record the row's text does not name, under the
+    name the source writes when the gate recorded one (``BY4741``, not the ``S288C``
+    it resolved to).
+    """
+    named = set(hosts_named(row))
+    return tuple(h.written_as or h.name for h in record.hosts if h.name not in named)
 
 
 def _host_phrase(host: G2Host) -> str:

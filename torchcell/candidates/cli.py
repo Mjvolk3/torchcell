@@ -313,6 +313,70 @@ def cmd_gate(args: argparse.Namespace) -> int:
     return 1 if verdict.outcome == "refused" else 0
 
 
+def with_g2(
+    verdict: CandidateVerdict,
+    run: gates.GateRun,
+    *,
+    decided_at: str,
+    torchcell_commit: str,
+) -> CandidateVerdict:
+    """The verdict with G2 replaced by a fresh evaluation; every other gate is kept.
+
+    The date and the commit become those of the re-evaluation: the verdict as a whole
+    now reflects the host table of that tree.
+    """
+    gate_list = [run.result if g.gate == "G2" else g for g in verdict.gates]
+    data = verdict.model_dump()
+    data.update(
+        gates=[g.model_dump() for g in gate_list],
+        g2=None if run.record is None else run.record.model_dump(),
+        decided_at=decided_at,
+        torchcell_commit=torchcell_commit,
+    )
+    return CandidateVerdict.model_validate(data)
+
+
+def cmd_rehost(args: argparse.Namespace) -> int:
+    """Re-evaluate G2 alone on a stored verdict, against the current host table.
+
+    The hosts are the ones the stored G2 was given (``gates.restated_hosts``) plus any
+    ``--host``; G1, G3, G4 and G5 are kept as stored. Used by the onboarding pipeline's
+    host stage after it adds a resolved name or a deposited genome, so that the verdict
+    is recomputed by code and no gate session is spent on it.
+    """
+    verdict = store.read_verdict(args.citation_key, Path(args.store_dir))
+    if verdict.g2 is None:
+        raise UsageError(
+            f"{args.citation_key}: G2 was not evaluated ({verdict.gate('G2').reason})"
+        )
+    root = data_root(args.data_root)
+    rows = table_rows(verdict.table, load_table_module(verdict.table))
+    row = gates.find_row(rows, verdict.row_name)
+    stated = tuple(dict.fromkeys([*gates.restated_hosts(verdict.g2, row), *args.host]))
+    run = gates.evaluate_g2(
+        row,
+        root,
+        source_kind=verdict.source_kind,
+        verify=not args.no_verify,
+        stated_hosts=stated,
+        isolates=(
+            gates.peter2018_isolates(root, verify=not args.no_verify)
+            if stated and verdict.table == "yeast"
+            else None
+        ),
+    )
+    updated = with_g2(
+        verdict, run, decided_at=date.today().isoformat(), torchcell_commit=git_commit()
+    )
+    before, after = verdict.gate("G2"), updated.gate("G2")
+    print(f"G2 before: {before.outcome}: {before.reason}")
+    print(f"G2 after:  {after.outcome}: {after.reason}")
+    print(f"verdict:   {verdict.outcome} -> {updated.outcome}")
+    if args.write:
+        print(f"wrote {store.write_verdict(updated, Path(args.store_dir))}")
+    return 0
+
+
 def cmd_inventory(args: argparse.Namespace) -> int:
     """Print G3's inventory of a key's deposit."""
     record = gates.inventory(args.citation_key, data_root(args.data_root))
@@ -511,6 +575,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.add_argument("--write", action="store_true")
     p.set_defaults(func=cmd_gate)
+
+    p = sub.add_parser(
+        "rehost", help="re-evaluate G2 alone on a stored verdict (current host table)"
+    )
+    p.add_argument("--citation-key", required=True)
+    p.add_argument("--data-root")
+    p.add_argument(
+        "--host",
+        action="append",
+        default=[],
+        help="a host strain name to add to the ones the stored G2 was given",
+    )
+    p.add_argument(
+        "--no-verify", action="store_true", help="skip genome sha256 re-hash"
+    )
+    p.add_argument("--write", action="store_true")
+    p.set_defaults(func=cmd_rehost)
 
     p = sub.add_parser("inventory", help="G3 inventory of a key's deposit")
     p.add_argument("--citation-key", required=True)

@@ -1823,3 +1823,94 @@ def test_g2_a_suffixed_isolate_name_is_not_the_strains_own_deposit(tier: Path) -
         ("YJM320b", PETER2018_1011, "SACE_YAB"),
         ("Y12", "scerevisiae_Y12_yue2017", None),
     ]
+
+
+# --------------------------------------------------------------------------- #
+# G2 over names the host stage resolved (data rows), and its re-evaluation
+# --------------------------------------------------------------------------- #
+def _resolved(name: str, reference: str, *, same_strain: bool) -> gates.HostToken:
+    reference_token = next(h for h in gates.HAND_HOSTS if h.name == reference)
+    return gates.HostToken(
+        name=name,
+        organism=reference_token.organism,
+        pattern=rf"(?<!\w){name}(?!\w)",
+        assembly_set=reference_token.assembly_set,
+        reference_spellings=None if same_strain else gates.NO_REFERENCE_SPELLING,
+        reference=reference,
+        origin=f"database/host_tokens/scerevisiae/{name}.json",
+    )
+
+
+def test_g2_a_resolved_name_reads_its_references_set_and_reports_the_edits(
+    tier: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """YPH499 placed on S288C by a data row: the host resolves, named as written."""
+    monkeypatch.setattr(
+        gates,
+        "HOSTS",
+        (
+            *gates.HAND_HOSTS,
+            _resolved("YPH499", "S288C", same_strain=False),
+            _resolved("ATCC4040002", "S288C", same_strain=True),
+        ),
+    )
+    row = yeast_row(why="a lab strain", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("YPH499", "ATCC4040002"),
+        isolates=ISOLATES,
+    )
+    assert (run.result.outcome, run.record.outcome) == ("pass", "resolvable_readable")
+    assert [
+        (h.name, h.assembly_set, h.written_as, h.edits_on_reference)
+        for h in run.record.hosts
+    ] == [
+        ("YPH499", SGD_S288C_R64, "YPH499", True),
+        ("ATCC4040002", SGD_S288C_R64, "ATCC4040002", False),
+    ]
+    assert run.result.reason == (
+        "assembly_set: YPH499 -> sgd_S288C_R64-4-1_20230830 resolves and reads; the "
+        "source writes 'YPH499', which is that reference plus the edits the loader "
+        "states; ATCC4040002 -> sgd_S288C_R64-4-1_20230830 resolves and reads"
+    )
+
+
+def test_restated_hosts_are_the_stated_names_under_the_spelling_the_source_wrote(
+    tier: Path,
+) -> None:
+    """What a G2 re-evaluation asks about: every host beyond the row's own text."""
+    row = yeast_row(why="BY4741 deletions", seq_basis="reference-only")
+    assert gates.hosts_named(row) == ("S288C",)
+    first = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("YPS128", "DBY7286", "CEN.PK2-1C"),
+        isolates=ISOLATES,
+    )
+    assert gates.restated_hosts(first.record, row) == (
+        "YPS128",
+        "DBY7286",
+        "CEN.PK2-1C",
+    )
+    again = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=gates.restated_hosts(first.record, row),
+        isolates=ISOLATES,
+    )
+    assert again.record == first.record
+
+
+def test_the_owner_held_names_are_tokens_with_no_set() -> None:
+    """A held name is one the table still leaves open; a token with a set is settled."""
+    for organism, name in gates.OWNER_HELD_HOSTS:
+        token = next(
+            h for h in gates.HAND_HOSTS if (h.organism, h.name) == (organism, name)
+        )
+        assert token.assembly_set is None, name
+    # SK1 was the one held name; it resolves to its own Yue 2017 assembly now.
+    assert list(gates.OWNER_HELD_HOSTS) == []

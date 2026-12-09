@@ -59,7 +59,10 @@
         "public": true,
         "member": null,
         "isolate_name": null,
-        "annotated": true
+        "annotated": true,
+        "written_as": "S288C",
+        "edits_on_reference": false,
+        "panel_member": null
       },
       {
         "name": "W303",
@@ -69,7 +72,10 @@
         "public": true,
         "member": "SACE_GAV",
         "isolate_name": null,
-        "annotated": true
+        "annotated": true,
+        "written_as": null,
+        "edits_on_reference": null,
+        "panel_member": null
       }
     ]
   },
@@ -124,5 +130,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-09",
-  "torchcell_commit": "885e4da38bc75392e4a0ab01d89167efba95991f"
+  "torchcell_commit": "dc4ad120597fe3523641679435ad93efeb289d33"
 }

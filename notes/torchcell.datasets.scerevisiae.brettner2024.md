@@ -50,3 +50,12 @@ New sibling leaf `SplitSeqExpressionPhenotype` with `SplitSeqExpressionExperimen
 - Table 2's round-2 barcodes do not all match the OSF round-2 whitelist; round 2 does not name a sample, so it is not used. Round 1 and round 3 match exactly.
 - The OCR of section 5.1.1 prints three cell densities for the four sampling times (one lost); no density is stored.
 - Dev store size estimate: a slice store of 46,572 records measured 2,156 bytes per record (`du -sb processed`), so 963,434 records are about 2.1 GB.
+
+## 2026.12.09 - Registered: verification family, adapter, node class
+
+- Verification: new family `SPLITSEQ_EXPRESSION_DATASETS` in `torchcell/verification/runners.py` (`run_splitseq_expression`, entry `growth_curve_split_seq_brettner2024`, `expected_count` 963,434) on the verifier `torchcell/verification/splitseq_expression.py`. No existing family fits: the Drop-seq verifier re-reads Urbonaite's matrix and its cell fields. The verifier re-reads all seven matrices, classifies every column with the loader's `classify`, and compares each stored record with its released column. Besides the count it pins the released total (4,928,695) and the five held-out counts as literals (`release_accounting`), so stored plus held out is checked against the release at every build.
+- Genome-reference rule: `feature_containment` is a report-class finding, never a gate. 5,995 of the 6,421 released feature names of Experiment 3 are SGD systematic names (0.93366; floor 0.93); the 426 others are rRNA, ncRNA and mitochondrial symbols (`ETS1-1`, `LSR1`, `Q0020`), stored as released.
+- No paper statistic is re-derived at L4: the paper's 43,388 cells are the authors' filtered count and the filter is not released.
+- Adapter: `GrowthCurveSplitSeqBrettner2024Adapter` (`torchcell/adapters/brettner2024_adapter.py`, conf `growth_curve_split_seq_brettner2024_adapter.yaml`). New BioCypher node class `splitseq expression phenotype` (`biocypher/config/torchcell_schema_config.yaml`), with `CellAdapter._splitseq_expression_phenotype_node` and its reference collector. A pooled reference lists no member, so its six per-combination list properties are absent (`None`), not the string `"null"`.
+- `verify_build` added to the loader so `build_dataset_lmdb --verify` reaches the family.
+- The L0-L4 table is appended after the slurm build; the store is not built yet.

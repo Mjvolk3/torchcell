@@ -148,6 +148,9 @@ from torchcell.verification.single_cell_umi_count import (
     verify_single_cell_umi_count_streaming,
 )
 from torchcell.verification.sourced import SourcedValue, audit_sourced_value
+from torchcell.verification.splitseq_expression import (
+    verify_splitseq_expression_streaming,
+)
 from torchcell.verification.synthetic_lethality import (
     SYNTHETIC_LETHALITY,
     SYNTHETIC_RESCUE,
@@ -6402,6 +6405,103 @@ def run_dropseq_expression(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# --- begin brettner2024: SPLiT-seq barcode-combination UMI counts ---
+# A record is one released barcode combination of a sublibrary, so the verifier
+# re-reads the release, classifies every column with the loader's hold-out rule and
+# compares every stored number. The released total and the per-rule held-out counts
+# are literals here, so a change to either is a change to this file.
+# --------------------------------------------------------------------------- #
+#: Brettner 2024: the share of the 6,421 released feature names of Experiment 3 that
+#: are SGD systematic names (5,995 are). A report-class finding, never a gate: the
+#: release names rRNA, ncRNA and mitochondrial features by symbol (ETS1-1, LSR1,
+#: Q0020), and every name is stored as released.
+MIN_BRETTNER_FEATURE_CONTAINMENT = 0.93
+
+SPLITSEQ_EXPRESSION_DATASETS: dict[str, dict[str, Any]] = {
+    "growth_curve_split_seq_brettner2024": {
+        "root": "data/torchcell/growth_curve_split_seq_brettner2024",
+        # one record per barcode combination with a count in a well of Experiment 3
+        # that holds one described strain: exp3s1 459,691 + exp3s2 503,743
+        "expected_count": 963434,
+        # columns with at least one count over the seven released matrices
+        "expected_released": 4928695,
+        # released combinations no sourced strain can be given to (HOLD_OUT_RULES)
+        "expected_held_out": {
+            "exp1_two_species_per_well": 1934776,
+            "exp2_two_species_per_well": 760541,
+            "exp2_two_strains_per_well": 799972,
+            "exp3_strain_not_described": 360328,
+            "exp3_well_without_sample": 109644,
+        },
+        "min_feature_containment": MIN_BRETTNER_FEATURE_CONTAINMENT,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "brettnerUltraHighthroughputMassively2024/data/GSE251966_RAW.tar "
+                "(raw mirror; GEO GSE251966 supplementary tar, with the OSF xh8s3 "
+                "analysis script and round-1 whitelist and Supporting Information "
+                "Table 2)"
+            ),
+            citation_key="brettnerUltraHighthroughputMassively2024",
+            sha256="8ea6341dc74833fc6b122eb4eda7ecf96f2b602b289176757a0baa35649c336e",
+            method=(
+                "SPLiT-seq (split-pool combinatorial barcoding) UMI counts of diploid "
+                "S288C and haploid BY4741 in SCD, sampled 17, 19, 21 and 23 h after "
+                "inoculation; STARsolo UniqueAndMult-Uniform counts, unfiltered; one "
+                "record per barcode combination with a count (not a called cell), "
+                "features under their released names; one reference per strain, its "
+                "17 h combinations pooled"
+            ),
+            page=(
+                "Yeast 41:242 (doi:10.1002/yea.3927); Methods 5.1.1 'Yeast cell "
+                "culture', 5.1.3 'Reverse transcription' and 5.2.1 'Transcriptome "
+                "alignment'; Data availability statement; GEO GSE251966"
+            ),
+        ),
+    }
+}
+
+
+def verify_splitseq_expression_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One SPLITSEQ_EXPRESSION_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built.
+    """
+    spec = SPLITSEQ_EXPRESSION_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    return verify_splitseq_expression_streaming(
+        stream_records(root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        expected_released=spec["expected_released"],
+        expected_held_out=spec["expected_held_out"],
+        raw_dir=osp.join(root, "raw"),
+        library_root=osp.join(data_root, "torchcell-library"),
+        sgd_genes=_sgd_gene_set(data_root),
+        min_feature_containment=spec["min_feature_containment"],
+    )
+
+
+def run_splitseq_expression(data_root: str) -> bool:
+    """Verify SPLiT-seq expression datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in SPLITSEQ_EXPRESSION_DATASETS.items():
+        report = verify_splitseq_expression_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --- end brettner2024 ---
+
+
+# --------------------------------------------------------------------------- #
 # ADDITIVE (Puddu 2019 genome architecture): the WGS genome-architecture family.
 # One entry per store; the verifier re-reads the released workbook, so the spec pins
 # the sheet, its sha256 and the paper statistics the store must reproduce.
@@ -9626,6 +9726,7 @@ def run_all(data_root: str) -> bool:
     full_length_single_cell_ok = run_full_length_single_cell(data_root)
     single_cell_umi_ok = run_single_cell_umi_count(data_root)
     dropseq_ok = run_dropseq_expression(data_root)
+    splitseq_ok = run_splitseq_expression(data_root)
     segregant_perturbation_ok = run_segregant_perturbation(data_root)
     titer_ok = run_product_titer(data_root)
     specific_productivity_ok = run_specific_productivity(data_root)
@@ -9670,6 +9771,7 @@ def run_all(data_root: str) -> bool:
         and full_length_single_cell_ok
         and single_cell_umi_ok
         and dropseq_ok
+        and splitseq_ok
         and segregant_perturbation_ok
         and titer_ok
         and specific_productivity_ok

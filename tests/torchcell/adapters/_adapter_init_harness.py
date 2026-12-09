@@ -111,6 +111,7 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     s.FitnessContrastPhenotype: "fitness contrast phenotype",
     s.SingleCellExpressionPhenotype: "single cell expression phenotype",
     s.DropSeqExpressionPhenotype: "dropseq expression phenotype",
+    s.SplitSeqExpressionPhenotype: "splitseq expression phenotype",
     s.LifeCyclePhenotype: "life cycle phenotype",
     s.GenomeArchitecturePhenotype: "genome architecture phenotype",
     s.FullLengthSingleCellExpressionPhenotype: (

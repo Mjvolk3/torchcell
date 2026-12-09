@@ -192,6 +192,8 @@ RUN_ALL_ORDER = [
     "run_single_cell_umi_count",
     # urbonaite2021: the Drop-seq single-cell family, after the 10x pseudobulk one.
     "run_dropseq_expression",
+    # brettner2024: the SPLiT-seq barcode-combination family, after the Drop-seq one.
+    "run_splitseq_expression",
     # Hale 2024: a CRISPRi guide on a segregant background.
     "run_segregant_perturbation",
     "run_product_titer",
@@ -2471,6 +2473,67 @@ def test_run_dropseq_expression_wires_the_streaming_verifier(
     assert report.passed is True
 
 
+def test_run_splitseq_expression_wires_the_streaming_verifier(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The runner streams the store and hands over the raw dir, the library mirror, the
+    SGD universe and the spec's floor (no genome: the family resolves no name); it
+    writes the report into the store's preprocess dir, and the per-dataset entry point
+    reads a store passed by path.
+    """
+    abs_root = _root(tmp_path, "ds")
+    _write_lmdb(abs_root, [{"i": 0}, {"i": 1}])
+    sgd_calls = _stub_sgd(monkeypatch, {"YAL001C"})
+    genome_calls = _stub_genome(monkeypatch)
+    captured: dict[str, Any] = {}
+
+    def fake_verify(records: Iterable[Record], **kwargs: Any) -> VerificationReport:
+        captured.update(kwargs)
+        captured["records"] = list(records)
+        report = VerificationReport(
+            dataset_name=kwargs["dataset_name"], provenance=kwargs["provenance"]
+        )
+        return report.add(
+            LevelResult(
+                level=Level.L1, name="count", passed=True, message="m", details={}
+            )
+        )
+
+    monkeypatch.setattr(runners, "verify_splitseq_expression_streaming", fake_verify)
+    monkeypatch.setattr(
+        runners,
+        "SPLITSEQ_EXPRESSION_DATASETS",
+        {
+            "ds": _spec(
+                "ds",
+                expected_count=7,
+                expected_released=10,
+                expected_held_out={"exp1_two_species_per_well": 3},
+                min_feature_containment=0.5,
+            )
+        },
+    )
+    assert runners.run_splitseq_expression(str(tmp_path)) is True
+    assert (sgd_calls, genome_calls) == ([str(tmp_path)], [])
+    assert captured["records"] == [{"i": 0}, {"i": 1}]
+    assert (captured["dataset_name"], captured["expected_count"]) == ("ds", 7)
+    assert captured["provenance"] is PROV
+    assert captured["raw_dir"] == str(abs_root / "raw")
+    assert captured["library_root"] == str(tmp_path / "torchcell-library")
+    assert captured["sgd_genes"] == {"YAL001C"}
+    assert captured["min_feature_containment"] == 0.5
+    assert captured["expected_released"] == 10
+    assert captured["expected_held_out"] == {"exp1_two_species_per_well": 3}
+    assert "genome" not in captured
+    assert _names(_read_report(abs_root)) == ["count"]
+    other = tmp_path / "elsewhere"
+    _write_lmdb(other, [{"i": 9}])
+    report = runners.verify_splitseq_expression_dataset("ds", str(tmp_path), str(other))
+    assert captured["records"] == [{"i": 9}]
+    assert captured["raw_dir"] == str(other / "raw")
+    assert report.passed is True
+
+
 # --------------------------------------------------------------------------- #
 # run_all + main
 # --------------------------------------------------------------------------- #
@@ -3010,6 +3073,25 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "drug_treatment_dropseq_urbonaite2021": 844
     }
     assert runners.MIN_URBONAITE_FEATURE_CONTAINMENT == 0.99
+    assert _oracles(runners.SPLITSEQ_EXPRESSION_DATASETS) == {
+        "growth_curve_split_seq_brettner2024": 963434
+    }
+    brettner = runners.SPLITSEQ_EXPRESSION_DATASETS[
+        "growth_curve_split_seq_brettner2024"
+    ]
+    assert brettner["expected_released"] == 4928695
+    assert brettner["expected_held_out"] == {
+        "exp1_two_species_per_well": 1934776,
+        "exp2_two_species_per_well": 760541,
+        "exp2_two_strains_per_well": 799972,
+        "exp3_strain_not_described": 360328,
+        "exp3_well_without_sample": 109644,
+    }
+    assert (
+        brettner["expected_count"] + sum(brettner["expected_held_out"].values())
+        == brettner["expected_released"]
+    )
+    assert runners.MIN_BRETTNER_FEATURE_CONTAINMENT == 0.93
     assert (runners.MIN_GENE_OVERLAP, runners.MIN_RNASEQ_GENE_CONTAINMENT) == (
         0.90,
         0.90,
@@ -3042,6 +3124,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.PSEUDOBULK_UMI_COUNT_DATASETS,
         runners.FULL_LENGTH_SINGLE_CELL_DATASETS,
         runners.DROPSEQ_EXPRESSION_DATASETS,
+        runners.SPLITSEQ_EXPRESSION_DATASETS,
         runners.GENOME_ARCHITECTURE_DATASETS,
         runners.INDUCTION_TIMECOURSE_DATASETS,
         runners.POOLED_SORT_SEQ_DATASETS,
@@ -3091,6 +3174,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
         + 4  # PROMOTER_ACTIVITY_DATASETS
         + 1  # POOLED_BARCODE_MPRA_DATASETS
+        + 1  # SPLITSEQ_EXPRESSION_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

@@ -55,6 +55,9 @@ from .borchert2024_adapter import (
 from .brauer2008_adapter import (
     MicroarrayBrauer2008Adapter as MicroarrayBrauer2008Adapter,
 )
+from .brettner2024_adapter import (
+    GrowthCurveSplitSeqBrettner2024Adapter as GrowthCurveSplitSeqBrettner2024Adapter,
+)
 from .brogaard2012_adapter import (
     NucleosomePositionBrogaard2012Adapter as NucleosomePositionBrogaard2012Adapter,
 )
@@ -885,6 +888,8 @@ bloom2025_adapters = ["CrispriSegregantGoldstein2025Adapter"]
 
 boer2010_adapters = ["MetabolomeBoer2010Adapter"]
 
+brettner2024_adapters = ["GrowthCurveSplitSeqBrettner2024Adapter"]
+
 brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
 chong2015cyclops_adapters = [
@@ -1149,6 +1154,7 @@ __all__ = (
     + bloom2013_adapters
     + bloom2025_adapters
     + boer2010_adapters
+    + brettner2024_adapters
     + brogaard2012_adapters
     + chong2015cyclops_adapters
     + christiano2014_adapters

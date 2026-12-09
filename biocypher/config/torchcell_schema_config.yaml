@@ -1063,6 +1063,33 @@ dropseq expression phenotype:
         cell_libraries: str
         cell_total_umis: str
         measurement_type: str
+# SPLiT-seq UMI counts (SplitSeqExpressionPhenotype: Brettner 2024), the split-pool
+# sibling of the two droplet node classes above: nonzero counts only, fractional where
+# a UMI maps to several genes, against a pinned feature universe, keyed by barcode
+# combination (not a called cell) with its round-1 read-out. Each dict and list
+# serializes to a JSON string, the multi-valued phenotype convention; the six
+# per-combination lists are absent on a pool that does not list its members. Every
+# property is named by its field.
+splitseq expression phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        splitseq_umi_count: str
+        total_umis: float
+        n_features: int
+        feature_universe_sha256: str
+        n_barcodes: int
+        library_barcode_counts: str
+        barcodes: str
+        barcode_libraries: str
+        barcode_total_umis: str
+        round1_primer_wells: str
+        round1_primer_types: str
+        rt_wells: str
+        measurement_type: str
 # A culture's life-cycle time course (LifeCyclePhenotype, De Chiara 2022): sporulation
 # efficiency, dyad fraction and stationary-phase viability as percentages keyed by
 # '<measurement type>@<time><h|d>'. The keyed dict serializes to a JSON string, the
@@ -1309,6 +1336,7 @@ phenotype member of:
             ribosome footprint phenotype,
             rnaseq rpkm expression phenotype,
             subcellular localization phenotype,
+            splitseq expression phenotype,
         ]
     target: [experiment, experiment reference]
 

@@ -1,0 +1,52 @@
+{
+  "strain": "D452-2",
+  "queried_at": "2026-12-09T04:35:34.319480+00:00",
+  "searches": [
+    {
+      "database": "assembly",
+      "term": "\"D452-2\"[All Fields] AND \"Saccharomyces cerevisiae\"[Organism]",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=assembly&term=%22D452-2%22%5BAll+Fields%5D+AND+%22Saccharomyces+cerevisiae%22%5BOrganism%5D&retmode=json&retmax=200",
+      "count": 0,
+      "ids": [],
+      "titles": []
+    },
+    {
+      "database": "biosample",
+      "term": "\"D452-2\"[All Fields] AND \"Saccharomyces cerevisiae\"[Organism]",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=biosample&term=%22D452-2%22%5BAll+Fields%5D+AND+%22Saccharomyces+cerevisiae%22%5BOrganism%5D&retmode=json&retmax=200",
+      "count": 14,
+      "ids": [
+        "3652742",
+        "53825973",
+        "4267399",
+        "4267398",
+        "4267397",
+        "4267396",
+        "4267395",
+        "4267394",
+        "4267393",
+        "4267392",
+        "4267391",
+        "4267390",
+        "4267389",
+        "4267388"
+      ],
+      "titles": [
+        "SAMN03652742: Saccharomyces cerevisiae DX123",
+        "SAMD01618857: YEAST (KAS24111159)",
+        "SAMN04267399: JCLIA002F",
+        "SAMN04267398: JCLIA002E",
+        "SAMN04267397: JCLIA002D",
+        "SAMN04267396: JCLIA002C",
+        "SAMN04267395: JCLIA002B",
+        "SAMN04267394: JCLIA002A",
+        "SAMN04267393: JCLIA001F",
+        "SAMN04267392: JCLIA001E",
+        "SAMN04267391: JCLIA001D",
+        "SAMN04267390: JCLIA001C",
+        "SAMN04267389: JCLIA001B",
+        "SAMN04267388: JCLIA001A"
+      ]
+    }
+  ]
+}

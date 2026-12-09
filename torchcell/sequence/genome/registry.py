@@ -27,9 +27,10 @@ import os.path as osp
 from pathlib import Path
 from typing import Final
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from torchcell.literature.manifest import ArtifactRecord, sha256_file
+from torchcell.sequence.genome.derived_annotation import DerivedAnnotationRecord
 
 GENOMES_DIR = "torchcell-genomes"
 MANIFEST_FILENAME = "manifest.json"
@@ -179,6 +180,35 @@ SCEREVISIAE_DBVPG6765_YUE2017: Final = "scerevisiae_DBVPG6765_yue2017"
 SCEREVISIAE_Y12_YUE2017: Final = "scerevisiae_Y12_yue2017"
 SCEREVISIAE_SK1_YUE2017: Final = "scerevisiae_SK1_yue2017"
 
+#: Yeast hosts whose public assembly is FASTA ONLY (NCBI releases the sequence and no
+#: annotation), deposited by ``scripts/provision_yeast_derived_annotation.py`` with a
+#: DERIVED annotation: the S288C R64-4-1 gene models lifted onto the assembly by
+#: Liftoff. A derived annotation is not a released one. Each set's manifest says so in
+#: ``derived_annotations`` (method, tool versions, arguments, source annotation and its
+#: sha256, measured statistics), the GFF member has the role ``derived_annotation``
+#: (never ``annotation``) and opens with a ``#!derived-annotation`` header. None of
+#: these sets is in ``torchcell.candidates.gates.ANNOTATED_ASSEMBLY_SETS`` and no host
+#: token resolves to one: whether a derived annotation admits a host is the owner's
+#: open decision, and the measured error rate of the method is in
+#: ``[[experiments.database.scripts.derived_annotation_liftover]]``. Each id is
+#: ``scerevisiae_<strain>_<NCBI assembly name>``.
+SCEREVISIAE_DERIVED_ANNOTATION_SETS: Final[tuple[str, ...]] = (
+    "scerevisiae_W303_ASM216351v1",  # GCA_002163515.1, Princeton University, 2017
+    "scerevisiae_W303_ASM29281v1",  # GCA_000292815.1, MPI Molecular Genetics, 2013
+    "scerevisiae_YPH499_ScYPH499_1.0",  # GCA_026000965.1, University of Tokyo, 2022
+    "scerevisiae_YPH499_ASM76637v2",  # GCA_000766375.2, Stanford University, 2014
+    "scerevisiae_YPS606_ASM2269569v1",  # GCA_022695695.1, UC Irvine, 2022
+    "scerevisiae_BC187_ASM2572722v1",  # GCA_025727225.1, UC Irvine, 2022
+    "scerevisiae_DBVPG1373_ASM1939465v1",  # GCA_019394655.1, Univ. of Hong Kong, 2021
+    "scerevisiae_EthanolRed_ASM2925590v1",  # GCA_029255905.1, Padova University, 2023
+    "scerevisiae_FL100_ASM76651v2",  # GCA_000766515.2, Stanford University, 2014
+    "scerevisiae_L1374_ASM2572718v1",  # GCA_025727185.1, UC Irvine, 2022
+    "scerevisiae_NCYC110_ASM1939426v1",  # GCA_019394265.1, Univ. of Hong Kong, 2021
+    "scerevisiae_NCYC361_NCYC361",  # GCA_947344455.1, Quadram Institute, 2022
+    "scerevisiae_UWOPS05-217.3_ASM1939394v1",  # GCA_019393945.1, Hong Kong, 2021
+    "scerevisiae_YS9_ASM76616v2",  # GCA_000766165.2, Stanford University, 2014
+)
+
 #: Pichia kudriavzevii (Issatchenkia orientalis) SD108, genome v1: the group's curated
 #: assembly (5 chromosomes, the circular mitochondrion and an unplaced rDNA unit) with
 #: its own annotation, taken from the GitHub repository
@@ -197,6 +227,11 @@ ROLE_MATRIX = "matrix"  # gene-by-isolate presence or copy-number tables
 ROLE_INDEX = "index"  # member paths of a container, or a locus or replicon table
 ROLE_ONTOLOGY = "ontology"  # an ontology release (OBO), not a gene annotation
 ROLE_VARIANTS = "variants"  # a strain's variants against a reference (not an assembly)
+#: A GFF we derived by lifting another assembly's annotation onto this one. Never
+#: ``ROLE_ANNOTATION``: a reader asking for a set's released annotation must not find it.
+ROLE_DERIVED_ANNOTATION = "derived_annotation"
+#: The liftover's list of reference features it could not place on this assembly.
+ROLE_DERIVED_ANNOTATION_REPORT = "derived_annotation_report"
 
 #: Stored-record sentinels that name an assembly set without a filesystem path. The
 #: Bloom 2019 BY parent stores the first string (``bloom2019.S288C_ASSEMBLY``); a
@@ -239,6 +274,65 @@ class GenomeManifest(BaseModel):
     provenance_complete: bool
     created_at: str
     notes: str | None = None
+    derived_annotations: list[DerivedAnnotationRecord] = Field(
+        default_factory=list,
+        exclude_if=lambda v: not v,
+        description="One record per GFF in the set that we derived (a liftover of "
+        "another assembly's annotation), never released by the set's source. Omitted "
+        "from the JSON when empty, so a manifest written before the field existed "
+        "serializes byte-identically.",
+    )
+
+    @model_validator(mode="after")
+    def _derived_files_are_declared(self) -> GenomeManifest:
+        """A derived GFF and its derivation record always travel together.
+
+        Every file with the role ``derived_annotation`` is the ``output`` of exactly
+        one record, every record's ``output`` and ``unplaced_output`` are files of the
+        set with the derived roles and the recorded sha256, and a record's
+        ``target_sequence`` is a file of the set with the recorded sha256.
+        """
+        by_path = {rec.path: rec for rec in self.files}
+        outputs = [record.output for record in self.derived_annotations]
+        derived_files = sorted(
+            rec.path for rec in self.files if rec.role == ROLE_DERIVED_ANNOTATION
+        )
+        if sorted(outputs) != derived_files:
+            raise ValueError(
+                f"{self.assembly_set}: files with role {ROLE_DERIVED_ANNOTATION!r} "
+                f"{derived_files} do not match the derivation records {sorted(outputs)}"
+            )
+        for record in self.derived_annotations:
+            for path, sha256, role in (
+                (record.output, record.output_sha256, ROLE_DERIVED_ANNOTATION),
+                (
+                    record.unplaced_output,
+                    record.unplaced_output_sha256,
+                    ROLE_DERIVED_ANNOTATION_REPORT,
+                ),
+                (record.target_sequence, record.target_sequence_sha256, ROLE_SEQUENCE),
+            ):
+                rec = by_path.get(path)
+                if rec is None or rec.role != role or rec.sha256 != sha256:
+                    raise ValueError(
+                        f"{self.assembly_set}: derivation record names {path!r} as "
+                        f"{role} with sha256 {sha256}, and the file list does not agree"
+                    )
+        return self
+
+    @property
+    def annotation_origin(self) -> str:
+        """``released``, ``derived`` or ``none``, from the roles of the set's files.
+
+        ``released`` wins when the set holds both, so ``derived`` means the ONLY gene
+        annotation in the set is one we lifted.
+        """
+        roles = {rec.role for rec in self.files}
+        if ROLE_ANNOTATION in roles:
+            return "released"
+        if ROLE_DERIVED_ANNOTATION in roles:
+            return "derived"
+        return "none"
 
     def record(self, filename: str) -> ArtifactRecord:
         """The record for one file; a name the manifest does not list raises."""

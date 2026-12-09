@@ -1,0 +1,319 @@
+# tests/torchcell/scripts/test_provision_yeast_derived_annotation.py
+# [[tests.torchcell.scripts.test_provision_yeast_derived_annotation]]
+# https://github.com/Mjvolk3/torchcell/tree/main/tests/torchcell/scripts/test_provision_yeast_derived_annotation.py
+"""``scripts/provision_yeast_derived_annotation.py``: fetch gate, lift, labeled deposit.
+
+Hermetic: the retriever is stubbed, the tier is a ``tmp_path`` one holding a 60-base
+stand-in for the SGD set, and Liftoff and minimap2 are stub executables. What is checked
+is what keeps a derived annotation from being mistaken for a released one: the fetch
+refuses an assembly NCBI annotates, the derived GFF is deposited under the role
+``derived_annotation`` with a derivation record the manifest validates, and no derived
+set is declared annotated, readable or a host's assembly in the gates.
+
+The stand-in reference is ``chrA`` with ``G1`` (CDS 1..12 = ATGAAACCCTAA, Verified) and
+``G2`` (CDS 21..32, minus strand, Dubious). The stub Liftoff places ``G1`` at 3..14 of
+the target ``tgtA`` = GGATGAACCCCTAA and lists ``G2`` as unplaced.
+"""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import io
+import stat
+from pathlib import Path
+from typing import Any
+
+import pytest
+from pydantic import ValidationError
+
+from scripts import provision_yeast_derived_annotation as p
+from scripts.provision_yeast_genomes import MD5_LISTING, deposit
+from torchcell.candidates import gates
+from torchcell.literature.manifest import ArtifactRecord, sha256_file
+from torchcell.literature.retrieve import RETRIEVERS
+from torchcell.sequence.genome.derived_annotation import (
+    DERIVED_GFF_SOURCE,
+    DerivedAnnotationRecord,
+    is_derived_gff,
+    read_gene_models,
+)
+from torchcell.sequence.genome.registry import (
+    ROLE_ANNOTATION,
+    ROLE_DERIVED_ANNOTATION,
+    ROLE_DERIVED_ANNOTATION_REPORT,
+    ROLE_INDEX,
+    ROLE_SEQUENCE,
+    SCEREVISIAE_DERIVED_ANNOTATION_SETS,
+    SGD_S288C_R64,
+    GenomeManifest,
+    assembly_set_dir,
+    deposit_assembly_set,
+    load_genome_manifest,
+    resolve,
+)
+
+SPEC = p.SPECS["scerevisiae_W303_ASM216351v1"]
+REFERENCE = "ATGAAACCCTAA" + "CCCCCCCC" + "TCAAAACCCCAT" + "C" * 28
+SGD_GFF_TEXT = (
+    "##gff-version 3\n"
+    "chrA\tSGD\tgene\t1\t12\t.\t+\t.\tID=G1\n"
+    "chrA\tSGD\tmRNA\t1\t12\t.\t+\t.\tID=G1_mRNA;Parent=G1\n"
+    "chrA\tSGD\tCDS\t1\t12\t.\t+\t0\tParent=G1_mRNA;orf_classification=Verified\n"
+    "chrA\tSGD\tgene\t21\t32\t.\t-\t.\tID=G2\n"
+    "chrA\tSGD\tmRNA\t21\t32\t.\t-\t.\tID=G2_mRNA;Parent=G2\n"
+    "chrA\tSGD\tCDS\t21\t32\t.\t-\t0\tParent=G2_mRNA;orf_classification=Dubious\n"
+    "##FASTA\n>chrA\n" + REFERENCE + "\n"
+)
+
+
+def _gz(text: str) -> bytes:
+    buffer = io.BytesIO()
+    with gzip.GzipFile(fileobj=buffer, mode="wb", mtime=0) as handle:
+        handle.write(text.encode())
+    return buffer.getvalue()
+
+
+FASTA = _gz(">tgtA\nGGATGAACCCCTAA\n")
+MEMBERS = {SPEC.fasta: FASTA, f"{SPEC.stem}_assembly_report.txt": b"report"}
+REGION_GFF = _gz("tgtA\tGenbank\tregion\t1\t14\t.\t+\t.\tID=tgtA:1..14\n")
+GENE_GFF = _gz("tgtA\tGenbank\tgene\t3\t14\t.\t+\t.\tID=gene-X\n")
+
+
+def _md5(data: bytes) -> str:
+    return hashlib.md5(data, usedforsecurity=False).hexdigest()
+
+
+def _serve(monkeypatch: pytest.MonkeyPatch, payloads: dict[str, bytes]) -> None:
+    """Stub the direct-URL retriever; the md5 listing names every payload."""
+    listing = "".join(f"{_md5(v)}  ./{k}\n" for k, v in payloads.items()).encode()
+
+    def fetch(url: str, *args: Any, **kwargs: Any) -> bytes:
+        name = url.rsplit("/", 1)[-1]
+        return listing if name == MD5_LISTING else payloads[name]
+
+    monkeypatch.setitem(RETRIEVERS, "torchcell.literature.retrieve.direct_url", fetch)
+
+
+def _stub(path: Path, body: str) -> Path:
+    path.write_text("#!/bin/bash\n" + body)
+    path.chmod(path.stat().st_mode | stat.S_IXUSR)
+    return path
+
+
+def _tier(tmp_path: Path) -> str:
+    """A tmp tier holding the stand-in SGD set under the real set id and file name."""
+    root = str(tmp_path / "data")
+    directory = Path(assembly_set_dir(SGD_S288C_R64, root))
+    directory.mkdir(parents=True)
+    path = directory / p.SGD_GFF
+    path.write_text(SGD_GFF_TEXT)
+    deposit_assembly_set(
+        GenomeManifest(
+            assembly_set=SGD_S288C_R64,
+            organism="Saccharomyces cerevisiae",
+            strain_or_population="S288C",
+            source="SGD",
+            release="test",
+            files=[
+                ArtifactRecord(
+                    path=p.SGD_GFF,
+                    role=ROLE_ANNOTATION,
+                    bytes=path.stat().st_size,
+                    sha256=sha256_file(path),
+                )
+            ],
+            provenance_complete=False,
+            created_at="2026-12-08",
+        ),
+        root,
+    )
+    return root
+
+
+def _lifted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, str]:
+    """Fetch (stubbed), then lift with the stub tools; return (staged, data_root)."""
+    _serve(monkeypatch, MEMBERS)
+    monkeypatch.setenv("SLURM_JOB_ID", "4242")
+    root = _tier(tmp_path)
+    staged = tmp_path / "staged"
+    p.fetch_set(SPEC, staged)
+    gff = (
+        "tgtA\\tLiftoff\\tgene\\t3\\t14\\t.\\t+\\t.\\tID=G1\\n"
+        "tgtA\\tLiftoff\\tCDS\\t3\\t14\\t.\\t+\\t.\\tID=CDS_1;Parent=G1;"
+        "orf_classification=Verified\\n"
+    )
+    liftoff = _stub(
+        tmp_path / "liftoff",
+        'if [ "$1" = "--version" ]; then echo v1.6.3; exit 0; fi\n'
+        f"printf '{gff}' > lifted.gff\necho G2 > unplaced_features.txt\n",
+    )
+    minimap2 = _stub(tmp_path / "minimap2", "echo 2.31-r1302\n")
+    p.lift(
+        SPEC,
+        staged,
+        tmp_path / "work" / SPEC.assembly_set,
+        liftoff=liftoff,
+        minimap2=minimap2,
+        threads=1,
+        data_root=root,
+    )
+    return staged, root
+
+
+def test_the_specs_are_the_registrys_fourteen_derived_sets() -> None:
+    """Fourteen FASTA-only assemblies; each set id is in the registry, in order."""
+    assert tuple(p.SPECS) == SCEREVISIAE_DERIVED_ANNOTATION_SETS
+    assert len(p.SPECS) == 14
+    assert len({spec.accession for spec in p.SPECS.values()}) == 14
+    assert p.SPECS["scerevisiae_EthanolRed_ASM2925590v1"].strain == "Ethanol Red"
+
+
+def test_a_spec_fetches_the_sequence_and_report_and_names_the_derived_files() -> None:
+    """Two NCBI members; the derived members say DERIVED and name the source set."""
+    assert SPEC.members == {
+        "GCA_002163515.1_ASM216351v1_genomic.fna.gz": ROLE_SEQUENCE,
+        "GCA_002163515.1_ASM216351v1_assembly_report.txt": ROLE_INDEX,
+    }
+    assert SPEC.derived_gff == (
+        "GCA_002163515.1_ASM216351v1_genomic."
+        "DERIVED_liftoff_from_sgd_S288C_R64-4-1_20230830.gff3.gz"
+    )
+    assert SPEC.unplaced == (
+        "GCA_002163515.1_ASM216351v1_genomic.DERIVED_liftoff_unplaced_features.txt"
+    )
+    assert SPEC.directory_url.endswith("GCA/002/163/515/GCA_002163515.1_ASM216351v1")
+
+
+def test_no_derived_set_is_annotated_readable_or_a_hosts_assembly() -> None:
+    """The gate decision is the owner's: this change admits nothing."""
+    derived = set(SCEREVISIAE_DERIVED_ANNOTATION_SETS)
+    assert derived.isdisjoint(gates.ANNOTATED_ASSEMBLY_SETS)
+    assert derived.isdisjoint(gates.READABLE_ASSEMBLY_SETS)
+    assert derived.isdisjoint({token.assembly_set for token in gates.HOSTS})
+
+
+def test_fetch_accepts_an_ncbi_gff_that_holds_only_region_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """NCBI's region-only GFF is not an annotation; it is checked and not deposited."""
+    _serve(monkeypatch, {**MEMBERS, f"{SPEC.stem}_genomic.gff.gz": REGION_GFF})
+    manifest = p.fetch_set(SPEC, tmp_path / "staged")
+    assert [record.path for record in manifest.files] == list(MEMBERS)
+    assert manifest.annotation_origin == "none"
+
+
+def test_fetch_refuses_an_assembly_whose_ncbi_gff_holds_a_gene(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One gene row means NCBI annotates the assembly, so it is not FASTA only."""
+    _serve(monkeypatch, {**MEMBERS, f"{SPEC.stem}_genomic.gff.gz": GENE_GFF})
+    with pytest.raises(RuntimeError, match=r"holds gene models \{'gene': 1\}"):
+        p.fetch_set(SPEC, tmp_path / "staged")
+
+
+def test_lift_writes_a_labeled_gff_and_a_record_with_the_measured_counts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """G1 placed and intact, G2 unplaced; hashes are those of the staged files."""
+    staged, root = _lifted(tmp_path, monkeypatch)
+    record = DerivedAnnotationRecord.model_validate_json(
+        (staged / p.DERIVATION_FILE).read_text()
+    )
+    assert record.released_by_source is False
+    assert (record.tool, record.tool_version) == ("Liftoff", "v1.6.3")
+    assert (record.aligner, record.aligner_version) == ("minimap2", "2.31-r1302")
+    assert record.slurm_job_id == "4242"
+    assert record.environment == {"PYTHONHASHSEED": "0"}
+    assert record.source_assembly_set == SGD_S288C_R64
+    assert record.source_annotation_sha256 == sha256_file(
+        Path(resolve(SGD_S288C_R64, p.SGD_GFF, data_root=root))
+    )
+    assert record.target_sequence_sha256 == hashlib.sha256(FASTA).hexdigest()
+    assert record.output_sha256 == sha256_file(staged / SPEC.derived_gff)
+    assert (staged / SPEC.unplaced).read_text().split() == ["G2"]
+    assert record.stats.lifted_features == {"gene": 1}
+    assert record.stats.unplaced_features == {"gene": 1}
+    verified = record.stats.orfs["nuclear_verified"]
+    assert (verified.lifted, verified.intact) == (1, 1)
+    assert is_derived_gff(staged / SPEC.derived_gff)
+    lines = gzip.open(staged / SPEC.derived_gff, "rt").read().splitlines()
+    assert f"#!derived-annotation-source-assembly-set {SGD_S288C_R64}" in lines
+    assert lines[-1].split("\t")[1] == DERIVED_GFF_SOURCE
+    with pytest.raises(RuntimeError, match="a derivation is never remade in place"):
+        p.lift(
+            SPEC,
+            staged,
+            tmp_path / "work2",
+            liftoff=tmp_path / "liftoff",
+            minimap2=tmp_path / "minimap2",
+            threads=1,
+            data_root=root,
+        )
+
+
+def test_the_deposit_marks_the_set_derived_and_never_annotated(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Four members; the GFF's role is derived_annotation and the record travels."""
+    staged, root = _lifted(tmp_path, monkeypatch)
+    manifest = p.derived_manifest(SPEC, staged)
+    assert {record.path: record.role for record in manifest.files} == {
+        SPEC.fasta: ROLE_SEQUENCE,
+        f"{SPEC.stem}_assembly_report.txt": ROLE_INDEX,
+        SPEC.derived_gff: ROLE_DERIVED_ANNOTATION,
+        SPEC.unplaced: ROLE_DERIVED_ANNOTATION_REPORT,
+    }
+    assert manifest.annotation_origin == "derived"
+    assert ROLE_ANNOTATION not in {record.role for record in manifest.files}
+    derived = manifest.record(SPEC.derived_gff)
+    assert derived.retrieval is None
+    assert derived.processing is not None
+    assert derived.processing.version == "v1.6.3"
+    assert derived.processing.input_sha256 == [
+        manifest.derived_annotations[0].source_annotation_sha256,
+        hashlib.sha256(FASTA).hexdigest(),
+    ]
+    deposit(manifest, staged, root)
+    loaded = load_genome_manifest(SPEC.assembly_set, root)
+    assert loaded.annotation_origin == "derived"
+    assert loaded.derived_annotations[0].warning.startswith("NOT A RELEASED ANNOTATION")
+    path = Path(resolve(SPEC.assembly_set, SPEC.derived_gff, data_root=root))
+    assert read_gene_models(path)["G1"].cds == ((3, 14),)
+
+
+def test_a_manifest_cannot_hold_a_derived_gff_without_its_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Dropping the record, or relabeling the GFF as released, fails validation."""
+    staged, _ = _lifted(tmp_path, monkeypatch)
+    manifest = p.derived_manifest(SPEC, staged)
+    payload = manifest.model_dump()
+    with pytest.raises(ValidationError, match="do not match the derivation records"):
+        GenomeManifest.model_validate({**payload, "derived_annotations": []})
+    relabeled = [
+        {**record, "role": ROLE_ANNOTATION}
+        if record["path"] == SPEC.derived_gff
+        else record
+        for record in payload["files"]
+    ]
+    with pytest.raises(ValidationError, match="do not match the derivation records"):
+        GenomeManifest.model_validate({**payload, "files": relabeled})
+    tampered = dict(payload["derived_annotations"][0], output_sha256="0" * 64)
+    with pytest.raises(ValidationError, match="the file list does not agree"):
+        GenomeManifest.model_validate({**payload, "derived_annotations": [tampered]})
+
+
+def test_a_manifest_without_derived_files_serializes_without_the_field() -> None:
+    """Manifests written before the field existed keep their bytes."""
+    manifest = GenomeManifest(
+        assembly_set="x",
+        organism="o",
+        strain_or_population="s",
+        source="src",
+        release="r",
+        provenance_complete=True,
+        created_at="2026-12-08",
+    )
+    assert "derived_annotations" not in manifest.model_dump_json()
+    assert manifest.annotation_origin == "none"

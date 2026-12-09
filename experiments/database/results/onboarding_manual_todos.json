@@ -2570,7 +2570,7 @@
       "doi": "10.1016/j.mec.2023.e00225",
       "citation_key": "hankeEngineeringIncreasedLThreonine2023a",
       "issue": 1592,
-      "note": "The gate's other four tests pass and it expects 3,887 records of L-threonine titer from Appendix A Multimedia component 1, sheet big_run_master_v15, so the dataset is ready apart from this host. The candidate row is added by open pull request #1590, which must land before the verdict is reproducible from main. Zotero holds two items for this paper, the one this pipeline filed (PV2VKRNG) and the owner's with the Elsevier version of record (5BE43M35, citation key hankeEngineeringIncreasedLThreonine2023a), so the mirror holds two trees for it; an agent may not merge or delete a Zotero item."
+      "note": "The paper is held once, as the owner's item 5BE43M35 in the group database collection, citation key hankeEngineeringIncreasedLThreonine2023a, whose mirror tree carries the manifest and the supplements. Both items' PDFs were measured to be the Elsevier version of record, 15 pages with the ScienceDirect CrossMark, differing only in their ModDate stamp, so the pipeline's earlier copy was never a PubMed Central one. The redundant mirror tree was retired to the graveyard on 2026-12-08. One thing is left for the owner: the item this pipeline filed, PV2VKRNG in database/Escherichia-coli, is now the duplicate, and an agent may not delete a Zotero item."
     },
     {
       "group": null,

@@ -25,7 +25,7 @@ Result file: `experiments/database/results/host_stage_proof.json`. Every number 
 | Jackson 2023 | undetermined | `fail`: the row names 0 hosts | `blocked:provision`: FY4 and FY5 named, no assembly set | `refused` to `blocked:provision` | blocked, `needs-owner-decision` | 1 | 0.2647 |
 | Schulte 2023 | undetermined | `blocked:provision`: YPH499 has no assembly set | unchanged | `blocked:provision` to `blocked:provision` | blocked, `needs-owner-decision` | 1 | 0.2590 |
 
-Total: 3 sessions on `claude-sonnet-5-5`, 19 turns, 0.9192 USD as the sessions reported it (subscription account `MJVOLK`; `python -m torchcell.onboarding usage` read 10.0% of its seven-day window before and after). Lian 2017 and Jones 2015 ran at pipeline commit `2e102e1c4`, the other five at `5cf620051`; the pipeline code is the same at both.
+Total: 3 sessions on `claude-sonnet-5-5`, 19 turns, 0.9192 USD as the sessions reported it (subscription account `MJVOLK`; `python -m torchcell.onboarding usage` read 10.0% of its seven-day window before and after). The result file names the pipeline commit of each row: `2e102e1c4` for Lian 2017 and Jones 2015 and `5cf620051` for the other five. Those are the ids before the branch was rebased onto the landed #1587 and #1598 later the same night; the commits are "test(onboarding): a proof driver runs the host stage on gate-blocked rows in throwaway worktrees" and "fix(onboarding): a quote names a strain only as a whole name; commit every re-evaluated verdict", and `torchcell/` is identical at both.
 
 ### What each kind showed
 

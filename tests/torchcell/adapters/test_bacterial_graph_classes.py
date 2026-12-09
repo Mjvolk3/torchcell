@@ -1408,6 +1408,7 @@ def test_bacterial_morphology_phenotype_node_projects_both_dicts_as_json() -> No
         "n_samples": 245,
         "sample_unit": "cell",
         "replicate_id": None,
+        "object_class": None,
         "id": pid,
         "preferred_id": f"phenotype_{pid}",
     }

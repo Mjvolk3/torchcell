@@ -9303,6 +9303,85 @@ def run_mrna_turnover(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Per-object morphology (Handfield 2013): one record per object an image pipeline
+# identified, so a store is read once and never materialized. The gate is
+# ``torchcell.verification.object_morphology``; the per-group object counts it compares
+# the store with come from the release's own summary, re-read from the store's ``raw/``.
+# --------------------------------------------------------------------------- #
+OBJECT_MORPHOLOGY_DATASETS: dict[str, dict[str, Any]] = {
+    "object_features_handfield2013": {
+        "root": "data/torchcell/object_features_handfield2013",
+        "loader_module": "torchcell.datasets.scerevisiae.handfield2013",
+        # 1,818,979 released object rows less the 3,128 rows of the 9 wells whose
+        # strain Table_Summary.txt does not name.
+        "expected_count": 1815851,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/handfieldUnsupervisedClusteringSubcellular2013/"
+                "data/HOwtdata.tar.gz (Internet Archive capture of the authors' "
+                "'Complete Cell Feature Table')"
+            ),
+            citation_key="handfieldUnsupervisedClusteringSubcellular2013",
+            sha256="188ae630984ac24296392e0787d8e9d604ef983c808cfe2e610c2b458624e03b",
+            method=(
+                "confocal images of the RFP-marked yeast GFP collection, segmented on "
+                "the RFP channel; one MorphologyExperiment per released object row "
+                "of a named well, its determined feature values under their released "
+                "column headers, its Cell_type as object_class"
+            ),
+            page=(
+                "PLoS Comput Biol 9:e1003085 (doi:10.1371/journal.pcbi.1003085); "
+                "Methods, Data and code availability"
+            ),
+        ),
+    }
+}
+
+
+def verify_object_morphology_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One OBJECT_MORPHOLOGY_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built. The release's summary is re-read
+    from the store's own ``raw/`` directory.
+    """
+    from torchcell.verification.object_morphology import (
+        verify_object_morphology_records,
+    )
+
+    spec = OBJECT_MORPHOLOGY_DATASETS[name]
+    loader = importlib.import_module(spec["loader_module"])
+    root = abs_root or osp.join(data_root, spec["root"])
+    return verify_object_morphology_records(
+        stream_records(root),
+        dataset_name=name,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        released_objects=loader.released_object_counts(
+            osp.join(root, "raw", loader.SUMMARY_NAME)
+        ),
+        group_of=loader.well_of,
+        sgd_genes=_sgd_gene_set(data_root),
+        gene_universe_label="SGD S288C R64-4-1",
+        resolve_gene_name=_genome(data_root).resolve_gene_name,
+    )
+
+
+def run_object_morphology(data_root: str) -> bool:
+    """Verify per-object morphology datasets (L0-L4), write reports. True if all pass."""
+    all_passed = True
+    for name, spec in OBJECT_MORPHOLOGY_DATASETS.items():
+        report = verify_object_morphology_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Natural-isolate panels (De Chiara 2022): each record's genotype is one of the
 # 1,011 Peter 2018 isolates as a perturbation set off S288C, interned once per isolate
 # and shared by its records. The loader's own ``verify_build`` is the gate: it validates
@@ -9645,6 +9724,7 @@ def run_all(data_root: str) -> bool:
     morphology_assay_ok = run_morphology_assay(data_root)
     nucleosome_position_ok = run_nucleosome_position(data_root)
     pooled_barcode_mpra_ok = run_pooled_barcode_mpra(data_root)
+    object_morphology_ok = run_object_morphology(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -9687,6 +9767,7 @@ def run_all(data_root: str) -> bool:
         and morphology_assay_ok
         and nucleosome_position_ok
         and pooled_barcode_mpra_ok
+        and object_morphology_ok
     )
 
 

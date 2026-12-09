@@ -187,6 +187,7 @@ from torchcell.adapters import (
     NeurosporeneProductivityFarasat2014Adapter,
     Nguessan2025Adapter,
     NucleosomePositionBrogaard2012Adapter,
+    ObjectFeaturesHandfield2013Adapter,
     OpticalDensityKuroda2019Adapter,
     OrganicAcidYoshida2012Adapter,
     OverexpressionToxicitySopko2006Adapter,
@@ -597,6 +598,9 @@ from torchcell.datasets.scerevisiae.hackett2020 import (
     InductionTimecourseHackett2020Dataset,
 )
 from torchcell.datasets.scerevisiae.hale2024 import CrispriSegregantHale2024Dataset
+from torchcell.datasets.scerevisiae.handfield2013 import (
+    ObjectFeaturesHandfield2013Dataset,
+)
 from torchcell.datasets.scerevisiae.hillenmeyer2008 import (
     HetHillenmeyer2008Dataset,
     HomHillenmeyer2008Dataset,
@@ -916,6 +920,7 @@ dataset_adapter_map: dict[type, type] = {
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,
     NucleosomePositionBrogaard2012Dataset: NucleosomePositionBrogaard2012Adapter,
+    ObjectFeaturesHandfield2013Dataset: ObjectFeaturesHandfield2013Adapter,
     OpticalDensityKuroda2019Dataset: OpticalDensityKuroda2019Adapter,
     OverexpressionToxicitySopko2006Dataset: OverexpressionToxicitySopko2006Adapter,
     PBodyKofoed2015Dataset: PBodyKofoed2015Adapter,

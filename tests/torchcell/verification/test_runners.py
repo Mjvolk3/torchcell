@@ -222,6 +222,8 @@ RUN_ALL_ORDER = [
     "run_nucleosome_position",
     # #1427: the pooled barcode-count MPRA family, after its sort-seq sibling.
     "run_pooled_barcode_mpra",
+    # Handfield 2013: the per-object morphology family, called last in run_all.
+    "run_object_morphology",
 ]
 
 
@@ -2971,6 +2973,9 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
     assert _oracles(runners.NATURAL_ISOLATE_RESPONSE_DATASETS) == {
         "isolate_growth_peter2018": 33985
     }
+    assert _oracles(runners.OBJECT_MORPHOLOGY_DATASETS) == {
+        "object_features_handfield2013": 1815851
+    }
     assert _oracles(runners.PSEUDOBULK_UMI_COUNT_DATASETS) == {
         "tf_deletion_pseudobulk_jackson2020": 784
     }
@@ -3053,6 +3058,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.MORPHOLOGY_ASSAY_DATASETS,
         runners.NUCLEOSOME_POSITION_DATASETS,
         runners.POOLED_BARCODE_MPRA_DATASETS,
+        runners.OBJECT_MORPHOLOGY_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -3090,6 +3096,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
         + 4  # PROMOTER_ACTIVITY_DATASETS
+        + 1  # OBJECT_MORPHOLOGY_DATASETS
         + 1  # POOLED_BARCODE_MPRA_DATASETS
     )
     assert all(

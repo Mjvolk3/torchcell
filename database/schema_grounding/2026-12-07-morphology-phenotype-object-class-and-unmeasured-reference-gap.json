@@ -1,0 +1,277 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-handfield2013",
+  "schema_change_records": [
+    "2026-12-07-morphology-phenotype-object-class-and-unmeasured-reference-gap.json"
+  ],
+  "base_commit": "2adb348b8d3e1e44d95295459cb00be9723171fe",
+  "main_commit": "0476be4f04da41af4fd3543b5a61ee13b8bb7220",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "22ae5d4c-258c-4e58-acf6-0c733a32af2b"
+  ],
+  "written_at": "2026-12-08T00:31:24+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "GrowthRateCampos2018Dataset",
+    "MorphologyCampos2018Dataset"
+  ],
+  "other_changes": [
+    "NON-ADDITIVE: field MorphologyPhenotype.morphology annotation changed: dict[str, float] -> dict[str, float] | None"
+  ],
+  "symbols": [
+    {
+      "symbol": "MorphologyPhenotype.object_class",
+      "kind": "field",
+      "definition_sha256": "85b756be379e7060edeb69c3361b66850eec49ed0cbfac3711775049317facf1",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "MorphologyPhenotype.replicate_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.3681,
+            "fields": 0.5866,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0512
+          },
+          "rows": [
+            {
+              "id": "MorphologyPhenotype.object_class|MorphologyPhenotype.replicate_id|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MorphologyPhenotype.object_class",
+              "neighbor": "MorphologyPhenotype.replicate_id",
+              "note": ""
+            },
+            {
+              "id": "MorphologyPhenotype.object_class|MorphologyPhenotype.replicate_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "object_class: str | None = None -- for a record that measures ONE segmented object of an assay released per object: the class the source's image analysis assigned to that object, as the release's o...",
+              "neighbor": "replicate_id: str | None = None -- which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather than an aggregate: the s...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "Phenotype.label_statistic_name",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.282,
+            "fields": 0.5914,
+            "names": 0.0,
+            "bases": 0.5,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "MorphologyPhenotype.object_class|Phenotype.label_statistic_name|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MorphologyPhenotype.object_class",
+              "neighbor": "Phenotype.label_statistic_name",
+              "note": ""
+            },
+            {
+              "id": "MorphologyPhenotype.object_class|Phenotype.label_statistic_name|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "object_class: str | None = None -- for a record that measures ONE segmented object of an assay released per object: the class the source's image analysis assigned to that object, as the release's o...",
+              "neighbor": "label_statistic_name: str | None = None -- name of error or confidence statistic related to label",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FitnessPhenotype.replicate_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.2681,
+            "fields": 0.5866,
+            "names": 0.0,
+            "bases": 0.3333,
+            "doc": 0.0512
+          },
+          "rows": [
+            {
+              "id": "MorphologyPhenotype.object_class|FitnessPhenotype.replicate_id|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MorphologyPhenotype.object_class",
+              "neighbor": "FitnessPhenotype.replicate_id",
+              "note": ""
+            },
+            {
+              "id": "MorphologyPhenotype.object_class|FitnessPhenotype.replicate_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "object_class: str | None = None -- for a record that measures ONE segmented object of an assay released per object: the class the source's image analysis assigned to that object, as the release's o...",
+              "neighbor": "replicate_id: str | None = None -- which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather than an aggregate: the s...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "GeneInteractionPhenotype.replicate_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.2681,
+            "fields": 0.5866,
+            "names": 0.0,
+            "bases": 0.3333,
+            "doc": 0.0512
+          },
+          "rows": [
+            {
+              "id": "MorphologyPhenotype.object_class|GeneInteractionPhenotype.replicate_id|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MorphologyPhenotype.object_class",
+              "neighbor": "GeneInteractionPhenotype.replicate_id",
+              "note": ""
+            },
+            {
+              "id": "MorphologyPhenotype.object_class|GeneInteractionPhenotype.replicate_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "object_class: str | None = None -- for a record that measures ONE segmented object of an assay released per object: the class the source's image analysis assigned to that object, as the release's o...",
+              "neighbor": "replicate_id: str | None = None -- which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather than an aggregate: the s...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinFoldChangePhenotype.replicate_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.2681,
+            "fields": 0.5866,
+            "names": 0.0,
+            "bases": 0.3333,
+            "doc": 0.0512
+          },
+          "rows": [
+            {
+              "id": "MorphologyPhenotype.object_class|ProteinFoldChangePhenotype.replicate_id|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MorphologyPhenotype.object_class",
+              "neighbor": "ProteinFoldChangePhenotype.replicate_id",
+              "note": ""
+            },
+            {
+              "id": "MorphologyPhenotype.object_class|ProteinFoldChangePhenotype.replicate_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "object_class: str | None = None -- for a record that measures ONE segmented object of an assay released per object: the class the source's image analysis assigned to that object, as the release's o...",
+              "neighbor": "replicate_id: str | None = None -- which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather than an aggregate: the s...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TransposonInsertionPerturbation.barcode",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.214,
+            "fields": 0.5804,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0435
+          },
+          "rows": [
+            {
+              "id": "MorphologyPhenotype.object_class|TransposonInsertionPerturbation.barcode|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MorphologyPhenotype.object_class",
+              "neighbor": "TransposonInsertionPerturbation.barcode",
+              "note": ""
+            },
+            {
+              "id": "MorphologyPhenotype.object_class|TransposonInsertionPerturbation.barcode|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "object_class: str | None = None -- for a record that measures ONE segmented object of an assay released per object: the class the source's image analysis assigned to that object, as the release's o...",
+              "neighbor": "barcode: str | None = None -- the random barcode the strain is counted by in a pooled assay; None when the source released no per-strain tag",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "BarcodedKanMxDeletionPerturbation.barcode",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.2134,
+            "fields": 0.5804,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0409
+          },
+          "rows": [
+            {
+              "id": "MorphologyPhenotype.object_class|BarcodedKanMxDeletionPerturbation.barcode|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "MorphologyPhenotype.object_class",
+              "neighbor": "BarcodedKanMxDeletionPerturbation.barcode",
+              "note": ""
+            },
+            {
+              "id": "MorphologyPhenotype.object_class|BarcodedKanMxDeletionPerturbation.barcode|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "object_class: str | None = None -- for a record that measures ONE segmented object of an assay released per object: the class the source's image analysis assigned to that object, as the release's o...",
+              "neighbor": "barcode: str | None = None -- the molecular barcode (UPTAG, or the only tag the source names) the strain is counted by in a pooled assay; None when the source released no barcode",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "MorphologyPhenotype.object_class",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "It states the class the source's image analysis assigned to the one segmented object a record measures (mother, bud, daughter, lone, artifact), a categorical fact validated against the closed set the assay declares in MorphologyAssay.object_classes. replicate_id states which object the record is, not what kind, and no other field in the schema carries a per-object class, so reusing one would put two facts in one field; the float-valued feature dicts cannot hold it either.",
+        "difference_rows": [
+          "MorphologyPhenotype.object_class|MorphologyPhenotype.replicate_id|different|definition",
+          "MorphologyPhenotype.object_class|Phenotype.label_statistic_name|different|definition",
+          "MorphologyPhenotype.object_class|TransposonInsertionPerturbation.barcode|different|definition"
+        ],
+        "also_read": [
+          "MorphologyPhenotype",
+          "MorphologyExperiment",
+          "MorphologyExperimentReference",
+          "CalMorphPhenotype",
+          "SampleUnit",
+          "SingleCellExpressionPhenotype.cell_cycle_stage_counts",
+          "Localization",
+          "MorphologyAssay",
+          "MorphologyStatistic"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

@@ -14603,6 +14603,18 @@ class MorphologyPhenotype(Phenotype, ModelStrict):
     constricted cells only, its nucleoid features over DAPI-scored cells), and the
     subset sizes are not released per strain; each such feature says so in its own
     ``note`` rather than this field pretending to cover them.
+
+    An assay released per segmented OBJECT rather than per strain (Handfield 2013: one
+    row per identified object of a GFP-collection well) is the same shape one level
+    down: each record is one object, ``replicate_id`` is the source's own object label,
+    ``n_samples`` is 1 with ``sample_unit`` ``cell``, every feature's statistic is
+    ``per_object_value``, and ``object_class`` carries the class the source's image
+    analysis gave the object, from the closed set the assay declares.
+
+    A profile the source never MEASURED is a typed gap, not a substitute: ``morphology``
+    is ``None`` beside a ``ProvenanceGap`` naming it. That is the reference of a
+    reporter collection, where every imaged strain carries the fusion and no untagged
+    strain was imaged, so no measurement exists to compare a tagged object with.
     """
 
     graph_level: str = "global"
@@ -14612,9 +14624,13 @@ class MorphologyPhenotype(Phenotype, ModelStrict):
         description="the registered morphology assay whose vocabulary names the keys "
         "(a key of torchcell.datamodels.morphology_features.MORPHOLOGY_ASSAYS)"
     )
-    morphology: dict[str, float] = Field(
+    morphology: dict[str, float] | None = Field(
         description="per-strain feature values keyed by the assay's own symbol, for "
-        "every feature of the assay whose statistic is not a coefficient of variation"
+        "every feature of the assay whose statistic is not a coefficient of variation. "
+        "REQUIRED to be stated: there is no default. ``None`` is admitted ONLY with a "
+        "``ProvenanceGap`` naming 'morphology', for a reference the source never "
+        "measured (Handfield 2013 images only GFP-fusion strains, so no untagged "
+        "object exists to stand as the reference of a tagged one)"
     )
     morphology_coefficient_of_variation: dict[str, float] | None = Field(
         default=None,
@@ -14640,6 +14656,15 @@ class MorphologyPhenotype(Phenotype, ModelStrict):
         "releases carry.",
     )
 
+    object_class: str | None = Field(
+        default=None,
+        description="for a record that measures ONE segmented object of an assay "
+        "released per object: the class the source's image analysis assigned to that "
+        "object, as the release's own symbol (a key of the assay's ``object_classes``; "
+        "Handfield 2013: 'm' mother, 'b' bud, 'd' daughter, 'l' lone, 'a' artifact). "
+        "None on a per-strain profile, whose assay declares no object classes.",
+    )
+
     @property
     def assay_vocabulary(self) -> MorphologyAssay:
         """The assay this record names, which is the authority on its keys."""
@@ -14653,6 +14678,22 @@ class MorphologyPhenotype(Phenotype, ModelStrict):
         written against a vocabulary this version of the schema does not hold.
         """
         assay = morphology_assay(self.assay)
+        if self.morphology is None:
+            if "morphology" not in self.gapped_fields():
+                raise ValueError(
+                    f"morphology is None and carries no ProvenanceGap (assay "
+                    f"{self.assay!r}); an unmeasured profile is a typed gap, never a "
+                    "silent None"
+                )
+            if (
+                self.morphology_coefficient_of_variation is not None
+                or self.object_class is not None
+            ):
+                raise ValueError(
+                    "a morphology profile declared unmeasured states no coefficient "
+                    "of variation and no object class"
+                )
+            return self
         if not self.morphology:
             raise ValueError(
                 f"morphology measurements cannot be empty (assay {self.assay!r})"
@@ -14664,6 +14705,18 @@ class MorphologyPhenotype(Phenotype, ModelStrict):
             assay.coefficient_of_variation_symbols,
             assay,
         )
+        if assay.object_classes:
+            if self.object_class not in assay.object_classes:
+                raise ValueError(
+                    f"assay {assay.name} is released per object, so a record states "
+                    f"one of its object classes {sorted(assay.object_classes)}; got "
+                    f"{self.object_class!r}"
+                )
+        elif self.object_class is not None:
+            raise ValueError(
+                f"assay {assay.name} declares no object classes, so object_class "
+                f"{self.object_class!r} names nothing"
+            )
         return self
 
     @staticmethod

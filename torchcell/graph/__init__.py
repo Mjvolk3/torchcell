@@ -1,6 +1,7 @@
 # torchcell/graph/__init__.py
-"""Gene graph construction and filtering utilities for S. cerevisiae."""
+"""Gene graph construction and filtering utilities."""
 
+from .ecoli_graph import EColiGraph
 from .graph import (
     GeneGraph,
     GeneMultiGraph,
@@ -19,6 +20,7 @@ __all__ = [
     "filter_redundant_terms",
     "build_gene_multigraph",
     "SCerevisiaeGraph",
+    "EColiGraph",
     "GeneGraph",
     "GeneMultiGraph",
 ]

@@ -233,7 +233,7 @@
 /* The method name wraps, so the test metric columns stay in view beside it. */
 .table td.method {
   white-space: normal;
-  min-width: 12rem;
+  min-width: 17rem;
   max-width: 22rem;
 }
 

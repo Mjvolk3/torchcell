@@ -1,0 +1,39 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,landscape,margin=14mm]{geometry}
+\usepackage{booktabs,array,helvet,caption}
+\usepackage[table]{xcolor}
+\definecolor{gain}{HTML}{FFF2CC}
+\renewcommand{\familydefault}{\sfdefault}
+\captionsetup{font=footnotesize,labelfont=bf,justification=raggedright,
+  singlelinecheck=false,width=150mm}
+\pagestyle{empty}
+\begin{document}
+\begin{table}[t]
+\centering
+\caption{\textbf{Estimated database holdings, and what each step gains.} Datasets
+per organism and experiment records in millions, cumulative; the shaded cells are the
+gain over the row above. \emph{Served now} is knowledge-graph release
+2026.10.17-4295f7ca. \emph{After the next rebuild} adds every dataset being onboarded:
+115 already on main (9.9 M stored records) and 73 still
+in the pipeline or held by a manual action. For those, the record gain uses the count
+the source releases where no store exists, which can exceed what a loader stores, and
+41.6 M of it is held by a manual action, mostly the released count of de
+Boer 2020. 28 datasets have no count and add nothing to the records. SPELL, LASER and the
+19 datasets nothing can load are excluded.}
+\small
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l rrr rr rr@{}}
+\toprule
+ & \multicolumn{3}{c}{Datasets} & \multicolumn{2}{c}{Total}
+ & \multicolumn{2}{c}{Gain} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+ & \emph{S. cerevisiae} & \emph{E. coli} & \emph{P. putida}
+ & Datasets & Records (M) & Datasets & Records (M) \\
+\midrule
+Served now & 70 & 68 & 32 & 170 & 73.1 & \multicolumn{2}{c}{} \\
+After the next rebuild & 224 & 90 & 44 & 358 & 130.7 & \cellcolor{gain}\textbf{+188} & \cellcolor{gain}\textbf{+57.5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

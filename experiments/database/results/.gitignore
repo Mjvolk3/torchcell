@@ -89,3 +89,13 @@
 !host_stage_free_pass_2026-12-09_yeast.json
 !host_stage_free_pass_2026-12-09_ecoli.json
 !host_stage_confirm_2026-12-09.json
+# The derived-annotation liftover study (2026-12-08): the validation of Liftoff on the
+# annotated tier genomes (job 8927), the per-host statistics of the fourteen FASTA-only
+# assemblies (job 8928) and the NCBI search for D452-2. They are the evidence the owner's
+# derived-annotation decision reads, each run is slurm work, and the NCBI search is
+# reproducible only while NCBI's records stay as they were, so the files are tracked.
+!derived_annotation_validation.json
+!derived_annotation_validation.csv
+!derived_annotation_hosts.json
+!derived_annotation_hosts.csv
+!derived_annotation_ncbi_search_D452-2.json

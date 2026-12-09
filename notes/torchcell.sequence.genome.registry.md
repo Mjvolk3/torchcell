@@ -135,3 +135,11 @@ Eleven ids for yeast hosts whose public assembly is released with an annotation,
 ## 2026.12.08 - The 2026-12-07 and 2026-12-08 deposits are read by genome classes
 
 No constant changes. The comments on `ECOLI_B_BL21_DE3` and on the eleven yeast ids now name their readers: `EcoliBBL21DE3Genome` ([[torchcell.sequence.genome.ecoli.bl21de3]]), the seven classes bound by `ncbi_yeast_classes` ([[torchcell.sequence.genome.scerevisiae.ncbi]]) and the seven bound by `gff3_fasta_classes` over Y55 and the Yue 2017 sets ([[torchcell.sequence.genome.scerevisiae.gff3_fasta]]). The ids stay outside the schema's `AssemblySet`, as `PKUDRIAVZEVII_SD108` does: a vocabulary member is owed by the first loader that writes records against a set.
+
+## 2026.12.08 - Derived-annotation sets: a role, a manifest field, fourteen ids
+
+Three additions for FASTA-only assemblies that carry a lifted annotation ([[torchcell.sequence.genome.derived_annotation]]):
+
+- `ROLE_DERIVED_ANNOTATION = "derived_annotation"` and `ROLE_DERIVED_ANNOTATION_REPORT = "derived_annotation_report"`. A lifted GFF never takes `ROLE_ANNOTATION`.
+- `GenomeManifest.derived_annotations`, a list of `DerivedAnnotationRecord`, omitted from the JSON when empty so every manifest written before today serializes byte-identically. A validator requires the `derived_annotation` files and the records to match one to one by path, role and sha256. `GenomeManifest.annotation_origin` reads `released`, `derived` or `none` from the file roles.
+- `SCEREVISIAE_DERIVED_ANNOTATION_SETS`, the fourteen ids deposited by `scripts/provision_yeast_derived_annotation.py` ([[scripts.provision_yeast_derived_annotation]]). They are a tuple and not fourteen constants because nothing names one of them yet: no genome class reads them, none is in `torchcell.candidates.gates.ANNOTATED_ASSEMBLY_SETS` or `READABLE_ASSEMBLY_SETS`, no host token resolves to one, and `schema.py` is untouched. Whether a derived annotation admits a host is the owner's open decision.

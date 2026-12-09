@@ -1189,6 +1189,38 @@ rnaseq rpkm expression phenotype:
         rna_selection: str
         measurement_type: str
         replicate_id: str
+# ADDITIVE (Nagalakshmi 2008): two leaves read from one released table.
+# `rnaseq log expression phenotype` is the normalized log2 RNA-seq level of one sample
+# (RNASeqLogExpressionPhenotype), a sibling of `rnaseq expression phenotype` (TPM). The
+# value map is a JSON string; every property is named by its field.
+rnaseq log expression phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        expression_log2: str
+        measurement_type: str
+        replicate_id: str
+# `transcript boundary phenotype` is one released table of called transcript ends
+# (TranscriptBoundaryPhenotype). `boundaries` is a JSON string of [gene, chromosome,
+# start, end, strand, five_prime_end, three_prime_end, five_prime_utr_length,
+# three_prime_utr_length, five_prime_utr_flag] rows in release order, a value the
+# release does not print being null in its column. `genome_build` is the JSON of the
+# shared ReleasedGenomeBuild: the released build name (not an assembly-set id) and the
+# coordinate convention. `call_ref` is the JSON of the ArtifactRef pinning the released
+# table the calls are read from (null on a reference map, which has no calls).
+transcript boundary phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        genome_build: str
+        boundaries: str
+        call_ref: str
 # PHENOTYPES END
 
 # RELATIONSHIPS
@@ -1309,6 +1341,8 @@ phenotype member of:
             ribosome footprint phenotype,
             rnaseq rpkm expression phenotype,
             subcellular localization phenotype,
+            rnaseq log expression phenotype,
+            transcript boundary phenotype,
         ]
     target: [experiment, experiment reference]
 

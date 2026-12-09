@@ -1,0 +1,512 @@
+{
+  "record_version": 1,
+  "slug": "nagalakshmi2008-rnaseq-log-expression-pair-and-transcript-boundary",
+  "date": "2026-12-09",
+  "pr": 1611,
+  "author_kind": "agent",
+  "base_commit": "2c0ab52330d9695f6308a6802a1577262e6da386",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
+      "fingerprint_after": "9d96f43cd8c0c1faa464f64810e11c2375a7bc19682012561e13c560d78a9cd3",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'rnaseq_log_expression': RNASeqLogExpressionExperimentReference\", \"'transcript_boundary': TranscriptBoundaryExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
+      "fingerprint_after": "fd3913221cc9dc40a53cba28c134d2b0beac43c24768a8fb3ab81dfb233962ec",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'rnaseq_log_expression': RNASeqLogExpressionExperiment\", \"'transcript_boundary': TranscriptBoundaryExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
+      "fingerprint_after": "9843b558a81562f92db61dc2fdc37e788113269bd0011f26041cb601f8b92211",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['RNASeqLogExpressionExperimentReference', 'TranscriptBoundaryExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
+      "fingerprint_after": "c548a2d7619c35fb2831a96f54661d7c1e4f6fbca850c2aca697128dac8af058",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['RNASeqLogExpressionExperiment', 'TranscriptBoundaryExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "0014402e9d7f6353dd1d15220b6c950bca0a6a7fbfeae5f688c35fcd88f3937b",
+      "fingerprint_after": "6908ac1cbff8173206bb0a53a0da3a3468bc6900825a8593ba4e944ceffb2d57",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['RNASeqLogExpressionPhenotype', 'TranscriptBoundaryPhenotype']"
+      ]
+    },
+    {
+      "symbol": "RNASeqLogExpressionExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "af24400d1857aafb44b782e9776ef675a4a9d854cf778975abde3d45b75597d9",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RNASeqLogExpressionExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "573facfefac14b326a4fbcb484b0324cf7ba5dd720227b6ab4ba4bb3b6d1e19c",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "RNASeqLogExpressionPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "fbf8a87369747930ae2d71f5494c79037d00a4c768e2bac39888234043144913",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "TranscriptBoundaryCall",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "e972c25fe8d116af052861b6646916afd0c915d5084fcd6359271ef54bb0a620",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "TranscriptBoundaryExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "2c44bf4701d942c08bdbd6bf2a26785e57cdc10f0697f7e545fc295bbb58a4b2",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "TranscriptBoundaryExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "6784450f51b17deb7a17e5ccc4a1f4c19ad009ec4f693452f11d79151d6e4517",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "TranscriptBoundaryPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "8d3a3b83bebbe258421df62ea11faf9474d42f5b259772580ee4d84c5b5132ab",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Nagalakshmi 2008 (Science 320:1344) releases, in Table S4 of its Supporting Online Material, two quantities per annotated ORF of wild-type BY4741 grown in YPAD: a transcription level on a log2 scale (5,099 ORFs) and the called 5' and 3' ends of the transcript with the two UTR lengths (5,238 ORFs with at least one end). The level is the log2 of the median per-base tag count over the last 30 bp of the ORF. It is not TPM (RNASeqExpressionPhenotype requires expression_tpm), not RPKM (RNASeqRPKMExpressionPhenotype) and not a read count, and it is a log2 expression value on the release's own scale, which is what RNASeqLogExpressionPhenotype states with measurement_type naming the chain. That leaf is added by pull request #1303 (Grossbach 2022); this branch depends on #1303 and carries the identical definition so that whichever branch lands second resolves to one definition. #1303's experiment pair narrows genotype to SegregantGenotype, which a named laboratory strain is not, so the pair RNASeqLogExpressionExperiment and RNASeqLogExpressionExperimentReference is added above the same leaf (constitution principle 9: same technology and released quantity share a leaf and diverge in the experiment class). The transcript ends are coordinates, which no gene-keyed abundance dict can state. TranscriptBoundaryCall derives from the shared ReleasedLocus (owner ruling 2026-12-07): the locus is the annotated ORF the release keys the call to, and the call adds the released name, the two called ends, the two printed UTR lengths and the token the release prints in place of a 5' length. TranscriptBoundaryPhenotype holds the calls of one released table with the shared ReleasedGenomeBuild and the sha256-pinned table, the shape NucleosomePositionPhenotype has for its call set. Every symbol is new; the three unions and the two type maps gain two members each. No existing class, field or member changes, so no stored record changes meaning.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "rnaseq_poly_a_median_tag_count_last_30bp_of_orf_log2",
+      "provenance": {
+        "source_uri": "si/si1.md",
+        "citation_key": "nagalakshmiTranscriptionalLandscapeYeast2008",
+        "sha256": "a659734507558f83643e21cd3f3aa3c817890d32681380c69feb69e1d1653924",
+        "method": "MinerU OCR of the Supporting Online Material PDF (torchcell-library mirror)",
+        "page": "Materials and Methods, 'Transcription levels'",
+        "retrieved": null
+      },
+      "quote": "The transcription level of each gene was deduced by determining the median transcription level of the last 30 bp of each ORF to represent their expression level.",
+      "note": "the log2 is stated by the column header 'Transcription_level(log2)' of Table S4; the transcription level is the per-base tag count ('High (tag count > 64)' in the same paragraph)"
+    },
+    {
+      "value": "poly(A) end tags, else a sharp reduction of the transcription level",
+      "provenance": {
+        "source_uri": "si/si1.md",
+        "citation_key": "nagalakshmiTranscriptionalLandscapeYeast2008",
+        "sha256": "a659734507558f83643e21cd3f3aa3c817890d32681380c69feb69e1d1653924",
+        "method": "MinerU OCR of the Supporting Online Material PDF (torchcell-library mirror)",
+        "page": "Materials and Methods, 'Reannotation of the canonical ends and introns of protein coding genes'",
+        "retrieved": null
+      },
+      "quote": "For those without End Tags, we assumed positions where transcription level is sharply reduced as their ends.",
+      "note": null
+    },
+    {
+      "value": "a sharp reduction of the transcription level, with 5' RACE ends",
+      "provenance": {
+        "source_uri": "si/si1.md",
+        "citation_key": "nagalakshmiTranscriptionalLandscapeYeast2008",
+        "sha256": "a659734507558f83643e21cd3f3aa3c817890d32681380c69feb69e1d1653924",
+        "method": "MinerU OCR of the Supporting Online Material PDF (torchcell-library mirror)",
+        "page": "Materials and Methods, 'Reannotation of the canonical ends and introns of protein coding genes'",
+        "retrieved": null
+      },
+      "quote": "To annotate the 5\u2019 ends, we considered sharp transcription reduction as well as experimentally determined ends (5\u2019-RACE).",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the levels in RNASeqExpressionPhenotype.expression_tpm",
+      "why_rejected": "The released number is the log2 of a median per-base tag count in a 30 bp window. Writing it, or 2**value, into a field named TPM would misstate the unit and assert a length normalization the authors did not make; that leaf also rejects negative values, and 13 released levels are -1."
+    },
+    {
+      "alternative": "A new leaf for a log2 median tag count",
+      "why_rejected": "Pull request #1303 already adds a leaf for log2 RNA-seq expression on the release's own scale with the normalization chain in measurement_type. A second leaf for the same technology and the same kind of released quantity would duplicate it."
+    },
+    {
+      "alternative": "Reuse SegregantRNASeqLogExpressionExperiment from #1303",
+      "why_rejected": "Its genotype is narrowed to SegregantGenotype, a haplotype mosaic. BY4741 is a named strain with a gene-keyed genotype."
+    },
+    {
+      "alternative": "Store the transcript ends in TranscriptIsoformPhenotype (pull request #1515)",
+      "why_rejected": "That leaf is a paired-end isoform map: each call is one molecule's two ends read together, with a required read count. Table S4 calls a gene's two ends independently from pooled coverage, 704 rows carry only one end, and no count supports a call. The #1515 docstring names a one-boundary map as a sibling leaf, not a mode of it."
+    },
+    {
+      "alternative": "Store the transcript ends as NucleosomeCall or bare ReleasedLocus entries",
+      "why_rejected": "NucleosomeCall is a scored point locus of another molecule and requires end and strand to be None. A bare ReleasedLocus has no field for the gene name, the second end or the printed UTR lengths."
+    },
+    {
+      "alternative": "Two gene-keyed dicts of UTR lengths on an expression phenotype",
+      "why_rejected": "The released columns are coordinates on a named build plus lengths; dropping the coordinates loses what the release prints, and 141 rows print a text flag where a 5' length would be."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/blank2005.py",
+      "dataset_classes": [
+        "FluxBlank2005Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brauer2008.py",
+      "dataset_classes": [
+        "MicroarrayBrauer2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/nagalakshmi2008.py",
+      "dataset_classes": [
+        "_Nagalakshmi2008Dataset",
+        "RnaSeqLogExpressionNagalakshmi2008Dataset",
+        "TranscriptBoundaryNagalakshmi2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "RNASeqLogExpressionExperiment",
+        "RNASeqLogExpressionExperimentReference",
+        "RNASeqLogExpressionPhenotype",
+        "TranscriptBoundaryCall",
+        "TranscriptBoundaryExperiment",
+        "TranscriptBoundaryExperimentReference",
+        "TranscriptBoundaryPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yofe2016.py",
+      "dataset_classes": [
+        "GfpAbundanceYofe2016Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

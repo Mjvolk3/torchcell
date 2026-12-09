@@ -792,3 +792,63 @@ def test_rpkm_value_fidelity_refuses_a_negative_value() -> None:
     record["experiment"]["phenotype"]["footprint_rpkm"]["YAL001C"] = -1.0
     report = _verify_replicate_aware([record])
     assert _result(report, "rpkm_value_fidelity").passed is False
+
+
+# --------------------------------------------------------------------------- #
+# The log2 kind (Nagalakshmi 2008): an absolute log2 level per gene, count-less
+# --------------------------------------------------------------------------- #
+def _log2_level_record(levels: dict[str, float]) -> dict[str, Any]:
+    """One log2-level record of the unperturbed strain, which is its own reference."""
+    from torchcell.datamodels.schema import (
+        RNASeqLogExpressionExperiment,
+        RNASeqLogExpressionExperimentReference,
+        RNASeqLogExpressionPhenotype,
+    )
+
+    env = _environment()
+    phenotype = RNASeqLogExpressionPhenotype(
+        expression_log2=levels, measurement_type="rnaseq_median_tag_count_log2"
+    )
+    experiment = RNASeqLogExpressionExperiment(
+        dataset_name="test",
+        genotype=Genotype(perturbations=[]),
+        environment=env,
+        phenotype=phenotype,
+    )
+    reference = RNASeqLogExpressionExperimentReference(
+        dataset_name="test",
+        genome_reference=_yeast_reference(),
+        environment_reference=env.model_copy(),
+        phenotype_reference=phenotype,
+    )
+    return {"experiment": experiment.model_dump(), "reference": reference.model_dump()}
+
+
+def test_a_log2_level_record_keeps_a_negative_level_and_skips_the_count_check() -> None:
+    """``expression_log2`` is read as its own kind: finite values of any sign pass L2
+    under ``log2_value_fidelity``, with no count rule and no ratio name.
+    """
+    records = [_log2_level_record({"YAL001C": 4.25, "YAL002W": -1.0, "Q0032": 0.0})]
+    report = _verify_replicate_aware(records)
+    assert [r.name for r in report.results] == [
+        "structural",
+        "count",
+        "replicate_groups",
+        "log2_value_fidelity",
+        "measurement_type_consistent",
+        "reference_finite",
+    ]
+    assert report.passed is True
+    fidelity = _result(report, "log2_value_fidelity")
+    assert fidelity.level is Level.L2
+    assert fidelity.details["n_values"] == 3
+    assert _result(report, "reference_finite").details == {"n_values": 3, "n_bad": 0}
+    assert rnaseq_gene_set(records) == {"YAL001C", "YAL002W", "Q0032"}
+
+
+def test_log2_value_fidelity_refuses_a_non_finite_level() -> None:
+    """A stored dict is checked as stored: an infinite level fails L2."""
+    record = _log2_level_record({"YAL001C": 4.25})
+    record["experiment"]["phenotype"]["expression_log2"]["YAL001C"] = math.inf
+    report = _verify_replicate_aware([record])
+    assert _result(report, "log2_value_fidelity").passed is False

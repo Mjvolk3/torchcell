@@ -1730,7 +1730,9 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # #1427's pooled barcode mpra phenotype sits after its sort-seq sibling, and
     # Chong 2015's subcellular localization phenotype (#1459) closes the list.
     # Farasat 2014's specific productivity phenotype joins the list.
-    assert sources[-25:] == [
+    # Nagalakshmi 2008's rnaseq log expression phenotype and transcript boundary
+    # phenotype are appended last.
+    assert sources[-27:] == [
         "product titer phenotype",
         "specific productivity phenotype",
         "protein turnover phenotype",
@@ -1756,6 +1758,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "ribosome footprint phenotype",
         "rnaseq rpkm expression phenotype",
         "subcellular localization phenotype",
+        "rnaseq log expression phenotype",
+        "transcript boundary phenotype",
     ]
 
 

@@ -181,6 +181,42 @@ EXAMPLES: dict[str, dict[str, Any]] = {
             "sha256": "a" * 64,
         },
     },
+    # #1512: a boundary call needs its annotated interval, its strand and at least one
+    # called end, and call_ref is set exactly when boundaries is; the generic builder
+    # leaves those optional fields out.
+    "torchcell.datamodels.schema.TranscriptBoundaryCall": {
+        "gene": "YAL062W",
+        "chromosome": "chrI",
+        "start": 31568,
+        "end": 32941,
+        "strand": "+",
+        "five_prime_end": 31390,
+        "five_prime_utr_length": 178,
+    },
+    "torchcell.datamodels.schema.TranscriptBoundaryPhenotype": {
+        "genome_build": {
+            "name": "SGD reference yeast genome assembly, downloaded January 2008",
+            "coordinate_convention": "one_based_closed",
+        },
+        "boundaries": [
+            {
+                "gene": "YFL039C",
+                "chromosome": "chrVI",
+                "start": 53260,
+                "end": 54695,
+                "strand": "-",
+                "three_prime_end": 53178,
+                "three_prime_utr_length": 82,
+            }
+        ],
+        "call_ref": {
+            "tier": "raw",
+            "key": "nagalakshmiTranscriptionalLandscapeYeast2008",
+            "path": "si/si2.zip",
+            "member": "TableS4.xls",
+            "sha256": "a" * 64,
+        },
+    },
     # #924: a SourcedValue's value is Any, which the generic builder cannot fill, and
     # the evidence needs exactly one scoring rule and one call definition.
     "torchcell.datamodels.schema.EssentialityStatement": {

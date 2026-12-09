@@ -187,7 +187,7 @@ LEE: Final = Placement(
     si_expected=(
         "Tables S1 to S10 and the revised Table S8: DEPOSITED 2026-12-08 by the owner (manual_browser, #1368) as si/si3.xlsx to si/si13.xlsx",
         "the strain by screen fitness-defect score matrix: NOT in Tables S1 to S10 (measured from the sheet names and dimensions). The supplement names http://chemogenomics.pharmacy.ubc.ca/HIPHOP/ as the download site; no copy is in the mirror",
-        "paper.pdf of this key is the corrected Supplementary Materials PDF (lee.sm.v2.pdf, 87 pages), not the article; si/si1.pdf is the first Supplementary Materials PDF (lee.sm.pdf, 73 pages), and si/si2.pdf (5 pages) is the article. The Zotero item's main attachment and supplement are swapped",
+        "si/si1.pdf is the first Supplementary Materials PDF (lee.sm.pdf, 73 pages) and si/si2.pdf is the corrected one (lee.sm.v2.pdf, 87 pages); the mirror held the corrected supplement as paper.pdf until the article-slot repair of 2026-12-09 (lee2014_article_slot_repair.py)",
     ),
 )
 
@@ -430,7 +430,7 @@ _PAP: Final = "1b4937cd8133c3f432e06fa74da5461aa8f55aedf06af57390a246b85b6c6c14"
 #: repeats another one, or the file is not a supplement.
 HELD: Final = (
     Held(slug="lee2014", as_downloaded="lee.sm (2).pdf", bytes=3953019, sha256="3ebc5cd1c4c165ad17476c7ef8b7de2b621b1c734192ad9f46bc03069c90aca9", held_at=f"{_LEE_KEY}/si/si1.pdf", reason="already in the mirror with the same sha256 (a Zotero attachment, OCR'd as si/si1.md): the first Supplementary Materials PDF, 73 pages"),
-    Held(slug="lee2014", as_downloaded="lee.sm.v2 (1).pdf", bytes=18572603, sha256="d0c1a4f7b2c594f3e931fd357e06bce583842bdd4db60822992dca31a73366ca", held_at=f"{_LEE_KEY}/paper.pdf", reason="already in the mirror with the same sha256, as paper.pdf: the key's paper.pdf is the corrected Supplementary Materials PDF (87 pages, 'Corrected 15 May 2014'), not the article"),
+    Held(slug="lee2014", as_downloaded="lee.sm.v2 (1).pdf", bytes=18572603, sha256="d0c1a4f7b2c594f3e931fd357e06bce583842bdd4db60822992dca31a73366ca", held_at=f"{_LEE_KEY}/si/si2.pdf", reason="already in the mirror with the same sha256, as si/si2.pdf: the corrected Supplementary Materials PDF (87 pages, 'Corrected 15 May 2014'), moved out of the article slot on 2026-12-09"),
     Held(slug="lee2014", as_downloaded="1250217s9 (2).xlsx", bytes=5809149, sha256=_S9, held_at=f"{_LEE_KEY}/si/si11.xlsx", reason="byte-identical second download of '1250217s9 (1).xlsx'; deposited once"),
     Held(slug="lee2014", as_downloaded="1250217tables8_revised (2).xlsx", bytes=385161, sha256=_S8R, held_at=f"{_LEE_KEY}/si/si13.xlsx", reason="byte-identical second download of '1250217tables8_revised (1).xlsx'; deposited once"),
     Held(slug="denervaud2013", as_downloaded="pnas.201308265si.pdf", bytes=604886, sha256="66f778bbb1ee72d2fd49cac4cecf1a452995014d03efa02dee0d9cb8d1989c23", held_at=f"{_DEN_KEY}/si/si1.pdf", reason="already in the mirror with the same sha256 (Wayback capture 20220122153251, OCR'd as si/si1.md): 2 pages, the legends of Movies S1 to S4"),

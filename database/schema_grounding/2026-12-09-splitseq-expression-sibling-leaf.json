@@ -1,0 +1,3621 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-brettner2024",
+  "schema_change_records": [
+    "2026-12-09-splitseq-expression-sibling-leaf.json"
+  ],
+  "base_commit": "f37245c3825caffefbaafa0743016d236a6dd5e1",
+  "main_commit": "67cf416a0e44e0cbd6842396af1094d5253500d1",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "a52710f0-224b-4974-8943-d67daa573410"
+  ],
+  "written_at": "2026-12-09T07:11:55+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains SplitSeqExpressionPhenotype",
+    "binding ExperimentType changed; gains SplitSeqExpressionExperiment",
+    "binding ExperimentReferenceType changed; gains SplitSeqExpressionExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains SplitSeqExpressionExperiment, splitseq_expression",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains SplitSeqExpressionExperimentReference, splitseq_expression"
+  ],
+  "symbols": [
+    {
+      "symbol": "SPLITSEQ_TOTAL_TOLERANCE",
+      "kind": "binding",
+      "definition_sha256": "99ba277d14cee6bb9820be7ccd0bc94e4216371a9ebae4245ec19b960e8633be",
+      "present": true,
+      "family": [
+        "SPLITSEQ_TOTAL_TOLERANCE"
+      ],
+      "neighbors": [],
+      "decision": {
+        "symbol": "SPLITSEQ_TOTAL_TOLERANCE",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows SplitSeqExpressionPhenotype: the slack its validator allows between a float UMI total and the sum of STARsolo's six-digit printed fractions, scaled by the total. The two existing 1e-6 constants (MRNA_NUMBER_FRACTION_SUM_ATOL, PLOIDY_DEVIATION_ATOL) are absolute bounds on other releases' identities, each with its own measured argument, so sharing one would couple unrelated facts.",
+        "difference_rows": [],
+        "also_read": [
+          "MRNA_NUMBER_FRACTION_SUM_ATOL",
+          "PLOIDY_DEVIATION_ATOL"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SPLITSEQ_PER_BARCODE_FIELDS",
+      "kind": "binding",
+      "definition_sha256": "663bf94b236724dfd5ad292a07e3ec12f9cd0a3809f4c8dc33db4893e52315b1",
+      "present": true,
+      "family": [
+        "SPLITSEQ_PER_BARCODE_FIELDS"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "RELEASED_TRANSPOSON_FIELDS",
+          "origin": "main",
+          "kind": "binding",
+          "same_family": false,
+          "score": {
+            "total": 0.0612,
+            "fields": 0.0,
+            "names": 0.1876,
+            "bases": 0.0,
+            "doc": 0.057
+          },
+          "rows": [
+            {
+              "id": "SPLITSEQ_PER_BARCODE_FIELDS|RELEASED_TRANSPOSON_FIELDS|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SPLITSEQ_PER_BARCODE_FIELDS",
+              "neighbor": "RELEASED_TRANSPOSON_FIELDS",
+              "note": ""
+            },
+            {
+              "id": "SPLITSEQ_PER_BARCODE_FIELDS|RELEASED_TRANSPOSON_FIELDS|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "SPLITSEQ_PER_BARCODE_FIELDS = ('barcodes', 'barcode_libraries', 'barcode_total_umis', 'round1_primer_wells', 'round1_primer_types', 'rt_wells')",
+              "neighbor": "RELEASED_TRANSPOSON_FIELDS = ('barcode', 'insertion_position', 'insertion_strand', 'transposon', 'library_pool')",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ESSENTIALITY_EVIDENCE_FIELDS",
+          "origin": "main",
+          "kind": "binding",
+          "same_family": false,
+          "score": {
+            "total": 0.0479,
+            "fields": 0.0,
+            "names": 0.1916,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SPLITSEQ_PER_BARCODE_FIELDS|ESSENTIALITY_EVIDENCE_FIELDS|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SPLITSEQ_PER_BARCODE_FIELDS",
+              "neighbor": "ESSENTIALITY_EVIDENCE_FIELDS",
+              "note": ""
+            },
+            {
+              "id": "SPLITSEQ_PER_BARCODE_FIELDS|ESSENTIALITY_EVIDENCE_FIELDS|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "SPLITSEQ_PER_BARCODE_FIELDS = ('barcodes', 'barcode_libraries', 'barcode_total_umis', 'round1_primer_wells', 'round1_primer_types', 'rt_wells')",
+              "neighbor": "ESSENTIALITY_EVIDENCE_FIELDS = {EssentialityEvidenceType.construction_outcome: ('colonies_verified', 'colonies_tested', 'percent_verified'), EssentialityEvidenceType.genetic_footprinting: ('footpri...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PLACEMENT_TARGET_REFUSED_SO",
+          "origin": "main",
+          "kind": "binding",
+          "same_family": false,
+          "score": {
+            "total": 0.0211,
+            "fields": 0.0,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0843
+          },
+          "rows": [
+            {
+              "id": "SPLITSEQ_PER_BARCODE_FIELDS|PLACEMENT_TARGET_REFUSED_SO|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "SPLITSEQ_PER_BARCODE_FIELDS",
+              "neighbor": "PLACEMENT_TARGET_REFUSED_SO",
+              "note": ""
+            },
+            {
+              "id": "SPLITSEQ_PER_BARCODE_FIELDS|PLACEMENT_TARGET_REFUSED_SO|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "SPLITSEQ_PER_BARCODE_FIELDS = ('barcodes', 'barcode_libraries', 'barcode_total_umis', 'round1_primer_wells', 'round1_primer_types', 'rt_wells')",
+              "neighbor": "PLACEMENT_TARGET_REFUSED_SO = {'SO:0005850': 'a primer binding site is an oligo footprint, not a part'}",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SPLITSEQ_PER_BARCODE_FIELDS",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows SplitSeqExpressionPhenotype: it names that leaf's six aligned per-combination lists for the all-or-none validator, a different field group on a different class from the transposon and essentiality field tuples.",
+        "difference_rows": [
+          "SPLITSEQ_PER_BARCODE_FIELDS|RELEASED_TRANSPOSON_FIELDS|different|definition",
+          "SPLITSEQ_PER_BARCODE_FIELDS|ESSENTIALITY_EVIDENCE_FIELDS|different|definition"
+        ],
+        "also_read": [
+          "RELEASED_TRANSPOSON_FIELDS",
+          "ESSENTIALITY_EVIDENCE_FIELDS"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SplitSeqExpressionPhenotype",
+      "kind": "class",
+      "definition_sha256": "e70219b0f2e41b7827211f746c8e62376ed8103110f97fde780071bad45b6a48",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "DropSeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4715,
+            "fields": 0.3977,
+            "names": 0.3915,
+            "bases": 1.0,
+            "doc": 0.3376
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'splitseq_umi_count'",
+              "neighbor": "str = 'dropseq_umi_count'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|splitseq_umi_count",
+              "category": "only_new",
+              "name": "splitseq_umi_count",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_barcodes barcode combinations, fractional where a UMI maps to several genes; only ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|different|total_umis",
+              "category": "different",
+              "name": "total_umis",
+              "new": "float",
+              "neighbor": "int",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|same|n_features",
+              "category": "same",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|same|feature_universe_sha256",
+              "category": "same",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|n_barcodes",
+              "category": "only_new",
+              "name": "n_barcodes",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of barcode combinations the counts are summed over; a combination is not a called cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|library_barcode_counts",
+              "category": "only_new",
+              "name": "library_barcode_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "barcode combinations per sublibrary; sums to n_barcodes and, when the combinations are listed, equals the count of barcode_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|barcodes",
+              "category": "only_new",
+              "name": "barcodes",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the summed barcode combinations as released, in release order; unique within a sublibrary. None only for a pool that does not list its me..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|barcode_libraries",
+              "category": "only_new",
+              "name": "barcode_libraries",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "each combination's sublibrary, aligned with barcodes; the (library, barcode) pair identifies the combination"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|barcode_total_umis",
+              "category": "only_new",
+              "name": "barcode_total_umis",
+              "new": "list[float] | None",
+              "neighbor": "",
+              "note": "per-combination UMI totals over every feature of the release's count matrix, aligned with barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|round1_primer_wells",
+              "category": "only_new",
+              "name": "round1_primer_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "plate position of the round-1 primer carrying each combination's round-1 barcode, as the source's oligonucleotide table gives it; aligned..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|round1_primer_types",
+              "category": "only_new",
+              "name": "round1_primer_types",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "kind of that round-1 primer, verbatim from the source's oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|rt_wells",
+              "category": "only_new",
+              "name": "rt_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the reverse-transcription well each combination's round-1 primer was dispensed into, the well a sample was loaded into; aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['splitseq_umi_count'] = 'splitseq_umi_count'",
+              "neighbor": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "note": "the leaf's one assay tag: Drop-seq single-cell RNA-seq UMI counts per feature"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_neighbor|dropseq_umi_count",
+              "category": "only_neighbor",
+              "name": "dropseq_umi_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_neighbor|n_cells",
+              "category": "only_neighbor",
+              "name": "n_cells",
+              "new": "",
+              "neighbor": "int",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_neighbor|library_cell_counts",
+              "category": "only_neighbor",
+              "name": "library_cell_counts",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_neighbor|cell_barcodes",
+              "category": "only_neighbor",
+              "name": "cell_barcodes",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_neighbor|cell_libraries",
+              "category": "only_neighbor",
+              "name": "cell_libraries",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_neighbor|cell_total_umis",
+              "category": "only_neighbor",
+              "name": "cell_total_umis",
+              "new": "",
+              "neighbor": "list[int]",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3728,
+            "fields": 0.3698,
+            "names": 0.1442,
+            "bases": 1.0,
+            "doc": 0.2292
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'splitseq_umi_count'",
+              "neighbor": "str = 'umi_count'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|splitseq_umi_count",
+              "category": "only_new",
+              "name": "splitseq_umi_count",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_barcodes barcode combinations, fractional where a UMI maps to several genes; only ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|different|total_umis",
+              "category": "different",
+              "name": "total_umis",
+              "new": "float",
+              "neighbor": "int",
+              "note": "UMI total over every feature the source counted in the cells (genes inside and outside the stored universe, and markers); the size factor..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|n_features",
+              "category": "same",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|same|feature_universe_sha256",
+              "category": "same",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|n_barcodes",
+              "category": "only_new",
+              "name": "n_barcodes",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of barcode combinations the counts are summed over; a combination is not a called cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|library_barcode_counts",
+              "category": "only_new",
+              "name": "library_barcode_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "barcode combinations per sublibrary; sums to n_barcodes and, when the combinations are listed, equals the count of barcode_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|barcodes",
+              "category": "only_new",
+              "name": "barcodes",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the summed barcode combinations as released, in release order; unique within a sublibrary. None only for a pool that does not list its me..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|barcode_libraries",
+              "category": "only_new",
+              "name": "barcode_libraries",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "each combination's sublibrary, aligned with barcodes; the (library, barcode) pair identifies the combination"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|barcode_total_umis",
+              "category": "only_new",
+              "name": "barcode_total_umis",
+              "new": "list[float] | None",
+              "neighbor": "",
+              "note": "per-combination UMI totals over every feature of the release's count matrix, aligned with barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|round1_primer_wells",
+              "category": "only_new",
+              "name": "round1_primer_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "plate position of the round-1 primer carrying each combination's round-1 barcode, as the source's oligonucleotide table gives it; aligned..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|round1_primer_types",
+              "category": "only_new",
+              "name": "round1_primer_types",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "kind of that round-1 primer, verbatim from the source's oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|rt_wells",
+              "category": "only_new",
+              "name": "rt_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the reverse-transcription well each combination's round-1 primer was dispensed into, the well a sample was loaded into; aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['splitseq_umi_count'] = 'splitseq_umi_count'",
+              "neighbor": "Literal['scrnaseq_umi_count'] = 'scrnaseq_umi_count'",
+              "note": "the leaf's one assay tag: 10x Chromium 3' single-cell RNA-seq UMI counts per feature; a non-10x platform is a sibling leaf, not another tag"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|umi_count",
+              "category": "only_neighbor",
+              "name": "umi_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-gene UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a ke..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|marker_umi_count",
+              "category": "only_neighbor",
+              "name": "marker_umi_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of summed UMI counts of the cassette marker transcripts the release counts beside the genes (e.g. KANMX, NATMX); every marker ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|n_cells",
+              "category": "only_neighbor",
+              "name": "n_cells",
+              "new": "",
+              "neighbor": "int",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_cycle_stage_counts",
+              "category": "only_neighbor",
+              "name": "cell_cycle_stage_counts",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "cells per source cell-cycle stage label; sums to n_cells. None only with a ProvenanceGap, for a source that labels no stage (required, so..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|library_cell_counts",
+              "category": "only_neighbor",
+              "name": "library_cell_counts",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "cells per sequencing library (the source's batch); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_barcodes",
+              "category": "only_neighbor",
+              "name": "cell_barcodes",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the summed cells' droplet barcodes as released, in release row order; unique within a library"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_libraries",
+              "category": "only_neighbor",
+              "name": "cell_libraries",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "each summed cell's sequencing library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_total_umis",
+              "category": "only_neighbor",
+              "name": "cell_total_umis",
+              "new": "",
+              "neighbor": "list[int]",
+              "note": "per-cell UMI totals over every feature the source counted, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "convert_and_validate_umi_count, convert_marker_count, _check_totals",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3217,
+            "fields": 0.1347,
+            "names": 0.4164,
+            "bases": 1.0,
+            "doc": 0.082
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'splitseq_umi_count'",
+              "neighbor": "str = 'expression_tpm'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|splitseq_umi_count",
+              "category": "only_new",
+              "name": "splitseq_umi_count",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_barcodes barcode combinations, fractional where a UMI maps to several genes; only ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "float",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix under the barcode combinations; never smaller than the stored splitseq_umi_count"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|n_barcodes",
+              "category": "only_new",
+              "name": "n_barcodes",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of barcode combinations the counts are summed over; a combination is not a called cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|library_barcode_counts",
+              "category": "only_new",
+              "name": "library_barcode_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "barcode combinations per sublibrary; sums to n_barcodes and, when the combinations are listed, equals the count of barcode_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|barcodes",
+              "category": "only_new",
+              "name": "barcodes",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the summed barcode combinations as released, in release order; unique within a sublibrary. None only for a pool that does not list its me..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|barcode_libraries",
+              "category": "only_new",
+              "name": "barcode_libraries",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "each combination's sublibrary, aligned with barcodes; the (library, barcode) pair identifies the combination"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|barcode_total_umis",
+              "category": "only_new",
+              "name": "barcode_total_umis",
+              "new": "list[float] | None",
+              "neighbor": "",
+              "note": "per-combination UMI totals over every feature of the release's count matrix, aligned with barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|round1_primer_wells",
+              "category": "only_new",
+              "name": "round1_primer_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "plate position of the round-1 primer carrying each combination's round-1 barcode, as the source's oligonucleotide table gives it; aligned..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|round1_primer_types",
+              "category": "only_new",
+              "name": "round1_primer_types",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "kind of that round-1 primer, verbatim from the source's oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_new|rt_wells",
+              "category": "only_new",
+              "name": "rt_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the reverse-transcription well each combination's round-1 primer was dispensed into, the well a sample was loaded into; aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['splitseq_umi_count'] = 'splitseq_umi_count'",
+              "neighbor": "str = 'rnaseq_tpm'",
+              "note": "assay/normalization tag, e.g. 'rnaseq_tpm' (batch-normalized TPM)"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+              "category": "only_neighbor",
+              "name": "expression_tpm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene absolute expression in transcripts per million (TPM). Non-negative. A gene absent from the isolate's genome is omi..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_count",
+              "category": "only_neighbor",
+              "name": "expression_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-gene raw mapped-read counts; same keys as expression_tpm. None ONLY with a ProvenanceGap on 'expression_count' (a relea..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|n_mapped_reads",
+              "category": "only_neighbor",
+              "name": "n_mapped_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "Total clean mapped reads for the isolate (per-sample QC; Caudal kept isolates with >= 1e6 mapped reads). Per-isolate scalar, not per-gene."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "convert_and_validate_tpm, convert_and_validate_count, validate_matching_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2917,
+            "fields": 0.1152,
+            "names": 0.3196,
+            "bases": 1.0,
+            "doc": 0.0861
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'splitseq_umi_count'",
+              "neighbor": "str = 'expression_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|splitseq_umi_count",
+              "category": "only_new",
+              "name": "splitseq_umi_count",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_barcodes barcode combinations, fractional where a UMI maps to several genes; only ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "float",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix under the barcode combinations; never smaller than the stored splitseq_umi_count"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|n_barcodes",
+              "category": "only_new",
+              "name": "n_barcodes",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of barcode combinations the counts are summed over; a combination is not a called cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|library_barcode_counts",
+              "category": "only_new",
+              "name": "library_barcode_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "barcode combinations per sublibrary; sums to n_barcodes and, when the combinations are listed, equals the count of barcode_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|barcodes",
+              "category": "only_new",
+              "name": "barcodes",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the summed barcode combinations as released, in release order; unique within a sublibrary. None only for a pool that does not list its me..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|barcode_libraries",
+              "category": "only_new",
+              "name": "barcode_libraries",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "each combination's sublibrary, aligned with barcodes; the (library, barcode) pair identifies the combination"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|barcode_total_umis",
+              "category": "only_new",
+              "name": "barcode_total_umis",
+              "new": "list[float] | None",
+              "neighbor": "",
+              "note": "per-combination UMI totals over every feature of the release's count matrix, aligned with barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|round1_primer_wells",
+              "category": "only_new",
+              "name": "round1_primer_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "plate position of the round-1 primer carrying each combination's round-1 barcode, as the source's oligonucleotide table gives it; aligned..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|round1_primer_types",
+              "category": "only_new",
+              "name": "round1_primer_types",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "kind of that round-1 primer, verbatim from the source's oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|rt_wells",
+              "category": "only_new",
+              "name": "rt_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the reverse-transcription well each combination's round-1 primer was dispensed into, the well a sample was loaded into; aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['splitseq_umi_count'] = 'splitseq_umi_count'",
+              "neighbor": "str = 'rnaseq_rpkm'",
+              "note": "assay and normalization tag, e.g. 'rnaseq_rpkm'"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|expression_rpkm",
+              "category": "only_neighbor",
+              "name": "expression_rpkm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene name as released -> mRNA abundance in reads per kilobase per million mapped reads (RPKM); non-negative"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|rna_selection",
+              "category": "only_neighbor",
+              "name": "rna_selection",
+              "new": "",
+              "neighbor": "str",
+              "note": "how mRNA was enriched before library preparation, as the source names it, e.g. 'total_rna_unselected', 'poly_a_selected', 'rrna_depleted'"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate library this record is, when the release is per replicate: the source's own label where it prints one, otherwise the ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqRPKMExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "validate_expression_rpkm",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqLogExpressionPhenotype",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2889,
+            "fields": 0.1216,
+            "names": 0.3378,
+            "bases": 1.0,
+            "doc": 0.0474
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'splitseq_umi_count'",
+              "neighbor": "str = 'expression_log2'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|splitseq_umi_count",
+              "category": "only_new",
+              "name": "splitseq_umi_count",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_barcodes barcode combinations, fractional where a UMI maps to several genes; only ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "float",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix under the barcode combinations; never smaller than the stored splitseq_umi_count"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_barcodes",
+              "category": "only_new",
+              "name": "n_barcodes",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of barcode combinations the counts are summed over; a combination is not a called cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|library_barcode_counts",
+              "category": "only_new",
+              "name": "library_barcode_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "barcode combinations per sublibrary; sums to n_barcodes and, when the combinations are listed, equals the count of barcode_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|barcodes",
+              "category": "only_new",
+              "name": "barcodes",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the summed barcode combinations as released, in release order; unique within a sublibrary. None only for a pool that does not list its me..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|barcode_libraries",
+              "category": "only_new",
+              "name": "barcode_libraries",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "each combination's sublibrary, aligned with barcodes; the (library, barcode) pair identifies the combination"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|barcode_total_umis",
+              "category": "only_new",
+              "name": "barcode_total_umis",
+              "new": "list[float] | None",
+              "neighbor": "",
+              "note": "per-combination UMI totals over every feature of the release's count matrix, aligned with barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|round1_primer_wells",
+              "category": "only_new",
+              "name": "round1_primer_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "plate position of the round-1 primer carrying each combination's round-1 barcode, as the source's oligonucleotide table gives it; aligned..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|round1_primer_types",
+              "category": "only_new",
+              "name": "round1_primer_types",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "kind of that round-1 primer, verbatim from the source's oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|rt_wells",
+              "category": "only_new",
+              "name": "rt_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the reverse-transcription well each combination's round-1 primer was dispensed into, the well a sample was loaded into; aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['splitseq_umi_count'] = 'splitseq_umi_count'",
+              "neighbor": "str",
+              "note": "the normalization chain, e.g. 'rnaseq_deseq2_rlog_combat_gene_length_log2'"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|expression_log2",
+              "category": "only_neighbor",
+              "name": "expression_log2",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene id as released -> normalized log2 expression in this sample"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE sample (culture) this record is, the release's own label; None on an aggregate such as a phenotype_reference"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "_check_expression",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PooledSortSeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2869,
+            "fields": 0.1056,
+            "names": 0.3164,
+            "bases": 1.0,
+            "doc": 0.0832
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'splitseq_umi_count'",
+              "neighbor": "str = 'expression_level'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'expression_level_se'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|splitseq_umi_count",
+              "category": "only_new",
+              "name": "splitseq_umi_count",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_barcodes barcode combinations, fractional where a UMI maps to several genes; only ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "float",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix under the barcode combinations; never smaller than the stored splitseq_umi_count"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|n_barcodes",
+              "category": "only_new",
+              "name": "n_barcodes",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of barcode combinations the counts are summed over; a combination is not a called cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|library_barcode_counts",
+              "category": "only_new",
+              "name": "library_barcode_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "barcode combinations per sublibrary; sums to n_barcodes and, when the combinations are listed, equals the count of barcode_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|barcodes",
+              "category": "only_new",
+              "name": "barcodes",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the summed barcode combinations as released, in release order; unique within a sublibrary. None only for a pool that does not list its me..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|barcode_libraries",
+              "category": "only_new",
+              "name": "barcode_libraries",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "each combination's sublibrary, aligned with barcodes; the (library, barcode) pair identifies the combination"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|barcode_total_umis",
+              "category": "only_new",
+              "name": "barcode_total_umis",
+              "new": "list[float] | None",
+              "neighbor": "",
+              "note": "per-combination UMI totals over every feature of the release's count matrix, aligned with barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|round1_primer_wells",
+              "category": "only_new",
+              "name": "round1_primer_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "plate position of the round-1 primer carrying each combination's round-1 barcode, as the source's oligonucleotide table gives it; aligned..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|round1_primer_types",
+              "category": "only_new",
+              "name": "round1_primer_types",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "kind of that round-1 primer, verbatim from the source's oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|rt_wells",
+              "category": "only_new",
+              "name": "rt_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the reverse-transcription well each combination's round-1 primer was dispensed into, the well a sample was loaded into; aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "Literal['splitseq_umi_count'] = 'splitseq_umi_count'",
+              "neighbor": "",
+              "note": "the leaf's one assay tag: SPLiT-seq combinatorial-barcode UMI counts per feature, multi-mapping UMIs spread uniformly"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level",
+              "category": "only_neighbor",
+              "name": "expression_level",
+              "new": "",
+              "neighbor": "float | None",
+              "note": "the expression estimate as released, in expression_units; None only beside a ProvenanceGap, for a release row whose estimate cell is empt..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level_se",
+              "category": "only_neighbor",
+              "name": "expression_level_se",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "standard error of the estimate (primary uncertainty statistic)"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level_uncertainty",
+              "category": "only_neighbor",
+              "name": "expression_level_uncertainty",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "source-reported uncertainty number, verbatim (meaning given by expression_level_uncertainty_type)"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_level_uncertainty_type",
+              "category": "only_neighbor",
+              "name": "expression_level_uncertainty_type",
+              "new": "",
+              "neighbor": "UncertaintyType | None = None",
+              "note": "what expression_level_uncertainty IS (sample_sd, ...)"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|n_samples",
+              "category": "only_neighbor",
+              "name": "n_samples",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "number of independent replicate measurements of the estimate; a read is NOT a replicate (see read_count)"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|sample_unit",
+              "category": "only_neighbor",
+              "name": "sample_unit",
+              "new": "",
+              "neighbor": "SampleUnit | None = None",
+              "note": "what one sample in n_samples is (biological_replicate, ...)"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|sequence_id",
+              "category": "only_neighbor",
+              "name": "sequence_id",
+              "new": "",
+              "neighbor": "str",
+              "note": "the source's own identifier of the measured sequence, verbatim; the identity key a pooled library has in place of a well"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|library_id",
+              "category": "only_neighbor",
+              "name": "library_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "the source's own label for the library or sort this reading came from (e.g. Vaishnav 2022 expt 'NBT_S288CdU_SCUra'); None when unreleased"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "observations (reads) the estimate averaged over, as released; None when the release carries no per-sequence count"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|readout",
+              "category": "only_neighbor",
+              "name": "readout",
+              "new": "",
+              "neighbor": "ReporterReadout",
+              "note": "HOW the reporter signal was read (sort_seq_fluorescence, ...)"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|reporter_gene",
+              "category": "only_neighbor",
+              "name": "reporter_gene",
+              "new": "",
+              "neighbor": "str",
+              "note": "the reporter the library sequence drives, verbatim (e.g. 'YFP')"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|only_neighbor|expression_units",
+              "category": "only_neighbor",
+              "name": "expression_units",
+              "new": "",
+              "neighbor": "str",
+              "note": "human-readable definition and units of the estimate, including the bin scale and what it is normalized against"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|PooledSortSeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "validate_expression_level, validate_n_samples, validate_read_count, _fill_expression_se, _check",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellNormalizedExpressionPhenotype",
+          "origin": "#1293",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2576,
+            "fields": 0.1206,
+            "names": 0.1175,
+            "bases": 1.0,
+            "doc": 0.1442
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'splitseq_umi_count'",
+              "neighbor": "str = 'normalized_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|splitseq_umi_count",
+              "category": "only_new",
+              "name": "splitseq_umi_count",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_barcodes barcode combinations, fractional where a UMI maps to several genes; only ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "float",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix under the barcode combinations; never smaller than the stored splitseq_umi_count"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|n_barcodes",
+              "category": "only_new",
+              "name": "n_barcodes",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of barcode combinations the counts are summed over; a combination is not a called cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|library_barcode_counts",
+              "category": "only_new",
+              "name": "library_barcode_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "barcode combinations per sublibrary; sums to n_barcodes and, when the combinations are listed, equals the count of barcode_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|barcodes",
+              "category": "only_new",
+              "name": "barcodes",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the summed barcode combinations as released, in release order; unique within a sublibrary. None only for a pool that does not list its me..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|barcode_libraries",
+              "category": "only_new",
+              "name": "barcode_libraries",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "each combination's sublibrary, aligned with barcodes; the (library, barcode) pair identifies the combination"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|barcode_total_umis",
+              "category": "only_new",
+              "name": "barcode_total_umis",
+              "new": "list[float] | None",
+              "neighbor": "",
+              "note": "per-combination UMI totals over every feature of the release's count matrix, aligned with barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|round1_primer_wells",
+              "category": "only_new",
+              "name": "round1_primer_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "plate position of the round-1 primer carrying each combination's round-1 barcode, as the source's oligonucleotide table gives it; aligned..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|round1_primer_types",
+              "category": "only_new",
+              "name": "round1_primer_types",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "kind of that round-1 primer, verbatim from the source's oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_new|rt_wells",
+              "category": "only_new",
+              "name": "rt_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the reverse-transcription well each combination's round-1 primer was dispensed into, the well a sample was loaded into; aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['splitseq_umi_count'] = 'splitseq_umi_count'",
+              "neighbor": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "note": "the leaf's one assay tag: yscRNA-seq (plate-sorted single cells, 5' UMI libraries) UMI counts per transcript feature after cell-wise norm..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|normalized_expression",
+              "category": "only_neighbor",
+              "name": "normalized_expression",
+              "new": "",
+              "neighbor": "dict[str, list[float]]",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|n_cells",
+              "category": "only_neighbor",
+              "name": "n_cells",
+              "new": "",
+              "neighbor": "int",
+              "note": "number of cells the values are taken over: 1 for a single cell, more for a reference that averages cells"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|cell_ids",
+              "category": "only_neighbor",
+              "name": "cell_ids",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|normalization",
+              "category": "only_neighbor",
+              "name": "normalization",
+              "new": "",
+              "neighbor": "Literal['deseq2_median_ratio_size_factor']",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "convert_and_validate_expression, _check_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellReadCountPhenotype",
+          "origin": "#1344",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2393,
+            "fields": 0.1273,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.179
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'splitseq_umi_count'",
+              "neighbor": "str = 'read_count'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|splitseq_umi_count",
+              "category": "only_new",
+              "name": "splitseq_umi_count",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_barcodes barcode combinations, fractional where a UMI maps to several genes; only ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "float",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix under the barcode combinations; never smaller than the stored splitseq_umi_count"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|n_barcodes",
+              "category": "only_new",
+              "name": "n_barcodes",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of barcode combinations the counts are summed over; a combination is not a called cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|library_barcode_counts",
+              "category": "only_new",
+              "name": "library_barcode_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "barcode combinations per sublibrary; sums to n_barcodes and, when the combinations are listed, equals the count of barcode_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|barcodes",
+              "category": "only_new",
+              "name": "barcodes",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the summed barcode combinations as released, in release order; unique within a sublibrary. None only for a pool that does not list its me..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|barcode_libraries",
+              "category": "only_new",
+              "name": "barcode_libraries",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "each combination's sublibrary, aligned with barcodes; the (library, barcode) pair identifies the combination"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|barcode_total_umis",
+              "category": "only_new",
+              "name": "barcode_total_umis",
+              "new": "list[float] | None",
+              "neighbor": "",
+              "note": "per-combination UMI totals over every feature of the release's count matrix, aligned with barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|round1_primer_wells",
+              "category": "only_new",
+              "name": "round1_primer_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "plate position of the round-1 primer carrying each combination's round-1 barcode, as the source's oligonucleotide table gives it; aligned..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|round1_primer_types",
+              "category": "only_new",
+              "name": "round1_primer_types",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "kind of that round-1 primer, verbatim from the source's oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|rt_wells",
+              "category": "only_new",
+              "name": "rt_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the reverse-transcription well each combination's round-1 primer was dispensed into, the well a sample was loaded into; aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['splitseq_umi_count'] = 'splitseq_umi_count'",
+              "neighbor": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "note": "the leaf's one assay tag: full-length (non-UMI) single-cell RNA-seq read counts per feature; a UMI platform is a sibling leaf"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|log2_normalized_count",
+              "category": "only_neighbor",
+              "name": "log2_normalized_count",
+              "new": "",
+              "neighbor": "dict[str, float] | None",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|n_cells",
+              "category": "only_neighbor",
+              "name": "n_cells",
+              "new": "",
+              "neighbor": "int",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|total_reads",
+              "category": "only_neighbor",
+              "name": "total_reads",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|spike_in_reads",
+              "category": "only_neighbor",
+              "name": "spike_in_reads",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|n_genes_detected",
+              "category": "only_neighbor",
+              "name": "n_genes_detected",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE cell this record is, when the record stores that cell's own counts rather than an aggregate: the source's own cell label. It jo..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.107,
+            "fields": 0.0,
+            "names": 0.4164,
+            "bases": 0.0,
+            "doc": 0.0115
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'splitseq_umi_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|splitseq_umi_count",
+              "category": "only_new",
+              "name": "splitseq_umi_count",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_barcodes barcode combinations, fractional where a UMI maps to several genes; only ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "float",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix under the barcode combinations; never smaller than the stored splitseq_umi_count"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|n_barcodes",
+              "category": "only_new",
+              "name": "n_barcodes",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of barcode combinations the counts are summed over; a combination is not a called cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|library_barcode_counts",
+              "category": "only_new",
+              "name": "library_barcode_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "barcode combinations per sublibrary; sums to n_barcodes and, when the combinations are listed, equals the count of barcode_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|barcodes",
+              "category": "only_new",
+              "name": "barcodes",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the summed barcode combinations as released, in release order; unique within a sublibrary. None only for a pool that does not list its me..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|barcode_libraries",
+              "category": "only_new",
+              "name": "barcode_libraries",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "each combination's sublibrary, aligned with barcodes; the (library, barcode) pair identifies the combination"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|barcode_total_umis",
+              "category": "only_new",
+              "name": "barcode_total_umis",
+              "new": "list[float] | None",
+              "neighbor": "",
+              "note": "per-combination UMI totals over every feature of the release's count matrix, aligned with barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|round1_primer_wells",
+              "category": "only_new",
+              "name": "round1_primer_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "plate position of the round-1 primer carrying each combination's round-1 barcode, as the source's oligonucleotide table gives it; aligned..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|round1_primer_types",
+              "category": "only_new",
+              "name": "round1_primer_types",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "kind of that round-1 primer, verbatim from the source's oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|rt_wells",
+              "category": "only_new",
+              "name": "rt_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the reverse-transcription well each combination's round-1 primer was dispensed into, the well a sample was loaded into; aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "Literal['splitseq_umi_count'] = 'splitseq_umi_count'",
+              "neighbor": "",
+              "note": "the leaf's one assay tag: SPLiT-seq combinatorial-barcode UMI counts per feature, multi-mapping UMIs spread uniformly"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperiment|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1068,
+            "fields": 0.0,
+            "names": 0.4164,
+            "bases": 0.0,
+            "doc": 0.0108
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'splitseq_umi_count'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|splitseq_umi_count",
+              "category": "only_new",
+              "name": "splitseq_umi_count",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of per-feature UMI counts summed over the n_barcodes barcode combinations, fractional where a UMI maps to several genes; only ..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|total_umis",
+              "category": "only_new",
+              "name": "total_umis",
+              "new": "float",
+              "neighbor": "",
+              "note": "UMI total over every feature of the release's count matrix under the barcode combinations; never smaller than the stored splitseq_umi_count"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|n_features",
+              "category": "only_new",
+              "name": "n_features",
+              "new": "int",
+              "neighbor": "",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|feature_universe_sha256",
+              "category": "only_new",
+              "name": "feature_universe_sha256",
+              "new": "str",
+              "neighbor": "",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|n_barcodes",
+              "category": "only_new",
+              "name": "n_barcodes",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of barcode combinations the counts are summed over; a combination is not a called cell"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|library_barcode_counts",
+              "category": "only_new",
+              "name": "library_barcode_counts",
+              "new": "dict[str, int]",
+              "neighbor": "",
+              "note": "barcode combinations per sublibrary; sums to n_barcodes and, when the combinations are listed, equals the count of barcode_libraries"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|barcodes",
+              "category": "only_new",
+              "name": "barcodes",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the summed barcode combinations as released, in release order; unique within a sublibrary. None only for a pool that does not list its me..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|barcode_libraries",
+              "category": "only_new",
+              "name": "barcode_libraries",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "each combination's sublibrary, aligned with barcodes; the (library, barcode) pair identifies the combination"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|barcode_total_umis",
+              "category": "only_new",
+              "name": "barcode_total_umis",
+              "new": "list[float] | None",
+              "neighbor": "",
+              "note": "per-combination UMI totals over every feature of the release's count matrix, aligned with barcodes; sums to total_umis"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|round1_primer_wells",
+              "category": "only_new",
+              "name": "round1_primer_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "plate position of the round-1 primer carrying each combination's round-1 barcode, as the source's oligonucleotide table gives it; aligned..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|round1_primer_types",
+              "category": "only_new",
+              "name": "round1_primer_types",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "kind of that round-1 primer, verbatim from the source's oligonucleotide table (an oligo-dT or a random-hexamer primer); aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|rt_wells",
+              "category": "only_new",
+              "name": "rt_wells",
+              "new": "list[str] | None",
+              "neighbor": "",
+              "note": "the reverse-transcription well each combination's round-1 primer was dispensed into, the well a sample was loaded into; aligned with barc..."
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "Literal['splitseq_umi_count'] = 'splitseq_umi_count'",
+              "neighbor": "",
+              "note": "the leaf's one assay tag: SPLiT-seq combinatorial-barcode UMI counts per feature, multi-mapping UMIs spread uniformly"
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionPhenotype|RNASeqExpressionExperimentReference|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_umi_count, _check_totals",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SplitSeqExpressionPhenotype",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "SPLiT-seq is split-pool combinatorial barcoding with no cell isolation: the released unit is an unfiltered barcode combination (not a called cell; one cell appears under two round-1 primers) and counts are fractional (multi-mapping UMIs spread uniformly), so the droplet leaves' integer counts, n_cells and required per-cell lists cannot hold it without loosening served required fields or changing their meaning. Policy Rule 6 case 2 places a non-droplet UMI platform in a sibling leaf, as DropSeqExpressionPhenotype was placed beside the 10x leaf.",
+        "difference_rows": [
+          "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|splitseq_umi_count",
+          "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|different|total_umis",
+          "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|n_barcodes",
+          "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|barcodes",
+          "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|round1_primer_wells",
+          "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|round1_primer_types",
+          "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_new|rt_wells",
+          "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|different|measurement_type",
+          "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_neighbor|n_cells",
+          "SplitSeqExpressionPhenotype|DropSeqExpressionPhenotype|only_neighbor|cell_barcodes",
+          "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|splitseq_umi_count",
+          "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|different|total_umis",
+          "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_new|n_barcodes",
+          "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|different|measurement_type",
+          "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_cycle_stage_counts",
+          "SplitSeqExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|marker_umi_count",
+          "SplitSeqExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+          "SplitSeqExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|read_count",
+          "SplitSeqExpressionPhenotype|SingleCellNormalizedExpressionPhenotype@#1293|only_neighbor|normalized_expression"
+        ],
+        "also_read": [
+          "FullLengthSingleCellExpressionPhenotype",
+          "ReadCountNormalization",
+          "PseudobulkExpressionPhenotype",
+          "MrnaNumberFractionPhenotype",
+          "InductionTimecourseExpressionPhenotype",
+          "PooledBarcodeMpraPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SplitSeqExpressionExperimentReference",
+      "kind": "class",
+      "definition_sha256": "efece03d97f1109abf906b39ebe6fd0c63b265a395a47f383b0882752c7cc63c",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "DropSeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.6381,
+            "fields": 0.8475,
+            "names": 0.3915,
+            "bases": 1.0,
+            "doc": 0.3743
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'dropseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "DropSeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5198,
+            "fields": 0.8475,
+            "names": 0.0954,
+            "bases": 1.0,
+            "doc": 0.1975
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "InductionTimecourseExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5079,
+            "fields": 0.8475,
+            "names": 0.1303,
+            "bases": 1.0,
+            "doc": 0.1147
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'induction_timecourse_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|InductionTimecourseExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "InductionTimecourseExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkUmiCountExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5004,
+            "fields": 0.8505,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2108
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'pseudobulk_umi_count'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "StrainEnvironmentResponseExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4267,
+            "fields": 0.8545,
+            "names": 0.0,
+            "bases": 0.5,
+            "doc": 0.2106
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'strain_environment_response'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|StrainEnvironmentResponseExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "EnvironmentResponseExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TranscriptIsoformExperimentReference",
+          "origin": "#1515",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3628,
+            "fields": 0.4994,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1521
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperimentReference|TranscriptIsoformExperimentReference@#1515|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'transcript_isoform'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|TranscriptIsoformExperimentReference@#1515|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|TranscriptIsoformExperimentReference@#1515|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|TranscriptIsoformExperimentReference@#1515|different|environment_reference",
+              "category": "different",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|TranscriptIsoformExperimentReference@#1515|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "TranscriptIsoformPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinDnaBindingExperimentReference",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3331,
+            "fields": 0.4638,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0829
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperimentReference|ProteinDnaBindingExperimentReference@#1455|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'protein_dna_binding'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|ProteinDnaBindingExperimentReference@#1455|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|ProteinDnaBindingExperimentReference@#1455|different|genome_reference",
+              "category": "different",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|ProteinDnaBindingExperimentReference@#1455|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|ProteinDnaBindingExperimentReference@#1455|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "ProteinDnaBindingPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqExpressionExperimentReference",
+          "origin": "#1300",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3011,
+            "fields": 0.1168,
+            "names": 0.3359,
+            "bases": 1.0,
+            "doc": 0.1049
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'segregant_rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|different|genome_reference",
+              "category": "different",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|different|environment_reference",
+              "category": "different",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "DropSeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2008,
+            "fields": 0.2332,
+            "names": 0.3915,
+            "bases": 0.0,
+            "doc": 0.0852
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'dropseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "DropSeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|DropSeqExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.132,
+            "fields": 0.0,
+            "names": 0.4164,
+            "bases": 0.0,
+            "doc": 0.1117
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|RNASeqExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "CultureEnvironment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|RNASeqExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperimentReference|RNASeqExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SplitSeqExpressionExperimentReference",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows SplitSeqExpressionPhenotype: the reference class of the new leaf, identical in shape to the Drop-seq reference except that phenotype_reference is the SPLiT-seq leaf, which no existing reference class can hold.",
+        "difference_rows": [
+          "SplitSeqExpressionExperimentReference|DropSeqExpressionExperimentReference|different|phenotype_reference",
+          "SplitSeqExpressionExperimentReference|PseudobulkUmiCountExperimentReference|different|phenotype_reference",
+          "SplitSeqExpressionExperimentReference|FullLengthSingleCellExpressionExperimentReference|different|phenotype_reference"
+        ],
+        "also_read": [
+          "RNASeqExpressionExperimentReference",
+          "InductionTimecourseExpressionExperimentReference",
+          "StrainEnvironmentResponseExperimentReference",
+          "ProductTiterExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SplitSeqExpressionExperiment",
+      "kind": "class",
+      "definition_sha256": "a6a5b5a788d62f9a8e5424fe179dcd65337cc1c94b67126754cfe8c1cf9ca312",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "DropSeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.6001,
+            "fields": 0.8009,
+            "names": 0.3915,
+            "bases": 1.0,
+            "doc": 0.2876
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'dropseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "DropSeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "InductionTimecourseExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4629,
+            "fields": 0.8009,
+            "names": 0.1303,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperiment|InductionTimecourseExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'induction_timecourse_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|InductionTimecourseExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|InductionTimecourseExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|InductionTimecourseExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|InductionTimecourseExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "InductionTimecourseExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinDnaBindingExperiment",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4303,
+            "fields": 0.8009,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperiment|ProteinDnaBindingExperiment@#1455|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'protein_dna_binding'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProteinDnaBindingExperiment@#1455|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProteinDnaBindingExperiment@#1455|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProteinDnaBindingExperiment@#1455|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProteinDnaBindingExperiment@#1455|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "ProteinDnaBindingPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkUmiCountExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4045,
+            "fields": 0.5241,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.2842
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperiment|PseudobulkUmiCountExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'pseudobulk_umi_count'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|PseudobulkUmiCountExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|PseudobulkUmiCountExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|PseudobulkUmiCountExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|PseudobulkUmiCountExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4039,
+            "fields": 0.5218,
+            "names": 0.0954,
+            "bases": 1.0,
+            "doc": 0.1898
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "StrainEnvironmentResponseExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3669,
+            "fields": 0.8089,
+            "names": 0.0,
+            "bases": 0.5,
+            "doc": 0.0351
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperiment|StrainEnvironmentResponseExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'strain_environment_response'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|StrainEnvironmentResponseExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|StrainEnvironmentResponseExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|StrainEnvironmentResponseExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|StrainEnvironmentResponseExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "EnvironmentResponsePhenotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|StrainEnvironmentResponseExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "EnvironmentResponseExperiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqLogExpressionExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2903,
+            "fields": 0.1194,
+            "names": 0.2828,
+            "bases": 1.0,
+            "doc": 0.1111
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'segregant_rnaseq_log_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|environment",
+              "category": "different",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "RNASeqLogExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqExpressionExperiment",
+          "origin": "#1300",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2885,
+            "fields": 0.1205,
+            "names": 0.3359,
+            "bases": 1.0,
+            "doc": 0.0493
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperiment|SegregantRNASeqExpressionExperiment@#1300|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "str = 'segregant_rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|SegregantRNASeqExpressionExperiment@#1300|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|SegregantRNASeqExpressionExperiment@#1300|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|SegregantRNASeqExpressionExperiment@#1300|different|environment",
+              "category": "different",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|SegregantRNASeqExpressionExperiment@#1300|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "DropSeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.2063,
+            "fields": 0.2332,
+            "names": 0.3915,
+            "bases": 0.0,
+            "doc": 0.1073
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'dropseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "DropSeqExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|DropSeqExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProductTiterExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.186,
+            "fields": 0.5,
+            "names": 0.0,
+            "bases": 0.0,
+            "doc": 0.0439
+          },
+          "rows": [
+            {
+              "id": "SplitSeqExpressionExperiment|ProductTiterExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'splitseq_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProductTiterExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProductTiterExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProductTiterExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "CultureEnvironment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProductTiterExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "SplitSeqExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProductTiterExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'product_titer'",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProductTiterExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProductTiterExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProductTiterExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "ProductTiterPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SplitSeqExpressionExperiment|ProductTiterExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SplitSeqExpressionExperiment",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows SplitSeqExpressionPhenotype: the experiment class of the new leaf, the same wild-type-in-a-culture design as the Drop-seq experiment but typed to the SPLiT-seq leaf, which no existing experiment class can hold.",
+        "difference_rows": [
+          "SplitSeqExpressionExperiment|DropSeqExpressionExperiment|different|phenotype",
+          "SplitSeqExpressionExperiment|PseudobulkUmiCountExperiment|different|phenotype",
+          "SplitSeqExpressionExperiment|FullLengthSingleCellExpressionExperiment|different|phenotype"
+        ],
+        "also_read": [
+          "RNASeqExpressionExperiment",
+          "InductionTimecourseExpressionExperiment",
+          "StrainEnvironmentResponseExperiment"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

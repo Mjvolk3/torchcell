@@ -23,14 +23,18 @@ from typing import Final
 REPO: Final = Path(__file__).resolve().parents[3]
 RESULTS: Final = REPO / "experiments" / "database" / "results"
 ORGANISMS: Final = ("scerevisiae", "ecoli", "pputida")
-#: Three rows: what is served, what the next rebuild adds, what the rest of the
-#: onboarding adds. Each later row folds the estimate's stages listed beside it.
+#: Two rows: what is served, and what the next rebuild serves once the datasets being
+#: onboarded are in. The second row folds the estimate's four later stages.
 ROWS: Final = (
     ("Served now", ("served_now",)),
-    ("After the next rebuild", ("on_main_not_served",)),
     (
-        "After the remaining onboarding",
-        ("finished_pr_open", "carried_by_pipeline", "held_by_manual_action"),
+        "After the next rebuild",
+        (
+            "on_main_not_served",
+            "finished_pr_open",
+            "carried_by_pipeline",
+            "held_by_manual_action",
+        ),
     ),
 )
 #: The palette's yellow fill (``PLOT_PALETTE_FILL``), marking what is gained.
@@ -62,6 +66,14 @@ def main() -> int:
             f"{label} & {per} & {sum(cum.values())} & {cum_r / 1e6:.1f} & {gain} "
             + r"\\"
         )
+    on_main = table["on_main_not_served"]
+    on_main_d = sum(on_main[o]["n_datasets"] for o in ORGANISMS)
+    on_main_r = sum(on_main[o]["n_records"] for o in ORGANISMS)
+    rest_d = sum(
+        table[s][o]["n_datasets"]
+        for s in ("finished_pr_open", "carried_by_pipeline", "held_by_manual_action")
+        for o in ORGANISMS
+    )
     held = table["held_by_manual_action"]
     held_r = sum(held[o]["n_records"] for o in ORGANISMS)
     no_count = sum(table[s][o]["n_without_count"] for s in table for o in ORGANISMS)
@@ -80,13 +92,12 @@ def main() -> int:
 \caption{{\textbf{{Estimated database holdings, and what each step gains.}} Datasets
 per organism and experiment records in millions, cumulative; the shaded cells are the
 gain over the row above. \emph{{Served now}} is knowledge-graph release
-{d["release"]}. \emph{{After the next rebuild}} adds every dataset already on main,
-with stored record counts. \emph{{After the remaining onboarding}} adds the datasets
-with an open pull request, those the pipeline is carrying and those held by a manual
-action; its record gain uses the count the source releases where no store exists,
-which can exceed what a loader stores, and {held_r / 1e6:.1f} M of it is held by a
-manual action, mostly the released count of de Boer 2020. {no_count} datasets have no
-count and add nothing to the records. SPELL, LASER and the
+{d["release"]}. \emph{{After the next rebuild}} adds every dataset being onboarded:
+{on_main_d} already on main ({on_main_r / 1e6:.1f} M stored records) and {rest_d} still
+in the pipeline or held by a manual action. For those, the record gain uses the count
+the source releases where no store exists, which can exceed what a loader stores, and
+{held_r / 1e6:.1f} M of it is held by a manual action, mostly the released count of de
+Boer 2020. {no_count} datasets have no count and add nothing to the records. SPELL, LASER and the
 {len(d["not_loadable_excluded"])} datasets nothing can load are excluded.}}
 \small
 \setlength{{\tabcolsep}}{{7pt}}

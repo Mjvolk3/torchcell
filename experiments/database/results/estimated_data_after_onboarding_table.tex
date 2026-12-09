@@ -13,13 +13,12 @@
 \caption{\textbf{Estimated database holdings, and what each step gains.} Datasets
 per organism and experiment records in millions, cumulative; the shaded cells are the
 gain over the row above. \emph{Served now} is knowledge-graph release
-2026.10.17-4295f7ca. \emph{After the next rebuild} adds every dataset already on main,
-with stored record counts. \emph{After the remaining onboarding} adds the datasets
-with an open pull request, those the pipeline is carrying and those held by a manual
-action; its record gain uses the count the source releases where no store exists,
-which can exceed what a loader stores, and 41.6 M of it is held by a
-manual action, mostly the released count of de Boer 2020. 28 datasets have no
-count and add nothing to the records. SPELL, LASER and the
+2026.10.17-4295f7ca. \emph{After the next rebuild} adds every dataset being onboarded:
+115 already on main (9.9 M stored records) and 73 still
+in the pipeline or held by a manual action. For those, the record gain uses the count
+the source releases where no store exists, which can exceed what a loader stores, and
+41.6 M of it is held by a manual action, mostly the released count of de
+Boer 2020. 28 datasets have no count and add nothing to the records. SPELL, LASER and the
 19 datasets nothing can load are excluded.}
 \small
 \setlength{\tabcolsep}{7pt}
@@ -33,8 +32,7 @@ count and add nothing to the records. SPELL, LASER and the
  & Datasets & Records (M) & Datasets & Records (M) \\
 \midrule
 Served now & 70 & 68 & 32 & 170 & 73.1 & \multicolumn{2}{c}{} \\
-After the next rebuild & 165 & 79 & 41 & 285 & 83.0 & \cellcolor{gain}\textbf{+115} & \cellcolor{gain}\textbf{+9.9} \\
-After the remaining onboarding & 224 & 90 & 44 & 358 & 130.7 & \cellcolor{gain}\textbf{+73} & \cellcolor{gain}\textbf{+47.7} \\
+After the next rebuild & 224 & 90 & 44 & 358 & 130.7 & \cellcolor{gain}\textbf{+188} & \cellcolor{gain}\textbf{+57.5} \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -58,7 +58,11 @@
         "readable": true,
         "public": true,
         "member": null,
-        "annotated": true
+        "isolate_name": null,
+        "annotated": true,
+        "written_as": "BY4742",
+        "edits_on_reference": false,
+        "panel_member": null
       },
       {
         "name": "YLK2442",
@@ -67,7 +71,11 @@
         "readable": false,
         "public": true,
         "member": null,
-        "annotated": null
+        "isolate_name": null,
+        "annotated": null,
+        "written_as": null,
+        "edits_on_reference": null,
+        "panel_member": null
       }
     ]
   },
@@ -343,5 +351,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-09",
-  "torchcell_commit": "e1d8d443a645028f9d24a3d5a4b68410911fed6d"
+  "torchcell_commit": "b3f741c24d6d06cb2f2dcf3657b71795771410c0"
 }

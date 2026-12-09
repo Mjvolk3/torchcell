@@ -404,8 +404,15 @@
         <span class="n">sgd_genes</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">gene_universe_label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"reference"</span><span class="p">,</span>
         <span class="n">min_containment</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.90</span><span class="p">,</span>
+        <span class="n">expected_zero_dispersion</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Start an empty accumulation for one dataset."""</span>
+<span class="w">        </span><span class="sd">"""Start an empty accumulation for one dataset.</span>
+
+<span class="sd">        ``expected_zero_dispersion`` (default 0) is how many labeled dispersions the</span>
+<span class="sd">        source RELEASES as exactly 0 (a printed ``0.15 +/- 0.00``: a spread below the</span>
+<span class="sd">        table's print resolution, stored as released). It is an oracle, so the observed</span>
+<span class="sd">        count must EQUAL it and an undeclared zero still fails.</span>
+<span class="sd">        """</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.datamodels.media</span><span class="w"> </span><span class="kn">import</span> <span class="n">MEDIA_LIBRARY</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.datamodels.ontology_checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">IDENTITY_FIELDS</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.datamodels.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComponentDefinition</span>
@@ -415,6 +422,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">sgd_genes</span> <span class="o">=</span> <span class="n">sgd_genes</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">gene_universe_label</span> <span class="o">=</span> <span class="n">gene_universe_label</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">min_containment</span> <span class="o">=</span> <span class="n">min_containment</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">expected_zero_dispersion</span> <span class="o">=</span> <span class="n">expected_zero_dispersion</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_census</span> <span class="o">=</span> <span class="n">CarrierGapCensus</span><span class="p">(</span><span class="n">n_records</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">n_records_with_gaps</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">n_gaps</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_carrier_index</span> <span class="o">=</span> <span class="n">gap_carrier_fields</span><span class="p">()</span>
@@ -874,24 +882,43 @@
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_uncertainty_result</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LevelResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""L2: a labeled dispersion is never exactly 0; unreported ones are counted."""</span>
-        <span class="n">passed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_zero_dispersion</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="w">        </span><span class="sd">"""L2: a labeled dispersion is exactly 0 only where the loader declares it."""</span>
+        <span class="n">expected</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">expected_zero_dispersion</span>
+        <span class="n">passed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_zero_dispersion</span> <span class="o">==</span> <span class="n">expected</span>
+        <span class="k">if</span> <span class="n">passed</span> <span class="ow">and</span> <span class="n">expected</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_uncertainty_checked</span><span class="si">}</span><span class="s2"> labeled uncertainties, none a zero "</span>
+                <span class="sa">f</span><span class="s2">"dispersion; </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_unreported_uncertainty</span><span class="si">}</span><span class="s2"> records report "</span>
+                <span class="s2">"n_samples &gt;= 2 with no uncertainty"</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">passed</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_uncertainty_checked</span><span class="si">}</span><span class="s2"> labeled uncertainties, "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_zero_dispersion</span><span class="si">}</span><span class="s2"> a sample dispersion of exactly 0 as declared "</span>
+                <span class="s2">"(released as 0 by the source and stored as released); "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_unreported_uncertainty</span><span class="si">}</span><span class="s2"> records report n_samples &gt;= 2 with "</span>
+                <span class="s2">"no uncertainty"</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">expected</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_zero_dispersion</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_uncertainty_checked</span><span class="si">}</span><span class="s2"> labeled "</span>
+                <span class="s2">"uncertainties are a sample dispersion of exactly 0 (a pseudocount "</span>
+                <span class="s2">"artifact, not perfect precision)"</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_zero_dispersion</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_uncertainty_checked</span><span class="si">}</span><span class="s2"> labeled "</span>
+                <span class="sa">f</span><span class="s2">"uncertainties are a sample dispersion of exactly 0; </span><span class="si">{</span><span class="n">expected</span><span class="si">}</span><span class="s2"> declared"</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="n">LevelResult</span><span class="p">(</span>
             <span class="n">level</span><span class="o">=</span><span class="n">Level</span><span class="o">.</span><span class="n">L2</span><span class="p">,</span>
             <span class="n">name</span><span class="o">=</span><span class="s2">"uncertainty_sanity"</span><span class="p">,</span>
             <span class="n">passed</span><span class="o">=</span><span class="n">passed</span><span class="p">,</span>
-            <span class="n">message</span><span class="o">=</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_uncertainty_checked</span><span class="si">}</span><span class="s2"> labeled uncertainties, none a zero "</span>
-                <span class="sa">f</span><span class="s2">"dispersion; </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_unreported_uncertainty</span><span class="si">}</span><span class="s2"> records report "</span>
-                <span class="s2">"n_samples &gt;= 2 with no uncertainty"</span>
-                <span class="k">if</span> <span class="n">passed</span>
-                <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_zero_dispersion</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_uncertainty_checked</span><span class="si">}</span><span class="s2"> labeled "</span>
-                <span class="s2">"uncertainties are a sample dispersion of exactly 0 (a pseudocount "</span>
-                <span class="s2">"artifact, not perfect precision)"</span>
-            <span class="p">),</span>
+            <span class="n">message</span><span class="o">=</span><span class="n">message</span><span class="p">,</span>
             <span class="n">details</span><span class="o">=</span><span class="p">{</span>
                 <span class="s2">"n_checked"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_uncertainty_checked</span><span class="p">,</span>
                 <span class="s2">"n_zero_dispersion"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_zero_dispersion</span><span class="p">,</span>
+                <span class="s2">"expected_zero_dispersion"</span><span class="p">:</span> <span class="n">expected</span><span class="p">,</span>
                 <span class="s2">"n_no_uncertainty_with_replicates"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_unreported_uncertainty</span><span class="p">,</span>
                 <span class="s2">"examples"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_zero_dispersion_examples</span><span class="p">,</span>
             <span class="p">},</span>

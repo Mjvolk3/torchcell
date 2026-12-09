@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "nagalakshmi2008-rnaseq-log-expression-pair-and-transcript-boundary",
   "date": "2026-12-09",
-  "pr": null,
+  "pr": 1611,
   "author_kind": "agent",
   "base_commit": "2c0ab52330d9695f6308a6802a1577262e6da386",
   "python_version": "3.13.0",

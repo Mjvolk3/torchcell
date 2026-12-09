@@ -1,0 +1,300 @@
+{
+  "record_version": 1,
+  "branch": "feat/ecoli-vanbrempt2022",
+  "schema_change_records": [
+    "2026-12-08-vanbrempt2022-biosensor-signal-typed-gap-and-library-strain-id.json"
+  ],
+  "base_commit": "76aef01891c60c7ccd0d634e4344007b19c40506",
+  "main_commit": "c310678769661a03301a4c4e6dd794914bbee31f",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "212e9860-ace3-4f60-a1b5-e1867a9d9b1d"
+  ],
+  "written_at": "2026-12-09T03:41:40+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "BiofuelTiterBrunk2016Dataset",
+    "CampaignProteomeCarruthers2025Dataset",
+    "ExometaboliteBrunk2016Dataset",
+    "IsopentenolTiterFoo2014Dataset",
+    "IsoprenolSelectionMenasalvas2025Dataset",
+    "IsoprenolTiterBanerjee2024Dataset",
+    "IsoprenolTiterCarruthers2025Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "IsoprenylAcetateTiterKang2026Dataset",
+    "LactamGrowthRateThompson2019Dataset",
+    "MetaboliteGrowthPhaseMenasalvas2025Dataset",
+    "MetaboliteProductionPhaseMenasalvas2025Dataset",
+    "MetabolomeBrunk2016Dataset",
+    "PromoterReporterMohiuddin2022Dataset",
+    "ProteomeBrunk2016Dataset",
+    "ProteomeCarruthers2025Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeFoldChangeCarruthers2025Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomeMenasalvas2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "ValerolactamTiterThompson2019Dataset"
+  ],
+  "other_changes": [
+    "NON-ADDITIVE: field BiosensorFluorescencePhenotype.biosensor_signal annotation changed: float -> float | None"
+  ],
+  "symbols": [
+    {
+      "symbol": "HeterologousPathwayPerturbation.strain_id",
+      "kind": "field",
+      "definition_sha256": "3c1805b932351dd10fe75fca81f2d457faebf66050a70fca9e3b2b3bef55ffb3",
+      "present": true,
+      "family": [
+        "GenePerturbation"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "MarkerDeletionPerturbation.strain_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.658,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 0.3333,
+            "doc": 0.0319
+          },
+          "rows": [
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|MarkerDeletionPerturbation.strain_id|same|name",
+              "category": "same",
+              "name": "name",
+              "new": "HeterologousPathwayPerturbation.strain_id",
+              "neighbor": "MarkerDeletionPerturbation.strain_id",
+              "note": ""
+            },
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|MarkerDeletionPerturbation.strain_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "strain_id: str | None = None -- the library strain label the source releases for the strain this cassette was read in, verbatim (Van Brempt 2022's picked-colony ids '135', '220'), so a combinatoria...",
+              "neighbor": "strain_id: str | None = None -- source strain label of an RNA-barcoded / per-strain-tracked deletion, when the study tracks individual strains (e.g. Nadal-Ribelles 2025 genotype barcode 'bc_YAL012W...",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ReleasedIdentifierPerturbation.strain_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.6403,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 0.2,
+            "doc": 0.041
+          },
+          "rows": [
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|ReleasedIdentifierPerturbation.strain_id|same|name",
+              "category": "same",
+              "name": "name",
+              "new": "HeterologousPathwayPerturbation.strain_id",
+              "neighbor": "ReleasedIdentifierPerturbation.strain_id",
+              "note": ""
+            },
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|ReleasedIdentifierPerturbation.strain_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "strain_id: str | None = None -- the library strain label the source releases for the strain this cassette was read in, verbatim (Van Brempt 2022's picked-colony ids '135', '220'), so a combinatoria...",
+              "neighbor": "strain_id: str | None = None -- the background strain the source names, verbatim (e.g. 'BY4741'); None when unstated",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NamedAllelePerturbation.strain_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.6356,
+            "fields": 1.0,
+            "names": 1.0,
+            "bases": 0.1667,
+            "doc": 0.0424
+          },
+          "rows": [
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|NamedAllelePerturbation.strain_id|same|name",
+              "category": "same",
+              "name": "name",
+              "new": "HeterologousPathwayPerturbation.strain_id",
+              "neighbor": "NamedAllelePerturbation.strain_id",
+              "note": ""
+            },
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|NamedAllelePerturbation.strain_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "strain_id: str | None = None -- the library strain label the source releases for the strain this cassette was read in, verbatim (Van Brempt 2022's picked-colony ids '135', '220'), so a combinatoria...",
+              "neighbor": "strain_id: str | None = None -- the background strain the source names, verbatim; None when unstated",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NaturalGeneAbsencePerturbation.strain_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.4821,
+            "fields": 0.4835,
+            "names": 1.0,
+            "bases": 0.4,
+            "doc": 0.0114
+          },
+          "rows": [
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|NaturalGeneAbsencePerturbation.strain_id|same|name",
+              "category": "same",
+              "name": "name",
+              "new": "HeterologousPathwayPerturbation.strain_id",
+              "neighbor": "NaturalGeneAbsencePerturbation.strain_id",
+              "note": ""
+            },
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|NaturalGeneAbsencePerturbation.strain_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "strain_id: str | None = None -- the library strain label the source releases for the strain this cassette was read in, verbatim (Van Brempt 2022's picked-colony ids '135', '220'), so a combinatoria...",
+              "neighbor": "strain_id: str -- isolate id whose genome lacks this gene",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NaturalGenePresencePerturbation.strain_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": true,
+          "score": {
+            "total": 0.4821,
+            "fields": 0.4835,
+            "names": 1.0,
+            "bases": 0.4,
+            "doc": 0.0116
+          },
+          "rows": [
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|NaturalGenePresencePerturbation.strain_id|same|name",
+              "category": "same",
+              "name": "name",
+              "new": "HeterologousPathwayPerturbation.strain_id",
+              "neighbor": "NaturalGenePresencePerturbation.strain_id",
+              "note": ""
+            },
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|NaturalGenePresencePerturbation.strain_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "strain_id: str | None = None -- the library strain label the source releases for the strain this cassette was read in, verbatim (Van Brempt 2022's picked-colony ids '135', '220'), so a combinatoria...",
+              "neighbor": "strain_id: str -- isolate id whose genome carries this gene",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantParent.peter_strain_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.3369,
+            "fields": 0.5849,
+            "names": 0.5289,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|SegregantParent.peter_strain_id|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "HeterologousPathwayPerturbation.strain_id",
+              "neighbor": "SegregantParent.peter_strain_id",
+              "note": ""
+            },
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|SegregantParent.peter_strain_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "strain_id: str | None = None -- the library strain label the source releases for the strain this cassette was read in, verbatim (Van Brempt 2022's picked-colony ids '135', '220'), so a combinatoria...",
+              "neighbor": "peter_strain_id: str | None = None",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "CalMorphPhenotype.replicate_id",
+          "origin": "main",
+          "kind": "field",
+          "same_family": false,
+          "score": {
+            "total": 0.2928,
+            "fields": 0.6021,
+            "names": 0.2714,
+            "bases": 0.0,
+            "doc": 0.0568
+          },
+          "rows": [
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|CalMorphPhenotype.replicate_id|different|name",
+              "category": "different",
+              "name": "name",
+              "new": "HeterologousPathwayPerturbation.strain_id",
+              "neighbor": "CalMorphPhenotype.replicate_id",
+              "note": ""
+            },
+            {
+              "id": "HeterologousPathwayPerturbation.strain_id|CalMorphPhenotype.replicate_id|different|definition",
+              "category": "different",
+              "name": "definition",
+              "new": "strain_id: str | None = None -- the library strain label the source releases for the strain this cassette was read in, verbatim (Van Brempt 2022's picked-colony ids '135', '220'), so a combinatoria...",
+              "neighbor": "replicate_id: str | None = None -- which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather than an aggregate: the s...",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "HeterologousPathwayPerturbation.strain_id",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "A combinatorial pathway library's released strain label (picked-colony id '135') is a strain discriminator that no field in HeterologousPathwayPerturbation's inheritance chain states; the neighbors are same-named fields on sibling leaves it does not inherit, where the field either holds the same fact for a deletion strain (MarkerDeletionPerturbation), a different fact (the background strain on ReleasedIdentifierPerturbation and NamedAllelePerturbation), or a required natural-isolate id. Declaring it under the name the adapter already reads keeps one property for the fact; the description's reference to ReleasedIdentifierPerturbation as carrying the same discriminator is inaccurate (that fact is its strain_label) and should be corrected.",
+        "difference_rows": [
+          "HeterologousPathwayPerturbation.strain_id|MarkerDeletionPerturbation.strain_id|different|definition",
+          "HeterologousPathwayPerturbation.strain_id|ReleasedIdentifierPerturbation.strain_id|different|definition",
+          "HeterologousPathwayPerturbation.strain_id|NamedAllelePerturbation.strain_id|different|definition",
+          "HeterologousPathwayPerturbation.strain_id|NaturalGeneAbsencePerturbation.strain_id|different|definition",
+          "HeterologousPathwayPerturbation.strain_id|NaturalGenePresencePerturbation.strain_id|different|definition"
+        ],
+        "also_read": [
+          "GeneAdditionPerturbation",
+          "HeterologousPathwayPerturbation",
+          "InduciblePromoterInsertionPerturbation",
+          "DeletionStrainPerturbation",
+          "StrainConstruction",
+          "ReleasedIdentifierPerturbation.strain_label",
+          "SgaKanMxDeletionPerturbation",
+          "Genotype",
+          "SegregantParent",
+          "BiosensorFluorescencePhenotype"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

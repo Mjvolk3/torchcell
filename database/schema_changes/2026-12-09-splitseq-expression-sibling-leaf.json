@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "splitseq-expression-sibling-leaf",
   "date": "2026-12-09",
-  "pr": null,
+  "pr": 1607,
   "author_kind": "agent",
   "base_commit": "f37245c3825caffefbaafa0743016d236a6dd5e1",
   "python_version": "3.13.0",

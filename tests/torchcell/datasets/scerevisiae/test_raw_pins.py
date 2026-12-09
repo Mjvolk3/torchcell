@@ -410,6 +410,7 @@ def _pins_from_constants(
         },
         "CellYieldMukherjee2021Dataset": lambda: {m.DATA1_FILENAME: m.DATA1_SHA256},
         "DrugTreatmentDropSeqUrbonaite2021Dataset": lambda: dict(m.RAW_FILES),
+        "GrowthCurveSplitSeqBrettner2024Dataset": lambda: dict(m.RAW_FILES),
         "GenerationTimeMukherjee2021Dataset": lambda: {
             m.DATA1_FILENAME: m.DATA1_SHA256
         },
@@ -1035,6 +1036,13 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DrugTreatmentDropSeqUrbonaite2021Dataset",
         "MATRIX_REL",
         "MATRIX_SHA256",
+        (),
+    ),
+    (
+        "brettner2024",
+        "GrowthCurveSplitSeqBrettner2024Dataset",
+        "TAR_REL",
+        "TAR_SHA256",
         (),
     ),
     (

@@ -181,6 +181,9 @@ from .schema import (
     Solvent,
     SourceType,
     SpanDeletionCallPerturbation,
+    SplitSeqExpressionExperiment,
+    SplitSeqExpressionExperimentReference,
+    SplitSeqExpressionPhenotype,
     SubcellularLocalizationExperiment,
     SubcellularLocalizationExperimentReference,
     SubcellularLocalizationPhenotype,
@@ -372,6 +375,10 @@ __all__ = [
     "DropSeqExpressionPhenotype",
     "DropSeqExpressionExperiment",
     "DropSeqExpressionExperimentReference",
+    # brettner2024 (#1339): the SPLiT-seq combinatorial-barcode family
+    "SplitSeqExpressionPhenotype",
+    "SplitSeqExpressionExperiment",
+    "SplitSeqExpressionExperimentReference",
     "PseudobulkUmiCountExperiment",
     "PseudobulkUmiCountExperimentReference",
     # gasch2017 (#1294): the full-length single-cell read-count family

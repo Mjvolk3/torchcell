@@ -178,7 +178,18 @@
       "title": "Landing as ready",
       "scope": "all_green_dataset_prs",
       "blocks": "landing",
-      "ruling": "May each dataset pull request land through the merge queue as soon as its CI is green, rather than waiting for a batch or a review?"
+      "ruling": "May each dataset pull request land through the merge queue as soon as its CI is green, rather than waiting for a batch or a review?",
+      "options": [
+        {
+          "choice": "Land on green",
+          "consequence": "each dataset branch goes to the merge queue the moment CI passes, so a batch never holds a finished dataset back"
+        },
+        {
+          "choice": "Hold for review",
+          "consequence": "a branch waits for a read of its loader, which keeps the queue short but leaves finished work unlanded and rebasing against main"
+        }
+      ],
+      "example": "Seven dataset pull requests were green and unlanded when this list was built, the oldest opened weeks earlier. Each rebase against a moving main costs a conflict resolution in the shared registry files."
     },
     {
       "id": "dec-dropseq",
@@ -186,28 +197,72 @@
       "title": "Drop-seq leaf (schema audit Q3)",
       "blocks": "landing",
       "ruling": "Is Drop-seq a sibling leaf of the served 10x leaf, as PR #1296's DropSeqExpressionPhenotype makes it, or folded into SingleCellExpressionPhenotype with a platform field?",
-      "evidence": "The computed field difference between the two classes is zero; the second class's only content is the platform name."
+      "evidence": "The computed field difference between the two classes is zero; the second class's only content is the platform name.",
+      "options": [
+        {
+          "choice": "Keep the sibling leaf",
+          "consequence": "DropSeqExpressionPhenotype stays a class of its own, so the platform is read off the class and PR #1296 lands as written"
+        },
+        {
+          "choice": "Fold into one leaf",
+          "consequence": "SingleCellExpressionPhenotype gains a platform field and the Drop-seq class goes, which changes a served closure and needs a full rebuild"
+        }
+      ],
+      "example": "Urbonaite 2021 is the only dataset waiting on this, through PR #1296's DropSeqExpressionPhenotype. A lands that PR as written; B retires the class and rebuilds every store holding the served 10x leaf."
     },
     {
       "id": "dec-sga",
       "kind": "decision",
       "title": "Sga* subclasses (schema audit M2)",
       "blocks": "landing",
-      "ruling": "Unify the six served Sga* perturbation subclasses into their base classes now, a served-class change and a full rebuild, or leave them?"
+      "ruling": "Unify the six served Sga* perturbation subclasses into their base classes now, a served-class change and a full rebuild, or leave them?",
+      "options": [
+        {
+          "choice": "Unify now",
+          "consequence": "the six Sga* subclasses collapse into their base classes, a served-class change and a full rebuild, and DampPerturbation becomes writable"
+        },
+        {
+          "choice": "Leave them",
+          "consequence": "the subclasses stay, and a loader that needs a base class works around them, which is what stopped Decourty 2021"
+        }
+      ],
+      "example": "A would let Decourty 2021's loader write DampPerturbation directly; B leaves it to name SgaDampPerturbation, the only member of GenePerturbationType, even where no SGA screen is involved."
     },
     {
       "id": "dec-censoring",
       "kind": "decision",
       "title": "Censored fitness values",
       "ruling": "Add an optional fitness_censoring: Censoring | None field to the served FitnessPhenotype so the five cells are stored as left-censored at 0.5 (a full-rebuild record), or keep them held out with their count?",
-      "evidence": "The field is additive, but FitnessPhenotype is held by the supported queries essentiality_smf and solid_growth_025."
+      "evidence": "The field is additive, but FitnessPhenotype is held by the supported queries essentiality_smf and solid_growth_025.",
+      "options": [
+        {
+          "choice": "Store as censored",
+          "consequence": "FitnessPhenotype gains an optional fitness_censoring field and the five cells are stored left-censored at 0.5; additive, but the class is held by the supported queries essentiality_smf and solid_growth_025, so it is a full-rebuild record"
+        },
+        {
+          "choice": "Keep held out",
+          "consequence": "the five cells stay out with their count and reason, and no served class changes"
+        }
+      ],
+      "example": "Breslow 2008 prints \"< 0.5\" in five cells (si6.xls BUD31, IPK1 and OPI3; si5.xls CCT4 Replicate1 and ALG7 tunicamycin replicate 1). A stores 0.5 with the censoring flag set; B stores nothing for those five and carries the count."
     },
     {
       "id": "dec-heldout",
       "kind": "decision",
       "title": "Held-out rows (O1)",
       "ruling": "May a stage finish, and its branch land, when every held-out row is counted, quoted and carries a reason the rules name, with the rows filed as a follow-up?",
-      "note": "Ruled per dataset on 2026-12-07 for boer2010, mulleder2012 and sun2013 (held-out rows do not block); duveau2021 is in campaign 08 under the same question."
+      "note": "Ruled per dataset on 2026-12-07 for boer2010, mulleder2012 and sun2013 (held-out rows do not block); duveau2021 is in campaign 08 under the same question.",
+      "options": [
+        {
+          "choice": "Finish and file a follow-up",
+          "consequence": "a stage finishes and its branch lands once every held-out row is counted, quoted and carries a named reason, with the rows filed as a follow-up"
+        },
+        {
+          "choice": "Hold the branch",
+          "consequence": "no branch lands while any row is held out, so one unreadable row keeps a whole dataset unserved"
+        }
+      ],
+      "example": "de Boer 2020 holds out 48,933 rows whose released sequence contains an N. A lands the other rows now with those 48,933 counted and quoted; B keeps the whole dataset unserved until they are resolved."
     },
     {
       "id": "dec-labstrains",
@@ -221,44 +276,119 @@
       "kind": "decision",
       "title": "Values from raw reads (O4)",
       "ruling": "Is re-deriving per-record values from raw reads, raw mass spectra or raw counts ever a loader's job?",
-      "note": "\"No\" leaves these datasets with nothing to load, apart from brettner2024's experiment-3 wells. roy2018 (campaign 08) waits on the same question for its SEC14 screen."
+      "note": "\"No\" leaves these datasets with nothing to load, apart from brettner2024's experiment-3 wells. roy2018 (campaign 08) waits on the same question for its SEC14 screen.",
+      "options": [
+        {
+          "choice": "Never",
+          "consequence": "a loader stores only what the release states, so these datasets have nothing to load apart from Brettner 2024's experiment-3 wells"
+        },
+        {
+          "choice": "Allow it, recorded",
+          "consequence": "a loader may re-derive per-record values from reads under a pinned pipeline and its own provenance record, which puts terabytes of raw data and a derivation step inside the loader"
+        }
+      ],
+      "example": "Zhang 2022 releases per-strain SCRaMbLE events only as 1,403 SRA runs, about 6.7 TB (PRJNA876960); its Source Data are aggregates. A stores nothing for it; B puts that re-derivation inside the loader."
     },
     {
       "id": "dec-querydrift",
       "kind": "decision",
       "title": "Supported-query drift (O5)",
-      "ruling": "May an additive enum member on a class a supported query holds land with that query deprecated or re-validated at the next KG build, or must the readout move to its own enum?"
+      "ruling": "May an additive enum member on a class a supported query holds land with that query deprecated or re-validated at the next KG build, or must the readout move to its own enum?",
+      "options": [
+        {
+          "choice": "Land and re-validate",
+          "consequence": "an additive enum member may land with the supported query deprecated or re-validated at the next KG build"
+        },
+        {
+          "choice": "Move the readout",
+          "consequence": "the new readout takes an enum of its own, which leaves the served closure untouched and the query valid"
+        }
+      ]
     },
     {
       "id": "dec-storesize",
       "kind": "decision",
       "title": "de Boer 2020 store size (O6)",
-      "ruling": "Build about 2.2 TB of de Boer 2020 dev stores now, or defer the five large stores?"
+      "ruling": "Build about 2.2 TB of de Boer 2020 dev stores now, or defer the five large stores?",
+      "options": [
+        {
+          "choice": "Build now",
+          "consequence": "about 2.2 TB of de Boer 2020 dev stores are built, at about 21 KB per record over 102M records, against 1.2 TB free on scratch as of 2026-12-07, so space is freed first"
+        },
+        {
+          "choice": "Defer the five",
+          "consequence": "the five large stores wait and the dataset is served from the stores that already fit"
+        }
+      ]
     },
     {
       "id": "dec-kfounder",
       "kind": "decision",
       "title": "Four-founder mosaic",
-      "ruling": "Extend the haplotype-mosaic representation from two parents to K founders, so a four-founder panel passes the host gate?"
+      "ruling": "Extend the haplotype-mosaic representation from two parents to K founders, so a four-founder panel passes the host gate?",
+      "options": [
+        {
+          "choice": "Extend to K founders",
+          "consequence": "the haplotype mosaic takes more than two parents, so a four-founder panel passes the host gate"
+        },
+        {
+          "choice": "Keep two parents",
+          "consequence": "a four-founder panel stays blocked at G2, because the representation cannot say what its genome is"
+        }
+      ],
+      "example": "Cubillos 2013 and 2017 are four-founder panels: YPS128, DBVPG6044, DBVPG6765 and Y12. A lets both pass G2; B leaves both blocked."
     },
     {
       "id": "dec-suffix",
       "kind": "decision",
       "title": "Isolate names with a clone suffix",
       "ruling": "Accept a natural isolate whose name matches a Peter 2018 isolate after stripping a clone suffix (_1b, _b, b, _2b, _2) as that isolate?",
-      "evidence": "40 names map to one Peter 2018 row each after stripping; K1 and K11 both map to K1_1 and are not accepted. Identity is unconfirmed for all."
+      "evidence": "40 names map to one Peter 2018 row each after stripping; K1 and K11 both map to K1_1 and are not accepted. Identity is unconfirmed for all.",
+      "options": [
+        {
+          "choice": "Accept the stripped match",
+          "consequence": "40 names each resolve to one Peter 2018 row, and their identity is accepted on spelling, which is unconfirmed for all 40"
+        },
+        {
+          "choice": "Require an exact name",
+          "consequence": "those isolates stay unplaced and are held out with their count; K1 and K11 stay out either way, since both strip to K1_1"
+        }
+      ],
+      "example": "Yvert 2013 has 30 of its 33 unplaced isolates matching a Peter 2018 name only after a clone suffix is stripped, and Eder 2020's T73 matches T73_1b. A reads them as those isolates; B holds all 31 out."
     },
     {
       "id": "dec-derivedgff",
       "kind": "decision",
       "title": "Derived annotation",
-      "ruling": "Accept a GFF derived by transferring the S288C annotation (the Peter 2018 blastn precedent) for an assembly released as FASTA only?"
+      "ruling": "Accept a GFF derived by transferring the S288C annotation (the Peter 2018 blastn precedent) for an assembly released as FASTA only?",
+      "options": [
+        {
+          "choice": "Accept a derived GFF",
+          "consequence": "a FASTA-only assembly is annotated by transferring S288C's annotation, the Peter 2018 blastn precedent, and its datasets become loadable"
+        },
+        {
+          "choice": "Require a released GFF",
+          "consequence": "those assemblies stay sequence-only and every row naming them is blocked:annotation"
+        }
+      ],
+      "example": "Galardini 2019 releases 226,511 rows on YPS606, which NCBI holds as FASTA with no GFF. A annotates it from S288C and the rows load; B leaves them unserved."
     },
     {
       "id": "dec-partialpanel",
       "kind": "decision",
       "title": "Partial natural-isolate panels",
-      "ruling": "Load a natural-isolate panel now for the isolates that resolve, holding the rest out with their count, or wait for every genome?"
+      "ruling": "Load a natural-isolate panel now for the isolates that resolve, holding the rest out with their count, or wait for every genome?",
+      "options": [
+        {
+          "choice": "Load what resolves",
+          "consequence": "the panel loads for the isolates that have a genome and the rest are held out with their count"
+        },
+        {
+          "choice": "Wait for every genome",
+          "consequence": "the dataset stays unserved until the last isolate has an assembly"
+        }
+      ],
+      "example": "Strope 2015 resolves 85 of 100 hosts and Sardi 2018 resolves 102 of 165. A loads those and counts the remainder; B serves neither dataset."
     },
     {
       "id": "dec-paradoxus",
@@ -270,7 +400,17 @@
       "id": "dec-ho2018",
       "kind": "decision",
       "title": "Ho 2018 compendium",
-      "ruling": "Is Ho 2018 a primary dataset attributed to S288C/BY4741, or an aggregation held through its 21 source studies?"
+      "ruling": "Is Ho 2018 a primary dataset attributed to S288C/BY4741, or an aggregation held through its 21 source studies?",
+      "options": [
+        {
+          "choice": "Primary, attributed",
+          "consequence": "Ho 2018 loads as one dataset against S288C/BY4741, although no host is named and the values are re-normalized from 21 studies"
+        },
+        {
+          "choice": "Aggregation",
+          "consequence": "it is held and reached through its 21 source studies, each onboarded on its own"
+        }
+      ]
     },
     {
       "id": "dec-galardini",
@@ -318,13 +458,24 @@
       "id": "dec-bacteria-blocked",
       "kind": "decision",
       "title": "Bacterial rows marked blocked",
-      "ruling": "For each row, state how the genotype and phenotype the reason names are represented, or drop the row."
+      "ruling": "For each row, state how the genotype and phenotype the reason names are represented, or drop the row.",
+      "example": "Tian 2019 is blocked because \"a guide-array perturbation carrying more than one target at a graded induction level, and a titer measured on a chassis whose pathway is plasmid-borne rather than integrated\" has no stated representation. Each row below quotes its own reason; the ruling is per row."
     },
     {
       "id": "dec-bacteria-aggregation",
       "kind": "decision",
       "title": "Bacterial aggregation row",
-      "ruling": "Split Oyetunde 2019 by source study, so each study's net-new records are onboarded, or drop it?"
+      "ruling": "Split Oyetunde 2019 by source study, so each study's net-new records are onboarded, or drop it?",
+      "options": [
+        {
+          "choice": "Split by source study",
+          "consequence": "each source study's net-new records are onboarded on their own, and the aggregate is never a dataset"
+        },
+        {
+          "choice": "Drop the row",
+          "consequence": "Oyetunde 2019 leaves the candidate table"
+        }
+      ]
     },
     {
       "id": "genome-bl21de3",
@@ -361,7 +512,18 @@
       "id": "dec-wrapped-cells",
       "kind": "decision",
       "title": "Table cells the OCR cannot read",
-      "ruling": "Rule how a value that the PDF page states, and that no OCR text holds, is stored: transcribed by hand with a manual-transcription provenance record, or held out and counted."
+      "ruling": "Rule how a value that the PDF page states, and that no OCR text holds, is stored: transcribed by hand with a manual-transcription provenance record, or held out and counted.",
+      "options": [
+        {
+          "choice": "Transcribe by hand",
+          "consequence": "the value is read off the PDF page and stored with a manual-transcription provenance record naming the page"
+        },
+        {
+          "choice": "Hold out and count",
+          "consequence": "the cell is not stored, and the count and reason are carried on the store"
+        }
+      ],
+      "example": "Czajka 2022's row CO2_unlabeled to CO2 wraps over two lines in si/si4.pdf and every OCR text keeps the first line only: Table S5 (page 35) Std Err reads 22019 and UB reads '-', Table S6 (page 40) Std Err reads 1868. A stores those three numbers with a transcription record; B holds the three cells out."
     },
     {
       "id": "genome-atcc21277",

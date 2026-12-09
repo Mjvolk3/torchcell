@@ -248,3 +248,14 @@ Two defects observed in the host sweep of 2026-12-09 were in this module ([[torc
 - A mosaic's parents are counted by reference (`_distinct_references`). A name the host stage placed on a strain (`MTF2621`, a spore of `4CAR1`) and that strain are one parent; the host kept is the reference itself when it was named. Eder 2020 read "4 parent(s) named (MTF2621, MTF2622, 4CAR1, T73)" and now reads two. The `assembly_set` branch is unchanged and still lists each written name.
 
 Not fixed here: when two stated names resolve to one hand-written token (`Y8205` and the row's own `S288C`), the record keeps one host and the second written name is not recorded (Sharon 2012, Ghaemmaghami 2003 and Huh 2003 in the sweep). Recording several written names per host changes `G2Host`, which is a verdict schema decision.
+
+## 2026.12.09 - YMS196 placed on S288C from the owner's Braberg deposit
+
+Braberg 2020's host gate blocked on `YMS196` alone. The MDAR checklist the owner
+deposited on 2026-12-08 states the reference (`si/si2.md` line 29: "All S. cerevisiae
+strains are derived from S288C. The histone mutant strains are in the
+YMS196background"), and the article gives the edits (`paper.md` line 251). `YMS196`
+now matches the `S288C` token as a derivative, reported as the reference plus edits.
+The OCR glued "YMS196background" in the checklist, so the test pins the article's
+spelling. `YLK2442`, the RM parent in Sadhu 2016, stays unplaced: the paper calls RM
+only "a vineyard strain (RM)" (`paper.md` line 15) and never names RM11-1a.

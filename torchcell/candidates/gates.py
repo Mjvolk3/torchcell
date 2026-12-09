@@ -571,6 +571,12 @@ HAND_HOSTS: Final[tuple[HostToken, ...]] = (
     #     Boocock 2025
     #     (paper.md:344) "(YLK3218, BY4742; MATα leu2Δ his3Δ ura3Δ lys2Δ)". It is
     #     BY4742 under a lab stock number, so it is the reference the way BY4742 is.
+    #   YMS196: Braberg 2020, the MDAR reproducibility checklist the owner deposited
+    #     on 2026-12-08 (brabergGeneticInteractionMapping2020/si/si2.md:29) "All S.
+    #     cerevisiae strains are derived from S288C. The histone mutant strains are
+    #     in the YMS196background", and the article (paper.md:251) "generated in the
+    #     YMS196 background (MATa his3D leu2D ura3D can1:: STE2pr-spHIS5
+    #     lyp1::STE3pr-LEU2)". A derivative: the reference plus the edits stated.
     #   GSY5306, GSY5929, GSY6704: a chain of stated links ending in Levy 2015
     #     Supplementary Information (the Nature file MOESM94_ESM.pdf, sections 1.3
     #     and 2): "The barcode “landing pad” was inserted by replacing
@@ -595,6 +601,7 @@ HAND_HOSTS: Final[tuple[HostToken, ...]] = (
             r"|\bFY[45]\b|^FY$|\bY8205\b"
             r"|\bDBY(?:7286|8724|9435|9439|9440|9441)\b|\bYLK3218\b"
             r"|\bGSY[ ]?(?:5306|5929|6704)\b"
+            r"|\bYMS196\b"
         ),
         assembly_set=SGD_S288C_R64,
         reference_spellings=r"S288C|BY47\d\d|BY4716|ATCC[ ]?201388|YLK3218",

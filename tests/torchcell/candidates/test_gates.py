@@ -337,6 +337,12 @@ def test_hosts_named_every_bl21_name_is_the_de3_reference_plus_edits(
         ("DBY9439 | MATa ura3-52 GAL2 pRS416 | Gasch et al., 2000", "DBY9439", True),
         # Sadhu 2016 Supplementary Table 2: BY4742 under its lab stock number.
         ("YLK3218 MATα leu2Δ his3Δ ura3Δ lys2Δ BY parent", "YLK3218", False),
+        # Braberg 2020, paper.md:251 and the MDAR checklist (si/si2.md:29).
+        (
+            "mutations) were generated in the YMS196 background (MATa his3D",
+            "YMS196",
+            True,
+        ),
         # Venkataram 2016, paper.md:443 and :444.
         (
             "| S. cerevisiae YFP-tagged ancestor strain | Levy et al., 2015 | GSY5306 |",
@@ -404,7 +410,6 @@ def test_hosts_named_a_sourced_yeast_name_is_s288c_plus_edits(
         # Aggeli 2021 names other GSY stocks; only three numbers are sourced here.
         "GSY5096/ SHA118 MATα ura3Δ ybr209w:: GalCre-natMX",
         "GSY53060 and XGSY5306",
-        "the YMS196 background",
         "strain YLC8",
         "the D343 yeast strain",
         "strain PJ69-4alpha",
@@ -436,6 +441,7 @@ def test_hosts_named_yeast_names_that_match_no_token(text: str) -> None:
         ("DBY9440", "DBY9440", True),
         ("DBY9441", "DBY9441", True),
         ("YLK3218", "YLK3218", False),
+        ("YMS196", "YMS196", True),
         ("GSY5306", "GSY5306", True),
         ("GSY5929", "GSY5929", True),
         ("GSY 6704", "GSY 6704", True),
@@ -476,7 +482,6 @@ def test_g2_a_stated_sourced_yeast_name_resolves_to_s288c(
         "DBY8728",
         "YLK2442",
         "GSY5096",
-        "YMS196",
         "YLC8",
         "D343",
         "SR8",

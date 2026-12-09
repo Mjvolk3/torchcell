@@ -47,7 +47,7 @@ def main() -> None:
             a = np.loadtxt(f, dtype=np.float64, usecols=(0, 1, 2))
         cells = np.unique(a[:, 1])
         with gzip.open(d / f"{stem}_features.tsv.gz", "rt") as f:
-            feats = [l.rstrip("\n").split("\t")[0] for l in f]
+            feats = [row.rstrip("\n").split("\t")[0] for row in f]
         with gzip.open(d / f"{stem}_barcodes.tsv.gz", "rt") as f:
             n_barcode_rows = sum(1 for _ in f)
         out["samples"][stem] = {

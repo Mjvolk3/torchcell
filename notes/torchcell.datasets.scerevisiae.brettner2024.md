@@ -70,3 +70,10 @@ Store: `$DATA_ROOT/data/torchcell/growth_curve_split_seq_brettner2024` (2.1 GB).
 | L2 | raw_pins, release_fidelity, reference_fidelity, release_totals, uncertainty_sanity | ok |
 | L3 | measurement_type_consistent, feature_universe, conditions_documented, sourced_values, compound_identity, media_compound_identity, media_membership | ok |
 | L4 | feature_containment (finding, not gate) | ok: 0.93366 of 6421 features are SGD systematic names; 426 non-SGD stored as released |
+
+## 2026.12.09 - Independent review
+
+- Recount (a script outside the loader: Table 2 read with openpyxl, the `#exp3` wells transcribed by hand from the OSF script, each GEO matrix read out of the tar): 6,193,152 barcode columns, 4,928,695 with a count, 963,434 stored (LMDB entries 963,434), held out exp1 1,934,776, exp2 two-species 760,541, exp2 two-strain 799,972, exp3 not described 360,328, exp3 no sample 109,644. Every number equals the release ledger.
+- STARsolo joins the barcode string in whitelist order Round3, Round2, Round1 (`starsolo_bash.sh`), so the third part is the round-1 barcode, as the loader reads it.
+- All 13 paper quotes, 8 script quotes and the Table 2 note are verbatim in their pinned files (paper.md sha256 `396ea684...`). The density value the OCR lost in 5.1.1 is not stored (the environment has no cell-density field), so it needs no re-OCR.
+- Fixed: E741 in `experiments/database/scripts/brettner2024_release_inventory.py`. No loader change, so no rebuild.

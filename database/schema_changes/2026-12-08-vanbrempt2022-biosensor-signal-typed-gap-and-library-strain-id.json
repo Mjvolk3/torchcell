@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "vanbrempt2022-biosensor-signal-typed-gap-and-library-strain-id",
   "date": "2026-12-08",
-  "pr": null,
+  "pr": 1597,
   "author_kind": "agent",
   "base_commit": "76aef01891c60c7ccd0d634e4344007b19c40506",
   "python_version": "3.13.0",

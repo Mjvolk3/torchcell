@@ -29,8 +29,8 @@ A tenth model stage, `host`, sits between `gate` and `raw`. It runs when the ver
 
 | Step of `run_stage` | Function | What it does |
 |---|---|---|
-| precondition | `host_precondition` | blocks when there is no verdict or the branch predates the stage |
-| check first | `check_host` | passes when G2 is not outstanding; otherwise re-evaluates G2 by code (`candidates rehost`) against the branch's current host table, commits a changed verdict, and passes if that cleared it. No session is spent on a name the table has learned since the verdict. |
+| precondition | `host_precondition` | blocks when there is no verdict or the branch predates the stage. An open G2 is re-evaluated by code (`candidates rehost`) against the branch's current host table and a changed verdict is committed. A G2 still open with no name left to establish (`host.needs_session`: a four-parent mosaic, a set no genome class reads) blocks here with its line. |
+| check first | `check_host` | passes when the committed verdict's G2 is not outstanding, so a name the table has learned since the verdict costs no session |
 | session | `prompts/host.md` | returns one `StrainResolution` per open name: reference, edits, quotes |
 | audit | `audit_host` | verifies each resolution, looks up and deposits genomes, writes rows, re-evaluates G2; one blocker per thing left open; an unverifiable claim goes back to the session once |
 | check | `check_host` | passes when G2 passes |

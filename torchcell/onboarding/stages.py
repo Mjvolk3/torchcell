@@ -726,8 +726,22 @@ def host_fields(run: CandidateRun) -> dict[str, str]:
     }
 
 
+def host_gate_tag(verdict: CandidateVerdict) -> StatusTag:
+    """The tag of a G2 the host stage hands to the owner as it stands."""
+    return gate_tag(verdict.gate("G2"))
+
+
 def host_precondition(run: CandidateRun, config: PipelineConfig) -> CheckResult:
-    """The stage needs the gate's verdict and a branch that holds the host table."""
+    """What code settles before any session: the re-evaluation, and what no reading moves.
+
+    The stage needs the gate's verdict and a branch that holds the host table. An
+    open G2 is then re-evaluated by code against the branch's current host table
+    (``candidates rehost``), because a name the table has learned since the verdict
+    was written resolves with no session at all; a verdict the re-evaluation changes
+    is committed. A G2 that is still open with no name left to establish
+    (:func:`torchcell.onboarding.host.needs_session`) blocks here with its line, so
+    no session is spent on a four-parent mosaic or a set no genome class reads.
+    """
     path = verdict_path(run)
     if not path.exists():
         return CheckResult(
@@ -736,7 +750,8 @@ def host_precondition(run: CandidateRun, config: PipelineConfig) -> CheckResult:
             blockers=[f"no verdict at {path}: the gate stage writes it"],
             tags=[StatusTag.needs_owner_decision],
         )
-    if not (Path(run.worktree) / HOST_TABLE_RELPATH).exists():
+    worktree, key = Path(run.worktree), str(run.citation_key)
+    if not (worktree / HOST_TABLE_RELPATH).exists():
         return CheckResult(
             ok=False,
             message="the branch predates the host stage",
@@ -746,18 +761,6 @@ def host_precondition(run: CandidateRun, config: PipelineConfig) -> CheckResult:
             ],
             tags=[StatusTag.needs_owner_decision],
         )
-    return CheckResult(ok=True, message="verdict and host table present")
-
-
-def check_host(run: CandidateRun) -> CheckResult:
-    """The verdict's host gate (G2) is not outstanding.
-
-    Run first, before any session: a G2 that is outstanding is re-evaluated by code
-    against the branch's current host table (``candidates rehost``), because a name
-    the table has learned since the verdict was written resolves with no session at
-    all. A verdict the re-evaluation changes is committed.
-    """
-    worktree, key = Path(run.worktree), str(run.citation_key)
     verdict = host.read_verdict(worktree, key)
     if verdict.gate("G2").outcome not in ("fail", "blocked"):
         return CheckResult(ok=True, message=host.g2_line(verdict))
@@ -768,9 +771,23 @@ def check_host(run: CandidateRun) -> CheckResult:
             [f"{host.VERDICTS_RELPATH}/{key}.json"],
             "chore(hosts): G2 re-evaluated against the current host table",
         )
+    line = host.g2_line(after)
+    if after.gate("G2").outcome not in ("fail", "blocked") or host.needs_session(after):
+        return CheckResult(ok=True, message=f"re-evaluated: {line}")
     return CheckResult(
-        ok=after.gate("G2").outcome not in ("fail", "blocked"),
-        message=host.g2_line(after),
+        ok=False,
+        message=f"re-evaluated: {line}",
+        blockers=[line],
+        tags=[host_gate_tag(after)],
+    )
+
+
+def check_host(run: CandidateRun) -> CheckResult:
+    """The committed verdict's host gate (G2) is not outstanding."""
+    verdict = host.read_verdict(Path(run.worktree), str(run.citation_key))
+    return CheckResult(
+        ok=verdict.gate("G2").outcome not in ("fail", "blocked"),
+        message=host.g2_line(verdict),
     )
 
 

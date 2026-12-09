@@ -233,6 +233,20 @@ def deferrable(verdict: CandidateVerdict) -> bool:
     return verdict.g2 is not None and verdict.g2.outcome == "absent_provisionable"
 
 
+def needs_session(verdict: CandidateVerdict) -> bool:
+    """Whether a reading session could move G2: there is a name left to establish.
+
+    A host with no assembly set is one; so is a verdict that names no host at all
+    (the session then states the hosts). A G2 that is open with every named host
+    resolved (a mosaic of four parents, a set no genome class reads, a host with no
+    public genome) is not: reading the paper again changes nothing, and the line goes
+    to the owner as it stands.
+    """
+    if not actionable(verdict) or verdict.g2 is None:
+        return False
+    return bool(unresolved_hosts(verdict)) or not verdict.g2.hosts
+
+
 def unresolved_hosts(verdict: CandidateVerdict) -> tuple[G2Host, ...]:
     """The hosts of the verdict's G2 that have no resolvable assembly set."""
     if verdict.g2 is None:
@@ -718,7 +732,7 @@ def blockers(
             seen.add(blocker[0])
             lines.append(blocker)
     gate = after.gate("G2")
-    if gate.outcome in ("fail", "blocked", "unmeasured"):
+    if gate.outcome in ("fail", "blocked"):
         tag = {
             "provision": StatusTag.needs_genome,
             "ingest": StatusTag.needs_genome,

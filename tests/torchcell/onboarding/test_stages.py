@@ -1159,6 +1159,13 @@ def test_the_host_prompt_lists_the_open_names_and_the_organisms_table(
     assert f"`{tmp_path}/torchcell-library/k`" in text
 
 
+def with_host_table(worktree: Path) -> None:
+    """Make the worktree a branch that holds the host table."""
+    table = worktree / "torchcell" / "candidates" / "host_table.py"
+    table.parent.mkdir(parents=True, exist_ok=True)
+    table.write_text("")
+
+
 def test_the_host_precondition_needs_a_verdict_and_a_branch_with_the_host_table(
     tmp_path: Path,
 ) -> None:
@@ -1176,58 +1183,112 @@ def test_the_host_precondition_needs_a_verdict_and_a_branch_with_the_host_table(
         "the host stage; rebase it onto origin/main and retry"
     ]
     assert second.tags == [StatusTag.needs_owner_decision]
-    table = tmp_path / "old" / "torchcell" / "candidates" / "host_table.py"
-    table.parent.mkdir(parents=True)
-    table.write_text("")
-    assert stages_module.host_precondition(old, CONFIG).ok is True
 
 
-def test_check_host_passes_a_verdict_whose_g2_is_not_outstanding(
+def test_the_host_precondition_passes_a_g2_that_is_not_open_without_a_re_evaluation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     run = write_verdict(
         tmp_path, admissible_verdict(citation_key="k").model_dump_json()
     )
+    with_host_table(tmp_path)
     monkeypatch.setattr(host, "rehost", lambda *a, **k: pytest.fail("no rehost needed"))
-    result = stages_module.check_host(run)
-    assert (result.ok, result.message) == (True, "G2 pass: G2 pass")
+    result = stages_module.host_precondition(run, CONFIG)
+    assert (result.ok, result.message, result.blockers) == (
+        True,
+        "G2 pass: G2 pass",
+        [],
+    )
+    assert stages_module.check_host(run).ok is True
 
 
-def test_check_host_re_evaluates_an_open_g2_and_commits_a_changed_verdict(
+def test_the_host_precondition_re_evaluates_an_open_g2_and_commits_a_changed_verdict(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The table learned the name since the verdict: the stage passes with no session."""
     run = host_run(tmp_path, "CEN.PK2-1C")
+    with_host_table(tmp_path)
     passing = admissible_verdict(citation_key="k")
     commits: list[tuple[list[str], str]] = []
-    monkeypatch.setattr(host, "rehost", lambda worktree, key: passing)
+
+    def rehost(worktree: Path, key: str) -> object:
+        host.verdict_file(worktree, key).write_text(passing.model_dump_json())
+        return passing
+
+    monkeypatch.setattr(host, "rehost", rehost)
     monkeypatch.setattr(
         host,
         "commit",
         lambda worktree, paths, subject: commits.append((paths, subject)),
     )
-    result = stages_module.check_host(run)
-    assert (result.ok, result.message) == (True, "G2 pass: G2 pass")
+    result = stages_module.host_precondition(run, CONFIG)
+    assert (result.ok, result.message, result.blockers) == (
+        True,
+        "re-evaluated: G2 pass: G2 pass",
+        [],
+    )
     assert commits == [
         (
             ["database/candidates/k.json"],
             "chore(hosts): G2 re-evaluated against the current host table",
         )
     ]
+    check = stages_module.check_host(run)
+    assert (check.ok, check.message) == (True, "G2 pass: G2 pass")
 
 
-def test_check_host_fails_with_the_g2_line_when_the_table_still_cannot_place_it(
+def test_the_host_precondition_leaves_a_name_the_table_cannot_place_to_the_session(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     run = host_run(tmp_path, "YPH499")
+    with_host_table(tmp_path)
     unchanged = host.read_verdict(tmp_path, "k")
     monkeypatch.setattr(host, "rehost", lambda worktree, key: unchanged)
     monkeypatch.setattr(host, "commit", lambda *a, **k: pytest.fail("nothing changed"))
-    result = stages_module.check_host(run)
-    assert (result.ok, result.message) == (
+    result = stages_module.host_precondition(run, CONFIG)
+    assert (result.ok, result.blockers) == (True, [])
+    assert result.message == (
+        "re-evaluated: G2 blocked:provision: YPH499 has no assembly set"
+    )
+    check = stages_module.check_host(run)
+    assert (check.ok, check.message) == (
         False,
         "G2 blocked:provision: YPH499 has no assembly set",
     )
+
+
+def test_the_host_precondition_blocks_a_g2_no_reading_session_can_move(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Cubillos 2013's shape: four parents, every one resolved, a mosaic needs two."""
+    parents = tuple(
+        G2Host(name=n, assembly_set="s", resolvable=True, readable=True, annotated=True)
+        for n in ("YPS128", "DBVPG6044", "DBVPG6765", "Y12")
+    )
+    reason = "haplotype_mosaic: 4 parent(s) named; a mosaic needs exactly two"
+    four = admissible_verdict(
+        citation_key="k",
+        gates=(
+            gate("G1"),
+            GateResult(gate="G2", outcome="fail", reason=reason),
+            gate("G3"),
+            gate("G4"),
+            gate("G5"),
+        ),
+        g2=G2Record(branch="haplotype_mosaic", outcome="absent_unnamed", hosts=parents),
+    )
+    run = host_run(tmp_path, "DBVPG6765", "Y12")
+    with_host_table(tmp_path)
+    monkeypatch.setattr(host, "rehost", lambda worktree, key: four)
+    monkeypatch.setattr(host, "commit", lambda worktree, paths, subject: None)
+    result = stages_module.host_precondition(run, CONFIG)
+    assert (result.ok, result.blockers, result.tags) == (
+        False,
+        [f"G2 fail: {reason}"],
+        [StatusTag.needs_owner_decision],
+    )
+    assert host.needs_session(four) is False
+    assert host.needs_session(host.read_verdict(tmp_path, "k")) is True
 
 
 def host_session(run: CandidateRun, *resolutions: StrainResolution) -> None:

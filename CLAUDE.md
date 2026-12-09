@@ -244,6 +244,19 @@ authors or trust a live URL. Model these records with pydantic.
     files dataset papers too). One item per paper: it searches the group library by
     DOI first and refuses a second item. Write these through the script, never by
     hand through the API.
+  - **The one deletion an agent may make: disambiguation** (owner, 2026-12-08). When
+    two items in the GROUP library hold the same paper and the pipeline needs a single
+    citation key, the duplicate is deleted with
+    `python scripts/zotero_resolve_duplicate.py --delete <key> --keep <key>
+    --requested-by "<who, when>" --yes`, and never by hand through the API. The script
+    proves the duplicate before it acts and refuses otherwise: both keys in the group
+    library, the two keys different, both items carrying the SAME DOI (a title match is
+    not proof), the survivor holding at least one PDF, and the survivor filed in a
+    collection when the victim is. It writes the deletion's provenance record to
+    `$DATA_ROOT/torchcell-library/_deletions/` first, so what was removed is readable
+    from our own files. **This exception is only for disambiguation.** Any other
+    deletion, of an item, an attachment or a collection, stays forbidden and waits for
+    the owner, and a duplicate the script refuses is reported, never forced.
   - **Still forbidden, for every agent and every collection:** a metadata-only item
     (no `notes-tex/common/zotero_add_ref.py` CrossRef stub without a PDF); a new
     item anywhere but `database/<Organism>`; any write to a collection outside the

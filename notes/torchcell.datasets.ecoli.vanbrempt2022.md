@@ -27,6 +27,23 @@ stated identity, and a typed gap never stands in for the identity of a perturbat
 `preprocess/build_accounting.json` and stored nowhere. The authors themselves modeled
 34 observations.
 
+## 2026.12.08 - What the source measures that no record holds (review stage)
+
+Counted against the pinned mirror, with the reason for each:
+
+| what | count | why no record holds it |
+| --- | --- | --- |
+| screened colonies with no released number | 155 of 190 | "190 colonies was screened on a microtiter plate (MTP)- scale"; only the 35 selected strains are printed in Table S1, the rest are the sorted curve of Fig. 3A, an image |
+| Fig. 7 re-characterization (strains 135, 220, 133, NarRef, Top10.1 to Top10.6, two media) | 1 panel, 3 numbers in prose | a second experiment at another scale whose per-strain values are figure bars; the Results print only strain 135 (16.12 +- 1.76 mg/L, n = 5), Top10.4 (24.24 +- 1.45) and Top10.5 (26.18 +- 0.96), so a store of it would hold three strains and guess the rest |
+| 1.5 L batch fermentation | 1 run | one titer in prose (286 mg/L in 26 h) for one strain in a third culture format, no released time series |
+| Additional file 1: Fig. S1 biosensor dose-response | 1 curve, n = 5 | figure image, no per-point numbers |
+| Fig. 6 predicted titers, Table S3 ANN frequencies | 12 rows, 11 rows | model output, not measurements |
+| Table S1 titer footnote "a" on strain 135 | 1 cell | kept in `preprocess/released_rows.csv` as the verbatim cell `27.0 a`; a suspicion is not a withdrawal, so the value is stored |
+
+Each line is also a note in both stores' `preprocess/build_accounting.json`, and the two
+prose sentences are pinned as `_Q_RECHARACTERIZATION` and `_Q_TOP10_TITERS`, checked
+verbatim against `paper.md` on every build.
+
 ## 2026.12.08 - Decisions worth remembering
 
 - The two columns are two physical measurements of ONE culture, so they are two stores:
@@ -65,3 +82,22 @@ Stores: `naringenin_titer_vanbrempt2022` and `naringenin_biosensor_vanbrempt2022
 | L3 | platform reference is a typed gap | pass | pass | gate |
 | L4 | every value rejoins its Table S1 row | 34 agree within 1e-06 | 34 agree within 1e-06 | gate |
 | L4 | genome-reference containment | not applicable (pathway cassettes only, no host gene) | not applicable | finding only |
+
+## 2026.12.08 - Independent review
+
+Re-read Table S1 from `si/si1.docx` with a separate stdlib parser (70 Promoter rows,
+35 distinct strains, three fragments) and compared it cell by cell with both rebuilt
+stores: 35 released rows, 34 stored records per store, one held-out row (strain 232),
+every stored titer and Fluo/OD600 equal to its printed cell (sums 310.3 mg/L and
+57661 a.u. over the 34 stored strains), every (CDS, promoter) pair in its released
+pairing, every record exactly four cassettes. The test fixture's `RELEASED_ROWS` was
+checked against the docx row for row and agrees. Three quotes were re-opened in the
+pinned bytes (`_Q_TITER_RANGE`, `_Q_MEDIUM_853`, `_Q_UPLC`) and `verify_quotes()`
+re-reads all 23 paper quotes and 3 Additional file quotes from the pinned sha256s.
+
+Fixed in review: the module docstring and the two `runners.py` provenance pages each
+carried a different, unsourced journal article number ("21:46" and "21:65"); the
+volume and article number are not in `paper.md`, so both now cite the journal and the
+DOI only. Added the accounting of what the source measures and no record holds (the
+table above), with two new pinned quotes, and rebuilt both stores under slurm (jobs
+8911 and 8912, `--retire-existing --verify`) so `build_accounting.json` carries it.

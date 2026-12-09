@@ -8667,7 +8667,7 @@ PATHWAY_LIBRARY_DATASETS: dict[str, dict[str, Any]] = {
                 "applied to it; the genotype is the strain's four pathway cassettes"
             ),
             page=(
-                "Microb Cell Fact 21:65 (doi:10.1186/s12934-022-01775-8); Additional "
+                "Microbial Cell Factories (doi:10.1186/s12934-022-01775-8); Additional "
                 "file 1: Table S1"
             ),
         ),
@@ -8692,7 +8692,7 @@ PATHWAY_LIBRARY_DATASETS: dict[str, dict[str, Any]] = {
                 "arbitrary units Table S1 releases it in; no calibration is published"
             ),
             page=(
-                "Microb Cell Fact 21:65 (doi:10.1186/s12934-022-01775-8); Additional "
+                "Microbial Cell Factories (doi:10.1186/s12934-022-01775-8); Additional "
                 "file 1: Table S1"
             ),
         ),

@@ -4,7 +4,7 @@
 # Test file: tests/torchcell/datasets/ecoli/test_vanbrempt2022.py
 """Van Brempt 2022: a naringenin pathway library read by titer and by biosensor.
 
-Van Brempt et al. 2022 (Microb Cell Fact 21:46, doi:10.1186/s12934-022-01775-8;
+Van Brempt et al. 2022 (Microbial Cell Factories, doi:10.1186/s12934-022-01775-8;
 PMC8962593, citation key ``vanbremptBiosensordrivenModelbasedOptimization2022``)
 assembled a combinatorial naringenin biosynthesis pathway library -- four enzymatic
 steps, each with a sigma-B-specific promoter out of ``P_B1`` to ``P_B10`` and an isozyme
@@ -56,7 +56,7 @@ observations. Every other released value is stored exactly as printed, including
 titer of strain 135, which the table footnotes as "a Suspected biological outlier based
 on further characterization" -- a suspicion is not a withdrawal.
 
-TWO THINGS THE RELEASE SAYS THAT NO RECORD HOLDS, both recorded in
+WHAT THE SOURCE MEASURES AND NO RECORD HOLDS, all recorded in
 ``preprocess/build_accounting.json``:
 
 - The Results state the titers "ranged from 1.52 to 27.03 mg/L" while Table S1 prints
@@ -65,6 +65,23 @@ TWO THINGS THE RELEASE SAYS THAT NO RECORD HOLDS, both recorded in
 - The Methods state the antibiotic stocks ("kanamycin (50 ug/mL), chloramphenicol
   (25 ug/mL) and ampicillin (100 ug/mL)") but never say which were in the screening
   medium, so none is asserted as a medium component.
+- 155 of the 190 screened colonies: "190 colonies was screened on a microtiter plate
+  (MTP)- scale", and only the 35 selected strains have a released number. The other 155
+  fluorescence readings exist as the sorted curve of Fig. 3A, an image, so there is no
+  per-colony value to store.
+- The Fig. 7 re-characterization (strains 135, 220 and 133, the NarRef reference and the
+  six constructed Top10.x pathways, in two media) and the 1.5 L batch fermentation
+  (286 mg/L in 26 h) are a SECOND experiment at another scale whose per-strain values
+  are printed only as figure bars. The Results state three of them in prose (strain 135
+  at 16.12 +- 1.76 mg/L with n = 5, Top10.4 at 24.24 +- 1.45 and Top10.5 at 26.18 +-
+  0.96 mg/L; the verbatim sentences are pinned as ``_Q_RECHARACTERIZATION`` and
+  ``_Q_TOP10_TITERS``),
+  and the Top10.x genotypes sit in the Fig. 6 panels, so a store of that experiment
+  would hold three of its strains and guess the rest. Neither store holds any of it; a
+  later branch can add it whole if the authors' numbers are found released.
+- Additional file 1: Fig. S1 (the biosensor dose-response over 0 to 100 mg/L naringenin,
+  n = 5), Fig. 6's predicted titers and Table S3's ANN frequencies are a figure image
+  and model output, not released per-strain measurements.
 
 The duplicated tables of the Additional file are a WORD artifact, not a duplicated
 release: every Table S1 fragment sits inside an ``mc:AlternateContent`` element, once in
@@ -251,6 +268,21 @@ _Q_TITER_RANGE = (
     "determined through UPLC analysis and ranged from 1.52 to 27.03 mg/L (see "
     "Fig. 3B)."
 )
+_Q_SCREEN_SIZE = (
+    "190 colonies was screened on a microtiter plate (MTP)- scale and simultaneously "
+    "the naringenin-responsive biosensor was characterized."
+)
+#: ``\xa0`` is the no-break space the OCR writes before a unit; the quotes keep it.
+_Q_RECHARACTERIZATION = (
+    "Reference strain 135 produced 27.03\xa0 mg/L naringenin (n = 1) in the "
+    "biosensor-driven screening process, while the same pathway results in, "
+    "respectively, 16.12 ± 1.76\xa0 mg/L (n = 5) in this experiment."
+)
+_Q_TOP10_TITERS = (
+    "The measured titers of Top10.4 and Top10.5 are 24.24 ± 1.45 and 26.18 ± 0.96\xa0 "
+    "mg/L, which are closely in line with their PLS regression model predictions of "
+    "26.50 and 24.53\xa0 mg/L, respectively, showing the potential of this model."
+)
 _Q_SELECTION = (
     "To obtain a quality dataset to train the mathematical models while maintaining "
     "the practical feasibility of further analysis, the selection was restricted to 35 "
@@ -318,6 +350,9 @@ PAPER_QUOTES: Final[tuple[str, ...]] = (
     _Q_UPLC,
     _Q_SEQ_FAILED,
     _Q_TITER_RANGE,
+    _Q_SCREEN_SIZE,
+    _Q_RECHARACTERIZATION,
+    _Q_TOP10_TITERS,
     _Q_SELECTION,
     _Q_GENOTYPING,
     _Q_BIOSENSOR_ALONE,
@@ -1188,6 +1223,19 @@ _SHARED_NOTES: Final[tuple[str, ...]] = (
     "the Additional file prints every Table S1 fragment twice (the Choice and Fallback "
     "branches of one text box); the reader asserts the two copies are identical and "
     "reads one, which is a rendering artifact and not a duplicated release",
+    "155 of the 190 screened colonies have no released number: the screen read all of "
+    f"them ('{_Q_SCREEN_SIZE}') but only the 35 selected strains are printed in Table "
+    "S1; the rest exist as the sorted curve of Fig. 3A, an image, so no per-colony "
+    "value is available to store",
+    "the Fig. 7 re-characterization of strains 135, 220 and 133, the NarRef reference "
+    "and the six constructed Top10.x pathways in two media, and the 1.5 L batch "
+    "fermentation (286 mg/L), are a second experiment at another scale whose "
+    "per-strain values are printed only as figure bars; the Results state three of "
+    f"them in prose ('{_Q_RECHARACTERIZATION}'; '{_Q_TOP10_TITERS}') and the rest are "
+    "unreleased, so neither store holds any of that experiment",
+    "Additional file 1: Fig. S1 (the biosensor dose-response, n = 5), the predicted "
+    "titers of Fig. 6 and the ANN frequencies of Table S3 are a figure image and model "
+    "output, not released per-strain measurements, and are stored nowhere",
 )
 
 

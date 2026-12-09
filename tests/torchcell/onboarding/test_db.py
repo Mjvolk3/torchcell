@@ -94,7 +94,7 @@ def test_sync_loads_every_file_and_can_be_repeated(tmp_path: Path) -> None:
     out = tmp_path / "runs.sqlite"
     expected = {
         "candidates": 1,
-        "stages": 10,
+        "stages": 11,
         "events": 1,
         "trajectory": 3,
         "prompts": 1,

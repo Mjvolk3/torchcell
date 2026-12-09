@@ -17,3 +17,9 @@ it reset and, when an earlier stage has not passed, that the ruling runs after i
 ruling needs exactly one `--slug`, a `--stage` and a text, and refuses `--tag`.
 `register --organism` now takes `ecoli` and `pputida`. `read_batch` carries a batch
 file's `organism` to the candidate, so its branch is `feat/<organism>-<slug>`.
+
+## 2026.12.08 - host and genome commands
+
+- `python -m torchcell.onboarding host --slug <slug>` runs the host stage alone for one candidate, wherever it stands. For a candidate whose gate ended blocked before the stage existed, and for running the stage again after a source reaches the mirror.
+- `python -m torchcell.onboarding genome --organism <organism> --strain <name>` is the by-name genome lookup alone. It prints the outcome, each candidate assembly with what was measured on it, and whether the tier already holds the one annotated assembly. It fetches no sequence.
+- `status` shows `host=<status>` between `gate` and `raw`. `report` ends with the host section (`stages.host_outcomes`).

@@ -4,6 +4,7 @@
 """The command line's own helpers: batch files, status lines, reopening a stage."""
 
 import fcntl
+import gzip
 import json
 from pathlib import Path
 
@@ -109,7 +110,7 @@ def test_reocr_command_submits_records_and_reopens_the_next_stage(
 ) -> None:
     run = blocked_run()
     run.citation_key = "boerKey2010"
-    for name in (StageName.gate, StageName.raw):
+    for name in (StageName.gate, StageName.host, StageName.raw):
         run.stages[name].status = StageStatus.passed
     save_run(run)
     submitted: list[tuple[ReocrRequest, StageName, str, int]] = []
@@ -415,3 +416,63 @@ def test_retry_reads_the_ruling_file_and_refuses_an_incomplete_ruling(
     with pytest.raises(SystemExit):
         cli.main()
     assert len(seen) == 2
+
+
+def test_genome_command_prints_the_lookup_and_fetches_no_sequence(
+    tmp_path: Path,
+) -> None:
+    """Y55's shape on 2026-12-08: one assembly with a GFF beside one without."""
+    listing = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/{}/md5checksums.txt"
+    annotated = "GCA_903819135.2_Y55_Assembly_v2"
+    bare = "GCA_025434875.2_ASM2543487v2"
+    pages = {
+        "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/4932/dataset_report"
+        "?filters.search_text=Y55&page_size=200": json.dumps(
+            {
+                "reports": [
+                    {
+                        "accession": stem.split("_")[0] + "_" + stem.split("_")[1],
+                        "organism": {"infraspecific_names": {"strain": strain}},
+                        "assembly_info": {
+                            "assembly_name": name,
+                            "assembly_level": "Chromosome",
+                            "submitter": "A University",
+                        },
+                    }
+                    for stem, name, strain in (
+                        (annotated, "Y55 Assembly v2", "Y55"),
+                        (bare, "ASM2543487v2", "Y55"),
+                        ("GCA_000000009.1_X", "X", "Y55-derived"),
+                    )
+                ]
+            }
+        ).encode(),
+        listing.format(f"903/819/135/{annotated}"): (
+            f"a  ./{annotated}_genomic.fna.gz\nb  ./{annotated}_genomic.gff.gz\n"
+        ).encode(),
+        listing.format(f"903/819/135/{annotated}").replace(
+            "md5checksums.txt", f"{annotated}_genomic.gff.gz"
+        ): gzip.compress(b"chrI\tx\tgene\t1\t4\t.\t+\t.\tID=g1\n"),
+        listing.format(f"025/434/875/{bare}"): (
+            f"a  ./{bare}_genomic.fna.gz\n"
+        ).encode(),
+    }
+    read: list[str] = []
+
+    def get(url: str) -> bytes:
+        read.append(url)
+        return pages[url]
+
+    text = cli.genome_command("scerevisiae", "Y55", get=get, today="2026-12-08")
+    directory = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA"
+    assert text.splitlines() == [
+        "Y55: annotated (GCA_903819135.2 Y55 Assembly v2 (Chromosome, A University); "
+        "GCA_025434875.2 ASM2543487v2 (Chromosome, A University))",
+        "  GCA_903819135.2 Y55 Assembly v2 (Chromosome, A University): fasta=True "
+        f"gff=True {directory}/903/819/135/{annotated}",
+        "  GCA_025434875.2 ASM2543487v2 (Chromosome, A University): fasta=True "
+        f"gff=False {directory}/025/434/875/{bare}",
+        "  not this strain: Y55-derived",
+        "  in the tier: no",
+    ]
+    assert len(read) == 4 and all("genomic.fna" not in url for url in read)

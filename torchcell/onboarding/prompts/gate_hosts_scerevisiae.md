@@ -10,8 +10,9 @@
    - A lab strain whose background the paper does not state (it gives only an
      identifier, a genotype, or a citation to another paper) is passed under its
      own identifier. Do not infer the background from a genotype or from the
-     cited paper; the gate will block and the owner rules. Say in the blocker
-     which sentence gives the identifier and what the cited source is.
+     cited paper; the gate will block and the host stage that follows reads the
+     cited source. Say in `summary` which sentence gives the identifier and what
+     the cited source is.
    The gate resolves each name through the host tokens (ignoring case) and then
    by exact isolate name against Peter 2018 Table S1; a name it cannot place
    blocks the row and is listed.

@@ -65,7 +65,9 @@ def status_of(run: CandidateRun, ci_states: list[str] | None = None) -> Status:
     stage that is every outstanding gate of the verdict ahead of the session's own
     lines (``stages.audit_gate``), so one comment names all the owner must clear.
     ``ci_states`` are the pull request's check states, needed only once every
-    stage before ``ci`` has passed.
+    stage before ``ci`` has passed. A gate that is blocked on several things still
+    has its host stage run (``orchestrator.advance``); the comment then ends with
+    what that stage left open, since the gate's own G2 line predates it.
     """
     stage = run.next_stage()
     record = run.stages[stage] if stage else None
@@ -116,6 +118,13 @@ def status_of(run: CandidateRun, ci_states: list[str] | None = None) -> Status:
         lines += ["", record.outcome.summary]
     elif record is not None and record.check_message:
         lines += ["", "```", record.check_message[-1500:], "```"]
+    host = run.stages[StageName.host]
+    if stage is StageName.gate and host.outcome is not None:
+        # The host stage ran after a blocked gate: what it settled and what it left.
+        lines += ["", f"**Host resolution ({host.status}):**"]
+        lines += [f"- {b}" for b in host.outcome.blockers] or [
+            "- every host the gate named now resolves"
+        ]
     return Status(tags=tags, body="\n".join(lines))
 
 

@@ -31,6 +31,7 @@ class StageName(StrEnum):
 
     mirror = "mirror"
     gate = "gate"
+    host = "host"
     raw = "raw"
     loader = "loader"
     schema = "schema"
@@ -140,6 +141,82 @@ class SymbolDecision(BaseModel):
     )
 
 
+HostOutcomeKind = Literal[
+    "resolved_to_existing_set", "resolved_needs_genome", "undetermined"
+]
+
+
+class HostQuote(BaseModel):
+    """One verbatim quote the host stage's session rests a strain resolution on."""
+
+    citation_key: str = Field(
+        description="The mirror key folder that holds the file: this paper's key, or "
+        "the key of a cited paper that is in the mirror."
+    )
+    file: str = Field(
+        description="The text file, relative to that key folder: paper.md, si/si1.md."
+    )
+    quote: str = Field(
+        description="Copied character for character from the file, one passage."
+    )
+    location: str = Field(
+        default="",
+        description="Where the passage sits: the section, table or line number.",
+    )
+
+
+class StrainResolution(BaseModel):
+    """The host stage session's finding for one strain name the gate could not place.
+
+    Returned one per name and held by code to the mirror
+    (:mod:`torchcell.onboarding.host`): a quote that is not in its file, or a
+    reference no quote names, makes the resolution ``undetermined`` whatever the
+    session called it. Nothing is validated here, so a malformed entry reaches that
+    check and its message instead of failing the session's result.
+    """
+
+    written_name: str = Field(
+        description="The strain name exactly as the paper writes it."
+    )
+    outcome: HostOutcomeKind = Field(
+        description="resolved_to_existing_set: a quoted source places the strain on "
+        "a reference the host table lists with an assembly set. "
+        "resolved_needs_genome: the reference is known from a quoted source (or the "
+        "strain is its own reference: a natural isolate, a named parent) and the "
+        "table lists no assembly set for it. undetermined: no source read states "
+        "the background; elimination or a genotype is not a statement."
+    )
+    reference: str | None = Field(
+        default=None,
+        description="The reference strain, named as the host table names it when it "
+        "is listed there; None when undetermined.",
+    )
+    same_strain: bool = Field(
+        default=False,
+        description="True when the written name is the reference strain itself "
+        "under another name (a catalog number, a synonym); False when it is the "
+        "reference plus edits.",
+    )
+    edits: list[str] = Field(
+        default_factory=list,
+        description="Each edit on the reference the source states, copied verbatim "
+        "from a quote (an allele, a marker, an integrated cassette).",
+    )
+    quotes: list[HostQuote] = Field(
+        default_factory=list,
+        description="The quotes that state it: together they must contain the "
+        "written name and the reference's name.",
+    )
+    settling_source: str = Field(
+        default="",
+        description="undetermined: the source that would settle it (the cited "
+        "strain paper, a catalog page, the authors), named exactly.",
+    )
+    reasoning: str = Field(
+        default="", description="One or two sentences linking the quotes to the result."
+    )
+
+
 class StageOutcome(BaseModel):
     """What a model stage returns as its structured output."""
 
@@ -201,6 +278,11 @@ class StageOutcome(BaseModel):
     schema_decisions: list[SymbolDecision] = Field(
         default_factory=list,
         description="Schema stage only: one decision per added schema symbol.",
+    )
+    host_resolutions: list[StrainResolution] = Field(
+        default_factory=list,
+        description="Host stage only: one resolution per strain name the host gate "
+        "(G2) could not place.",
     )
 
     def with_blockers(

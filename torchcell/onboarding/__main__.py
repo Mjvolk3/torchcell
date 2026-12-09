@@ -18,6 +18,8 @@
     python -m torchcell.onboarding register --slug albert2018 [--check]
     python -m torchcell.onboarding register --resolve [--worktree .]
     python -m torchcell.onboarding schema-grounding --worktree <path> [--compare-only]
+    python -m torchcell.onboarding host   --slug kaplan2009
+    python -m torchcell.onboarding genome --organism scerevisiae --strain W303
 
 A batch file is a JSON list of ``{"row_name", "doi"}`` objects (``slug`` and
 ``organism`` optional). ``init`` creates one worktree and one state record per row;
@@ -45,6 +47,14 @@ schema and the open pull requests' additions and prints the neighbor and differe
 tables; without ``--compare-only`` it then runs the grounding review session on the
 pinned model and writes the branch's grounding record (uncommitted). It needs no
 state record, so it grounds a branch that predates the schema stage.
+``host`` runs the host stage alone for one candidate, wherever it stands: the strain
+names the host gate (G2) could not place are resolved from quoted sources, and a
+reference with no genome in the tier is looked up by name and, when annotated,
+deposited. ``batch`` and ``run`` do the same on their own after the gate; the command
+is for a candidate whose gate ended blocked before the stage existed, and for running
+the stage again after a source reaches the mirror. ``genome`` is the by-name lookup
+alone: it prints what public sources hold for a strain and whether that is one
+annotated assembly, FASTA only, or nothing, and fetches nothing.
 """
 
 import argparse
@@ -54,6 +64,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -92,6 +103,7 @@ from torchcell.onboarding.orchestrator import (
     main_repo,
     recapture_supplements,
     reopen_with_instruction,
+    resolve_host_locked,
     run_batch,
     worktree_head,
 )
@@ -107,7 +119,12 @@ from torchcell.onboarding.run_ledger import (
     report,
     write_costs,
 )
-from torchcell.onboarding.stages import capture_missing, ci_checks, mirror_root
+from torchcell.onboarding.stages import (
+    capture_missing,
+    ci_checks,
+    host_outcomes,
+    mirror_root,
+)
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
@@ -122,6 +139,8 @@ from torchcell.onboarding.state import (
     save_run,
     slugify,
 )
+from torchcell.sequence.genome.lookup import ORGANISMS, load_sites, lookup, source_url
+from torchcell.sequence.genome.provision import Get, deposited_set, direct_get
 
 
 def read_batch(path: Path) -> list[Candidate]:
@@ -259,6 +278,37 @@ def instruction_command(
                 else ""
             )
         )
+
+
+def genome_command(
+    organism: str, strain: str, *, get: Get = direct_get, today: str | None = None
+) -> str:
+    """The by-name genome lookup for one strain, as text; nothing is fetched.
+
+    One line with the outcome, one per candidate assembly, and whether the tier
+    already holds the one annotated assembly (recognized by its source, sha256 not
+    re-verified here).
+    """
+    found = lookup(
+        strain,
+        ORGANISMS[organism],
+        looked_up_on=today or date.today().isoformat(),
+        get=get,
+    )
+    lines = [found.summary]
+    lines += [
+        f"  {c.label}: fasta={c.fasta} gff={c.gff} {c.url}" for c in found.candidates
+    ]
+    if found.other_strains:
+        lines.append(f"  not this strain: {', '.join(found.other_strains)}")
+    if found.chosen is not None:
+        held = deposited_set(
+            source_url=source_url(found.chosen, load_sites()),
+            strain=found.chosen.strain,
+            data_root=os.environ["DATA_ROOT"],
+        )
+        lines.append(f"  in the tier: {held or 'no'}")
+    return "\n".join(lines)
 
 
 def register_command(args: argparse.Namespace) -> int:
@@ -418,6 +468,15 @@ def main() -> None:
     p_ground.add_argument(
         "--json", type=Path, default=None, help="also write the comparison here"
     )
+    p_host = sub.add_parser(
+        "host", help="run the host stage alone: resolve strain names and genomes"
+    )
+    p_host.add_argument("--slug", required=True)
+    p_genome = sub.add_parser(
+        "genome", help="look a strain's public genome up by name; fetch nothing"
+    )
+    p_genome.add_argument("--organism", choices=sorted(ORGANISMS), required=True)
+    p_genome.add_argument("--strain", required=True)
     sub.add_parser("db", help="rebuild the SQLite database of all runs")
     sub.add_parser("usage", help="poll each saved subscription account's usage")
     sub.add_parser("status", help="one line per candidate")
@@ -549,6 +608,16 @@ def main() -> None:
         )
         print(text, end="")
         raise SystemExit(exit_status)
+    elif args.command == "host":
+        ctx = Context(config)
+        run = resolve_host_locked(args.slug, ctx)
+        if run is None:
+            print(f"{args.slug}: held by another process")
+        else:
+            print(status_line(run))
+            print(run.stages[StageName.host].check_message)
+    elif args.command == "genome":
+        print(genome_command(args.organism, args.strain))
     elif args.command == "db":
         for table, count in sync().items():
             print(f"{table:<12} {count}")
@@ -574,6 +643,8 @@ def main() -> None:
         rows = cost_rows(all_runs(), events)
         print()
         print(cost_summary(rows))
+        print()
+        print(host_outcomes([run.candidate.slug for run in all_runs()]))
         print(f"per-dataset costs: {write_costs(rows)}")
 
 

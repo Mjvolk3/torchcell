@@ -203,3 +203,28 @@ def test_ensure_labels_creates_the_needs_reocr_label() -> None:
     created = [call[2] for call in gh.calls]
     assert "onboarding:needs-reocr" in created
     assert created == ["onboarding", *(label(t) for t in StatusTag)]
+
+
+def test_a_gate_blocked_run_whose_host_stage_ran_says_what_that_stage_left() -> None:
+    run = blocked_at_gate()
+    host = run.stages[StageName.host]
+    host.status = StageStatus.blocked
+    host.outcome = StageOutcome(
+        status="blocked",
+        summary="s",
+        blockers=["host W303: FASTA only, no public gene annotation"],
+        blocker_tags=[StatusTag.needs_annotation],
+    )
+    lines = status_of(run).body.splitlines()
+    assert lines[-2:] == [
+        "**Host resolution (blocked):**",
+        "- host W303: FASTA only, no public gene annotation",
+    ]
+    assert status_of(run).tags == [StatusTag.needs_manual_download]
+    host.status = StageStatus.passed
+    host.outcome = StageOutcome(status="done", summary="s")
+    assert status_of(run).body.splitlines()[-2:] == [
+        "**Host resolution (passed):**",
+        "- every host the gate named now resolves",
+    ]
+    assert "**Host resolution" not in status_of(blocked_at_gate()).body

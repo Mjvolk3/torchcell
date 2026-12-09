@@ -5,7 +5,8 @@
 """Drive one candidate through the stages, saving state and logging every step.
 
 The loop is deterministic (one stage, the schema grounding review, can send a
-candidate back to its loader session a bounded number of times). For each stage that has not passed: a ``code`` stage
+candidate back to its loader session a bounded number of times; one stage, host
+resolution, also runs after a gate that ended blocked). For each stage that has not passed: a ``code`` stage
 runs its prepare steps and its check, and ends passed, blocked, or pending when
 the check waits on work under way (a slurm OCR job, or a GPU the paper capture
 is queued for); a ``model`` stage runs a headless Claude session and then its
@@ -796,6 +797,12 @@ def advance(
     A stage that sent an earlier stage back (:func:`send_back`) leaves that stage not
     passed; the pass over the stages then starts again from it. The number of such
     restarts is bounded by ``limits.max_send_backs`` per sending stage.
+
+    One stage runs out of order: when the gate ends blocked on several things and
+    its verdict's host gate is one the host stage can act on
+    (:func:`torchcell.onboarding.stages.host_can_follow_blocked_gate`), the host
+    stage runs once in the same pass. The candidate still stops at the gate; the
+    owner is then handed the blockers that are left, with the host question answered.
     """
     again = True
     while again:
@@ -806,6 +813,13 @@ def advance(
                 earlier.append(stage.name)
                 continue
             status = run_stage(run, stage, ctx)
+            if (
+                stage.name is StageName.gate
+                and status is StageStatus.blocked
+                and until is not StageName.gate
+                and stage_defs.host_can_follow_blocked_gate(run)
+            ):
+                run_stage(run, stage_defs.stage_named(StageName.host), ctx)
             again = any(
                 run.stages[name].status is not StageStatus.passed for name in earlier
             )
@@ -831,6 +845,33 @@ def advance_locked(
         except BlockingIOError:
             return None
         return advance(load_run(slug), ctx, until=until)
+
+
+def resolve_host_locked(slug: str, ctx: Context) -> CandidateRun | None:
+    """Run the host stage alone for one candidate, wherever the candidate stands.
+
+    For a candidate whose gate ended blocked before the host stage existed, or whose
+    host stage a person wants run again (a source was added to the mirror, a genome
+    was deposited): a host stage that ended blocked or failed is reopened with a
+    fresh session. Holds the same lock as :func:`advance_locked`; returns None when
+    another process holds the candidate.
+    """
+    lock = run_dir(slug) / "run.lock"
+    with lock.open("w") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return None
+        run = load_run(slug)
+        record = run.stages[StageName.host]
+        if record.status in (StageStatus.blocked, StageStatus.failed):
+            record.status = StageStatus.pending
+            record.attempts = 0
+            record.session_id = None
+            record.reopened_at = now()
+        if record.status is not StageStatus.passed:
+            run_stage(run, stage_defs.stage_named(StageName.host), ctx)
+        return run
 
 
 def ground_worktree(

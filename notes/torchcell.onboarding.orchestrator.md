@@ -23,3 +23,11 @@ The command is `python -m torchcell.onboarding retry --slug <slug> --stage <stag
 --instruction-file <path>` (or `--instruction "<text>"`); see
 [[torchcell.onboarding.__main__]]. The ledger gets a `ruling` event with the full
 text and the tracking issue a comment quoting it (`issues.post_ruling`).
+
+## 2026.12.08 - The host stage runs after a blocked gate
+
+`advance` runs one stage out of order. When the gate ends blocked and `stages.host_can_follow_blocked_gate` holds (the host stage is still pending and the committed verdict's G2 is one it can act on), the host stage runs once in the same pass. The candidate still stops at the gate. `--until gate` does not trigger it.
+
+`resolve_host_locked` runs the host stage alone for one candidate under the candidate's lock, reopening a host stage that ended blocked or failed. It backs `python -m torchcell.onboarding host --slug <slug>`.
+
+Cost accounting is unchanged: the host session is one `session` ledger event with its model, tokens and cost, the audit and the checks are `check` events, and `StageRecord.cost_usd` of `host` joins the run's total and the `host_usd` column of `costs.csv`.

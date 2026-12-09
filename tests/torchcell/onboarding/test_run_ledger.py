@@ -91,6 +91,7 @@ def test_cost_rows_and_summary_split_finished_from_stopped(
         )
         r.stages[StageName.gate].cost_usd = 0.5
         r.stages[StageName.gate].status = StageStatus.passed
+        r.stages[StageName.host].status = StageStatus.passed
         r.stages[StageName.mirror].status = StageStatus.passed
         if finished:
             r.stages[StageName.loader].cost_usd = loader_cost

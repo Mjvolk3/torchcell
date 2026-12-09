@@ -16,6 +16,11 @@ def test_defaults_give_every_model_stage_a_model_and_a_turn_limit() -> None:
     model_stages = [s for s in StageName if s is not StageName.mirror]
     assert list(config.models) == model_stages
     assert list(config.max_turns) == model_stages
+    assert (config.model_for(StageName.host), config.max_turns[StageName.host]) == (
+        "claude-sonnet-5-5",
+        60,
+    )
+    assert config.lean(StageName.host) is False
     assert config.limits.concurrency == 2
     assert config.limits.launch_interval_s == 30.0
     assert config.credential == "api_key"

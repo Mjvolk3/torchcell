@@ -32,6 +32,7 @@ from torchcell.onboarding.state import (
     StageStatus,
     StatusTag,
     load_run,
+    save_run,
 )
 
 DONE = {"status": "done", "summary": "ok", "dataset_classes": ["C"]}
@@ -271,7 +272,9 @@ def test_until_stops_after_the_named_stage_and_a_rerun_skips_passed_stages(
     )
     runner = FakeRunner([result(DONE), result(DONE, session="s2")])
     ctx = context(runner)
-    run = orchestrator.advance(make_run(), ctx, until=StageName.gate)
+    start = make_run()
+    start.stages[StageName.host].status = StageStatus.passed
+    run = orchestrator.advance(start, ctx, until=StageName.gate)
     assert run.next_stage() is StageName.raw and len(runner.calls) == 1
     assert orchestrator.resumable(run) is True
     run = orchestrator.advance(run, ctx)
@@ -748,6 +751,7 @@ def test_a_store_estimated_above_the_threshold_blocks_the_build_unstarted(
     run = make_run()
     for name in (
         StageName.gate,
+        StageName.host,
         StageName.raw,
         StageName.loader,
         StageName.schema,
@@ -1397,3 +1401,113 @@ def test_a_precondition_can_send_the_candidate_back_to_an_earlier_stage(
     assert run.stages[StageName.pr].status is StageStatus.passed
     assert run.stages[StageName.pr].send_backs == 1
     assert len(runner.calls) == 1
+
+
+# --------------------------------------------------------------------------- #
+# The host stage: after a blocked gate, and on its own
+# --------------------------------------------------------------------------- #
+BLOCKED = {"status": "blocked", "summary": "s", "blockers": ["G5: no class"]}
+
+
+def gate_host_raw(monkeypatch: pytest.MonkeyPatch, *, follow: bool) -> None:
+    monkeypatch.setattr(
+        stages,
+        "STAGES",
+        fake_stages(
+            {
+                StageName.mirror: [True],
+                StageName.gate: [True],
+                StageName.host: [True, True],
+                StageName.raw: [True],
+            }
+        ),
+    )
+    monkeypatch.setattr(stages, "host_can_follow_blocked_gate", lambda run: follow)
+    # The prompt's own fields are read off a committed verdict (test_stages).
+    monkeypatch.setattr(
+        stages,
+        "host_fields",
+        lambda run: {"host_g2": "G2", "host_names": "- `X`", "host_references": "-"},
+    )
+
+
+def test_the_host_stage_runs_once_after_a_gate_blocked_on_something_else(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The candidate stops at the gate; its host question is answered in the pass."""
+    gate_host_raw(monkeypatch, follow=True)
+    runner = FakeRunner([result(BLOCKED), result(DONE, session="h1")])
+    run = orchestrator.advance(make_run(), context(runner))
+    assert run.stages[StageName.gate].status is StageStatus.blocked
+    assert run.stages[StageName.host].status is StageStatus.passed
+    assert run.stages[StageName.host].session_id == "h1"
+    assert run.stages[StageName.raw].status is StageStatus.pending
+    assert run.next_stage() is StageName.gate and len(runner.calls) == 2
+    assert "# Stage: host" in runner.calls[1]["prompt"]
+    ends = [(e.stage, e.status) for e in read_events() if e.kind == "stage_end"]
+    assert ends == [("mirror", "passed"), ("gate", "blocked"), ("host", "passed")]
+
+
+def test_the_host_stage_does_not_follow_a_blocked_gate_it_cannot_act_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    gate_host_raw(monkeypatch, follow=False)
+    runner = FakeRunner([result(BLOCKED)])
+    run = orchestrator.advance(make_run(), context(runner))
+    assert run.stages[StageName.host].status is StageStatus.pending
+    assert len(runner.calls) == 1
+
+
+def test_until_gate_stops_before_the_host_stage_follows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    gate_host_raw(monkeypatch, follow=True)
+    runner = FakeRunner([result(BLOCKED)])
+    run = orchestrator.advance(make_run(), context(runner), until=StageName.gate)
+    assert run.stages[StageName.host].status is StageStatus.pending
+    assert len(runner.calls) == 1
+
+
+def test_a_gate_that_passes_is_followed_by_the_host_stage_in_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    gate_host_raw(monkeypatch, follow=True)
+    runner = FakeRunner(
+        [result(DONE), result(DONE, session="h1"), result(DONE, session="r1")]
+    )
+    run = orchestrator.advance(make_run(), context(runner))
+    assert [run.stages[n].session_id for n in (StageName.host, StageName.raw)] == [
+        "h1",
+        "r1",
+    ]
+    assert run.stages[StageName.raw].status is StageStatus.passed
+    assert [c["max_turns"] for c in runner.calls] == [80, 60, 80]
+    assert [c["model"] for c in runner.calls] == ["claude-sonnet-5-5"] * 3
+
+
+def test_the_host_command_reopens_a_blocked_host_stage_and_runs_it_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    gate_host_raw(monkeypatch, follow=False)
+    start = make_run()
+    start.stages[StageName.mirror].status = StageStatus.passed
+    start.stages[StageName.gate].status = StageStatus.blocked
+    blocked = start.stages[StageName.host]
+    blocked.status = StageStatus.blocked
+    blocked.attempts = 3
+    blocked.session_id = "old"
+    save_run(start)
+    runner = FakeRunner([result(DONE, session="h2")])
+    run = orchestrator.resolve_host_locked("albert2018", context(runner))
+    assert run is not None
+    record = run.stages[StageName.host]
+    assert (record.status, record.session_id, record.attempts) == (
+        StageStatus.passed,
+        "h2",
+        1,
+    )
+    assert record.reopened_at is not None and runner.calls[0]["resume"] is None
+    assert run.stages[StageName.gate].status is StageStatus.blocked
+    again = orchestrator.resolve_host_locked("albert2018", context(FakeRunner([])))
+    assert again is not None
+    assert again.stages[StageName.host].session_id == "h2"

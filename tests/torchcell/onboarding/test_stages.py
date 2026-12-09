@@ -12,9 +12,10 @@ from pathlib import Path
 import pytest
 
 from tests.torchcell.candidates._builders import admissible_verdict, gate
-from torchcell.candidates.verdict import G2Record, GateResult
+from torchcell.candidates.verdict import G2Host, G2Record, GateResult
 from torchcell.literature.capture_si import SiOutcome
 from torchcell.literature.manifest import Manifest, write_manifest
+from torchcell.onboarding import host
 from torchcell.onboarding import stages as stages_module
 from torchcell.onboarding.config import PipelineConfig
 from torchcell.onboarding.stages import (
@@ -34,9 +35,12 @@ from torchcell.onboarding.stages import (
 from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
+    HostQuote,
     StageName,
     StageOutcome,
+    StageStatus,
     StatusTag,
+    StrainResolution,
     SupplementRecord,
 )
 
@@ -52,7 +56,45 @@ def make_run(worktree: str = "/wt") -> CandidateRun:
 
 def test_stages_cover_every_stage_name_in_order() -> None:
     assert [s.name for s in STAGES] == list(StageName)
-    assert [s.kind for s in STAGES] == ["code"] + ["model"] * 9
+    assert [s.kind for s in STAGES] == ["code"] + ["model"] * 10
+    assert [s.name for s in STAGES][:4] == ["mirror", "gate", "host", "raw"]
+    assert stages_module.stage_named(StageName.host) is STAGES[2]
+
+
+def provision_blocked(key: str, *names: str, table: str = "yeast") -> str:
+    """A verdict whose only open gate is G2: the named hosts have no assembly set."""
+    return admissible_verdict(
+        citation_key=key,
+        table=table,
+        gates=(
+            gate("G1"),
+            GateResult(
+                gate="G2",
+                outcome="blocked",
+                reason="; ".join(f"{n} has no assembly set" for n in names),
+                blocked_kind="provision",
+            ),
+            gate("G3"),
+            gate("G4"),
+            gate("G5"),
+        ),
+        g2=G2Record(
+            branch="assembly_set",
+            outcome="absent_provisionable",
+            hosts=tuple(
+                G2Host(name=n, assembly_set=None, resolvable=False, readable=False)
+                for n in names
+            ),
+        ),
+    ).model_dump_json()
+
+
+def in_worktree_with_verdict(run: CandidateRun, worktree: Path, text: str) -> None:
+    """Point the run at ``worktree`` and commit-less write its verdict there."""
+    run.worktree = str(worktree)
+    path = worktree / "database" / "candidates" / f"{run.citation_key}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
 
 
 def test_every_model_stage_prompt_fills_without_leftover_fields(
@@ -61,6 +103,9 @@ def test_every_model_stage_prompt_fills_without_leftover_fields(
     monkeypatch.setenv("DATA_ROOT", str(tmp_path))
     run = make_run()
     run.citation_key = "albertGenetics2018"
+    in_worktree_with_verdict(
+        run, tmp_path / "wt", provision_blocked("albertGenetics2018", "YPH499")
+    )
     for stage in STAGES:
         if stage.kind == "code":
             continue
@@ -71,7 +116,8 @@ def test_every_model_stage_prompt_fills_without_leftover_fields(
         assert "{" not in text and "}" not in text
         assert "The data is the data" not in text
         assert "Supplementary files: not captured yet." in text
-    assert str(tmp_path / "torchcell-raw" / "albertGenetics2018") in STAGES[2].prompt(
+    raw = stages_module.stage_named(StageName.raw)
+    assert str(tmp_path / "torchcell-raw" / "albertGenetics2018") in raw.prompt(
         run, CONFIG
     )
 
@@ -726,6 +772,9 @@ def test_bacterial_prompts_carry_no_yeast_assumption(
 ) -> None:
     monkeypatch.setenv("DATA_ROOT", str(tmp_path))
     run = _bacterial_run(organism)
+    in_worktree_with_verdict(
+        run, tmp_path / "wt", provision_blocked("fakeKey2099", "DH1", table="bacteria")
+    )
     for stage in STAGES:
         if stage.kind == "code":
             continue
@@ -1028,3 +1077,276 @@ def test_the_gate_prompt_ends_with_the_evidence_sweep(
     text = gate.prompt(make_run(), CONFIG)
     assert text.rstrip().endswith("- EV1 [table] `si/si3.xlsx`: 6,271 rows {x}")
     assert "names every lead it lists by id" in text
+
+
+# --------------------------------------------------------------------------- #
+# The host stage
+# --------------------------------------------------------------------------- #
+def host_run(worktree: Path, *names: str) -> CandidateRun:
+    """A run at the host stage with a provision-blocked verdict in ``worktree``."""
+    run = make_run()
+    run.citation_key = "k"
+    in_worktree_with_verdict(run, worktree, provision_blocked("k", *names))
+    return run
+
+
+def test_gate_audit_leaves_a_host_with_no_assembly_set_to_the_host_stage(
+    tmp_path: Path,
+) -> None:
+    """Schulte 2023's shape: every gate passes but G2, blocked on provision."""
+    result = audit_gate(host_run(tmp_path, "YPH499"), CONFIG)
+    assert (result.ok, result.blockers, result.tags) == (True, [], [])
+    assert result.message == (
+        "verdict blocked:provision: G2 goes to the host stage (YPH499 has no "
+        "assembly set)"
+    )
+
+
+def test_gate_audit_still_blocks_a_host_question_beside_another_blocker(
+    tmp_path: Path,
+) -> None:
+    """Hamedirad 2018's shape: G2 on provision AND a G5 nobody evaluated."""
+    text = admissible_verdict(
+        citation_key="k",
+        gates=(
+            gate("G1"),
+            GateResult(
+                gate="G2", outcome="blocked", reason="SR8", blocked_kind="provision"
+            ),
+            gate("G3"),
+            gate("G4"),
+            GateResult(gate="G5", outcome="unmeasured", reason="no class"),
+        ),
+        g2=G2Record(
+            branch="assembly_set",
+            outcome="absent_provisionable",
+            hosts=(
+                G2Host(name="SR8", assembly_set=None, resolvable=False, readable=False),
+            ),
+        ),
+        g5=None,
+    ).model_dump_json()
+    run = write_verdict(tmp_path, text)
+    result = audit_gate(run, CONFIG)
+    assert result.blockers == ["G2 blocked:provision: SR8", "G5 unmeasured: no class"]
+    assert stages_module.host_can_follow_blocked_gate(run) is True
+    run.stages[StageName.host].status = StageStatus.blocked
+    assert stages_module.host_can_follow_blocked_gate(run) is False
+
+
+def test_the_host_stage_does_not_follow_a_gate_it_cannot_act_on(tmp_path: Path) -> None:
+    passing = write_verdict(
+        tmp_path / "a", admissible_verdict(citation_key="k").model_dump_json()
+    )
+    assert stages_module.host_can_follow_blocked_gate(passing) is False
+    no_verdict = make_run(str(tmp_path / "b"))
+    no_verdict.citation_key = "k"
+    assert stages_module.host_can_follow_blocked_gate(no_verdict) is False
+
+
+def test_the_host_prompt_lists_the_open_names_and_the_organisms_table(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    run = host_run(tmp_path / "wt", "YPH499", "W303")
+    text = stages_module.stage_named(StageName.host).prompt(run, CONFIG)
+    assert "`G2 blocked:provision: YPH499 has no assembly set; W303 has no" in text
+    assert "- `YPH499`\n- `W303`\n" in text
+    assert "- `S288C`: assembly set `sgd_S288C_R64-4-1_20230830`\n" in text
+    assert "- `W303`: no assembly set in the tier\n" in text
+    assert "- `4CAR1`: no assembly set in the tier, no public genome exists\n" in text
+    assert "MG1655" not in text
+    assert f"`{tmp_path}/torchcell-library/k`" in text
+
+
+def test_the_host_precondition_needs_a_verdict_and_a_branch_with_the_host_table(
+    tmp_path: Path,
+) -> None:
+    bare = make_run(str(tmp_path / "bare"))
+    bare.citation_key = "k"
+    first = stages_module.host_precondition(bare, CONFIG)
+    assert first.blockers == [
+        f"no verdict at {tmp_path}/bare/database/candidates/k.json: the gate stage "
+        "writes it"
+    ]
+    old = host_run(tmp_path / "old", "YPH499")
+    second = stages_module.host_precondition(old, CONFIG)
+    assert second.blockers == [
+        "the branch has no torchcell/candidates/host_table.py: it was cut before "
+        "the host stage; rebase it onto origin/main and retry"
+    ]
+    assert second.tags == [StatusTag.needs_owner_decision]
+    table = tmp_path / "old" / "torchcell" / "candidates" / "host_table.py"
+    table.parent.mkdir(parents=True)
+    table.write_text("")
+    assert stages_module.host_precondition(old, CONFIG).ok is True
+
+
+def test_check_host_passes_a_verdict_whose_g2_is_not_outstanding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = write_verdict(
+        tmp_path, admissible_verdict(citation_key="k").model_dump_json()
+    )
+    monkeypatch.setattr(host, "rehost", lambda *a, **k: pytest.fail("no rehost needed"))
+    result = stages_module.check_host(run)
+    assert (result.ok, result.message) == (True, "G2 pass: G2 pass")
+
+
+def test_check_host_re_evaluates_an_open_g2_and_commits_a_changed_verdict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The table learned the name since the verdict: the stage passes with no session."""
+    run = host_run(tmp_path, "CEN.PK2-1C")
+    passing = admissible_verdict(citation_key="k")
+    commits: list[tuple[list[str], str]] = []
+    monkeypatch.setattr(host, "rehost", lambda worktree, key: passing)
+    monkeypatch.setattr(
+        host,
+        "commit",
+        lambda worktree, paths, subject: commits.append((paths, subject)),
+    )
+    result = stages_module.check_host(run)
+    assert (result.ok, result.message) == (True, "G2 pass: G2 pass")
+    assert commits == [
+        (
+            ["database/candidates/k.json"],
+            "chore(hosts): G2 re-evaluated against the current host table",
+        )
+    ]
+
+
+def test_check_host_fails_with_the_g2_line_when_the_table_still_cannot_place_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = host_run(tmp_path, "YPH499")
+    unchanged = host.read_verdict(tmp_path, "k")
+    monkeypatch.setattr(host, "rehost", lambda worktree, key: unchanged)
+    monkeypatch.setattr(host, "commit", lambda *a, **k: pytest.fail("nothing changed"))
+    result = stages_module.check_host(run)
+    assert (result.ok, result.message) == (
+        False,
+        "G2 blocked:provision: YPH499 has no assembly set",
+    )
+
+
+def host_session(run: CandidateRun, *resolutions: StrainResolution) -> None:
+    record = run.stages[StageName.host]
+    record.session_id = "s9"
+    record.outcome = StageOutcome(
+        status="done", summary="s", host_resolutions=list(resolutions)
+    )
+
+
+def test_audit_host_writes_the_rows_and_passes_when_g2_clears(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    paper = tmp_path / "torchcell-library" / "k" / "paper.md"
+    paper.parent.mkdir(parents=True)
+    paper.write_text("Strain YPH499 (ura3-52) is congenic with S288C.\n")
+    run = host_run(tmp_path / "wt", "YPH499")
+    host_session(
+        run,
+        StrainResolution(
+            written_name="YPH499",
+            outcome="resolved_to_existing_set",
+            reference="S288C",
+            edits=["ura3-52"],
+            quotes=[
+                HostQuote(
+                    citation_key="k",
+                    file="paper.md",
+                    quote="Strain YPH499 (ura3-52) is congenic with S288C.",
+                )
+            ],
+        ),
+    )
+    passing = admissible_verdict(citation_key="k")
+
+    def rehost(worktree: Path, key: str, hosts: tuple[str, ...] = ()) -> object:
+        host.verdict_file(worktree, key).write_text(passing.model_dump_json())
+        return passing
+
+    monkeypatch.setattr(host, "rehost", rehost)
+    monkeypatch.setattr(host, "commit", lambda worktree, paths, subject: None)
+    result = stages_module.audit_host(run, CONFIG)
+    assert (result.ok, result.blockers, result.tags, result.ask_session) == (
+        True,
+        [],
+        [],
+        False,
+    )
+    assert result.message == (
+        "before: G2 blocked:provision: YPH499 has no assembly set\n"
+        "after:  G2 pass: G2 pass\n"
+        "YPH499: resolved_to_existing_set (S288C plus ura3-52; set "
+        "sgd_S288C_R64-4-1_20230830)"
+    )
+    row = tmp_path / "wt" / "database" / "host_tokens" / "scerevisiae" / "YPH499.json"
+    assert json.loads(row.read_text())["resolved_by"] == (
+        "onboarding host stage, session s9 (claude-sonnet-5-5)"
+    )
+    saved = host.HostStageRecord.model_validate_json(
+        stages_module.host_record_path("albert2018").read_text()
+    )
+    assert [a.name for a in saved.aliases()] == ["YPH499"]
+    assert stages_module.host_outcomes(["albert2018", "absent"]) == (
+        "host resolution: 1 candidates with a record\n"
+        "  strain resolved_to_existing_set: 1"
+    )
+
+
+def test_audit_host_sends_an_unverifiable_claim_back_once_and_blocks_on_what_is_left(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    (tmp_path / "torchcell-library" / "k").mkdir(parents=True)
+    (tmp_path / "torchcell-library" / "k" / "paper.md").write_text("no strain here\n")
+    run = host_run(tmp_path / "wt", "YPH499")
+    host_session(
+        run,
+        StrainResolution(
+            written_name="YPH499",
+            outcome="resolved_to_existing_set",
+            reference="S288C",
+            quotes=[
+                HostQuote(
+                    citation_key="k",
+                    file="paper.md",
+                    quote="YPH499 is congenic with S288C, as stated.",
+                )
+            ],
+            settling_source="Sikorski and Hieter 1989",
+        ),
+    )
+    still = host.read_verdict(tmp_path / "wt", "k")
+    monkeypatch.setattr(host, "rehost", lambda worktree, key, hosts=(): still)
+    monkeypatch.setattr(host, "commit", lambda worktree, paths, subject: None)
+    result = stages_module.audit_host(run, CONFIG)
+    assert (result.ok, result.ask_session) == (False, True)
+    assert result.blockers == [
+        "host YPH499: undetermined (a quote is not in k/paper.md: 'YPH499 is "
+        "congenic with S288C, as stated.'; no quote of the resolution is in the "
+        "mirror); what would settle it: Sikorski and Hieter 1989",
+        "G2 blocked:provision: YPH499 has no assembly set",
+    ]
+    assert result.tags == [StatusTag.needs_owner_decision, StatusTag.needs_genome]
+    assert "  problem: a quote is not in k/paper.md" in result.message
+    assert not (tmp_path / "wt" / "database" / "host_tokens").exists()
+
+
+def test_audit_host_without_an_outcome_adds_nothing(tmp_path: Path) -> None:
+    result = stages_module.audit_host(host_run(tmp_path, "YPH499"), CONFIG)
+    assert (result.ok, result.message) == (True, "no outcome to read resolutions from")
+
+
+def test_the_gate_prompt_hands_a_host_with_no_set_to_the_host_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    run = make_run()
+    run.citation_key = "albertGenetics2018"
+    text = stages_module.stage_named(StageName.gate).prompt(run, CONFIG)
+    assert "is G2 `blocked:provision` (a named host with no assembly set)" in text
+    assert "the host stage that follows reads the\n     cited source" in text

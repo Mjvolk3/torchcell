@@ -14,8 +14,9 @@
    - A strain whose parent the paper does not state (it gives only an
      identifier, a genotype, or a citation to another paper) is passed under its
      own identifier. Do not infer the parent from a genotype or from the cited
-     paper; the gate will block and the owner rules. Say in the blocker which
-     sentence gives the identifier and what the cited source is.
+     paper; the gate will block and the host stage that follows reads the cited
+     source. Say in `summary` which sentence gives the identifier and what the
+     cited source is.
    - A strain the tier holds no assembly for (`BL21` other than `BL21(DE3)`, `DH1`,
      `DH5alpha`, `DH10B`, `JM109`, `Nissle 1917`, `MDS42`, `EM42`, `DOT-T1E`) blocks
      the row until one is deposited; it is never replaced by a related strain that

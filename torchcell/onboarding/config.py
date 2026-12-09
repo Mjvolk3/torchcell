@@ -33,6 +33,7 @@ SCHEMA_GROUNDING_MODEL = "claude-fable-5-2"
 # SCHEMA_GROUNDING_MODEL.
 DEFAULT_MODELS: dict[StageName, str] = {
     StageName.gate: "claude-sonnet-5-5",
+    StageName.host: "claude-sonnet-5-5",
     StageName.raw: "claude-sonnet-5-5",
     StageName.loader: "claude-fable-5-2",
     StageName.schema: SCHEMA_GROUNDING_MODEL,
@@ -44,6 +45,7 @@ DEFAULT_MODELS: dict[StageName, str] = {
 }
 DEFAULT_MAX_TURNS: dict[StageName, int] = {
     StageName.gate: 80,
+    StageName.host: 60,
     StageName.raw: 80,
     StageName.loader: 300,
     StageName.schema: 80,
@@ -55,8 +57,8 @@ DEFAULT_MAX_TURNS: dict[StageName, int] = {
 }
 
 
-# Coding stages run lean; gate and raw keep the full session because they need
-# web search to locate public data.
+# Coding stages run lean; gate, host and raw keep the full session because they
+# need web search to locate public data and the source a strain's paper cites.
 DEFAULT_LEAN_STAGES: tuple[StageName, ...] = (
     StageName.loader,
     StageName.schema,

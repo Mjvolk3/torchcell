@@ -65,7 +65,12 @@ tagged `no-per-record-data` names every lead it lists by id (`EV1`, ...) in a
 blocker, with why that lead holds no per-record values.
 
 Return `done` when the verdict is committed and its outcome is admissible or
-admissible with gaps. Return `blocked` when the verdict is refused or blocked,
+admissible with gaps. Return `done` as well when the only gate that is not `pass`
+or `gap` is G2 `blocked:provision` (a named host with no assembly set), with or
+without an unmeasured G3: the host stage that follows resolves the strain name or
+looks its genome up, so name each such host in `summary` with the sentence that
+introduces it, and do not hand it to the owner. Return `blocked` when the verdict
+is refused or blocked for any other reason,
 with one `blockers` entry and one tag for EVERY gate that fails and every file
 that is missing, not only the first. In `summary`, state the record count you
 expect and the phenotype class; fill `records_released` whenever the files let

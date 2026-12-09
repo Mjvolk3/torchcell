@@ -22,3 +22,24 @@ branch reworked after its pull request was opened (an owner ruling, a send-back)
 pushed before the stage passes; the pr prompt says to push with
 `--force-with-lease` only when the branch was rebased, and to update an existing pull
 request rather than open a second one.
+
+## 2026.12.08 - The host stage
+
+A tenth model stage, `host`, sits between `gate` and `raw`. It runs when the verdict's host gate (G2) does not pass and ends the wait for a person in the cases code and a reading session can settle. The logic is in [[torchcell.onboarding.host]].
+
+| Step of `run_stage` | Function | What it does |
+|---|---|---|
+| precondition | `host_precondition` | blocks when there is no verdict or the branch predates the stage |
+| check first | `check_host` | passes when G2 is not outstanding; otherwise re-evaluates G2 by code (`candidates rehost`) against the branch's current host table, commits a changed verdict, and passes if that cleared it. No session is spent on a name the table has learned since the verdict. |
+| session | `prompts/host.md` | returns one `StrainResolution` per open name: reference, edits, quotes |
+| audit | `audit_host` | verifies each resolution, looks up and deposits genomes, writes rows, re-evaluates G2; one blocker per thing left open; an unverifiable claim goes back to the session once |
+| check | `check_host` | passes when G2 passes |
+
+The session returns `done` whatever the outcomes are. The audit's blockers are what block the stage, with `needs-owner-decision` (undetermined, several annotated assemblies), `needs-annotation` (FASTA only) or `needs-genome` (no assembly, or a deposited set no genome class reads).
+
+How a candidate reaches the stage:
+
+- `audit_gate` no longer blocks a verdict whose only open gates are G2 `blocked:provision` and an unmeasured G3 (`host.deferrable`). The gate prompt tells the session to return `done` for that shape. The gate passes and `host` is next.
+- A gate that ends blocked on several things still has `host` run once in the same pass (`orchestrator.advance`, `host_can_follow_blocked_gate`), when the verdict's G2 is `absent_provisionable` or `absent_unnamed`. The candidate stops at the gate; the tracking issue then ends with what the host stage left open.
+
+`host_outcomes` gives the `report` command its host section: counts of strain outcomes and genome outcomes over the saved stage records (`$DATA_ROOT/torchcell-onboarding/<slug>/host_resolution.json`).

@@ -20,7 +20,7 @@ import sys
 import textwrap
 import time
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -29,6 +29,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from torchcell.candidates.verdict import BlockedKind, CandidateVerdict, GateResult
 from torchcell.literature.capture import capture_by_doi
 from torchcell.literature.zotero import ZoteroLibrary
+from torchcell.onboarding import host
 from torchcell.onboarding.config import PipelineConfig
 from torchcell.onboarding.evidence import (
     lead_blockers,
@@ -66,11 +67,13 @@ from torchcell.onboarding.state import (
     Candidate,
     CandidateRun,
     StageName,
+    StageStatus,
     StatusTag,
     now,
     run_dir,
 )
 from torchcell.onboarding.supplements import check_supplements, key_dir_for_doi
+from torchcell.sequence.genome.lookup import ORGANISMS
 
 PROMPTS = Path(__file__).parent / "prompts"
 REPO = Path(__file__).parents[2]
@@ -199,6 +202,7 @@ class Stage(BaseModel):
             "scratch_dir": str(scratch_dir(c.slug)),
             "open_schema_changes": textwrap.indent(open_schema or "none", "   "),
             **organism_fields(c.organism),
+            **(host_fields(run) if self.name is StageName.host else {}),
         }
         text = pinned(PROMPTS / "candidate.md") + "\n"
         text += pinned(PROMPTS / f"{self.name}.md")
@@ -643,8 +647,10 @@ def audit_gate(run: CandidateRun, config: PipelineConfig) -> CheckResult:
     blocks the stage even when the session returned ``done``. Without a verdict there
     is nothing to add: ``check_gate`` refuses a ``done`` that wrote none.
 
-    One case is not a block: a verdict whose only open gate is an unmeasured G3.
-    The inventory reads the mirror, and a release that lives in a public deposit
+    Two cases are not a block. A verdict whose G2 is open only because a named host
+    has no assembly set: the host stage, which comes next, resolves the name or looks
+    the genome up, and blocks there with what is left. And a verdict whose G3 is
+    unmeasured. The inventory reads the mirror, and a release that lives in a public deposit
     (GEO, PRIDE, a repository) reaches the mirror in the raw stage, which comes
     next and re-runs the gate. Blocking here would stop the very stage that makes
     G3 measurable (Jakobson 2025 and Deutschbauer 2005, campaign of 2026-12-06).
@@ -654,13 +660,18 @@ def audit_gate(run: CandidateRun, config: PipelineConfig) -> CheckResult:
         return CheckResult(ok=True, message=f"no verdict at {path}")
     verdict = CandidateVerdict.model_validate_json(path.read_text())
     outstanding = verdict.outstanding
-    if outstanding and all(
-        g.gate == "G3" and g.outcome == "unmeasured" for g in outstanding
-    ):
+    later = {"G3": "G3 waits on the raw stage", "G2": "G2 goes to the host stage"}
+    waits = [
+        g
+        for g in outstanding
+        if (g.gate == "G3" and g.outcome == "unmeasured")
+        or (g.gate == "G2" and host.deferrable(verdict))
+    ]
+    if outstanding and len(waits) == len(outstanding):
         return CheckResult(
             ok=True,
-            message=f"verdict {verdict.outcome}: G3 waits on the raw stage "
-            f"({outstanding[0].reason})",
+            message=f"verdict {verdict.outcome}: "
+            + "; ".join(f"{later[g.gate]} ({g.reason})" for g in waits),
         )
     lines = []
     for g in outstanding:
@@ -672,6 +683,189 @@ def audit_gate(run: CandidateRun, config: PipelineConfig) -> CheckResult:
         blockers=lines,
         tags=list(dict.fromkeys(gate_tag(g) for g in outstanding)),
     )
+
+
+# --------------------------------------------------------------------------- #
+# The host stage: a strain name the host gate cannot place is resolved, and a
+# reference with no genome in the tier is looked up by name, before anything blocks
+# --------------------------------------------------------------------------- #
+HOST_RECORD_FILENAME = "host_resolution.json"
+HOST_TABLE_RELPATH = "torchcell/candidates/host_table.py"
+
+
+def host_record_path(slug: str) -> Path:
+    """Where a candidate's host stage record is copied (runtime state, for reports)."""
+    return run_dir(slug) / HOST_RECORD_FILENAME
+
+
+def host_fields(run: CandidateRun) -> dict[str, str]:
+    """What the host prompt says about this candidate: the open names and the table."""
+    worktree = Path(run.worktree)
+    verdict = host.read_verdict(worktree, str(run.citation_key))
+    label = ORGANISMS[run.candidate.organism].label
+    open_hosts = host.unresolved_hosts(verdict)
+    names = "\n".join(f"- `{h.name}`" for h in open_hosts) or (
+        "- (the gate was given no host it could not place: find the host strains "
+        "the paper names, as the gate's host rules define a host)"
+    )
+    lines = []
+    for token in host.worktree_tokens(worktree):
+        if token.organism != label:
+            continue
+        if token.reference is not None:
+            lines.append(f"- `{token.name}`: already resolved to `{token.reference}`")
+        elif token.assembly_set is None:
+            public = "" if token.public_assembly else ", no public genome exists"
+            lines.append(f"- `{token.name}`: no assembly set in the tier{public}")
+        else:
+            lines.append(f"- `{token.name}`: assembly set `{token.assembly_set}`")
+    return {
+        "host_g2": host.g2_line(verdict),
+        "host_names": names,
+        "host_references": "\n".join(lines),
+    }
+
+
+def host_precondition(run: CandidateRun, config: PipelineConfig) -> CheckResult:
+    """The stage needs the gate's verdict and a branch that holds the host table."""
+    path = verdict_path(run)
+    if not path.exists():
+        return CheckResult(
+            ok=False,
+            message=f"no verdict at {path}",
+            blockers=[f"no verdict at {path}: the gate stage writes it"],
+            tags=[StatusTag.needs_owner_decision],
+        )
+    if not (Path(run.worktree) / HOST_TABLE_RELPATH).exists():
+        return CheckResult(
+            ok=False,
+            message="the branch predates the host stage",
+            blockers=[
+                f"the branch has no {HOST_TABLE_RELPATH}: it was cut before the host "
+                "stage; rebase it onto origin/main and retry"
+            ],
+            tags=[StatusTag.needs_owner_decision],
+        )
+    return CheckResult(ok=True, message="verdict and host table present")
+
+
+def check_host(run: CandidateRun) -> CheckResult:
+    """The verdict's host gate (G2) is not outstanding.
+
+    Run first, before any session: a G2 that is outstanding is re-evaluated by code
+    against the branch's current host table (``candidates rehost``), because a name
+    the table has learned since the verdict was written resolves with no session at
+    all. A verdict the re-evaluation changes is committed.
+    """
+    worktree, key = Path(run.worktree), str(run.citation_key)
+    verdict = host.read_verdict(worktree, key)
+    if verdict.gate("G2").outcome not in ("fail", "blocked"):
+        return CheckResult(ok=True, message=host.g2_line(verdict))
+    after = host.rehost(worktree, key)
+    if after.gate("G2") != verdict.gate("G2"):
+        host.commit(
+            worktree,
+            [f"{host.VERDICTS_RELPATH}/{key}.json"],
+            "chore(hosts): G2 re-evaluated against the current host table",
+        )
+    return CheckResult(
+        ok=after.gate("G2").outcome not in ("fail", "blocked"),
+        message=host.g2_line(after),
+    )
+
+
+def host_summary(record: host.HostStageRecord) -> str:
+    """One line per host of a stage record: the name, what it resolved to, the genome."""
+    lines = [f"before: {record.g2_before}", f"after:  {record.g2_after}"]
+    for h in record.hosts:
+        line = f"{h.written_name}: {h.outcome}"
+        if h.reference is not None:
+            edits = f" plus {', '.join(h.edits)}" if h.edits else ""
+            line += f" ({h.reference}{edits}; set {h.assembly_set or 'none'})"
+        if h.genome is not None:
+            line += f"; genome {h.genome.outcome}"
+        lines.append(line)
+        lines += [f"  problem: {p}" for p in h.problems]
+    return "\n".join(lines)
+
+
+def audit_host(run: CandidateRun, config: PipelineConfig) -> CheckResult:
+    """Carry out the session's strain resolutions in code, then say what is left.
+
+    :func:`torchcell.onboarding.host.resolve` verifies each resolution against the
+    mirror, looks up and deposits the genomes the verified ones need, writes the rows
+    and re-evaluates G2. Whatever is still open is one blocker each for the owner. A
+    resolution code could not verify (a quote that is not in its file, a reference no
+    quote names) goes back to the session once, with the problems, before it stands
+    as ``undetermined``.
+    """
+    stage = run.stages[StageName.host]
+    if stage.outcome is None:
+        return CheckResult(ok=True, message="no outcome to read resolutions from")
+    slug = run.candidate.slug
+    record = host.resolve(
+        run,
+        stage.outcome.host_resolutions,
+        organism=ORGANISMS[run.candidate.organism],
+        library_root=mirror_root(),
+        data_root=os.environ["DATA_ROOT"],
+        staging_root=scratch_dir(slug) / "genomes",
+        today=date.today().isoformat(),
+        session_id=stage.session_id or "",
+        model=config.model_for(StageName.host),
+    )
+    path = host_record_path(slug)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(record.model_dump_json(indent=2) + "\n")
+    after = host.read_verdict(Path(run.worktree), str(run.citation_key))
+    left = host.blockers(record, after)
+    return CheckResult(
+        ok=not left,
+        message=host_summary(record),
+        blockers=[line for line, _ in left],
+        tags=list(dict.fromkeys(tag for _, tag in left)),
+        ask_session=any(h.problems for h in record.hosts),
+    )
+
+
+def host_outcomes(slugs: list[str]) -> str:
+    """Counts over every saved host stage record: strain outcomes, genome outcomes.
+
+    The ``report`` command's host section. A candidate whose host stage never ran a
+    session (G2 passed, or the table already resolved it) has no record and is not
+    counted.
+    """
+    strains: dict[str, int] = {}
+    genomes: dict[str, int] = {}
+    records = 0
+    for slug in slugs:
+        path = host_record_path(slug)
+        if not path.exists():
+            continue
+        records += 1
+        for h in host.HostStageRecord.model_validate_json(path.read_text()).hosts:
+            strains[h.outcome] = strains.get(h.outcome, 0) + 1
+            if h.genome is not None:
+                genomes[h.genome.outcome] = genomes.get(h.genome.outcome, 0) + 1
+    lines = [f"host resolution: {records} candidates with a record"]
+    lines += [f"  strain {name}: {n}" for name, n in sorted(strains.items())]
+    lines += [f"  genome {name}: {n}" for name, n in sorted(genomes.items())]
+    return "\n".join(lines)
+
+
+def host_can_follow_blocked_gate(run: CandidateRun) -> bool:
+    """Whether the host stage should run although the gate stage ended blocked.
+
+    A gate blocked on several things at once still has its host question answered in
+    the same pass, so the owner is handed what is truly left: the stage runs when it
+    has not run yet and the committed verdict's G2 is one it can act on.
+    """
+    if run.stages[StageName.host].status is not StageStatus.pending:
+        return False
+    path = verdict_path(run)
+    if run.citation_key is None or not path.exists():
+        return False
+    return host.actionable(CandidateVerdict.model_validate_json(path.read_text()))
 
 
 def audit_gate_leads(run: CandidateRun, config: PipelineConfig) -> CheckResult:
@@ -1334,6 +1528,15 @@ STAGES: tuple[Stage, ...] = (
         check_blocked=True,
         audit=audit_gate_leads,
     ),
+    Stage(
+        name=StageName.host,
+        kind="model",
+        max_turns=60,
+        check=check_host,
+        check_first=True,
+        precondition=host_precondition,
+        audit=audit_host,
+    ),
     Stage(name=StageName.raw, kind="model", max_turns=80, check=check_raw),
     Stage(
         name=StageName.loader, kind="model", max_turns=300, check=check_loader_estimated
@@ -1367,3 +1570,8 @@ STAGES: tuple[Stage, ...] = (
         name=StageName.ci, kind="model", max_turns=150, check=check_ci, check_first=True
     ),
 )
+
+
+def stage_named(name: StageName) -> Stage:
+    """The stage of that name."""
+    return next(s for s in STAGES if s.name is name)

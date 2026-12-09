@@ -12,6 +12,7 @@ Run from the repo root (or a worktree with ``PYTHONPATH`` set to it)::
     python -m torchcell.candidates gate --citation-key K --phenotype-class C --write
     python -m torchcell.candidates gate --row R --decomposition audit.json --write
     python -m torchcell.candidates inventory --citation-key K  # G3 off the mirrors
+    python -m torchcell.candidates rehost --citation-key K --write  # G2 alone, again
     python -m torchcell.candidates overlap --citation-key K --released r.csv \
         --store $DATA_ROOT/data/torchcell/<slug> --sample-path ... --key-path ... \
         --value-path ...                                       # G4-value, read-only

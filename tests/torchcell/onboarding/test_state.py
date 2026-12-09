@@ -245,3 +245,63 @@ def test_a_reocr_request_names_a_page_from_one() -> None:
     blocked = outcome.with_blockers(["b"], [])
     assert blocked.reocr_requests == outcome.reocr_requests
     assert StatusTag("needs-reocr") is StatusTag.needs_reocr
+
+
+def test_the_host_stage_sits_between_the_gate_and_the_raw_stage() -> None:
+    names = list(StageName)
+    assert names[names.index(StageName.gate) + 1] is StageName.host
+    assert names[names.index(StageName.host) + 1] is StageName.raw
+
+
+def test_a_gate_blocked_record_from_before_the_host_stage_gains_it_pending() -> None:
+    """The 55 rows that stopped at the gate: host resolution is still owed to them."""
+    blocked = make_run()
+    blocked.stages[StageName.mirror].status = StageStatus.passed
+    blocked.stages[StageName.gate].status = StageStatus.blocked
+    old = blocked.model_dump(mode="json")
+    del old["stages"]["host"]
+    run = CandidateRun.model_validate(old)
+    assert run.stages[StageName.host].status is StageStatus.pending
+    assert run.next_stage() is StageName.gate
+    past = make_run()
+    for name in (StageName.mirror, StageName.gate, StageName.raw):
+        past.stages[name].status = StageStatus.passed
+    old = past.model_dump(mode="json")
+    del old["stages"]["host"]
+    assert (
+        CandidateRun.model_validate(old).stages[StageName.host].status
+        is StageStatus.passed
+    )
+
+
+def test_a_stage_outcome_carries_the_host_sessions_resolutions() -> None:
+    outcome = StageOutcome.model_validate(
+        {
+            "status": "done",
+            "summary": "s",
+            "host_resolutions": [
+                {
+                    "written_name": "YPH499",
+                    "outcome": "resolved_to_existing_set",
+                    "reference": "S288C",
+                    "edits": ["ura3-52"],
+                    "quotes": [{"citation_key": "k", "file": "paper.md", "quote": "q"}],
+                },
+                {"written_name": "DBY7286", "outcome": "undetermined"},
+            ],
+        }
+    )
+    first, second = outcome.host_resolutions
+    assert (first.reference, first.same_strain, first.quotes[0].location) == (
+        "S288C",
+        False,
+        "",
+    )
+    assert (second.reference, second.edits, second.settling_source) == (None, [], "")
+    schema = StageOutcome.model_json_schema()
+    assert schema["$defs"]["StrainResolution"]["properties"]["outcome"]["enum"] == [
+        "resolved_to_existing_set",
+        "resolved_needs_genome",
+        "undetermined",
+    ]
+    assert StageOutcome(status="done", summary="s").host_resolutions == []

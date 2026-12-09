@@ -78,3 +78,7 @@
 !mirror_article_slot_audit.json
 !mirror_article_slot_audit.csv
 !lee2014_article_slot_repair.json
+# The host stage's end-to-end proof (2026-12-08, host_stage_proof.py): what the stage did
+# for seven gate-blocked rows, with the model sessions' cost. Reproducible only by
+# spending those sessions again and only while the rows are still blocked, so it is tracked.
+!host_stage_proof.json

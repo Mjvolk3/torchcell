@@ -52,3 +52,7 @@ A claim that fails any check is `undetermined` with one problem per defect, what
 ### Where derived annotations plug in
 
 A `fasta_only` lookup stops with `needs-annotation`. When the tier already holds the sequence of one of the FASTA-only assemblies (recognized by its manifest's `source_url` and strain), `GenomeResolution.sequence_sets` names the set and the blocker line says so. That is the handoff to the derived-annotation work, which deposits such sets with a lifted GFF marked as not released by the source. This stage does not decide whether a derived annotation satisfies the host gate; it names the set and stops.
+
+### Run on real rows
+
+The stage was run on seven gate-blocked rows on 2026-12-08, in throwaway worktrees: [[experiments.database.scripts.host_stage_proof]]. Four rows needed no session, three sessions cost 0.9192 USD, and no row reached `resolved_to_existing_set` through a session's quote, because each paper states its strain's background only by citing a paper the mirror does not hold.

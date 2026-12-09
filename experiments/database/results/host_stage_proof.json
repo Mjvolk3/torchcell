@@ -1,0 +1,434 @@
+{
+  "pipeline_dirty": false,
+  "run_on": "2026-12-08",
+  "state_root": "/scratch/projects/torchcell-scratch/torchcell-onboarding-host-proof",
+  "account": "MJVOLK",
+  "total_cost_usd": 0.9192,
+  "rows": [
+    {
+      "slug": "lian2017",
+      "pipeline_commit": "2e102e1c4306ed99889a97fca1a58963c21f8bff",
+      "row_name": "Lian 2017 (CRISPR-AID, beta-carotene)",
+      "citation_key": "lianCombinatorialMetabolicEngineering2017",
+      "gate_stage_status": "blocked",
+      "g2_before": "G2 blocked:provision: assembly_set (composed: hosts named by the paper): CEN.PK2-1C: no tier set",
+      "g2_after": "G2 pass: assembly_set: CEN.PK -> scerevisiae_CENPK113-7D_ASM257140v2 resolves and reads",
+      "verdict_before": "blocked:provision",
+      "verdict_after": "pending",
+      "unresolved_before": [
+        "CEN.PK2-1C"
+      ],
+      "unresolved_after": [],
+      "host_stage_status": "passed",
+      "check_message": "G2 pass: assembly_set: CEN.PK -> scerevisiae_CENPK113-7D_ASM257140v2 resolves and reads",
+      "blockers": [],
+      "sessions": 0,
+      "turns": 0,
+      "cost_usd": 0.0,
+      "models": [],
+      "record": null,
+      "commits": [
+        "chore(hosts): G2 re-evaluated against the current host table",
+        "test(onboarding): a proof driver runs the host stage on gate-blocked rows in throwaway worktrees",
+        "fix(onboarding): a quote names a strain only as a whole name; commit every re-evaluated verdict"
+      ]
+    },
+    {
+      "slug": "jones2015",
+      "pipeline_commit": "2e102e1c4306ed99889a97fca1a58963c21f8bff",
+      "row_name": "Jones 2015 ePathOptimize",
+      "citation_key": "jonesEPathOptimizeCombinatorialApproach2015",
+      "gate_stage_status": "blocked",
+      "g2_before": "G2 blocked:provision: assembly_set: BL21star(DE3) has no assembly set (genomes-tier deposit PR first)",
+      "g2_after": "G2 pass: assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves and reads; the source writes 'BL21star(DE3)', which is that reference plus the edits the loader states",
+      "verdict_before": "blocked:provision",
+      "verdict_after": "admissible_with_gaps",
+      "unresolved_before": [
+        "BL21star(DE3)"
+      ],
+      "unresolved_after": [],
+      "host_stage_status": "passed",
+      "check_message": "G2 pass: assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves and reads; the source writes 'BL21star(DE3)', which is that reference plus the edits the loader states",
+      "blockers": [],
+      "sessions": 0,
+      "turns": 0,
+      "cost_usd": 0.0,
+      "models": [],
+      "record": null,
+      "commits": [
+        "chore(hosts): G2 re-evaluated against the current host table",
+        "chore(proof): jones2015 verdict as its branch holds it",
+        "test(onboarding): a proof driver runs the host stage on gate-blocked rows in throwaway worktrees"
+      ]
+    },
+    {
+      "slug": "cubillos2013",
+      "row_name": "Cubillos 2013 (F12 recombinant panel construction)",
+      "citation_key": "cubillosHighResolutionMappingComplex2013",
+      "gate_stage_status": "blocked",
+      "g2_before": "G2 fail: haplotype_mosaic: 4 parent(s) named (YPS128, DBVPG6044, DBVPG6765, Y12); a mosaic needs exactly two",
+      "g2_after": "G2 fail: haplotype_mosaic: 4 parent(s) named (YPS128, DBVPG6044, DBVPG6765, Y12); a mosaic needs exactly two",
+      "verdict_before": "refused",
+      "verdict_after": "refused",
+      "unresolved_before": [
+        "DBVPG6765",
+        "Y12"
+      ],
+      "unresolved_after": [],
+      "host_stage_status": "blocked",
+      "check_message": "G2 fail: haplotype_mosaic: 4 parent(s) named (YPS128, DBVPG6044, DBVPG6765, Y12); a mosaic needs exactly two",
+      "blockers": [
+        "G2 fail: haplotype_mosaic: 4 parent(s) named (YPS128, DBVPG6044, DBVPG6765, Y12); a mosaic needs exactly two"
+      ],
+      "sessions": 0,
+      "turns": 0,
+      "cost_usd": 0.0,
+      "models": [],
+      "record": null,
+      "commits": [
+        "chore(hosts): G2 re-evaluated against the current host table",
+        "chore(proof): cubillos2013 verdict as its branch holds it",
+        "fix(onboarding): a quote names a strain only as a whole name; commit every re-evaluated verdict"
+      ],
+      "pipeline_commit": "5cf6200511c29c5f7c0a4ed1cb057547387f75b1"
+    },
+    {
+      "slug": "skelly2013",
+      "row_name": "Skelly 2013 (expression variation across isolates)",
+      "citation_key": "skellyIntegrativePhenomicsReveals2013",
+      "gate_stage_status": "blocked",
+      "g2_before": "G2 blocked:provision: assembly_set: YPS606 has no assembly set (genomes-tier deposit PR first)",
+      "g2_after": "G2 blocked:provision: assembly_set: YPS606 has no assembly set (genomes-tier deposit PR first)",
+      "verdict_before": "blocked:provision",
+      "verdict_after": "blocked:provision",
+      "unresolved_before": [
+        "YPS606"
+      ],
+      "unresolved_after": [
+        "YPS606"
+      ],
+      "host_stage_status": "blocked",
+      "check_message": "host YPS606: FASTA only, no public gene annotation (YPS606: fasta_only (GCA_022695695.1 ASM2269569v1 (Chromosome, University of California, Irvine); GCA_019394915.1 ASM1939491v1 (Contig, The University of Hong Kong))); the annotation has to be developed before a loader; the tier holds the sequence as scerevisiae_YPS606_ASM2269569v1, where any annotation is derived and not the source's; G2 blocked:provision: assembly_set: YPS606 has no assembly set (genomes-tier deposit PR first)",
+      "blockers": [
+        "host YPS606: FASTA only, no public gene annotation (YPS606: fasta_only (GCA_022695695.1 ASM2269569v1 (Chromosome, University of California, Irvine); GCA_019394915.1 ASM1939491v1 (Contig, The University of Hong Kong))); the annotation has to be developed before a loader; the tier holds the sequence as scerevisiae_YPS606_ASM2269569v1, where any annotation is derived and not the source's",
+        "G2 blocked:provision: assembly_set: YPS606 has no assembly set (genomes-tier deposit PR first)"
+      ],
+      "sessions": 1,
+      "turns": 8,
+      "cost_usd": 0.3955,
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "record": {
+        "citation_key": "skellyIntegrativePhenomicsReveals2013",
+        "row_name": "Skelly 2013 (expression variation across isolates)",
+        "organism": "S. cerevisiae",
+        "resolved_on": "2026-12-08",
+        "session_id": "537b7a62-8543-4cda-83f2-7ce8051c6c4f",
+        "model": "claude-sonnet-5-5",
+        "g2_before": "G2 blocked:provision: assembly_set: YPS606 has no assembly set (genomes-tier deposit PR first)",
+        "g2_after": "G2 blocked:provision: assembly_set: YPS606 has no assembly set (genomes-tier deposit PR first)",
+        "hosts": [
+          {
+            "written_name": "YPS606",
+            "citation_key": "skellyIntegrativePhenomicsReveals2013",
+            "outcome": "resolved_needs_genome",
+            "reference": "YPS606",
+            "same_strain": true,
+            "edits": [],
+            "evidence": [
+              {
+                "value": "YPS606",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "skellyIntegrativePhenomicsReveals2013",
+                  "sha256": "40e79d482aa0e93f93549835699667c3b0a56bd0d24dc8fb3ab80f65a7b00bd7",
+                  "method": null,
+                  "page": "Fig. 5 caption",
+                  "retrieved": null
+                },
+                "quote": "gene expression levels for MUC1 are shown for all 22 strains, with YPS606 highlighted in blue",
+                "note": null
+              },
+              {
+                "value": "YPS606",
+                "provenance": {
+                  "source_uri": "paper.md",
+                  "citation_key": "skellyIntegrativePhenomicsReveals2013",
+                  "sha256": "40e79d482aa0e93f93549835699667c3b0a56bd0d24dc8fb3ab80f65a7b00bd7",
+                  "method": null,
+                  "page": "Results, first paragraph (line 39)",
+                  "retrieved": null
+                },
+                "quote": "in isolates of S. cerevisiae sampled from six continents and a wide variety of microenvironments",
+                "note": null
+              }
+            ],
+            "assembly_set": null,
+            "genome": {
+              "reference": "YPS606",
+              "outcome": "fasta_only",
+              "assembly_set": null,
+              "lookup": {
+                "strain": "YPS606",
+                "organism": "Saccharomyces cerevisiae",
+                "outcome": "fasta_only",
+                "candidates": [
+                  {
+                    "origin": "ncbi",
+                    "strain": "YPS606",
+                    "fasta": true,
+                    "gff": false,
+                    "gff_genes": 0,
+                    "accession": "GCA_022695695.1",
+                    "assembly_name": "ASM2269569v1",
+                    "level": "Chromosome",
+                    "release_date": "2022-03-24",
+                    "submitter": "University of California, Irvine",
+                    "site": null,
+                    "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/022/695/695/GCA_022695695.1_ASM2269569v1"
+                  },
+                  {
+                    "origin": "ncbi",
+                    "strain": "YPS606",
+                    "fasta": true,
+                    "gff": false,
+                    "gff_genes": 0,
+                    "accession": "GCA_019394915.1",
+                    "assembly_name": "ASM1939491v1",
+                    "level": "Contig",
+                    "release_date": "2021-07-29",
+                    "submitter": "The University of Hong Kong",
+                    "site": null,
+                    "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/019/394/915/GCA_019394915.1_ASM1939491v1"
+                  }
+                ],
+                "chosen": null,
+                "other_strains": [
+                  "GCA_902192325.1"
+                ],
+                "queries": [
+                  "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/4932/dataset_report?filters.search_text=YPS606&page_size=200",
+                  "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/022/695/695/GCA_022695695.1_ASM2269569v1/md5checksums.txt",
+                  "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/019/394/915/GCA_019394915.1_ASM1939491v1/md5checksums.txt"
+                ],
+                "looked_up_on": "2026-12-08"
+              },
+              "readback": null,
+              "source_row": null,
+              "sequence_sets": [
+                "scerevisiae_YPS606_ASM2269569v1"
+              ]
+            },
+            "settling_source": "",
+            "problems": [],
+            "token_row": null
+          }
+        ]
+      },
+      "commits": [
+        "feat(hosts): host resolution for Skelly 2013 (expression variation across isolates)",
+        "chore(proof): skelly2013 verdict as its branch holds it",
+        "fix(onboarding): a quote names a strain only as a whole name; commit every re-evaluated verdict"
+      ],
+      "pipeline_commit": "5cf6200511c29c5f7c0a4ed1cb057547387f75b1"
+    },
+    {
+      "slug": "jackson2023",
+      "row_name": "Jackson 2023 (wild-type scRNA-seq time course for RNA kinetics)",
+      "citation_key": "jacksonSimultaneousEstimationGene2023",
+      "gate_stage_status": "blocked",
+      "g2_before": "G2 fail: assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+      "g2_after": "G2 blocked:provision: assembly_set: FY4 has no assembly set (genomes-tier deposit PR first); FY5 has no assembly set (genomes-tier deposit PR first)",
+      "verdict_before": "refused",
+      "verdict_after": "blocked:provision",
+      "unresolved_before": [],
+      "unresolved_after": [
+        "FY4",
+        "FY5"
+      ],
+      "host_stage_status": "blocked",
+      "check_message": "host FY4: undetermined (no source read states its background); what would settle it: Winston F, Dollard C, Ricupero-Hovasse SL (1995) Construction of a set of convenient Saccharomyces cerevisiae strains that are isogenic to S288C. Yeast 11:53-55, doi 10.1002/yea.320110107. The title states isogeny to S288C (I know this from memory, not from the mirror). A person should add the paper to the mirror.; host FY5: undetermined (no source read states its background); what would settle it: Winston F, Dollard C, Ricupero-Hovasse SL (1995) Yeast 11:53-55, doi 10.1002/yea.320110107. Add it to the mirror.; G2 blocked:provision: assembly_set: FY4 has no assembly set (genomes-tier deposit PR first); FY5 has no assembly set (genomes-tier deposit PR first)",
+      "blockers": [
+        "host FY4: undetermined (no source read states its background); what would settle it: Winston F, Dollard C, Ricupero-Hovasse SL (1995) Construction of a set of convenient Saccharomyces cerevisiae strains that are isogenic to S288C. Yeast 11:53-55, doi 10.1002/yea.320110107. The title states isogeny to S288C (I know this from memory, not from the mirror). A person should add the paper to the mirror.",
+        "host FY5: undetermined (no source read states its background); what would settle it: Winston F, Dollard C, Ricupero-Hovasse SL (1995) Yeast 11:53-55, doi 10.1002/yea.320110107. Add it to the mirror.",
+        "G2 blocked:provision: assembly_set: FY4 has no assembly set (genomes-tier deposit PR first); FY5 has no assembly set (genomes-tier deposit PR first)"
+      ],
+      "sessions": 1,
+      "turns": 5,
+      "cost_usd": 0.2647,
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "record": {
+        "citation_key": "jacksonSimultaneousEstimationGene2023",
+        "row_name": "Jackson 2023 (wild-type scRNA-seq time course for RNA kinetics)",
+        "organism": "S. cerevisiae",
+        "resolved_on": "2026-12-08",
+        "session_id": "89c84cc6-1d88-43df-bd0d-803ca62faf3b",
+        "model": "claude-sonnet-5-5",
+        "g2_before": "G2 fail: assembly_set: the row names 0 host(s) (none); refused like Excluded.rule='no-sequence'",
+        "g2_after": "G2 blocked:provision: assembly_set: FY4 has no assembly set (genomes-tier deposit PR first); FY5 has no assembly set (genomes-tier deposit PR first)",
+        "hosts": [
+          {
+            "written_name": "FY4",
+            "citation_key": "jacksonSimultaneousEstimationGene2023",
+            "outcome": "undetermined",
+            "reference": null,
+            "same_strain": false,
+            "edits": [],
+            "evidence": [],
+            "assembly_set": null,
+            "genome": null,
+            "settling_source": "Winston F, Dollard C, Ricupero-Hovasse SL (1995) Construction of a set of convenient Saccharomyces cerevisiae strains that are isogenic to S288C. Yeast 11:53-55, doi 10.1002/yea.320110107. The title states isogeny to S288C (I know this from memory, not from the mirror). A person should add the paper to the mirror.",
+            "problems": [],
+            "token_row": null
+          },
+          {
+            "written_name": "FY5",
+            "citation_key": "jacksonSimultaneousEstimationGene2023",
+            "outcome": "undetermined",
+            "reference": null,
+            "same_strain": false,
+            "edits": [],
+            "evidence": [],
+            "assembly_set": null,
+            "genome": null,
+            "settling_source": "Winston F, Dollard C, Ricupero-Hovasse SL (1995) Yeast 11:53-55, doi 10.1002/yea.320110107. Add it to the mirror.",
+            "problems": [],
+            "token_row": null
+          }
+        ]
+      },
+      "commits": [
+        "feat(hosts): host resolution for Jackson 2023 (wild-type scRNA-seq time course for RNA kinetics)",
+        "chore(proof): jackson2023 verdict as its branch holds it",
+        "fix(onboarding): a quote names a strain only as a whole name; commit every re-evaluated verdict"
+      ],
+      "pipeline_commit": "5cf6200511c29c5f7c0a4ed1cb057547387f75b1"
+    },
+    {
+      "slug": "warringer2011",
+      "row_name": "Warringer 2011 (trait variation across the SGRP panel)",
+      "citation_key": "warringerTraitVariationYeast2011",
+      "gate_stage_status": "blocked",
+      "g2_before": "G2 blocked:provision: assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; W303 has no assembly set (genomes-tier deposit PR first); 322134S -> hale2024_322134S_variants resolves and reads; SK1 has no assembly set (genomes-tier deposit PR first)",
+      "g2_after": "G2 pass: assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; W303 -> peter2018_1011_assemblies member SACE_GAV (matched by isolate name) resolves and reads; 322134S -> hale2024_322134S_variants resolves and reads; SK1 -> peter2018_1011_assemblies member SACE_GAL (matched by isolate name) resolves and reads",
+      "verdict_before": "blocked:provision",
+      "verdict_after": "admissible",
+      "unresolved_before": [
+        "W303",
+        "SK1"
+      ],
+      "unresolved_after": [],
+      "host_stage_status": "passed",
+      "check_message": "G2 pass: assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; W303 -> peter2018_1011_assemblies member SACE_GAV (matched by isolate name) resolves and reads; 322134S -> hale2024_322134S_variants resolves and reads; SK1 -> peter2018_1011_assemblies member SACE_GAL (matched by isolate name) resolves and reads",
+      "blockers": [],
+      "sessions": 0,
+      "turns": 0,
+      "cost_usd": 0.0,
+      "models": [],
+      "record": null,
+      "commits": [
+        "chore(hosts): G2 re-evaluated against the current host table",
+        "chore(proof): warringer2011 verdict as its branch holds it",
+        "fix(onboarding): a quote names a strain only as a whole name; commit every re-evaluated verdict"
+      ],
+      "pipeline_commit": "5cf6200511c29c5f7c0a4ed1cb057547387f75b1"
+    },
+    {
+      "slug": "schulte2023",
+      "row_name": "Schulte 2023 (mitochondrial complexome)",
+      "citation_key": "schulteMitochondrialComplexomeReveals2023",
+      "gate_stage_status": "blocked",
+      "g2_before": "G2 blocked:provision: assembly_set: YPH499 has no assembly set (genomes-tier deposit PR first); S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "g2_after": "G2 blocked:provision: assembly_set: YPH499 has no assembly set (genomes-tier deposit PR first); S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "verdict_before": "blocked:provision",
+      "verdict_after": "blocked:provision",
+      "unresolved_before": [
+        "YPH499"
+      ],
+      "unresolved_after": [
+        "YPH499"
+      ],
+      "host_stage_status": "blocked",
+      "check_message": "host YPH499: undetermined (no source read states its background); what would settle it: Sikorski, R. S. & Hieter, P. (1989) A system of shuttle vectors and yeast host strains designed for efficient manipulation of DNA in Saccharomyces cerevisiae. Genetics 122, 19-27 (ref 43 of the paper; DOI 10.1093/genetics/122.1.19), which describes YPH499 as derived from S288C; add the paper to the mirror. A strain catalog page for YPH499 (e.g. ATCC 204679) would also settle it.; G2 blocked:provision: assembly_set: YPH499 has no assembly set (genomes-tier deposit PR first); S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "blockers": [
+        "host YPH499: undetermined (no source read states its background); what would settle it: Sikorski, R. S. & Hieter, P. (1989) A system of shuttle vectors and yeast host strains designed for efficient manipulation of DNA in Saccharomyces cerevisiae. Genetics 122, 19-27 (ref 43 of the paper; DOI 10.1093/genetics/122.1.19), which describes YPH499 as derived from S288C; add the paper to the mirror. A strain catalog page for YPH499 (e.g. ATCC 204679) would also settle it.",
+        "G2 blocked:provision: assembly_set: YPH499 has no assembly set (genomes-tier deposit PR first); S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads"
+      ],
+      "sessions": 1,
+      "turns": 6,
+      "cost_usd": 0.259,
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "record": {
+        "citation_key": "schulteMitochondrialComplexomeReveals2023",
+        "row_name": "Schulte 2023 (mitochondrial complexome)",
+        "organism": "S. cerevisiae",
+        "resolved_on": "2026-12-08",
+        "session_id": "ad85a4bf-51a7-4019-a113-f38c6d48f599",
+        "model": "claude-sonnet-5-5",
+        "g2_before": "G2 blocked:provision: assembly_set: YPH499 has no assembly set (genomes-tier deposit PR first); S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+        "g2_after": "G2 blocked:provision: assembly_set: YPH499 has no assembly set (genomes-tier deposit PR first); S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+        "hosts": [
+          {
+            "written_name": "YPH499",
+            "citation_key": "schulteMitochondrialComplexomeReveals2023",
+            "outcome": "undetermined",
+            "reference": null,
+            "same_strain": false,
+            "edits": [],
+            "evidence": [],
+            "assembly_set": null,
+            "genome": null,
+            "settling_source": "Sikorski, R. S. & Hieter, P. (1989) A system of shuttle vectors and yeast host strains designed for efficient manipulation of DNA in Saccharomyces cerevisiae. Genetics 122, 19-27 (ref 43 of the paper; DOI 10.1093/genetics/122.1.19), which describes YPH499 as derived from S288C; add the paper to the mirror. A strain catalog page for YPH499 (e.g. ATCC 204679) would also settle it.",
+            "problems": [],
+            "token_row": null
+          }
+        ]
+      },
+      "commits": [
+        "feat(hosts): host resolution for Schulte 2023 (mitochondrial complexome)",
+        "chore(hosts): G2 re-evaluated against the current host table",
+        "chore(proof): schulte2023 verdict as its branch holds it"
+      ],
+      "pipeline_commit": "5cf6200511c29c5f7c0a4ed1cb057547387f75b1"
+    }
+  ],
+  "in_tier": [
+    {
+      "strain": "DBVPG6765",
+      "outcome": "in_tier",
+      "assembly_set": "scerevisiae_DBVPG6765_yue2017",
+      "lookup": "DBVPG6765: annotated (GCA_025727325.1 ASM2572732v1 (Chromosome, University of California, Irvine); GCA_002057805.1 ASM205780v1 (Chromosome, SC); GCA_019394585.1 ASM1939458v1 (Contig, The University of Hong Kong); yue2017 site (DBVPG6765))",
+      "queries": 6,
+      "readback": {
+        "assembly_set": "scerevisiae_DBVPG6765_yue2017",
+        "sequences": 17,
+        "base_pairs": 11894910,
+        "gff_genes": 5547,
+        "gff_pseudogenes": 0,
+        "gff_cds": 5775
+      },
+      "source_row": "/scratch/projects/torchcell-scratch/torchcell-onboarding-host-proof/genome_sources/scerevisiae_DBVPG6765_yue2017.json"
+    },
+    {
+      "strain": "Y12",
+      "outcome": "in_tier",
+      "assembly_set": "scerevisiae_Y12_yue2017",
+      "lookup": "Y12: annotated (GCA_025727265.1 ASM2572726v1 (Chromosome, University of California, Irvine); GCA_002058645.1 ASM205864v1 (Chromosome, SC); GCA_002271945.1 S_cerevisiae_Y12_v1 (Chromosome, University of Washington); GCA_015251845.1 ASM1525184v1 (Scaffold, Fred Hutchinson Cancer Research Center); GCA_011393275.1 ASM1139327v1 (Scaffold, Genome Sequencing Center (GSC) at Washington University (WashU) School of Medicine); yue2017 site (Y12))",
+      "queries": 8,
+      "readback": {
+        "assembly_set": "scerevisiae_Y12_yue2017",
+        "sequences": 17,
+        "base_pairs": 11964015,
+        "gff_genes": 5555,
+        "gff_pseudogenes": 0,
+        "gff_cds": 5792
+      },
+      "source_row": "/scratch/projects/torchcell-scratch/torchcell-onboarding-host-proof/genome_sources/scerevisiae_Y12_yue2017.json"
+    }
+  ]
+}

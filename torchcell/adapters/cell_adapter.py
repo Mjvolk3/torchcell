@@ -648,10 +648,6 @@ class CellAdapter:
                 self._get_genome_architecture_phenotype_reference_nodes,
             ),
             (
-                "single cell normalized expression phenotype reference",
-                self._get_single_cell_normalized_expression_phenotype_reference_nodes,
-            ),
-            (
                 "full length single cell expression phenotype reference",
                 self._get_full_length_single_cell_expression_phenotype_reference_nodes,
             ),
@@ -675,6 +671,10 @@ class CellAdapter:
                 self._get_subcellular_localization_phenotype_reference_nodes,
             ),
             # --- end Chong 2015 ---
+            (
+                "single cell normalized expression phenotype reference",
+                self._get_single_cell_normalized_expression_phenotype_reference_nodes,
+            ),
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
         ]

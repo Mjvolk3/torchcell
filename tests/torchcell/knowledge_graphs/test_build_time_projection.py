@@ -777,7 +777,6 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # reyes2011
         + 1  # roy2018
         + 4  # sharifpoor2012
-        + 3  # sharifpoor2012
         + 1  # xiao2014
     )
     served = {d.__name__ for d in dataset_adapter_map}

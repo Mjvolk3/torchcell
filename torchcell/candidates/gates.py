@@ -685,6 +685,29 @@ READABLE_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
         # (torchcell/sequence/genome/pkudriavzevii/sd108.py). No host token names it
         # yet: the candidate tables hold no P. kudriavzevii row.
         PKUDRIAVZEVII_SD108,
+        # Read by EcoliBBL21DE3Genome (torchcell/sequence/genome/ecoli/bl21de3.py),
+        # GenBank first. Listed by its registry id because it is not yet a member of
+        # the schema's BacterialAssemblySet: that member is owed by the first loader
+        # that writes records against the set, not by the reader.
+        ECOLI_B_BL21_DE3,
+        # Read GenBank first by the classes ncbi_yeast_classes binds to each set
+        # (torchcell/sequence/genome/scerevisiae/ncbi.py, NCBI_YEAST_GENOMES).
+        SCEREVISIAE_YJM789,
+        SCEREVISIAE_YJM320,
+        SCEREVISIAE_YJM326,
+        SCEREVISIAE_YJM428,
+        SCEREVISIAE_YJM470,
+        SCEREVISIAE_YJM981,
+        SCEREVISIAE_YJM1133,
+        # Read GFF3 + FASTA by the classes gff3_fasta_classes binds to each set
+        # (torchcell/sequence/genome/scerevisiae/gff3_fasta.py, GFF3_FASTA_GENOMES):
+        # Y55 because read_genbank refuses its flat file (46 repeated locus tags), the
+        # Yue 2017 sets because they ship no flat file. SK1 is readable and still has
+        # no host token pointing at it (it is also a Peter 2018 isolate name).
+        SCEREVISIAE_Y55,
+        SCEREVISIAE_DBVPG6765_YUE2017,
+        SCEREVISIAE_Y12_YUE2017,
+        SCEREVISIAE_SK1_YUE2017,
     )
 )
 
@@ -711,12 +734,11 @@ ANNOTATED_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
         # FASTA with its GFF in the deposit.
         PKUDRIAVZEVII_SD108,
         # NCBI deposit, GCA_000022665.2 fna.gz with gff.gz (and the GCF gff.gz),
-        # checked on disk 2026-12-07. No genome class reads it yet, so a host naming
-        # it is not ingestible.
+        # checked on disk 2026-12-07.
         ECOLI_B_BL21_DE3,
         # NCBI deposits, *_genomic.fna.gz with *_genomic.gff.gz, read back from the
         # tier on 2026-12-08 (scripts/provision_yeast_genomes.py --readback): every
-        # GFF holds gene rows on the FASTA's sequences. No genome class reads them.
+        # GFF holds gene rows on the FASTA's sequences.
         SCEREVISIAE_YJM789,
         SCEREVISIAE_YJM320,
         SCEREVISIAE_YJM326,

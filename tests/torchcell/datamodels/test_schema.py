@@ -2155,7 +2155,7 @@ def test_the_assembly_set_vocabulary_equals_the_registry_ids() -> None:
             # deposited 2026-12-07 for the Fang 2021 and Jones 2015 rows (G2 host
             # BL21), and no record can pin it YET: E. coli BL21(DE3) is in no
             # BacterialReferenceStrain / BacterialAssemblySet / GeneIdNamespace member
-            # and no genome class reads it. Admitting it to AssemblySet (with its
+            # (EcoliBBL21DE3Genome reads it). Admitting it to AssemblySet (with its
             # GCA_000022665.2 / GCF_000022665.1 pair and the ECD_ tag namespace) is the
             # schema change owed by the first loader that writes records against it.
             "ECOLI_B_BL21_DE3",
@@ -2163,9 +2163,10 @@ def test_the_assembly_set_vocabulary_equals_the_registry_ids() -> None:
             # the strain's genome (eight NCBI GenBank assemblies, three Yue 2017 PacBio
             # assemblies), and no record can pin any of them YET: none is a
             # YeastAssemblySet / ReferenceStrain member, the Yue sets have no NCBI
-            # accession (ASSEMBLY_SET_ACCESSIONS requires one) and no genome class
-            # reads them. Admitting one to AssemblySet is the schema change owed by the
-            # first loader that writes records against it.
+            # accession (ASSEMBLY_SET_ACCESSIONS requires one). Genome classes read
+            # them (scerevisiae/ncbi.py, scerevisiae/gff3_fasta.py). Admitting one to
+            # AssemblySet is the schema change owed by the first loader that writes
+            # records against it.
             "SCEREVISIAE_DBVPG6765_YUE2017",
             "SCEREVISIAE_SK1_YUE2017",
             "SCEREVISIAE_Y12_YUE2017",

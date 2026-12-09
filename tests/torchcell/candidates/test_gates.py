@@ -5,7 +5,7 @@
 
 G2 covers the plan's four outcomes on MG1655 and W3110 (readable; W3110 since #910), a
 set no genome class reads (resolvable, not ingestible: W3110 with its genome class taken
-out of the readable sets, and BL21(DE3), deposited 2026-12-07 with no genome class), a
+out of the readable sets), BL21(DE3) (readable since its genome class, 2026-12-08), a
 named host with no set (REL606, provisionable), an unnamed host, and a
 Bloom 2019-shaped mosaic. Every BL21-family name resolves to the BL21(DE3) reference and
 records what the source wrote, which is the perturbation-on-reference model. G3 reads a concatenated-archive fixture. G4-value runs on a
@@ -502,26 +502,25 @@ def test_g2_a_set_no_genome_class_reads_is_not_ingestible(
     )
 
 
-def test_g2_bl21_de3_resolves_to_its_deposit_but_no_genome_class_reads_it(
-    tier: Path,
-) -> None:
+def test_g2_bl21_de3_resolves_to_its_deposit_and_reads(tier: Path) -> None:
     """BL21(DE3) resolves to the Jeong 2009 set, which is annotated (FASTA and GFF)
-    but read by no genome class yet, so the row is blocked on ingest.
+    and read by ``EcoliBBL21DE3Genome``, so the row passes. The set is readable by its
+    registry id: it is not a member of the schema's ``BacterialAssemblySet``.
     """
+    assert ECOLI_B_BL21_DE3 in gates.READABLE_ASSEMBLY_SETS
     row = bacteria_row(
         why="BL21(DE3) and its derived strains",
         seq_basis="reference-only",
         citation="c",
     )
     run = gates.evaluate_g2(row, str(tier), source_kind="primary")
-    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "ingest")
-    assert run.record.outcome == "resolvable_not_ingestible"
-    assert [(h.name, h.assembly_set, h.annotated) for h in run.record.hosts] == [
-        ("BL21(DE3)", "ecoli_B_BL21-DE3_ASM2266v1", True)
-    ]
+    assert (run.result.outcome, run.result.blocked_kind) == ("pass", None)
+    assert run.record.outcome == "resolvable_readable"
+    assert [
+        (h.name, h.assembly_set, h.annotated, h.readable) for h in run.record.hosts
+    ] == [("BL21(DE3)", "ecoli_B_BL21-DE3_ASM2266v1", True, True)]
     assert run.result.reason == (
-        "assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves but no genome "
-        "class reads it"
+        "assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves and reads"
     )
 
 
@@ -545,9 +544,9 @@ def test_g2_a_written_derivative_resolves_and_is_reported_as_edits(tier: Path) -
         True,
     )
     assert run.result.reason == (
-        "assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves but no genome "
-        "class reads it; the source writes 'BL21star(DE3)', which is that reference "
-        "plus the edits the loader states"
+        "assembly_set: BL21(DE3) -> ecoli_B_BL21-DE3_ASM2266v1 resolves and reads; "
+        "the source writes 'BL21star(DE3)', which is that reference plus the edits "
+        "the loader states"
     )
 
 
@@ -573,7 +572,7 @@ def test_g2_a_stated_bl21_host(
     run = gates.evaluate_g2(
         row, str(tier), source_kind="primary", stated_hosts=(stated,)
     )
-    assert run.record.outcome == "resolvable_not_ingestible"
+    assert run.record.outcome == "resolvable_readable"
     assert [
         (h.name, h.assembly_set, h.written_as, h.edits_on_reference)
         for h in run.record.hosts
@@ -1520,34 +1519,62 @@ YEAST_HOST_TOKENS = [
 
 
 @pytest.mark.parametrize(("name", "assembly_set", "literal"), YEAST_HOST_TOKENS)
-def test_g2_a_yeast_host_with_a_deposited_annotated_set_is_blocked_on_ingest_only(
+def test_g2_a_yeast_host_with_a_deposited_annotated_set_resolves_and_reads(
     tier: Path, name: str, assembly_set: str, literal: str
 ) -> None:
-    """Each strain's token is pinned to its own set, which is annotated and unread.
+    """Each strain's token is pinned to its own set, which is annotated and read.
 
     Before the 2026-12-08 deposits a stated ``YJM320`` had no assembly set and the row
-    was ``blocked:provision`` ("genomes-tier deposit PR first"). With the set in the
-    tier the same row is ``blocked:ingest``: it waits on a genome class, not a deposit.
+    was ``blocked:provision`` ("genomes-tier deposit PR first"); with the set in the
+    tier and no genome class it was ``blocked:ingest``. The genome classes of
+    ``scerevisiae/ncbi.py`` and ``scerevisiae/gff3_fasta.py`` make it readable.
     """
     assert assembly_set == literal
     token = next(h for h in gates.HOSTS if h.name == name)
     assert (token.organism, token.assembly_set) == ("S. cerevisiae", literal)
     assert literal in gates.ANNOTATED_ASSEMBLY_SETS
-    assert literal not in gates.READABLE_ASSEMBLY_SETS
+    assert literal in gates.READABLE_ASSEMBLY_SETS
     write_assembly_set(tier, assembly_set)
     row = yeast_row(why="a panel of isolates", seq_basis="reference-only")
     run = gates.evaluate_g2(
         row, str(tier), source_kind="primary", stated_hosts=(name,), isolates=ISOLATES
     )
-    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "ingest")
-    assert run.record.outcome == "resolvable_not_ingestible"
+    assert (run.result.outcome, run.result.blocked_kind) == ("pass", None)
+    assert run.record.outcome == "resolvable_readable"
     assert [
         (h.name, h.assembly_set, h.resolvable, h.annotated, h.readable, h.member)
         for h in run.record.hosts
-    ] == [(name, literal, True, True, False, None)]
-    assert run.result.reason == (
-        f"assembly_set: {name} -> {literal} resolves but no genome class reads it"
-    )
+    ] == [(name, literal, True, True, True, None)]
+    assert run.result.reason == f"assembly_set: {name} -> {literal} resolves and reads"
+
+
+def test_every_readable_set_has_a_genome_class_or_a_named_reader() -> None:
+    """A set is readable because something reads it: each 2026-12-08 set maps to the
+    genome class (or classes) bound to it, and the SK1 set is readable with no host
+    token pointing at it.
+    """
+    from torchcell.sequence.genome.ecoli.bl21de3 import EcoliBBL21DE3Genome
+    from torchcell.sequence.genome.scerevisiae.gff3_fasta import GFF3_FASTA_GENOMES
+    from torchcell.sequence.genome.scerevisiae.ncbi import NCBI_YEAST_GENOMES
+
+    readers: dict[str, tuple[type[Any], ...]] = {
+        **{k: (v,) for k, v in NCBI_YEAST_GENOMES.items()},
+        **GFF3_FASTA_GENOMES,
+        ECOLI_B_BL21_DE3: (EcoliBBL21DE3Genome,),
+    }
+    deposited = {literal for _, _, literal in YEAST_HOST_TOKENS} | {
+        SCEREVISIAE_SK1_YUE2017,
+        ECOLI_B_BL21_DE3,
+    }
+    assert deposited <= set(readers)
+    assert deposited <= gates.READABLE_ASSEMBLY_SETS
+    assert deposited <= gates.ANNOTATED_ASSEMBLY_SETS
+    for assembly_set in deposited:
+        assert all(cls.ASSEMBLY_SET == assembly_set for cls in readers[assembly_set])
+    assert not [
+        h.name for h in gates.HOSTS if h.assembly_set == SCEREVISIAE_SK1_YUE2017
+    ]
+    assert next(h for h in gates.HOSTS if h.name == "SK1").assembly_set is None
 
 
 def test_g2_a_yeast_host_whose_set_is_not_in_the_tier_is_still_provisionable(

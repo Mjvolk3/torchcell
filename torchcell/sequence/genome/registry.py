@@ -103,8 +103,9 @@ ECOLI_B_REL606: Final = "ecoli_B_REL606_ASM1798v1"
 #: strain from F. W. Studier). GCA carries the ``ECD_`` locus tags (``ECD_NNNNN``, with
 #: ``ECD_t``, ``ECD_r`` and ``ECD_n`` RNA tags); GCF retags to ``ECD_RS`` with the ``ECD_``
 #: tag as old_locus_tag. A B strain with the DE3 insertion (the GCA flat file annotates a
-#: T7 RNA polymerase CDS), so neither REL606 nor a K-12 set is its genome. Deposited, not
-#: yet read by a genome class or named in the schema's ``BacterialAssemblySet``.
+#: T7 RNA polymerase CDS), so neither REL606 nor a K-12 set is its genome. Read by
+#: ``EcoliBBL21DE3Genome`` in ``torchcell/sequence/genome/ecoli/bl21de3.py``; not yet
+#: named in the schema's ``BacterialAssemblySet``.
 ECOLI_B_BL21_DE3: Final = "ecoli_B_BL21-DE3_ASM2266v1"
 #: E. coli K-12 W3110, NCBI assembly ASM1024v1 (GCA_000010245.1 / GCF_000010245.2,
 #: replicon AP009048.1 / NC_007779.1): a third K-12 strain, so neither MG1655's
@@ -144,9 +145,11 @@ SCEREVISIAE_CENPK113_7D_GENBANK_ACCESSION: Final = "GCA_002571405.2"
 
 #: Yeast hosts with a public ANNOTATED assembly (FASTA and GFF both released), deposited
 #: 2026-12-08 by ``scripts/provision_yeast_genomes.py`` for the rows whose host gate was
-#: blocked on the strain's genome. No genome class reads any of them yet and none is in
-#: the schema's ``YeastAssemblySet``: a row naming one of these hosts resolves and is
-#: annotated, and waits on the genome class, not on a deposit. Each id is
+#: blocked on the strain's genome. The NCBI sets with a readable flat file are read
+#: GenBank first (``torchcell/sequence/genome/scerevisiae/ncbi.py``), Y55 and the Yue
+#: 2017 sets GFF3 + FASTA (``torchcell/sequence/genome/scerevisiae/gff3_fasta.py``).
+#: None is in the schema's ``YeastAssemblySet`` yet: that member is owed by the first
+#: loader that writes records against a set. Each id is
 #: ``scerevisiae_<strain>_<NCBI assembly name>``, verbatim from the assembly report.
 #:
 #: The Duke University 100-genomes panel (Strope et al. 2015), chromosome-level GenBank
@@ -160,7 +163,7 @@ SCEREVISIAE_YJM981: Final = "scerevisiae_YJM981_Sc_YJM981_v1"
 SCEREVISIAE_YJM1133: Final = "scerevisiae_YJM1133_Sc_YJM1133_v1"
 #: YJM789, GCA_000181435.1 (ASM18143v1, Stanford University, 2007): SCAFFOLD level, WGS
 #: project AAFW02, its scaffolds assigned to chromosomes as unlocalized. A reader keyed
-#: one sequence per chromosome does not fit it.
+#: one sequence per chromosome does not fit it, so ``YJM789Genome`` keys each scaffold.
 SCEREVISIAE_YJM789: Final = "scerevisiae_YJM789_ASM18143v1"
 #: Y55, GCA_903819135.2 (Y55_Assembly_v2, Boise State University, 2020): complete
 #: genome, replicons LR813534.2 onward.

@@ -93,3 +93,28 @@ The `S288C` token now also matches `ATCC 201388`, `FY4`, `FY5`, `Y8205`, and a b
 | BY, RM (Sadhu 2016) | not determined | Sadhu 2016 paper.md:15 gives no strain names for the diploid's parents and its supplement was not retrieved | left |
 
 Read-only gate runs (`python -m torchcell.candidates gate --table yeast --row <row> --citation-key <key> --no-verify --host <name>`, no `--write`), before on `feat/genome-ecoli-bl21de3` and after on this branch: G2 moves from `blocked:provision` to `pass` for Huh 2003 and Ghaemmaghami 2003 (`ATCC 201388`), Hackett 2016 (`FY`), Jackson 2023 (`FY4`, `FY5`) and Sharon 2012 (`Y8205`). The `HOSTS` table is the owner's; this change awaits approval.
+
+## 2026.12.08 - Twelve deposited sets join the readable sets
+
+`READABLE_ASSEMBLY_SETS` gains `ECOLI_B_BL21_DE3`, the eight NCBI yeast sets and the three Yue 2017 sets, each named with the genome class that reads it ([[torchcell.sequence.genome.ecoli.bl21de3]], [[torchcell.sequence.genome.scerevisiae.ncbi]], [[torchcell.sequence.genome.scerevisiae.gff3_fasta]]). `HOSTS` is unchanged. BL21(DE3) is listed by its registry id because it is not a member of the schema's `BacterialAssemblySet`; `schema.py` is untouched.
+
+Observed on the real tier on 2026-12-08 with `probe_named(..., verify=True)`:
+
+| host | assembly set | resolvable | annotated | readable |
+|---|---|---|---|---|
+| BL21(DE3) | `ecoli_B_BL21-DE3_ASM2266v1` | True | True | True |
+| YJM789 | `scerevisiae_YJM789_ASM18143v1` | True | True | True |
+| YJM320 | `scerevisiae_YJM320_Sc_YJM320_v1` | True | True | True |
+| YJM326 | `scerevisiae_YJM326_Sc_YJM326_v1` | True | True | True |
+| YJM428 | `scerevisiae_YJM428_Sc_YJM428_v1` | True | True | True |
+| YJM470 | `scerevisiae_YJM470_Sc_YJM470_v1` | True | True | True |
+| YJM981 | `scerevisiae_YJM981_Sc_YJM981_v1` | True | True | True |
+| YJM1133 | `scerevisiae_YJM1133_Sc_YJM1133_v1` | True | True | True |
+| Y55 | `scerevisiae_Y55_Y55_Assembly_v2` | True | True | True |
+| DBVPG6765 | `scerevisiae_DBVPG6765_yue2017` | True | True | True |
+| Y12 | `scerevisiae_Y12_yue2017` | True | True | True |
+| SK1 | `peter2018_1011_assemblies` | True | True | True |
+
+All twelve are `resolvable_readable`. `SK1` still resolves to the Peter 2018 isolate `SACE_GAL`, not to the Yue 2017 SK1 set, which is readable with no token pointing at it.
+
+This is the host gate only. A row passing G2 still needs its loader, and a loader that writes records against one of these sets owes the `AssemblySet` member and its schema-change record.

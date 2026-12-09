@@ -4447,6 +4447,63 @@
     <span class="c1"># --- end #915 ---------------------------------------------------------------- #</span>
 
 
+<span class="k">class</span><span class="w"> </span><span class="nc">RbsVariantPathwayPerturbation</span><span class="p">(</span><span class="n">HeterologousPathwayPerturbation</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A heterologous pathway gene whose synthetic RBS sets a predicted translation rate.</span>
+
+<span class="sd">    The RBS-library rows of a sequence-expression-activity map (Farasat 2014's</span>
+<span class="sd">    neurosporene map). What distinguishes one pathway variant from another is the</span>
+<span class="sd">    synthetic ribosome binding site controlling each heterologous enzyme, and the</span>
+<span class="sd">    per-variant value the source releases for it is the predicted translation initiation</span>
+<span class="sd">    rate (TIR) from the RBS Calculator, in that predictor's arbitrary units (au). The</span>
+<span class="sd">    leaf inherits the whole heterologous-pathway axis unchanged -- ``pathway_name`` keeps</span>
+<span class="sd">    crtE, crtB and crtI a recoverable set, ``source_organism`` and ``placement`` keep</span>
+<span class="sd">    their stated-or-gapped contracts -- and adds only the released TIR and the predictor</span>
+<span class="sd">    that produced it, so N distinct RBS designs stay N genotypes rather than collapsing</span>
+<span class="sd">    onto the genes they share. This is the ``PromoterDrivenGeneIntegrationPerturbation``</span>
+<span class="sd">    concern on the translation axis, and the translational sibling of</span>
+<span class="sd">    ``VariablePromoterReporterPerturbation`` (a variable regulatory part as the</span>
+<span class="sd">    independent variable), but on pathway enzymes rather than a reporter and keyed on a</span>
+<span class="sd">    released predicted rate because the realized per-variant RBS SEQUENCE is not released</span>
+<span class="sd">    per record (the SI deposits the degenerate library template, not each clone's</span>
+<span class="sd">    bases) -- that sequence-level axis is a typed ``placement`` gap and the released TIR</span>
+<span class="sd">    is what the record carries.</span>
+<span class="sd">    """</span>
+
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"Heterologous pathway gene with a synthetic RBS set to a predicted translation "</span>
+        <span class="s2">"rate"</span>
+    <span class="p">)</span>
+    <span class="n">perturbation_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"rbs_variant_pathway"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"rbs_variant_pathway"</span>  <span class="c1"># type: ignore[assignment]</span>
+    <span class="n">predicted_translation_initiation_rate_au</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the per-variant predicted translation initiation rate of this "</span>
+        <span class="s2">"gene's synthetic RBS, in the predictor's arbitrary units (au); the released "</span>
+        <span class="s2">"value that distinguishes one RBS-library variant from another"</span>
+    <span class="p">)</span>
+    <span class="n">translation_rate_prediction_method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"the predictor and version the au value is from, verbatim "</span>
+        <span class="s2">"(e.g. 'RBS Calculator v1.1')"</span>
+    <span class="p">)</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"predicted_translation_initiation_rate_au"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_tir_positive</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""A predicted translation rate is a positive finite number of arbitrary units."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">or</span> <span class="n">v</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"predicted_translation_initiation_rate_au must be a positive finite "</span>
+                <span class="sa">f</span><span class="s2">"number, got </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"translation_rate_prediction_method"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_method_nonempty</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The predictor is named, so the au value is interpretable."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">v</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"translation_rate_prediction_method cannot be empty"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+
 <span class="c1"># --------------------------------------------------------------------------- #</span>
 <span class="c1"># Bacterial CALLED-VARIANT leaves (issue #731).</span>
 <span class="c1">#</span>
@@ -5735,6 +5792,7 @@
     <span class="o">|</span> <span class="n">InduciblePromoterInsertionPerturbation</span>  <span class="c1"># Hackett 2020 (additive)</span>
     <span class="o">|</span> <span class="n">PromoterDrivenGeneIntegrationPerturbation</span>  <span class="c1"># Zhang 2020 (#990, additive)</span>
     <span class="o">|</span> <span class="n">VariablePromoterReporterPerturbation</span>  <span class="c1"># Vaishnav 2022 (#991, additive)</span>
+    <span class="o">|</span> <span class="n">RbsVariantPathwayPerturbation</span>  <span class="c1"># Farasat 2014 (additive)</span>
     <span class="c1"># leaves written for the bacterial hosts first, general since P1 (ontology-unify)</span>
     <span class="o">|</span> <span class="n">DeletionStrainPerturbation</span>
     <span class="o">|</span> <span class="n">TransposonInsertionPerturbation</span>
@@ -14032,6 +14090,185 @@
     <span class="n">phenotype</span><span class="p">:</span> <span class="n">ProductTiterPhenotype</span>
 
 
+<span class="k">class</span><span class="w"> </span><span class="nc">SpecificProductivityUnit</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""How a biomass-specific product formation rate was expressed.</span>
+
+<span class="sd">    Distinct from ``ProductivityUnit``, which is VOLUMETRIC (product per culture volume</span>
+<span class="sd">    per time). A specific productivity normalizes by biomass (dry cell weight), so it</span>
+<span class="sd">    carries a per-gDCW unit and cannot reuse the volumetric enum. Add values as datasets</span>
+<span class="sd">    need them.</span>
+<span class="sd">    """</span>
+
+    <span class="n">ug_per_gdcw_per_h</span> <span class="o">=</span> <span class="s2">"ug/gDCW/h"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SpecificProductivityPhenotype</span><span class="p">(</span><span class="n">Phenotype</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Biomass-specific product formation rate: product mass per dry cell weight per time.</span>
+
+<span class="sd">    The phenotype of a sequence-expression-activity map for a heterologous biosynthesis</span>
+<span class="sd">    pathway (Farasat 2014's neurosporene map). The measured quantity is a SPECIFIC</span>
+<span class="sd">    productivity -- product mass normalized by dry cell weight and divided by the</span>
+<span class="sd">    induction time -- a different physical quantity from a titer (a concentration,</span>
+<span class="sd">    ``ProductTiterPhenotype``) and from a volumetric productivity (product per culture</span>
+<span class="sd">    volume per time, ``ProductTiterPhenotype.productivity``). It is placed by the</span>
+<span class="sd">    physical measurement rather than by reusing the volumetric field, whose unit enum</span>
+<span class="sd">    and docstring are volumetric. The product is a typed ``Compound``, NOT a free-text</span>
+<span class="sd">    name, so a specific productivity joins the same compound entity every other record</span>
+<span class="sd">    about that molecule uses.</span>
+
+<span class="sd">    The uncertainty ontology is ``FitnessPhenotype``'s and ``ProductTiterPhenotype``'s:</span>
+<span class="sd">    the source-reported number in ``specific_productivity_uncertainty`` with its</span>
+<span class="sd">    ``specific_productivity_uncertainty_type``, the replicate design in ``n_samples`` +</span>
+<span class="sd">    ``sample_unit``, and the DERIVED standard error in ``specific_productivity_se``</span>
+<span class="sd">    (auto-filled through ``derive_se``). ``specific_productivity`` ADMITS ``None``</span>
+<span class="sd">    without being optional (the ``ProductTiterPhenotype.titer`` contract): a reference</span>
+<span class="sd">    whose baseline rate the source never released carries ``None`` beside a</span>
+<span class="sd">    ``ProvenanceGap`` naming it, and ``_check`` refuses a ``None`` that no gap declares.</span>
+<span class="sd">    """</span>
+
+    <span class="n">graph_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"global"</span>
+    <span class="n">label_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"specific_productivity"</span>
+    <span class="n">label_statistic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"specific_productivity_se"</span>
+
+    <span class="n">product</span><span class="p">:</span> <span class="n">Compound</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"typed chemical identity of the product measured (InChIKey / ChEBI "</span>
+        <span class="s2">"when sourced), the join key onto the shared compound layer"</span>
+    <span class="p">)</span>
+    <span class="n">specific_productivity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"measured biomass-specific productivity in "</span>
+        <span class="s2">"``specific_productivity_unit``. REQUIRED to be stated: there is no default, so "</span>
+        <span class="s2">"every record passes it explicitly. ``None`` is admitted ONLY with a "</span>
+        <span class="s2">"``ProvenanceGap`` naming 'specific_productivity' -- a reference whose baseline "</span>
+        <span class="s2">"rate the source never released"</span>
+    <span class="p">)</span>
+    <span class="n">specific_productivity_unit</span><span class="p">:</span> <span class="n">SpecificProductivityUnit</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"typed unit of the specific productivity, e.g. 'ug/gDCW/h'"</span>
+    <span class="p">)</span>
+    <span class="n">specific_productivity_se</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"DERIVED standard error of the specific productivity"</span>
+    <span class="p">)</span>
+    <span class="n">specific_productivity_uncertainty</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"source-reported uncertainty number, verbatim (its meaning is given "</span>
+        <span class="s2">"by specific_productivity_uncertainty_type)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">specific_productivity_uncertainty_type</span><span class="p">:</span> <span class="n">UncertaintyType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"what specific_productivity_uncertainty IS (sample_sd, ...)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">n_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"number of independent replicate cultures the rate is over"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">sample_unit</span><span class="p">:</span> <span class="n">SampleUnit</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"what one sample in n_samples is (biological_replicate, ...)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">replicate_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"which ONE replicate culture this record is, when the release is "</span>
+        <span class="s2">"per replicate; None on a record that states an aggregate over replicates, "</span>
+        <span class="s2">"which is what ``phenotype_reference`` summaries and aggregate-only releases "</span>
+        <span class="s2">"carry"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">quantification_method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"how the product was quantified, verbatim (e.g. 'hot acetone "</span>
+        <span class="s2">"extraction and spectrophotometry'); None when the source does not state it"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"specific_productivity"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_specific_productivity</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""A rate is a measured amount: finite and non-negative, or a typed absence."""</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">v</span>
+        <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">or</span> <span class="n">math</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"specific_productivity must be a finite number"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"specific_productivity must be non-negative, got </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"n_samples"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_n_samples</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""n_samples is a positive integer or None."""</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_samples must be a positive integer or None, got: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fill_specific_productivity_se</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Derive the ML-facing SE from the reported uncertainty (frozen -&gt; fill first)."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">data</span>
+        <span class="n">unc</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"specific_productivity_uncertainty"</span><span class="p">)</span>
+        <span class="n">typ</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"specific_productivity_uncertainty_type"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">unc</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">typ</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"specific_productivity_se"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="p">):</span>
+            <span class="k">return</span> <span class="n">data</span>
+        <span class="n">typ</span> <span class="o">=</span> <span class="n">UncertaintyType</span><span class="p">(</span><span class="n">typ</span><span class="p">)</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_samples"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">typ</span> <span class="ow">in</span> <span class="p">(</span><span class="n">UncertaintyType</span><span class="o">.</span><span class="n">sample_sd</span><span class="p">,</span> <span class="n">UncertaintyType</span><span class="o">.</span><span class="n">variance</span><span class="p">)</span> <span class="ow">and</span> <span class="n">n</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">data</span>
+        <span class="n">data</span><span class="p">[</span><span class="s2">"specific_productivity_se"</span><span class="p">]</span> <span class="o">=</span> <span class="n">derive_se</span><span class="p">(</span><span class="n">unc</span><span class="p">,</span> <span class="n">typ</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">data</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SpecificProductivityPhenotype"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""No undeclared absence and no unlabelled uncertainty."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">specific_productivity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"specific_productivity"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span>
+                <span class="n">gap</span><span class="o">.</span><span class="n">field</span> <span class="k">for</span> <span class="n">gap</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">provenance_gaps</span>
+            <span class="p">}:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s2">"specific_productivity is None without a ProvenanceGap naming "</span>
+                    <span class="s2">"'specific_productivity': an absent rate is a declared absence, "</span>
+                    <span class="s2">"never a silent one"</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">specific_productivity_uncertainty</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">specific_productivity_se</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s2">"an absent specific_productivity carries no uncertainty and no se"</span>
+                <span class="p">)</span>
+        <span class="n">unc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">specific_productivity_uncertainty</span>
+        <span class="n">typ</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">specific_productivity_uncertainty_type</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">unc</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">typ</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"specific_productivity_uncertainty and its type must both be set or "</span>
+                <span class="s2">"both be None (no unlabelled uncertainty)"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">typ</span> <span class="ow">in</span> <span class="p">(</span><span class="n">UncertaintyType</span><span class="o">.</span><span class="n">sample_sd</span><span class="p">,</span> <span class="n">UncertaintyType</span><span class="o">.</span><span class="n">variance</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_unit</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_samples and sample_unit are required for </span><span class="si">{</span><span class="n">typ</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SpecificProductivityExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reference (baseline) context for a specific-productivity experiment."""</span>
+
+    <span class="n">experiment_reference_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"specific_productivity"</span>
+    <span class="c1"># Narrowed: the baseline culture states its vessel, as the experiment does.</span>
+    <span class="n">environment_reference</span><span class="p">:</span> <span class="n">CultureEnvironment</span>
+    <span class="n">phenotype_reference</span><span class="p">:</span> <span class="n">SpecificProductivityPhenotype</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SpecificProductivityExperiment</span><span class="p">(</span><span class="n">Experiment</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Experiment measuring a strain's biomass-specific product formation rate."""</span>
+
+    <span class="n">experiment_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"specific_productivity"</span>
+    <span class="n">genotype</span><span class="p">:</span> <span class="n">Genotype</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Genotype</span><span class="p">,]</span>  <span class="c1"># type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass</span>
+    <span class="n">environment</span><span class="p">:</span> <span class="n">CultureEnvironment</span>  <span class="c1"># narrowed: a rate is read with its vessel</span>
+    <span class="n">phenotype</span><span class="p">:</span> <span class="n">SpecificProductivityPhenotype</span>
+
+
 <span class="k">class</span><span class="w"> </span><span class="nc">ProteinTurnoverExperimentReference</span><span class="p">(</span><span class="n">ExperimentReference</span><span class="p">,</span> <span class="n">ModelStrict</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Reference (control) context for a protein-turnover experiment."""</span>
 
@@ -16529,6 +16766,7 @@
     <span class="c1"># --- end #770 ---</span>
     <span class="o">|</span> <span class="n">EnvironmentResponsePhenotype</span>
     <span class="o">|</span> <span class="n">ProductTiterPhenotype</span>
+    <span class="o">|</span> <span class="n">SpecificProductivityPhenotype</span>  <span class="c1"># Farasat 2014 (additive)</span>
     <span class="o">|</span> <span class="n">ProteinTurnoverPhenotype</span>
     <span class="o">|</span> <span class="n">ProteinSynthesisRatePhenotype</span>  <span class="c1"># issue #857</span>
     <span class="o">|</span> <span class="n">MRNATurnoverPhenotype</span>  <span class="c1"># issue #1323</span>
@@ -16582,6 +16820,7 @@
     <span class="o">|</span> <span class="n">SegregantGrowthExperiment</span>
     <span class="o">|</span> <span class="n">SegregantPerturbationExperiment</span>  <span class="c1"># Hale 2024</span>
     <span class="o">|</span> <span class="n">ProductTiterExperiment</span>
+    <span class="o">|</span> <span class="n">SpecificProductivityExperiment</span>  <span class="c1"># Farasat 2014 (additive)</span>
     <span class="o">|</span> <span class="n">ProteinTurnoverExperiment</span>
     <span class="o">|</span> <span class="n">ProteinSynthesisRateExperiment</span>  <span class="c1"># issue #857</span>
     <span class="o">|</span> <span class="n">MRNATurnoverExperiment</span>  <span class="c1"># issue #1323</span>
@@ -16638,6 +16877,7 @@
     <span class="o">|</span> <span class="n">SegregantGrowthExperimentReference</span>
     <span class="o">|</span> <span class="n">SegregantPerturbationExperimentReference</span>  <span class="c1"># Hale 2024</span>
     <span class="o">|</span> <span class="n">ProductTiterExperimentReference</span>
+    <span class="o">|</span> <span class="n">SpecificProductivityExperimentReference</span>  <span class="c1"># Farasat 2014 (additive)</span>
     <span class="o">|</span> <span class="n">ProteinTurnoverExperimentReference</span>
     <span class="o">|</span> <span class="n">ProteinSynthesisRateExperimentReference</span>  <span class="c1"># issue #857</span>
     <span class="o">|</span> <span class="n">MRNATurnoverExperimentReference</span>  <span class="c1"># issue #1323</span>
@@ -16694,6 +16934,7 @@
     <span class="s2">"segregant_growth"</span><span class="p">:</span> <span class="n">SegregantGrowthExperiment</span><span class="p">,</span>
     <span class="s2">"segregant_perturbation"</span><span class="p">:</span> <span class="n">SegregantPerturbationExperiment</span><span class="p">,</span>  <span class="c1"># Hale 2024</span>
     <span class="s2">"product_titer"</span><span class="p">:</span> <span class="n">ProductTiterExperiment</span><span class="p">,</span>
+    <span class="s2">"specific_productivity"</span><span class="p">:</span> <span class="n">SpecificProductivityExperiment</span><span class="p">,</span>  <span class="c1"># Farasat 2014</span>
     <span class="s2">"protein_turnover"</span><span class="p">:</span> <span class="n">ProteinTurnoverExperiment</span><span class="p">,</span>
     <span class="s2">"protein_synthesis_rate"</span><span class="p">:</span> <span class="n">ProteinSynthesisRateExperiment</span><span class="p">,</span>  <span class="c1"># issue #857</span>
     <span class="s2">"mrna_turnover"</span><span class="p">:</span> <span class="n">MRNATurnoverExperiment</span><span class="p">,</span>  <span class="c1"># issue #1323</span>
@@ -16761,6 +17002,7 @@
     <span class="s2">"segregant_growth"</span><span class="p">:</span> <span class="n">SegregantGrowthExperimentReference</span><span class="p">,</span>
     <span class="s2">"segregant_perturbation"</span><span class="p">:</span> <span class="n">SegregantPerturbationExperimentReference</span><span class="p">,</span>  <span class="c1"># Hale 2024</span>
     <span class="s2">"product_titer"</span><span class="p">:</span> <span class="n">ProductTiterExperimentReference</span><span class="p">,</span>
+    <span class="s2">"specific_productivity"</span><span class="p">:</span> <span class="n">SpecificProductivityExperimentReference</span><span class="p">,</span>  <span class="c1"># Farasat 2014</span>
     <span class="s2">"protein_turnover"</span><span class="p">:</span> <span class="n">ProteinTurnoverExperimentReference</span><span class="p">,</span>
     <span class="s2">"protein_synthesis_rate"</span><span class="p">:</span> <span class="n">ProteinSynthesisRateExperimentReference</span><span class="p">,</span>  <span class="c1"># issue #857</span>
     <span class="s2">"mrna_turnover"</span><span class="p">:</span> <span class="n">MRNATurnoverExperimentReference</span><span class="p">,</span>  <span class="c1"># issue #1323</span>

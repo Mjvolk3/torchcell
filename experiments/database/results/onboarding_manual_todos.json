@@ -6,9 +6,9 @@
     {
       "id": "dec-schema-signoff",
       "kind": "decision",
-      "title": "Sign off four finished datasets whose schema additions rebuild the graph",
+      "title": "Sign off seven finished datasets whose schema additions rebuild the graph",
       "ruling": "Each of these pull requests is rebased on main with its tests passing, and each carries a schema-change record whose rebuild scope is the full knowledge graph and whose owner sign-off is unsigned. Sign each record, or send the change back.",
-      "evidence": "Rebased 2026-12-08: handfield2013 5,673 passed, nadalribelles2019 5,816 passed, albert2018 5,679 passed, cuperus2017 5,721 passed (the required test paths, run by the rebasing agent on each branch).",
+      "evidence": "Rebased 2026-12-08: handfield2013 5,673 passed, nadalribelles2019 5,816 passed, albert2018 5,679 passed, cuperus2017 5,721 passed (the required test paths, run by the rebasing agent on each branch). Brettner 2024, Causton 2001 and Nagalakshmi 2008 ran from the files deposited on 2026-12-08 through every pipeline stage on 2026-12-09.",
       "links": [
         {
           "label": "#1570",
@@ -25,6 +25,18 @@
         {
           "label": "#1458",
           "url": "https://github.com/Mjvolk3/torchcell/pull/1458"
+        },
+        {
+          "label": "#1607",
+          "url": "https://github.com/Mjvolk3/torchcell/pull/1607"
+        },
+        {
+          "label": "#1610",
+          "url": "https://github.com/Mjvolk3/torchcell/pull/1610"
+        },
+        {
+          "label": "#1611",
+          "url": "https://github.com/Mjvolk3/torchcell/pull/1611"
         }
       ],
       "note": null,
@@ -382,12 +394,6 @@
       "kind": "decision",
       "title": "Liu 2021 provenance (O7)",
       "ruling": "Load the isobutanol screen from the yp-data copy by appending it to the YeastPhenome loader's SCREENS (an aggregator, not the primary), re-scope the row to the GEO RNA-seq, or drop it?"
-    },
-    {
-      "id": "dec-brettner",
-      "kind": "decision",
-      "title": "Brettner 2024 records (O7)",
-      "ruling": "Is a record a released barcode or a called cell; how are wells that mix two species stored; and are the m3 and m4 strains held out?"
     },
     {
       "id": "dec-lenstra",
@@ -931,22 +937,6 @@
       "note": null
     },
     {
-      "slug": "causton2001",
-      "organism": "scerevisiae",
-      "row_name": "Causton 2001 (environmental change transcriptome)",
-      "doi": "10.1091/mbc.12.2.323",
-      "citation_key": "caustonRemodelingYeastGenome2001",
-      "issue": 1504,
-      "kind": "decision",
-      "group": "dec-labstrains",
-      "what": "W303 now resolves to the Peter 2018 isolate SACE_GAV by name; confirm that stand-in",
-      "url": null,
-      "target_dir": null,
-      "strain": "W303",
-      "evidence": null,
-      "note": null
-    },
-    {
       "slug": "spellman1998",
       "organism": "scerevisiae",
       "row_name": "Spellman 1998 (cell-cycle transcriptome)",
@@ -1068,22 +1058,6 @@
       "kind": "decision",
       "group": "dec-rawreads",
       "what": "Per-bait records would come from PRIDE PXD031940 MaxQuant zips (46.4 GB)",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "brettner2024",
-      "organism": "scerevisiae",
-      "row_name": "Brettner 2024 (ultra-high-throughput yeast scRNA-seq)",
-      "doi": "10.1002/yea.3927",
-      "citation_key": "brettnerUltraHighthroughputMassively2024",
-      "issue": 1341,
-      "kind": "decision",
-      "group": "dec-rawreads",
-      "what": "Cells are called by an unreleased filter from 4,928,695 released barcodes",
       "url": null,
       "target_dir": null,
       "strain": null,
@@ -1388,22 +1362,6 @@
       "kind": "decision",
       "group": "dec-liu2021",
       "what": "yp-data v1.0 holds the per-colony screen (5,378 rows, sha256 6b5fb31d...8a36); the primary release lacks Table S1; GEO GSE175794 holds RNA-seq",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "brettner2024",
-      "organism": "scerevisiae",
-      "row_name": "Brettner 2024 (ultra-high-throughput yeast scRNA-seq)",
-      "doi": "10.1002/yea.3927",
-      "citation_key": "brettnerUltraHighthroughputMassively2024",
-      "issue": 1341,
-      "kind": "decision",
-      "group": "dec-brettner",
-      "what": "Record unit (barcode or called cell), wells mixing S. cerevisiae with C. albicans, and strains m3 and m4 named only in the analysis script",
       "url": null,
       "target_dir": null,
       "strain": null,
@@ -1963,7 +1921,7 @@
       "issue": 1436,
       "kind": "nothing_to_do",
       "group": null,
-      "what": "Files deposited 2026-12-08 (#1605). The one name the host gate blocked on, YMS196, is placed on S288C from the deposited checklist (#1609, in CI); the pipeline re-runs its gate once that lands.",
+      "what": "Files deposited 2026-12-08 (#1605). YMS196 is placed on S288C from the deposited checklist (#1609, on main); gate, host and raw stages passed on 2026-12-09 and the loader stage is next.",
       "url": null,
       "target_dir": null,
       "strain": null,
@@ -2179,22 +2137,6 @@
       "note": null
     },
     {
-      "slug": "nagalakshmi2008",
-      "organism": "scerevisiae",
-      "row_name": "Nagalakshmi 2008 (RNA-seq transcriptome annotation)",
-      "doi": "10.1126/science.1158441",
-      "citation_key": "nagalakshmiTranscriptionalLandscapeYeast2008",
-      "issue": 1512,
-      "kind": "nothing_to_do",
-      "group": null,
-      "what": "Supplement deposited 2026-12-08 (#1605); gate and raw stages passed on 2026-12-09 and the loader stage is next.",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
       "slug": "chica2026",
       "organism": "scerevisiae",
       "row_name": "Chica 2026 (AutoDRY autophagy screen)",
@@ -2268,6 +2210,54 @@
       "kind": "decision",
       "group": "dec-schema-signoff",
       "what": "#1458: a variable-UTR reporter perturbation and a pooled growth-selection reporter phenotype. Test, query-drift and ruff jobs fail.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "brettner2024",
+      "organism": "scerevisiae",
+      "row_name": "Brettner 2024 (ultra-high-throughput yeast scRNA-seq)",
+      "doi": "10.1002/yea.3927",
+      "citation_key": "brettnerUltraHighthroughputMassively2024",
+      "issue": 1341,
+      "kind": "decision",
+      "group": "dec-schema-signoff",
+      "what": "#1607: a SPLiT-seq expression sibling leaf. Ran every pipeline stage on 2026-12-09. CI green.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "causton2001",
+      "organism": "scerevisiae",
+      "row_name": "Causton 2001 (environmental change transcriptome)",
+      "doi": "10.1091/mbc.12.2.323",
+      "citation_key": "caustonRemodelingYeastGenome2001",
+      "issue": 1504,
+      "kind": "decision",
+      "group": "dec-schema-signoff",
+      "what": "#1610: a single-channel microarray leaf. Ran every pipeline stage on 2026-12-09. CI green.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "nagalakshmi2008",
+      "organism": "scerevisiae",
+      "row_name": "Nagalakshmi 2008 (RNA-seq transcriptome annotation)",
+      "doi": "10.1126/science.1158441",
+      "citation_key": "nagalakshmiTranscriptionalLandscapeYeast2008",
+      "issue": 1512,
+      "kind": "decision",
+      "group": "dec-schema-signoff",
+      "what": "#1611: schema additions labeled schema-breaking. Ran every pipeline stage on 2026-12-09. CI green.",
       "url": null,
       "target_dir": null,
       "strain": null,

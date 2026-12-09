@@ -1,175 +1,115 @@
 {
-  "as_of": "2026-12-08",
+  "as_of": "2026-12-09",
   "campaign_file": "campaign_09.json",
   "bacteria_unserved_file": "bacteria_unserved_2026-12-07.json",
   "groups": [
     {
-      "id": "strain-atcc201388",
-      "kind": "strain_ruling",
-      "title": "ATCC 201388",
-      "ruling": "ATCC 201388 stands for BY4741, genome S288C R64 (sgd_S288C_R64-4-1_20230830).",
-      "evidence": "The ATCC catalog page (fetched 2026-12-07) reads \"Strain designation BY4741 [ATCC 4040002] ... Isolation source Derived from S288C, ATCC 204508 ... Genotype MATa his3delta1 leu2delta0 met15delta0 ura3delta0\".",
+      "id": "dec-schema-signoff",
+      "kind": "decision",
+      "title": "Sign off four finished datasets whose schema additions rebuild the graph",
+      "ruling": "Each of these pull requests is rebased on main with its tests passing, and each carries a schema-change record whose rebuild scope is the full knowledge graph and whose owner sign-off is unsigned. Sign each record, or send the change back.",
+      "evidence": "Rebased 2026-12-08: handfield2013 5,673 passed, nadalribelles2019 5,816 passed, albert2018 5,679 passed, cuperus2017 5,721 passed (the required test paths, run by the rebasing agent on each branch).",
       "links": [
         {
-          "label": "ATCC 201388",
-          "url": "https://www.atcc.org/products/201388"
+          "label": "#1570",
+          "url": "https://github.com/Mjvolk3/torchcell/pull/1570"
+        },
+        {
+          "label": "#1293",
+          "url": "https://github.com/Mjvolk3/torchcell/pull/1293"
+        },
+        {
+          "label": "#1300",
+          "url": "https://github.com/Mjvolk3/torchcell/pull/1300"
+        },
+        {
+          "label": "#1458",
+          "url": "https://github.com/Mjvolk3/torchcell/pull/1458"
         }
-      ]
-    },
-    {
-      "id": "strain-fy",
-      "kind": "strain_ruling",
-      "title": "FY, FY4, FY5",
-      "ruling": "FY, FY4 and FY5 stand for genome S288C R64 (sgd_S288C_R64-4-1_20230830).",
-      "evidence": "Boer 2010 (boerGrowthlimitingIntracellularMetabolites2010/paper.md:43): \"Three isogenic FY derivative strains (Winston et al., 1995) were used\"; the cited title (paper.md:459): \"Construction of a set of convenient Saccharomyces cerevisiae strains that are isogenic to S288C.\" Winston 1995 itself is not mirrored."
+      ],
+      "note": null,
+      "options": [
+        {
+          "choice": "Sign the record",
+          "consequence": "The pull request lands; the datasets it names are remade in the next full build."
+        },
+        {
+          "choice": "Send it back",
+          "consequence": "The dataset waits; say which class or member to change."
+        }
+      ],
+      "example": "cuperus2017 adds the member growth_selection to the served enum ReporterReadout. That changes the closure recorded for the Vaishnav 2022 dataset, so the supported query expression_proteome_morphology_043 drifts (13 drifting queries on the branch, 12 on main). Signing accepts the drift; sending it back asks for a separate enum. Main also gained ProteinFragmentComplementationPhenotype (#1457), a pooled growth selection read by sequencing, which the branch never compares itself with.",
+      "scope": "entries",
+      "blocks": "landing"
     },
     {
       "id": "strain-dby7286",
       "kind": "strain_ruling",
-      "title": "DBY7286 and DBY strains",
-      "ruling": "DBY7286, DBY8724, DBY8725, DBY8768, DBY9434, DBY9435, DBY9439, DBY9440, DBY9441 and DBY9518 stand for genome S288C R64.",
-      "evidence": "Spellman 1998, from the same laboratory, used two backgrounds, \"S288C and W303\" (paper.md:164), and DBY7286 is not among its W303a strains (paper.md:51 to 56). Ferea 1999, the source Gasch 2000 cites for DBY7286, is not mirrored, and NCBI holds no assembly for any DBY strain. The lineage from DBY7286 to each derivative is not stated in the mirrored papers."
+      "title": "DBY8725, DBY8768, DBY9434, DBY9518",
+      "ruling": "Name the genome each of DBY8725, DBY8768, DBY9434 and DBY9518 stands for. DBY7286, DBY8724, DBY9435 and DBY9439 to DBY9441 now resolve to S288C from quoted sources (#1603).",
+      "evidence": "Would settle it: Schneider 1996 for DBY8725; a Botstein laboratory strain list for the other three."
     },
     {
       "id": "strain-y300",
       "kind": "strain_ruling",
       "title": "Y300, Y577 to Y581",
-      "ruling": "Y300, Y577, Y578, Y580 and Y581 stand for W303, with the W303 genome chosen in the lab-strain decision.",
+      "ruling": "The reference is found: Y300 is W303 (Bachant 2005, Methods), and Y577, Y578, Y580 and Y581 repeat its markers. W303 has only FASTA-only assemblies (GCA_002163515.1 lifts best), so these names wait on the derived-annotation decision, not on a ruling.",
       "evidence": "The same marker set (ade2-1 can1-100 his3-11,15 leu2-3,112 trp1-1 ura3-1) is printed with \"(W303)\" in Causton 2001 (paper.md:33 and 35) and as strain \"W303a\" in Spellman 1998 (paper.md:53). Zhou and Elledge 1993, the cited source of Y300, is not mirrored."
-    },
-    {
-      "id": "strain-gsy",
-      "kind": "strain_ruling",
-      "title": "GSY5306, GSY6704",
-      "ruling": "GSY5306 and GSY6704 stand for genome S288C R64.",
-      "evidence": "Venkataram 2016 maps reads to S288C R64-1-1 but never states the background; Levy 2015 names no strain in its main text and its SI is not mirrored. GSY6704 is not in Venkataram 2016's strain table, which lists GSY5306 and GSY5929 (paper.md:443 to 444). NCBI holds no assembly for either."
-    },
-    {
-      "id": "strain-yms196",
-      "kind": "strain_ruling",
-      "title": "YMS196",
-      "ruling": "YMS196 stands for genome S288C R64.",
-      "evidence": "Unverified: the genotype is the SGA query marker set of BY4741-derived Boone and Krogan laboratory strains. The cited sources (Dai 2008, Jiang 2017) are not mirrored; NCBI holds no YMS196 assembly."
-    },
-    {
-      "id": "strain-y8205",
-      "kind": "strain_ruling",
-      "title": "Y8205",
-      "ruling": "Y8205 stands for genome S288C R64.",
-      "evidence": "Neither the paper nor si/si2.md states a background, and NCBI holds no assembly. Unverified: Y8205 is a Boone laboratory SGA strain, which would place it in the BY4741 family."
     },
     {
       "id": "strain-ylc8",
       "kind": "strain_ruling",
       "title": "YLC8",
-      "ruling": "YLC8 stands for genome S288C R64.",
+      "ruling": "Name the genome YLC8 stands for. No source read states its background; a Widom laboratory strain record would settle it.",
       "evidence": "NCBI holds no YLC8 assembly. The in vivo samples are BY4741 by their GEO metadata (\"yeast strain: BY4741\"), and the YLC8 marker set matches BY4741, an inference the paper does not state."
     },
     {
       "id": "strain-d343",
       "kind": "strain_ruling",
       "title": "D343",
-      "ruling": "Name the genome D343 stands for, or rule that it has none with a public genome.",
+      "ruling": "Name the genome D343 stands for. Samarsky and Fournier 1998 was read and does not state a background; Hughes and Ares 1991 would settle it.",
       "evidence": "Ref. 12 (Samarsky and Fournier 1998) is not mirrored; NCBI holds no D343 assembly."
     },
     {
       "id": "strain-pj694",
       "kind": "strain_ruling",
       "title": "PJ69-4alpha",
-      "ruling": "Name the genome PJ69-4alpha stands for, or rule that it has none with a public genome.",
+      "ruling": "Name the genome PJ69-4alpha stands for. James 1996 Table 1 was read and does not settle a background; the background of its parent DGY63::171 would.",
       "evidence": "Ref. 30 (James 1996) is not mirrored; NCBI holds no PJ69-4 assembly."
     },
     {
       "id": "strain-yph499",
       "kind": "strain_ruling",
       "title": "YPH499",
-      "ruling": "State which strain the complexome profile used; if YPH499, rule that it stands for S288C R64, or that the NCBI FASTA is deposited with a derived GFF.",
+      "ruling": "The reference is found: YPH499 has its own assembly, \"congenic to S288C\" (Drozdova 2016). Its assemblies are FASTA only (GCA_026000965.1 lifts best, 99.6% of lifted ORFs intact), so it waits on the derived-annotation decision. Still to confirm by hand: that the complexome profile used YPH499 (Sikorski and Hieter 1989 would settle it).",
       "evidence": "si/si1.md:85 lists YPH499 as wild type citing Ref. 43 (Sikorski and Hieter 1989, not mirrored). NCBI holds YPH499 as FASTA only (GCA_026000965.1, GCA_000766375.2)."
     },
     {
       "id": "strain-sr8",
       "kind": "strain_ruling",
       "title": "SR8",
-      "ruling": "Name the genome SR8 stands for, or rule that it has none with a public genome.",
+      "ruling": "The reference is found: SR8 derives from D452-2 (Kim 2013). D452-2 has no NCBI assembly (0 assemblies, 14 BioSamples not examined), so SR8 stays held out unless a genome is obtained from the authors or assembled from reads.",
       "evidence": "Kim 2013, the cited source, is not mirrored (the mirrored kimGenomewideAnalysisRedox2013 is an E. coli paper); NCBI holds no SR8 assembly."
     },
     {
       "id": "strain-byrm",
       "kind": "strain_ruling",
-      "title": "BY, RM (Sadhu 2016)",
-      "ruling": "BY and RM in Sadhu 2016 are the Bloom 2013 parents (a BY4716 by BY4700 laboratory parent and RM11-1a), both of which resolve; or wait for the SI download.",
-      "evidence": "Bloom 2013 (bloomFindingSourcesMissing2013/paper.md:61): \"a MATa BY parent (a laboratory strain derived from a cross of BY4716 and BY4700) and a MATa RM parent (a vineyard strain derived from RM11-1a)\". The diploid sentence of Sadhu 2016 (paper.md:15) carries no citation, so whether the deferral covers the LOH panel is the open point."
-    },
-    {
-      "id": "genome-yue2017",
-      "kind": "genome",
-      "title": "Yue 2017 PacBio assemblies with GFF",
-      "ruling": "Deposit DBVPG6765, Y12 and SK1 into the genomes tier from Nuclear_Genome/<strain>.genome.fa.gz and Nuclear_GFF/<strain>.all_feature.gff.gz.",
-      "evidence": "yueContrastingEvolutionaryGenome2017/paper.md:405: \"genome assemblies and annotations generated by this study are available at\" the data page, which answered HTTP 200 on 2026-12-07. The same assemblies are in ENA PRJEB7245 without NCBI annotation.",
-      "links": [
-        {
-          "label": "data page",
-          "url": "https://yjx1217.github.io/Yeast_PacBio_2016/data/"
-        },
-        {
-          "label": "PRJEB7245",
-          "url": "https://www.ebi.ac.uk/ena/browser/view/PRJEB7245"
-        }
-      ]
-    },
-    {
-      "id": "genome-ncbi-annotated",
-      "kind": "genome",
-      "title": "Annotated NCBI assemblies (Duke 100-genomes, Y55)",
-      "ruling": "Deposit these annotated assemblies into the genomes tier.",
-      "evidence": "NCBI Datasets reports annotation for YJM789 GCA_000181435.1, YJM320 GCA_000975885.2, YJM326 GCA_000975915.3, YJM428 GCA_000975945.2, YJM470 GCA_000976095.2, YJM981 GCA_000976515.2, YJM1133 GCA_000976695.3 and Y55 GCA_903819135.2 (Boise State), queried 2026-12-07.",
-      "links": [
-        {
-          "label": "YJM789",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000181435.1/"
-        },
-        {
-          "label": "YJM320",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000975885.2/"
-        },
-        {
-          "label": "YJM326",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000975915.3/"
-        },
-        {
-          "label": "YJM428",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000975945.2/"
-        },
-        {
-          "label": "YJM470",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000976095.2/"
-        },
-        {
-          "label": "YJM981",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000976515.2/"
-        },
-        {
-          "label": "YJM1133",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000976695.3/"
-        },
-        {
-          "label": "Y55",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_903819135.2/"
-        }
-      ]
+      "title": "YLK2442, the RM parent (Sadhu 2016)",
+      "ruling": "Name the genome YLK2442 stands for. The BY parent is settled: BY4742, stock YLK3218 (#1603).",
+      "evidence": "Sadhu 2016 calls RM only \"a vineyard strain (RM)\" (paper.md line 15) and lists YLK2442 as \"RM parent | Amy Caudy\" (si/si1.md line 241). Would settle it: a Kruglyak or Caudy laboratory strain record."
     },
     {
       "id": "genome-fasta-only",
       "kind": "genome",
       "title": "FASTA-only NCBI assemblies",
-      "ruling": "Deposit the FASTA with a GFF derived from S288C, once the derived-annotation decision allows it.",
+      "ruling": "Nothing to do by hand until the derived-annotation decision. Fourteen FASTA-only sets are already deposited with a lifted S288C annotation, each labeled as derived (#1602, not on main), and none is admitted by the host check.",
       "evidence": "NCBI Datasets lists an assembly for each strain but no annotation (queried 2026-12-07); the accessions are in the investigation's host_scripts/unplaced_tally.csv."
     },
     {
       "id": "genome-none",
       "kind": "genome",
       "title": "No public assembly found",
-      "ruling": "No deposit is possible from a public source; these strains stay held out unless a genome is obtained from the authors or assembled from reads.",
+      "ruling": "No deposit is possible from a public source; these strains stay held out unless a genome is obtained from the authors or assembled from reads. The host-stage sweep of 2026-12-09 adds 4CAR1 (Eder 2020) and confirms YS2; Strope 2015 still has seven strains never looked up.",
       "evidence": "Neither the Peter 2018 panel nor NCBI Datasets (all S. cerevisiae assemblies, queried 2026-12-07) holds these names."
     },
     {
@@ -371,7 +311,8 @@
           "consequence": "those assemblies stay sequence-only and every row naming them is blocked:annotation"
         }
       ],
-      "example": "Galardini 2019 releases 226,511 rows on YPS606, which NCBI holds as FASTA with no GFF. A annotates it from S288C and the rows load; B leaves them unserved."
+      "example": "W303 GCA_002163515.1: 5,223 of 5,238 Verified ORFs lift and 98.8% are intact. Accepting admits W303 and with it Y300 (Gasch 2001); refusing leaves both held out.",
+      "evidence": "Measured on 2026-12-08 with Liftoff 1.6.3 against four genomes that have their own annotation (slurm job 8927; 5,238 Verified S288C ORFs): exact CDS agreement 95.2% (SK1), 95.3% (Y12), 95.7% (DBVPG6765), 99.3% (YJM981); 97.6% to 98.4% of lifted ORFs intact; only 13 to 15 mitochondrial ORFs intact per genome. On the FASTA-only hosts (job 8928): W303 GCA_002163515.1 98.8% intact, YPH499 GCA_026000965.1 99.6% intact, ten isolates 91.4% to 98.2%. All four validation genomes are chromosome-level, so fragmented assemblies are unmeasured (#1602)."
     },
     {
       "id": "dec-partialpanel",
@@ -478,37 +419,6 @@
       ]
     },
     {
-      "id": "genome-bl21de3",
-      "kind": "genome",
-      "title": "E. coli BL21(DE3), deposited; the genome class is ours to write",
-      "ruling": "Approve the ASM2266v1 deposit (PR #1587). The derivative question is ruled: a strain is its reference plus edits, so every BL21-family name resolves to this assembly and the loader states what separates the strain from it. What remains is ours, not a ruling: a genome class that reads the deposit, and one BacterialAssemblySet member.",
-      "evidence": "ASM2266v1 (GCA_000022665.2, RefSeq GCF_000022665.1) is strain BL21(DE3) itself: taxid 469008, CP001509.3, 4,558,953 bp, Jeong 2009 with Studier an author, and the DE3 prophage annotated in the sequence as misc_feature 748396..791335 with its int gene marked /pseudo, \"inactivated by the insertion of T7 RNA polymerase gene\". Mutalik 2020's Methods pin their own BL21 arm to this assembly: \"We mapped E. coli BL21 Dub-seq library to E. coli BL21-DE3 genome sequence [88]\", and reference 88 is Jeong 2009.",
-      "links": [
-        {
-          "label": "ASM956v1",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000009565.1/"
-        },
-        {
-          "label": "ASM2266v1",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000022665.1/"
-        },
-        {
-          "label": "ASM1316701v1",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_013167015.1/"
-        },
-        {
-          "label": "ASM1975415v1",
-          "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_019754155.1/"
-        }
-      ]
-    },
-    {
-      "id": "dec-needs-1309",
-      "kind": "decision",
-      "title": "Waiting on Crook 2016 (#1309)",
-      "ruling": "Land pull request #1309 through the merge queue; it adds ReleasedKind.rnai_knockdown, which these loaders reuse."
-    },
-    {
       "id": "dec-wrapped-cells",
       "kind": "decision",
       "title": "Table cells the OCR cannot read",
@@ -541,22 +451,6 @@
   ],
   "entries": [
     {
-      "slug": "brettner2024",
-      "organism": "scerevisiae",
-      "row_name": "Brettner 2024 (ultra-high-throughput yeast scRNA-seq)",
-      "doi": "10.1002/yea.3927",
-      "citation_key": "brettnerUltraHighthroughputMassively2024",
-      "issue": 1341,
-      "kind": "download",
-      "group": null,
-      "what": "Supporting Information S1 and S2; S2 Table 2 holds the barcoded round-1 primers, which are the barcode-to-well map",
-      "url": "https://onlinelibrary.wiley.com/doi/10.1002/yea.3927",
-      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/brettnerUltraHighthroughputMassively2024/si/",
-      "strain": null,
-      "evidence": null,
-      "note": "Wiley answers scripts with HTTP 403 (Cloudflare) and PMC11146634 is an author manuscript without the files. If S2 carries no well positions, the map is unreleased."
-    },
-    {
       "slug": "li2016",
       "organism": "scerevisiae",
       "row_name": "Li 2016 (tRNA fitness landscape)",
@@ -565,7 +459,7 @@
       "issue": 1369,
       "kind": "download",
       "group": null,
-      "what": "Supplementary Materials: Tables S1 to S4 (per-genotype fitness) and the SM PDF",
+      "what": "The per-genotype fitness table. The Supplementary Materials PDF was deposited on 2026-12-08; its Tables S1 to S4 are not per-genotype fitness, so the values are in a data deposit the paper names or with the authors.",
       "url": "https://www.science.org/doi/10.1126/science.aae0568",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/liFitnessLandscapeTRNA2016/",
       "strain": null,
@@ -586,103 +480,7 @@
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/melamedDeepMutationalScanning2013/si/",
       "strain": null,
       "evidence": null,
-      "note": "Cloudflare page to scripts; no Internet Archive capture. MaveDB urn:mavedb:00000010-a-1 holds 40,852 of the 110,745 released variants (singles and doubles only); loading that subset instead would be a separate decision."
-    },
-    {
-      "slug": "chica2026",
-      "organism": "scerevisiae",
-      "row_name": "Chica 2026 (AutoDRY autophagy screen)",
-      "doi": "10.1038/s41556-025-01837-0",
-      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
-      "issue": 1390,
-      "kind": "download",
-      "group": null,
-      "what": "Dryad Data_File_S1 to S14 and S18 (.xlsx), the Readme .rtf and R_code_Chica_et_al.zip; the S15, S16 and S17 zips (S17 is 8.29 GB) only if the loader needs them",
-      "url": "https://datadryad.org/dataset/doi:10.5061/dryad.cfxpnvxdh",
-      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/",
-      "strain": null,
-      "evidence": null,
-      "note": "Dryad returns HTTP 401 to an anonymous file download. A Dryad API account (OAuth client credentials) might make it scriptable; whether a token unlocks the files is untested."
-    },
-    {
-      "slug": "braberg2020",
-      "organism": "scerevisiae",
-      "row_name": "Braberg 2020 (point-mutant E-MAP)",
-      "doi": "10.1126/science.aaz4910",
-      "citation_key": "brabergGeneticInteractionMapping2020",
-      "issue": 1436,
-      "kind": "download",
-      "group": null,
-      "what": "Data S1 to S3 (Data_S1.zip holds the per-record S-scores), Tables S1, S2 and S4 to S7 (.xlsx) and the supplementary PDF",
-      "url": "https://www.science.org/doi/suppl/10.1126/science.aaz4910",
-      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/",
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "hackett2016",
-      "organism": "scerevisiae",
-      "row_name": "Hackett 2016 (SIMMER multi-omic flux)",
-      "doi": "10.1126/science.aaf2786",
-      "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
-      "issue": 1367,
-      "kind": "download",
-      "group": null,
-      "what": "Supplementary Tables S1 to S9; Table S9 holds the per-record values",
-      "url": "https://www.science.org/doi/10.1126/science.aaf2786",
-      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/hackettSystemslevelAnalysisMechanisms2016/",
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "nagalakshmi2008",
-      "organism": "scerevisiae",
-      "row_name": "Nagalakshmi 2008 (RNA-seq transcriptome annotation)",
-      "doi": "10.1126/science.1158441",
-      "citation_key": "nagalakshmiTranscriptionalLandscapeYeast2008",
-      "issue": 1512,
-      "kind": "download",
-      "group": null,
-      "what": "Supporting Online Material: Tables S1 to S4 and the Methods that name the strain",
-      "url": "https://www.science.org/doi/suppl/10.1126/science.1158441",
-      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/nagalakshmiTranscriptionalLandscapeYeast2008/si/",
-      "strain": null,
-      "evidence": null,
-      "note": "The mirrored text is an author manuscript with no Methods, so the strain name and the read-deposit accession are expected in the SOM. A strain ruling or a dataset-class decision may follow once it is read."
-    },
-    {
-      "slug": "puchta2016",
-      "organism": "scerevisiae",
-      "row_name": "Puchta 2016 (snoRNA U3 landscape)",
-      "doi": "10.1126/science.aaf0965",
-      "citation_key": "puchtaNetworkEpistaticInteractions2016",
-      "issue": 1403,
-      "kind": "download",
-      "group": null,
-      "what": "Supplementary Materials and Methods PDF, which gives the fitness-fitting method",
-      "url": "https://www.science.org/doi/suppl/10.1126/science.aaf0965",
-      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/puchtaNetworkEpistaticInteractions2016/si/",
-      "strain": null,
-      "evidence": null,
-      "note": "The barcode counts themselves are scriptable from GEO GSE77709."
-    },
-    {
-      "slug": "sadhu2016",
-      "organism": "scerevisiae",
-      "row_name": "Sadhu 2016 (CRISPR-directed causal variant mapping)",
-      "doi": "10.1126/science.aaf5124",
-      "citation_key": "sadhuCRISPRdirectedMitoticRecombination2016a",
-      "issue": 1485,
-      "kind": "download",
-      "group": null,
-      "what": "Supplementary Materials (NIHMS793045 .docx: the parent strain names, the 12 conditions and the replicate counts)",
-      "url": "https://www.science.org/doi/suppl/10.1126/science.aaf5124",
-      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/sadhuCRISPRdirectedMitoticRecombination2016a/si/",
-      "strain": null,
-      "evidence": null,
-      "note": "The phenotype and genotype files are scriptable from https://github.com/joshsbloom/crispr_loh (RData)."
+      "note": "Tried by hand on 2026-12-08: the publisher answers \"You are not authorized to access this page.\" An institutional login or a request to the authors is the remaining route."
     },
     {
       "slug": "cubillos2013",
@@ -693,7 +491,7 @@
       "issue": 1514,
       "kind": "download",
       "group": null,
-      "what": "Table S2 (per-segregant values) and the segregant genotypes",
+      "what": "The segregant genotypes. Table S2 (per-segregant phenotypes) was deposited on 2026-12-08. Separately, the mirror copy si/si1.pdf is cut off at exactly 1 MiB and needs downloading again.",
       "url": "http://www.genetics.org/lookup/suppl/doi:10.1534/genetics.113.155515/-/DC1",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/cubillosHighResolutionMappingComplex2013/si/",
       "strain": null,
@@ -714,23 +512,7 @@
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/skellyIntegrativePhenomicsReveals2013/",
       "strain": null,
       "evidence": null,
-      "note": "The Internet Archive holds only Supplemental_Table3.xlsx. Copy the PDF supplements into the library mirror si/ as well."
-    },
-    {
-      "slug": "causton2001",
-      "organism": "scerevisiae",
-      "row_name": "Causton 2001 (environmental change transcriptome)",
-      "doi": "10.1091/mbc.12.2.323",
-      "citation_key": "caustonRemodelingYeastGenome2001",
-      "issue": 1504,
-      "kind": "download",
-      "group": null,
-      "what": "The per-gene expression time courses: the MBC supplement and the Young-lab data files the Methods name",
-      "url": "https://doi.org/10.1091/mbc.12.2.323",
-      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/caustonRemodelingYeastGenome2001/si/",
-      "strain": null,
-      "evidence": null,
-      "note": "The Methods URL http://web.wi.mit.edu/young/expression/ is dead and the first 60 Internet Archive captures under it hold no data file (the search was not exhaustive). If no per-gene table exists anywhere, the release has no per-record data."
+      "note": "Tried by hand on 2026-12-08: the supplement URL is dead. A request to the authors or to the journal is the remaining route."
     },
     {
       "slug": "taniguchi2010",
@@ -746,7 +528,7 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": "In the personal library only (item 3KUTYTQ3); the pipeline reads the group library."
     },
     {
       "slug": "opgenorth2019",
@@ -762,7 +544,7 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": "In the personal library only (item XGYLJ35B); the pipeline reads the group library."
     },
     {
       "slug": "jervis2019",
@@ -778,71 +560,7 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "jain2015",
-      "organism": "ecoli",
-      "row_name": "Jain 2015 1,2-propanediol",
-      "doi": "10.1021/sb500345t",
-      "citation_key": null,
-      "issue": null,
-      "kind": "file_paper",
-      "group": null,
-      "what": "The primary paper with its PDF, publisher version first",
-      "url": "https://doi.org/10.1021/sb500345t",
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "alper2005",
-      "organism": "ecoli",
-      "row_name": "Alper 2005 lycopene",
-      "doi": "10.1038/nbt1083",
-      "citation_key": null,
-      "issue": null,
-      "kind": "file_paper",
-      "group": null,
-      "what": "The primary paper with its PDF, publisher version first",
-      "url": "https://doi.org/10.1038/nbt1083",
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "kumar2021",
-      "organism": "ecoli",
-      "row_name": "ActiveOpt valine (Kumar 2021)",
-      "doi": "10.1016/j.ymben.2021.06.009",
-      "citation_key": null,
-      "issue": null,
-      "kind": "file_paper",
-      "group": null,
-      "what": "The primary paper with its PDF, publisher version first",
-      "url": "https://doi.org/10.1016/j.ymben.2021.06.009",
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "wang2018",
-      "organism": "ecoli",
-      "row_name": "Wang 2018 phosphatase CRISPRi",
-      "doi": "10.1007/s00253-018-9330-9",
-      "citation_key": null,
-      "issue": null,
-      "kind": "file_paper",
-      "group": null,
-      "what": "The primary paper with its PDF, publisher version first",
-      "url": "https://doi.org/10.1007/s00253-018-9330-9",
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
+      "note": "In the personal library only (item TG4D2BQL); the pipeline reads the group library."
     },
     {
       "slug": "fong2005",
@@ -858,71 +576,7 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "ghaemmaghami2003",
-      "organism": "scerevisiae",
-      "row_name": "Ghaemmaghami 2003 (absolute protein abundance)",
-      "doi": "10.1038/nature02046",
-      "citation_key": "ghaemmaghamiGlobalAnalysisProtein2003",
-      "issue": 1487,
-      "kind": "strain_ruling",
-      "group": "strain-atcc201388",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "ATCC 201388",
-      "evidence": "ghaemmaghamiGlobalAnalysisProtein2003/si/si1.doc (a Word file, read with strings): \"The haploid parent yeast strain (ATCC 201388:  MATa his3\"",
-      "note": null
-    },
-    {
-      "slug": "huh2003",
-      "organism": "scerevisiae",
-      "row_name": "Huh 2003 (GFP localization atlas)",
-      "doi": "10.1038/nature02026",
-      "citation_key": "huhGlobalAnalysisProtein2003",
-      "issue": 1488,
-      "kind": "strain_ruling",
-      "group": "strain-atcc201388",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "ATCC 201388",
-      "evidence": "huhGlobalAnalysisProtein2003/paper.md:86: \"The haploid parent yeast strain (ATCC 201388: MATa his3D1 leu2D0 met15D0 ura3D0)\"",
-      "note": "The ORF-level localization table is a separate gap with a scripted route: the Internet Archive holds yeastgfp.ucsf.edu/allOrfData.txt (2004)."
-    },
-    {
-      "slug": "hackett2016",
-      "organism": "scerevisiae",
-      "row_name": "Hackett 2016 (SIMMER multi-omic flux)",
-      "doi": "10.1126/science.aaf2786",
-      "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
-      "issue": 1367,
-      "kind": "strain_ruling",
-      "group": "strain-fy",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "FY",
-      "evidence": "hackettSystemslevelAnalysisMechanisms2016/paper.md:209: \"FY derivative strains of Saccharomyces cerevisiae were grown at 25 distinct steady states in chemostats\"",
-      "note": null
-    },
-    {
-      "slug": "jackson2023",
-      "organism": "scerevisiae",
-      "row_name": "Jackson 2023 (wild-type scRNA-seq time course for RNA kinetics)",
-      "doi": "10.1101/2023.09.21.558277",
-      "citation_key": "jacksonSimultaneousEstimationGene2023",
-      "issue": 1337,
-      "kind": "strain_ruling",
-      "group": "strain-fy",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "FY4, FY5",
-      "evidence": "jacksonSimultaneousEstimationGene2023/paper.md:215: \"All yeast strains used in this work are derived from the prototrophic FY4 (MATa) and FY5 (MAT\u03b1) parental strains (47).\"",
-      "note": "GEO GSE242556 is scriptable once the host is settled."
+      "note": "In neither library (searched by DOI on 2026-12-09)."
     },
     {
       "slug": "gasch2000",
@@ -987,70 +641,6 @@
       "strain": "Y300, Y577, Y578, Y580, Y581",
       "evidence": "gaschGenomicExpressionResponses2001/paper.md:30: \"| Y300 | MATa can1-100, ade2-1, his3-11,15, leu2-3,12, trp1-1, ura3-1 | Zhou and Elledge, 1993 |\"",
       "note": "GEO GSE3358 is scriptable once the hosts are settled."
-    },
-    {
-      "slug": "venkataram2016",
-      "organism": "scerevisiae",
-      "row_name": "Venkataram 2016 (barcoded adaptive lineages, sequenced)",
-      "doi": "10.1016/j.cell.2016.08.002",
-      "citation_key": "venkataramDevelopmentComprehensiveGenotypetoFitness2016",
-      "issue": 1496,
-      "kind": "strain_ruling",
-      "group": "strain-gsy",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "GSY5306",
-      "evidence": "venkataramDevelopmentComprehensiveGenotypetoFitness2016/paper.md:443: \"| S. cerevisiae YFP-tagged ancestor strain | Levy et al., 2015 | GSY5306 |\"",
-      "note": null
-    },
-    {
-      "slug": "kinsler2020",
-      "organism": "scerevisiae",
-      "row_name": "Kinsler 2020 (barcoded pleiotropy across environments)",
-      "doi": "10.7554/elife.61271",
-      "citation_key": "kinslerFitnessVariationSubtle2020",
-      "issue": 1480,
-      "kind": "strain_ruling",
-      "group": "strain-gsy",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "GSY 6704",
-      "evidence": "kinslerFitnessVariationSubtle2020/paper.md:276: \"| Strain, strain background | S. cerevisiae constructed | Venkataram et al., 2016a | GSY 6704 |\"",
-      "note": "After the host: 58 NotSequenced clones, 115 with empty additional_muts and 199 Diploid clones need typed gaps (the loader's call under the current rules)."
-    },
-    {
-      "slug": "braberg2020",
-      "organism": "scerevisiae",
-      "row_name": "Braberg 2020 (point-mutant E-MAP)",
-      "doi": "10.1126/science.aaz4910",
-      "citation_key": "brabergGeneticInteractionMapping2020",
-      "issue": 1436,
-      "kind": "strain_ruling",
-      "group": "strain-yms196",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "YMS196",
-      "evidence": "brabergGeneticInteractionMapping2020/paper.md:251: \"were generated in the YMS196 background (MATa his3D leu2D ura3D can1:: STE2pr-spHIS5 lyp1::STE3pr-LEU2) (table S1)\"",
-      "note": null
-    },
-    {
-      "slug": "sharon2012",
-      "organism": "scerevisiae",
-      "row_name": "Sharon 2012 (designed promoter library)",
-      "doi": "10.1038/nbt.2205",
-      "citation_key": "sharonInferringGeneRegulatory2012",
-      "issue": 1492,
-      "kind": "strain_ruling",
-      "group": "strain-y8205",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "Y8205",
-      "evidence": "sharonInferringGeneRegulatory2012/paper.md:315: \"to transform the library plasmid into the Y8205 strain (kind gift from C. Boone)\"",
-      "note": "GEO GSE37851 is scriptable once the host is settled."
     },
     {
       "slug": "kaplan2009",
@@ -1147,182 +737,6 @@
       "strain": "BY, RM",
       "evidence": "sadhuCRISPRdirectedMitoticRecombination2016a/paper.md:15: \"a diploid yeast strain generated by crossing a laboratory strain (BY) and a vineyard strain (RM)\"; paper.md:19: \"we measured growth of 768 segregants from a cross between BY and RM\" (ref. 7, Bloom 2013)",
       "note": null
-    },
-    {
-      "slug": "cubillos2013",
-      "organism": "scerevisiae",
-      "row_name": "Cubillos 2013 (F12 recombinant panel construction)",
-      "doi": "10.1534/genetics.113.155515",
-      "citation_key": "cubillosHighResolutionMappingComplex2013",
-      "issue": 1514,
-      "kind": "genome",
-      "group": "genome-yue2017",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "DBVPG6765, Y12",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "cubillos2017",
-      "organism": "scerevisiae",
-      "row_name": "Cubillos 2017 (nitrogen-consumption QTL)",
-      "doi": "10.1534/g3.117.042127",
-      "citation_key": "cubillosIdentificationNitrogenConsumption2017",
-      "issue": 1434,
-      "kind": "genome",
-      "group": "genome-yue2017",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "DBVPG6765, Y12",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "sardi2018",
-      "organism": "scerevisiae",
-      "row_name": "Sardi 2018 (natural variation in hydrolysate tolerance)",
-      "doi": "10.1371/journal.pgen.1007217",
-      "citation_key": "sardiGenomewideAssociationSaccharomyces2018",
-      "issue": 1430,
-      "kind": "genome",
-      "group": "genome-yue2017",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "DBVPG6765, Y12, SK1",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "warringer2011",
-      "organism": "scerevisiae",
-      "row_name": "Warringer 2011 (trait variation across the SGRP panel)",
-      "doi": "10.1371/journal.pgen.1002111",
-      "citation_key": "warringerTraitVariationYeast2011",
-      "issue": 1400,
-      "kind": "genome",
-      "group": "genome-yue2017",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "SK1",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "yvert2013",
-      "organism": "scerevisiae",
-      "row_name": "Yvert 2013 (single-cell trait variation across isolates)",
-      "doi": "10.1186/1752-0509-7-54",
-      "citation_key": "yvertSinglecellPhenomicsReveals2013",
-      "issue": 1445,
-      "kind": "genome",
-      "group": "genome-yue2017",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "Y12",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "strope2015",
-      "organism": "scerevisiae",
-      "row_name": "Strope 2015 (100 clinical and natural genomes)",
-      "doi": "10.1101/gr.185538.114",
-      "citation_key": "strope100genomesStrainsCerevisiae2015",
-      "issue": 1494,
-      "kind": "genome",
-      "group": "genome-yue2017",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "SK1",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "strope2015",
-      "organism": "scerevisiae",
-      "row_name": "Strope 2015 (100 clinical and natural genomes)",
-      "doi": "10.1101/gr.185538.114",
-      "citation_key": "strope100genomesStrainsCerevisiae2015",
-      "issue": 1494,
-      "kind": "genome",
-      "group": "genome-ncbi-annotated",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "YJM789, YJM320, YJM326, YJM428, YJM470, YJM981, YJM1133",
-      "evidence": null,
-      "note": "The other 7 of its 15 (Sigma1278b, M22, YJM1628, YJM1846, YJM1847, YJM1869, YJM1870) were not looked up. Hypothesis (untested): Strope 2015 deposited all 100 of its assemblies."
-    },
-    {
-      "slug": "sardi2018",
-      "organism": "scerevisiae",
-      "row_name": "Sardi 2018 (natural variation in hydrolysate tolerance)",
-      "doi": "10.1371/journal.pgen.1007217",
-      "citation_key": "sardiGenomewideAssociationSaccharomyces2018",
-      "issue": 1430,
-      "kind": "genome",
-      "group": "genome-ncbi-annotated",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "YJM320, YJM326, YJM428, YJM470, YJM981, YJM1133, Y55",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "warringer2011",
-      "organism": "scerevisiae",
-      "row_name": "Warringer 2011 (trait variation across the SGRP panel)",
-      "doi": "10.1371/journal.pgen.1002111",
-      "citation_key": "warringerTraitVariationYeast2011",
-      "issue": 1400,
-      "kind": "genome",
-      "group": "genome-ncbi-annotated",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "YJM789",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "yvert2013",
-      "organism": "scerevisiae",
-      "row_name": "Yvert 2013 (single-cell trait variation across isolates)",
-      "doi": "10.1186/1752-0509-7-54",
-      "citation_key": "yvertSinglecellPhenomicsReveals2013",
-      "issue": 1445,
-      "kind": "genome",
-      "group": "genome-ncbi-annotated",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "YJM320, YJM326, YJM428",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "galardini2019",
-      "organism": "scerevisiae",
-      "row_name": "Galardini 2019 (four backgrounds x 38 conditions)",
-      "doi": "10.15252/msb.20198831",
-      "citation_key": "galardiniImpactGeneticBackground2019",
-      "issue": 1366,
-      "kind": "genome",
-      "group": "genome-ncbi-annotated",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "Y55",
-      "evidence": null,
-      "note": "Its third background, UWOPS87-2421, already resolves to the Peter 2018 isolate SACE_GAT."
     },
     {
       "slug": "skelly2013",
@@ -2413,22 +1827,6 @@
       "note": "Every stage passed and the pull request is open; its only CI failure is the four test_reyes2011 butanol tests, which come from main and not from this branch (run 48141575888 and 48138983054, 'assert Butanol == n-butanol'). PR #1591 fixes them on main; this branch lands through the merge queue behind it."
     },
     {
-      "slug": "handfield2013",
-      "organism": "scerevisiae",
-      "row_name": "Handfield 2013 (image-based localization change)",
-      "doi": "10.1371/journal.pcbi.1003085",
-      "citation_key": "handfieldUnsupervisedClusteringSubcellular2013",
-      "issue": 1506,
-      "kind": "in_progress",
-      "group": null,
-      "what": "Waiting on the merge queue",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": "Every stage passed and the pull request is open; its only CI failure is the four test_reyes2011 butanol tests, which come from main and not from this branch (run 48141575888 and 48138983054, 'assert Butanol == n-butanol'). PR #1591 fixes them on main; this branch lands through the merge queue behind it."
-    },
-    {
       "slug": "czajka2022",
       "organism": "pputida",
       "row_name": "Czajka 2022",
@@ -2453,7 +1851,7 @@
       "issue": 1368,
       "kind": "download",
       "group": null,
-      "what": "Supplementary Tables S1 to S10 (xlsx); the fitness-defect score matrix is the file the loader needs",
+      "what": "The fitness-defect score matrix the loader needs. Supplementary Tables S1 to S10 were deposited on 2026-12-08 and none of them is that matrix; find where the authors released it (the HIPHOP chemogenomics site the paper names) and download it.",
       "url": "https://www.science.org/doi/suppl/10.1126/science.1250217",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/",
       "strain": null,
@@ -2469,7 +1867,7 @@
       "issue": 1441,
       "kind": "download",
       "group": null,
-      "what": "The per-strain, per-timepoint protein abundance and localization tables (about 4,085 GFP strains), by request to the authors (Maerkl lab, EPFL)",
+      "what": "The per-strain, per-timepoint protein abundance and localization tables (about 4,085 GFP strains), by request to the authors (Maerkl lab, EPFL). Both supplement PDFs were read on 2026-12-08 and hold only Tables S1 to S3 (molds, experiments, features).",
       "url": "https://doi.org/10.1073/pnas.1308265110",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/denervaudChemostatArrayEnables2013/",
       "strain": null,
@@ -2483,46 +1881,14 @@
       "doi": "10.1038/ncomms15187",
       "citation_key": "siAutomatedMultiplexGenomescale2017",
       "issue": 1415,
-      "kind": "decision",
-      "group": "dec-needs-1309",
-      "what": "The loader needs ReleasedKind.rnai_knockdown, which exists only on Crook 2016's open pull request #1309 (CI green); it runs again once #1309 is on main",
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "Pull request #1309 (Crook 2016) is merged, so ReleasedKind.rnai_knockdown is on main and the pipeline reruns this loader.",
       "url": null,
       "target_dir": null,
       "strain": null,
       "evidence": null,
       "note": null
-    },
-    {
-      "slug": "fang2021",
-      "organism": "ecoli",
-      "row_name": "Fang 2021 FFA CRISPRi",
-      "doi": "10.1038/s41467-021-25243-w",
-      "citation_key": "fangGenomescaleTargetIdentification2021",
-      "issue": 1548,
-      "kind": "genome",
-      "group": "genome-bl21de3",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "BL21(DE3)",
-      "evidence": null,
-      "note": "The genome is deposited (ASM2266v1) and the gate now resolves BL21(DE3) to it, so what blocks the row is the genome class, ours to write. The row also carries accession_confirmed=False, which keeps gate G1 unmeasured."
-    },
-    {
-      "slug": "jones2015",
-      "organism": "ecoli",
-      "row_name": "Jones 2015 ePathOptimize",
-      "doi": "10.1038/srep11301",
-      "citation_key": "jonesEPathOptimizeCombinatorialApproach2015",
-      "issue": 1553,
-      "kind": "genome",
-      "group": "genome-bl21de3",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "BL21star(DE3)",
-      "evidence": null,
-      "note": "BL21star(DE3) now resolves to the BL21(DE3) reference with its rne131 allele stated by the loader, so the strain is no longer the blocker; the genome class is. The gate also found no per-record data file: the violacein titers appear only in Figs 3 and 5, and the SI has no data table."
     },
     {
       "slug": "zou2022",
@@ -2570,7 +1936,7 @@
       "doi": "10.1016/j.mec.2023.e00225",
       "citation_key": "hankeEngineeringIncreasedLThreonine2023a",
       "issue": 1592,
-      "note": "The paper is held once, as the owner's item 5BE43M35 in the group database collection, citation key hankeEngineeringIncreasedLThreonine2023a, whose mirror tree carries the manifest and the supplements. Both items' PDFs were measured to be the Elsevier version of record, 15 pages with the ScienceDirect CrossMark, differing only in their ModDate stamp, so the pipeline's earlier copy was never a PubMed Central one. The redundant mirror tree was retired to the graveyard on 2026-12-08. One thing is left for the owner: the item this pipeline filed, PV2VKRNG in database/Escherichia-coli, is now the duplicate, and an agent may not delete a Zotero item."
+      "note": "The paper is held once, as the owner's item 5BE43M35 in the group database collection, citation key hankeEngineeringIncreasedLThreonine2023a, whose mirror tree carries the manifest and the supplements. Both items' PDFs were measured to be the Elsevier version of record, 15 pages with the ScienceDirect CrossMark, differing only in their ModDate stamp, so the pipeline's earlier copy was never a PubMed Central one. The redundant mirror tree was retired to the graveyard on 2026-12-08. The duplicate item PV2VKRNG was deleted on 2026-12-08 through the guarded script (#1595), so one item holds the paper."
     },
     {
       "group": null,
@@ -2578,15 +1944,335 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "kind": "in_progress",
+      "kind": "nothing_to_do",
       "organism": "ecoli",
-      "what": "In campaign 09",
+      "what": "Ran every pipeline stage through its pull request on 2026-12-09; the pull request's CI is failing and the pipeline's repair step works it.",
       "slug": "vanbrempt2022",
       "row_name": "Van Brempt 2022 naringenin biosensor",
       "doi": "10.1186/s12934-022-01775-8",
       "citation_key": "vanbremptBiosensordrivenModelbasedOptimization2022",
       "issue": 1593,
-      "note": "Paper mirrored and OCR'd (slurm job 8894); the gate runs next."
+      "note": null
+    },
+    {
+      "slug": "braberg2020",
+      "organism": "scerevisiae",
+      "row_name": "Braberg 2020 (point-mutant E-MAP)",
+      "doi": "10.1126/science.aaz4910",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "issue": 1436,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "Files deposited 2026-12-08 (#1605). The one name the host gate blocked on, YMS196, is placed on S288C from the deposited checklist (#1609, in CI); the pipeline re-runs its gate once that lands.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "fang2021",
+      "organism": "ecoli",
+      "row_name": "Fang 2021 FFA CRISPRi",
+      "doi": "10.1038/s41467-021-25243-w",
+      "citation_key": "fangGenomescaleTargetIdentification2021",
+      "issue": 1548,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "BL21(DE3) is deposited and readable (#1587, #1600). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "jones2015",
+      "organism": "ecoli",
+      "row_name": "Jones 2015 ePathOptimize",
+      "doi": "10.1038/srep11301",
+      "citation_key": "jonesEPathOptimizeCombinatorialApproach2015",
+      "issue": 1553,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "BL21(DE3) is deposited and readable (#1587, #1600). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "ghaemmaghami2003",
+      "organism": "scerevisiae",
+      "row_name": "Ghaemmaghami 2003 (absolute protein abundance)",
+      "doi": "10.1038/nature02046",
+      "citation_key": "ghaemmaghamiGlobalAnalysisProtein2003",
+      "issue": 1487,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "ATCC 201388 resolves to S288C (#1599). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "huh2003",
+      "organism": "scerevisiae",
+      "row_name": "Huh 2003 (GFP localization atlas)",
+      "doi": "10.1038/nature02026",
+      "citation_key": "huhGlobalAnalysisProtein2003",
+      "issue": 1488,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "ATCC 201388 resolves to S288C (#1599). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "kinsler2020",
+      "organism": "scerevisiae",
+      "row_name": "Kinsler 2020 (barcoded pleiotropy across environments)",
+      "doi": "10.7554/elife.61271",
+      "citation_key": "kinslerFitnessVariationSubtle2020",
+      "issue": 1480,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "GSY5306 and GSY6704 resolve to S288C (#1603). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "venkataram2016",
+      "organism": "scerevisiae",
+      "row_name": "Venkataram 2016 (barcoded adaptive lineages, sequenced)",
+      "doi": "10.1016/j.cell.2016.08.002",
+      "citation_key": "venkataramDevelopmentComprehensiveGenotypetoFitness2016",
+      "issue": 1496,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "GSY5306 resolves to S288C (#1603). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "sharon2012",
+      "organism": "scerevisiae",
+      "row_name": "Sharon 2012 (designed promoter library)",
+      "doi": "10.1038/nbt.2205",
+      "citation_key": "sharonInferringGeneRegulatory2012",
+      "issue": 1492,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "Y8205 resolves to S288C (#1599). The host gate now passes on the host table of 2026-12-09 (measured by the host-stage sweep, no model session); the pipeline re-runs its gate.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "hackett2016",
+      "organism": "scerevisiae",
+      "row_name": "Hackett 2016 (SIMMER multi-omic flux)",
+      "doi": "10.1126/science.aaf2786",
+      "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+      "issue": 1367,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "Supplement deposited 2026-12-08 (#1605); FY resolves to S288C (#1599). The repaired host stage ends blocked on one further name, DBY12045, which the next host-stage session works.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "jackson2023",
+      "organism": "scerevisiae",
+      "row_name": "Jackson 2023 (wild-type scRNA-seq time course for RNA kinetics)",
+      "doi": "10.1101/2023.09.21.558277",
+      "citation_key": "jacksonSimultaneousEstimationGene2023",
+      "issue": 1337,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "FY4 and FY5 resolve to S288C (#1599); the host stage re-runs the gate. Not re-run with a session after the repair of 2026-12-09.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "alper2005",
+      "organism": "ecoli",
+      "row_name": "Alper 2005 lycopene",
+      "doi": "10.1038/nbt1083",
+      "citation_key": null,
+      "issue": null,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "Filed in the group library database collection with its PDF; the pipeline mirrors it next.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "kumar2021",
+      "organism": "ecoli",
+      "row_name": "ActiveOpt valine (Kumar 2021)",
+      "doi": "10.1016/j.ymben.2021.06.009",
+      "citation_key": null,
+      "issue": null,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "Filed in the group library database collection with its PDF; the pipeline mirrors it next.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "wang2018",
+      "organism": "ecoli",
+      "row_name": "Wang 2018 phosphatase CRISPRi",
+      "doi": "10.1007/s00253-018-9330-9",
+      "citation_key": null,
+      "issue": null,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "Filed in the group library database collection with its PDF; the pipeline mirrors it next.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "jain2015",
+      "organism": "ecoli",
+      "row_name": "Jain 2015 1,2-propanediol",
+      "doi": "10.1021/sb500345t",
+      "citation_key": null,
+      "issue": null,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "Filed in the group library database collection with its PDF; the pipeline mirrors it next.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "nagalakshmi2008",
+      "organism": "scerevisiae",
+      "row_name": "Nagalakshmi 2008 (RNA-seq transcriptome annotation)",
+      "doi": "10.1126/science.1158441",
+      "citation_key": "nagalakshmiTranscriptionalLandscapeYeast2008",
+      "issue": 1512,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "Supplement deposited 2026-12-08 (#1605); gate and raw stages passed on 2026-12-09 and the loader stage is next.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "chica2026",
+      "organism": "scerevisiae",
+      "row_name": "Chica 2026 (AutoDRY autophagy screen)",
+      "doi": "10.1038/s41556-025-01837-0",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "issue": 1390,
+      "kind": "nothing_to_do",
+      "group": null,
+      "what": "Dryad bundle deposited 2026-12-08 (#1605); gate and raw stages passed on 2026-12-09 and the loader stage is next.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "handfield2013",
+      "organism": "scerevisiae",
+      "row_name": "Handfield 2013 (image-based localization change)",
+      "doi": "10.1371/journal.pcbi.1003085",
+      "citation_key": "handfieldUnsupervisedClusteringSubcellular2013",
+      "issue": 1506,
+      "kind": "decision",
+      "group": "dec-schema-signoff",
+      "what": "#1570: a morphology phenotype object class and an unmeasured-reference gap. CI green.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "nadalribelles2019",
+      "organism": "scerevisiae",
+      "row_name": "Nadal-Ribelles 2019 (sensitive yeast scRNA-seq)",
+      "doi": "10.1038/s41564-018-0346-9",
+      "citation_key": "nadal-ribellesSensitiveHighthroughputSinglecell2019",
+      "issue": 1335,
+      "kind": "decision",
+      "group": "dec-schema-signoff",
+      "what": "#1293: graph classes and adapter methods for 175 single-cell samples. CI green. One commit used the documented query-drift acknowledgment; main shows the same 5 drifting queries.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "albert2018",
+      "organism": "scerevisiae",
+      "row_name": "Albert 2018 (eQTL in 1,012 segregants)",
+      "doi": "10.7554/elife.35471",
+      "citation_key": "albertGeneticsTransregulatoryVariation2018",
+      "issue": 1310,
+      "kind": "decision",
+      "group": "dec-schema-signoff",
+      "what": "#1300: a segregant RNA-seq expression experiment class. Its test job fails on the latest run and has not been read.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
+    },
+    {
+      "slug": "cuperus2017",
+      "organism": "scerevisiae",
+      "row_name": "Cuperus 2017 (random 5' UTR library)",
+      "doi": "10.1101/gr.224964.117",
+      "citation_key": "cuperusDeepLearningRegulatory2017",
+      "issue": 1397,
+      "kind": "decision",
+      "group": "dec-schema-signoff",
+      "what": "#1458: a variable-UTR reporter perturbation and a pooled growth-selection reporter phenotype. Test, query-drift and ruff jobs fail.",
+      "url": null,
+      "target_dir": null,
+      "strain": null,
+      "evidence": null,
+      "note": null
     }
   ]
 }

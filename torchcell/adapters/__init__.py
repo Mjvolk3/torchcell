@@ -3,6 +3,9 @@
 from .airoldi2016_adapter import (
     MicroarrayRatioAiroldi2016Adapter as MicroarrayRatioAiroldi2016Adapter,
 )
+from .albert2018_adapter import (
+    SegregantRNASeqAlbert2018Adapter as SegregantRNASeqAlbert2018Adapter,
+)
 from .auesukaree2009_adapter import (
     EnvChemgenAuesukaree2009Adapter as EnvChemgenAuesukaree2009Adapter,
 )
@@ -826,6 +829,7 @@ segregant_adapters = [
     "Boocock2025Adapter",
     "Nguessan2025Adapter",
     "Hale2024Adapter",
+    "SegregantRNASeqAlbert2018Adapter",
 ]
 
 natural_isolate_adapters = [

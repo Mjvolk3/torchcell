@@ -1,0 +1,139 @@
+{
+  "citation_key": "albertGeneticsTransregulatoryVariation2018",
+  "table": "yeast",
+  "row_name": "Albert 2018 (eQTL in 1,012 segregants)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Natural variation', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "haplotype_mosaic: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; RM11-1a -> peter2018_1011_assemblies resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "3 file(s) in library+raw, 1013 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "RNASeqExpressionPhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "haplotype_mosaic",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      },
+      {
+        "name": "RM11-1a",
+        "assembly_set": "peter2018_1011_assemblies",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "albertGeneticsTransregulatoryVariation2018",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/elife-35471-data1-v2.zip",
+        "role": "raw_data",
+        "bytes": 45306744,
+        "sha256_manifest": "dd1848e3c885a3c76ddcbf4aa251edcb8452bce7236bbbbfc04887667539cfe1",
+        "sha256_disk": "dd1848e3c885a3c76ddcbf4aa251edcb8452bce7236bbbbfc04887667539cfe1",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/elife-35471-data2-v2.xlsx",
+        "role": "raw_data",
+        "bytes": 60624,
+        "sha256_manifest": "0cc213a298bf18305e67aa3f7918505ab364d893074c7718994882a14e11bcfa",
+        "sha256_disk": "0cc213a298bf18305e67aa3f7918505ab364d893074c7718994882a14e11bcfa",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": [
+          {
+            "sheet": "SI_Data_02_covariates",
+            "rows": 1013
+          }
+        ]
+      },
+      {
+        "tree": "raw",
+        "path": "data/elife-35471-data3-v2.zip",
+        "role": "raw_data",
+        "bytes": 460213,
+        "sha256_manifest": "5638f44f5ae159469e7ce28471835ced6bedbf1d25d80c07b9fd79bc4c86edc7",
+        "sha256_disk": "5638f44f5ae159469e7ce28471835ced6bedbf1d25d80c07b9fd79bc4c86edc7",
+        "retrieval_method": "direct_url",
+        "is_zip": true,
+        "zip_ok": true,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.7554/eLife.35471",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "RNASeqExpressionPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-11-30",
+  "torchcell_commit": "3c1901baff4b23b09bde9cf7279ab435301ee035"
+}

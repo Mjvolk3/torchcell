@@ -11225,6 +11225,35 @@ class SegregantExpressionExperiment(Experiment, ModelStrict):
 
 
 # --------------------------------------------------------------------------- #
+# --- begin albert2018: bulk RNA-seq expression of haplotype-mosaic segregants ---
+#
+# Albert 2018 (eLife 7:e35471, doi 10.7554/eLife.35471) measures one bulk RNA-seq
+# transcriptome per haploid BYxRM segregant and releases it in TPM (as log2(TPM + 0.5)).
+# The measurement is the one ``RNASeqExpressionPhenotype`` already holds, so the leaf is
+# shared; what differs is the genotype, a ``SegregantGenotype`` (a haplotype mosaic),
+# which ``RNASeqExpressionExperiment`` (a gene-keyed ``Genotype``) cannot carry and
+# ``SegregantExpressionExperiment`` (single-cell UMI counts) pairs with another
+# technology's leaf. Same technology, same leaf, divergence in the experiment class
+# above it: the pair below is the bulk sibling of ``SegregantExpressionExperiment``.
+class SegregantRNASeqExpressionExperimentReference(ExperimentReference, ModelStrict):
+    """Reference context for a segregant bulk RNA-seq expression experiment."""
+
+    experiment_reference_type: str = "segregant_rnaseq_expression"
+    phenotype_reference: RNASeqExpressionPhenotype
+
+
+class SegregantRNASeqExpressionExperiment(Experiment, ModelStrict):
+    """Bulk RNA-seq (absolute TPM) expression of a haploid segregant (haplotype mosaic)."""
+
+    experiment_type: str = "segregant_rnaseq_expression"
+    genotype: SegregantGenotype  # type: ignore[assignment]  # sibling of Genotype, deliberately narrowed
+    phenotype: RNASeqExpressionPhenotype
+
+
+# --- end albert2018 ---
+
+
+# --------------------------------------------------------------------------- #
 # --- begin jackson2020: pseudobulk UMI counts of barcoded deletion strains ---
 #
 # Jackson 2020 (eLife 9:e51254) releases a raw single-cell UMI count matrix of 72
@@ -16177,6 +16206,7 @@ ExperimentType = (
     | FitnessContrastExperiment  # issue #913
     | SegregantExpressionExperiment  # boocock2025
     | SegregantProteinAbundanceExperiment
+    | SegregantRNASeqExpressionExperiment  # albert2018
     | LifeCycleExperiment  # De Chiara 2022
     | PseudobulkUmiCountExperiment  # jackson2020
     | FullLengthSingleCellExpressionExperiment  # gasch2017 (#1294)
@@ -16234,6 +16264,7 @@ ExperimentReferenceType = (
     | FitnessContrastExperimentReference  # issue #913
     | SegregantExpressionExperimentReference  # boocock2025
     | SegregantProteinAbundanceExperimentReference
+    | SegregantRNASeqExpressionExperimentReference  # albert2018
     | LifeCycleExperimentReference  # De Chiara 2022
     | PseudobulkUmiCountExperimentReference  # jackson2020
     | FullLengthSingleCellExpressionExperimentReference  # gasch2017 (#1294)
@@ -16295,6 +16326,7 @@ EXPERIMENT_TYPE_MAP = {
     "fitness_contrast": FitnessContrastExperiment,  # issue #913
     "segregant_expression": SegregantExpressionExperiment,  # boocock2025
     "segregant_protein_abundance": SegregantProteinAbundanceExperiment,
+    "segregant_rnaseq_expression": SegregantRNASeqExpressionExperiment,  # albert2018
     "life_cycle": LifeCycleExperiment,  # De Chiara 2022
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     "full_length_single_cell_expression": FullLengthSingleCellExpressionExperiment,  # gasch2017 (#1294)
@@ -16369,6 +16401,9 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     ),
     "segregant_expression": SegregantExpressionExperimentReference,  # boocock2025
     "segregant_protein_abundance": SegregantProteinAbundanceExperimentReference,
+    "segregant_rnaseq_expression": (
+        SegregantRNASeqExpressionExperimentReference  # albert2018
+    ),
     "life_cycle": LifeCycleExperimentReference,  # De Chiara 2022
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     "full_length_single_cell_expression": FullLengthSingleCellExpressionExperimentReference,  # gasch2017 (#1294)

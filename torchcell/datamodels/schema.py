@@ -13377,6 +13377,234 @@ class GenomeArchitectureExperiment(Experiment, ModelStrict):
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# AUTOPHAGY IMAGING BLOCK START (Chica 2026, issue #1448)
+# The share of a culture's cells in the autophagic state at one imaging time point,
+# predicted per cell by trained image classifiers from two fluorescent reporters (a
+# tagged Atg8 and a vacuolar marker) and averaged over the imaged cells.
+#
+# Why a new leaf (schema-change policy Rule 6: the physical measurement and the
+# number the release carries):
+#
+#   - ``MorphologyPhenotype`` / ``CalMorphPhenotype`` hold a strain's cell-SHAPE
+#     profile through an assay's feature vocabulary, with one statistic slot (a
+#     coefficient of variation). The number here is not a shape feature: it is a
+#     classifier's probability that a cell is in a functional state, released with an
+#     expected standard deviation and a log-odds, per classifier.
+#   - ``BiosensorFluorescencePhenotype`` holds a reporter's SIGNAL (an intensity or a
+#     rate, in signal units) standing for a sensed metabolite. No intensity is
+#     released here and no metabolite is sensed.
+#   - ``LifeCyclePhenotype`` holds percentages of cells counted in a life-cycle state
+#     (asci, dyads, viable cells) by ascus counting or flow cytometry, with the time
+#     axis inside the record's keys. Autophagy is not a life-cycle state, the
+#     percentage is a mean classifier probability rather than a count over a count,
+#     and each record here is one time point whose time is the environment's
+#     ``duration_hours`` (the Hackett 2020 and Brunk 2016 convention).
+#   - ``EnvironmentResponsePhenotype`` is one scalar response to an environmental
+#     edit under a ``MeasurementType``; it has no per-classifier values and no
+#     per-cell statistics.
+#
+# Additive: three new classes and their type-map entries; no served record changes.
+# --------------------------------------------------------------------------- #
+class AutophagyImagingPhenotype(Phenotype, ModelStrict):
+    """Per cent of a culture's cells in autophagy at one time point, by image classifier.
+
+    The strain carries two fluorescent reporters and is imaged live; a trained
+    classifier turns each segmented cell's image features into a probability that the
+    cell is autophagic, and the released number is the mean of that probability over
+    the well's cells, times 100. Chica 2026: "the expected probability of autophagy
+    (predicted autophagy percentage) ... was computed for the mutant cell population at
+    every time point". One record is one well at one time point; the time is
+    ``Environment.duration_hours``.
+
+    Every value dict is keyed by the CLASSIFIER that produced it, under the release's
+    own model label (Chica 2026 deploys two, ``"30"`` and ``"22"``, "used to
+    corroborate each other"), so two models' predictions of one well are never averaged
+    or mistaken for replicates.
+
+    - ``autophagy_percent`` (the label): mean per-cell probability of autophagy x 100.
+    - ``autophagy_percent_expected_sd`` (the label statistic): the release's "expected
+      s.d. per cell", the mean over cells of ``sqrt(p (1 - p))`` x 100. It is the
+      classifier's prediction uncertainty per cell, NOT a standard deviation across
+      cells or replicates and not a standard error, which is why no
+      ``UncertaintyType`` is attached to it.
+    - ``autophagy_classified_percent``: per cent of cells whose probability exceeds
+      0.5 (the binarized call).
+    - ``autophagy_log_odds`` / ``autophagy_log_odds_sd``: the release's expected
+      log-odds of autophagy and its standard deviation.
+
+    Each of the four optional dicts is a value or ``None`` beside a typed
+    ``ProvenanceGap``; a classifier key the release left empty is absent from the dict
+    and named by a per-key gap. ``n_samples`` with ``sample_unit`` is the number of
+    cells the means are taken over. ``acquisition_time_hours`` is the release's actual
+    time of image capture, which drifts from the nominal time point by minutes.
+    ``plate_control`` is the release's own flag for a control well of its plate.
+    ``replicate_id`` is the release's well label (plate and position), so repeated
+    wells of one strain stay distinct records; ``None`` on a reference pooled over
+    wells.
+    """
+
+    graph_level: str = "global"
+    label_name: str = "autophagy_percent"
+    label_statistic_name: str | None = "autophagy_percent_expected_sd"
+
+    autophagy_percent: dict[str, float] = Field(
+        description="classifier label -> mean per-cell probability of autophagy x 100, "
+        "in [0, 100]"
+    )
+    autophagy_percent_expected_sd: dict[str, float] | None = Field(
+        description="classifier label -> expected standard deviation per cell x 100 "
+        "(mean over cells of sqrt(p (1 - p))); None only with a typed gap"
+    )
+    autophagy_classified_percent: dict[str, float] | None = Field(
+        description="classifier label -> per cent of cells with probability > 0.5; "
+        "None only with a typed gap"
+    )
+    autophagy_log_odds: dict[str, float] | None = Field(
+        description="classifier label -> expected log-odds of autophagy; None only "
+        "with a typed gap"
+    )
+    autophagy_log_odds_sd: dict[str, float] | None = Field(
+        description="classifier label -> standard deviation of the log-odds; None only "
+        "with a typed gap"
+    )
+    n_samples: int | None = Field(
+        description="number of cells the values are computed over; None only with a "
+        "typed gap"
+    )
+    sample_unit: SampleUnit | None = Field(
+        description="what one sample in n_samples is (a cell); set exactly when "
+        "n_samples is"
+    )
+    acquisition_time_hours: float | None = Field(
+        default=None,
+        description="the release's actual time of image capture in hours on the same "
+        "clock as Environment.duration_hours; None when the record pools wells imaged "
+        "at different actual times",
+    )
+    plate_control: bool | None = Field(
+        default=None,
+        description="the release's flag for a control well of its plate; None when the "
+        "record is not one released well",
+    )
+    replicate_id: str | None = Field(
+        default=None,
+        description="which ONE released well this record is (the release's plate and "
+        "position labels); None on a record pooled over wells, which is what a "
+        "phenotype_reference carries",
+    )
+
+    @field_validator(
+        "autophagy_percent",
+        "autophagy_percent_expected_sd",
+        "autophagy_classified_percent",
+        "autophagy_log_odds",
+        "autophagy_log_odds_sd",
+        mode="before",
+    )
+    @classmethod
+    def _sort_classifier_keys(cls, v: Any) -> Any:  # raw pre-validation input
+        """Sort by classifier label so one record has one serialization."""
+        if isinstance(v, dict) and not isinstance(v, SortedDict):
+            return SortedDict(v)
+        return v
+
+    @model_validator(mode="after")
+    def _check_autophagy(self) -> "AutophagyImagingPhenotype":
+        """Values finite and in range; classifier keys consistent; absences typed."""
+        if not self.autophagy_percent:
+            raise ValueError("autophagy_percent cannot be empty")
+        _require_value_or_gap(
+            self,
+            (
+                "autophagy_percent_expected_sd",
+                "autophagy_classified_percent",
+                "autophagy_log_odds",
+                "autophagy_log_odds_sd",
+                "n_samples",
+            ),
+        )
+        classifiers = set(self.autophagy_percent)
+        bounded = {
+            "autophagy_percent": (0.0, 100.0),
+            "autophagy_percent_expected_sd": (0.0, 50.0),
+            "autophagy_classified_percent": (0.0, 100.0),
+            "autophagy_log_odds": (-math.inf, math.inf),
+            "autophagy_log_odds_sd": (0.0, math.inf),
+        }
+        for name, (low, high) in bounded.items():
+            values = getattr(self, name)
+            if values is None:
+                continue
+            if not values:
+                raise ValueError(f"{name} is empty; use None with a ProvenanceGap")
+            for key, value in values.items():
+                if not key.strip():
+                    raise ValueError(f"{name} has an empty classifier label")
+                if key not in classifiers:
+                    raise ValueError(
+                        f"{name} names classifier {key!r}, which autophagy_percent "
+                        "does not carry"
+                    )
+                if not math.isfinite(value) or not low <= value <= high:
+                    raise ValueError(
+                        f"{name}[{key!r}] must be finite and in [{low}, {high}], got "
+                        f"{value}"
+                    )
+        if (self.n_samples is None) != (self.sample_unit is None):
+            raise ValueError("n_samples and sample_unit are set together or not at all")
+        if self.n_samples is not None and self.n_samples < 1:
+            raise ValueError(f"n_samples must be >= 1, got {self.n_samples}")
+        if self.acquisition_time_hours is not None and not (
+            math.isfinite(self.acquisition_time_hours)
+            and self.acquisition_time_hours >= 0.0
+        ):
+            raise ValueError(
+                "acquisition_time_hours must be finite and >= 0, got "
+                f"{self.acquisition_time_hours}"
+            )
+        if self.replicate_id is not None and not self.replicate_id.strip():
+            raise ValueError("replicate_id cannot be empty; use None")
+        return self
+
+    def __repr__(self) -> str:
+        """Summary repr naming the well and the per-classifier percentages."""
+        return (
+            f"AutophagyImagingPhenotype(replicate_id={self.replicate_id!r}, "
+            f"autophagy_percent={dict(self.autophagy_percent)})"
+        )
+
+
+class AutophagyImagingExperimentReference(ExperimentReference, ModelStrict):
+    """Reference for an autophagy imaging experiment.
+
+    ``genome_reference`` is a ``StrainReferenceGenome`` because the reporters the
+    classifier reads are integrated in the strain's background, so the background is
+    part of the measurement; ``environment_reference`` is a ``CultureEnvironment``
+    because the percentage is meaningless without the protocol that sets the cells'
+    state at time zero (declared, not inherited, so pydantic serializes both).
+    """
+
+    experiment_reference_type: str = "autophagy_imaging"
+    genome_reference: StrainReferenceGenome
+    environment_reference: CultureEnvironment
+    phenotype_reference: AutophagyImagingPhenotype
+
+
+class AutophagyImagingExperiment(Experiment, ModelStrict):
+    """One well's autophagy percentage at one time point of an imaging time course."""
+
+    experiment_type: str = "autophagy_imaging"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    environment: CultureEnvironment
+    phenotype: AutophagyImagingPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# AUTOPHAGY IMAGING BLOCK END (Chica 2026, issue #1448)
+# --------------------------------------------------------------------------- #
+
+
 PhenotypeType = (
     Phenotype
     | FitnessPhenotype
@@ -13414,6 +13642,7 @@ PhenotypeType = (
     | LifeCyclePhenotype  # De Chiara 2022
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitecturePhenotype
+    | AutophagyImagingPhenotype  # Chica 2026 (#1448)
 )
 
 ExperimentType = (
@@ -13457,6 +13686,7 @@ ExperimentType = (
     | PseudobulkUmiCountExperiment  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperiment
+    | AutophagyImagingExperiment  # Chica 2026 (#1448)
 )
 
 ExperimentReferenceType = (
@@ -13500,6 +13730,7 @@ ExperimentReferenceType = (
     | PseudobulkUmiCountExperimentReference  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     | GenomeArchitectureExperimentReference
+    | AutophagyImagingExperimentReference  # Chica 2026 (#1448)
 )
 
 
@@ -13547,6 +13778,7 @@ EXPERIMENT_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperiment,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperiment,
+    "autophagy_imaging": AutophagyImagingExperiment,  # Chica 2026 (#1448)
 }
 
 EXPERIMENT_REFERENCE_TYPE_MAP = {
@@ -13603,6 +13835,7 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
     "pseudobulk_umi_count": PseudobulkUmiCountExperimentReference,  # jackson2020
     # ADDITIVE (Puddu 2019 genome architecture)
     "genome_architecture": GenomeArchitectureExperimentReference,
+    "autophagy_imaging": AutophagyImagingExperimentReference,  # Chica 2026 (#1448)
 }
 
 

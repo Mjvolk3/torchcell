@@ -1,0 +1,429 @@
+{
+  "record_version": 1,
+  "slug": "autophagy-imaging-phenotype-leaf",
+  "date": "2026-12-09",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "bd24752fc8d93202f9f5fe5cf1ac728c601a3b3c",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "AutophagyImagingExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "836d544ed5232aeac6d71c22f33dbede2c63c64679744bc8a839589700d26136",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "AutophagyImagingExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "fbba340f62dd69746ab555417e79754b426450e2a6891c88bee63c990f686283",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "AutophagyImagingPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "60ebe8ee935d8341069bf37de822a972ede84f8cf50fa3bbb721516d1262bbb6",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "ef2915edf057cfa073c7c828d47b6d5073a75ac7ff61240b8efd49b050481a25",
+      "fingerprint_after": "354473bb14f5959065d8724b4c05761f62fd253fa2508d5bb36028a57b11a8a0",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'autophagy_imaging': AutophagyImagingExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "2a9386706001f8ec79680c94a44a1c812108a5350963982e703cce6a24bb95de",
+      "fingerprint_after": "5c11b6eeb4f902f74a643de40e206b345ceb21b8724e5ebe99c74ffea08e9ea7",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'autophagy_imaging': AutophagyImagingExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "c4b9cfdec364b2dd290f28a7565dd077a10b71c7a404b5ab485ad5cd136c26f7",
+      "fingerprint_after": "265c8c3f35a2ca389ee670019415688110108039142962d457e5859b148b30b4",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['AutophagyImagingExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9d645923c0e2f6c45370f5a797d2ef62d07d650e6ffcee09bfa1613ec9fd75f6",
+      "fingerprint_after": "0c9e25d6e4fd861585d3f03308fbbe35a02dfa7d0170fed4fd2c07ef814112ad",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['AutophagyImagingExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "de4908a8d41ccccda2d20230d3f101c033a8f0107a5e0e5eaa5d385c681ffd74",
+      "fingerprint_after": "dd6ccc711e18cd2e8895e98be40765cabda2258ea54590b22e49ef971a5b486c",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['AutophagyImagingPhenotype']"
+      ]
+    }
+  ],
+  "correctness_argument": "Chica 2026 (doi 10.1038/s41556-025-01837-0, issue #1448) releases, per well and hourly time point of a live-imaging screen, the per cent of cells in autophagy as predicted per cell by two trained image classifiers from an mNeonGreen-Atg8 / Pep4-mCherry reporter pair, with the classifier's expected standard deviation per cell, the binarized percentage, the expected log-odds with its standard deviation, and the cell count (Dryad doi:10.5061/dryad.cfxpnvxdh, Data_File_S2.xlsx sha256 a016f8b36468dba0a737fcf7e485a63918338d4dad49a0ef2481419a37dfb240, sheet 'Autophagy % DNN predictions', 126,198 rows). Policy Rule 6 places a measurement by what is captured, by what readout, and by the number the release carries. Captured: two fluorescence channels of a reporter pair in single live cells. Readout: a classifier's probability that the cell is in a functional state. Number: the mean of that probability over a well's cells, times 100, per classifier. No existing leaf states that quantity. AutophagyImagingPhenotype is therefore a new leaf of Phenotype: five dicts keyed by the release's classifier label (the percentage, its expected s.d., the binarized percentage, the log-odds and its s.d.), n_samples with sample_unit (cells), the actual acquisition time, the release's plate-control flag and replicate_id (the release's well label, the per-replicate convention of 2026-11-24). The four statistics beside the label and n_samples are value-or-typed-gap (a released empty cell is a per-key ProvenanceGap, 46 cells in the pinned sheet), so no required field is weakened. The time point is Environment.duration_hours, the convention Hackett 2020 and Brunk 2016 already use, so no time field is added. The experiment pair narrows genome_reference to StrainReferenceGenome (the reporters the classifier reads are integrated in the background) and the environment to CultureEnvironment (the pre-culture sets the cells' state at time zero), as the Hackett and genome-architecture pairs do. Purely additive: three new classes and one new member in each of the five type unions and maps. No existing class, field or validator changes, so no stored record changes meaning; the union and map fingerprints move, which is why the impact tool reports them.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "mean per-cell probability of autophagy x 100",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+        "sha256": "76cf5963d37f75b7d4934c2a6321f19a2a79c639ab4fdc9d1536f82b7dd6fe2c",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "the expected probability of autophagy (predicted autophagy percentage), $A_{t}\\% = \\frac{100}{n}\\sum_{i = 1}^{n}P_{a,i,t}$ , was computed for the mutant cell",
+      "note": "the released label: a mean classifier probability over cells, times 100"
+    },
+    {
+      "value": "mean over cells of sqrt(p (1 - p)) x 100",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+        "sha256": "76cf5963d37f75b7d4934c2a6321f19a2a79c639ab4fdc9d1536f82b7dd6fe2c",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "expected s.d. per cell was computed as $\\sigma_{A,t} = \\frac{100}{n}\\sum_{i = 1}^{n}\\sqrt{P_{\\mathrm{a},i,t}(1 - P_{\\mathrm{a},i",
+      "note": "the released statistic: a mean per-cell Bernoulli s.d., not a dispersion across cells or replicates"
+    },
+    {
+      "value": "per cent of cells with probability > 0.5",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+        "sha256": "76cf5963d37f75b7d4934c2a6321f19a2a79c639ab4fdc9d1536f82b7dd6fe2c",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "we also computed the autophagy classification percentage, $A_{t}^{\\text{binary}}\\% = \\frac{100}{n}\\sum_{i=1}^{n}I(P_{a,i,t} > 0.5)$",
+      "note": "the binarized percentage released beside the label"
+    },
+    {
+      "value": [
+        "30",
+        "22"
+      ],
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+        "sha256": "76cf5963d37f75b7d4934c2a6321f19a2a79c639ab4fdc9d1536f82b7dd6fe2c",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "The two highest-performing and most robust models across multiple metrics (elu model 30, 7 layers, 90 neurons in layer 1 and 66 neurons in layer 7; tanh model 22, 8 layers, 115 neurons in layer 1 and 37 neurons in layer 8) were deployed for genome-wide (GW) predictions",
+      "note": "two classifiers are deployed, so every value is keyed by classifier"
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Register an assay in MORPHOLOGY_ASSAYS and store the values in MorphologyPhenotype.morphology (its MorphologyStatistic vocabulary has fraction_of_cells).",
+      "why_rejected": "MorphologyPhenotype is a cell-SHAPE profile read through an assay's feature vocabulary; a classifier's probability of a functional state from a reporter pair is not a morphology feature, so the node class would assert a measurement nobody made. Its one statistic slot is a coefficient of variation: the released expected s.d. and the log-odds s.d. have no home there and would have to be filed as features, erasing which number is the uncertainty of which."
+    },
+    {
+      "alternative": "LifeCyclePhenotype with a new LifeCycleMeasurementType member and a new LifeCycleAssay member, the time axis in its keys.",
+      "why_rejected": "Autophagy is not a life-cycle state, and the class's percentages are counts over counts (asci over cells) with no uncertainty slot; the released value is a mean probability with a per-cell expected s.d., a log-odds and two classifiers, none of which the '<measurement>@<time>' key can carry. Putting the medium shift (SD-N then SC) inside one record would also give one environment to time points measured in two media."
+    },
+    {
+      "alternative": "BiosensorFluorescencePhenotype with readout microscopy_fluorescence.",
+      "why_rejected": "That leaf stores a reporter SIGNAL in signal units standing for a sensed metabolite (sensed_metabolite is a required Compound). The release carries no intensity and nothing is sensed: the reporters are localization markers read by a classifier."
+    },
+    {
+      "alternative": "EnvironmentResponsePhenotype with a new MeasurementType member.",
+      "why_rejected": "One scalar per record: the two classifiers would become two records of one well that look like replicates, and the expected s.d. is not an UncertaintyType the leaf can name (it is neither a sample s.d. nor a standard error)."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/chica2026.py",
+      "dataset_classes": [
+        "AutophagyImagingChica2026Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "AutophagyImagingExperiment",
+        "AutophagyImagingExperimentReference",
+        "AutophagyImagingPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

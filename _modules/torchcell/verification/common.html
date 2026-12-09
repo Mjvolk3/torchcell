@@ -405,6 +405,7 @@
         <span class="n">gene_universe_label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"reference"</span><span class="p">,</span>
         <span class="n">min_containment</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.90</span><span class="p">,</span>
         <span class="n">expected_zero_dispersion</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">zero_dispersion_at_zero_value</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Start an empty accumulation for one dataset.</span>
 
@@ -412,6 +413,11 @@
 <span class="sd">        source RELEASES as exactly 0 (a printed ``0.15 +/- 0.00``: a spread below the</span>
 <span class="sd">        table's print resolution, stored as released). It is an oracle, so the observed</span>
 <span class="sd">        count must EQUAL it and an undeclared zero still fails.</span>
+
+<span class="sd">        ``zero_dispersion_at_zero_value`` lets a record whose value is exactly 0 carry a</span>
+<span class="sd">        dispersion of 0 (a culture that does not grow reads rate 0, SD 0). It is opt-in</span>
+<span class="sd">        per store, because for a log ratio a 0 with SD 0 is the pseudocount artifact the</span>
+<span class="sd">        rule exists to catch.</span>
 <span class="sd">        """</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.datamodels.media</span><span class="w"> </span><span class="kn">import</span> <span class="n">MEDIA_LIBRARY</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">torchcell.datamodels.ontology_checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">IDENTITY_FIELDS</span>
@@ -423,6 +429,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">gene_universe_label</span> <span class="o">=</span> <span class="n">gene_universe_label</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">min_containment</span> <span class="o">=</span> <span class="n">min_containment</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">expected_zero_dispersion</span> <span class="o">=</span> <span class="n">expected_zero_dispersion</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">zero_dispersion_at_zero_value</span> <span class="o">=</span> <span class="n">zero_dispersion_at_zero_value</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_census</span> <span class="o">=</span> <span class="n">CarrierGapCensus</span><span class="p">(</span><span class="n">n_records</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">n_records_with_gaps</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">n_gaps</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_carrier_index</span> <span class="o">=</span> <span class="n">gap_carrier_fields</span><span class="p">()</span>
@@ -570,8 +577,12 @@
         <span class="n">n_samples</span> <span class="o">=</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_samples"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">kind</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_n_uncertainty_checked</span> <span class="o">+=</span> <span class="mi">1</span>
-            <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">kind</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dispersion_types</span> <span class="ow">and</span> <span class="p">(</span>
-                <span class="n">se</span> <span class="o">==</span> <span class="mf">0.0</span> <span class="ow">or</span> <span class="n">uncertainty</span> <span class="o">==</span> <span class="mf">0.0</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="nb">str</span><span class="p">(</span><span class="n">kind</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dispersion_types</span>
+                <span class="ow">and</span> <span class="p">(</span><span class="n">se</span> <span class="o">==</span> <span class="mf">0.0</span> <span class="ow">or</span> <span class="n">uncertainty</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">)</span>
+                <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">zero_dispersion_at_zero_value</span> <span class="ow">and</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">label</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.0</span>
+                <span class="p">)</span>
             <span class="p">):</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_n_zero_dispersion</span> <span class="o">+=</span> <span class="mi">1</span>
                 <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_zero_dispersion_examples</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">20</span><span class="p">:</span>

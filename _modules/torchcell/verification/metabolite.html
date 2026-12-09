@@ -341,7 +341,12 @@
     <span class="n">n</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">bad</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">rec</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
-        <span class="n">exp_keys</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">rec</span><span class="p">[</span><span class="s2">"experiment"</span><span class="p">][</span><span class="s2">"phenotype"</span><span class="p">][</span><span class="s2">"metabolite_level"</span><span class="p">])</span>
+        <span class="n">phenotype</span> <span class="o">=</span> <span class="n">rec</span><span class="p">[</span><span class="s2">"experiment"</span><span class="p">][</span><span class="s2">"phenotype"</span><span class="p">]</span>
+        <span class="n">exp_keys</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">phenotype</span><span class="p">[</span><span class="s2">"metabolite_level"</span><span class="p">])</span>
+        <span class="c1"># A metabolite the experiment withholds under a typed gap is still a metabolite</span>
+        <span class="c1"># of this record, so a reference that carries it has its baseline defined.</span>
+        <span class="k">for</span> <span class="n">gap</span> <span class="ow">in</span> <span class="n">phenotype</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"provenance_gaps"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>
+            <span class="n">exp_keys</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">gap</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"keys"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
         <span class="n">levels</span> <span class="o">=</span> <span class="n">rec</span><span class="p">[</span><span class="s2">"reference"</span><span class="p">][</span><span class="s2">"phenotype_reference"</span><span class="p">][</span><span class="s2">"metabolite_level"</span><span class="p">]</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">levels</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">levels</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">exp_keys</span><span class="p">:</span>
             <span class="n">bad</span> <span class="o">+=</span> <span class="mi">1</span>

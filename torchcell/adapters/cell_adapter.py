@@ -475,6 +475,10 @@ class CellAdapter:
             ),
             # --- end Chong 2015 ---
             (
+                "single cell normalized expression phenotype (chunked)",
+                self._single_cell_normalized_expression_phenotype_node,
+            ),
+            (
                 "fitness phenotype reference",
                 self._get_fitness_phenotype_reference_nodes,
             ),
@@ -667,6 +671,10 @@ class CellAdapter:
                 self._get_subcellular_localization_phenotype_reference_nodes,
             ),
             # --- end Chong 2015 ---
+            (
+                "single cell normalized expression phenotype reference",
+                self._get_single_cell_normalized_expression_phenotype_reference_nodes,
+            ),
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
         ]
@@ -4621,6 +4629,69 @@ class CellAdapter:
         return nodes
 
     # --- end Brogaard 2012 --------------------------------------------------- #
+
+    # --- begin #1292: the single-cell normalized-expression phenotype -------- #
+    @staticmethod
+    def _single_cell_normalized_expression_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``SingleCellNormalizedExpressionPhenotype``.
+
+        The per-feature dict (one list of released values per feature name) and the
+        cell labels serialize to JSON strings, the multi-valued phenotype convention;
+        the cell count, the normalization and the assay tag stay typed so a query can
+        tell one cell from a reference mean without parsing the dict.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "normalized_expression": json.dumps(dict(phenotype.normalized_expression)),
+            "n_cells": phenotype.n_cells,
+            "cell_ids": json.dumps(phenotype.cell_ids),
+            "normalization": phenotype.normalization,
+            "measurement_type": phenotype.measurement_type,
+        }
+
+    @data_chunker
+    def _single_cell_normalized_expression_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="single cell normalized expression phenotype",
+            properties=self._single_cell_normalized_expression_properties(phenotype),
+        )
+
+    def _get_single_cell_normalized_expression_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="single cell normalized expression phenotype",
+                    node_label="single cell normalized expression phenotype",
+                    properties=self._single_cell_normalized_expression_properties(
+                        phenotype
+                    ),
+                )
+            )
+        return nodes
+
+    # --- end #1292 ------------------------------------------------------------ #
 
     # --- begin #913: the fitness-contrast phenotype --------------------------- #
     @staticmethod

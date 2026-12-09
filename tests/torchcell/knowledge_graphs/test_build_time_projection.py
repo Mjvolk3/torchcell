@@ -776,6 +776,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 4  # chong2015cyclops
         + 1  # keren2013
         + 1  # farasat2014
+        + 1  # #1292 Nadal-Ribelles 2019 yscRNA-seq single cells
         + 1  # ling2022
         + 1  # renganaath2020
         + 1  # reyes2011
@@ -907,6 +908,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "RnaiToleranceCrook2016Dataset",
         "SdlSharifpoor2012Dataset",
         "SdlSpotAssaySharifpoor2012Dataset",
+        "SingleCellExpressionNadalRibelles2019Dataset",
         "SmfBaryshnikova2010Dataset",
         "SmfODuibhir2014Dataset",
         "TagFitnessDeutschbauer2005Dataset",

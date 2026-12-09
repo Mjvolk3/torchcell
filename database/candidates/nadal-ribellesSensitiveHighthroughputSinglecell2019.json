@@ -1,0 +1,115 @@
+{
+  "citation_key": "nadal-ribellesSensitiveHighthroughputSinglecell2019",
+  "table": "yeast",
+  "row_name": "Nadal-Ribelles 2019 (sensitive yeast scRNA-seq)",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "pass",
+      "reason": "primary: status='candidate', klass='Expression / single cell', no aggregation marker",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "pass",
+      "reason": "2 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "gap",
+      "reason": "no Phenotype subclass 'SingleCellNormalizedExpressionPhenotype' in schema.py",
+      "evidence": [],
+      "issue": 1292,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": "primary",
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "S288C",
+        "assembly_set": "sgd_S288C_R64-4-1_20230830",
+        "resolvable": true,
+        "readable": true
+      }
+    ]
+  },
+  "g3": {
+    "citation_key": "nadal-ribellesSensitiveHighthroughputSinglecell2019",
+    "trees_read": [
+      "library",
+      "raw"
+    ],
+    "files": [
+      {
+        "tree": "raw",
+        "path": "data/GSE122392_normExpression_YPD_NatMicro.tab.gz",
+        "role": "raw_data",
+        "bytes": 1852033,
+        "sha256_manifest": "2d64664d20c027bb5659d4caeed76f3470254aeb5ab84c78a775efba0c90a61c",
+        "sha256_disk": "2d64664d20c027bb5659d4caeed76f3470254aeb5ab84c78a775efba0c90a61c",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "raw",
+        "path": "data/GSE122392_normExpression_YJM_NatMicro.tab.gz",
+        "role": "raw_data",
+        "bytes": 577889,
+        "sha256_manifest": "f7c16697210358abf14d18ee25edd66ff9e0ab39b9e977fc001d90ac28a7b00a",
+        "sha256_disk": "f7c16697210358abf14d18ee25edd66ff9e0ab39b9e977fc001d90ac28a7b00a",
+        "retrieval_method": "direct_url",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      }
+    ],
+    "walls": []
+  },
+  "g4_key": {
+    "doi": "10.1038/s41564-018-0346-9",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "SingleCellNormalizedExpressionPhenotype",
+    "class_exists": false,
+    "unresolved_compounds": [],
+    "proposed_class": "SingleCellNormalizedExpressionPhenotype"
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-11-29",
+  "torchcell_commit": "9aac28bc45f2b97b5b83a7959ed2d3afbac622dd"
+}

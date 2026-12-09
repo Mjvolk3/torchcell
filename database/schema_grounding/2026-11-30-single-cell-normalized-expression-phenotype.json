@@ -1,0 +1,2964 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-nadalribelles2019",
+  "schema_change_records": [
+    "2026-11-30-single-cell-normalized-expression-phenotype.json"
+  ],
+  "base_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
+  "main_commit": "9dd17b72f1d96e6b453c4dc2c1d15e8356cb6625",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "b5069aab-8f5d-4c86-9ec2-217cb1f4f23d"
+  ],
+  "written_at": "2026-12-08T18:16:25+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains SingleCellNormalizedExpressionPhenotype",
+    "binding ExperimentType changed; gains SingleCellNormalizedExpressionExperiment",
+    "binding ExperimentReferenceType changed; gains SingleCellNormalizedExpressionExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains SingleCellNormalizedExpressionExperiment, single_cell_normalized_expression",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains SingleCellNormalizedExpressionExperimentReference, single_cell_normalized_expression"
+  ],
+  "symbols": [
+    {
+      "symbol": "SingleCellNormalizedExpressionPhenotype",
+      "kind": "class",
+      "definition_sha256": "24a5517bd0c226d733801f002642cc1cf938752038edb0a32c2780d9b2c73adb",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "FullLengthSingleCellExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4599,
+            "fields": 0.4164,
+            "names": 0.4297,
+            "bases": 1.0,
+            "doc": 0.2268
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'normalized_expression'",
+              "neighbor": "str = 'normalized_read_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_new|normalized_expression",
+              "category": "only_new",
+              "name": "normalized_expression",
+              "new": "dict[str, list[float]]",
+              "neighbor": "",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|same|cell_ids",
+              "category": "same",
+              "name": "cell_ids",
+              "new": "list[str]",
+              "neighbor": "list[str]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|different|normalization",
+              "category": "different",
+              "name": "normalization",
+              "new": "Literal['deseq2_median_ratio_size_factor']",
+              "neighbor": "ReadCountNormalization",
+              "note": "the normalization (and scale) normalized_read_count carries; `none` exactly when normalized_read_count is a gap"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "neighbor": "Literal['full_length_scrnaseq_read_count'] = 'full_length_scrnaseq_read_count'",
+              "note": "the leaf's one assay tag: read counts per feature (raw, normalized or both) from full-length, plate-based single-cell RNA-seq; a droplet ..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-feature raw read counts summed over the n_cells cells; every feature of the released count matrix is a key, zeros inclu..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|normalized_read_count",
+              "category": "only_neighbor",
+              "name": "normalized_read_count",
+              "new": "",
+              "neighbor": "dict[str, float] | None",
+              "note": "SortedDict of the release's normalized value per feature, on the scale `normalization` names; every feature of the released file is a key..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|spike_in_normalized_read_count",
+              "category": "only_neighbor",
+              "name": "spike_in_normalized_read_count",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "SortedDict of the normalized values of the synthetic spike-in features the release carries beside the genes (e.g. ERCC-00002), over the n..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|total_reads",
+              "category": "only_neighbor",
+              "name": "total_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included; None where not released"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|spike_in_reads",
+              "category": "only_neighbor",
+              "name": "spike_in_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the source's total of reads mapped to the spike-in features in the cells; None where not released"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|only_neighbor|n_genes_detected",
+              "category": "only_neighbor",
+              "name": "n_genes_detected",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "the source's own count of genes detected in the cells; None where not released"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_expression, _check_cells",
+              "neighbor": "convert_and_validate_read_count, convert_and_validate_counts, _check_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4438,
+            "fields": 0.1999,
+            "names": 0.7102,
+            "bases": 1.0,
+            "doc": 0.1853
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'normalized_expression'",
+              "neighbor": "str = 'umi_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_new|normalized_expression",
+              "category": "only_new",
+              "name": "normalized_expression",
+              "new": "dict[str, list[float]]",
+              "neighbor": "",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_new|cell_ids",
+              "category": "only_new",
+              "name": "cell_ids",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_new|normalization",
+              "category": "only_new",
+              "name": "normalization",
+              "new": "Literal['deseq2_median_ratio_size_factor']",
+              "neighbor": "",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "neighbor": "Literal['scrnaseq_umi_count'] = 'scrnaseq_umi_count'",
+              "note": "the leaf's one assay tag: 10x Chromium 3' single-cell RNA-seq UMI counts per feature; a non-10x platform is a sibling leaf, not another tag"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|umi_count",
+              "category": "only_neighbor",
+              "name": "umi_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-gene UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a ke..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|marker_umi_count",
+              "category": "only_neighbor",
+              "name": "marker_umi_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of summed UMI counts of the cassette marker transcripts the release counts beside the genes (e.g. KANMX, NATMX); every marker ..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|total_umis",
+              "category": "only_neighbor",
+              "name": "total_umis",
+              "new": "",
+              "neighbor": "int",
+              "note": "UMI total over every feature the source counted in the cells (genes inside and outside the stored universe, and markers); the size factor..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|n_features",
+              "category": "only_neighbor",
+              "name": "n_features",
+              "new": "",
+              "neighbor": "int",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|feature_universe_sha256",
+              "category": "only_neighbor",
+              "name": "feature_universe_sha256",
+              "new": "",
+              "neighbor": "str",
+              "note": "sha256 of the sorted feature ids of that universe, newline-joined"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_cycle_stage_counts",
+              "category": "only_neighbor",
+              "name": "cell_cycle_stage_counts",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "cells per source cell-cycle stage label; sums to n_cells. None only with a ProvenanceGap, for a source that labels no stage (required, so..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|library_cell_counts",
+              "category": "only_neighbor",
+              "name": "library_cell_counts",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "cells per sequencing library (the source's batch); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_barcodes",
+              "category": "only_neighbor",
+              "name": "cell_barcodes",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the summed cells' droplet barcodes as released, in release row order; unique within a library"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_libraries",
+              "category": "only_neighbor",
+              "name": "cell_libraries",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "each summed cell's sequencing library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|only_neighbor|cell_total_umis",
+              "category": "only_neighbor",
+              "name": "cell_total_umis",
+              "new": "",
+              "neighbor": "list[int]",
+              "note": "per-cell UMI totals over every feature the source counted, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_expression, _check_cells",
+              "neighbor": "convert_and_validate_umi_count, convert_marker_count, _check_totals",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellReadCountPhenotype",
+          "origin": "#1344",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3767,
+            "fields": 0.2652,
+            "names": 0.343,
+            "bases": 1.0,
+            "doc": 0.1926
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'normalized_expression'",
+              "neighbor": "str = 'read_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|normalized_expression",
+              "category": "only_new",
+              "name": "normalized_expression",
+              "new": "dict[str, list[float]]",
+              "neighbor": "",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|cell_ids",
+              "category": "only_new",
+              "name": "cell_ids",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_new|normalization",
+              "category": "only_new",
+              "name": "normalization",
+              "new": "Literal['deseq2_median_ratio_size_factor']",
+              "neighbor": "",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "neighbor": "Literal['scrnaseq_read_count'] = 'scrnaseq_read_count'",
+              "note": "the leaf's one assay tag: full-length (non-UMI) single-cell RNA-seq read counts per feature; a UMI platform is a sibling leaf"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|read_count",
+              "category": "only_neighbor",
+              "name": "read_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-gene read counts summed over the n_cells cells; every feature of the released matrix is a key, zeros included"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|log2_normalized_count",
+              "category": "only_neighbor",
+              "name": "log2_normalized_count",
+              "new": "",
+              "neighbor": "dict[str, float] | None",
+              "note": "SortedDict of the release's own log2 normalized value per feature, for the features that file carries (a subset of read_count's keys). No..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|total_reads",
+              "category": "only_neighbor",
+              "name": "total_reads",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's total of mapped reads over every feature it counted in the cells, spike-ins included. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|spike_in_reads",
+              "category": "only_neighbor",
+              "name": "spike_in_reads",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's total of reads mapped to the spike-in (ERCC) features in the cells. None only with a ProvenanceGap"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|n_genes_detected",
+              "category": "only_neighbor",
+              "name": "n_genes_detected",
+              "new": "",
+              "neighbor": "int | None",
+              "note": "the source's own count of genes detected in the cell. None only with a ProvenanceGap (an aggregate has no released count)"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE cell this record is, when the record stores that cell's own counts rather than an aggregate: the source's own cell label. It jo..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|SingleCellReadCountPhenotype@#1344|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_expression, _check_cells",
+              "neighbor": "convert_and_validate_read_count, convert_and_validate_normalized, _check_cells_and_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.341,
+            "fields": 0.3521,
+            "names": 0.1415,
+            "bases": 1.0,
+            "doc": 0.1297
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'normalized_expression'",
+              "neighbor": "str = 'expression_log2_ratio'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'dispersion'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|only_new|normalized_expression",
+              "category": "only_new",
+              "name": "normalized_expression",
+              "new": "dict[str, list[float]]",
+              "neighbor": "",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|different|n_cells",
+              "category": "different",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int | None = None",
+              "note": "number of assigned single cells the pseudobulk logFC was estimated from (source column ``cell_number``); a per-genotype confidence weight..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|only_new|cell_ids",
+              "category": "only_new",
+              "name": "cell_ids",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|only_new|normalization",
+              "category": "only_new",
+              "name": "normalization",
+              "new": "Literal['deseq2_median_ratio_size_factor']",
+              "neighbor": "",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "neighbor": "str = 'pseudobulk_scrnaseq_log2fc'",
+              "note": "assay/normalization tag: single-cell RNA-seq collapsed to pseudobulk, log2 fold-change vs same-condition WT (Wilcoxon DE on SCTransform l..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|only_neighbor|expression_log2_ratio",
+              "category": "only_neighbor",
+              "name": "expression_log2_ratio",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene pseudobulk log2 fold-change vs the WT profiled in the SAME condition (log2(genotype/WT); positive = up-, negative ..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|only_neighbor|dispersion",
+              "category": "only_neighbor",
+              "name": "dispersion",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "per-genotype transcriptional heterogeneity: the standard deviation of the scaled (WT-z-scored) SVD leverage score across the genotype's c..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|PseudobulkExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_expression, _check_cells",
+              "neighbor": "convert_and_validate_log2_ratio, validate_dispersion, validate_n_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqLogExpressionPhenotype",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3009,
+            "fields": 0.2914,
+            "names": 0.1054,
+            "bases": 1.0,
+            "doc": 0.0902
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'normalized_expression'",
+              "neighbor": "str = 'expression_log2'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|normalized_expression",
+              "category": "only_new",
+              "name": "normalized_expression",
+              "new": "dict[str, list[float]]",
+              "neighbor": "",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the values are taken over: 1 for a single cell, more for a reference that averages cells"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|cell_ids",
+              "category": "only_new",
+              "name": "cell_ids",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|normalization",
+              "category": "only_new",
+              "name": "normalization",
+              "new": "Literal['deseq2_median_ratio_size_factor']",
+              "neighbor": "",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "neighbor": "str",
+              "note": "the normalization chain, e.g. 'rnaseq_deseq2_rlog_combat_gene_length_log2'"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|expression_log2",
+              "category": "only_neighbor",
+              "name": "expression_log2",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene id as released -> normalized log2 expression in this sample"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE sample (culture) this record is, the release's own label; None on an aggregate such as a phenotype_reference"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqLogExpressionPhenotype@#1303|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_expression, _check_cells",
+              "neighbor": "_check_expression",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2998,
+            "fields": 0.2592,
+            "names": 0.1219,
+            "bases": 1.0,
+            "doc": 0.1143
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'normalized_expression'",
+              "neighbor": "str = 'expression_tpm'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|only_new|normalized_expression",
+              "category": "only_new",
+              "name": "normalized_expression",
+              "new": "dict[str, list[float]]",
+              "neighbor": "",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the values are taken over: 1 for a single cell, more for a reference that averages cells"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|only_new|cell_ids",
+              "category": "only_new",
+              "name": "cell_ids",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|only_new|normalization",
+              "category": "only_new",
+              "name": "normalization",
+              "new": "Literal['deseq2_median_ratio_size_factor']",
+              "neighbor": "",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "neighbor": "str = 'rnaseq_tpm'",
+              "note": "assay/normalization tag, e.g. 'rnaseq_tpm' (batch-normalized TPM)"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_tpm",
+              "category": "only_neighbor",
+              "name": "expression_tpm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene absolute expression in transcripts per million (TPM). Non-negative. A gene absent from the isolate's genome is omi..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|expression_count",
+              "category": "only_neighbor",
+              "name": "expression_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of per-gene raw mapped-read counts; same keys as expression_tpm. None ONLY with a ProvenanceGap on 'expression_count' (a relea..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|n_mapped_reads",
+              "category": "only_neighbor",
+              "name": "n_mapped_reads",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "Total clean mapped reads for the isolate (per-sample QC; Caudal kept isolates with >= 1e6 mapped reads). Per-isolate scalar, not per-gene."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate measurement this record is, when the release is per replicate and the record stores that replicate's own value rather..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_expression, _check_cells",
+              "neighbor": "convert_and_validate_tpm, convert_and_validate_count, validate_matching_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "DropSeqExpressionPhenotype",
+          "origin": "#1296",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2987,
+            "fields": 0.2207,
+            "names": 0.1172,
+            "bases": 1.0,
+            "doc": 0.1685
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'normalized_expression'",
+              "neighbor": "str = 'dropseq_umi_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_new|normalized_expression",
+              "category": "only_new",
+              "name": "normalized_expression",
+              "new": "dict[str, list[float]]",
+              "neighbor": "",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|same|n_cells",
+              "category": "same",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "int",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_new|cell_ids",
+              "category": "only_new",
+              "name": "cell_ids",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_new|normalization",
+              "category": "only_new",
+              "name": "normalization",
+              "new": "Literal['deseq2_median_ratio_size_factor']",
+              "neighbor": "",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "neighbor": "Literal['dropseq_umi_count'] = 'dropseq_umi_count'",
+              "note": "the leaf's one assay tag: Drop-seq single-cell RNA-seq UMI counts per feature"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_neighbor|dropseq_umi_count",
+              "category": "only_neighbor",
+              "name": "dropseq_umi_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-feature UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_neighbor|total_umis",
+              "category": "only_neighbor",
+              "name": "total_umis",
+              "new": "",
+              "neighbor": "int",
+              "note": "UMI total over every feature of the release's count matrix in the cells; never smaller than the stored dropseq_umi_count"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_neighbor|n_features",
+              "category": "only_neighbor",
+              "name": "n_features",
+              "new": "",
+              "neighbor": "int",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_neighbor|feature_universe_sha256",
+              "category": "only_neighbor",
+              "name": "feature_universe_sha256",
+              "new": "",
+              "neighbor": "str",
+              "note": "sha256 of the sorted feature names of that universe, newline-joined"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_neighbor|library_cell_counts",
+              "category": "only_neighbor",
+              "name": "library_cell_counts",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "cells per library (the source's sample); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_neighbor|cell_barcodes",
+              "category": "only_neighbor",
+              "name": "cell_barcodes",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the summed cells' bead barcodes as released, in release order; unique within a library"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_neighbor|cell_libraries",
+              "category": "only_neighbor",
+              "name": "cell_libraries",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "each summed cell's library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|only_neighbor|cell_total_umis",
+              "category": "only_neighbor",
+              "name": "cell_total_umis",
+              "new": "",
+              "neighbor": "list[int]",
+              "note": "per-cell UMI totals over every feature of the release's count matrix, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|DropSeqExpressionPhenotype@#1296|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_expression, _check_cells",
+              "neighbor": "convert_and_validate_umi_count, _check_totals",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqRPKMExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2901,
+            "fields": 0.2602,
+            "names": 0.1012,
+            "bases": 1.0,
+            "doc": 0.0948
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'normalized_expression'",
+              "neighbor": "str = 'expression_rpkm'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|normalized_expression",
+              "category": "only_new",
+              "name": "normalized_expression",
+              "new": "dict[str, list[float]]",
+              "neighbor": "",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the values are taken over: 1 for a single cell, more for a reference that averages cells"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|cell_ids",
+              "category": "only_new",
+              "name": "cell_ids",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_new|normalization",
+              "category": "only_new",
+              "name": "normalization",
+              "new": "Literal['deseq2_median_ratio_size_factor']",
+              "neighbor": "",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|different|measurement_type",
+              "category": "different",
+              "name": "measurement_type",
+              "new": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "neighbor": "str = 'rnaseq_rpkm'",
+              "note": "assay and normalization tag, e.g. 'rnaseq_rpkm'"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|expression_rpkm",
+              "category": "only_neighbor",
+              "name": "expression_rpkm",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene name as released -> mRNA abundance in reads per kilobase per million mapped reads (RPKM); non-negative"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|rna_selection",
+              "category": "only_neighbor",
+              "name": "rna_selection",
+              "new": "",
+              "neighbor": "str",
+              "note": "how mRNA was enriched before library preparation, as the source names it, e.g. 'total_rna_unselected', 'poly_a_selected', 'rrna_depleted'"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate library this record is, when the release is per replicate: the source's own label where it prints one, otherwise the ..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|RNASeqRPKMExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_expression, _check_cells",
+              "neighbor": "validate_expression_rpkm",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1148,
+            "fields": 0.0,
+            "names": 0.4297,
+            "bases": 0.0,
+            "doc": 0.0294
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'normalized_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_new|normalized_expression",
+              "category": "only_new",
+              "name": "normalized_expression",
+              "new": "dict[str, list[float]]",
+              "neighbor": "",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the values are taken over: 1 for a single cell, more for a reference that averages cells"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_new|cell_ids",
+              "category": "only_new",
+              "name": "cell_ids",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_new|normalization",
+              "category": "only_new",
+              "name": "normalization",
+              "new": "Literal['deseq2_median_ratio_size_factor']",
+              "neighbor": "",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "neighbor": "",
+              "note": "the leaf's one assay tag: yscRNA-seq (plate-sorted single cells, 5' UMI libraries) UMI counts per transcript feature after cell-wise norm..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperimentReference|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_expression, _check_cells",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1147,
+            "fields": 0.0,
+            "names": 0.4297,
+            "bases": 0.0,
+            "doc": 0.0293
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'normalized_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_new|normalized_expression",
+              "category": "only_new",
+              "name": "normalized_expression",
+              "new": "dict[str, list[float]]",
+              "neighbor": "",
+              "note": "SortedDict of released feature name -> the normalized expression of each released row of that name, in release row order (one element for..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_new|n_cells",
+              "category": "only_new",
+              "name": "n_cells",
+              "new": "int",
+              "neighbor": "",
+              "note": "number of cells the values are taken over: 1 for a single cell, more for a reference that averages cells"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_new|cell_ids",
+              "category": "only_new",
+              "name": "cell_ids",
+              "new": "list[str]",
+              "neighbor": "",
+              "note": "the release's own labels of those cells, in release column order"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_new|normalization",
+              "category": "only_new",
+              "name": "normalization",
+              "new": "Literal['deseq2_median_ratio_size_factor']",
+              "neighbor": "",
+              "note": "the cell-wise scaling the release applied to the UMI counts: division by the cell's DESeq2 median-ratio size factor"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "Literal['yscrnaseq_normalized_umi_count'] = 'yscrnaseq_normalized_umi_count'",
+              "neighbor": "",
+              "note": "the leaf's one assay tag: yscRNA-seq (plate-sorted single cells, 5' UMI libraries) UMI counts per transcript feature after cell-wise norm..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionPhenotype|FullLengthSingleCellExpressionExperiment|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_expression, _check_cells",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SingleCellNormalizedExpressionPhenotype",
+        "decision": "needs_owner",
+        "target": null,
+        "change": null,
+        "justification": "Your 2026-12-07 ruling puts Nadal-Ribelles 2019 on FullLengthSingleCellExpressionPhenotype (whose ReadCountNormalization already has deseq2_median_ratio_size_factor), but the release repeats 25 feature names on two rows, which normalized_read_count: dict[str, float] cannot hold, and its values are normalized 5' UMI counts rather than full-length read counts: should that leaf be changed to take them (a non-additive change to the field's annotation and meaning, and to its one assay tag), or is a separate plate-UMI leaf that reuses ReadCountNormalization and cell_ids the correct shape?",
+        "difference_rows": [],
+        "also_read": [
+          "ReadCountNormalization",
+          "FullLengthSingleCellExpressionPhenotype",
+          "FullLengthSingleCellExpressionExperiment",
+          "FullLengthSingleCellExpressionExperimentReference",
+          "SingleCellExpressionPhenotype"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SingleCellNormalizedExpressionExperimentReference",
+      "kind": "class",
+      "definition_sha256": "34fd246601d0f765396f00476246c44203fc7deb0f16d4a03b3b9870ccbc12a5",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "SegregantExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4398,
+            "fields": 0.2192,
+            "names": 0.1489,
+            "bases": 1.0,
+            "doc": 0.7033
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'segregant_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4321,
+            "fields": 0.2156,
+            "names": 0.1415,
+            "bases": 1.0,
+            "doc": 0.6851
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|PseudobulkExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'pseudobulk_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|PseudobulkExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|PseudobulkExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|PseudobulkExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|PseudobulkExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "PseudobulkExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellReadCountExperimentReference",
+          "origin": "#1344",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4144,
+            "fields": 0.2156,
+            "names": 0.343,
+            "bases": 1.0,
+            "doc": 0.4126
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellReadCountExperimentReference@#1344|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'single_cell_read_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellReadCountExperimentReference@#1344|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellReadCountExperimentReference@#1344|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellReadCountExperimentReference@#1344|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellReadCountExperimentReference@#1344|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "SingleCellReadCountPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3753,
+            "fields": 0.2156,
+            "names": 0.145,
+            "bases": 1.0,
+            "doc": 0.4544
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|MicroarrayExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|MicroarrayExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|MicroarrayExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|MicroarrayExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|MicroarrayExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3594,
+            "fields": 0.2192,
+            "names": 0.1219,
+            "bases": 1.0,
+            "doc": 0.4088
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|RNASeqExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|RNASeqExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|RNASeqExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|RNASeqExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|RNASeqExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScoreExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3572,
+            "fields": 0.2156,
+            "names": 0.1237,
+            "bases": 1.0,
+            "doc": 0.4034
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'microarray_expression_score'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|MicroarrayExpressionScoreExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "MicroarrayExpressionScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqLogExpressionExperimentReference",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3328,
+            "fields": 0.2156,
+            "names": 0.0925,
+            "bases": 1.0,
+            "doc": 0.3367
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'segregant_rnaseq_log_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantRNASeqLogExpressionExperimentReference@#1303|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "RNASeqLogExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqExpressionExperimentReference",
+          "origin": "#1300",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3286,
+            "fields": 0.2192,
+            "names": 0.105,
+            "bases": 1.0,
+            "doc": 0.3024
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'segregant_rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SegregantRNASeqExpressionExperimentReference@#1300|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1805,
+            "fields": 0.0,
+            "names": 0.7102,
+            "bases": 0.0,
+            "doc": 0.0119
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str = 'umi_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|umi_count",
+              "category": "only_neighbor",
+              "name": "umi_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-gene UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a ke..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|marker_umi_count",
+              "category": "only_neighbor",
+              "name": "marker_umi_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of summed UMI counts of the cassette marker transcripts the release counts beside the genes (e.g. KANMX, NATMX); every marker ..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|total_umis",
+              "category": "only_neighbor",
+              "name": "total_umis",
+              "new": "",
+              "neighbor": "int",
+              "note": "UMI total over every feature the source counted in the cells (genes inside and outside the stored universe, and markers); the size factor..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|n_features",
+              "category": "only_neighbor",
+              "name": "n_features",
+              "new": "",
+              "neighbor": "int",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|feature_universe_sha256",
+              "category": "only_neighbor",
+              "name": "feature_universe_sha256",
+              "new": "",
+              "neighbor": "str",
+              "note": "sha256 of the sorted feature ids of that universe, newline-joined"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|n_cells",
+              "category": "only_neighbor",
+              "name": "n_cells",
+              "new": "",
+              "neighbor": "int",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|cell_cycle_stage_counts",
+              "category": "only_neighbor",
+              "name": "cell_cycle_stage_counts",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "cells per source cell-cycle stage label; sums to n_cells. None only with a ProvenanceGap, for a source that labels no stage (required, so..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|library_cell_counts",
+              "category": "only_neighbor",
+              "name": "library_cell_counts",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "cells per sequencing library (the source's batch); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|cell_barcodes",
+              "category": "only_neighbor",
+              "name": "cell_barcodes",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the summed cells' droplet barcodes as released, in release row order; unique within a library"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|cell_libraries",
+              "category": "only_neighbor",
+              "name": "cell_libraries",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "each summed cell's sequencing library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|cell_total_umis",
+              "category": "only_neighbor",
+              "name": "cell_total_umis",
+              "new": "",
+              "neighbor": "list[int]",
+              "note": "per-cell UMI totals over every feature the source counted, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "Literal['scrnaseq_umi_count'] = 'scrnaseq_umi_count'",
+              "note": "the leaf's one assay tag: 10x Chromium 3' single-cell RNA-seq UMI counts per feature; a non-10x platform is a sibling leaf, not another tag"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|SingleCellExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "",
+              "neighbor": "convert_and_validate_umi_count, convert_marker_count, _check_totals",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.141,
+            "fields": 0.0,
+            "names": 0.4297,
+            "bases": 0.0,
+            "doc": 0.1345
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|FullLengthSingleCellExpressionExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|FullLengthSingleCellExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|FullLengthSingleCellExpressionExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|FullLengthSingleCellExpressionExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|FullLengthSingleCellExpressionExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|FullLengthSingleCellExpressionExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|FullLengthSingleCellExpressionExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|FullLengthSingleCellExpressionExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|FullLengthSingleCellExpressionExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperimentReference|FullLengthSingleCellExpressionExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SingleCellNormalizedExpressionExperimentReference",
+        "decision": "needs_owner",
+        "target": null,
+        "change": null,
+        "justification": "Follows SingleCellNormalizedExpressionPhenotype: if that phenotype goes on the full-length leaf, is this replaced by FullLengthSingleCellExpressionExperimentReference (which narrows genome_reference to StrainReferenceGenome and environment_reference to CultureEnvironment)?",
+        "difference_rows": [],
+        "also_read": [
+          "FullLengthSingleCellExpressionExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "SingleCellNormalizedExpressionExperiment",
+      "kind": "class",
+      "definition_sha256": "246c5e3397c76573deb072a8c213511e7eb2d9f6214d620a8d250e2e278d82d3",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "PseudobulkExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5153,
+            "fields": 0.7824,
+            "names": 0.1415,
+            "bases": 1.0,
+            "doc": 0.2243
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|PseudobulkExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'pseudobulk_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|PseudobulkExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|PseudobulkExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|PseudobulkExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|PseudobulkExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "PseudobulkExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4883,
+            "fields": 0.6913,
+            "names": 0.1489,
+            "bases": 1.0,
+            "doc": 0.2366
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SegregantExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'segregant_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SegregantExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SegregantExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SegregantExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SegregantExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "SingleCellExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4847,
+            "fields": 0.7824,
+            "names": 0.145,
+            "bases": 1.0,
+            "doc": 0.0984
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|MicroarrayExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|MicroarrayExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|MicroarrayExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|MicroarrayExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|MicroarrayExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScoreExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4771,
+            "fields": 0.7824,
+            "names": 0.1237,
+            "bases": 1.0,
+            "doc": 0.0894
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|MicroarrayExpressionScoreExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'microarray_expression_score'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|MicroarrayExpressionScoreExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|MicroarrayExpressionScoreExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|MicroarrayExpressionScoreExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|MicroarrayExpressionScoreExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "MicroarrayExpressionScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4735,
+            "fields": 0.7859,
+            "names": 0.1219,
+            "bases": 1.0,
+            "doc": 0.0719
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|RNASeqExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'rnaseq_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|RNASeqExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|RNASeqExpressionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|RNASeqExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|RNASeqExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "RNASeqExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantRNASeqLogExpressionExperiment",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.45,
+            "fields": 0.6893,
+            "names": 0.0925,
+            "bases": 1.0,
+            "doc": 0.1426
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'segregant_rnaseq_log_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "SegregantGenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SegregantRNASeqLogExpressionExperiment@#1303|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "RNASeqLogExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinNoiseExperiment",
+          "origin": "#1388",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4447,
+            "fields": 0.7824,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0833
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|ProteinNoiseExperiment@#1388|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'protein_noise'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|ProteinNoiseExperiment@#1388|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|ProteinNoiseExperiment@#1388|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|ProteinNoiseExperiment@#1388|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|ProteinNoiseExperiment@#1388|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "ProteinNoisePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperiment",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.4395,
+            "fields": 0.7824,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0628
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|ProteinLocalizationExperiment@#1471|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|ProteinLocalizationExperiment@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|ProteinLocalizationExperiment@#1471|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|ProteinLocalizationExperiment@#1471|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|ProteinLocalizationExperiment@#1471|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleCellExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1796,
+            "fields": 0.0,
+            "names": 0.7102,
+            "bases": 0.0,
+            "doc": 0.0082
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str = 'umi_count'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|umi_count",
+              "category": "only_neighbor",
+              "name": "umi_count",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "SortedDict of per-gene UMI counts summed over the n_cells cells; only nonzero counts are keys, a pinned-universe feature that is not a ke..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|marker_umi_count",
+              "category": "only_neighbor",
+              "name": "marker_umi_count",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "SortedDict of summed UMI counts of the cassette marker transcripts the release counts beside the genes (e.g. KANMX, NATMX); every marker ..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|total_umis",
+              "category": "only_neighbor",
+              "name": "total_umis",
+              "new": "",
+              "neighbor": "int",
+              "note": "UMI total over every feature the source counted in the cells (genes inside and outside the stored universe, and markers); the size factor..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|n_features",
+              "category": "only_neighbor",
+              "name": "n_features",
+              "new": "",
+              "neighbor": "int",
+              "note": "size of the quantified feature universe the counts are taken over"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|feature_universe_sha256",
+              "category": "only_neighbor",
+              "name": "feature_universe_sha256",
+              "new": "",
+              "neighbor": "str",
+              "note": "sha256 of the sorted feature ids of that universe, newline-joined"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|n_cells",
+              "category": "only_neighbor",
+              "name": "n_cells",
+              "new": "",
+              "neighbor": "int",
+              "note": "number of cells the counts are summed over"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|cell_cycle_stage_counts",
+              "category": "only_neighbor",
+              "name": "cell_cycle_stage_counts",
+              "new": "",
+              "neighbor": "dict[str, int] | None",
+              "note": "cells per source cell-cycle stage label; sums to n_cells. None only with a ProvenanceGap, for a source that labels no stage (required, so..."
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|library_cell_counts",
+              "category": "only_neighbor",
+              "name": "library_cell_counts",
+              "new": "",
+              "neighbor": "dict[str, int]",
+              "note": "cells per sequencing library (the source's batch); sums to n_cells and equals the count of cell_libraries"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|cell_barcodes",
+              "category": "only_neighbor",
+              "name": "cell_barcodes",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "the summed cells' droplet barcodes as released, in release row order; unique within a library"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|cell_libraries",
+              "category": "only_neighbor",
+              "name": "cell_libraries",
+              "new": "",
+              "neighbor": "list[str]",
+              "note": "each summed cell's sequencing library, aligned with cell_barcodes; the (library, barcode) pair identifies the cell"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|cell_total_umis",
+              "category": "only_neighbor",
+              "name": "cell_total_umis",
+              "new": "",
+              "neighbor": "list[int]",
+              "note": "per-cell UMI totals over every feature the source counted, aligned with cell_barcodes; sums to total_umis"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "Literal['scrnaseq_umi_count'] = 'scrnaseq_umi_count'",
+              "note": "the leaf's one assay tag: 10x Chromium 3' single-cell RNA-seq UMI counts per feature; a non-10x platform is a sibling leaf, not another tag"
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "Phenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|SingleCellExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "",
+              "neighbor": "convert_and_validate_umi_count, convert_marker_count, _check_totals",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FullLengthSingleCellExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1391,
+            "fields": 0.0,
+            "names": 0.4297,
+            "bases": 0.0,
+            "doc": 0.1265
+          },
+          "rows": [
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|FullLengthSingleCellExpressionExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'single_cell_normalized_expression'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|FullLengthSingleCellExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|FullLengthSingleCellExpressionExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype | list[Genotype,]",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|FullLengthSingleCellExpressionExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|FullLengthSingleCellExpressionExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "SingleCellNormalizedExpressionPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|FullLengthSingleCellExpressionExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'full_length_single_cell_expression'",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|FullLengthSingleCellExpressionExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|FullLengthSingleCellExpressionExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|FullLengthSingleCellExpressionExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "FullLengthSingleCellExpressionPhenotype",
+              "note": ""
+            },
+            {
+              "id": "SingleCellNormalizedExpressionExperiment|FullLengthSingleCellExpressionExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "SingleCellNormalizedExpressionExperiment",
+        "decision": "needs_owner",
+        "target": null,
+        "change": null,
+        "justification": "Follows SingleCellNormalizedExpressionPhenotype: if that phenotype goes on the full-length leaf, is this replaced by FullLengthSingleCellExpressionExperiment (which narrows environment to CultureEnvironment)?",
+        "difference_rows": [],
+        "also_read": [
+          "FullLengthSingleCellExpressionExperiment"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

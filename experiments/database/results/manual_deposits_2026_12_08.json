@@ -1,0 +1,970 @@
+{
+  "script": "experiments/database/scripts/manual_deposits_2026_12_08.py",
+  "source_folder": "/tmp/screenshots/2026-11-08-blockers",
+  "deposited_at": "2026-12-08",
+  "verification": {
+    "deposited_files_verified": 53,
+    "already_held_files_verified": 6,
+    "causton_files_verified": 2,
+    "owner_folder_files_accounted_and_unchanged": 43
+  },
+  "files": [
+    {
+      "slug": "nagalakshmi2008",
+      "citation_key": "nagalakshmiTranscriptionalLandscapeYeast2008",
+      "as_downloaded": "1158441-nagalakshmi-som.pdf",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/nagalakshmiTranscriptionalLandscapeYeast2008/si/si1.pdf",
+      "sha256": "4c5110c95f988f8548f437c390c38ecc0b5d26c68d993631b3387582b0f06da7",
+      "bytes": 4343081,
+      "role": "si_pdf",
+      "holds": "Supporting Online Material, 17 pages: Materials and Methods, Figs. S1 to S6, Table S1, References"
+    },
+    {
+      "slug": "nagalakshmi2008",
+      "citation_key": "nagalakshmiTranscriptionalLandscapeYeast2008",
+      "as_downloaded": "1158441_tables_s2_to_s6.zip",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/nagalakshmiTranscriptionalLandscapeYeast2008/si/si2.zip",
+      "sha256": "3f4fbe1db9fdf88997183a710e0d9023f47826c22dc4bb0811027ad131437260",
+      "bytes": 478137,
+      "role": "si_data",
+      "holds": "zip of TableS2.xls, TableS3.xls, TableS4.xls, TableS5.xls and TableS6.xls"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217s1.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si3.xlsx",
+      "sha256": "9b7164589921745a197380bf2235148eca437b7f633d66b6d005b5a6647c885c",
+      "bytes": 6614968,
+      "role": "si_data",
+      "holds": "1250217s1.xlsx, Table S1 compound library: sheet 'compound library', 3,357 rows by 22 columns"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217s2 (1).xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si4.xlsx",
+      "sha256": "6a74854a3e7ef3802e7cc3ed355e98bc168882387f36bff4159b8ff8c262a0c7",
+      "bytes": 10833646,
+      "role": "si_data",
+      "holds": "1250217s2.xlsx, Table S2 HIP hits: sheets 'HIP hits', 'established cmpds', 'follow-up assay detail'"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217s3 (1).xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si5.xlsx",
+      "sha256": "ecd0bc9b3767836c13a7c4a9757266c04e2bd556dc30daf67cb6ec7e1a2c0b48",
+      "bytes": 44810,
+      "role": "si_data",
+      "holds": "1250217s3.xlsx, Table S3 inhibitory concentrations of 152 compounds"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217s4 (1).xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si6.xlsx",
+      "sha256": "b766d8b638d952c502d941fca9e688b4af445d3f5a29801483c25a9dd1efa526",
+      "bytes": 164129,
+      "role": "si_data",
+      "holds": "1250217s4.xlsx, Table S4 response signatures: sheets 'major', 'minor'"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217s5 (1).xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si7.xlsx",
+      "sha256": "f06631b6831ee5ca5cd0a9683518906118dd3dfda461b788655c45d832ecaa67",
+      "bytes": 379225,
+      "role": "si_data",
+      "holds": "1250217s5.xlsx, Table S5 bioactivity enrichment"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217s6 (1).xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si8.xlsx",
+      "sha256": "3fda01a80b85f1c2625ca028917f379d60a64ff0c86161a4061e9c7bb47b0773",
+      "bytes": 21601,
+      "role": "si_data",
+      "holds": "1250217s6.xlsx, Table S6 genetic interaction profile enrichment"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217s7 (1).xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si9.xlsx",
+      "sha256": "0e134bcf8a8dd83fba1e397a1966974926f80a42a94a2ecfc392110056acebb9",
+      "bytes": 4605250,
+      "role": "si_data",
+      "holds": "1250217s7.xlsx, Table S7 process relationships"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217s8 (1).xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si10.xlsx",
+      "sha256": "ea2edac28253f1ddfdaf448749d815f579277bc32209dbf51e62a25423e47e5a",
+      "bytes": 20142,
+      "role": "si_data",
+      "holds": "1250217s8.xlsx, Table S8 chemical moiety enrichment as first published"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217s9 (1).xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si11.xlsx",
+      "sha256": "3e17eb703f5b4349ab8bfeb4e8b08661df5524e780229265854d801b0a960c90",
+      "bytes": 5809149,
+      "role": "si_data",
+      "holds": "1250217s9.xlsx, Table S9 strain list: sheet 'strain list', 5,906 rows by 10 columns. The download '1250217s9 (2).xlsx' is the same bytes"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217s10 (1).xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si12.xlsx",
+      "sha256": "b685ad54496b0a74f83692a4e3c4dc27fdefe162761929e165bae3c69f4449fe",
+      "bytes": 372495,
+      "role": "si_data",
+      "holds": "1250217s10.xlsx, Table S10 robustness of the HIPHOP profile clusters"
+    },
+    {
+      "slug": "lee2014",
+      "citation_key": "leeMappingCellularResponse2014",
+      "as_downloaded": "1250217tables8_revised (1).xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/si13.xlsx",
+      "sha256": "b0cc930b7fbc634af0bb4958327f4224c73392f2ee2de2a833b0e3617408dd07",
+      "bytes": 385161,
+      "role": "si_data",
+      "holds": "1250217tables8_revised.xlsx, the revised Table S8 with the sheet 'fragment-compound mapping'. The download '1250217tables8_revised (2).xlsx' is the same bytes"
+    },
+    {
+      "slug": "puchta2016",
+      "citation_key": "puchtaNetworkEpistaticInteractions2016",
+      "as_downloaded": "aaf0965_puchta_sm.pdf",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/puchtaNetworkEpistaticInteractions2016/si/si1.pdf",
+      "sha256": "7dfb1801251904035e1c196b4c62d6b6401dc6e6294d69a7687a9b4ded7a8c1f",
+      "bytes": 7852884,
+      "role": "si_pdf",
+      "holds": "Supplementary Materials, 36 pages: Materials and Methods, Figs. S1 to S11, Tables 1 and 2, References"
+    },
+    {
+      "slug": "hackett2016",
+      "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+      "as_downloaded": "aaf2786-hackett-sm.pdf",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/hackettSystemslevelAnalysisMechanisms2016/si/si1.pdf",
+      "sha256": "724d7a3040033fa696bfce772c5274a6d62db8115fa35827bd1f069ce2bc0e52",
+      "bytes": 3626989,
+      "role": "si_pdf",
+      "holds": "Supplementary Materials, 32 pages: Figs. S1 to S15, Tables S1 to S6, captions for Tables S7 to S9"
+    },
+    {
+      "slug": "hackett2016",
+      "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+      "as_downloaded": "aaf2786-hackett-sm-table-s7.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/hackettSystemslevelAnalysisMechanisms2016/data/aaf2786-hackett-sm-table-s7.xlsx",
+      "sha256": "942276737f90f868271f410a7876c1ddb09df402e6cd3cb5b640673f0d80dd6e",
+      "bytes": 35348,
+      "role": "raw_data",
+      "holds": "Table S7: sheet 'S7-All_tested_regulators', 732 rows"
+    },
+    {
+      "slug": "hackett2016",
+      "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+      "as_downloaded": "aaf2786-hackett-sm-table-s8.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/hackettSystemslevelAnalysisMechanisms2016/data/aaf2786-hackett-sm-table-s8.xlsx",
+      "sha256": "25267f57288c5a58fa8ba1a9964411fba41abe9699fb57efeb075425d1e061d0",
+      "bytes": 16932,
+      "role": "raw_data",
+      "holds": "Table S8: sheet 'S8-MLsummary', 146 rows"
+    },
+    {
+      "slug": "hackett2016",
+      "citation_key": "hackettSystemslevelAnalysisMechanisms2016",
+      "as_downloaded": "aaf2786-hackett-sm-table-s9.xls",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/hackettSystemslevelAnalysisMechanisms2016/data/aaf2786-hackett-sm-table-s9.xls",
+      "sha256": "9fc02fa1fb3089f0665dba25174563600134afd3a1be4de29a549c15018923ae",
+      "bytes": 836705,
+      "role": "raw_data",
+      "holds": "Table S9, the data: sheets 'Chemostat Information' (28 rows), 'Protein log2 RA' (1,188 rows by 26 columns), 'Metabolite log2 RA', 'FBA Fluxes', 'Media Exchange', 'Biomass Composition', 'Boundary Flux' and three more"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_braberg_sm.pdf",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si1.pdf",
+      "sha256": "67a7382c3e590b702ae5deb1cb68f6a9754d39c679d5f5176535d4e8b75657b0",
+      "bytes": 18549340,
+      "role": "si_pdf",
+      "holds": "Supplementary Materials, 48 pages: Figs. S1 to S11, Tables S3, S8 and S9, captions, References"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_mdar_reproducibility_checklist.pdf",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si2.pdf",
+      "sha256": "0d104964af7e06d27896a207917bb88795291a5a79475f9dc7eb2227e61eb0d5",
+      "bytes": 172487,
+      "role": "si_pdf",
+      "holds": "MDAR reproducibility checklist, 4 pages"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_data_s1.zip",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si3.zip",
+      "sha256": "4fd5e8a7b7a74e6d295b3688ef9966d0f80fceca51fd47c31a2708152625f6d5",
+      "bytes": 5913899,
+      "role": "si_data",
+      "holds": "Data S1, the histone pE-MAP: 'Data S1/histone_pemap_pairwise.txt' (12,432,729 B, the pairwise S-scores), the clustered .cdt, .gtr, .atr, .jtv and About.txt"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_data_s2.zip",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si4.zip",
+      "sha256": "9ba89c42335a5fcd96c490ef2f8a088d31627e711008d5161eb561013bc4f911",
+      "bytes": 234799,
+      "role": "si_data",
+      "holds": "Data S2: 'Data S2/1id3_mod.pdb', the nucleosome structure model"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_data_s3.zip",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si5.zip",
+      "sha256": "55151da3ff6edc6d4a27e065e35bd4c4c7df64f6ae1a66352c102ca49ebd79ee",
+      "bytes": 16873648,
+      "role": "si_data",
+      "holds": "Data S3, the correlation map: 'Data S3/histone_correl_pairwise.txt' (40,154,831 B), the clustered .cdt, .gtr, .atr, .jtv and About.txt"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_table_s1.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si6.xlsx",
+      "sha256": "514f744e97edcd4fead466130b210485f23640cfea85c5b04b2f20f2ae94227c",
+      "bytes": 74208,
+      "role": "si_data",
+      "holds": "Table S1: sheets 'Histone mutant strain list' (577 rows) and 'Library alleles' (1,533 rows, base strain BY4741)"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_table_s2.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si7.xlsx",
+      "sha256": "8a7a620087763294a2175606190ab08c57684d07040ff30ad74062f1ee92bf76",
+      "bytes": 9983,
+      "role": "si_data",
+      "holds": "Table S2, strains used for RNA-seq"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_table_s4.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si8.xlsx",
+      "sha256": "ba87789c7ed7397ada7fa9c604427413ab4bff75ebdb9d4d7b9cbfd69c2dc316",
+      "bytes": 9556,
+      "role": "si_data",
+      "holds": "Table S4, genetic interactions of modifier and residue pairs"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_table_s5.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si9.xlsx",
+      "sha256": "ef8bc973c78f9633c8d6226d11301def46f905148b1745c0b5219b7eaa8b7c07",
+      "bytes": 285200,
+      "role": "si_data",
+      "holds": "Table S5, process annotations and GSEA outputs"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_table_s6.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si10.xlsx",
+      "sha256": "1a7721d0663a6d3b0fc6adf4788b19b97524e3aeb0b43b84c74fb586531a5d35",
+      "bytes": 14928,
+      "role": "si_data",
+      "holds": "Table S6, mutation frequency and H3K56 acetylation levels"
+    },
+    {
+      "slug": "braberg2020",
+      "citation_key": "brabergGeneticInteractionMapping2020",
+      "as_downloaded": "aaz4910_table_s7.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brabergGeneticInteractionMapping2020/si/si11.xlsx",
+      "sha256": "8598bd817e2481ce8f16a5dd3309d61a397dc55b9937e464d50c1c5a9b947ffd",
+      "bytes": 17810,
+      "role": "si_data",
+      "holds": "Table S7, qPCR fold changes of single and double mutants"
+    },
+    {
+      "slug": "sadhu2016",
+      "citation_key": "sadhuCRISPRdirectedMitoticRecombination2016a",
+      "as_downloaded": "sadhu-sm.pdf",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/sadhuCRISPRdirectedMitoticRecombination2016a/si/si1.pdf",
+      "sha256": "da4256c46dd114e96915cad5f198baa64549b1f0c7344b6b92bf40e6b7576ba7",
+      "bytes": 2708144,
+      "role": "si_pdf",
+      "holds": "Supplementary Materials, 27 pages: Materials and Methods, Figs. S1 to S7, Tables S1 and S2, References"
+    },
+    {
+      "slug": "li2016",
+      "citation_key": "liFitnessLandscapeTRNA2016",
+      "as_downloaded": "li.sm.pdf",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/liFitnessLandscapeTRNA2016/si/si1.pdf",
+      "sha256": "976fdef50afd2f5109aaf84d39330646031dcdc9e34368d745c7861e4bda7b53",
+      "bytes": 645548,
+      "role": "si_pdf",
+      "holds": "Supplementary Materials, 26 pages: Materials and Methods, Figs. S1 to S11, Tables S1 to S4, References"
+    },
+    {
+      "slug": "cubillos2013",
+      "citation_key": "cubillosHighResolutionMappingComplex2013",
+      "as_downloaded": "tables2.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/cubillosHighResolutionMappingComplex2013/si/si20.xlsx",
+      "sha256": "a3bd84047349d922912507a63fb23a88586a85e472ae034d2c4e915ce958d70e",
+      "bytes": 65470,
+      "role": "si_data",
+      "holds": "Table S2, per-segregant phenotypes: sheet 'Phenotype_results', 203 rows by 28 columns (lag, rate, efficiency per condition and experiment)"
+    },
+    {
+      "slug": "brettner2024",
+      "citation_key": "brettnerUltraHighthroughputMassively2024",
+      "as_downloaded": "yea3927-sup-0001-supplementary_table_1.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brettnerUltraHighthroughputMassively2024/si/si1.xlsx",
+      "sha256": "1f2af9e3d1a1429715695617794c2d8c18eeb9fde4d4615f1a176ca6e412cc72",
+      "bytes": 103596,
+      "role": "si_data",
+      "holds": "Supplementary Table 1, marker genes per cluster: sheets 'cluster 0' to 'cluster 11'"
+    },
+    {
+      "slug": "brettner2024",
+      "citation_key": "brettnerUltraHighthroughputMassively2024",
+      "as_downloaded": "yea3927-sup-0002-supplementary_table_2.xlsx",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-library/brettnerUltraHighthroughputMassively2024/si/si2.xlsx",
+      "sha256": "ac7e2ddb712974a648e5028d2f836565b2e6277e9d9b57fc3c0e3656cbc578ff",
+      "bytes": 26634,
+      "role": "si_data",
+      "holds": "Supplementary Table 2, oligonucleotides: sheets 'General Oligonucleotides', 'KGS Indexing Primers', 'Round 1 RT Barcodes' (99 rows, WellPosition), 'Round 2 Ligation Barcodes', 'Round 3 Ligation Barcodes'"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": "doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member_of": null,
+      "member": null,
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "sha256": "a9e8826eb2943f81644f113720e4c2d332e5f94011d60f1f29e50194fc82ddaa",
+      "bytes": 9422820263,
+      "role": "raw_data",
+      "holds": "the Dryad deposit, 21 members: Data_File_S1 to S14 and S18 (.xlsx), Data_File_S15 to S17 (.zip), the Readme .rtf, README.md and R_code_Chica_et_al.zip"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S1.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S1.xlsx",
+      "sha256": "3b97c101ee4800597240260bb86f412450d34989687bc98ac39e3fdb66afea68",
+      "bytes": 1128102,
+      "role": "raw_data",
+      "holds": "member Data_File_S1.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S2.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S2.xlsx",
+      "sha256": "a016f8b36468dba0a737fcf7e485a63918338d4dad49a0ef2481419a37dfb240",
+      "bytes": 52670822,
+      "role": "raw_data",
+      "holds": "member Data_File_S2.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S3.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S3.xlsx",
+      "sha256": "0b18e3554a43004caf83849ab18a51a28580540b4bbeb3b81caca576489202d0",
+      "bytes": 1249928,
+      "role": "raw_data",
+      "holds": "member Data_File_S3.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S4.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S4.xlsx",
+      "sha256": "13617725600dc357fd6b1a2fbda409c6f336cc9f4b99fded027674fc7f433ade",
+      "bytes": 4492658,
+      "role": "raw_data",
+      "holds": "member Data_File_S4.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S5.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S5.xlsx",
+      "sha256": "85dc2397de7dabefeee4b9c6a347180eadf025160bd1f204cf7983f64460c6b5",
+      "bytes": 298213,
+      "role": "raw_data",
+      "holds": "member Data_File_S5.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S6.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S6.xlsx",
+      "sha256": "5b0435a2a2b7e555923a1568a142414540d4691f838bc0bd336db7c0d243ae50",
+      "bytes": 4009978,
+      "role": "raw_data",
+      "holds": "member Data_File_S6.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S7.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S7.xlsx",
+      "sha256": "7542b3bfe15edcb8e12c1e4c5d37dc29168595d67b4de97e9282e35cf6220026",
+      "bytes": 13419728,
+      "role": "raw_data",
+      "holds": "member Data_File_S7.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S8.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S8.xlsx",
+      "sha256": "f4a7f92804683684491226accd7984a375d4b051808e5e9615a6516fc4642613",
+      "bytes": 2139178,
+      "role": "raw_data",
+      "holds": "member Data_File_S8.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S9.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S9.xlsx",
+      "sha256": "3cd6c9e99b3c149c53770089e0c06916b28cf0bb6ced66916a22c517b3c4b8e3",
+      "bytes": 595878,
+      "role": "raw_data",
+      "holds": "member Data_File_S9.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S10.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S10.xlsx",
+      "sha256": "726c302225bd86812e1a57a92544a72c8026c3a7da3a5326f197159763054741",
+      "bytes": 1856727,
+      "role": "raw_data",
+      "holds": "member Data_File_S10.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S11.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S11.xlsx",
+      "sha256": "a838832fc4fe432eaba5c0368d5a0725eba5331317dc10d76a0b3d4e1c315ab5",
+      "bytes": 1506440,
+      "role": "raw_data",
+      "holds": "member Data_File_S11.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S12.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S12.xlsx",
+      "sha256": "578f1f816741890f604db48e7748599a65075ee66780ab6fd31b37f4ffd75b0a",
+      "bytes": 295062,
+      "role": "raw_data",
+      "holds": "member Data_File_S12.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S13.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S13.xlsx",
+      "sha256": "9b0d5ce1cec2b62bc9f66f0e18d1e78f3875e3a58252c0dad7e2266c848a2df9",
+      "bytes": 175017,
+      "role": "raw_data",
+      "holds": "member Data_File_S13.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S14.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S14.xlsx",
+      "sha256": "c65888771151983182e3ea5c89787aaa553460a8114518415b5529344ea6a71a",
+      "bytes": 5232451,
+      "role": "raw_data",
+      "holds": "member Data_File_S14.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Data_File_S18.xlsx",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Data_File_S18.xlsx",
+      "sha256": "8ced2ddc6b38baead07404674bad5369f51326e787d52fb95f42f27f00c71441",
+      "bytes": 64495448,
+      "role": "raw_data",
+      "holds": "member Data_File_S18.xlsx of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "Chica_et_al_Data_description_Readme_20251105.rtf",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/Chica_et_al_Data_description_Readme_20251105.rtf",
+      "sha256": "3804a7eadea013c6620455948dd4238768a8480c11a3b19c7b7f04bb62cfde35",
+      "bytes": 342559,
+      "role": "raw_data",
+      "holds": "member Chica_et_al_Data_description_Readme_20251105.rtf of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "README.md",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/README.md",
+      "sha256": "86aa16755355077231b67eb0849206e25dca1d35b08692028763c1496a874b57",
+      "bytes": 22823,
+      "role": "raw_data",
+      "holds": "member README.md of the Dryad archive"
+    },
+    {
+      "slug": "chica2026",
+      "citation_key": "chicaTimeresolvedFunctionalGenomics2026",
+      "as_downloaded": null,
+      "member_of": "data/doi_10_5061_dryad_cfxpnvxdh__v20251206.zip",
+      "member": "R_code_Chica_et_al.zip",
+      "deposited_path": "/scratch/projects/torchcell-scratch/torchcell-raw/chicaTimeresolvedFunctionalGenomics2026/data/R_code_Chica_et_al.zip",
+      "sha256": "ce47fd6d04b28d3e99a45b5a4edf58396607a938b824af65af1d34da1e8848b1",
+      "bytes": 168171,
+      "role": "raw_data",
+      "holds": "member R_code_Chica_et_al.zip of the Dryad archive"
+    }
+  ],
+  "not_copied": [
+    {
+      "slug": "lee2014",
+      "as_downloaded": "lee.sm (2).pdf",
+      "sha256": "3ebc5cd1c4c165ad17476c7ef8b7de2b621b1c734192ad9f46bc03069c90aca9",
+      "bytes": 3953019,
+      "reason": "already in the mirror with the same sha256 (a Zotero attachment, OCR'd as si/si1.md): the first Supplementary Materials PDF, 73 pages",
+      "held_at": "torchcell-library/leeMappingCellularResponse2014/si/si1.pdf"
+    },
+    {
+      "slug": "lee2014",
+      "as_downloaded": "lee.sm.v2 (1).pdf",
+      "sha256": "d0c1a4f7b2c594f3e931fd357e06bce583842bdd4db60822992dca31a73366ca",
+      "bytes": 18572603,
+      "reason": "already in the mirror with the same sha256, as paper.pdf: the key's paper.pdf is the corrected Supplementary Materials PDF (87 pages, 'Corrected 15 May 2014'), not the article",
+      "held_at": "torchcell-library/leeMappingCellularResponse2014/paper.pdf"
+    },
+    {
+      "slug": "lee2014",
+      "as_downloaded": "1250217s9 (2).xlsx",
+      "sha256": "3e17eb703f5b4349ab8bfeb4e8b08661df5524e780229265854d801b0a960c90",
+      "bytes": 5809149,
+      "reason": "byte-identical second download of '1250217s9 (1).xlsx'; deposited once",
+      "held_at": "torchcell-library/leeMappingCellularResponse2014/si/si11.xlsx"
+    },
+    {
+      "slug": "lee2014",
+      "as_downloaded": "1250217tables8_revised (2).xlsx",
+      "sha256": "b0cc930b7fbc634af0bb4958327f4224c73392f2ee2de2a833b0e3617408dd07",
+      "bytes": 385161,
+      "reason": "byte-identical second download of '1250217tables8_revised (1).xlsx'; deposited once",
+      "held_at": "torchcell-library/leeMappingCellularResponse2014/si/si13.xlsx"
+    },
+    {
+      "slug": "denervaud2013",
+      "as_downloaded": "pnas.201308265si.pdf",
+      "sha256": "66f778bbb1ee72d2fd49cac4cecf1a452995014d03efa02dee0d9cb8d1989c23",
+      "bytes": 604886,
+      "reason": "already in the mirror with the same sha256 (Wayback capture 20220122153251, OCR'd as si/si1.md): 2 pages, the legends of Movies S1 to S4",
+      "held_at": "torchcell-library/denervaudChemostatArrayEnables2013/si/si1.pdf"
+    },
+    {
+      "slug": "denervaud2013",
+      "as_downloaded": "sapp.pdf",
+      "sha256": "9d3a3de3e038063d2b14f6c73478eee3b3fb2214ae7dff761e4508aac1d62f12",
+      "bytes": 18879372,
+      "reason": "already in the mirror with the same sha256 (Wayback capture 20220122152751, OCR'd as si/si2.md): the SI Appendix, 83 pages",
+      "held_at": "torchcell-library/denervaudChemostatArrayEnables2013/si/si2.pdf"
+    },
+    {
+      "slug": "puchta2016",
+      "as_downloaded": "papv2.pdf",
+      "sha256": "1b4937cd8133c3f432e06fa74da5461aa8f55aedf06af57390a246b85b6c6c14",
+      "bytes": 2002400,
+      "reason": "not a supplement: the Science First Release article PDF (8 pages, 'First release: 14 April 2016'). The key's paper.pdf is other bytes (sha256 e19200b5a026..., 3,296,560 B, 6 pages) and is not overwritten; not deposited",
+      "held_at": null
+    },
+    {
+      "slug": "puchta2016",
+      "as_downloaded": "papv3.pdf",
+      "sha256": "1b4937cd8133c3f432e06fa74da5461aa8f55aedf06af57390a246b85b6c6c14",
+      "bytes": 2002400,
+      "reason": "byte-identical to papv2.pdf; not deposited",
+      "held_at": null
+    }
+  ],
+  "chica2026_members_left_in_archive": {
+    "Data_File_S15.zip": 931971854,
+    "Data_File_S16.zip": 49175661,
+    "Data_File_S17.zip": 8287570501
+  },
+  "causton2001": {
+    "si/si1.txt": {
+      "original_filename": "environ.txt",
+      "source_url": "https://web.archive.org/web/20101210050841id_/http://jura.wi.mit.edu:80/young_public/environment/data/environ.txt",
+      "retrieval_method": "internet_archive",
+      "retrieval_command": "torchcell.literature.retrieve.internet_archive(url='http://jura.wi.mit.edu:80/young_public/environment/data/environ.txt', timestamp='20101210050841')",
+      "sha256": "45384dd50d0839ce38d7384dbde0cfb6916bea188d98db51b20b6af01864ed26",
+      "bytes": 2125203,
+      "rows_with_header": 6192,
+      "orf_rows": 6191,
+      "distinct_orfs": 6191,
+      "columns": [
+        92
+      ],
+      "samples": 45,
+      "sample_names": [
+        "Heat 0' (A)",
+        "Heat 0' (B)",
+        "Heat 15'",
+        "Heat 30'",
+        "Heat 45'",
+        "Heat 60'",
+        "Heat 120'",
+        "Acid 0' (A)",
+        "Acid 0' (B)",
+        "Acid 10'",
+        "Acid 20'",
+        "Acid 40'",
+        "Acid 60'",
+        "Acid 80'",
+        "Acid 100'",
+        "Alkali 0' (A)",
+        "Alkali 0' (B)",
+        "Alkali 10'",
+        "Alkali 20'",
+        "Alkali 40'",
+        "Alkali 60'",
+        "Alkali 80'",
+        "Alkali 100'",
+        "msn2/4 acid 0'",
+        "msn2/4 acid 10'",
+        "msn2/4 acid 20'",
+        "Peroxide 0' (A)",
+        "Peroxide 0' (B)",
+        "Peroxide 10'",
+        "Peroxide 20'",
+        "Peroxide 40'",
+        "Peroxide 60'",
+        "Peroxide 120'",
+        "NaCl 0'",
+        "NaCl 15'",
+        "NaCl 30'",
+        "NaCl 45'",
+        "NaCl 60'",
+        "NaCl 120'",
+        "Sorbitol 0'",
+        "Sorbitol 15'",
+        "Sorbitol 30'",
+        "Sorbitol 45'",
+        "Sorbitol 90'",
+        "Sorbitol 120'"
+      ],
+      "value_cells": 278595,
+      "numeric_value_cells": 275419,
+      "missing_value_cells": 3176,
+      "call_cells": 278595,
+      "call_vocabulary": {
+        "": 3176,
+        "0": 67967,
+        "1": 207452
+      }
+    },
+    "si/si2.txt": {
+      "original_filename": "EDS64data.txt",
+      "source_url": "https://arep.med.harvard.edu/ExpressDB/EDS64/EDS64data.txt",
+      "retrieval_method": "direct_url",
+      "retrieval_command": "torchcell.literature.retrieve.direct_url(url='https://arep.med.harvard.edu/ExpressDB/EDS64/EDS64data.txt')",
+      "sha256": "0540fdd41248f92d85cf0a3cfcfaafce988b188343c372433519e3b096228592",
+      "bytes": 2125223,
+      "rows_with_header": 6192,
+      "orf_rows": 6191,
+      "distinct_orfs": 6191,
+      "columns": [
+        92
+      ],
+      "samples": 45,
+      "sample_names": [
+        "Heat 0' (A)",
+        "Heat 0' (B)",
+        "Heat 15'",
+        "Heat 30'",
+        "Heat 45'",
+        "Heat 60'",
+        "Heat 120'",
+        "Acid 0' (A)",
+        "Acid 0' (B)",
+        "Acid 10'",
+        "Acid 20'",
+        "Acid 40'",
+        "Acid 60'",
+        "Acid 80'",
+        "Acid 100'",
+        "Alkali 0' (A)",
+        "Alkali 0' (B)",
+        "Alkali 10'",
+        "Alkali 20'",
+        "Alkali 40'",
+        "Alkali 60'",
+        "Alkali 80'",
+        "Alkali 100'",
+        "msn2/4 acid 0'",
+        "msn2/4 acid 10'",
+        "msn2/4 acid 20'",
+        "Peroxide 0' (A)",
+        "Peroxide 0' (B)",
+        "Peroxide 10'",
+        "Peroxide 20'",
+        "Peroxide 40'",
+        "Peroxide 60'",
+        "Peroxide 120'",
+        "NaCl 0'",
+        "NaCl 15'",
+        "NaCl 30'",
+        "NaCl 45'",
+        "NaCl 60'",
+        "NaCl 120'",
+        "Sorbitol 0'",
+        "Sorbitol 15'",
+        "Sorbitol 30'",
+        "Sorbitol 45'",
+        "Sorbitol 90'",
+        "Sorbitol 120'"
+      ],
+      "value_cells": 278595,
+      "numeric_value_cells": 275419,
+      "missing_value_cells": 3176,
+      "call_cells": 278595,
+      "call_vocabulary": {
+        "": 3176,
+        "A": 67967,
+        "P": 207452
+      }
+    },
+    "agreement": {
+      "same_row_count": true,
+      "orf_column_identical_in_order": true,
+      "gene_symbol_cells_differing": 287,
+      "gene_symbol_cells_differing_where_expressdb_has_1_for_a_P": 281,
+      "gene_symbol_difference_examples": [
+        [
+          "ERP2",
+          "ER12"
+        ],
+        [
+          "DEP1",
+          "DE11"
+        ],
+        [
+          "ERP1",
+          "ER11"
+        ],
+        [
+          "PEP1",
+          "PE11"
+        ],
+        [
+          "HAP3",
+          "HA13"
+        ]
+      ],
+      "sample_names_identical_in_order": true,
+      "value_cells_compared": 278595,
+      "value_cells_differing_as_text": 0,
+      "value_cells_numeric_in_both": 275419,
+      "value_cells_numeric_in_both_and_differing_as_numbers": 0,
+      "value_cells_numeric_in_one_copy_only": 0,
+      "non_numeric_value_cells_young": [
+        ""
+      ],
+      "non_numeric_value_cells_expressdb": [
+        ""
+      ],
+      "call_cells_compared": 278595,
+      "call_cells_differing_after_1_to_P_and_0_to_A": 0,
+      "call_header_young": [
+        "\"Call:1=P, 0=A\u0003\"",
+        "\"Call:1=P, 0=A\""
+      ],
+      "call_header_expressdb_first": "Heat 0' (A) Call"
+    },
+    "claim_checked": "third-party claim (unverified until this run): 6,191 ORFs by 45 samples, and the two copies agree"
+  },
+  "todo_status": {
+    "nagalakshmi2008": {
+      "status": "satisfied",
+      "detail": "SOM PDF (Methods, Table S1) and the zip of Tables S2 to S6 deposited; si/si1.md line 39 names the strain, BY4741"
+    },
+    "lee2014": {
+      "status": "partly satisfied",
+      "detail": "Tables S1 to S10 and the revised Table S8 deposited; none is the strain by screen fitness-defect matrix the loader needs, which the supplement places on the HIPHOP site (chemogenomics.pharmacy.ubc.ca)"
+    },
+    "puchta2016": {
+      "status": "satisfied",
+      "detail": "Supplementary Materials PDF deposited"
+    },
+    "hackett2016": {
+      "status": "satisfied",
+      "detail": "Tables S1 to S6 are inside the Supplementary Materials PDF; Tables S7 to S9 deposited in the raw mirror"
+    },
+    "braberg2020": {
+      "status": "satisfied",
+      "detail": "all eleven files of the supplement page deposited; Tables S3, S8 and S9 are inside the PDF"
+    },
+    "chica2026": {
+      "status": "satisfied",
+      "detail": "whole Dryad archive deposited; S1 to S14, S18, both readmes and the R code unpacked; S15 to S17 left inside the archive"
+    },
+    "li2016": {
+      "status": "partly satisfied",
+      "detail": "the Supplementary Materials PDF is deposited and holds Tables S1 to S4, but they are not the per-genotype fitness table: si/si1.md captions them 'Table S1. Primers used' (line 213), 'Table S2. Illumina read numbers from each sample' (226), 'Table S3. Fitness of mutants carrying anticodon mutations' (230) and 'Table S4. Examples of pairwise epistasis whose sign depends on the genetic background' (261). The per-genotype fitness values are in no supplementary file; the article (paper.md line 153) gives NCBI PRJNA311172 for the sequencing data"
+    },
+    "denervaud2013": {
+      "status": "still blocked",
+      "detail": "both PDFs were already in the mirror and OCR'd; neither holds the per-strain, per-timepoint abundance and localization table: si/si1.md is the legends of Movies S1 to S4, and the SI Appendix (si/si2.md) has three tables, 'Table S1: Summary of the materials and processes used for the microfabrication of the molds' (line 669), 'Table S2: List of on chip experiments' (677) and 'Table S3: List of features' (679); the per-strain results appear only as figures"
+    },
+    "sadhu2016": {
+      "status": "satisfied",
+      "detail": "Supplementary Materials PDF deposited (the publisher's PDF of the supplement the to-do named as a .docx) and OCR'd; si/si1.md line 27 names the parent strains and Table S2 (lines 241 and 242) lists YLK2442 and YLK3218"
+    },
+    "cubillos2013": {
+      "status": "partly satisfied",
+      "detail": "Table S2 deposited; the segregant genotypes were not in the download and are still missing"
+    },
+    "brettner2024": {
+      "status": "satisfied",
+      "detail": "Supporting Information Tables 1 and 2 deposited; Table 2 sheet 'Round 1 RT Barcodes' gives a well position per round-1 barcode"
+    },
+    "causton2001": {
+      "status": "satisfied",
+      "detail": "the per-gene table retrieved by script from two public copies that agree in every value; the MBC supplement page itself was not retrieved"
+    },
+    "melamed2013": {
+      "status": "still blocked",
+      "detail": "not supplied; owner: 'You are not authorized to access this page'"
+    },
+    "skelly2013": {
+      "status": "still blocked",
+      "detail": "not supplied; owner: 'This url seems dead'"
+    }
+  }
+}

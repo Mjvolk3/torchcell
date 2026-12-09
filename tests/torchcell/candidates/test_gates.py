@@ -832,7 +832,7 @@ def test_g2_sk1_resolves_to_its_own_assembly_not_to_the_panel_member(
     """SK1 is one strain the tier holds twice: the name resolves to the strain's own
     Yue 2017 assembly whatever the isolate table holds, and the Peter 2018 member
     SACE_GAL is recorded as a second representation, never as the set resolved to.
-    The set is annotated and no genome class reads it, so the row waits on ingest.
+    The set is annotated and its genome class reads it (#1600), so the row passes.
     """
     row = yeast_row(why="a lab strain", seq_basis="reference-only")
     run = gates.evaluate_g2(
@@ -855,26 +855,17 @@ def test_g2_sk1_resolves_to_its_own_assembly_not_to_the_panel_member(
         )
         for h in run.record.hosts
     ] == [
-        (
-            "SK1",
-            "scerevisiae_SK1_yue2017",
-            None,
-            "SACE_GAL",
-            written,
-            False,
-            True,
-            False,
-        )
+        ("SK1", "scerevisiae_SK1_yue2017", None, "SACE_GAL", written, False, True, True)
     ]
     assert (run.result.outcome, run.result.blocked_kind, run.record.outcome) == (
-        "blocked",
-        "ingest",
-        "resolvable_not_ingestible",
+        "pass",
+        None,
+        "resolvable_readable",
     )
     assert run.result.reason == (
-        "assembly_set: SK1 -> scerevisiae_SK1_yue2017 resolves but no genome class "
-        "reads it; the same strain is also Peter 2018 member SACE_GAL, a second "
-        "representation and not a second host"
+        "assembly_set: SK1 -> scerevisiae_SK1_yue2017 resolves and reads; the same "
+        "strain is also Peter 2018 member SACE_GAL, a second representation and not a "
+        "second host"
     )
 
 
@@ -1770,8 +1761,7 @@ def test_g2_a_yeast_host_with_a_deposited_annotated_set_resolves_and_reads(
 
 def test_every_readable_set_has_a_genome_class_or_a_named_reader() -> None:
     """A set is readable because something reads it: each 2026-12-08 set maps to the
-    genome class (or classes) bound to it, and the SK1 set is readable with no host
-    token pointing at it.
+    genome class (or classes) bound to it, and the SK1 token resolves to the SK1 set.
     """
     from torchcell.sequence.genome.ecoli.bl21de3 import EcoliBBL21DE3Genome
     from torchcell.sequence.genome.scerevisiae.gff3_fasta import GFF3_FASTA_GENOMES
@@ -1791,10 +1781,9 @@ def test_every_readable_set_has_a_genome_class_or_a_named_reader() -> None:
     assert deposited <= gates.ANNOTATED_ASSEMBLY_SETS
     for assembly_set in deposited:
         assert all(cls.ASSEMBLY_SET == assembly_set for cls in readers[assembly_set])
-    assert not [
+    assert [
         h.name for h in gates.HOSTS if h.assembly_set == SCEREVISIAE_SK1_YUE2017
-    ]
-    assert next(h for h in gates.HOSTS if h.name == "SK1").assembly_set is None
+    ] == ["SK1"]
 
 
 def test_g2_a_yeast_host_whose_set_is_not_in_the_tier_is_still_provisionable(

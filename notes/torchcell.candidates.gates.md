@@ -219,3 +219,13 @@ NCBI Datasets v2 (`genome/taxon/4932/dataset_report`, search text per strain) re
 | GRF167 | none | | | |
 
 Read-only gate runs on 2026-12-08 (`python -m torchcell.candidates gate --table yeast --row <row> --citation-key <key> --no-verify --host <name>`, no `--write`), before on `feat/gates-yeast-strain-names` and after on this branch, with only the hosts listed: G2 moves from `blocked:provision` to `pass` for Spellman 1998 (`DBY7286`, `DBY8724`), Gasch 2000 (`DBY7286`, `DBY9435`, `DBY9439`, `DBY9440`, `DBY9441`), Venkataram 2016 (`GSY5306`) and Kinsler 2020 (`GSY 6704`). Sadhu 2016 with `YLK3218` alone stays refused, since a mosaic needs both parents and the RM parent is unplaced. A full run of Spellman 1998 also states its W303a strains and strain #31, which still block. The `HOSTS` table is the owner's; this change awaits approval.
+
+## 2026.12.09 - SK1 reads its own assembly after the genome classes landed
+
+The cost recorded above no longer holds. The genome classes for the deposited sets
+landed on 2026-12-09 (#1600), so `scerevisiae_SK1_yue2017` is readable and a stated
+`SK1` or `YJM1077` now passes G2 on its own assembly, with `SACE_GAL` recorded as the
+panel member. `tests/torchcell/candidates/test_gates.py` pins the pass and its reason
+string (1,203 passed across candidates, sequence and onboarding on this branch). The
+Sadhu 2016 evidence for `YLK3218` is quoted from the owner's deposited supplement
+(`si/si1.md` lines 27 and 242) beside Boocock 2025 (`paper.md` line 344).

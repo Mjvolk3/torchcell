@@ -644,6 +644,12 @@ from .valenti2025_growth_adapter import (
 from .vanacloig2022_adapter import (
     EnvChemgenVanacloig2022Adapter as EnvChemgenVanacloig2022Adapter,
 )
+from .vanbrempt2022_biosensor_adapter import (
+    NaringeninBiosensorVanBrempt2022Adapter as NaringeninBiosensorVanBrempt2022Adapter,
+)
+from .vanbrempt2022_titer_adapter import (
+    NaringeninTiterVanBrempt2022Adapter as NaringeninTiterVanBrempt2022Adapter,
+)
 from .wang2015_adapter import EnvChemgenWang2015Adapter as EnvChemgenWang2015Adapter
 from .wang2015_growth_adapter import GrowthWang2015Adapter as GrowthWang2015Adapter
 from .wang2018_adapter import (
@@ -1029,6 +1035,8 @@ ecoli_adapters = [
     "CrispriGeneFitnessWang2018Adapter",
     "EnvChemgenWang2024Adapter",
     "MorphologySilvis2021Adapter",
+    "NaringeninBiosensorVanBrempt2022Adapter",
+    "NaringeninTiterVanBrempt2022Adapter",
     "RnaseqDong2021Adapter",
 ]
 

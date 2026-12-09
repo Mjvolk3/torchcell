@@ -389,6 +389,12 @@ from .shiver2016 import EnvChemgenShiver2016Dataset as EnvChemgenShiver2016Datas
 from .silvis2021 import MorphologySilvis2021Dataset as MorphologySilvis2021Dataset
 from .teteneva2024 import RbTnseqTeteneva2024Dataset as RbTnseqTeteneva2024Dataset
 from .tong2020 import CarbonSourceTong2020Dataset as CarbonSourceTong2020Dataset
+from .vanbrempt2022 import (
+    NaringeninBiosensorVanBrempt2022Dataset as NaringeninBiosensorVanBrempt2022Dataset,
+)
+from .vanbrempt2022 import (
+    NaringeninTiterVanBrempt2022Dataset as NaringeninTiterVanBrempt2022Dataset,
+)
 from .wang2015 import EnvChemgenWang2015Dataset as EnvChemgenWang2015Dataset
 from .wang2015_growth import GrowthWang2015Dataset as GrowthWang2015Dataset
 from .wang2018 import (

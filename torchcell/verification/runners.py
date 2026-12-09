@@ -8636,6 +8636,97 @@ def run_bacterial_protein_fold_change(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# Combinatorial heterologous pathway libraries: one record per picked library strain,
+# whose genotype is a set of pathway cassettes and NOTHING ELSE. Such a store cannot
+# join the bioproduction families even when its measurement is a titer: every
+# perturbation carries a ``source_organism`` that is not the host, so
+# :func:`host_perturbed_gene_set` is empty by construction and
+# :func:`_l4_assembly_gene_containment` fails an empty set by design (a protein or
+# titer store with no host gene is a broken build; a pathway library with none is what
+# a pathway library IS). The family therefore runs each loader's own gate, whose L4
+# rejoins every stored value to the released table, and adds no containment rule.
+# --------------------------------------------------------------------------- #
+PATHWAY_LIBRARY_DATASETS: dict[str, dict[str, Any]] = {
+    "naringenin_titer_vanbrempt2022": {
+        "root": "data/torchcell/naringenin_titer_vanbrempt2022",
+        "verify_build_module": "torchcell.datasets.ecoli.vanbrempt2022",
+        "verify_build_family": "titer",
+        # Table S1's 35 selected strains less the one whose pathway sequencing failed.
+        "expected_count": 34,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "vanbremptBiosensordrivenModelbasedOptimization2022/si/si1.docx "
+                "(Additional file 1: Table S1)"
+            ),
+            citation_key="vanbremptBiosensordrivenModelbasedOptimization2022",
+            sha256="30d54b762d26b70a300ebead64f897455b67a48de0587c36ee8d7463820a31be",
+            method=(
+                "UPLC naringenin titer of one picked library strain (n = 1), stored "
+                "in ug/mL, which is the mg/L Table S1 releases with no arithmetic "
+                "applied to it; the genotype is the strain's four pathway cassettes"
+            ),
+            page=(
+                "Microb Cell Fact 21:65 (doi:10.1186/s12934-022-01775-8); Additional "
+                "file 1: Table S1"
+            ),
+        ),
+    },
+    "naringenin_biosensor_vanbrempt2022": {
+        "root": "data/torchcell/naringenin_biosensor_vanbrempt2022",
+        "verify_build_module": "torchcell.datasets.ecoli.vanbrempt2022",
+        "verify_build_family": "biosensor",
+        # The same 34 strains, read through pSynSens1.100 in the same screen.
+        "expected_count": 34,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/"
+                "vanbremptBiosensordrivenModelbasedOptimization2022/si/si1.docx "
+                "(Additional file 1: Table S1)"
+            ),
+            citation_key="vanbremptBiosensordrivenModelbasedOptimization2022",
+            sha256="30d54b762d26b70a300ebead64f897455b67a48de0587c36ee8d7463820a31be",
+            method=(
+                "pSynSens1.100 blank-corrected mKate2 fluorescence over blank-"
+                "corrected OD600 of one picked library strain (n = 1), stored in the "
+                "arbitrary units Table S1 releases it in; no calibration is published"
+            ),
+            page=(
+                "Microb Cell Fact 21:65 (doi:10.1186/s12934-022-01775-8); Additional "
+                "file 1: Table S1"
+            ),
+        ),
+    },
+}
+
+
+def verify_pathway_library_dataset(name: str, data_root: str) -> VerificationReport:
+    """One PATHWAY_LIBRARY_DATASETS entry's report, from its loader's own gate."""
+    spec = PATHWAY_LIBRARY_DATASETS[name]
+    module = importlib.import_module(spec["verify_build_module"])
+    return cast(
+        "VerificationReport",
+        module.verify_build(
+            osp.join(data_root, spec["root"]),
+            data_root,
+            family=spec["verify_build_family"],
+        ),
+    )
+
+
+def run_pathway_library(data_root: str) -> bool:
+    """Verify pathway-library datasets (L0-L4) and write reports. True if all pass."""
+    all_passed = True
+    for name, spec in PATHWAY_LIBRARY_DATASETS.items():
+        report = verify_pathway_library_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Phosphosite intensities (#921): one record per released sample, each carrying the
 # release's whole site list keyed by its released proteins, residue and positions. No
 # locus key exists to contain in an assembly (the sites are stored as released, never
@@ -9111,6 +9202,7 @@ def run_all(data_root: str) -> bool:
     morphology_assay_ok = run_morphology_assay(data_root)
     nucleosome_position_ok = run_nucleosome_position(data_root)
     pooled_barcode_mpra_ok = run_pooled_barcode_mpra(data_root)
+    pathway_library_ok = run_pathway_library(data_root)
     return (
         expression_ok
         and expression_score_ok
@@ -9152,6 +9244,7 @@ def run_all(data_root: str) -> bool:
         and morphology_assay_ok
         and nucleosome_position_ok
         and pooled_barcode_mpra_ok
+        and pathway_library_ok
     )
 
 

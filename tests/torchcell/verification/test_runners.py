@@ -220,6 +220,9 @@ RUN_ALL_ORDER = [
     "run_nucleosome_position",
     # #1427: the pooled barcode-count MPRA family, after its sort-seq sibling.
     "run_pooled_barcode_mpra",
+    # Van Brempt 2022: the combinatorial pathway-library family, whose genotypes name
+    # no host locus and so cannot join a bioproduction family.
+    "run_pathway_library",
 ]
 
 
@@ -2958,6 +2961,12 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "mrna_turnover_sun2013": 50,
         "mrna_turnover_contrast_sun2013": 50,
     }
+    # Van Brempt 2022: Table S1's 35 selected strains less the one whose pathway
+    # sequencing failed, read twice (UPLC titer and biosensor signal).
+    assert _oracles(runners.PATHWAY_LIBRARY_DATASETS) == {
+        "naringenin_titer_vanbrempt2022": 34,
+        "naringenin_biosensor_vanbrempt2022": 34,
+    }
     assert _oracles(runners.NATURAL_ISOLATE_RESPONSE_DATASETS) == {
         "isolate_growth_peter2018": 33985
     }
@@ -3037,6 +3046,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.MORPHOLOGY_ASSAY_DATASETS,
         runners.NUCLEOSOME_POSITION_DATASETS,
         runners.POOLED_BARCODE_MPRA_DATASETS,
+        runners.PATHWAY_LIBRARY_DATASETS,
     ]
     roots = {
         name: spec["root"] for registry in registries for name, spec in registry.items()
@@ -3074,6 +3084,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
         + 3  # PROMOTER_ACTIVITY_DATASETS
+        + 2  # PATHWAY_LIBRARY_DATASETS
         + 1  # POOLED_BARCODE_MPRA_DATASETS
     )
     assert all(

@@ -81,7 +81,7 @@ import logging
 import os
 import os.path as osp
 import shutil
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Hashable, Iterable, Sequence
 from pathlib import Path
 from typing import Any, ClassVar, Final, Literal
 from xml.etree import ElementTree as ET
@@ -136,7 +136,14 @@ from torchcell.literature.manifest import (
     Manifest,
     ProcessingRecord,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.levels import (
+    l0_structural,
+    l1_count,
+    l2_value_fidelity,
+    l3_convention,
+    l4_cross_source,
+)
+from torchcell.verification.report import LevelResult, Provenance, VerificationReport
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
@@ -1424,6 +1431,186 @@ class NaringeninBiosensorVanBrempt2022Dataset(_VanBrempt2022Dataset):
         log.info(
             "VanBrempt2022 naringenin biosensor: %d records of %d rows", idx, len(rows)
         )
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0 to L4)
+# --------------------------------------------------------------------------- #
+#: Records each store holds: Table S1's 35 strains less the one strain whose pathway
+#: sequencing failed, which is held out and counted in ``build_accounting.json``.
+EXPECTED_RECORDS: Final = 34
+
+#: The two released columns, each verified against the same Table S1 bytes.
+VerificationFamily = Literal["titer", "biosensor"]
+
+
+class FamilySpec(BaseModel):
+    """What one of the two stores pins: its class, its value field and its unit."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, arbitrary_types_allowed=True)
+
+    dataset_name: str
+    experiment: type[Experiment]
+    value_field: str
+    uncertainty_fields: tuple[str, str]
+    unit: str
+    unit_field: str
+    released_column: Literal["titer_mg_per_l", "fluorescence_per_od600"]
+    method: str
+
+
+def family_spec(family: VerificationFamily) -> FamilySpec:
+    """The pins of one store, keyed by the family name the runner passes."""
+    if family == "titer":
+        return FamilySpec(
+            dataset_name=NaringeninTiterVanBrempt2022Dataset.__name__,
+            experiment=ProductTiterExperiment,
+            value_field="titer",
+            uncertainty_fields=("titer_uncertainty", "titer_uncertainty_type"),
+            unit=ConcentrationUnit.ug_per_ml.value,
+            unit_field="titer_unit",
+            released_column="titer_mg_per_l",
+            method=(
+                "UPLC naringenin titer of one library strain, stored in ug/mL, which "
+                "is the mg/L Table S1 releases with no arithmetic applied to it"
+            ),
+        )
+    return FamilySpec(
+        dataset_name=NaringeninBiosensorVanBrempt2022Dataset.__name__,
+        experiment=BiosensorFluorescenceExperiment,
+        value_field="biosensor_signal",
+        uncertainty_fields=(
+            "biosensor_signal_uncertainty",
+            "biosensor_signal_uncertainty_type",
+        ),
+        unit=SIGNAL_UNITS,
+        unit_field="signal_units",
+        released_column="fluorescence_per_od600",
+        method=(
+            "pSynSens1.100 Fluo/OD600 of one library strain, stored in the arbitrary "
+            "units Table S1 releases it in; no calibration is published"
+        ),
+    )
+
+
+def _stored_strain_id(experiment: dict[str, Any]) -> str:
+    """The library strain label the record's four cassettes carry, asserted to be one."""
+    labels = {
+        str(perturbation["strain_id"])
+        for perturbation in experiment["genotype"]["perturbations"]
+    }
+    if len(labels) != 1:
+        raise AssertionError(
+            f"a stored record carries {sorted(labels)} as its strain label; one "
+            "record is one library strain"
+        )
+    return labels.pop()
+
+
+def _table_s1_l4(
+    records: Sequence[dict[str, Any]], spec: FamilySpec, data_root: str
+) -> LevelResult:
+    """L4: every stored value against Table S1, re-read from the pinned mirror bytes.
+
+    The join key is the released strain label the cassettes carry, so no genome and no
+    name resolution takes part in the comparison.
+    """
+    docx = raw_mirror_dir(data_root) / SI_DOCX
+    verify_sha256(docx, SI_DOCX_SHA256)
+    released = {row.strain_id: row for row in read_table_s1(docx)}
+    shared: list[tuple[Hashable, float, float]] = []
+    seen: set[str] = set()
+    for record in records:
+        experiment = record["experiment"]
+        strain = _stored_strain_id(experiment)
+        if strain not in released or strain in seen:
+            raise AssertionError(
+                f"stored strain {strain!r} is not one distinct row of Table S1"
+            )
+        seen.add(strain)
+        shared.append(
+            (
+                (strain, spec.value_field),
+                float(experiment["phenotype"][spec.value_field]),
+                float(getattr(released[strain], spec.released_column)),
+            )
+        )
+    return l4_cross_source(shared).model_copy(
+        update={"name": "every_value_rejoins_its_table_s1_row"}
+    )
+
+
+def verify_build(
+    dataset_root: str, data_root: str | None = None, *, family: VerificationFamily
+) -> VerificationReport:
+    """Run L0 to L4 over one built store and write its verification report.
+
+    No rule here reads a genome: the stored gene names are the isozyme variant labels
+    the release prints, and the family runner adds its own assembly containment on top.
+    """
+    from torchcell.verification.runners import load_records
+
+    root = data_root or _data_root()
+    spec = family_spec(family)
+    records = load_records(dataset_root)
+    experiments = [record["experiment"] for record in records]
+    phenotypes = [experiment["phenotype"] for experiment in experiments]
+    references = [record["reference"]["phenotype_reference"] for record in records]
+    report = VerificationReport(
+        dataset_name=spec.dataset_name,
+        provenance=Provenance(
+            source_uri=SI_DOCX,
+            citation_key=CITATION_KEY,
+            sha256=SI_DOCX_SHA256,
+            method=spec.method,
+        ),
+    )
+    report.add(l0_structural(experiments, spec.experiment.model_validate))
+    report.add(l1_count(len(records), EXPECTED_RECORDS))
+    report.add(
+        l2_value_fidelity(
+            [float(phenotype[spec.value_field]) for phenotype in phenotypes],
+            minimum=0.0,
+        )
+    )
+    units = {str(phenotype[spec.unit_field]) for phenotype in phenotypes}
+    report.add(
+        l3_convention(
+            "every_value_is_on_the_unit_its_column_released",
+            units == {spec.unit},
+            detail=f"stored units {sorted(units)}; no released value was scaled",
+        )
+    )
+    report.add(
+        l3_convention(
+            "a_single_culture_carries_typed_gaps_instead_of_a_zero_spread",
+            all(
+                phenotype[field] is None
+                and field in {gap["field"] for gap in phenotype["provenance_gaps"]}
+                for phenotype in phenotypes
+                for field in spec.uncertainty_fields
+            ),
+            detail=f"Table S1 releases one value per strain ('{_Q_SI_CAPTION}')",
+        )
+    )
+    report.add(
+        l3_convention(
+            "the_platform_strain_reference_is_a_declared_absence",
+            all(
+                reference[spec.value_field] is None
+                and spec.value_field
+                in {gap["field"] for gap in reference["provenance_gaps"]}
+                for reference in references
+            ),
+            detail="no number is released for the platform strain, so the reference "
+            "carries a typed gap rather than a zero",
+        )
+    )
+    report.add(_table_s1_l4(records, spec, root))
+    out = osp.join(dataset_root, "preprocess", "verification_report.json")
+    with open(out, "w") as handle:
+        handle.write(report.model_dump_json(indent=2))
+    return report
 
 
 def main() -> None:

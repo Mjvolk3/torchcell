@@ -873,3 +873,147 @@ def test_the_real_table_reads_the_released_rows_verbatim() -> None:
     paragraphs = vb.read_si_paragraphs(_MIRROR / vb.SI_DOCX)
     blob = "\n".join(paragraphs)
     assert all(quote in blob for quote in vb.SI_QUOTES)
+
+
+# --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+def test_verify_build_passes_on_both_built_stores(
+    mirror: Path, built_stores: tuple[Any, Any]
+) -> None:
+    """L0 to L4 pass on each store, and L4 rejoins every value to Table S1."""
+    titer, biosensor = built_stores
+    families: tuple[tuple[Any, vb.VerificationFamily], ...] = (
+        (titer, "titer"),
+        (biosensor, "biosensor"),
+    )
+    for dataset, family in families:
+        report = vb.verify_build(dataset.root, str(mirror), family=family)
+        assert report.passed, report.summary()
+        assert report.dataset_name == type(dataset).__name__
+        names = [result.name for result in report.results]
+        assert "every_value_rejoins_its_table_s1_row" in names
+        assert "the_platform_strain_reference_is_a_declared_absence" in names
+        written = Path(dataset.preprocess_dir, "verification_report.json")
+        assert json.loads(written.read_text())["dataset_name"] == report.dataset_name
+
+
+def test_a_wrong_record_count_fails_the_count_rule(
+    mirror: Path, built_stores: tuple[Any, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """L1 is an oracle on the released rows, not a restatement of the store."""
+    titer, _ = built_stores
+    monkeypatch.setattr(vb, "EXPECTED_RECORDS", STORED_RECORDS + 1)
+    report = vb.verify_build(titer.root, str(mirror), family="titer")
+    assert not report.passed
+    assert [r.name for r in report.results if not r.passed] == ["count"]
+
+
+def test_a_record_whose_cassettes_disagree_on_the_strain_stops_verification() -> None:
+    """One record is one library strain, so two labels is a broken build."""
+    experiment = {
+        "genotype": {"perturbations": [{"strain_id": "135"}, {"strain_id": "220"}]}
+    }
+    with pytest.raises(AssertionError, match="one record is one library strain"):
+        vb._stored_strain_id(experiment)
+
+
+def test_the_family_specs_pin_each_column_to_its_own_class_and_unit() -> None:
+    """The titer and the biosensor column are two measurements, not two views."""
+    titer = vb.family_spec("titer")
+    biosensor = vb.family_spec("biosensor")
+    assert titer.experiment is ProductTiterExperiment
+    assert titer.value_field == "titer"
+    assert titer.unit == ConcentrationUnit.ug_per_ml.value
+    assert titer.released_column == "titer_mg_per_l"
+    assert biosensor.experiment is BiosensorFluorescenceExperiment
+    assert biosensor.value_field == "biosensor_signal"
+    assert biosensor.unit == vb.SIGNAL_UNITS
+    assert biosensor.released_column == "fluorescence_per_od600"
+
+
+def test_the_pathway_library_registry_holds_both_stores_with_their_counts() -> None:
+    """The family runner reaches each store by name, with the loader's own gate."""
+    from torchcell.verification import runners
+
+    registry = runners.PATHWAY_LIBRARY_DATASETS
+    assert {name: spec["root"] for name, spec in registry.items()} == {
+        "naringenin_titer_vanbrempt2022": (
+            "data/torchcell/naringenin_titer_vanbrempt2022"
+        ),
+        "naringenin_biosensor_vanbrempt2022": (
+            "data/torchcell/naringenin_biosensor_vanbrempt2022"
+        ),
+    }
+    assert {name: spec["expected_count"] for name, spec in registry.items()} == {
+        "naringenin_titer_vanbrempt2022": STORED_RECORDS,
+        "naringenin_biosensor_vanbrempt2022": STORED_RECORDS,
+    }
+    assert {spec["verify_build_module"] for spec in registry.values()} == {vb.__name__}
+    assert {spec["verify_build_family"] for spec in registry.values()} == {
+        "titer",
+        "biosensor",
+    }
+    assert {spec["provenance"].sha256 for spec in registry.values()} == {
+        vb.SI_DOCX_SHA256
+    }
+
+
+def test_the_family_dispatch_passes_each_entrys_own_family(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Each store's gate is called on its own root with its own column."""
+    from torchcell.verification import runners
+    from torchcell.verification.report import Level, LevelResult, VerificationReport
+
+    seen: list[tuple[str, str]] = []
+
+    def fake(dataset_root: str, data_root: str, *, family: str) -> VerificationReport:
+        seen.append((dataset_root, family))
+        report = VerificationReport(
+            dataset_name=f"dispatched-{family}",
+            provenance=runners.PATHWAY_LIBRARY_DATASETS[
+                f"naringenin_{family}_vanbrempt2022"
+            ]["provenance"],
+        )
+        return report.add(
+            LevelResult(level=Level.L0, name="stub", passed=True, message="ok")
+        )
+
+    monkeypatch.setattr(vb, "verify_build", fake)
+    returned = [
+        runners.verify_pathway_library_dataset(name, "/root").dataset_name
+        for name in runners.PATHWAY_LIBRARY_DATASETS
+    ]
+    assert returned == ["dispatched-titer", "dispatched-biosensor"]
+    assert seen == [
+        ("/root/data/torchcell/naringenin_titer_vanbrempt2022", "titer"),
+        ("/root/data/torchcell/naringenin_biosensor_vanbrempt2022", "biosensor"),
+    ]
+
+
+def test_the_family_runner_writes_a_report_for_each_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``run_pathway_library`` runs every entry and writes its report under the root."""
+    from torchcell.verification import runners
+    from torchcell.verification.report import Level, LevelResult, VerificationReport
+
+    def fake(dataset_root: str, data_root: str, *, family: str) -> VerificationReport:
+        report = VerificationReport(
+            dataset_name=f"fake-{family}",
+            provenance=runners.PATHWAY_LIBRARY_DATASETS[
+                f"naringenin_{family}_vanbrempt2022"
+            ]["provenance"],
+        )
+        return report.add(
+            LevelResult(level=Level.L0, name="stub", passed=True, message="ok")
+        )
+
+    monkeypatch.setattr(vb, "verify_build", fake)
+    assert runners.run_pathway_library(str(tmp_path)) is True
+    for name, spec in runners.PATHWAY_LIBRARY_DATASETS.items():
+        written = tmp_path / spec["root"] / "preprocess" / "verification_report.json"
+        assert json.loads(written.read_text())["dataset_name"] == (
+            "fake-titer" if "titer" in name else "fake-biosensor"
+        )

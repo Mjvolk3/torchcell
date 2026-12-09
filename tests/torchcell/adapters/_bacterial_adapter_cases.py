@@ -130,6 +130,8 @@ from torchcell.adapters import (
     MorphologySilvis2021Adapter,
     MrnaFractionBalakrishnan2022Adapter,
     MuconateTiterLing2022Adapter,
+    NaringeninBiosensorVanBrempt2022Adapter,
+    NaringeninTiterVanBrempt2022Adapter,
     PhageRbTnseqMutalik2020Adapter,
     PhosphositeIntensityPotel2018Adapter,
     PineneFoldChangeNiu2019Adapter,
@@ -281,6 +283,10 @@ from torchcell.datasets.ecoli.shiver2016 import EnvChemgenShiver2016Dataset
 from torchcell.datasets.ecoli.silvis2021 import MorphologySilvis2021Dataset
 from torchcell.datasets.ecoli.teteneva2024 import RbTnseqTeteneva2024Dataset
 from torchcell.datasets.ecoli.tong2020 import CarbonSourceTong2020Dataset
+from torchcell.datasets.ecoli.vanbrempt2022 import (
+    NaringeninBiosensorVanBrempt2022Dataset,
+    NaringeninTiterVanBrempt2022Dataset,
+)
 from torchcell.datasets.ecoli.wang2015 import EnvChemgenWang2015Dataset
 from torchcell.datasets.ecoli.wang2015_growth import GrowthWang2015Dataset
 from torchcell.datasets.ecoli.wang2018 import (
@@ -418,6 +424,8 @@ MRNA_FRACTION = "mrna number fraction phenotype"
 PHOSPHOSITE = "phosphosite intensity phenotype"
 # #913: the two-arm significance test of a gene's fitness.
 FITNESS_CONTRAST = "fitness contrast phenotype"
+# #990: a biosensor reporter's signal, standing for the metabolite it senses.
+BIOSENSOR = "biosensor fluorescence phenotype"
 
 # The shape of each dataset's records, measured on its dev-tree LMDB on 2026-10-07 (and,
 # for the two RB-TnSeq stores rebuilding at the time, read off `build_genotype` /
@@ -1328,6 +1336,25 @@ BACTERIAL: list[Bacterial] = [
         "muconate_titer_ling2022",
         MuconateTiterLing2022Dataset,
         TITER,
+    ),
+    _case(
+        NaringeninBiosensorVanBrempt2022Adapter,
+        "vanbrempt2022_biosensor",
+        "naringenin_biosensor_vanbrempt2022",
+        NaringeninBiosensorVanBrempt2022Dataset,
+        BIOSENSOR,
+        env_perturbation=False,
+    ),
+    # Van Brempt 2022: one picked library strain per record, its four pathway
+    # cassettes as perturbations; one screening medium at one temperature, so no
+    # environment perturbation (measured on the dev-tree LMDBs on 2026-12-08).
+    _case(
+        NaringeninTiterVanBrempt2022Adapter,
+        "vanbrempt2022_titer",
+        "naringenin_titer_vanbrempt2022",
+        NaringeninTiterVanBrempt2022Dataset,
+        TITER,
+        env_perturbation=False,
     ),
     _case(
         RelativeGrowthRateMohamed2020Adapter,

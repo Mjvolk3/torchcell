@@ -67,3 +67,7 @@
 !laser/
 !laser/laser_publications.csv
 !laser/laser_europepmc.json
+# Which SPELL and LASER publications are already on hand (2026-12-08,
+# publications_on_hand.py): read by both table generators, and it depends on the
+# mirror's contents on the day it was run, so the file is tracked.
+!publications_on_hand.csv

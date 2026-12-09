@@ -36,6 +36,9 @@ SCRIPT = "experiments/database/scripts/laser_publication_tables.py"
 CSV_PATH = osp.join(
     EXPERIMENT_ROOT, "database", "results", "laser", "laser_publications.csv"
 )
+ON_HAND_PATH = osp.join(
+    EXPERIMENT_ROOT, "database", "results", "publications_on_hand.csv"
+)
 TABLES_DIR = osp.join(
     osp.dirname(EXPERIMENT_ROOT),
     "notes-tex",
@@ -254,12 +257,19 @@ COLUMN_NOTE = (
     r"\emph{Strains built} is LASER's \texttt{total} field, the number of strains "
     r"the curator counted in the paper. \emph{Designs} is the number of strains of "
     r"this organism LASER curated in full, and \emph{mutations} the number of "
-    r"genetic changes recorded across them."
+    r"genetic changes recorded across them. A red row is a paper already on hand, "
+    r"as a dataset loader or as a paper in the mirror, and takes precedence over "
+    r"any other shade."
 )
 
 
-def row_shade(number: int, highlighted: bool) -> str:
-    """Even rows are shaded so the eye can hold a row; a highlight keeps its hue."""
+def row_shade(number: int, highlighted: bool, on_hand: bool = False) -> str:
+    """Even rows are shaded so the eye can hold a row; a highlight keeps its hue.
+
+    Red, for a paper already on hand, takes precedence over yellow.
+    """
+    if on_hand:
+        return r"\rowcolor{laserhave}" if number % 2 else r"\rowcolor{laserhavealt}"
     if highlighted:
         return r"\rowcolor{laserhl}" if number % 2 else r"\rowcolor{laserhlalt}"
     return "" if number % 2 else r"\rowcolor{laserband}"
@@ -271,12 +281,23 @@ def paper_rows(df: pd.DataFrame, designs: str, shade: bool = False) -> list[str]
     for number, (_, r) in enumerate(df.iterrows(), 1):
         in_ranked = not r.pooled_method and r.strains_built >= ARRAYED_MIN_STRAINS
         rows.append(
-            row_shade(number, shade and in_ranked)
-            + f"{number} & {citation_tex(r)} & {links_tex(r)} & "
+            row_shade(number, shade and in_ranked, bool(r.on_hand))
+            + f"{number} & {citation_tex(r)}{r.on_hand} & {links_tex(r)} & "
             f"{tex_escape(r.products)} & {tex_escape(r.methods)} & "
             f"{r.strains_built:,} & {r[designs]} & {r.mutations} \\\\"
         )
     return rows
+
+
+def on_hand_tex(loader_files: str, mirror_citation_key: str) -> str:
+    """The line under a citation that says how the paper is already on hand."""
+    parts = []
+    if loader_files:
+        names = ", ".join(osp.basename(f) for f in loader_files.split("|"))
+        parts.append(r"loader \texttt{" + tex_escape(names) + "}")
+    if mirror_citation_key:
+        parts.append("paper in the mirror")
+    return r"\newline\textbf{On hand:} " + "; ".join(parts) + "." if parts else ""
 
 
 def ranked(df: pd.DataFrame) -> pd.DataFrame:
@@ -400,6 +421,14 @@ def main() -> None:
         df[column] = df[column].astype(int)
     for column in ("pooled_method", "epmc_found", "epmc_open_access"):
         df[column] = df[column] == "True"
+    have = pd.read_csv(ON_HAND_PATH, dtype=str, keep_default_na=False)
+    have = have[have.source_list == "laser"].set_index("row_key")
+    df["on_hand"] = [
+        on_hand_tex(have.loader_files[f], have.mirror_citation_key[f])
+        if f in have.index
+        else ""
+        for f in df.laser_file
+    ]
     df["journal_key"] = df.laser_journal.str.lower().str.replace("&", "and")
     per = {
         key: df[df.organism.str.contains(name)]
@@ -452,8 +481,8 @@ def main() -> None:
             shown for name, shown, _ in ORGANISMS.values() if name in r.organism
         )
         rows.append(
-            row_shade(number, False)
-            + f"{number} & {citation_tex(r)} & {links_tex(r)} & {host} & "
+            row_shade(number, False, bool(r.on_hand))
+            + f"{number} & {citation_tex(r)}{r.on_hand} & {links_tex(r)} & {host} & "
             f"{tex_escape(r.products)} & {tex_escape(r.methods)} & "
             f"{r.strains_built:,} \\\\"
         )
@@ -466,7 +495,8 @@ def main() -> None:
             7,
             f"Papers with a pooled-method tag that built {POOLED_MIN_STRAINS:,} "
             "strains or more, most strains built first. The strain count of these "
-            "papers is the size of a mutant or variant population.",
+            "papers is the size of a mutant or variant population. A red row is a "
+            "paper already on hand.",
             "tab:pooled",
             rows,
         ),

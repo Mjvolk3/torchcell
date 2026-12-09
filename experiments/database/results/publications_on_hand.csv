@@ -1,0 +1,17 @@
+source_list,row_key,doi,loader_files,mirror_citation_key
+spell,Brauer_2008_PMID_17959824,10.1091/mbc.e07-08-0779,torchcell/datasets/scerevisiae/brauer2008.py,brauerCoordinationGrowthRate2008
+spell,Causton_2001_PMID_11179418,10.1091/mbc.12.2.323,,caustonRemodelingYeastGenome2001
+spell,Gasch_2000_PMID_11102521,10.1091/mbc.11.12.4241,,gaschGenomicExpressionPrograms2000
+spell,Gasch_2001_PMID_11598186,10.1091/mbc.12.10.2987,,gaschGenomicExpressionResponses2001
+spell,Hu_2007_PMID_17417638,10.1038/ng2012,torchcell/datasets/scerevisiae/hu2007.py,huGeneticReconstructionFunctional2007
+spell,Hughes_2000_PMID_10929718,10.1016/s0092-8674(00)00015-5,,hughesFunctionalDiscoveryCompendium2000
+spell,Kemmeren_2014_PMID_24766815,10.1016/j.cell.2014.02.054,torchcell/datasets/scerevisiae/kemmeren2014.py,kemmerenLargeScaleGeneticPerturbations2014
+spell,Lenstra_2011_PMID_21596317,10.1016/j.molcel.2011.03.026,,lenstraSpecificityTopologyChromatin2011
+spell,O'Duibhir_2014_PMID_24952590,10.15252/msb.20145172,torchcell/datasets/scerevisiae/oduibhir2014.py,oduibhirCellCyclePopulation2014
+spell,Sameith_2015_PMID_26700642,10.1186/s12915-015-0222-5,torchcell/datasets/scerevisiae/sameith2015.py,sameithHighresolutionGeneExpression2015
+spell,Smith_2008_PMID_18416601,10.1371/journal.pbio.0060083,torchcell/datasets/scerevisiae/smith2008.py,smithGeneEnvironmentInteraction2008
+spell,Spellman_1998_PMID_9843569,10.1091/mbc.9.12.3273,,spellmanComprehensiveIdentificationCell1998
+laser,2014/Record1421443228.15.txt,10.1016/j.ymben.2012.07.010,torchcell/datasets/scerevisiae/ozaydin2013.py,zaydnCarotenoidBasedPhenotypicScreenYeast2013
+laser,2014/Record1421956751.02.txt,10.1016/j.ymben.2013.07.003,torchcell/datasets/scerevisiae/xue2025.py,
+laser,2014/Record1422030186.44.txt,10.1186/1475-2859-11-68,,ngProduction23butanediolSaccharomyces2012
+laser,2015/Record1447319640.88.txt,10.1038/nchembio.1816,,deloacheEnzymecoupledBiosensorEnables2015

@@ -2159,6 +2159,24 @@ def test_the_assembly_set_vocabulary_equals_the_registry_ids() -> None:
             # GCA_000022665.2 / GCF_000022665.1 pair and the ECD_ tag namespace) is the
             # schema change owed by the first loader that writes records against it.
             "ECOLI_B_BL21_DE3",
+            # deposited 2026-12-08 for the yeast rows whose host gate was blocked on
+            # the strain's genome (eight NCBI GenBank assemblies, three Yue 2017 PacBio
+            # assemblies), and no record can pin any of them YET: none is a
+            # YeastAssemblySet / ReferenceStrain member, the Yue sets have no NCBI
+            # accession (ASSEMBLY_SET_ACCESSIONS requires one) and no genome class
+            # reads them. Admitting one to AssemblySet is the schema change owed by the
+            # first loader that writes records against it.
+            "SCEREVISIAE_DBVPG6765_YUE2017",
+            "SCEREVISIAE_SK1_YUE2017",
+            "SCEREVISIAE_Y12_YUE2017",
+            "SCEREVISIAE_Y55",
+            "SCEREVISIAE_YJM1133",
+            "SCEREVISIAE_YJM320",
+            "SCEREVISIAE_YJM326",
+            "SCEREVISIAE_YJM428",
+            "SCEREVISIAE_YJM470",
+            "SCEREVISIAE_YJM789",
+            "SCEREVISIAE_YJM981",
         }
         and not name.startswith("ROLE_")
     }

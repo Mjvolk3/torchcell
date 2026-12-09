@@ -61,3 +61,13 @@ The set joins `ANNOTATED_ASSEMBLY_SETS` (FASTA and GFF on disk) but not
 Run read-only on 2026-12-07: Fang 2021 with `--host "BL21(DE3)"` moves from
 `blocked:provision` to `blocked:ingest`; Jones 2015 with `--host "BL21star(DE3)"` stays
 `blocked:provision`. The `HOSTS` table is the owner's; this change awaits approval.
+
+## 2026.12.08 - Ten yeast host tokens pinned to deposited sets
+
+`HOSTS` gains `DBVPG6765`, `Y12`, `YJM789`, `YJM320`, `YJM326`, `YJM428`, `YJM470`, `YJM981`, `YJM1133` and `Y55`, each pinned to its own assembly set ([[scripts.provision_yeast_genomes]]). The eleven deposited sets join `ANNOTATED_ASSEMBLY_SETS` (FASTA and GFF read back from the tier) and none joins `READABLE_ASSEMBLY_SETS`, since no genome class reads them.
+
+Observed on the real tier on 2026-12-08 with `probe_named(..., verify=True)`: each of the ten names resolves to its set, `annotated=True`, `readable=False`, which is `resolvable_not_ingestible` (`blocked:ingest`). Before the deposit the same names had no assembly set (`blocked:provision`).
+
+Each pattern is the strain name between word boundaries, so the Peter 2018 isolate names that extend a strain name (`Y12_1b`, `YJM320b`, `YJM326_b`, `YJM428_1b`, `YJM981_b`, `Y55_1b`, read from Table S1) stay off the tokens and resolve to their own panel members.
+
+`SK1` is unchanged: the token keeps no set, and a stated `SK1` still resolves to the Peter 2018 isolate `SACE_GAL`. The Yue 2017 SK1 set is in the tier and in `ANNOTATED_ASSEMBLY_SETS`, with no token pointing at it, until the owner rules which material a row's "SK1" means. The `HOSTS` table is the owner's; this change awaits approval.

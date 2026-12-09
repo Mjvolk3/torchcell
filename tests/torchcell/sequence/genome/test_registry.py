@@ -20,6 +20,11 @@ bytes), so no test reads the deposited tier or touches the network.
 
 2026.12.07. ``ecoli_B_BL21-DE3_ASM2266v1`` (the Jeong 2009 BL21(DE3) assembly) joins the
 pinned ids and the per-set cases, with one fake GCA GFF member.
+
+2026.12.08. The eleven yeast sets deposited by ``scripts/provision_yeast_genomes.py``
+(eight NCBI GenBank assemblies, three Yue 2017 PacBio assemblies) are pinned to their
+literal ids, and each runs the same tmp-tier cases over one fake GFF member named like
+the real deposit.
 """
 
 from __future__ import annotations
@@ -45,6 +50,17 @@ from torchcell.sequence.genome.registry import (
     ROLE_INDEX,
     ROLE_ONTOLOGY,
     ROLE_SEQUENCE,
+    SCEREVISIAE_DBVPG6765_YUE2017,
+    SCEREVISIAE_SK1_YUE2017,
+    SCEREVISIAE_Y12_YUE2017,
+    SCEREVISIAE_Y55,
+    SCEREVISIAE_YJM320,
+    SCEREVISIAE_YJM326,
+    SCEREVISIAE_YJM428,
+    SCEREVISIAE_YJM470,
+    SCEREVISIAE_YJM789,
+    SCEREVISIAE_YJM981,
+    SCEREVISIAE_YJM1133,
     SENTINEL_ASSEMBLY_SETS,
     SGD_S288C_R64,
     GenomeIntegrityError,
@@ -474,3 +490,85 @@ def test_the_bw25113_genotype_is_verbatim_from_the_deposited_genbank_bytes() -> 
     assert f"genotype: {BW25113_BACKGROUND_GENOTYPE}" in flattened
     # the split-out lesions reconstruct the statement exactly, in order
     assert " ".join(BW25113_BACKGROUND_LESIONS) == BW25113_BACKGROUND_GENOTYPE
+
+
+# --------------------------------------------------------------------------- #
+# 2026.12.08: the annotated yeast host sets (scripts/provision_yeast_genomes.py)
+# --------------------------------------------------------------------------- #
+YEAST_HOST_SETS = [
+    (
+        SCEREVISIAE_YJM789,
+        "scerevisiae_YJM789_ASM18143v1",
+        "GCA_000181435.1_ASM18143v1_genomic.gff.gz",
+    ),
+    (
+        SCEREVISIAE_YJM320,
+        "scerevisiae_YJM320_Sc_YJM320_v1",
+        "GCA_000975885.2_Sc_YJM320_v1_genomic.gff.gz",
+    ),
+    (
+        SCEREVISIAE_YJM326,
+        "scerevisiae_YJM326_Sc_YJM326_v1",
+        "GCA_000975915.3_Sc_YJM326_v1_genomic.gff.gz",
+    ),
+    (
+        SCEREVISIAE_YJM428,
+        "scerevisiae_YJM428_Sc_YJM428_v1",
+        "GCA_000975945.2_Sc_YJM428_v1_genomic.gff.gz",
+    ),
+    (
+        SCEREVISIAE_YJM470,
+        "scerevisiae_YJM470_Sc_YJM470_v1",
+        "GCA_000976095.2_Sc_YJM470_v1_genomic.gff.gz",
+    ),
+    (
+        SCEREVISIAE_YJM981,
+        "scerevisiae_YJM981_Sc_YJM981_v1",
+        "GCA_000976515.2_Sc_YJM981_v1_genomic.gff.gz",
+    ),
+    (
+        SCEREVISIAE_YJM1133,
+        "scerevisiae_YJM1133_Sc_YJM1133_v1",
+        "GCA_000976695.3_Sc_YJM1133_v1_genomic.gff.gz",
+    ),
+    (
+        SCEREVISIAE_Y55,
+        "scerevisiae_Y55_Y55_Assembly_v2",
+        "GCA_903819135.2_Y55_Assembly_v2_genomic.gff.gz",
+    ),
+    (
+        SCEREVISIAE_DBVPG6765_YUE2017,
+        "scerevisiae_DBVPG6765_yue2017",
+        "DBVPG6765.all_feature.gff.gz",
+    ),
+    (SCEREVISIAE_Y12_YUE2017, "scerevisiae_Y12_yue2017", "Y12.all_feature.gff.gz"),
+    (SCEREVISIAE_SK1_YUE2017, "scerevisiae_SK1_yue2017", "SK1.all_feature.gff.gz"),
+]
+
+
+@pytest.mark.parametrize(("assembly_set", "literal", "filename"), YEAST_HOST_SETS)
+def test_yeast_host_set_id_resolves_and_refuses_a_corrupted_copy(
+    tmp_path: Path, assembly_set: str, literal: str, filename: str
+) -> None:
+    """The id is the deposited directory name; its member resolves, then fails closed.
+
+    Expected path ``<root>/torchcell-genomes/<id>/<file>`` and sha256 of the fake
+    member's bytes (``<file>`` plus a newline); one appended byte makes ``resolve``
+    raise ``GenomeIntegrityError`` naming the member.
+    """
+    assert assembly_set == literal
+    data_root = _bacterial_tier(tmp_path, assembly_set, filename, ROLE_ANNOTATION)
+    path = f"{tmp_path}/torchcell-genomes/{literal}/{filename}"
+    assert resolve(assembly_set, filename, data_root=data_root) == path
+    assert verify_assembly_set(assembly_set, data_root=data_root) == {
+        filename: _sha(f"{filename}\n".encode())
+    }
+    with open(path, "ab") as handle:
+        handle.write(b"x")
+    with pytest.raises(GenomeIntegrityError, match=filename.replace(".", r"\.")):
+        resolve(assembly_set, filename, data_root=data_root)
+
+
+def test_the_yeast_host_set_ids_are_distinct() -> None:
+    """Eleven sets, eleven ids: no two strains share a directory."""
+    assert len({literal for _, literal, _ in YEAST_HOST_SETS}) == 11

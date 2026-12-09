@@ -104,6 +104,17 @@ from torchcell.sequence.genome.registry import (
     PKUDRIAVZEVII_SD108,
     PPUTIDA_KT2440,
     SCEREVISIAE_CENPK113_7D,
+    SCEREVISIAE_DBVPG6765_YUE2017,
+    SCEREVISIAE_SK1_YUE2017,
+    SCEREVISIAE_Y12_YUE2017,
+    SCEREVISIAE_Y55,
+    SCEREVISIAE_YJM320,
+    SCEREVISIAE_YJM326,
+    SCEREVISIAE_YJM428,
+    SCEREVISIAE_YJM470,
+    SCEREVISIAE_YJM789,
+    SCEREVISIAE_YJM981,
+    SCEREVISIAE_YJM1133,
     SGD_S288C_R64,
     assembly_set_dir,
     load_genome_manifest,
@@ -530,8 +541,81 @@ HOSTS: Final[tuple[HostToken, ...]] = (
         pattern=r"\b322134S\b",
         assembly_set=HALE2024_3S_VARIANTS,
     ),
+    # SK1 names two things the tier holds: the Peter 2018 isolate SACE_GAL (which a
+    # stated "SK1" resolves to through the isolate table) and the Yue 2017 PacBio
+    # assembly deposited 2026-12-08 (registry.SCEREVISIAE_SK1_YUE2017). Which one a
+    # row's "SK1" means is the owner's open decision, so this token stays without a
+    # set and nothing here points at the Yue deposit.
     HostToken(
         name="SK1", organism="S. cerevisiae", pattern=r"\bSK1\b", assembly_set=None
+    ),
+    # Hosts with a public ANNOTATED assembly, deposited 2026-12-08 by
+    # scripts/provision_yeast_genomes.py. One strain, one set: `\b` keeps a Peter 2018
+    # isolate name that extends the strain name with a suffix (`Y12_1b`, `YJM320b`,
+    # `YJM428_1b`) off the token, because a suffix may name another isolate. No genome
+    # class reads these sets yet, so a row naming one is blocked on ingest.
+    # Yue 2017 PacBio assemblies with the authors' GFF.
+    HostToken(
+        name="DBVPG6765",
+        organism="S. cerevisiae",
+        pattern=r"\bDBVPG6765\b",
+        assembly_set=SCEREVISIAE_DBVPG6765_YUE2017,
+    ),
+    HostToken(
+        name="Y12",
+        organism="S. cerevisiae",
+        pattern=r"\bY12\b",
+        assembly_set=SCEREVISIAE_Y12_YUE2017,
+    ),
+    # NCBI GenBank assemblies with NCBI's GFF: YJM789 (Stanford 2007 scaffolds), the
+    # Duke 100-genomes strains (Strope 2015) and Y55 (Boise State 2020).
+    HostToken(
+        name="YJM789",
+        organism="S. cerevisiae",
+        pattern=r"\bYJM789\b",
+        assembly_set=SCEREVISIAE_YJM789,
+    ),
+    HostToken(
+        name="YJM320",
+        organism="S. cerevisiae",
+        pattern=r"\bYJM320\b",
+        assembly_set=SCEREVISIAE_YJM320,
+    ),
+    HostToken(
+        name="YJM326",
+        organism="S. cerevisiae",
+        pattern=r"\bYJM326\b",
+        assembly_set=SCEREVISIAE_YJM326,
+    ),
+    HostToken(
+        name="YJM428",
+        organism="S. cerevisiae",
+        pattern=r"\bYJM428\b",
+        assembly_set=SCEREVISIAE_YJM428,
+    ),
+    HostToken(
+        name="YJM470",
+        organism="S. cerevisiae",
+        pattern=r"\bYJM470\b",
+        assembly_set=SCEREVISIAE_YJM470,
+    ),
+    HostToken(
+        name="YJM981",
+        organism="S. cerevisiae",
+        pattern=r"\bYJM981\b",
+        assembly_set=SCEREVISIAE_YJM981,
+    ),
+    HostToken(
+        name="YJM1133",
+        organism="S. cerevisiae",
+        pattern=r"\bYJM1133\b",
+        assembly_set=SCEREVISIAE_YJM1133,
+    ),
+    HostToken(
+        name="Y55",
+        organism="S. cerevisiae",
+        pattern=r"\bY55\b",
+        assembly_set=SCEREVISIAE_Y55,
     ),
     # No public assembly was found on NCBI for either strain (host evidence dossier,
     # 2026-12-04: 4CAR1 is a parent of the Eder 2020 cross, YS2 a Skelly 2013 isolate).
@@ -604,6 +688,23 @@ ANNOTATED_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
         # checked on disk 2026-12-07. No genome class reads it yet, so a host naming
         # it is not ingestible.
         ECOLI_B_BL21_DE3,
+        # NCBI deposits, *_genomic.fna.gz with *_genomic.gff.gz, read back from the
+        # tier on 2026-12-08 (scripts/provision_yeast_genomes.py --readback): every
+        # GFF holds gene rows on the FASTA's sequences. No genome class reads them.
+        SCEREVISIAE_YJM789,
+        SCEREVISIAE_YJM320,
+        SCEREVISIAE_YJM326,
+        SCEREVISIAE_YJM428,
+        SCEREVISIAE_YJM470,
+        SCEREVISIAE_YJM981,
+        SCEREVISIAE_YJM1133,
+        SCEREVISIAE_Y55,
+        # Yue 2017: <strain>.genome.fa.gz with <strain>.all_feature.gff.gz (and the
+        # mitochondrial pair), read back the same way. SK1 is declared here because
+        # its set is annotated, although no host token resolves to it yet.
+        SCEREVISIAE_DBVPG6765_YUE2017,
+        SCEREVISIAE_Y12_YUE2017,
+        SCEREVISIAE_SK1_YUE2017,
     )
 )
 

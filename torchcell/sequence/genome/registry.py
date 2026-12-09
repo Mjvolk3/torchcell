@@ -142,6 +142,40 @@ SCEREVISIAE_CENPK113_7D: Final = "scerevisiae_CENPK113-7D_ASM257140v2"
 #: no RefSeq one, and NCBI (dataset report, 2026-10-15) lists no paired RefSeq assembly.
 SCEREVISIAE_CENPK113_7D_GENBANK_ACCESSION: Final = "GCA_002571405.2"
 
+#: Yeast hosts with a public ANNOTATED assembly (FASTA and GFF both released), deposited
+#: 2026-12-08 by ``scripts/provision_yeast_genomes.py`` for the rows whose host gate was
+#: blocked on the strain's genome. No genome class reads any of them yet and none is in
+#: the schema's ``YeastAssemblySet``: a row naming one of these hosts resolves and is
+#: annotated, and waits on the genome class, not on a deposit. Each id is
+#: ``scerevisiae_<strain>_<NCBI assembly name>``, verbatim from the assembly report.
+#:
+#: The Duke University 100-genomes panel (Strope et al. 2015), chromosome-level GenBank
+#: assemblies: YJM320 GCA_000975885.2, YJM326 GCA_000975915.3, YJM428 GCA_000975945.2,
+#: YJM470 GCA_000976095.2, YJM981 GCA_000976515.2, YJM1133 GCA_000976695.3.
+SCEREVISIAE_YJM320: Final = "scerevisiae_YJM320_Sc_YJM320_v1"
+SCEREVISIAE_YJM326: Final = "scerevisiae_YJM326_Sc_YJM326_v1"
+SCEREVISIAE_YJM428: Final = "scerevisiae_YJM428_Sc_YJM428_v1"
+SCEREVISIAE_YJM470: Final = "scerevisiae_YJM470_Sc_YJM470_v1"
+SCEREVISIAE_YJM981: Final = "scerevisiae_YJM981_Sc_YJM981_v1"
+SCEREVISIAE_YJM1133: Final = "scerevisiae_YJM1133_Sc_YJM1133_v1"
+#: YJM789, GCA_000181435.1 (ASM18143v1, Stanford University, 2007): SCAFFOLD level, WGS
+#: project AAFW02, its scaffolds assigned to chromosomes as unlocalized. A reader keyed
+#: one sequence per chromosome does not fit it.
+SCEREVISIAE_YJM789: Final = "scerevisiae_YJM789_ASM18143v1"
+#: Y55, GCA_903819135.2 (Y55_Assembly_v2, Boise State University, 2020): complete
+#: genome, replicons LR813534.2 onward.
+SCEREVISIAE_Y55: Final = "scerevisiae_Y55_Y55_Assembly_v2"
+#: Yue et al. 2017 PacBio assemblies with the authors' own annotation, taken from the
+#: paper's data page (``yjx1217.github.io/Yeast_PacBio_2016``) because the ENA copies
+#: (PRJEB7245) carry no annotation: nuclear and mitochondrial genome, GFF3, CDS and
+#: protein files. Gene ids are each assembly's own ``<strain>_<chr>G<number>`` namespace.
+#: No NCBI accession is recorded for these sets. SK1 is ALSO a Peter 2018 isolate name
+#: (SACE_GAL): which of the two a row's "SK1" means is an open owner decision, so the
+#: SK1 set is deposited and no host token points at it.
+SCEREVISIAE_DBVPG6765_YUE2017: Final = "scerevisiae_DBVPG6765_yue2017"
+SCEREVISIAE_Y12_YUE2017: Final = "scerevisiae_Y12_yue2017"
+SCEREVISIAE_SK1_YUE2017: Final = "scerevisiae_SK1_yue2017"
+
 #: Pichia kudriavzevii (Issatchenkia orientalis) SD108, genome v1: the group's curated
 #: assembly (5 chromosomes, the circular mitochondrion and an unplaced rDNA unit) with
 #: its own annotation, taken from the GitHub repository

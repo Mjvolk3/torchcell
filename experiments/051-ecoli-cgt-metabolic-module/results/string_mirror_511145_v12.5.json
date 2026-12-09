@@ -1,0 +1,144 @@
+{
+  "taxon": 511145,
+  "release": "12.5",
+  "dir": "/bulk/torchcell-string/v12.5/511145",
+  "n_files": 19,
+  "total_bytes": 27366237,
+  "verified": 19,
+  "mismatched": [],
+  "files": [
+    {
+      "path": "511145.clusters.info.v12.5.txt.gz",
+      "asset": "clusters.info",
+      "role": "accessory",
+      "bytes": 17822,
+      "sha256": "dfdc8988bfe7c7542c63b7b6ba1e6259b152360b27ab300869cd004017433a68"
+    },
+    {
+      "path": "511145.clusters.proteins.v12.5.txt.gz",
+      "asset": "clusters.proteins",
+      "role": "accessory",
+      "bytes": 245730,
+      "sha256": "e61557c1c07a5e31acd7cbe5f9f330039f895165a9551ab7a9f95c31417b5ec1"
+    },
+    {
+      "path": "511145.clusters.tree.v12.5.txt.gz",
+      "asset": "clusters.tree",
+      "role": "accessory",
+      "bytes": 4242,
+      "sha256": "20a2ed9c45cdcaa3b0d773b1d7a2ca44d339046ee6a0b71a812e8dbbb57eae61"
+    },
+    {
+      "path": "511145.protein.aliases.v12.5.txt.gz",
+      "asset": "protein.aliases",
+      "role": "accessory",
+      "bytes": 887275,
+      "sha256": "9379c356abd3c21a004edf19e5ef89a69dde9fb6dbc6e5f1f0c9275c1e323228"
+    },
+    {
+      "path": "511145.protein.enrichment.terms.v12.5.txt.gz",
+      "asset": "protein.enrichment.terms",
+      "role": "accessory",
+      "bytes": 1777984,
+      "sha256": "781123ce96f7dccfc16f9db30923a47000d4d9974169c63eccd8882bb107a380"
+    },
+    {
+      "path": "511145.protein.homology.v12.5.txt.gz",
+      "asset": "protein.homology",
+      "role": "accessory",
+      "bytes": 249703,
+      "sha256": "bf0fa073462cbd7c1a0b558f270949f227057adeded8d33730e2142505d1d18c"
+    },
+    {
+      "path": "511145.protein.info.v12.5.txt.gz",
+      "asset": "protein.info",
+      "role": "accessory",
+      "bytes": 300532,
+      "sha256": "f86c3ec473f9e27f08cb8341063e8173206cd0d0970b5764623a7fe73c3b1076"
+    },
+    {
+      "path": "511145.protein.links.detailed.v12.5.txt.gz",
+      "asset": "protein.links.detailed",
+      "role": "network",
+      "bytes": 8040313,
+      "sha256": "522bf1c0044b7417187e16c81e0f5c5956d06411808ca9c92a765994c86e185a"
+    },
+    {
+      "path": "511145.protein.links.full.v12.5.txt.gz",
+      "asset": "protein.links.full",
+      "role": "network",
+      "bytes": 8837537,
+      "sha256": "764cd17969ba5569a14a29f87f75d0f6bc97538380a9af8d8ba30e6b1a267d54"
+    },
+    {
+      "path": "511145.protein.links.v12.5.txt.gz",
+      "asset": "protein.links",
+      "role": "network",
+      "bytes": 4589560,
+      "sha256": "a9802df920772bea20347669c425e5ac830eb9e7c320dc773faab3994bcb84b2"
+    },
+    {
+      "path": "511145.protein.orthology.v12.5.txt.gz",
+      "asset": "protein.orthology",
+      "role": "accessory",
+      "bytes": 145332,
+      "sha256": "9c965f0e92edb6c6995f6dd2e565e0b8912d578f9e93536558686335d987776b"
+    },
+    {
+      "path": "511145.protein.physical.links.detailed.v12.5.txt.gz",
+      "asset": "protein.physical.links.detailed",
+      "role": "network",
+      "bytes": 470921,
+      "sha256": "34f7dd2a9eb6b169773585a5c50aa51c952cfcadd7636229c40421d26883b383"
+    },
+    {
+      "path": "511145.protein.physical.links.full.v12.5.txt.gz",
+      "asset": "protein.physical.links.full",
+      "role": "network",
+      "bytes": 499457,
+      "sha256": "1d7f94a2a7fefd8a72a4ca23a39b2f0adb82a55285c7f54dceeae3e7366a808b"
+    },
+    {
+      "path": "511145.protein.physical.links.v12.5.txt.gz",
+      "asset": "protein.physical.links",
+      "role": "network",
+      "bytes": 373596,
+      "sha256": "e30baea4f751b5105a2dba4c01ad6824bb3a47486ac2e85659393fade1e1a9bd"
+    },
+    {
+      "path": "511145.protein.regulatory.events.v12.5.txt.gz",
+      "asset": "protein.regulatory.events",
+      "role": "accessory",
+      "bytes": 20337,
+      "sha256": "c982efacc7e23c0f51cbef28305bc12fe3d00f8e8754d26b751566333910ec71"
+    },
+    {
+      "path": "511145.protein.regulatory.links.detailed.v12.5.txt.gz",
+      "asset": "protein.regulatory.links.detailed",
+      "role": "network",
+      "bytes": 37236,
+      "sha256": "a4b7072f197c36e2fcedb624076a0110dbbefd9f96adef50cd598a6f26f4cc36"
+    },
+    {
+      "path": "511145.protein.regulatory.links.full.v12.5.txt.gz",
+      "asset": "protein.regulatory.links.full",
+      "role": "network",
+      "bytes": 40312,
+      "sha256": "7e1b4caf4ac805291b2ecd865958011229b09e7ecc6725b8301022713046f35c"
+    },
+    {
+      "path": "511145.protein.regulatory.links.v12.5.txt.gz",
+      "asset": "protein.regulatory.links",
+      "role": "network",
+      "bytes": 25488,
+      "sha256": "fa288fe9e6c1d7af36ff072fff00a7844bf589b99c44cd909c53af9a033497f7"
+    },
+    {
+      "path": "511145.protein.sequences.v12.5.fa.gz",
+      "asset": "protein.sequences",
+      "role": "accessory",
+      "bytes": 802860,
+      "sha256": "b6baaa00035172ffd238516c71f51946174a231550a3210dc708f85430aa2b2a"
+    }
+  ]
+}

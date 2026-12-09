@@ -19,6 +19,16 @@
 \usepackage[draft]{tcdoc}
 \usepackage{float}
 \usepackage{pdflscape}
+\usepackage{colortbl}
+
+%% Row shades. Yellow marks a study that adds a perturbed genotype in the full
+%% list (the yellow fill of the repo palette, PLOT_PALETTE_FILL); every second row
+%% of every long table is one step darker so a row can be followed across the page.
+\definecolor{spellhl}{HTML}{FFF2CC}
+\definecolor{spellhlalt}{HTML}{FFE699}
+\definecolor{spellband}{HTML}{EFEFEF}
+\definecolor{spellhave}{HTML}{F8CECC}
+\definecolor{spellhavealt}{HTML}{EFA9A5}
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 

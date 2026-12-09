@@ -3,13 +3,13 @@
 # https://github.com/Mjvolk3/torchcell/tree/main/experiments/015-spell/scripts/spell_publication_tables
 
 """
-LaTeX tables for notes-tex/spell-publications.
+LaTeX tables for notes-tex/database/spell-publications.
 
 Reads the manifest written by `spell_publication_manifest.py`
 (experiments/015-spell/results/spell_publications.csv) and the deletion
 coverage written by `spell_knockout_coverage.py`
 (experiments/015-spell/results/spell_knockout_coverage.csv), and writes every
-file under notes-tex/spell-publications/tables/:
+file under notes-tex/database/spell-publications/tables/:
 
     counts.tex          \\newcommand macros for each number the prose quotes
     t1-summary.tex      studies, datasets and conditions by GEO status
@@ -37,8 +37,11 @@ CSV_PATH = osp.join(EXPERIMENT_ROOT, "015-spell", "results", "spell_publications
 COVERAGE_PATH = osp.join(
     EXPERIMENT_ROOT, "015-spell", "results", "spell_knockout_coverage.csv"
 )
+ON_HAND_PATH = osp.join(
+    EXPERIMENT_ROOT, "database", "results", "publications_on_hand.csv"
+)
 TABLES_DIR = osp.join(
-    osp.dirname(EXPERIMENT_ROOT), "notes-tex", "spell-publications", "tables"
+    osp.dirname(EXPERIMENT_ROOT), "notes-tex", "database", "spell-publications", "tables"
 )
 GENERATED = f"%% GENERATED FILE -- do not hand-edit.\n%% SOURCE: {SCRIPT}\n"
 
@@ -140,7 +143,19 @@ def citation_tex(row: pd.Series) -> str:
         + tex_escape(title) + " "
         + r"\emph{" + tex_escape(row.journal) + "}} "
         + breakable(where).replace(r"-\allowbreak ", "--") + "."
+        + row.on_hand
     )
+
+
+def on_hand_tex(loader_files: str, mirror_citation_key: str) -> str:
+    """The line under a citation that says how the study is already on hand."""
+    parts = []
+    if loader_files:
+        names = ", ".join(osp.basename(f) for f in loader_files.split("|"))
+        parts.append(r"loader \texttt{" + tex_escape(names) + "}")
+    if mirror_citation_key:
+        parts.append("paper in the mirror")
+    return r"\newline\textbf{On hand:} " + "; ".join(parts) + "." if parts else ""
 
 
 def links_tex(row: pd.Series) -> str:
@@ -278,7 +293,36 @@ one. \emph{Years} is the range of publication years in the folder names.}\label{
     )
 
 
-def longtable(colspec: str, header: str, ncols: int, caption: str, label: str, rows: list[str]) -> str:
+def longtable(
+    colspec: str,
+    header: str,
+    ncols: int,
+    caption: str,
+    label: str,
+    rows: list[str],
+    highlight: list[bool] | None = None,
+    on_hand: list[bool] | None = None,
+) -> str:
+    """A landscape longtable with every second row shaded.
+
+    Even rows are light gray so a row can be followed across the page. A row whose
+    `highlight` entry is true is yellow instead, alternating with a darker yellow.
+    A row whose `on_hand` entry is true is red, which takes precedence. The colors
+    are defined in spell-publications.tex.
+    """
+    marked = highlight if highlight is not None else [False] * len(rows)
+    have = on_hand if on_hand is not None else [False] * len(rows)
+    shaded = []
+    for index, (row, mark, held) in enumerate(zip(rows, marked, have, strict=True)):
+        even = index % 2 == 1
+        if held:
+            shade = r"\rowcolor{spellhavealt}" if even else r"\rowcolor{spellhave}"
+        elif mark:
+            shade = r"\rowcolor{spellhlalt}" if even else r"\rowcolor{spellhl}"
+        else:
+            shade = r"\rowcolor{spellband}" if even else ""
+        shaded.append(shade + row)
+    rows = shaded
     return (
         r"\begin{landscape}" + "\n" + r"\begingroup" + "\n" + r"\footnotesize" + "\n"
         + r"\setlength{\tabcolsep}{4pt}" + "\n"
@@ -314,7 +358,11 @@ def all_tex(df: pd.DataFrame) -> str:
         caption=(
             r"Every study in the SPELL archive. The studies that add a perturbed "
             r"genotype come first, most new genotypes first; the rest follow, most "
-            r"conditions first. \emph{new} is the number of genotypes, deletion or "
+            r"conditions first. A yellow row is a study that adds a perturbed genotype, "
+            r"and every second row is shaded darker to mark the rows. A red row is a "
+            r"study already on hand, as a dataset loader or as a paper in the "
+            r"mirror, and takes precedence over yellow. "
+            r"\emph{new} is the number of genotypes, deletion or "
             r"gene-named, found in neither Kemmeren 2014 nor Sameith 2015 "
             r"(Sec.~\ref{sec:new}); a dash is zero. The bold label is the "
             r"folder's first author and "
@@ -333,6 +381,8 @@ def all_tex(df: pd.DataFrame) -> str:
         ),
         label="tab:all",
         rows=rows,
+        highlight=[n > 0 for n in df.n_new_genotypes],
+        on_hand=[bool(t) for t in df.on_hand],
     )
 
 
@@ -373,10 +423,11 @@ def knockout_tex(df: pd.DataFrame) -> str:
             r"of those genotypes are in neither Kemmeren 2014 nor Sameith 2015 "
             r"(Sec.~\ref{sec:new}); a dash is zero. \emph{KO cond.} is the number of conditions "
             r"with a call and \emph{cond.} the study's total. The calls are read "
-            r"from header text and are estimates (Sec.~\ref{sec:knockout})."
+            r"from header text and are estimates (Sec.~\ref{sec:knockout}). A red row is a study already on hand."
         ),
         label="tab:knockout",
         rows=rows,
+        on_hand=[bool(t) for t in sub.on_hand],
     )
 
 
@@ -438,10 +489,11 @@ def no_geo_tex(df: pd.DataFrame) -> str:
             r"location the archive gives for these rows. \emph{SPELL tags} are the "
             r"topic tags in the README dataset table. A row with a PMC link has a "
             r"full text in PubMed Central to search for the data location; a row "
-            r"without one does not."
+            r"without one does not. A red row is a study already on hand."
         ),
         label="tab:no-geo",
         rows=rows,
+        on_hand=[bool(t) for t in df[~df.has_geo].on_hand],
     )
 
 
@@ -460,6 +512,14 @@ def main() -> None:
         ascending=[False, False, False, True],
     ).reset_index(drop=True)
     df["number"] = df.index + 1
+    have = pd.read_csv(ON_HAND_PATH, dtype=str, keep_default_na=False)
+    have = have[have.source_list == "spell"].set_index("row_key")
+    df["on_hand"] = [
+        on_hand_tex(have.loader_files[s], have.mirror_citation_key[s])
+        if s in have.index
+        else ""
+        for s in df.study_name
+    ]
 
     os.makedirs(TABLES_DIR, exist_ok=True)
     write("counts.tex", counts_tex(df))

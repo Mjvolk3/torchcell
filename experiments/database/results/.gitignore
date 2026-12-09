@@ -60,3 +60,14 @@
 !spell_papers.csv
 !spell_paper_links.md
 !spell_index_provenance.json
+# The LASER publication manifest and the Europe PMC record kept for each DOI
+# (2026-12-08): Europe PMC answers a fraction of requests with a timeout or a 500, so
+# the retrieved records are tracked and laser_publication_manifest.py requests only
+# the DOIs the file lacks.
+!laser/
+!laser/laser_publications.csv
+!laser/laser_europepmc.json
+# Which SPELL and LASER publications are already on hand (2026-12-08,
+# publications_on_hand.py): read by both table generators, and it depends on the
+# mirror's contents on the day it was run, so the file is tracked.
+!publications_on_hand.csv

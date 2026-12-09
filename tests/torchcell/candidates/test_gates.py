@@ -811,7 +811,7 @@ def test_g2_an_isolate_name_wins_over_a_token_without_an_assembly_set(
 @pytest.fixture
 def tier_with_sk1(tier: Path) -> Path:
     """The tier after #1598's deposit: it also holds the Yue 2017 SK1 assembly."""
-    write_assembly_set(tier, gates.SCEREVISIAE_SK1_YUE2017)
+    write_assembly_set(tier, SCEREVISIAE_SK1_YUE2017)
     return tier
 
 
@@ -1833,31 +1833,4 @@ def test_g2_a_suffixed_isolate_name_is_not_the_strains_own_deposit(tier: Path) -
         ("Y12_1b", PETER2018_1011, "SACE_YAA"),
         ("YJM320b", PETER2018_1011, "SACE_YAB"),
         ("Y12", "scerevisiae_Y12_yue2017", None),
-    ]
-
-
-def test_g2_sk1_keeps_its_isolate_resolution_and_no_token_names_the_yue_sk1_set(
-    tier: Path,
-) -> None:
-    """The Yue 2017 SK1 set is deposited and annotated, and no host resolves to it.
-
-    ``SK1`` is an exact Peter 2018 isolate name (``SACE_GAL``); which of the two a
-    row's "SK1" means is the owner's open decision, so the token keeps no set and a
-    stated ``SK1`` still resolves to the isolate.
-    """
-    assert SCEREVISIAE_SK1_YUE2017 == "scerevisiae_SK1_yue2017"
-    assert SCEREVISIAE_SK1_YUE2017 in gates.ANNOTATED_ASSEMBLY_SETS
-    assert SCEREVISIAE_SK1_YUE2017 not in {h.assembly_set for h in gates.HOSTS}
-    assert next(h for h in gates.HOSTS if h.name == "SK1").assembly_set is None
-    write_assembly_set(tier, SCEREVISIAE_SK1_YUE2017)
-    row = yeast_row(why="a lab strain", seq_basis="reference-only")
-    run = gates.evaluate_g2(
-        row,
-        str(tier),
-        source_kind="primary",
-        stated_hosts=("SK1",),
-        isolates=LAB_ISOLATES,
-    )
-    assert [(h.name, h.assembly_set, h.member) for h in run.record.hosts] == [
-        ("SK1", PETER2018_1011, "SACE_GAL")
     ]

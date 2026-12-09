@@ -111,6 +111,20 @@
   "served_release": "2026.10.17-4295f7ca",
   "affected_loaders": [
     {
+      "loader": "torchcell/datasets/ecoli/vanbrempt2022.py",
+      "dataset_classes": [
+        "_VanBrempt2022Dataset",
+        "NaringeninTiterVanBrempt2022Dataset",
+        "NaringeninBiosensorVanBrempt2022Dataset"
+      ],
+      "served_classes": [],
+      "impact": "breaking",
+      "via": [
+        "BiosensorFluorescencePhenotype",
+        "HeterologousPathwayPerturbation"
+      ]
+    },
+    {
       "loader": "torchcell/datasets/ecoli/brunk2016.py",
       "dataset_classes": [
         "_MetaboliteBrunk2016Dataset",

@@ -90,3 +90,13 @@ Both stores were built in full from the mirror into the scratch directory (not a
 |---|---|---|---|
 | `RnaSeqLogExpressionNagalakshmi2008Dataset` | 1 | 260,570 | 0.00026 |
 | `TranscriptBoundaryNagalakshmi2008Dataset` | 1 | 412,122 | 0.00041 |
+
+## Build verification (2026-12-09)
+
+| Level | RnaSeqLogExpressionNagalakshmi2008Dataset | TranscriptBoundaryNagalakshmi2008Dataset |
+|---|---|---|
+| L0 structural | pass, 1 record | pass, 1 record |
+| L1 count | 1 observed, 1 expected (one record holds the whole Table S4 profile, 5099 measured genes) | 1 observed, 1 expected; 5238 calls = expected 5238 |
+| L2 | pass | pass |
+| L3 provenance | value backed by verbatim quote in si1.md | value backed by verbatim quote in si1.md |
+| L4 (finding, not gate) | gene_containment_sgd 1.000 of 5099 | 5212 calls with a 3' end = paper's 5212 |

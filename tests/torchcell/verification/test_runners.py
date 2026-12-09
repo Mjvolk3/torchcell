@@ -222,6 +222,8 @@ RUN_ALL_ORDER = [
     "run_nucleosome_position",
     # #1427: the pooled barcode-count MPRA family, after its sort-seq sibling.
     "run_pooled_barcode_mpra",
+    # #1454: the pooled growth-selection reporter family.
+    "run_pooled_growth_selection",
 ]
 
 
@@ -3044,6 +3046,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.GENOME_ARCHITECTURE_DATASETS,
         runners.INDUCTION_TIMECOURSE_DATASETS,
         runners.POOLED_SORT_SEQ_DATASETS,
+        runners.POOLED_GROWTH_SELECTION_DATASETS,
         runners.PHOSPHOSITE_INTENSITY_DATASETS,
         runners.MRNA_TURNOVER_DATASETS,
         runners.PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS,
@@ -3090,6 +3093,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
         + 4  # PROMOTER_ACTIVITY_DATASETS
         + 1  # POOLED_BARCODE_MPRA_DATASETS
+        + 2  # POOLED_GROWTH_SELECTION_DATASETS
     )
     assert all(
         isinstance(spec["provenance"], Provenance)

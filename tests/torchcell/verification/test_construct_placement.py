@@ -239,7 +239,7 @@ def test_the_states_are_exactly_three() -> None:
 # from the schema union, because the hand-written copy of it was already wrong.
 # --------------------------------------------------------------------------- #
 def test_the_addition_family_is_every_subclass_of_the_addition_leaf() -> None:
-    """The family is the subclasses of ``GeneAdditionPerturbation``, all four of them.
+    """The family is the subclasses of ``GeneAdditionPerturbation``, all six of them.
 
     The literal that used to stand here named ``gene_addition`` and
     ``heterologous_pathway`` only, so this row was silent on every
@@ -268,6 +268,7 @@ def test_the_addition_family_is_every_subclass_of_the_addition_leaf() -> None:
         "rbs_variant_pathway",
         "promoter_driven_gene_integration",
         "variable_promoter_reporter",
+        "variable_utr_reporter",
     }
 
 

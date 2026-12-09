@@ -430,6 +430,8 @@ def _pins_from_constants(
         "ProteinAbundanceChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
         "ProteinFoldChangeChong2015Dataset": lambda: {m.S4_NAME: m.S4_SHA256},
         "ProteinMoleculesChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
+        "NativeUtrGrowthCuperus2017Dataset": lambda: dict(m.NATIVE_RAW_FILES),
+        "RandomUtrGrowthCuperus2017Dataset": lambda: dict(m.RANDOM_RAW_FILES),
     }
     return by_class[cls.__name__]()
 

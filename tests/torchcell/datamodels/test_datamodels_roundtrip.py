@@ -386,6 +386,24 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "variant_hamming_distance": 1,
         "score_units": "DiMSum log enrichment normalised to the wild type",
     },
+    # #1454: the UTR sequence IS the genotype, so the example is a real released native
+    # construct (Cuperus 2017 native library id YAL001C:38:0).
+    "torchcell.datamodels.schema.VariableUtrReporterPerturbation": {
+        "systematic_gene_name": "YOR202W",
+        "gene_namespace": "scerevisiae_s288c_sgd_systematic",
+        "perturbed_gene_name": "HIS3",
+        "source_organism": "Saccharomyces cerevisiae",
+        "is_heterologous": False,
+        "localization": "episomal_replicon",
+        "replicon_statement": "low-copy CEN plasmid (pRS415 / p415-pCYC1)",
+        "placement": None,
+        "provenance_gaps": [
+            {"field": "placement", "reason": "not_released_by_primary"}
+        ],
+        "utr_variant_id": "YAL001C:38:0",
+        "utr_sequence": "AGAGGACGTTTGGTTGAAGCCAACTAGCCACAAGAAAA",
+        "reporter_context": "p415-pCYC1-HIS3",
+    },
     "torchcell.datamodels.schema.Concentration": {"value": 1.0, "unit": "mM"},
     "torchcell.datamodels.schema.EnvironmentResponsePhenotype": {
         "measurement_type": "log2_ratio",

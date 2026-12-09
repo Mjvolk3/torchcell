@@ -5066,6 +5066,76 @@ class VariablePromoterReporterPerturbation(GeneAdditionPerturbation, ModelStrict
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# begin ADDITIVE (#1454 Cuperus 2017): a reporter whose variable element is the 5' UTR.
+#
+# The #991 leaf ``VariablePromoterReporterPerturbation`` holds a reporter whose variable
+# released sequence is the PROMOTER. Cuperus 2017 varies a different cis element: a 50 bp
+# random (or a native-UTR-derived) 5' UTR sited between a CONSTANT CYC1 promoter and the
+# HIS3 reporter's start codon ("Random 50 nt were introduced directly upstream of the
+# HIS3 coding sequence, replacing the 56 nt of the 5' UTR of the CYC1 promoter"). Storing
+# that sequence in ``promoter_sequence`` would assert it is a promoter, which it is not:
+# a 5' UTR and a promoter are different physical elements (one is transcribed and acts on
+# translation, the other sets transcription), so the identity key and what the number
+# means both differ. This is a SIBLING leaf under ``GeneAdditionPerturbation``: the
+# reporter is a plasmid-borne gene addition (BY4741 is his3), and the variable element is
+# the UTR, named as its own field so a consumer never reads a UTR as a promoter.
+# --------------------------------------------------------------------------- #
+class VariableUtrReporterPerturbation(GeneAdditionPerturbation, ModelStrict):
+    """A reporter gene whose 5' UTR carries a variable sequence, stored verbatim.
+
+    One library member is a reporter construct (Cuperus 2017: a HIS3 reporter under the
+    constant CYC1 promoter on a low-copy CEN plasmid, pRS415/p415-pCYC1) whose 5' UTR
+    holds a variable insert, and that insert's SEQUENCE is the independent variable of
+    the experiment. The sequence-level genotype axis is the whole point of the leaf, so
+    ``utr_sequence`` is REQUIRED and carries the released bases verbatim; the released
+    sequence IS the whole variable 5' UTR (no constant scaffold is embedded in it, unlike
+    the #991 promoter sequence), so there is no variable-region span to locate.
+
+    ``utr_variant_id`` is the source's own identifier of the variant: Cuperus 2017's
+    native library names each row (``YAL001C:38:0``, an ORF plus the fragment's length
+    and offset), and the random library has no id but the 50 bp sequence, which the loader
+    passes as the id. ``reporter_context`` is the source's name for the constant promoter
+    plus reporter context the UTR sits in (``p415-pCYC1-HIS3``): the same UTR in another
+    context is another construct, so the measured level is relative to it.
+
+    Distinct from ``VariablePromoterReporterPerturbation`` on the element that varies: a
+    5' UTR rather than a promoter, so the field is ``utr_sequence`` and the parent's
+    ``localization`` carries the episomal CEN-plasmid context with ``integration_locus``
+    None.
+    """
+
+    description: str = "Reporter gene whose 5' UTR carries a variable released sequence"
+    perturbation_type: Literal["variable_utr_reporter"] = "variable_utr_reporter"  # type: ignore[assignment]
+    utr_variant_id: str = Field(
+        description="the source's own identifier of this 5' UTR variant, verbatim "
+        "(Cuperus 2017 native id 'YAL001C:38:0', or the 50 bp sequence for the random "
+        "library, which carries no separate id)"
+    )
+    utr_sequence: str = Field(
+        description="the released 5' UTR sequence of this construct, verbatim (the whole "
+        "variable element, as the release writes it)"
+    )
+    reporter_context: str = Field(
+        description="the source's name for the constant promoter-plus-reporter context "
+        "the variable 5' UTR sits in (e.g. 'p415-pCYC1-HIS3')"
+    )
+
+    @model_validator(mode="after")
+    def _check_utr_variant(self) -> "VariableUtrReporterPerturbation":
+        """The variant is identified, its sequence is real DNA, and context is named."""
+        for name in ("utr_variant_id", "reporter_context"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} cannot be empty")
+        _validate_dna_sequence(self.utr_sequence, "utr_sequence")
+        return self
+
+
+# --------------------------------------------------------------------------- #
+# end ADDITIVE (#1454)
+# --------------------------------------------------------------------------- #
+
+
 SgaPerturbationType = (
     SgaKanMxDeletionPerturbation
     | SgaNatMxDeletionPerturbation
@@ -5468,6 +5538,7 @@ GenePerturbationType = (
     | PromoterDrivenGeneIntegrationPerturbation  # Zhang 2020 (#990, additive)
     | VariablePromoterReporterPerturbation  # Vaishnav 2022 (#991, additive)
     | RbsVariantPathwayPerturbation  # Farasat 2014 (additive)
+    | VariableUtrReporterPerturbation  # Cuperus 2017 (#1454, additive)
     # leaves written for the bacterial hosts first, general since P1 (ontology-unify)
     | DeletionStrainPerturbation
     | TransposonInsertionPerturbation
@@ -13226,6 +13297,14 @@ class ReporterReadout(StrEnum):
       Added for #991: the four instrument members above all return a reading per well
       or per cell, which a pooled assay never produces, so a sort-seq estimate stored
       under one of them would claim a sample unit it does not have.
+    - ``growth_selection``: the reporter is a SELECTABLE gene whose product lets the
+      cell grow in a selective medium, and a sequence's level is estimated from the
+      change in its abundance over a competitive growth selection (log enrichment of
+      selection reads over input reads), not from any optical signal (a pooled
+      growth-selection reporter assay; Cuperus 2017, a HIS3 reporter under 3-AT). Added
+      for #1454: the five members above all read an OPTICAL or enzymatic-rate signal of
+      the reporter, while this one reads the cell's growth, so an enrichment stored
+      under one of them would claim an instrument and a comparability it does not have.
     """
 
     plate_reader_fluorescence = "plate_reader_fluorescence"
@@ -13234,6 +13313,7 @@ class ReporterReadout(StrEnum):
     luminescence = "luminescence"
     enzymatic_activity = "enzymatic_activity"
     sort_seq_fluorescence = "sort_seq_fluorescence"  # ADDITIVE (#991)
+    growth_selection = "growth_selection"  # ADDITIVE (#1454)
 
 
 class PromoterActivityPhenotype(Phenotype, ModelStrict):
@@ -14081,6 +14161,213 @@ class PooledBarcodeMpraExperiment(Experiment, ModelStrict):
 
 # --------------------------------------------------------------------------- #
 # end ADDITIVE (#1427)
+# --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
+# begin ADDITIVE (#1454 Cuperus 2017): a POOLED growth-selection reporter readout.
+#
+# A competitive growth selection measures a whole pooled library at once: each library
+# member is a reporter construct whose SELECTABLE reporter (Cuperus 2017: HIS3 under a
+# constant CYC1 promoter, the variable element being its 5' UTR) lets the cell grow in a
+# selective medium, the pool is grown under selection, and the pre- and post-selection
+# abundance of each sequence is read by sequencing. The measured number is the LOG
+# ENRICHMENT of a sequence (its post-selection read fraction over its input read
+# fraction), which is a growth-rate proxy, not an optical or binned expression estimate.
+#
+# No served leaf fits. ``PooledSortSeqExpressionPhenotype`` (#991) is the nearest
+# neighbour, same pooled-library spirit, but a genuinely different technology at the
+# level that decides what the number can be compared with: a sort-seq estimate is a
+# read-weighted average of FACS bin indices, while this is a read-count ratio across a
+# growth selection, with no bins and no fluorescence (the issue #1454 case). Storing the
+# enrichment as an ``expression_level`` would claim a sort-seq instrument it never used.
+# ``FitnessPhenotype`` is also wrong: the number is not the strain's own growth rate, it
+# is a reporter's cis-element proxy carried on a selectable gene, so it belongs with the
+# reporter family, named for what it is. This is a SIBLING leaf under ``Phenotype`` whose
+# identity key is the sequence the release names, as the pooled sort-seq leaf is.
+# --------------------------------------------------------------------------- #
+class PooledGrowthSelectionReporterPhenotype(Phenotype, ModelStrict):
+    """One library sequence's reporter level, as a competitive growth-selection enrichment.
+
+    For a pooled growth-selection reporter assay (Cuperus 2017): each library member is a
+    reporter construct whose selectable reporter's output drives growth under selection,
+    the pooled culture is grown, and the sequence's level is the log enrichment of its
+    reads after selection over its reads before ("calculating the log enrichment of each
+    sequence in the selection relative to the input"). The measured entity is the
+    SEQUENCE, which is why this is its own family:
+
+    - ``PooledSortSeqExpressionPhenotype`` is a sort-seq estimate: a read-weighted average
+      of FACS expression-bin indices. Here there are no bins and no fluorescence; the
+      number is a read-count ratio across a growth selection, a different technology.
+    - ``FitnessPhenotype`` is the strain's own growth. Here growth is the readout of a
+      reporter's 5' UTR, not the phenotype of interest itself, so the number is a cis
+      proxy carried on a selectable gene, not organismal fitness.
+
+    ``log2_growth_rate`` is the value AS RELEASED (log2 enrichment; the release titles the
+    column "Log2 growth rate"), and nothing is rescaled here: the enrichment is not
+    normalized to any reference sequence, so a value is comparable within its own library
+    and selection, not across them ("Because enrichment scores are not normalized to any
+    specific sequence, they can differ between experiments for a single 5' UTR depending
+    on the size of the library undergoing selection and the strength of selection").
+
+    ``input_reads`` and ``selection_reads`` are the released read counts the enrichment is
+    computed from, before and after selection; they are stored because the release carries
+    them per sequence and they are the estimate's own determinants. ``sequence_id`` is the
+    source's own identifier of the measured sequence, verbatim (the key a pooled library
+    has in place of a well); the sequence itself lives on the genotype
+    (``VariableUtrReporterPerturbation.utr_sequence``), so it is stored once.
+    ``library_id`` is the source's own label for the library the reading came from.
+    ``selection_units`` defines the stored number in words, including the selection.
+
+    The uncertainty ontology mirrors the sibling: ``log2_growth_rate_se`` is the DERIVED,
+    ML-facing SE, auto-filled from a source-reported uncertainty and its type via
+    ``derive_se``. Cuperus 2017 releases no per-sequence dispersion for the library
+    enrichments, so both are None beside a ``ProvenanceGap``, never a typed guess.
+    """
+
+    graph_level: str = "node"
+    label_name: str = "log2_growth_rate"
+    label_statistic_name: str | None = "log2_growth_rate_se"
+
+    log2_growth_rate: float = Field(
+        description="the growth-selection enrichment as released, in selection_units "
+        "(log2 of the sequence's post-selection read fraction over its input fraction)"
+    )
+    log2_growth_rate_se: float | None = Field(
+        default=None,
+        description="standard error of the enrichment (primary uncertainty statistic)",
+    )
+    log2_growth_rate_uncertainty: float | None = Field(
+        default=None,
+        description="source-reported uncertainty number, verbatim (meaning given by "
+        "log2_growth_rate_uncertainty_type)",
+    )
+    log2_growth_rate_uncertainty_type: UncertaintyType | None = Field(
+        default=None,
+        description="what log2_growth_rate_uncertainty IS (sample_sd, ...)",
+    )
+    n_samples: int | None = Field(
+        default=None,
+        description="number of independent replicate measurements of the enrichment; a "
+        "read is NOT a replicate (see input_reads / selection_reads)",
+    )
+    sample_unit: SampleUnit | None = Field(
+        default=None,
+        description="what one sample in n_samples is (biological_replicate, ...)",
+    )
+    input_reads: int = Field(
+        description="released read count of this sequence in the input (pre-selection) "
+        "population"
+    )
+    selection_reads: int = Field(
+        description="released read count of this sequence in the selection "
+        "(post-selection) population"
+    )
+    sequence_id: str = Field(
+        description="the source's own identifier of the measured sequence, verbatim; "
+        "the identity key a pooled library has in place of a well"
+    )
+    library_id: str | None = Field(
+        default=None,
+        description="the source's own label for the library this reading came from "
+        "(e.g. 'random_5utr'); None when the release carries none",
+    )
+    readout: ReporterReadout = Field(
+        description="HOW the reporter level was read (growth_selection, ...)"
+    )
+    reporter_gene: str = Field(
+        description="the selectable reporter the library sequence drives, verbatim "
+        "(e.g. 'HIS3')"
+    )
+    selection_units: str = Field(
+        description="human-readable definition of the stored number, including the "
+        "selection and what it is normalized against"
+    )
+
+    @field_validator("log2_growth_rate")
+    def validate_log2_growth_rate(cls, v: float) -> float:
+        """Reject a non-finite enrichment (NaN or infinity is not a measurement)."""
+        if not math.isfinite(v):
+            raise ValueError(f"log2_growth_rate must be finite, got {v}")
+        return v
+
+    @field_validator("input_reads", "selection_reads")
+    def validate_reads(cls, v: int) -> int:
+        """A released read count is a non-negative integer."""
+        if not isinstance(v, int) or v < 0:
+            raise ValueError(f"read count must be a non-negative integer, got: {v}")
+        return v
+
+    @field_validator("n_samples")
+    def validate_n_samples(cls, v: int | None) -> int | None:
+        """n_samples is a positive integer or None."""
+        if v is not None and (not isinstance(v, int) or v < 1):
+            raise ValueError(f"n_samples must be a positive integer or None, got: {v}")
+        return v
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_growth_se(cls, data: Any) -> Any:
+        """Derive the ML-facing SE from the reported uncertainty (frozen -> fill first)."""
+        if not isinstance(data, dict):
+            return data
+        unc = data.get("log2_growth_rate_uncertainty")
+        typ = data.get("log2_growth_rate_uncertainty_type")
+        if unc is None or typ is None or data.get("log2_growth_rate_se") is not None:
+            return data
+        typ = UncertaintyType(typ)
+        n = data.get("n_samples")
+        if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and n is None:
+            return data
+        data["log2_growth_rate_se"] = derive_se(unc, typ, n)
+        return data
+
+    @model_validator(mode="after")
+    def _check(self) -> "PooledGrowthSelectionReporterPhenotype":
+        """Enforce the uncertainty invariant and non-empty identifiers."""
+        if not self.sequence_id.strip():
+            raise ValueError("sequence_id cannot be empty")
+        if self.library_id is not None and not self.library_id.strip():
+            raise ValueError("library_id is a released label or None, never blank")
+        if not self.reporter_gene.strip():
+            raise ValueError("reporter_gene cannot be empty")
+        if not self.selection_units.strip():
+            raise ValueError("selection_units cannot be empty")
+        unc, typ = (
+            self.log2_growth_rate_uncertainty,
+            self.log2_growth_rate_uncertainty_type,
+        )
+        if (unc is None) != (typ is None):
+            raise ValueError(
+                "log2_growth_rate_uncertainty and its type must both be set or both be "
+                "None (no unlabelled uncertainty)"
+            )
+        if typ in (UncertaintyType.sample_sd, UncertaintyType.variance) and (
+            self.n_samples is None or self.sample_unit is None
+        ):
+            raise ValueError(f"n_samples and sample_unit are required for {typ}")
+        return self
+
+
+class PooledGrowthSelectionReporterExperimentReference(
+    ExperimentReference, ModelStrict
+):
+    """Reference context for a pooled growth-selection reporter experiment."""
+
+    experiment_reference_type: str = "pooled_growth_selection_reporter"
+    phenotype_reference: PooledGrowthSelectionReporterPhenotype
+
+
+class PooledGrowthSelectionReporterExperiment(Experiment, ModelStrict):
+    """Experiment measuring one library sequence's reporter growth-selection enrichment."""
+
+    experiment_type: str = "pooled_growth_selection_reporter"
+    genotype: Genotype | list[Genotype,]  # type: ignore[assignment]  # pydantic intentionally widens base Genotype field in subclass
+    phenotype: PooledGrowthSelectionReporterPhenotype
+
+
+# --------------------------------------------------------------------------- #
+# end ADDITIVE (#1454)
 # --------------------------------------------------------------------------- #
 
 
@@ -16114,6 +16401,7 @@ PhenotypeType = (
     | PromoterActivityPhenotype
     | PooledSortSeqExpressionPhenotype  # Vaishnav 2022 (#991)
     | PooledBarcodeMpraPhenotype  # Renganaath 2020 (#1427)
+    | PooledGrowthSelectionReporterPhenotype  # Cuperus 2017 (#1454)
     | BiosensorFluorescencePhenotype  # Zhang 2020 (#990)
     | ProteinFluorescencePhenotype  # Valenti 2025 (#1516)
     | SubcellularLocalizationPhenotype  # Chong 2015 (#1459)
@@ -16167,6 +16455,7 @@ ExperimentType = (
     | PromoterActivityExperiment
     | PooledSortSeqExpressionExperiment  # Vaishnav 2022 (#991)
     | PooledBarcodeMpraExperiment  # Renganaath 2020 (#1427)
+    | PooledGrowthSelectionReporterExperiment  # Cuperus 2017 (#1454)
     | BiosensorFluorescenceExperiment  # Zhang 2020 (#990)
     | ProteinFluorescenceExperiment  # Valenti 2025 (#1516)
     | SubcellularLocalizationExperiment  # Chong 2015 (#1459)
@@ -16224,6 +16513,7 @@ ExperimentReferenceType = (
     | PromoterActivityExperimentReference
     | PooledSortSeqExpressionExperimentReference  # Vaishnav 2022 (#991)
     | PooledBarcodeMpraExperimentReference  # Renganaath 2020 (#1427)
+    | PooledGrowthSelectionReporterExperimentReference  # Cuperus 2017 (#1454)
     | BiosensorFluorescenceExperimentReference  # Zhang 2020 (#990)
     | ProteinFluorescenceExperimentReference  # Valenti 2025 (#1516)
     | SubcellularLocalizationExperimentReference  # Chong 2015 (#1459)
@@ -16281,6 +16571,7 @@ EXPERIMENT_TYPE_MAP = {
     "promoter_activity": PromoterActivityExperiment,
     "pooled_sort_seq_expression": PooledSortSeqExpressionExperiment,  # #991
     "pooled_barcode_mpra": PooledBarcodeMpraExperiment,  # #1427
+    "pooled_growth_selection_reporter": PooledGrowthSelectionReporterExperiment,  # #1454
     "biosensor_fluorescence": BiosensorFluorescenceExperiment,  # #990
     "protein_fluorescence": ProteinFluorescenceExperiment,  # #1516
     "subcellular_localization": SubcellularLocalizationExperiment,  # #1459
@@ -16353,6 +16644,9 @@ EXPERIMENT_REFERENCE_TYPE_MAP = {
         PooledSortSeqExpressionExperimentReference
     ),
     "pooled_barcode_mpra": PooledBarcodeMpraExperimentReference,  # #1427
+    "pooled_growth_selection_reporter": (  # #1454
+        PooledGrowthSelectionReporterExperimentReference
+    ),
     "biosensor_fluorescence": BiosensorFluorescenceExperimentReference,  # #990
     "protein_fluorescence": ProteinFluorescenceExperimentReference,  # #1516
     "subcellular_localization": SubcellularLocalizationExperimentReference,  # #1459

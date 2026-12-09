@@ -785,6 +785,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # xiao2014
         + 1  # #1292 Nadal-Ribelles 2019 yscRNA-seq single cells
         + 1  # albert2018 segregant RNA-seq panel
+        + 1  # brettner2024
         + 1  # gasch2000
         + 1  # handfield2013
         + 4  # kochanowski2017
@@ -918,6 +919,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "SmfODuibhir2014Dataset",
         "TagFitnessDeutschbauer2005Dataset",
         "TcaMetaboliteTengolics2024Dataset",
+        "GrowthCurveSplitSeqBrettner2024Dataset",
         "MicroarrayRatioGasch2000Dataset",
         "MicroarrayRatioSpellman1998Dataset",
         "ObjectFeaturesHandfield2013Dataset",

@@ -1460,3 +1460,14 @@ class GrowthCurveSplitSeqBrettner2024Dataset(ExperimentDataset):
         raise NotImplementedError(
             "GrowthCurveSplitSeqBrettner2024Dataset builds its records in process()"
         )
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """L0-L4 report for a built store (``build_dataset_lmdb --verify`` calls this)."""
+    from torchcell.verification import runners
+
+    return runners.verify_splitseq_expression_dataset(
+        "growth_curve_split_seq_brettner2024",
+        data_root or _data_root(),
+        abs_root=dataset_root,
+    )

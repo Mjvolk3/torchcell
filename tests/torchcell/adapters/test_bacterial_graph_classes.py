@@ -1733,7 +1733,8 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
     # Farasat 2014's specific productivity phenotype joins the list.
     # #1292's single cell normalized expression phenotype (Nadal-Ribelles 2019)
     # follows it.
-    assert sources[-26:] == [
+    # Brettner 2024's splitseq expression phenotype is appended after it.
+    assert sources[-27:] == [
         "product titer phenotype",
         "specific productivity phenotype",
         "protein turnover phenotype",
@@ -1760,6 +1761,7 @@ def test_the_new_methods_are_registered_and_the_served_edges_name_the_new_classe
         "rnaseq rpkm expression phenotype",
         "subcellular localization phenotype",
         "single cell normalized expression phenotype",
+        "splitseq expression phenotype",
     ]
 
 

@@ -415,7 +415,6 @@ def _pins_from_constants(
         },
         "CellYieldMukherjee2021Dataset": lambda: {m.DATA1_FILENAME: m.DATA1_SHA256},
         "DrugTreatmentDropSeqUrbonaite2021Dataset": lambda: dict(m.RAW_FILES),
-        "GrowthCurveSplitSeqBrettner2024Dataset": lambda: dict(m.RAW_FILES),
         "GenerationTimeMukherjee2021Dataset": lambda: {
             m.DATA1_FILENAME: m.DATA1_SHA256
         },
@@ -431,6 +430,7 @@ def _pins_from_constants(
             m.SI_OCR: m.SI_OCR_SHA256,
         },
         "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
+        "GrowthCurveSplitSeqBrettner2024Dataset": lambda: dict(m.RAW_FILES),
         "MicroarrayRatioGasch2000Dataset": lambda: {
             raw.name: raw.sha256 for raw in m.RAW_FILES
         },
@@ -986,6 +986,13 @@ MANIFEST_CHECKED_DOWNLOADS: list[
     ),
     ("crook2016", "RnaiToleranceCrook2016Dataset", "PDF_REL", "PDF_SHA256", ()),
     (
+        "brettner2024",
+        "GrowthCurveSplitSeqBrettner2024Dataset",
+        "TAR_REL",
+        "TAR_SHA256",
+        (),
+    ),
+    (
         "crook2016",
         "RnaiToleranceCrook2016Dataset",
         "ARTICLE_OCR_REL",
@@ -1077,13 +1084,6 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "DrugTreatmentDropSeqUrbonaite2021Dataset",
         "MATRIX_REL",
         "MATRIX_SHA256",
-        (),
-    ),
-    (
-        "brettner2024",
-        "GrowthCurveSplitSeqBrettner2024Dataset",
-        "TAR_REL",
-        "TAR_SHA256",
         (),
     ),
     (

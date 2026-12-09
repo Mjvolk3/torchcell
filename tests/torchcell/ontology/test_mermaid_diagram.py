@@ -525,7 +525,8 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 60 and 106 since Chong 2015's `subcellular localization phenotype` (#1459) joined.
     # 61 and 108 since Farasat 2014's specific productivity phenotype joins the list joined.
     # 62 and 110 since #1292's `single cell normalized expression phenotype` (Nadal-Ribelles 2019) joined.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (62, 15, 110)
+    # 63 and 112 since Brettner 2024's `splitseq expression phenotype` joined.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (63, 15, 112)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -551,7 +552,8 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 257 = 253 + 4 for Chong 2015's subcellular localization phenotype (#1459).
     # 261 = 257 + 4 for Farasat 2014's specific productivity phenotype joins the list.
     # 265 = 261 + 4 for #1292's `single cell normalized expression phenotype`.
-    assert len(lines) == 265
+    # 269 = 265 + 4 for Brettner 2024's splitseq expression phenotype.
+    assert len(lines) == 269
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [

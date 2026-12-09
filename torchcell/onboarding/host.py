@@ -46,7 +46,13 @@ from typing import Final, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from torchcell.candidates import gates
-from torchcell.candidates.host_table import HostRow, StrainAlias, load_rows, row_path
+from torchcell.candidates.host_table import (
+    HostRow,
+    StrainAlias,
+    load_rows,
+    name_pattern,
+    row_path,
+)
 from torchcell.candidates.verdict import CandidateVerdict, G2Host
 from torchcell.literature.manifest import sha256_file
 from torchcell.onboarding.state import (
@@ -319,8 +325,17 @@ def verified_quote(
 
 
 def _says(needle: str, quotes: tuple[SourcedValue, ...]) -> bool:
+    """Whether a quote holds ``needle`` verbatim, ignoring case and line breaks."""
     folded = " ".join(needle.split()).casefold()
     return any(folded in " ".join(q.quote.split()).casefold() for q in quotes)
+
+
+def _names(strain: str, quotes: tuple[SourcedValue, ...]) -> bool:
+    """Whether a quote names the strain as a whole name: ``W303a`` does not name ``W303``."""
+    pattern = name_pattern(" ".join(strain.split()))
+    return any(
+        re.search(pattern, " ".join(q.quote.split()), re.IGNORECASE) for q in quotes
+    )
 
 
 def decide(
@@ -373,9 +388,9 @@ def decide(
         return undetermined(f"{reference} is held for the owner: {held}")
     if not quotes:
         return undetermined("no quote of the resolution is in the mirror")
-    if not _says(name, quotes):
+    if not _names(name, quotes):
         problems.append(f"no verified quote contains the written name {name!r}")
-    names_reference = _says(resolution.reference, quotes) or (
+    names_reference = _names(resolution.reference, quotes) or (
         token is not None
         and any(re.search(token.pattern, q.quote, re.IGNORECASE) for q in quotes)
     )

@@ -190,6 +190,25 @@ def test_a_reference_no_quote_names_was_reached_by_elimination(library: Path) ->
     assert [e.quote for e in found.evidence] == [only_name]
 
 
+def test_a_longer_name_in_a_quote_does_not_name_the_strain(library: Path) -> None:
+    """``YPH4990`` is not ``YPH499``, and ``S288Cx`` does not state the reference."""
+    paper = library / KEY / "paper.md"
+    paper.write_text(PAPER + "\nStrain YPH4990 was built in the S288Cx background.\n")
+    found = decide(
+        claim(
+            edits=[],
+            quotes=[quote("Strain YPH4990 was built in the S288Cx background.")],
+        ),
+        library,
+    )
+    assert found.outcome == "undetermined"
+    assert found.problems == (
+        "no verified quote contains the written name 'YPH499'",
+        "no verified quote names the reference 'S288C': a background reached by "
+        "elimination is undetermined",
+    )
+
+
 def test_the_written_name_and_every_edit_must_sit_in_a_quote(library: Path) -> None:
     found = decide(
         claim(

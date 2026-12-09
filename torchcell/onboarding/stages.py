@@ -765,12 +765,12 @@ def host_precondition(run: CandidateRun, config: PipelineConfig) -> CheckResult:
     if verdict.gate("G2").outcome not in ("fail", "blocked"):
         return CheckResult(ok=True, message=host.g2_line(verdict))
     after = host.rehost(worktree, key)
-    if after.gate("G2") != verdict.gate("G2"):
-        host.commit(
-            worktree,
-            [f"{host.VERDICTS_RELPATH}/{key}.json"],
-            "chore(hosts): G2 re-evaluated against the current host table",
-        )
+    # A no-op when the re-evaluation left the verdict file as it was.
+    host.commit(
+        worktree,
+        [f"{host.VERDICTS_RELPATH}/{key}.json"],
+        "chore(hosts): G2 re-evaluated against the current host table",
+    )
     line = host.g2_line(after)
     if after.gate("G2").outcome not in ("fail", "blocked") or host.needs_session(after):
         return CheckResult(ok=True, message=f"re-evaluated: {line}")

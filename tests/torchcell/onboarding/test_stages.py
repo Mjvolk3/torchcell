@@ -1244,7 +1244,7 @@ def test_the_host_precondition_leaves_a_name_the_table_cannot_place_to_the_sessi
     with_host_table(tmp_path)
     unchanged = host.read_verdict(tmp_path, "k")
     monkeypatch.setattr(host, "rehost", lambda worktree, key: unchanged)
-    monkeypatch.setattr(host, "commit", lambda *a, **k: pytest.fail("nothing changed"))
+    monkeypatch.setattr(host, "commit", lambda worktree, paths, subject: None)
     result = stages_module.host_precondition(run, CONFIG)
     assert (result.ok, result.blockers) == (True, [])
     assert result.message == (

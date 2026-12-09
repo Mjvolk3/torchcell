@@ -149,6 +149,15 @@ class Link(BaseModel):
     url: str
 
 
+class Option(BaseModel):
+    """One answer a decision can take, and what choosing it does."""
+
+    choice: str = Field(description="The option itself, in a few words.")
+    consequence: str = Field(
+        description="What choosing it does to the stored data, the schema or the build."
+    )
+
+
 class Group(BaseModel):
     """One strain ruling, genome source or decision that several entries share."""
 
@@ -159,6 +168,16 @@ class Group(BaseModel):
     evidence: str | None = Field(default=None, description="Public evidence found.")
     links: list[Link] = Field(default_factory=list)
     note: str | None = None
+    options: list[Option] = Field(
+        default_factory=list,
+        description="The answers on offer, lettered A, B, ... in the table. Two or "
+        "more, or none: a single option is not a decision.",
+    )
+    example: str | None = Field(
+        default=None,
+        description="One concrete instance the ruling decides, quoted from a released "
+        "file or a mirrored paper, with what each option does to it. Never invented.",
+    )
     scope: Literal["entries", "all_green_dataset_prs"] = Field(
         default="entries",
         description="all_green_dataset_prs: the datasets are every green dataset PR.",
@@ -167,6 +186,16 @@ class Group(BaseModel):
         default="onboarding",
         description="landing: holds up a pull request that is otherwise ready.",
     )
+
+
+    @model_validator(mode="after")
+    def _options_are_a_choice(self) -> Group:
+        """A decision offers two or more answers, or none; one answer is not a choice."""
+        if len(self.options) == 1:
+            raise ValueError(f"{self.id}: one option is not a decision")
+        if self.options and self.kind is not Kind.decision:
+            raise ValueError(f"{self.id}: options belong to a decision, not {self.kind}")
+        return self
 
 
 class Entry(BaseModel):
@@ -716,6 +745,13 @@ def write_tables(
 
     def group_left(g: Group) -> str:
         cell = rf"\textbf{{{tex(g.title)}}}\newline {tex(g.ruling)}"
+        for letter, opt in zip("ABCD", g.options, strict=False):
+            cell += (
+                rf"\newline\textbf{{{letter}.}} \emph{{{tex(opt.choice)}}} "
+                rf"-- {tex(opt.consequence)}"
+            )
+        if g.example:
+            cell += rf"\newline\emph{{Example:}} {tex(g.example)}"
         if g.evidence:
             cell += rf"\newline\emph{{Evidence:}} {tex(g.evidence)}"
         if g.links:
@@ -817,7 +853,10 @@ def write_tables(
             r"request that is otherwise ready and is shaded yellow; the others hold up "
             r"onboarding itself. O1 to O7 "
             r"are the owner-decision numbers of the late-stage investigation of 2026-12-07; Q3 "
-            r"and M2 are findings of the schema duplication audit of the same date.",
+            r"and M2 are findings of the schema duplication audit of the same date. Where a "
+            r"decision carries lettered options, each names what choosing it does, and "
+            r"\emph{Example} is one real instance the ruling decides, quoted from a "
+            r"released file or a mirrored paper.",
             r"@{}L{86mm} L{90mm}@{}",
             ["Decision", "Datasets it settles"],
             rows,

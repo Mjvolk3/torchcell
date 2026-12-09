@@ -51,3 +51,20 @@ Follow-ups, stored as released and not reconciled:
 
 Dev store size: 9,050,586 bytes for the whole processed directory of a scratch build
 of all 45 records (201 kB per record), 0.009 GB.
+
+## 2026.12.09 - Registration and `verify_build`
+
+Registered in `ENVIRONMENT_EXPRESSION_DATASETS` (the environment-series microarray
+family, which dispatches to the loader's own `verify_build`), `expected_count` 45.
+`verify_build` re-reads the store's pinned `raw/si1.txt`. On a scratch build of the
+pinned release:
+
+| Level | Rule | Result |
+|-------|------|--------|
+| L0 | structural | pass, 45 records validated |
+| L1 | count | pass, observed 45, expected 45 |
+| L1 | released_value_count | pass, 275,419 signals and 275,419 calls against 275,419 released cells with a value |
+| L2 | released_value_fidelity | pass, 45 records equal the 45 released sample columns exactly |
+| L3 | reference_is_series_time_zero | pass, 0 of 45 off their series' time-0 profile |
+| L3 | sourced_value_audit | pass, 32 sourced values backed by verbatim quotes |
+| L4 | released_name_containment_sgd | finding, never a gate: 6,146 of 6,191 released ORF names are S288C gene ids |

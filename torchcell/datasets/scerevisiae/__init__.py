@@ -41,6 +41,9 @@ from .cachera2023 import BetaxanthinCachera2023Dataset as BetaxanthinCachera2023
 from .caudal2024 import (
     CaudalPanTranscriptome2024Dataset as CaudalPanTranscriptome2024Dataset,
 )
+from .causton2001 import (
+    SingleChannelMicroarrayCauston2001Dataset as SingleChannelMicroarrayCauston2001Dataset,
+)
 from .chong2015 import LocalizationChong2015Dataset as LocalizationChong2015Dataset
 from .chong2015 import (
     ProteinAbundanceChong2015Dataset as ProteinAbundanceChong2015Dataset,
@@ -512,6 +515,8 @@ brauer2008_datasets = ["MicroarrayBrauer2008Dataset"]
 
 brettner2024_datasets = ["GrowthCurveSplitSeqBrettner2024Dataset"]
 
+causton2001_datasets = ["SingleChannelMicroarrayCauston2001Dataset"]
+
 chong2015cyclops_datasets = [
     "ProteinAbundanceChong2015Dataset",
     "ProteinMoleculesChong2015Dataset",
@@ -704,6 +709,7 @@ __all__ = (
     + boer2010_datasets
     + brauer2008_datasets
     + brettner2024_datasets
+    + causton2001_datasets
     + chong2015cyclops_datasets
     + christiano2014_datasets
     + crook2016_datasets

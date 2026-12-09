@@ -410,6 +410,7 @@
       "served_classes": [],
       "impact": "stale",
       "via": [
+        "ExperimentType",
         "MicroarrayDetectionCall",
         "SingleChannelMicroarrayExpressionExperiment",
         "SingleChannelMicroarrayExpressionExperimentReference",

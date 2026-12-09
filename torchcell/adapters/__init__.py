@@ -115,6 +115,9 @@ from .carruthers2025_titer_adapter import (
 from .caudal2024_adapter import (
     CaudalPanTranscriptome2024Adapter as CaudalPanTranscriptome2024Adapter,
 )
+from .causton2001_adapter import (
+    SingleChannelMicroarrayCauston2001Adapter as SingleChannelMicroarrayCauston2001Adapter,
+)
 from .cell_adapter import CellAdapter as CellAdapter
 from .choe2019_absolute_growth_rate_adapter import (
     AbsoluteGrowthRateChoe2019Adapter as AbsoluteGrowthRateChoe2019Adapter,
@@ -912,6 +915,8 @@ brettner2024_adapters = ["GrowthCurveSplitSeqBrettner2024Adapter"]
 
 brogaard2012_adapters = ["NucleosomePositionBrogaard2012Adapter"]
 
+causton2001_adapters = ["SingleChannelMicroarrayCauston2001Adapter"]
+
 chong2015cyclops_adapters = [
     "ProteinAbundanceChong2015Adapter",
     "ProteinMoleculesChong2015Adapter",
@@ -1183,6 +1188,7 @@ __all__ = (
     + boer2010_adapters
     + brettner2024_adapters
     + brogaard2012_adapters
+    + causton2001_adapters
     + chong2015cyclops_adapters
     + christiano2014_adapters
     + deutschbauer2005_adapters

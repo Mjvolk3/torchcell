@@ -92,7 +92,7 @@ import json
 import logging
 import os
 import os.path as osp
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -146,11 +146,19 @@ from torchcell.sequence.genome.registry import (
     SGD_S288C_R64,
     SGD_S288C_R64_GENBANK_ACCESSION,
 )
-from torchcell.verification.report import Provenance
+from torchcell.verification.levels import l0_structural, l1_count, l3_convention
+from torchcell.verification.report import (
+    Level,
+    LevelResult,
+    Provenance,
+    VerificationReport,
+)
 from torchcell.verification.sourced import (
     ProvenanceGap,
     ProvenanceGapReason,
     SourcedValue,
+    audit_sourced_value,
+    library_available,
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -1232,6 +1240,220 @@ class SingleChannelMicroarrayCauston2001Dataset(ExperimentDataset):
     def create_experiment(self) -> None:
         """Experiment construction is handled inline in process() for this dataset."""
         raise NotImplementedError
+
+
+# --------------------------------------------------------------------------- #
+# Verification (L0-L4)
+# --------------------------------------------------------------------------- #
+DATASET_NAME = "single_channel_microarray_causton2001"
+DATASET_ROOT = f"data/torchcell/{DATASET_NAME}"
+
+VERIFICATION_PROVENANCE = Provenance(
+    source_uri=f"$DATA_ROOT/{RAW_DIR_REL}/{SI1_REL}",
+    citation_key=CITATION_KEY,
+    sha256=SI1_SHA256,
+    method=(
+        "the Young-lab table environ.txt: one record per released sample column (one "
+        "Affymetrix GeneChip), the column's control-scaled signal floored at 20 and "
+        "its present/absent call per released ORF, against the series' own time-0 "
+        "profile"
+    ),
+    page="Mol Biol Cell 12:323, Materials and Methods",
+)
+
+
+def sourced_values() -> list[SourcedValue]:
+    """Every sourced value this module binds to a verbatim quote."""
+    return [value for value in globals().values() if isinstance(value, SourcedValue)]
+
+
+def _l1_released_value_count(
+    records: Sequence[dict[str, Any]], table: ReleasedTable
+) -> LevelResult:
+    """L1: the stored signals number the release's non-empty cells, and so do the calls."""
+    n_values = 0
+    n_calls = 0
+    for record in records:
+        phenotype = record["experiment"]["phenotype"]
+        n_values += len(phenotype["expression_intensity"])
+        n_calls += len(phenotype["detection_call"] or {})
+    passed = n_values == n_calls == table.n_values
+    return LevelResult(
+        level=Level.L1,
+        name="released_value_count",
+        passed=passed,
+        message=f"{n_values} stored signals and {n_calls} stored calls against "
+        f"{table.n_values} released cells that carry a value",
+        details={
+            "n_stored_values": n_values,
+            "n_stored_calls": n_calls,
+            "n_released_values": table.n_values,
+        },
+    )
+
+
+def _l2_released_fidelity(
+    records: Sequence[dict[str, Any]], table: ReleasedTable
+) -> LevelResult:
+    """L2: each record is its released column verbatim, and each column is stored once.
+
+    A record names its array by the released column label (``replicate_id``), so the
+    comparison is by label: the stored signal and call maps equal the column's own, a
+    record under a label the release does not print fails, and so does a released
+    column with no record or with more than one.
+    """
+    seen: list[str] = []
+    not_released: list[str] = []
+    drifted: list[str] = []
+    for record in records:
+        phenotype = record["experiment"]["phenotype"]
+        column = phenotype["replicate_id"]
+        if column not in table.values:
+            not_released.append(str(column))
+            continue
+        seen.append(column)
+        if (
+            phenotype["expression_intensity"] != table.values[column]
+            or phenotype["detection_call"] != table.calls[column]
+        ):
+            drifted.append(column)
+    repeated = sorted({column for column in seen if seen.count(column) > 1})
+    not_stored = [column for column in table.columns if column not in seen]
+    passed = not (not_released or drifted or repeated or not_stored)
+    return LevelResult(
+        level=Level.L2,
+        name="released_value_fidelity",
+        passed=passed,
+        message=(
+            f"{len(records)} stored records equal the {len(table.columns)} released "
+            "sample columns exactly"
+            if passed
+            else f"{len(not_released)} records are not released columns, "
+            f"{len(drifted)} differ from their column, {len(repeated)} columns are "
+            f"stored more than once and {len(not_stored)} are not stored"
+        ),
+        details={
+            "n_stored": len(records),
+            "n_released": len(table.columns),
+            "not_released": not_released,
+            "drifted": drifted,
+            "repeated": repeated,
+            "not_stored": not_stored,
+        },
+    )
+
+
+def _l3_reference_is_series_time_zero(
+    records: Sequence[dict[str, Any]], table: ReleasedTable
+) -> LevelResult:
+    """L3: each record's reference profile is its own series' time-0 profile.
+
+    The paper's fold change divides by the series' time 0 (``FOLD_CHANGE_BASELINE``),
+    and a ratio is only meaningful within one array platform, so the reference also
+    names the record's own ``array_platform``.
+    """
+    series_of = {sample.column: SERIES[sample.series] for sample in SAMPLES}
+    wrong: list[str] = []
+    for record in records:
+        phenotype = record["experiment"]["phenotype"]
+        column = str(phenotype["replicate_id"])
+        reference = record["reference"]["phenotype_reference"]
+        if column not in series_of:
+            wrong.append(column)
+            continue
+        expected = reference_phenotype(table, series_of[column])
+        if (
+            reference["expression_intensity"] != expected.expression_intensity
+            or reference["array_platform"] != phenotype["array_platform"]
+        ):
+            wrong.append(column)
+    return l3_convention(
+        "reference_is_series_time_zero",
+        not wrong,
+        detail=f"{len(wrong)} of {len(records)} records carry a reference that is "
+        f"not their series' time-0 profile on their own array: {wrong[:10]}",
+    )
+
+
+def _l3_provenance_audit(library_root: str) -> LevelResult:
+    """L3: every sourced quote is still verbatim in its sha256-pinned mirror file."""
+    results = [audit_sourced_value(value, library_root) for value in sourced_values()]
+    failed = [result.details for result in results if not result.passed]
+    return LevelResult(
+        level=Level.L3,
+        name="sourced_value_audit",
+        passed=not failed,
+        message=(
+            f"{len(results)} sourced values backed by verbatim quotes"
+            if not failed
+            else f"{len(failed)}/{len(results)} sourced values failed the audit"
+        ),
+        details={"n_sourced": len(results), "failed": failed},
+    )
+
+
+def _l4_sgd_containment(
+    records: Sequence[dict[str, Any]], sgd_genes: set[str]
+) -> LevelResult:
+    """L4 finding: how many released ORF names are S288C gene ids.
+
+    A FINDING, never a gate (the genome is a separate layer and does not fail a
+    store): the arrays predate the current annotation and every released name is
+    stored as released, so the row always passes and the message carries the count.
+    """
+    names: set[str] = set()
+    for record in records:
+        names.update(record["experiment"]["phenotype"]["expression_intensity"])
+    absent = sorted(names - sgd_genes)
+    return LevelResult(
+        level=Level.L4,
+        name="released_name_containment_sgd",
+        passed=True,
+        message=f"finding: {len(names) - len(absent)} of {len(names)} released ORF "
+        "names are S288C gene ids",
+        details={
+            "n_names": len(names),
+            "n_absent": len(absent),
+            "absent_head": absent[:20],
+        },
+    )
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """L0-L4 for a built store, re-reading the released table the build consumed.
+
+    The table is the store's own ``raw/si1.txt``, held to the module's pin before it
+    is parsed. The quote audit runs when the library mirror is mounted under
+    ``data_root``.
+    """
+    from pydantic import TypeAdapter
+
+    from torchcell.datamodels.schema import ExperimentType
+    from torchcell.verification import runners
+
+    data_root = data_root or _data_root()
+    records = runners.load_records(dataset_root)
+    report = VerificationReport(
+        dataset_name=DATASET_NAME, provenance=VERIFICATION_PROVENANCE
+    )
+    report.add(
+        l0_structural(
+            (record["experiment"] for record in records),
+            TypeAdapter(ExperimentType).validate_python,
+        )
+    )
+    report.add(l1_count(len(records), N_RELEASED_SAMPLES))
+    raw_dir = osp.join(dataset_root, "raw")
+    verify_raw_files(raw_dir, {SI1_FILENAME: SI1_SHA256})
+    table = parse_release(osp.join(raw_dir, SI1_FILENAME))
+    report.add(_l1_released_value_count(records, table))
+    report.add(_l2_released_fidelity(records, table))
+    report.add(_l3_reference_is_series_time_zero(records, table))
+    library_root = osp.join(data_root, "torchcell-library")
+    if library_available(library_root):
+        report.add(_l3_provenance_audit(library_root))
+    report.add(_l4_sgd_containment(records, runners._sgd_gene_set(data_root)))
+    return report
 
 
 def main() -> None:

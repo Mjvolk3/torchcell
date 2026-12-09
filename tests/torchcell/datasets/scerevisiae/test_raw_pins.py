@@ -130,10 +130,6 @@ def _pins_from_constants(
             m.SI1_FILENAME: m.SI1_SHA256,
             m.SI2_FILENAME: m.SI2_SHA256,
         },
-        "SingleChannelMicroarrayCauston2001Dataset": lambda: {
-            m.SI1_FILENAME: m.SI1_SHA256,
-            m.SI2_FILENAME: m.SI2_SHA256,
-        },
         "MetaboliteDaSilveira2014Dataset": lambda: {
             m.DATA_FILENAME: m.DATA_SHA256,
             m.CHEBI_FILENAME: m.CHEBI_SHA256,
@@ -452,6 +448,10 @@ def _pins_from_constants(
         "ProteinMoleculesChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
         "SegregantFitnessNguyenBa2022Dataset": lambda: dict(m.RAW_SHA256),
         "SingleCellExpressionNadalRibelles2019Dataset": lambda: dict(m.RAW_FILES),
+        "SingleChannelMicroarrayCauston2001Dataset": lambda: {
+            m.SI1_FILENAME: m.SI1_SHA256,
+            m.SI2_FILENAME: m.SI2_SHA256,
+        },
     }
     return by_class[cls.__name__]()
 
@@ -847,20 +847,6 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "SI2_SHA256",
         (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),
     ),
-    (
-        "causton2001",
-        "SingleChannelMicroarrayCauston2001Dataset",
-        "SI1_REL",
-        "SI1_SHA256",
-        (),
-    ),
-    (
-        "causton2001",
-        "SingleChannelMicroarrayCauston2001Dataset",
-        "SI2_REL",
-        "SI2_SHA256",
-        (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),
-    ),
     ("messner2021", "ProteomeMessner2021Dataset", "REPORT_REL", "REPORT_SHA256", ()),
     (
         "messner2021",
@@ -1009,6 +995,20 @@ MANIFEST_CHECKED_DOWNLOADS: list[
         "TAR_REL",
         "TAR_SHA256",
         (),
+    ),
+    (
+        "causton2001",
+        "SingleChannelMicroarrayCauston2001Dataset",
+        "SI1_REL",
+        "SI1_SHA256",
+        (),
+    ),
+    (
+        "causton2001",
+        "SingleChannelMicroarrayCauston2001Dataset",
+        "SI2_REL",
+        "SI2_SHA256",
+        (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),
     ),
     (
         "crook2016",

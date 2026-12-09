@@ -495,11 +495,37 @@ HOSTS: Final[tuple[HostToken, ...]] = (
     HostToken(
         name="DOT-T1E", organism="P. putida", pattern=r"\bDOT-T1E\b", assembly_set=None
     ),
+    # Names a paper writes for a strain whose reference is S288C, each placed there by
+    # a quoted source (owner, 2026-12-08: a strain is a reference plus edits, and a
+    # name whose reference a citable source settles is added). ``reference_spellings``
+    # keeps what the token always treated as the reference itself (S288C, BY47xx,
+    # BY4716) and adds the catalog number of BY4741; every other name is reported as
+    # that reference plus the edits the loader states.
+    #   ATCC 201388: the ATCC catalog page (atcc.org/products/201388, read
+    #     2026-12-08) reads "BY4741 [ATCC 4040002]" and "Derived from S288C, ATCC
+    #     204508". Written by Huh 2003 (paper.md:86) and Ghaemmaghami 2003 (si1.doc).
+    #   FY4, FY5, FY: Jackson 2023 (paper.md:215) "the prototrophic FY4 (MATa) and FY5
+    #     (MATα) parental strains (47)", ref. 47 being Winston 1995, whose title is
+    #     "Construction of a set of convenient Saccharomyces cerevisiae strains that
+    #     are isogenic to S288C" and whose abstract (PMID 7762301) reads "A set of
+    #     GAL2+ yeast strains that are isogenic to strain S288C have been constructed."
+    #     Boer 2010 (paper.md:43) "Three isogenic FY derivative strains (Winston et
+    #     al., 1995) were used", which Hackett 2016 (paper.md:209) defers to. A bare
+    #     "FY" matches only as a whole stated name, never inside a row's text.
+    #   Y8205: Kong 2021 (doi 10.1016/j.molcel.2021.04.018, key resources table)
+    #     "Saccharomyces cerevisiae strain Y8205: S288c MATalpha his3Δ1 leu2Δ0
+    #     met15Δ0 ura3Δ0 can1Δ::STE2pr-spHIS5 lyp1Δ::STE3pr-LEU2 Tong and Boone, 2007".
+    #     A third party's statement of the Boone-lab strain Sharon 2012 used
+    #     (paper.md:315); Tong and Boone 2007 itself was not retrieved.
     HostToken(
         name="S288C",
         organism="S. cerevisiae",
-        pattern=r"\bS288C\b|\bBY47\d\d\b|\bBY4716\b",
+        pattern=(
+            r"\bS288C\b|\bBY47\d\d\b|\bBY4716\b|\bATCC[ ]?201388\b"
+            r"|\bFY[45]\b|^FY$|\bY8205\b"
+        ),
         assembly_set=SGD_S288C_R64,
+        reference_spellings=r"S288C|BY47\d\d|BY4716|ATCC[ ]?201388",
     ),
     HostToken(
         name="Peter 2018 isolates",

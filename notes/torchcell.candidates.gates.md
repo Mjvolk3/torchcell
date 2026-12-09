@@ -71,3 +71,25 @@ Observed on the real tier on 2026-12-08 with `probe_named(..., verify=True)`: ea
 Each pattern is the strain name between word boundaries, so the Peter 2018 isolate names that extend a strain name (`Y12_1b`, `YJM320b`, `YJM326_b`, `YJM428_1b`, `YJM981_b`, `Y55_1b`, read from Table S1) stay off the tokens and resolve to their own panel members.
 
 `SK1` is unchanged: the token keeps no set, and a stated `SK1` still resolves to the Peter 2018 isolate `SACE_GAL`. The Yue 2017 SK1 set is in the tier and in `ANNOTATED_ASSEMBLY_SETS`, with no token pointing at it, until the owner rules which material a row's "SK1" means. The `HOSTS` table is the owner's; this change awaits approval.
+
+## 2026.12.08 - Yeast strain names placed on S288C by a quoted source
+
+The `S288C` token now also matches `ATCC 201388`, `FY4`, `FY5`, `Y8205`, and a bare `FY` as a whole stated name (`^FY$`, so "FY" inside a row's prose never fires). `reference_spellings` is `S288C|BY47\d\d|BY4716|ATCC[ ]?201388`: those names stay the reference itself, as before, and FY4, FY5, FY and Y8205 are reported as S288C plus the edits the loader states. Each name was added only where a retrieved source states its reference; the quotes sit in the comment above the token.
+
+| Name | Reference | Source read on 2026-12-08 | Action |
+| --- | --- | --- | --- |
+| ATCC 201388 | S288C (it is BY4741) | ATCC catalog page `atcc.org/products/201388`: "BY4741 [ATCC 4040002]", "Derived from S288C, ATCC 204508" | added |
+| FY, FY4, FY5 | S288C | Jackson 2023 paper.md:215 cites Winston 1995 for FY4 and FY5; Winston 1995 abstract (PMID 7762301): "A set of GAL2+ yeast strains that are isogenic to strain S288C have been constructed."; Boer 2010 paper.md:43 | added |
+| Y8205 | S288C | Kong 2021 (doi 10.1016/j.molcel.2021.04.018) key resources table: "strain Y8205: S288c MATalpha his3Δ1 leu2Δ0 met15Δ0 ura3Δ0 can1Δ::STE2pr-spHIS5 lyp1Δ::STE3pr-LEU2 Tong and Boone, 2007". A third party's statement; Tong and Boone 2007 was not retrieved | added |
+| Y300 (and Y577, Y578, Y580, Y581) | W303 | Bachant 2005 (doi 10.1083/jcb.200412076): "All strains ( Table I ) are congenic with W303-derived Y300." The derivatives are placed only by Gasch 2001's genotype column (paper.md:27 to 31), which repeats Y300's markers | not added: W303 has no assembly set. NCBI holds GCA_002163515.1 (ASM216351v1, chromosome level) and GCA_000292815.1 (ASM29281v1), both without annotation |
+| YPH499 | its own assembly; "congenic to S288C" is not S288C | Drozdova 2016 (doi 10.1371/journal.pone.0154722): "YPH499 originates from a strain congenic to S288C [ 77 ] but is known to have some non-S288C SNVs [ 78 ]." | not added: no set. NCBI holds GCA_026000965.1 (ScYPH499_1.0, chromosome level) and GCA_000766375.2, both without annotation |
+| SR8 | D452-2 | Kim 2013 (doi 10.1371/journal.pone.0057048): "SR7e3 ald6Δ (i.e. SR8", with SR6 and SR7 described as "D452-2 expressing" XYL1, XYL2 and XYL3 | not added: no set, and an NCBI Assembly search for D452-2 returned no assembly of that strain |
+| DBY7286 and the nine other DBY strains | not determined | Spellman 1998 paper.md:164 names two backgrounds, "S288C and W303", and labels only the W303 strains; that DBY7286 is the S288C one is an inference by elimination, and strain #31 (DBY8725, Schneider 1996) has no stated background. Ferea 1999 could not be retrieved (PMC and PNAS refuse scripted reads) | left |
+| GSY5306, GSY6704 | not determined | Levy 2015 main text (mirror OCR) names no strain; Venkataram 2016 maps to S288C R64-1-1 without stating the background; no open-access full text in PMC names GSY5306 | left |
+| YMS196 | not determined | Dai 2008 main text (PMC2701395) states its library is in "two distinct strain backgrounds, GRF167 and S288C" but does not name YMS196; its supplement was not retrieved | left |
+| YLC8 | not determined | no source naming it besides Kaplan 2009 was found | left |
+| D343 | not determined | Samarsky and Fournier 1998 (PMC108924), the cited source, describes test strain JH84 and does not name D343 | left |
+| PJ69-4alpha | not determined | James 1996 Table 1 gives the PJ69-4A genotype with source "This study" and names no background; NCBI holds no PJ69-4 assembly | left |
+| BY, RM (Sadhu 2016) | not determined | Sadhu 2016 paper.md:15 gives no strain names for the diploid's parents and its supplement was not retrieved | left |
+
+Read-only gate runs (`python -m torchcell.candidates gate --table yeast --row <row> --citation-key <key> --no-verify --host <name>`, no `--write`), before on `feat/genome-ecoli-bl21de3` and after on this branch: G2 moves from `blocked:provision` to `pass` for Huh 2003 and Ghaemmaghami 2003 (`ATCC 201388`), Hackett 2016 (`FY`), Jackson 2023 (`FY4`, `FY5`) and Sharon 2012 (`Y8205`). The `HOSTS` table is the owner's; this change awaits approval.

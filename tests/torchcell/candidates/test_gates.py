@@ -304,6 +304,137 @@ def test_hosts_named_every_bl21_name_is_the_de3_reference_plus_edits(
     assert gates.is_reference_name(token, written) is not edits
 
 
+@pytest.mark.parametrize(
+    ("text", "written", "edits"),
+    [
+        # Huh 2003, paper.md:86.
+        (
+            "The haploid parent yeast strain (ATCC 201388: MATa his3D1)",
+            "ATCC 201388",
+            False,
+        ),
+        # Jackson 2023, paper.md:215 and :233.
+        ("derived from the prototrophic FY4 (MATa) and FY5 (MATα)", "FY4", True),
+        ("Three wild-type FY4/5 (MATa/MATα) replicates", "FY4", True),
+        ("transformed into FY5 (MATα) and selected", "FY5", True),
+        # Sharon 2012, paper.md:315.
+        (
+            "the library plasmid into the Y8205 strain (kind gift from C. Boone)",
+            "Y8205",
+            True,
+        ),
+        ("S288C reference", "S288C", False),
+        ("BY4741 deletion collection", "BY4741", False),
+    ],
+)
+def test_hosts_named_a_sourced_yeast_name_is_s288c_plus_edits(
+    text: str, written: str, edits: bool
+) -> None:
+    """A strain name a source places on S288C resolves to the S288C token as written.
+
+    ATCC 201388 is the catalog number of BY4741, so it is the reference the way
+    BY4741 is; FY4, FY5 (Winston 1995) and Y8205 (Tong and Boone 2007) are S288C
+    plus edits the loader states.
+    """
+    row = yeast_row(why=text, seq_basis="reference-only", citation="c", genotypes="g")
+    assert gates.hosts_named(row) == ("S288C",)
+    token = next(h for h in gates.HOSTS if h.name == "S288C")
+    assert gates.written_name(token, text) == written
+    assert gates.is_reference_name(token, written) is not edits
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # Hackett 2016, paper.md:209: a bare FY inside prose never fires.
+        "FY derivative strains of Saccharomyces cerevisiae were grown",
+        "funded in FY 2019",
+        "FY45 and FY40 panels",
+        "the SFY4 allele",
+        "ATCC 201389",
+        "ATCC 2013880",
+        "Y82050 and XY8205",
+        # Names with no retrieved statement of their reference stay unplaced.
+        "DBY7286 MATa ura3-52 GAL2",
+        "GSY5306 YFP-tagged ancestor",
+        "the YMS196 background",
+        "strain YLC8",
+        "the D343 yeast strain",
+        "strain PJ69-4alpha",
+        "S. cerevisiae strain SR8",
+        "Y300 and Y577",
+    ],
+)
+def test_hosts_named_yeast_names_that_match_no_token(text: str) -> None:
+    """Text that only resembles a sourced name, and names no source settled, name no
+    host: the gate blocks on them, it does not place them on S288C by resemblance.
+    """
+    row = yeast_row(why=text, seq_basis="reference-only", citation="c", genotypes="g")
+    assert gates.hosts_named(row) == ()
+
+
+@pytest.mark.parametrize(
+    ("stated", "written", "edits"),
+    [
+        ("ATCC 201388", "ATCC 201388", False),
+        ("ATCC201388", "ATCC201388", False),
+        ("FY", "FY", True),
+        ("FY4", "FY4", True),
+        ("FY5", "FY5", True),
+        ("Y8205", "Y8205", True),
+    ],
+)
+def test_g2_a_stated_sourced_yeast_name_resolves_to_s288c(
+    tier: Path, stated: str, written: str, edits: bool
+) -> None:
+    """A stated name resolves to the S288C set and records what the paper wrote.
+
+    ``FY`` is how Hackett 2016 names its strains ("FY derivative strains"), so it is
+    accepted as a whole stated name only.
+    """
+    row = yeast_row(why="a lab strain", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row, str(tier), source_kind="primary", stated_hosts=(stated,), isolates=ISOLATES
+    )
+    assert (run.result.outcome, run.record.outcome) == ("pass", "resolvable_readable")
+    assert [
+        (h.name, h.assembly_set, h.written_as, h.edits_on_reference)
+        for h in run.record.hosts
+    ] == [("S288C", SGD_S288C_R64, written, edits)]
+
+
+@pytest.mark.parametrize(
+    "stated",
+    [
+        "FY derivative",
+        "FYI",
+        "DBY7286",
+        "GSY5306",
+        "YMS196",
+        "YLC8",
+        "D343",
+        "SR8",
+        "PJ69-4alpha",
+        "YPH499",
+        "Y300",
+        "BY",
+        "RM",
+    ],
+)
+def test_g2_a_stated_yeast_name_without_a_sourced_reference_blocks(
+    tier: Path, stated: str
+) -> None:
+    """A name whose reference no retrieved source states is not placed: it has no
+    assembly set and blocks the row for provisioning.
+    """
+    row = yeast_row(why="a lab strain", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row, str(tier), source_kind="primary", stated_hosts=(stated,), isolates=ISOLATES
+    )
+    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "provision")
+    assert [(h.name, h.assembly_set) for h in run.record.hosts] == [(stated, None)]
+
+
 @pytest.fixture
 def tier(tmp_path: Path) -> Path:
     """A genomes tier holding MG1655, BW25113, W3110, BL21(DE3), S288C and the Peter

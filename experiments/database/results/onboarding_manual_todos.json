@@ -125,44 +125,6 @@
       "evidence": "Neither the Peter 2018 panel nor NCBI Datasets (all S. cerevisiae assemblies, queried 2026-12-07) holds these names."
     },
     {
-      "id": "dec-landing",
-      "kind": "decision",
-      "title": "Landing as ready",
-      "scope": "all_green_dataset_prs",
-      "blocks": "landing",
-      "ruling": "May each dataset pull request land through the merge queue as soon as its CI is green, rather than waiting for a batch or a review?",
-      "options": [
-        {
-          "choice": "Land on green",
-          "consequence": "each dataset branch goes to the merge queue the moment CI passes, so a batch never holds a finished dataset back"
-        },
-        {
-          "choice": "Hold for review",
-          "consequence": "a branch waits for a read of its loader, which keeps the queue short but leaves finished work unlanded and rebasing against main"
-        }
-      ],
-      "example": "Seven dataset pull requests were green and unlanded when this list was built, the oldest opened weeks earlier. Each rebase against a moving main costs a conflict resolution in the shared registry files."
-    },
-    {
-      "id": "dec-dropseq",
-      "kind": "decision",
-      "title": "Drop-seq leaf (schema audit Q3)",
-      "blocks": "landing",
-      "ruling": "Is Drop-seq a sibling leaf of the served 10x leaf, as PR #1296's DropSeqExpressionPhenotype makes it, or folded into SingleCellExpressionPhenotype with a platform field?",
-      "evidence": "The computed field difference between the two classes is zero; the second class's only content is the platform name.",
-      "options": [
-        {
-          "choice": "Keep the sibling leaf",
-          "consequence": "DropSeqExpressionPhenotype stays a class of its own, so the platform is read off the class and PR #1296 lands as written"
-        },
-        {
-          "choice": "Fold into one leaf",
-          "consequence": "SingleCellExpressionPhenotype gains a platform field and the Drop-seq class goes, which changes a served closure and needs a full rebuild"
-        }
-      ],
-      "example": "Urbonaite 2021 is the only dataset waiting on this, through PR #1296's DropSeqExpressionPhenotype. A lands that PR as written; B retires the class and rebuilds every store holding the served 10x leaf."
-    },
-    {
       "id": "dec-sga",
       "kind": "decision",
       "title": "Sga* subclasses (schema audit M2)",
@@ -217,13 +179,6 @@
       "example": "de Boer 2020 holds out 48,933 rows whose released sequence contains an N. A lands the other rows now with those 48,933 counted and quoted; B keeps the whole dataset unserved until they are resolved."
     },
     {
-      "id": "dec-labstrains",
-      "kind": "decision",
-      "title": "W303, SK1 and similar lab strains (O3)",
-      "ruling": "Do W303 and SK1 stand for their Peter 2018 isolate assemblies (W303 is SACE_GAV, the EUROFAN stock; SK1 is SACE_GAL), get their own deposit, or stay held out? Precedent, not an answer: the BL21 ruling of 2026-12-08 made every BL21-family strain the BL21(DE3) reference plus edits, which is the same shape of question asked here for yeast.",
-      "note": "Also settles sun2013 row 47 (campaign 08), which holds its W303 row out while xiao2014 stores W303a rows under the released identity."
-    },
-    {
       "id": "dec-rawreads",
       "kind": "decision",
       "title": "Values from raw reads (O4)",
@@ -240,22 +195,6 @@
         }
       ],
       "example": "Zhang 2022 releases per-strain SCRaMbLE events only as 1,403 SRA runs, about 6.7 TB (PRJNA876960); its Source Data are aggregates. A stores nothing for it; B puts that re-derivation inside the loader."
-    },
-    {
-      "id": "dec-querydrift",
-      "kind": "decision",
-      "title": "Supported-query drift (O5)",
-      "ruling": "May an additive enum member on a class a supported query holds land with that query deprecated or re-validated at the next KG build, or must the readout move to its own enum?",
-      "options": [
-        {
-          "choice": "Land and re-validate",
-          "consequence": "an additive enum member may land with the supported query deprecated or re-validated at the next KG build"
-        },
-        {
-          "choice": "Move the readout",
-          "consequence": "the new readout takes an enum of its own, which leaves the served closure untouched and the query valid"
-        }
-      ]
     },
     {
       "id": "dec-storesize",
@@ -921,22 +860,6 @@
       "note": null
     },
     {
-      "slug": "cuperus2017",
-      "organism": "scerevisiae",
-      "row_name": "Cuperus 2017 (random 5' UTR library)",
-      "doi": "10.1101/gr.224964.117",
-      "citation_key": "cuperusDeepLearningRegulatory2017",
-      "issue": 1397,
-      "kind": "decision",
-      "group": "dec-querydrift",
-      "what": "ReporterReadout.growth_selection moves the served Vaishnav 2022 closure; CI fails on the supported-query check",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
       "slug": "spellman1998",
       "organism": "scerevisiae",
       "row_name": "Spellman 1998 (cell-cycle transcriptome)",
@@ -944,59 +867,11 @@
       "citation_key": "spellmanComprehensiveIdentificationCell1998",
       "issue": 1502,
       "kind": "decision",
-      "group": "dec-labstrains",
-      "what": "Stated W303 background; W303a also misses the W303 token by its mating-type suffix",
+      "group": "dec-derivedgff",
+      "what": "DBY8726, DBY8727 and DBY8728 have a stated W303 background (paper.md lines 55 to 56, 90, 98 and 100); W303 has FASTA-only assemblies.",
       "url": null,
       "target_dir": null,
       "strain": "W303a (DBY8726, DBY8727, DBY8728)",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "warringer2011",
-      "organism": "scerevisiae",
-      "row_name": "Warringer 2011 (trait variation across the SGRP panel)",
-      "doi": "10.1371/journal.pgen.1002111",
-      "citation_key": "warringerTraitVariationYeast2011",
-      "issue": 1400,
-      "kind": "decision",
-      "group": "dec-labstrains",
-      "what": "Both are exact Peter 2018 isolate names shadowed by a host token without an assembly",
-      "url": null,
-      "target_dir": null,
-      "strain": "W303, SK1",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "strope2015",
-      "organism": "scerevisiae",
-      "row_name": "Strope 2015 (100 clinical and natural genomes)",
-      "doi": "10.1101/gr.185538.114",
-      "citation_key": "strope100genomesStrainsCerevisiae2015",
-      "issue": 1494,
-      "kind": "decision",
-      "group": "dec-labstrains",
-      "what": "SK1 is the exact Peter 2018 isolate SACE_GAL",
-      "url": null,
-      "target_dir": null,
-      "strain": "SK1",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "sardi2018",
-      "organism": "scerevisiae",
-      "row_name": "Sardi 2018 (natural variation in hydrolysate tolerance)",
-      "doi": "10.1371/journal.pgen.1007217",
-      "citation_key": "sardiGenomewideAssociationSaccharomyces2018",
-      "issue": 1430,
-      "kind": "decision",
-      "group": "dec-labstrains",
-      "what": "Two of its 63 unplaced isolates",
-      "url": null,
-      "target_dir": null,
-      "strain": "W303, SK1",
       "evidence": null,
       "note": null
     },
@@ -1378,22 +1253,6 @@
       "kind": "decision",
       "group": "dec-lenstra",
       "what": "All 319 GSE25909 arrays are already served as Kemmeren 2014 records (issue #1291)",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "urbonaite2021",
-      "organism": "scerevisiae",
-      "row_name": "Urbonaite 2021 (yeastDrop-Seq under drug treatment)",
-      "doi": "10.1038/s42003-021-02320-w",
-      "citation_key": "urbonaiteYeastoptimizedSinglecellTranscriptomics2021",
-      "issue": 1324,
-      "kind": "decision",
-      "group": "dec-dropseq",
-      "what": "PR #1296 adds DropSeqExpressionPhenotype",
       "url": null,
       "target_dir": null,
       "strain": null,
@@ -1846,7 +1705,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "zou2022",
@@ -1910,7 +1770,8 @@
       "doi": "10.1186/s12934-022-01775-8",
       "citation_key": "vanbremptBiosensordrivenModelbasedOptimization2022",
       "issue": 1593,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "braberg2020",
@@ -1926,7 +1787,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "fang2021",
@@ -1942,7 +1804,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "jones2015",
@@ -1958,7 +1821,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "ghaemmaghami2003",
@@ -1974,7 +1838,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "huh2003",
@@ -1990,7 +1855,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "kinsler2020",
@@ -2006,7 +1872,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "venkataram2016",
@@ -2022,7 +1889,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "sharon2012",
@@ -2038,7 +1906,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "hackett2016",
@@ -2054,7 +1923,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "jackson2023",
@@ -2070,7 +1940,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "alper2005",
@@ -2086,7 +1957,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "kumar2021",
@@ -2102,7 +1974,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "wang2018",
@@ -2118,7 +1991,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "jain2015",
@@ -2134,7 +2008,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "chica2026",
@@ -2150,7 +2025,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": null
+      "note": null,
+      "carried": true
     },
     {
       "slug": "handfield2013",

@@ -216,6 +216,11 @@ class Entry(BaseModel):
     strain: str | None
     evidence: str | None
     note: str | None
+    carried: bool = Field(
+        default=False,
+        description="True on a nothing_to_do entry the pipeline now carries by itself: "
+        "listed by name with the in-progress datasets, with `what` naming its next stage.",
+    )
 
     @model_validator(mode="after")
     def required_fields(self) -> Entry:
@@ -224,6 +229,8 @@ class Entry(BaseModel):
             raise ValueError(f"{self.slug}: a download needs url and target_dir")
         if self.kind is Kind.file_paper and self.url is None:
             raise ValueError(f"{self.slug}: a file_paper entry needs url")
+        if self.carried and self.kind is not Kind.nothing_to_do:
+            raise ValueError(f"{self.slug}: only a nothing_to_do entry can be carried")
         if (self.kind in GROUPED) != (self.group is not None):
             raise ValueError(
                 f"{self.slug}: {self.kind} and group={self.group!r} disagree"
@@ -866,13 +873,15 @@ def write_tables(
     # ---------------- nothing to do
     rows = []
     for e in sorted(by_kind[Kind.nothing_to_do], key=sort_key):
+        if e.carried:
+            continue
         note = rf"\newline {tex(e.note)}" if e.note else ""
         rows.append(f"{dataset_cell(e)} & {tex(e.what)}{note} \\\\")
     (TABLES / "t7-nothing.tex").write_text(
         longtable(
             "tab:nothing",
             r"\textbf{Datasets with nothing a person can do.} The source releases no "
-            r"per-record values, the source is gone, the values are already served, or the pipeline now carries the dataset by itself and the reason names its next stage.",
+            r"per-record values, the source is gone, or the values are already served.",
             r"@{}L{48mm} L{128mm}@{}",
             ["Dataset", "Reason"],
             rows,
@@ -881,7 +890,10 @@ def write_tables(
 
     # ---------------- in progress (names only)
     names = []
-    for e in sorted(by_kind[Kind.in_progress], key=sort_key):
+    moving = by_kind[Kind.in_progress] + [
+        e for e in by_kind[Kind.nothing_to_do] if e.carried
+    ]
+    for e in sorted(moving, key=sort_key):
         manual = any(x.kind in MANUAL for x in entries_by_slug[e.slug])
         mark = r"$^{*}$" if manual else ""
         where = "" if e.slug in campaign_slugs else r"$^{\dagger}$"
@@ -954,12 +966,15 @@ def write_tables(
             )
         ),
     )
-    put("Nothing a person can do", datasets(lambda e: e.kind is Kind.nothing_to_do))
+    put(
+        "Nothing a person can do",
+        datasets(lambda e: e.kind is Kind.nothing_to_do and not e.carried),
+    )
     put(
         "In progress, no action needed",
         datasets(
             lambda e: (
-                e.kind is Kind.in_progress
+                (e.kind is Kind.in_progress or e.carried)
                 and not any(x.kind in MANUAL for x in entries_by_slug[e.slug])
             )
         ),
@@ -1008,8 +1023,10 @@ def write_tables(
         ),
         "omtNGenomeGroups": sum(1 for g in curated.groups if g.kind is Kind.genome),
         "omtNDecisions": sum(1 for g in curated.groups if g.kind is Kind.decision),
-        "omtNNothing": len({e.slug for e in by_kind[Kind.nothing_to_do]}),
-        "omtNInProgress": len({e.slug for e in by_kind[Kind.in_progress]}),
+        "omtNNothing": len(
+            {e.slug for e in by_kind[Kind.nothing_to_do] if not e.carried}
+        ),
+        "omtNInProgress": len({e.slug for e in moving}),
         "omtCampaign": tex(curated.campaign_file),
     }
     (TABLES / "counts.tex").write_text(

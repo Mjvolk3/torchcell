@@ -46,6 +46,20 @@ Follow-ups, stored as released and not reconciled:
   (`Acid 0' (A)` = `Alkali 0' (A)`, `Acid 0' (B)` = `Alkali 0' (B)`, `NaCl 0'` =
   `Sorbitol 0'`); each label is its own record.
 - The two copies' `Gene` symbol columns differ in 284 rows; no record is keyed by it.
+
+What the release carries that the store does not hold, with counts (review,
+2026.12.09, recounted from `si/si1.txt`):
+
+- The `Gene` column, 6,191 cells (one per ORF row): a symbol label beside the `ORF`
+  key, not a measurement. Every value is stored under its row's released `ORF` cell;
+  the symbol has no schema field and the two public copies disagree on it in 284 rows,
+  so it is a served-site annotation rather than the record's identity. Nothing is
+  dropped because of it.
+- 3,176 empty cells (no value and no call printed): not measurements, so not keys.
+- `si/si2.txt` in full: the same 275,419 values and calls a second time, checked equal
+  by the build and stored once (from `si/si1.txt`).
+- Records: released 45 sample columns, stored 45; values: released 275,419, stored
+  275,419; calls: released 275,419 (207,452 present, 67,967 absent), stored 275,419.
 - `wt-P82a` deletes HSC82 and HSP82 and re-adds HSP82 at `his3`; the paper calls the
   strain "functionally wild type". The three edits are stored as stated.
 

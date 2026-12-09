@@ -20,11 +20,13 @@ SI = osp.join(os.environ["DATA_ROOT"], "torchcell-library", KEY, "si")
 
 
 def read(name: str) -> list[list[str]]:
+    """The tab-separated rows of one mirror copy, header first."""
     with open(osp.join(SI, name), newline="", encoding="latin-1") as fh:
         return list(csv.reader(fh, delimiter="\t"))
 
 
 def main() -> None:
+    """Print the G3 inventory of si1.txt and its agreement with si2.txt as JSON."""
     a, b = read("si1.txt"), read("si2.txt")
     head, rows = a[0], a[1:]
     samples = head[2::2]
@@ -39,11 +41,15 @@ def main() -> None:
                 n_present += c.strip() == "1"
     orfs = [r[0] for r in rows]
     # ExpressDB layout: value, call alternating after ORF, Gene (header differs)
-    vals_equal = all(x[2::2] == y[2::2] for x, y in zip(rows, b[1:])) and len(rows) == len(b[1:])
+    vals_equal = all(x[2::2] == y[2::2] for x, y in zip(rows, b[1:])) and len(
+        rows
+    ) == len(b[1:])
     genes_diff = sum(x[1] != y[1] for x, y in zip(rows, b[1:]))
     out = {
         "file": "si/si1.txt",
-        "sha256": hashlib.sha256(open(osp.join(SI, "si1.txt"), "rb").read()).hexdigest(),
+        "sha256": hashlib.sha256(
+            open(osp.join(SI, "si1.txt"), "rb").read()
+        ).hexdigest(),
         "rows": len(rows),
         "distinct_orf_cells": len(set(orfs)),
         "samples": len(samples),

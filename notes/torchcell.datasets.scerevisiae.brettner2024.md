@@ -58,4 +58,15 @@ New sibling leaf `SplitSeqExpressionPhenotype` with `SplitSeqExpressionExperimen
 - No paper statistic is re-derived at L4: the paper's 43,388 cells are the authors' filtered count and the filter is not released.
 - Adapter: `GrowthCurveSplitSeqBrettner2024Adapter` (`torchcell/adapters/brettner2024_adapter.py`, conf `growth_curve_split_seq_brettner2024_adapter.yaml`). New BioCypher node class `splitseq expression phenotype` (`biocypher/config/torchcell_schema_config.yaml`), with `CellAdapter._splitseq_expression_phenotype_node` and its reference collector. A pooled reference lists no member, so its six per-combination list properties are absent (`None`), not the string `"null"`.
 - `verify_build` added to the loader so `build_dataset_lmdb --verify` reaches the family.
-- The L0-L4 table is appended after the slurm build; the store is not built yet.
+
+## Dev build verification (slurm job 8973)
+
+Store: `$DATA_ROOT/data/torchcell/growth_curve_split_seq_brettner2024` (2.1 GB). 963,434 records stored, 2 references; 4,928,695 released barcode combinations with a count, 3,965,261 held out under 5 stated rules. Verification PASSED; 0 genome-reference findings.
+
+| Level | Check | Result |
+|---|---|---|
+| L0 | structural | ok: 963434 records, 2 references |
+| L1 | count, combination_uniqueness, release_accounting, provenance_gaps, canonical_gene_names | ok |
+| L2 | raw_pins, release_fidelity, reference_fidelity, release_totals, uncertainty_sanity | ok |
+| L3 | measurement_type_consistent, feature_universe, conditions_documented, sourced_values, compound_identity, media_compound_identity, media_membership | ok |
+| L4 | feature_containment (finding, not gate) | ok: 0.93366 of 6421 features are SGD systematic names; 426 non-SGD stored as released |

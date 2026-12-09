@@ -1,0 +1,491 @@
+{
+  "record_version": 1,
+  "slug": "splitseq-expression-sibling-leaf",
+  "date": "2026-12-09",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "f37245c3825caffefbaafa0743016d236a6dd5e1",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
+      "fingerprint_after": "4cf9e78b26721f6fe82305c98c3beda56a7167344eb86109d658544c191f3a00",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'splitseq_expression': SplitSeqExpressionExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
+      "fingerprint_after": "5b24a42f5a60e7ddf06cc5c959112a292f404bb65c80d23eef3ee5a37b9000da",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'splitseq_expression': SplitSeqExpressionExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
+      "fingerprint_after": "4cf4e5ad1a1af208b7a02a6b66b195ff098cff8fa13323fa592cbbc464f95161",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SplitSeqExpressionExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
+      "fingerprint_after": "94ae3862591fb1e27c75ccf5dd6efab15ef4d185e7e67e03a4d448f2e7cf6477",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SplitSeqExpressionExperiment']"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "0014402e9d7f6353dd1d15220b6c950bca0a6a7fbfeae5f688c35fcd88f3937b",
+      "fingerprint_after": "415f3b8a4610a7185a484ab9b1f0ed074c5b2463481442fa62b8765a13677d5b",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SplitSeqExpressionPhenotype']"
+      ]
+    },
+    {
+      "symbol": "SPLITSEQ_PER_BARCODE_FIELDS",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "f5a938e0c4f94d43c2756ecb4ddfcfd344a73006cb2715ddd1611881f560d5c9",
+      "impact": "stale",
+      "reasons": [
+        "new module-level binding"
+      ]
+    },
+    {
+      "symbol": "SPLITSEQ_TOTAL_TOLERANCE",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "b06c4100a771c47a71f10f44ec963bb08d1583e0e6832654f231ef12cb15d209",
+      "impact": "stale",
+      "reasons": [
+        "new module-level binding"
+      ]
+    },
+    {
+      "symbol": "SplitSeqExpressionExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "3bdcffc9fe2ae61cda23b19db8f8194d8dfa500089e2d717d2f32bee1f59bd4c",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SplitSeqExpressionExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "e287729010a2dcbde59fc401d61bcc27f736c4aaa97c390ee21c92bade9727f5",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SplitSeqExpressionPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "33e9e7639e129780b4ef7c16b1f577d31d1c26a4c9af6caf79d227132f4b2187",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Brettner 2024 (Yeast 41:242, doi 10.1002/yea.3927, GEO GSE251966) releases seven unfiltered STARsolo matrices produced by SPLiT-seq, split-pool combinatorial barcoding: cDNA is made inside fixed cells with a well-specific round-1 primer and two more well barcodes are ligated on after pooling and splitting. Measured on the pinned tar (sha256 8ea6341d...): 884,736 barcode columns per matrix (96^3), 4,928,695 columns with at least one count over the seven, and non-integer values in every matrix (smallest 0.0277778), because the matrices are STARsolo UniqueAndMult-Uniform, which gives a multi-mapping UMI to each of its genes in equal parts. The two existing single-cell UMI leaves cannot hold this. SingleCellExpressionPhenotype is pinned to one tag for 10x Chromium 3' and DropSeqExpressionPhenotype to one tag for Drop-seq; both type their counts dict[str, int] and refuse a non-integer, and both key a called cell by one bead or droplet barcode. A SPLiT-seq barcode combination is not a called cell: the release is unfiltered, and each reverse-transcription well holds an oligo-dT and a random-hexamer primer with different barcodes, so one cell appears under two combinations. By the physical-measurement rule (policy Rule 6 case 2, and the 10x leaf's own docstring: a platform other than 10x gets a sibling leaf under Phenotype, never a second tag) the platform gets a sibling leaf: float counts per feature against a pinned feature universe, the barcode combinations with their sublibraries and totals, and the round-1 read-out (primer plate position, primer kind, reverse-transcription well) that says which sample well a combination came from and which two combinations are the same cells. The experiment pair repeats the Drop-seq pair's shape (gene-keyed Genotype, StrainReferenceGenome, CultureEnvironment). A pooled phenotype (a reference) may leave the six per-combination lists None, all six together: one sample of a split-pool run is about 10^5 combinations (963,434 stored over 16 samples), each a record of the same store, so a reference that repeated them would be a 10 MB object hashed once per record; a single combination must list itself. SPLITSEQ_PER_BARCODE_FIELDS names those six lists for the validator. SPLITSEQ_TOTAL_TOLERANCE is the relative slack the leaf's validator allows between a float total and the sum of its parts, since STARsolo prints six significant digits. Everything is additive: three new classes, two constants, one member in each of the three unions and two type maps; no existing class, field or member changes, so every served record validates as before.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "the platform is split-pool combinatorial barcoding in situ, not a droplet platform",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "brettnerUltraHighthroughputMassively2024",
+        "sha256": "396ea6844ed3ca708c8b00a3d921f0c2cbbf357450ccaa54c7e6e1116931eb86",
+        "method": "MinerU OCR of the article PDF (library mirror)",
+        "page": "2 Technique overview",
+        "retrieved": null
+      },
+      "quote": "the SPLiT-seq protocol uses the cell itself as a container for its own RNA, and all enzymatic reactions are performed in situ",
+      "note": null
+    },
+    {
+      "value": "multi-mapping reads are spread uniformly, so counts are fractions",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "brettnerUltraHighthroughputMassively2024",
+        "sha256": "396ea6844ed3ca708c8b00a3d921f0c2cbbf357450ccaa54c7e6e1116931eb86",
+        "method": "MinerU OCR of the article PDF (library mirror)",
+        "page": "5.2.1 Transcriptome alignment",
+        "retrieved": null
+      },
+      "quote": "We used the most basic uniform multi-mapping algorithm.",
+      "note": null
+    },
+    {
+      "value": "the matrix has a column per possible barcode combination",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "brettnerUltraHighthroughputMassively2024",
+        "sha256": "396ea6844ed3ca708c8b00a3d921f0c2cbbf357450ccaa54c7e6e1116931eb86",
+        "method": "MinerU OCR of the article PDF (library mirror)",
+        "page": "5.2.1 Transcriptome alignment",
+        "retrieved": null
+      },
+      "quote": "This produced a highly sparse gene-by-cell matrix with cell columns for every possible barcode combination, regardless of gene detection.",
+      "note": null
+    },
+    {
+      "value": "the released matrices are unfiltered",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "brettnerUltraHighthroughputMassively2024",
+        "sha256": "396ea6844ed3ca708c8b00a3d921f0c2cbbf357450ccaa54c7e6e1116931eb86",
+        "method": "MinerU OCR of the article PDF (library mirror)",
+        "page": "Data availability statement",
+        "retrieved": null
+      },
+      "quote": "These matrices are in their raw form without any filtering.",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the counts in DropSeqExpressionPhenotype or SingleCellExpressionPhenotype under its tag",
+      "why_rejected": "Each tag is defined as one droplet platform's whole-molecule counts and each leaf refuses a non-integer; storing SPLiT-seq there would state a technology the source did not use and would need the fractional counts rounded, which changes released values."
+    },
+    {
+      "alternative": "Widen dropseq_umi_count or umi_count to dict[str, float] and add a second tag",
+      "why_rejected": "A changed field meaning and a loosened contract on leaves that served stores hold, for one new source; the 10x leaf's docstring rules a second tag out by name and the policy answers with a sibling."
+    },
+    {
+      "alternative": "Reuse the droplet leaves' cell field names (n_cells, cell_barcodes, cell_libraries, cell_total_umis)",
+      "why_rejected": "A barcode combination of this unfiltered release is not a called cell, and one cell carries two combinations; a field named n_cells would state a count of cells the release does not contain."
+    },
+    {
+      "alternative": "Apply the authors' knee filter and merge the two round-1 barcodes of a cell, then store called cells",
+      "why_rejected": "The analysis script calls round_one_bc_collapse and never defines it, so the filter cannot be reproduced from the release, and filtering or collapsing released rows is not a loader's to do (constitution principle 2, rule 1)."
+    },
+    {
+      "alternative": "FullLengthSingleCellExpressionPhenotype (full-length read counts)",
+      "why_rejected": "That leaf is reads of a full-length library with no UMIs, per isolated cell; SPLiT-seq counts UMIs of 3' and random-primed cDNA per barcode combination."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/blank2005.py",
+      "dataset_classes": [
+        "FluxBlank2005Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brauer2008.py",
+      "dataset_classes": [
+        "MicroarrayBrauer2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brettner2024.py",
+      "dataset_classes": [
+        "GrowthCurveSplitSeqBrettner2024Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "SPLITSEQ_PER_BARCODE_FIELDS",
+        "SPLITSEQ_TOTAL_TOLERANCE",
+        "SplitSeqExpressionExperiment",
+        "SplitSeqExpressionExperimentReference",
+        "SplitSeqExpressionPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yofe2016.py",
+      "dataset_classes": [
+        "GfpAbundanceYofe2016Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

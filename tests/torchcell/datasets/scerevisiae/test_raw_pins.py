@@ -125,6 +125,10 @@ def _pins_from_constants(
             m.SI1_FILENAME: m.SI1_SHA256,
             m.SI2_FILENAME: m.SI2_SHA256,
         },
+        "SingleChannelMicroarrayCauston2001Dataset": lambda: {
+            m.SI1_FILENAME: m.SI1_SHA256,
+            m.SI2_FILENAME: m.SI2_SHA256,
+        },
         "MetaboliteDaSilveira2014Dataset": lambda: {
             m.DATA_FILENAME: m.DATA_SHA256,
             m.CHEBI_FILENAME: m.CHEBI_SHA256,
@@ -797,6 +801,20 @@ MANIFEST_CHECKED_DOWNLOADS: list[
     (
         "dong2021",
         "RnaseqDong2021Dataset",
+        "SI2_REL",
+        "SI2_SHA256",
+        (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),
+    ),
+    (
+        "causton2001",
+        "SingleChannelMicroarrayCauston2001Dataset",
+        "SI1_REL",
+        "SI1_SHA256",
+        (),
+    ),
+    (
+        "causton2001",
+        "SingleChannelMicroarrayCauston2001Dataset",
         "SI2_REL",
         "SI2_SHA256",
         (("SI1_REL", "SI1_SHA256", "SI1_FILENAME"),),

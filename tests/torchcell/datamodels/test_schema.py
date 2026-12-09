@@ -5356,3 +5356,131 @@ def test_a_gapped_pathway_part_hashes_and_compares_inside_a_genotype() -> None:
     assert Genotype(perturbations=[part]) != Genotype(
         perturbations=[_pathway_part(source_organism="Enterococcus faecalis")]
     )
+
+
+# --------------------------------------------------------------------------- #
+# #1608: the single-channel microarray leaf (Causton 2001)
+# --------------------------------------------------------------------------- #
+def _single_channel(**overrides: Any) -> s.SingleChannelMicroarrayExpressionPhenotype:
+    fields: dict[str, Any] = dict(
+        expression_intensity={"YAL003W": 9651.0, "YAL001C": 126.0, "YAL002W": 20.0},
+        detection_call={
+            "YAL001C": "present",
+            "YAL002W": "absent",
+            "YAL003W": "present",
+        },
+        measurement_type="affymetrix_genechip_intensity_control_scaled_floored_at_20",
+        array_platform="Affymetrix YE6100",
+        intensity_floor=20.0,
+        replicate_id="Heat 0' (A)",
+    )
+    return s.SingleChannelMicroarrayExpressionPhenotype(**{**fields, **overrides})
+
+
+def test_a_single_channel_array_record_states_signal_call_floor_and_array() -> None:
+    """One sample per array: an absolute signal with its call, no ratio field."""
+    phenotype = _single_channel()
+    assert phenotype.label_name == "expression_intensity"
+    assert phenotype.label_statistic_name is None
+    assert phenotype.graph_level == "node"
+    # stored in sorted gene order whatever order the release prints
+    assert list(phenotype.expression_intensity) == ["YAL001C", "YAL002W", "YAL003W"]
+    assert phenotype.detection_call is not None
+    assert list(phenotype.detection_call) == ["YAL001C", "YAL002W", "YAL003W"]
+    assert phenotype.detection_call["YAL002W"] is s.MicroarrayDetectionCall.absent
+    assert phenotype.intensity_floor == 20.0
+    assert repr(phenotype) == (
+        "SingleChannelMicroarrayExpressionPhenotype(genes=3, calls=3)"
+    )
+    assert {member.value for member in s.MicroarrayDetectionCall} == {
+        "present",
+        "absent",
+    }
+    # Not a leaf of the two-channel family, and no ratio or reference-channel field.
+    leaf = s.SingleChannelMicroarrayExpressionPhenotype
+    assert not issubclass(leaf, s.TwoChannelMicroarrayExpressionPhenotype)
+    assert leaf.__bases__[0] is s.Phenotype
+    assert not {"expression_log2_ratio", "reference_basis"} & set(leaf.model_fields)
+    # An unfloored release states no floor and may carry any finite signal.
+    unfloored = _single_channel(
+        intensity_floor=None,
+        expression_intensity={"YAL001C": -3.5},
+        detection_call={"YAL001C": "absent"},
+    )
+    assert unfloored.intensity_floor is None
+
+
+def test_a_single_channel_aggregate_carries_a_typed_call_gap() -> None:
+    with _refuses(
+        "SingleChannelMicroarrayExpressionPhenotype.detection_call is unset and "
+        "carries no ProvenanceGap"
+    ):
+        _single_channel(detection_call=None)
+    gap = ProvenanceGap(
+        field="detection_call", reason=ProvenanceGapReason.not_reported_by_primary
+    )
+    aggregate = _single_channel(
+        detection_call=None, replicate_id=None, provenance_gaps=[gap]
+    )
+    assert aggregate.detection_call is None
+    assert repr(aggregate) == (
+        "SingleChannelMicroarrayExpressionPhenotype(genes=3, calls=0)"
+    )
+
+
+def test_a_single_channel_record_refuses_what_it_cannot_mean() -> None:
+    with _refuses("expression_intensity must be a per-gene dict, got list"):
+        _single_channel(expression_intensity=[126.0])
+    with _refuses("expression_intensity cannot be empty"):
+        _single_channel(expression_intensity={})
+    with _refuses("expression_intensity for YAL001C is not a number"):
+        _single_channel(expression_intensity={"YAL001C": True})
+    for bad in (math.nan, math.inf):
+        with _refuses("expression_intensity for YAL001C is not finite"):
+            _single_channel(expression_intensity={"YAL001C": bad})
+    with _refuses("detection_call must be a per-gene dict, got str"):
+        _single_channel(detection_call="present")
+    with _refuses("detection_call cannot be empty; use None with a gap"):
+        _single_channel(detection_call={})
+    with _refuses("detection_call must have the same keys as expression_intensity"):
+        _single_channel(detection_call={"YAL001C": "present"})
+    with _refuses("measurement_type and array_platform cannot be blank"):
+        _single_channel(array_platform=" ")
+    with _refuses("measurement_type and array_platform cannot be blank"):
+        _single_channel(measurement_type="")
+    with _refuses("1 expression_intensity value(s) lie below intensity_floor 50.0"):
+        _single_channel(intensity_floor=50.0)
+    with _refuses("intensity_floor is not finite"):
+        _single_channel(intensity_floor=math.inf)
+    with pytest.raises(ValidationError):
+        _single_channel(detection_call={"YAL001C": "marginal"})
+
+
+def test_the_single_channel_family_is_registered_under_its_experiment_type() -> None:
+    key = "single_channel_microarray_expression"
+    assert s.EXPERIMENT_TYPE_MAP[key] is s.SingleChannelMicroarrayExpressionExperiment
+    assert (
+        s.EXPERIMENT_REFERENCE_TYPE_MAP[key]
+        is s.SingleChannelMicroarrayExpressionExperimentReference
+    )
+    assert (
+        s.SingleChannelMicroarrayExpressionExperiment.model_fields[
+            "experiment_type"
+        ].default
+        == key
+    )
+    assert (
+        s.SingleChannelMicroarrayExpressionExperimentReference.model_fields[
+            "experiment_reference_type"
+        ].default
+        == key
+    )
+    assert s.SingleChannelMicroarrayExpressionPhenotype in typing.get_args(
+        s.PhenotypeType
+    )
+    assert s.SingleChannelMicroarrayExpressionExperiment in typing.get_args(
+        s.ExperimentType
+    )
+    assert s.SingleChannelMicroarrayExpressionExperimentReference in typing.get_args(
+        s.ExperimentReferenceType
+    )

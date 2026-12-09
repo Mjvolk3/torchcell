@@ -1,0 +1,507 @@
+{
+  "record_version": 1,
+  "slug": "causton2001-single-channel-microarray-leaf",
+  "date": "2026-12-09",
+  "pr": null,
+  "author_kind": "agent",
+  "base_commit": "2c0ab52330d9695f6308a6802a1577262e6da386",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
+      "fingerprint_after": "87fc18df68115a2b5fcd5d248bffb1587877e11fd951f79615579a9c5d9988fc",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'single_channel_microarray_expression': SingleChannelMicroarrayExpressionExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
+      "fingerprint_after": "e2d5a5c9a994c93a316df2e0df6babc7589efa0d730bde1a78684d91968294c3",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'single_channel_microarray_expression': SingleChannelMicroarrayExpressionExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
+      "fingerprint_after": "45f4ca4292929663657b829c5454ffb21591f6b810e6ed856ba6a2b883a7eddf",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SingleChannelMicroarrayExpressionExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
+      "fingerprint_after": "e971fe1768466557c5f59050e7791dc349808c41c48a7af451bd1aea2e7551bc",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SingleChannelMicroarrayExpressionExperiment']"
+      ]
+    },
+    {
+      "symbol": "MicroarrayDetectionCall",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "dc1275f6171b85e3d414f3fa7b4fcba34bc5b5608560f91310c9282d672d4d75",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "0014402e9d7f6353dd1d15220b6c950bca0a6a7fbfeae5f688c35fcd88f3937b",
+      "fingerprint_after": "f56842730fbd776cb2ee9eb3bb99ef99e4f9b173659f220c55c5412755d84442",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['SingleChannelMicroarrayExpressionPhenotype']"
+      ]
+    },
+    {
+      "symbol": "SingleChannelMicroarrayExpressionExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "044498aee9538bfaba3b50259e32a9799f28f4219faebf3cb9fa55dfeb1c4f2b",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SingleChannelMicroarrayExpressionExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "ab8ec81ee5f175da8d2b6e2b03f79c3b5bcb5973da0e03a6a3d8c57aa3c5a363",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "SingleChannelMicroarrayExpressionPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "d2d2f435bf3b4e0c3d877e3904d09710be7ebef8341fc94274ffffeab17c4d41",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    }
+  ],
+  "correctness_argument": "Causton 2001 (Mol Biol Cell 12:323) releases one table of per-gene Affymetrix GeneChip signals: 6,191 ORF rows by 45 sample columns, 275,419 cells with a value and a present/absent call and 3,176 empty cells, counted from the mirrored file si/si1.txt (candidate gate G5, issue #1608). Each sample was labeled with biotin and hybridized ALONE to an oligonucleotide array, so a value is that array's absolute signal for a gene and not a ratio to a co-hybridized reference. Every microarray class the schema has is a leaf of TwoChannelMicroarrayExpressionPhenotype, whose docstring defines the family by 'a sample and a reference, labeled with two dyes, hybridize to the same spots': MicroarrayExpressionPhenotype and MicroarrayExpressionRatioPhenotype require expression_log2_ratio, MicroarrayExpressionScorePhenotype a ratio-derived score, InductionTimecourseExpressionPhenotype two channel intensities. None can hold a single-channel signal without a ratio the authors did not release for these columns, and none has a field for the detection call the release prints beside every value. By the placement rule (a different technology is its own leaf with an explicit conversion) the measurement gets its own leaf directly under Phenotype, with the conversion stated in the class docstring: log2 of a sample record's signal over its reference record's signal, over arrays of one platform and one scaling. MicroarrayDetectionCall is the closed vocabulary of the release's call (1 = P, 0 = A); intensity_floor states the release's clipping value (20), because 32,099 released cells equal the floor and are signals at or below it rather than measurements of 20. The change is additive: four new symbols, and one new member in each of the three type unions and the two type maps; no existing field, validator or default changes.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "single-sample biotin-labeled cRNA hybridization",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "caustonRemodelingYeastGenome2001",
+        "sha256": "6b2fa07b78f0f7a67119b0b6fc40605a8059b1d6af694ccdb91f8ae64c98a2b2",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "MATERIALS AND METHODS, RNA Preparation, Probe Preparation, and DNA Chip Hybridization",
+        "retrieved": null
+      },
+      "quote": "mRNA isolation, cDNA preparation, biotin-labeled cRNA generation, and DNA microarray analysis were performed as described previously (Holstege et al., 1998)",
+      "note": null
+    },
+    {
+      "value": "Affymetrix YE6100",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "caustonRemodelingYeastGenome2001",
+        "sha256": "6b2fa07b78f0f7a67119b0b6fc40605a8059b1d6af694ccdb91f8ae64c98a2b2",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "MATERIALS AND METHODS, RNA Preparation, Probe Preparation, and DNA Chip Hybridization",
+        "retrieved": null
+      },
+      "quote": "For heat shock, acid, alkali, and hydrogen peroxide experiments, Affymetrix (Santa Clara, CA) YE6100 gene chips were used.",
+      "note": null
+    },
+    {
+      "value": "Affymetrix S98",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "caustonRemodelingYeastGenome2001",
+        "sha256": "6b2fa07b78f0f7a67119b0b6fc40605a8059b1d6af694ccdb91f8ae64c98a2b2",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "MATERIALS AND METHODS, RNA Preparation, Probe Preparation, and DNA Chip Hybridization",
+        "retrieved": null
+      },
+      "quote": "For salt and sorbitol experiments, the Affymetrix S98 yeast genome chips were used because of discontinuation of YE6100 Gene-Chip by the manufacturer.",
+      "note": null
+    },
+    {
+      "value": 20.0,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "caustonRemodelingYeastGenome2001",
+        "sha256": "6b2fa07b78f0f7a67119b0b6fc40605a8059b1d6af694ccdb91f8ae64c98a2b2",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "MATERIALS AND METHODS, Clustering Analysis of Gene Expression Profiles in All Conditions",
+        "retrieved": null
+      },
+      "quote": "The normalized data were floored at 20 and downloaded from ChipDB as a text file.",
+      "note": null
+    },
+    {
+      "value": "present (P)",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "caustonRemodelingYeastGenome2001",
+        "sha256": "6b2fa07b78f0f7a67119b0b6fc40605a8059b1d6af694ccdb91f8ae64c98a2b2",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "MATERIALS AND METHODS, Clustering Analysis of Gene Expression Profiles in All Conditions",
+        "retrieved": null
+      },
+      "quote": "was scored as \u201cpresent\u201d (P) according to the GeneChip software (Affymetrix)",
+      "note": null
+    },
+    {
+      "value": "1 = P, 0 = A",
+      "provenance": {
+        "source_uri": "si/si1.txt",
+        "citation_key": "caustonRemodelingYeastGenome2001",
+        "sha256": "45384dd50d0839ce38d7384dbde0cfb6916bea188d98db51b20b6af01864ed26",
+        "method": "header row of the released table",
+        "page": "every call column's header cell",
+        "retrieved": null
+      },
+      "quote": "Call:1=P, 0=A",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Store the signal in MicroarrayExpressionPhenotype.expression (its 'absolute expression on linear scale' field) with a log2 ratio computed against the series' time 0",
+      "why_rejected": "expression_log2_ratio and n_replicates are required there, so the loader would have to compute a ratio the release does not print and choose how two time-0 arrays combine, which the paper does not state; the class is also defined as a two-dye measurement, which this is not, and it has no field for the detection call."
+    },
+    {
+      "alternative": "Store log2(sample / time 0) in MicroarrayExpressionRatioPhenotype",
+      "why_rejected": "The released quantity is the absolute signal; a ratio would discard it (the 11 time-0 arrays would have no value of their own), would be a derived value the authors did not release, and reference_basis would name a channel that does not exist."
+    },
+    {
+      "alternative": "Make the new leaf a child of TwoChannelMicroarrayExpressionPhenotype",
+      "why_rejected": "That parent states one array carries a sample and a reference on the same spots; a single-sample GeneChip does not, so the is-a would be false."
+    },
+    {
+      "alternative": "Reuse an RNA-seq leaf (RNASeqExpressionPhenotype, RNASeqRPKMExpressionPhenotype) or ProteinAbundancePhenotype for an 'absolute abundance' value",
+      "why_rejected": "A different technology and a different molecule or unit: a hybridization signal in arbitrary fluorescence units is neither a TPM, a count, an RPKM nor a protein abundance, and storing it under those field names would misstate the unit."
+    },
+    {
+      "alternative": "Drop the detection call, or use it to filter absent values, and keep the floor only in the measurement_type string",
+      "why_rejected": "The call is a released per-cell datum (275,419 of them) and the paper's own reliability criterion; dropping or filtering on it loses released data. A floor kept only in free text cannot be checked against the values or queried, and a value at the floor would read as a measurement."
+    },
+    {
+      "alternative": "Add a 'marginal' member to MicroarrayDetectionCall now",
+      "why_rejected": "The release prints only 1 and 0; the vocabulary is measured from stored records, and a release that prints a marginal call adds the member additively."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/blank2005.py",
+      "dataset_classes": [
+        "FluxBlank2005Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brauer2008.py",
+      "dataset_classes": [
+        "MicroarrayBrauer2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/causton2001.py",
+      "dataset_classes": [
+        "SingleChannelMicroarrayCauston2001Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "MicroarrayDetectionCall",
+        "SingleChannelMicroarrayExpressionExperiment",
+        "SingleChannelMicroarrayExpressionExperimentReference",
+        "SingleChannelMicroarrayExpressionPhenotype"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yofe2016.py",
+      "dataset_classes": [
+        "GfpAbundanceYofe2016Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

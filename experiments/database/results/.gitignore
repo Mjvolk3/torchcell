@@ -68,3 +68,7 @@
 !strain_identity_census.json
 !strain_identity_alias_table.json
 !strain_identity_loader_backgrounds.json
+# The k-mer containment of two Peter 2018 members in the deposited assemblies of their
+# strains, and the marker gene models of the Yue 2017 annotations (2026-12-08): the
+# measurement the SK1 host token and its note cite.
+!host_two_representation_kmer_identity.json

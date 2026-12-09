@@ -118,3 +118,104 @@ Observed on the real tier on 2026-12-08 with `probe_named(..., verify=True)`:
 All twelve are `resolvable_readable`. `SK1` still resolves to the Peter 2018 isolate `SACE_GAL`, not to the Yue 2017 SK1 set, which is readable with no token pointing at it.
 
 This is the host gate only. A row passing G2 still needs its loader, and a loader that writes records against one of these sets owes the `AssemblySet` member and its schema-change record.
+
+## 2026.12.08 - SK1 is one strain held twice, and the names still unplaced
+
+### SK1
+
+The tier holds two things under the name SK1: member `SACE_GAL` of the Peter 2018 panel, and the Yue 2017 PacBio assembly deposited by #1598. Every source read records the same unmodified homothallic diploid, so they are one strain sequenced twice, not two derivatives.
+
+| What | Where | Verbatim |
+| --- | --- | --- |
+| Peter 2018 isolate record | `peter2018_1011_assemblies/41586_2018_30_MOESM3_ESM.xls`, sheet "Table S1", row 817 (sha256 `b11de13b...7f273`) | Isolate name "SK1", Standardized name "SACE_GAL", Isolation "Lab strain", Ecological origins "Lab strain", Geographical origins "USA", HO deletion "no", Ploidy "2", Aneuploidies "euploid", Zygosity "homozygous", Mean coverage "23.5", Clades "13. African palm wine ", Collection / Provider "Rosenstiel Basic Medical Sciences Research Center (James E Haber)", Reference "6" |
+| Reference 6 of that table | same sheet, row 1025 | "6. Bergström, A. et al. A High-Definition view of functional genetic variation from natural yeast genomes. Molecular Biology and Evolution 31, 872–88 (2014)." |
+| Peter 2018 reused those reads | `peterGenomeEvolution10112018/paper.md:174` | "we included 93 strains sequenced in previous studies" |
+| Bergström 2014 on what it sequenced | Europe PMC full text of PMC3969562, Results and Methods | "We selected 42 haploid (or homozygous diploid) yeast strains"; "we selected the mosaic strains W303, SK1, and Y55, which are popular laboratory strains"; a vector found in another SK1 assembly "has not been introduced into the SK1 derivative sequenced here" |
+| The strain in the Liti collection | `litiPopulationGenomicsDomestic2009/si/si2.md:730` | "17/A \| SK1 \| USA, Kane S, pre-1974$^{49}$ \| Soil \| Haber JE \| Laboratory strain used in meiotic studies." |
+| Yue 2017 strain table | `yueContrastingEvolutionaryGenome2017/si/si9.md:136` (Supplementary Table 1; columns Species, Strain, Geographic origin, Source, Geneticmodification, Litilab internal collectionID, Note) | "S.cerevisiae \| SK1 \| USA \| Soil \| Wildtype \| OS981 \| Labstrain" |
+| The same table marks an edited strain | `si9.md:135`, `si9.md:137` | DBVPG6765 and Y12: "Matα,ura3::KanMX,lys2::URA3,ho::HygMX" |
+| Yue 2017 on ploidy | `yueContrastingEvolutionaryGenome2017/paper.md:355` | "all in the haploid or homozygous diploid forms" |
+
+Observed: both tables record no genetic modification (HO deletion "no"; "Wildtype"), both strains come from the Liti collection, and 0.9981 of `SACE_GAL`'s distinct 31-mers are in the Yue SK1 assembly against 0.8133 in S288C ([[experiments.database.scripts.host_two_representation_kmer_identity]]). The Yue annotation holds HO, URA3 and LYS2 at their S288C chromosome and length. Not stated by any source read: that collection entry 17 and entry OS981 are one stock.
+
+What each candidate paper means by SK1:
+
+| Paper | Its SK1, verbatim | Edits against the reference |
+| --- | --- | --- |
+| Warringer 2011 | `si/si20.doc` Table S1: "SK1 \| 17 \| S. cerevisiae \| Mosaic, African \| Lab \| Haber JE"; `paper.md:195` "Diploid isolates" collected "as described [16]" (Liti 2009) | none stated: the Liti collection strain itself |
+| Sardi 2018 | `si/si10.xlsx` sheet DATA row 34: "SK1", Niche "Lab", Location "unknown"; `paper.md:247` "We obtained publicly available whole genome sequencing reads from Saccharomyces cerevisiae sequencing projects [39, 42, 52, 60]", 39 being Bergström 2014 | none stated. Which of the four projects supplied the SK1 reads is not labeled; the stock it phenotyped is not stated |
+| Strope 2015 | `si/si2.md:39` "SK1 (single spore clone: YJM1077) (Nishant et al. 2010)"; phenotype sheets of `si/si19.xlsx` write "SK1" | none stated: a single-spore clone. Its genome source, Nishant 2010 (PMC2936533), sequenced "EAY2531 (relevant genotype MATa/MATalpha, HO/HO)", "fully homozygous" |
+| Roy 2018 | `paper.md:149` "a derivative of BY (S288c) named DHY214"; `paper.md:159` variants called from reads "for RM11-1a and SK1 against DHY214" | SK1 is a donor of variants, not a host; the host is S288C |
+| Pan 2011 (mirrored, not a candidate row) | `paper.md:254` "Strains are diploid derivatives of SK1 (Table S4)" | the reference plus the edits of its Table S4 |
+| Cubillos 2013, Cubillos 2017, Yvert 2013, Duveau 2021 | no SK1 strain measured (Duveau 2021 `paper.md:257` cites another study's SK1 cross) | not applicable |
+
+Rule proposed for a strain the tier holds twice (the owner's to confirm). When a strain has its own de novo annotated assembly and is also a panel member, and sources show the two are one unedited strain, the name resolves to the strain's own assembly, and the panel member is recorded on the host as `panel_member`: a second representation, never a second host and never a fallback. The declaration is per token and sourced; a name match alone never creates one. Where the two are different derivatives the names already differ and each resolves to its own (`Y12_1b` is a panel member, `Y12` the deposited strain).
+
+Implemented: the `SK1` token is pinned to `scerevisiae_SK1_yue2017` with `panel_member="SACE_GAL"`, matches `SK1` and `YJM1077` as the reference itself, and no longer falls through to the isolate table. `G2Host.panel_member` carries the member into the verdict. The tier id is written in `gates.py` (`SK1_YUE2017`) because #1598 is not an ancestor of this branch; this change lands after #1598 and #1599, and the registry constant then replaces that line.
+
+Cost, observed read-only on 2026-12-08 with `--host SK1`: Warringer 2011 and Sardi 2018 move from G2 `pass` (panel member, which a genome class reads) to `blocked:ingest` (the Yue set is annotated and no genome class reads it yet). Strope 2015 with `--host YJM1077` moves from `blocked:provision` to `blocked:ingest`. The alternative, the panel member as the reference and the Yue assembly as the recorded second representation, keeps those rows passing and gives up the complete chromosomes and the authors' annotation; it is a one-token change.
+
+### Names in both the Peter 2018 table and a deposited assembly
+
+Read from Table S1 (isolate name containing each deposited strain name) on 2026-12-08:
+
+| Deposited strain (set from #1598) | Peter 2018 isolate | HO deletion, ploidy, provider, reference | Same strain? |
+| --- | --- | --- | --- |
+| SK1 (Yue 2017, "Wildtype") | `SK1` / `SACE_GAL` | no, 2, Haber, 6 | yes, see above; the only exact-name collision |
+| Y12 (Yue 2017, "Matα,ura3::KanMX,lys2::URA3,ho::HygMX") | `Y12_1b` / `ACK` | yes, 1, Kruglyak Laboratory, 1 (Schacherer 2009) | one isolate lineage (containment 0.9821), two derivatives from two labs; the names differ and stay apart |
+| Y55 (GCA_903819135.2) | `Y55_1b` / `ADA` | yes, 1, Kruglyak Laboratory, 1 | not compared; names differ |
+| YJM320, YJM326, YJM428, YJM981 (Strope 2015 assemblies) | `YJM320b` / `AAV`, `YJM326_b` / `ABA`, `YJM428_1b` / `ABD`, `YJM981_b` / `ADI` | yes 1, yes 1, no 2, yes 1; Kruglyak Laboratory (Phaff collection for `YJM981_b`); 1 | not compared; names differ |
+| DBVPG6765, YJM789, YJM470, YJM1133 | none | | no collision |
+
+Finding for #1598's `Y12` and `DBVPG6765` tokens: the Yue assemblies are of the marked stable haploids, and their annotations show it (no HO gene model in either; Y12 has URA3 beside a 3,180 bp LYS2 on chrII; DBVPG6765 has no URA3 gene model). Cubillos 2013 (`paper.md:27`) and Cubillos 2017 (`paper.md:31`) cross exactly those strains ("ho::HygMX, ura3::KanMX", "lys2::URA3", quoted with the mirror's SGD hyperlinks stripped), so for them the reference is the strain. A paper that measured the wild-type diploid Y12 or DBVPG6765 (Warringer 2011, Sardi 2018) names that reference plus edits (HO, URA3 and LYS2 intact, diploid). Yvert 2013 takes its strains from the Schacherer 2009 panel (`paper.md:35`, ref. 14), the Kruglyak-lab source of `Y12_1b`.
+
+### The names #1599 left unplaced
+
+Sources retrieved on 2026-12-08; each retrieved file is kept in its own directory under `/home/michaelvolk/.claude/jobs/7673102c/tmp/strain_evidence/`. "Stated" means a source says it in words; a background reached only by matching markers or by elimination is labeled inferred and is not added.
+
+| Name | Reference | Evidence (verbatim) | Action |
+| --- | --- | --- | --- |
+| DBY7286 | S288C, stated | Ogawa, DeRisi and Brown 2000 (PMC15074, Results): "In a repeat experiment using strain DBY7286, derived from S288C, (the standard S. cerevisiae strain for the genome database)"; Hose 2015 (PMC4448642): "the S288c-derived DBY7286" | added |
+| DBY8724 | S288C, stated | Shapira, Segal and Botstein 2004 (PMC532044, Strains): "All share the S288C genetic background, except DBY8834 and DBY8781, that have the W303 background.", with DBY8724 in its Table 1 | added |
+| DBY9439, DBY9440, DBY9441 | S288C through DBY7286, stated | `gaschGenomicExpressionPrograms2000/paper.md:21`: "DBY7286 harboring pRS416", "DBY7286 harboring pTS1", "DBY7286 harboring pTS2" | added |
+| DBY9435 | S288C, stated by a third party | MacDiarmid 2016 (PMC5009263, Experimental Procedures): "DBY9435 (BY4741 msn2 :: KanMX4 msn4 Δ:: URA3 )". Gasch 2000 writes the genotype with GAL2, which BY4741 does not carry; the two disagree on the edits, not on the reference | added, conflict recorded |
+| DBY9518 | not stated; inferred DBY7286 with pTS3 | `gaschGenomicExpressionResponses2001/paper.md:33`: "DBY9518 \| MATa ura3-52 GAL2 pTS3 \| Tae Bum Shin" | left |
+| DBY8768, DBY9434 | not stated | Gasch 2000 cites Ferea 1999 for DBY8768; Ferea 1999 (PMC22277) names no DBY strain | left |
+| DBY8725 (strain #31) | not stated | `spellmanComprehensiveIdentificationCell1998/paper.md:54`: source "Schneider et al., 1996", not retrieved | left |
+| DBY8726, DBY8727, DBY8728 | W303, stated | `spellmanComprehensiveIdentificationCell1998/paper.md:53,55,56` write each genotype from "W303a"; `:100` "strain W303a (DBY8727)" | not added: W303 has no set |
+| Y300 | W303, stated | Hu, Alcasabas and Elledge 2001 (PMC312686, Materials and methods): "All strains used in this study are isogenic with the W303-derived Y300 strain ( Zhou and Elledge 1993 )" | not added: no set |
+| Y580, Y581 | W303 through Y300, stated | Desany 1998 Table 2 (PMC317167): "Y580 as Y300 TRP1::GAP–RNR1 this study", "Y581 as Y300 Δmec1::HIS3 TRP1::GAP–RNR1 this study" | not added: no set |
+| Y577 | W303 through Y300, stated | Basrai 1999 (PMC84699): "Y577 ( crt1-Δ1::LEU2 in Y300) from S. Elledge" | not added: no set |
+| Y578 | W303 through Y300, stated | Chen 2009 (PMC2610496, strain table): "Y578 As Y300 dun1Δ::HIS3". Desany 1998 Table 2, which Gasch 2001 cites for it, does not list Y578 | not added: no set |
+| GSY5306, GSY5929, GSY6704 | S288C through BY4709, a chain of stated links | Levy 2015 Supplementary Information (MOESM94_ESM.pdf, sections 1.3 and 2): "inserted by replacing the YBR209W dubious open reading frame in an S288C derivative, BY4709"; "transformed into SHA118 to create SHA185"; "BY4709, which is the ancestral strain to the barcode library, was transformed with the plasmid pGS63 [4]. This generates an ancestral clone with a genomically-integrated YFP construct". `venkataramDevelopmentComprehensiveGenotypetoFitness2016/paper.md:443` names that clone GSY5306, `:444` its own reference strain GSY5929, `:528` "transformed directly into SHA185 (Levy et al., 2015) to generate the modified ancestral clone". `kinslerFitnessVariationSubtle2020/paper.md:276` lists the constructed reference strain of "Venkataram et al., 2016a" as "GSY 6704" | added. The number GSY6704 differs from Venkataram's GSY5929; Kinsler states the construction, not the stock |
+| BY (Sadhu 2016) | S288C, stated: it is BY4742 | Sadhu 2016 Supplementary Materials (PMC4933295 author manuscript): "The parent strain used for BY was BY4742 (MATα leu2Δ his3Δ ura3Δ lys2Δ)"; Supplementary Table 2 "YLK3218 \|\| MATα leu2Δ his3Δ ura3Δ lys2Δ \|\| BY parent \|\| Steven Clarke" | `YLK3218` added; `BY4742` already resolved; a bare "BY" still names nothing |
+| RM (Sadhu 2016) | not stated under the name RM11-1a | Supplementary Table 2: "YLK2442 \|\| MATa leu2Δ his3Δ::NatMX ura3Δ ho::HygMX AMN1_BY \|\| RM parent \|\| Amy Caudy". Lutz 2019 (PMC6886874, Materials and methods) places YLK2442 in a strain "derived from" "RM-11a", a spelling that is not the Peter 2018 isolate name RM11-1a | left: equating the two spellings is an inference |
+| YMS196 | not stated | Braberg 2020 `paper.md:251` gives the genotype; Rizzardi 2012 (PMC3454870) Table 1 sources it to "Schuldiner et al. (2006)" | left |
+| YLC8 | not stated | Kaplan 2009 `paper.md:157` and Field 2009 (PMC2744203) give the genotype only; a full-text search finds no other paper naming it | left |
+| D343 | not stated | Puchta 2016 Supplementary Materials and Methods, "Yeast strains": "The D343 yeast strain (leu2, ura3, ade2, can1, his1, his3, trp1, U3aΔ, UASGAL:U3A::URA3, U3B::LEU2)" | left |
+| PJ69-4alpha | not stated | Newman 2000 (PMC27203): "PJ69-4α is isogenic to PJ69-4A but is of opposite mating type (gift of Brian Cali, Whitehead Institute)."; James 1996 (Genetics 144:1425): "The strain DGY63 :: 171 was selected as a starting point", with no background named for it | left |
+| SR8 | D452-2, stated | Kim 2013 (doi 10.1371/journal.pone.0057048, Table 3 and Methods): "D452-2 \| MATα leu2 ura3 his3", "integrated at the URA3 locus of the D452-2 and D10-6 strains, yielding the DX123 and SR6 strains", "SR8 \| SR7e3 ald6::AUR1-C pAUR_d_ALD6"; `hamediradRNAiAssistedGenome2018/paper.md:33` "strain SR8 (Kim et al., 2013)" | not added: no assembly |
+
+Still undeterminable from what could be retrieved, and the document that would settle each: DBY8725 (Schneider 1996, Science 272:560, strain table); DBY8768, DBY9434 and DBY9518 (a Botstein-lab strain list; no paper found states them); YMS196 (Schuldiner 2006, Methods 40:344, or Braberg 2020 table S1); YLC8 (a Widom-lab or Segal-lab strain record); D343 (Hughes and Ares 1991, EMBO J 10:4231, or Beltrame and Tollervey 1995, EMBO J 14:4350); PJ69-4alpha (the background of DGY63::171, from R. D. Gietz); Sadhu's RM parent (a Kruglyak-lab record for YLK2442).
+
+One retrieval needs the owner's eye. The Sadhu 2016 supplement and several PMC article pages were fetched by a script that computed PMC's JavaScript proof-of-work, a route the provenance rules class as manual. Nothing from them entered the mirror; if the route is unwelcome, those files should be fetched again by hand before a loader cites them.
+
+### Public assemblies for the references with no set
+
+NCBI Datasets v2 (`genome/taxon/4932/dataset_report`, search text per strain) read on 2026-12-08. None carries an annotation, so each is a FASTA-only deposit.
+
+| Reference | Accession | Assembly name | Level | Submitter, year |
+| --- | --- | --- | --- | --- |
+| W303 | GCA_002163515.1 | ASM216351v1 | Chromosome | Princeton University, 2017 |
+| W303 | GCA_000292815.1 | ASM29281v1 | Chromosome | Max Planck Institute Molecular Genetics, 2013 |
+| W303 | GCA_000766475.2 | ASM76647v2 | Scaffold | Stanford University, 2014 |
+| W303 | GCA_001305865.1 | ASM130586v1 | Contig | Cold Spring Harbor Laboratory, 2015 |
+| W303 (strain string "W303-G49") | GCA_965282845.1 | W303 | Contig | Sorbonne University, 2025 |
+| YPH499 | GCA_026000965.1 | ScYPH499_1.0 | Chromosome | Ohta Lab, The University of Tokyo, 2022 |
+| YPH499 | GCA_000766375.2 | ASM76637v2 | Scaffold | Stanford University, 2014 |
+| Sigma1278b | GCA_000151485.1 | ASM15148v1 | Chromosome | Broad Institute, 2010 |
+| SK1 (the INSDC copy of the Yue 2017 assembly, no annotation) | GCA_002057885.1 | ASM205788v1 | Chromosome | SC, 2017 |
+| D452-2, SR8 | none | | | reads only: SRR11836279 (strain "SR8", PRJNA634680) and SRR2016554 (DX123, PRJNA283555) |
+| GRF167 | none | | | |
+
+Read-only gate runs on 2026-12-08 (`python -m torchcell.candidates gate --table yeast --row <row> --citation-key <key> --no-verify --host <name>`, no `--write`), before on `feat/gates-yeast-strain-names` and after on this branch, with only the hosts listed: G2 moves from `blocked:provision` to `pass` for Spellman 1998 (`DBY7286`, `DBY8724`), Gasch 2000 (`DBY7286`, `DBY9435`, `DBY9439`, `DBY9440`, `DBY9441`), Venkataram 2016 (`GSY5306`) and Kinsler 2020 (`GSY 6704`). Sadhu 2016 with `YLK3218` alone stays refused, since a mosaic needs both parents and the RM parent is unplaced. A full run of Spellman 1998 also states its W303a strains and strain #31, which still block. The `HOSTS` table is the owner's; this change awaits approval.

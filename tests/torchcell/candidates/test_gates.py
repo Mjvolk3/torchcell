@@ -325,6 +325,36 @@ def test_hosts_named_every_bl21_name_is_the_de3_reference_plus_edits(
         ),
         ("S288C reference", "S288C", False),
         ("BY4741 deletion collection", "BY4741", False),
+        # Spellman 1998, paper.md:86 and :82.
+        ("Nine liters of yeast strain DBY7286 were grown in YEP", "DBY7286", True),
+        ("Yeast strain DBY8724 was grown to an OD600 of 0.2", "DBY8724", True),
+        # Gasch 2000, paper.md:109 and Table 1 (paper.md:21).
+        ("Wild-type DBY7286 cells harboring each plasmid", "DBY7286", True),
+        ("DBY9435 MATa msn2::KANMX4 msn4::URA3 GAL2 DeRisi", "DBY9435", True),
+        ("DBY9440 DBY7286 harboring pTS1 Tae Bum Shin", "DBY9440", True),
+        ("DBY9441 DBY7286 harboring pTS2 Tae Bum Shin", "DBY9441", True),
+        # Gasch 2001, paper.md:32.
+        ("DBY9439 | MATa ura3-52 GAL2 pRS416 | Gasch et al., 2000", "DBY9439", True),
+        # Sadhu 2016 Supplementary Table 2: BY4742 under its lab stock number.
+        ("YLK3218 MATα leu2Δ his3Δ ura3Δ lys2Δ BY parent", "YLK3218", False),
+        # Venkataram 2016, paper.md:443 and :444.
+        (
+            "| S. cerevisiae YFP-tagged ancestor strain | Levy et al., 2015 | GSY5306 |",
+            "GSY5306",
+            True,
+        ),
+        (
+            "| S. cerevisiae neutral strain with ApaLI restriction site in | This "
+            "paper | GSY5929 |",
+            "GSY5929",
+            True,
+        ),
+        # Kinsler 2020, paper.md:276, writes the number after a space.
+        (
+            "| S. cerevisiae constructed | Venkataram et al., 2016a | GSY 6704 |  |",
+            "GSY 6704",
+            True,
+        ),
     ],
 )
 def test_hosts_named_a_sourced_yeast_name_is_s288c_plus_edits(
@@ -355,8 +385,25 @@ def test_hosts_named_a_sourced_yeast_name_is_s288c_plus_edits(
         "ATCC 2013880",
         "Y82050 and XY8205",
         # Names with no retrieved statement of their reference stay unplaced.
-        "DBY7286 MATa ura3-52 GAL2",
-        "GSY5306 YFP-tagged ancestor",
+        # Gasch 2000 Table 1 and Gasch 2001 paper.md:33: no source states these.
+        "DBY8768 ura3-52/ura3-52 GAL2/GAL2 Ferea et al., 1999",
+        "DBY9434 MATa ura3-52 yap1:KANMX4 GAL2 This study",
+        "DBY9518 | MATa ura3-52 GAL2 pTS3 | Tae Bum Shin",
+        # Spellman 1998, paper.md:96 and :90: strain 31 has no stated background,
+        # and the W303a strains have a reference with no assembly set.
+        "For the Cln3 experiment strain 31 (DBY8725) was grown",
+        "The cdc15-2 (DBY8728) strain was grown",
+        # Boer 2010's DBY7284 is not DBY7286.
+        "the uracil auxotroph DBY7284 (MATa ura3-52)",
+        "DBY72860",
+        "XDBY7286",
+        # Sadhu 2016 Supplementary Table 2: the RM parent's reference is stated
+        # only under another spelling, by a third party.
+        "YLK2442 MATa leu2Δ his3Δ::NatMX ura3Δ ho::HygMX AMN1_BY RM parent",
+        "YLK32180",
+        # Aggeli 2021 names other GSY stocks; only three numbers are sourced here.
+        "GSY5096/ SHA118 MATα ura3Δ ybr209w:: GalCre-natMX",
+        "GSY53060 and XGSY5306",
         "the YMS196 background",
         "strain YLC8",
         "the D343 yeast strain",
@@ -382,6 +429,20 @@ def test_hosts_named_yeast_names_that_match_no_token(text: str) -> None:
         ("FY4", "FY4", True),
         ("FY5", "FY5", True),
         ("Y8205", "Y8205", True),
+        ("DBY7286", "DBY7286", True),
+        ("DBY8724", "DBY8724", True),
+        ("DBY9435", "DBY9435", True),
+        ("DBY9439", "DBY9439", True),
+        ("DBY9440", "DBY9440", True),
+        ("DBY9441", "DBY9441", True),
+        ("YLK3218", "YLK3218", False),
+        ("GSY5306", "GSY5306", True),
+        ("GSY5929", "GSY5929", True),
+        ("GSY 6704", "GSY 6704", True),
+        ("GSY6704", "GSY6704", True),
+        # Sadhu 2016 Supplementary Materials: "The parent strain used for BY was
+        # BY4742".
+        ("BY4742", "BY4742", False),
     ],
 )
 def test_g2_a_stated_sourced_yeast_name_resolves_to_s288c(
@@ -408,8 +469,13 @@ def test_g2_a_stated_sourced_yeast_name_resolves_to_s288c(
     [
         "FY derivative",
         "FYI",
-        "DBY7286",
-        "GSY5306",
+        "DBY8768",
+        "DBY9434",
+        "DBY9518",
+        "DBY8725",
+        "DBY8728",
+        "YLK2442",
+        "GSY5096",
         "YMS196",
         "YLC8",
         "D343",
@@ -677,16 +743,16 @@ def test_g2_a_stated_host_the_gate_cannot_place_blocks_and_is_named(tier: Path) 
         row,
         str(tier),
         source_kind="primary",
-        stated_hosts=("YPS128", "YJM975_1b", "DBY7286"),
+        stated_hosts=("YPS128", "YJM975_1b", "DBY8725"),
         isolates=ISOLATES,
     )
     assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "provision")
     assert [(h.name, h.assembly_set) for h in run.record.hosts] == [
         ("YPS128", PETER2018_1011),
         ("YJM975_1b", None),
-        ("DBY7286", None),
+        ("DBY8725", None),
     ]
-    assert "DBY7286 has no assembly set" in run.result.reason
+    assert "DBY8725 has no assembly set" in run.result.reason
 
 
 LAB_ISOLATES = {
@@ -702,32 +768,36 @@ def test_g2_an_isolate_name_wins_over_a_token_without_an_assembly_set(
     tier: Path,
 ) -> None:
     """Causton 2001 states W303, a token with no set of its own and an exact Peter
-    2018 isolate name: the isolate's assembly is the material. Sigma1278b is no
-    isolate name and still blocks; YS2 has no public genome and still refuses,
-    whatever the isolate table holds.
+    2018 isolate name: the isolate's assembly is the material, in whatever case the
+    name is stated. Sigma1278b is no isolate name and still blocks; YS2 has no
+    public genome and still refuses, whatever the isolate table holds.
     """
     row = yeast_row(why="a lab strain", seq_basis="reference-only")
     run = gates.evaluate_g2(
         row,
         str(tier),
         source_kind="primary",
-        stated_hosts=("W303", "sk1", "Sigma1278b"),
+        stated_hosts=("W303", "Sigma1278b"),
         isolates=LAB_ISOLATES,
     )
     assert [
         (h.name, h.assembly_set, h.member, h.isolate_name) for h in run.record.hosts
-    ] == [
-        ("W303", PETER2018_1011, "SACE_GAV", None),
-        ("sk1", PETER2018_1011, "SACE_GAL", "SK1"),
-        ("Sigma1278b", None, None, None),
-    ]
+    ] == [("W303", PETER2018_1011, "SACE_GAV", None), ("Sigma1278b", None, None, None)]
     assert run.result.reason == (
         "assembly_set: W303 -> peter2018_1011_assemblies member SACE_GAV (matched by "
-        "isolate name) resolves and reads; sk1 -> peter2018_1011_assemblies member "
-        "SACE_GAL (matched by isolate name SK1, ignoring case and punctuation) "
-        "resolves and reads; Sigma1278b has no assembly set (genomes-tier deposit PR "
-        "first)"
+        "isolate name) resolves and reads; Sigma1278b has no assembly set "
+        "(genomes-tier deposit PR first)"
     )
+    lower = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("w303",),
+        isolates=LAB_ISOLATES,
+    )
+    assert [(h.name, h.member, h.isolate_name) for h in lower.record.hosts] == [
+        ("w303", "SACE_GAV", "W303")
+    ]
     refused = gates.evaluate_g2(
         row,
         str(tier),
@@ -736,6 +806,156 @@ def test_g2_an_isolate_name_wins_over_a_token_without_an_assembly_set(
         isolates=LAB_ISOLATES,
     )
     assert refused.record.outcome == "absent_no_public_genome"
+
+
+@pytest.fixture
+def tier_with_sk1(tier: Path) -> Path:
+    """The tier after #1598's deposit: it also holds the Yue 2017 SK1 assembly."""
+    write_assembly_set(tier, gates.SCEREVISIAE_SK1_YUE2017)
+    return tier
+
+
+@pytest.mark.parametrize(
+    ("stated", "written"),
+    [
+        # Warringer 2011 Table S1, Sardi 2018 S1 Table and Strope 2015 Table S19 all
+        # write the bare name.
+        ("SK1", "SK1"),
+        ("sk1", "sk1"),
+        # Strope 2015, si2.md:39: "SK1 (single spore clone: YJM1077)".
+        ("YJM1077", "YJM1077"),
+    ],
+)
+def test_g2_sk1_resolves_to_its_own_assembly_not_to_the_panel_member(
+    tier_with_sk1: Path, stated: str, written: str
+) -> None:
+    """SK1 is one strain the tier holds twice: the name resolves to the strain's own
+    Yue 2017 assembly whatever the isolate table holds, and the Peter 2018 member
+    SACE_GAL is recorded as a second representation, never as the set resolved to.
+    The set is annotated and no genome class reads it, so the row waits on ingest.
+    """
+    row = yeast_row(why="a lab strain", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier_with_sk1),
+        source_kind="primary",
+        stated_hosts=(stated,),
+        isolates=LAB_ISOLATES,
+    )
+    assert [
+        (
+            h.name,
+            h.assembly_set,
+            h.member,
+            h.panel_member,
+            h.written_as,
+            h.edits_on_reference,
+            h.annotated,
+            h.readable,
+        )
+        for h in run.record.hosts
+    ] == [
+        (
+            "SK1",
+            "scerevisiae_SK1_yue2017",
+            None,
+            "SACE_GAL",
+            written,
+            False,
+            True,
+            False,
+        )
+    ]
+    assert (run.result.outcome, run.result.blocked_kind, run.record.outcome) == (
+        "blocked",
+        "ingest",
+        "resolvable_not_ingestible",
+    )
+    assert run.result.reason == (
+        "assembly_set: SK1 -> scerevisiae_SK1_yue2017 resolves but no genome class "
+        "reads it; the same strain is also Peter 2018 member SACE_GAL, a second "
+        "representation and not a second host"
+    )
+
+
+def test_g2_sk1_in_a_rows_text_resolves_the_same_way_without_the_isolate_table(
+    tier_with_sk1: Path,
+) -> None:
+    """Pan 2011, paper.md:254, writes "Strains are diploid derivatives of SK1": the
+    row's own text resolves to the same set, with no isolate table loaded, so the
+    answer does not depend on which path named the host.
+    """
+    row = yeast_row(
+        why="Strains are diploid derivatives of SK1 (Table S4)",
+        seq_basis="reference-only",
+    )
+    assert gates.hosts_named(row) == ("SK1",)
+    run = gates.evaluate_g2(row, str(tier_with_sk1), source_kind="primary")
+    assert [
+        (h.assembly_set, h.panel_member, h.written_as) for h in run.record.hosts
+    ] == [("scerevisiae_SK1_yue2017", "SACE_GAL", "SK1")]
+
+
+def test_g2_sk1_blocks_for_provisioning_where_the_deposit_is_absent(tier: Path) -> None:
+    """On a tier without #1598's deposit the name does not fall back to the panel
+    member: the set is named and reported missing.
+    """
+    row = yeast_row(why="a lab strain", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("SK1",),
+        isolates=LAB_ISOLATES,
+    )
+    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "provision")
+    assert run.result.reason == (
+        "assembly_set: SK1 -> scerevisiae_SK1_yue2017 is not in the tier"
+    )
+    assert [h.member for h in run.record.hosts] == [None]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "SK10 and SK11 isolates",
+        "the MSK1 kinase",
+        "YJM10770",
+        "YJM1078, a clinical isolate",
+        "Rhodotorula mucilaginosa SK2 and SK3",
+    ],
+)
+def test_sk1_look_alikes_name_no_host(text: str) -> None:
+    assert gates.hosts_named(yeast_row(why=text, seq_basis="reference-only")) == ()
+
+
+def test_g2_a_panel_isolate_named_with_a_suffix_is_not_the_deposited_strain(
+    tier_with_sk1: Path,
+) -> None:
+    """Peter 2018 lists ``Y12_1b`` (ACK), a different derivative from the ``Y12``
+    Yue 2017 assembled: the suffixed name stays its own panel member and never
+    reaches a strain token, and no token invents a panel member for it.
+    """
+    row = yeast_row(why="a panel of isolates", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier_with_sk1),
+        source_kind="primary",
+        stated_hosts=("Y12_1b",),
+        isolates={**LAB_ISOLATES, "Y12_1b": "ACK"},
+    )
+    assert [
+        (h.name, h.assembly_set, h.member, h.panel_member) for h in run.record.hosts
+    ] == [("Y12_1b", PETER2018_1011, "ACK", None)]
+
+
+def test_only_sk1_declares_a_panel_member() -> None:
+    """The second representation is a sourced, per-token statement, never derived
+    from a name match: SK1 is the one token that declares it.
+    """
+    assert {h.name: h.panel_member for h in gates.HOSTS if h.panel_member} == {
+        "SK1": "SACE_GAL"
+    }
 
 
 def test_g2_a_token_the_row_names_also_resolves_to_its_isolate(tier: Path) -> None:

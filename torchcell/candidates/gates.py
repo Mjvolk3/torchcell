@@ -395,9 +395,8 @@ def evaluate_g1(row: CandidateRow, finding: SourceKindFinding | None) -> G1Run:
     )
 
 
-# --------------------------------------------------------------------------- #
-# G2: sequence route
-# --------------------------------------------------------------------------- #
+
+
 class HostToken(_Frozen):
     """A host strain name as candidate rows write it, and its assembly set if deposited."""
 
@@ -416,6 +415,14 @@ class HostToken(_Frozen):
         "strain. None means every name the pattern matches is the reference itself, "
         "spelled differently (BY4716 and S288C). When set, any other name the pattern "
         "matches is that reference plus edits the loader states.",
+    )
+    panel_member: str | None = Field(
+        default=None,
+        description="the Peter 2018 standardized name of this same strain's member of "
+        "the 1,011 panel, set only when sources show the token's own assembly and "
+        "that member are one strain sequenced twice. The token's set is the "
+        "reference a host resolves to; the member is recorded on the host as a "
+        "second representation and is never resolved to.",
     )
 
 
@@ -517,15 +524,56 @@ HOSTS: Final[tuple[HostToken, ...]] = (
     #     met15Δ0 ura3Δ0 can1Δ::STE2pr-spHIS5 lyp1Δ::STE3pr-LEU2 Tong and Boone, 2007".
     #     A third party's statement of the Boone-lab strain Sharon 2012 used
     #     (paper.md:315); Tong and Boone 2007 itself was not retrieved.
+    #   DBY7286 (Spellman 1998 paper.md:51, Gasch 2000 paper.md:21): Ogawa, DeRisi
+    #     and Brown 2000 (Mol Biol Cell 11:4309, PMC15074, Results) "In a repeat
+    #     experiment using strain DBY7286, derived from S288C, (the standard S.
+    #     cerevisiae strain for the genome database)"; Hose 2015 (eLife 4:e05462,
+    #     PMC4448642) "the S288c-derived DBY7286".
+    #   DBY8724 (Spellman 1998 paper.md:52): Shapira, Segal and Botstein 2004 (Mol
+    #     Biol Cell 15:5659, PMC532044, Strains) "S. cerevisiae strains used in this
+    #     study are listed in Table 1. All share the S288C genetic background, except
+    #     DBY8834 and DBY8781, that have the W303 background.", Table 1 listing
+    #     "DBY8724 MATa ura3Δ(EcoRV-StuI) bar1::URA3 Spellman et al. ( 1998 )".
+    #   DBY9439, DBY9440, DBY9441: Gasch 2000 Table 1 (paper.md:21) "DBY7286
+    #     harboring pRS416", "DBY7286 harboring pTS1", "DBY7286 harboring pTS2".
+    #   DBY9435: MacDiarmid 2016 (J Biol Chem 291:18880, PMC5009263, Experimental
+    #     Procedures) "DBY9435 (BY4741 msn2 :: KanMX4 msn4 Δ:: URA3 )". A third
+    #     party's statement, and Gasch 2000 writes the genotype with GAL2, which
+    #     BY4741 does not carry: the two disagree on the edits, not on the reference.
+    #   YLK3218: Sadhu 2016 Supplementary Materials, the owner's deposit of 2026-12-08
+    #     (sadhuCRISPRdirectedMitoticRecombination2016a/si/si1.md:27 and :242) "The
+    #     parent strain used for BY was BY4742 (MATα leu2Δ his3Δ ura3Δ lys2Δ)" and
+    #     "| YLK3218 | MATα leu2Δ his3Δ ura3Δ lys2Δ | BY parent | Steven Clarke |";
+    #     Boocock 2025
+    #     (paper.md:344) "(YLK3218, BY4742; MATα leu2Δ his3Δ ura3Δ lys2Δ)". It is
+    #     BY4742 under a lab stock number, so it is the reference the way BY4742 is.
+    #   GSY5306, GSY5929, GSY6704: a chain of stated links ending in Levy 2015
+    #     Supplementary Information (the Nature file MOESM94_ESM.pdf, sections 1.3
+    #     and 2): "The barcode “landing pad” was inserted by replacing
+    #     the YBR209W dubious open reading frame in an S288C derivative, BY4709",
+    #     "to create the SHA118 strain", "transformed into SHA118 to create SHA185",
+    #     and "BY4709, which is the ancestral strain to the barcode library, was
+    #     transformed with the plasmid pGS63 [4]. This generates an ancestral clone
+    #     with a genomically-integrated YFP construct". Venkataram 2016 names that
+    #     clone (paper.md:443 "S. cerevisiae YFP-tagged ancestor strain | Levy et
+    #     al., 2015 | GSY5306") and builds its own reference strain GSY5929
+    #     (paper.md:444) by a ligation "transformed directly into SHA185 (Levy et
+    #     al., 2015) to generate the modified ancestral clone" (paper.md:528).
+    #     Kinsler 2020's key resources table (paper.md:276, a cell wrapped onto
+    #     :277) lists "S. cerevisiae constructed" "reference strain" with source
+    #     "Venkataram et al., 2016a" and identifier "GSY 6704". That number differs
+    #     from Venkataram's GSY5929; Kinsler states the construction, not the stock.
     HostToken(
         name="S288C",
         organism="S. cerevisiae",
         pattern=(
             r"\bS288C\b|\bBY47\d\d\b|\bBY4716\b|\bATCC[ ]?201388\b"
             r"|\bFY[45]\b|^FY$|\bY8205\b"
+            r"|\bDBY(?:7286|8724|9435|9439|9440|9441)\b|\bYLK3218\b"
+            r"|\bGSY[ ]?(?:5306|5929|6704)\b"
         ),
         assembly_set=SGD_S288C_R64,
-        reference_spellings=r"S288C|BY47\d\d|BY4716|ATCC[ ]?201388",
+        reference_spellings=r"S288C|BY47\d\d|BY4716|ATCC[ ]?201388|YLK3218",
     ),
     HostToken(
         name="Peter 2018 isolates",
@@ -567,13 +615,44 @@ HOSTS: Final[tuple[HostToken, ...]] = (
         pattern=r"\b322134S\b",
         assembly_set=HALE2024_3S_VARIANTS,
     ),
-    # SK1 names two things the tier holds: the Peter 2018 isolate SACE_GAL (which a
-    # stated "SK1" resolves to through the isolate table) and the Yue 2017 PacBio
-    # assembly deposited 2026-12-08 (registry.SCEREVISIAE_SK1_YUE2017). Which one a
-    # row's "SK1" means is the owner's open decision, so this token stays without a
-    # set and nothing here points at the Yue deposit.
+    # SK1 is one strain the tier holds twice, and its own assembly is the reference.
+    # Rule (proposed 2026-12-08, the owner's to confirm): when a strain has a de novo
+    # annotated assembly of its own AND is a member of the 1,011 panel, and sources
+    # show both are the same unedited strain, the name resolves to the strain's own
+    # assembly; the panel member (short reads assembled, and variants called against
+    # S288C) is recorded as ``G2Host.panel_member``, a second representation and
+    # never a second host. Where the two are different derivatives the names differ
+    # (Peter 2018 ``Y12_1b`` is not ``Y12``) and each resolves to its own.
+    #   Peter 2018 Table S1 (41586_2018_30_MOESM3_ESM.xls, sheet "Table S1", row 817):
+    #     "SK1 | SACE_GAL | Lab strain | Lab strain | USA | no [HO deletion] | ... |
+    #     2 [Ploidy] | euploid | homozygous | ... | Rosenstiel Basic Medical Sciences
+    #     Research Center (James E Haber) | 6", reference 6 being Bergstrom 2014, whose
+    #     reads Peter 2018 reused (peterGenomeEvolution10112018/paper.md:174 "we
+    #     included 93 strains sequenced in previous studies").
+    #   Yue 2017 Supplementary Table 1 (si/si9.md:136): "S.cerevisiae | SK1 | USA |
+    #     Soil | Wildtype | OS981 | Labstrain". The DBVPG6765 and Y12 rows beside it
+    #     read "Matα,ura3::KanMX,lys2::URA3,ho::HygMX", so "Wildtype" is a statement.
+    #   Both come from the Liti collection, where Liti 2009 (si/si2.md:730) lists
+    #     "17/A | SK1 | USA, Kane S, pre-1974$^{49}$ | Soil | Haber JE | Laboratory
+    #     strain used in meiotic studies." That the two stocks (17 and OS981) are one vial
+    #     is not stated by any source read.
+    #   Measured (experiments/database/scripts/host_two_representation_kmer_identity.py):
+    #     0.9981 of SACE_GAL's distinct 31-mers are in the Yue SK1 assembly, against
+    #     0.8133 in S288C R64-4-1, 0.8307 in Yue Y12 and 0.7982 in Yue DBVPG6765.
+    # No edit separates the SK1 of Warringer 2011 (si/si20.doc Table S1: "SK1 | 17 |
+    # S. cerevisiae | Mosaic, African | Lab | Haber JE", "Diploid isolates"), of Sardi
+    # 2018 (si/si10.xlsx DATA row 34: "SK1 | Lab | unknown") or of Strope 2015
+    # (si/si2.md:39 "SK1 (single spore clone: YJM1077) (Nishant et al. 2010)") from
+    # this reference: each source records an unmodified homothallic diploid, so
+    # YJM1077 is an alias. A marked SK1 derivative (ho::LYS2, ho::hisG, an NKY or EAY
+    # strain) is this reference plus the edits its loader states.
     HostToken(
-        name="SK1", organism="S. cerevisiae", pattern=r"\bSK1\b", assembly_set=None
+        name="SK1",
+        organism="S. cerevisiae",
+        pattern=r"\bSK1\b|\bYJM1077\b",
+        assembly_set=SCEREVISIAE_SK1_YUE2017,
+        reference_spellings=r"SK1|YJM1077",
+        panel_member="SACE_GAL",
     ),
     # Hosts with a public ANNOTATED assembly, deposited 2026-12-08 by
     # scripts/provision_yeast_genomes.py. One strain, one set: `\b` keeps a Peter 2018
@@ -878,6 +957,7 @@ def probe_host(name: str, data_root: str, *, verify: bool = True) -> G2Host:
         resolvable=True,
         readable=token.assembly_set in READABLE_ASSEMBLY_SETS,
         annotated=token.assembly_set in ANNOTATED_ASSEMBLY_SETS,
+        panel_member=token.panel_member,
     )
 
 
@@ -921,10 +1001,12 @@ def _probe_token(
 ) -> G2Host:
     """A host token's resolution, unless the name is a Peter 2018 isolate it shadows.
 
-    A token with no assembly set and a public genome (``W303``, ``SK1``) only says
-    the tier holds no set of its own; when the name is also an isolate name of
-    Peter 2018 Table S1, the isolate's assembly is the material (Causton 2001 states
-    W303). A token whose strain has no public genome still refuses.
+    A token with no assembly set and a public genome (``W303``) only says the tier
+    holds no set of its own; when the name is also an isolate name of Peter 2018
+    Table S1, the isolate's assembly is the material (Causton 2001 states W303). A
+    token whose strain has no public genome still refuses. A token WITH a set
+    (``SK1``) resolves to that set whatever the isolate table holds: one name, one
+    reference, and the panel member it declares is only recorded.
     """
     if (
         token.assembly_set is None
@@ -1078,6 +1160,11 @@ def _g2_with_stated_hosts(
 def _host_phrase(host: G2Host) -> str:
     """How one host resolved, plus the written name when it is not the reference."""
     phrase = _resolution_phrase(host)
+    if host.panel_member is not None and host.resolvable:
+        phrase = (
+            f"{phrase}; the same strain is also Peter 2018 member "
+            f"{host.panel_member}, a second representation and not a second host"
+        )
     if not host.edits_on_reference:
         return phrase
     return (

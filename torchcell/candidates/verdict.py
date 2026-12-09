@@ -404,6 +404,13 @@ class G2Host(_Frozen):
         "the material is that reference plus edits the loader states as "
         "StrainBackground alleles; None in a verdict written before the gate asked",
     )
+    panel_member: str | None = Field(
+        default=None,
+        description="the Peter 2018 standardized name of the same strain's member of "
+        "the 1,011 panel, when the host resolved to its own assembly and the panel "
+        "holds a second representation of it; recorded for cross-checks, never the "
+        "set the host resolved to",
+    )
 
     @model_validator(mode="after")
     def _readable_implies_resolvable(self) -> G2Host:

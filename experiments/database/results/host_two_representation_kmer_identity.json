@@ -1,0 +1,192 @@
+{
+  "k": 31,
+  "statistic": "containment = shared distinct canonical k-mers / the query's distinct canonical k-mers",
+  "queries": {
+    "ACK": {
+      "tarball_member": "GENOMES_ASSEMBLED/ACK_7.re.fa",
+      "sha256": "a801f9187314e24aefbd8d432a7a08ede3b7de19205b47e6fe4d65681ba3991c",
+      "sequences": 2299,
+      "bases": 11911521,
+      "distinct_canonical_kmers": 11490348
+    },
+    "SACE_GAL": {
+      "tarball_member": "GENOMES_ASSEMBLED/GAL.re.fa",
+      "sha256": "7799fea3e0d1219a4942eb8743b8d495d440ad86bb278694a9174ef5cc4f24ef",
+      "sequences": 2099,
+      "bases": 11906489,
+      "distinct_canonical_kmers": 11548596
+    }
+  },
+  "targets": {
+    "SK1_yue2017": {
+      "assembly_set": "scerevisiae_SK1_yue2017",
+      "files": [
+        "SK1.genome.fa.gz",
+        "SK1.mt.genome.fa.gz"
+      ],
+      "sequences": 17,
+      "bases": 12147923,
+      "distinct_canonical_kmers": 11571406
+    },
+    "Y12_yue2017": {
+      "assembly_set": "scerevisiae_Y12_yue2017",
+      "files": [
+        "Y12.genome.fa.gz",
+        "Y12.mt.genome.fa.gz"
+      ],
+      "sequences": 17,
+      "bases": 11964015,
+      "distinct_canonical_kmers": 11488200
+    },
+    "DBVPG6765_yue2017": {
+      "assembly_set": "scerevisiae_DBVPG6765_yue2017",
+      "files": [
+        "DBVPG6765.genome.fa.gz",
+        "DBVPG6765.mt.genome.fa.gz"
+      ],
+      "sequences": 17,
+      "bases": 11894910,
+      "distinct_canonical_kmers": 11533194
+    },
+    "S288C_R64-4-1": {
+      "assembly_set": "sgd_S288C_R64-4-1_20230830",
+      "files": [
+        "S288C_reference_sequence_R64-4-1_20230830.fsa"
+      ],
+      "sequences": 17,
+      "bases": 12157105,
+      "distinct_canonical_kmers": 11564096
+    }
+  },
+  "results": [
+    {
+      "query": "ACK",
+      "target": "SK1_yue2017",
+      "query_kmers": 11490348,
+      "shared_kmers": 9598824,
+      "containment": 0.8353814871403372
+    },
+    {
+      "query": "ACK",
+      "target": "Y12_yue2017",
+      "query_kmers": 11490348,
+      "shared_kmers": 11284551,
+      "containment": 0.9820895763992527
+    },
+    {
+      "query": "ACK",
+      "target": "DBVPG6765_yue2017",
+      "query_kmers": 11490348,
+      "shared_kmers": 9080876,
+      "containment": 0.7903046974730443
+    },
+    {
+      "query": "ACK",
+      "target": "S288C_R64-4-1",
+      "query_kmers": 11490348,
+      "shared_kmers": 9624683,
+      "containment": 0.8376319846883663
+    },
+    {
+      "query": "SACE_GAL",
+      "target": "SK1_yue2017",
+      "query_kmers": 11548596,
+      "shared_kmers": 11526709,
+      "containment": 0.9981047912664016
+    },
+    {
+      "query": "SACE_GAL",
+      "target": "Y12_yue2017",
+      "query_kmers": 11548596,
+      "shared_kmers": 9593579,
+      "containment": 0.8307138807176214
+    },
+    {
+      "query": "SACE_GAL",
+      "target": "DBVPG6765_yue2017",
+      "query_kmers": 11548596,
+      "shared_kmers": 9217739,
+      "containment": 0.7981696649532116
+    },
+    {
+      "query": "SACE_GAL",
+      "target": "S288C_R64-4-1",
+      "query_kmers": 11548596,
+      "shared_kmers": 9393007,
+      "containment": 0.813346228407332
+    }
+  ],
+  "marker_loci": {
+    "YDL227C": "HO",
+    "YEL021W": "URA3",
+    "YBR115C": "LYS2"
+  },
+  "marker_gene_models": {
+    "SK1_yue2017": [
+      {
+        "systematic_name": "YBR115C",
+        "gene": "LYS2",
+        "id": "SK1_02G02140",
+        "chromosome": "chrII",
+        "start": 477750,
+        "end": 481928,
+        "strand": "-",
+        "length": 4179
+      },
+      {
+        "systematic_name": "YDL227C",
+        "gene": "HO",
+        "id": "SK1_04G00200",
+        "chromosome": "chrIV",
+        "start": 59534,
+        "end": 61294,
+        "strand": "-",
+        "length": 1761
+      },
+      {
+        "systematic_name": "YEL021W",
+        "gene": "URA3",
+        "id": "SK1_05G00500",
+        "chromosome": "chrV",
+        "start": 134889,
+        "end": 135692,
+        "strand": "+",
+        "length": 804
+      }
+    ],
+    "Y12_yue2017": [
+      {
+        "systematic_name": "YBR115C",
+        "gene": "LYS2",
+        "id": "Y12_02G02080",
+        "chromosome": "chrII",
+        "start": 445782,
+        "end": 448961,
+        "strand": "-",
+        "length": 3180
+      },
+      {
+        "systematic_name": "YEL021W",
+        "gene": "URA3",
+        "id": "Y12_02G02090",
+        "chromosome": "chrII",
+        "start": 449068,
+        "end": 449871,
+        "strand": "-",
+        "length": 804
+      }
+    ],
+    "DBVPG6765_yue2017": [
+      {
+        "systematic_name": "YBR115C",
+        "gene": "LYS2",
+        "id": "DBVPG6765_02G02060",
+        "chromosome": "chrII",
+        "start": 452010,
+        "end": 456100,
+        "strand": "-",
+        "length": 4091
+      }
+    ]
+  }
+}

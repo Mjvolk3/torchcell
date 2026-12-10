@@ -213,6 +213,40 @@ def main() -> None:
         m(f"nCls{stem}", f"{f5['n_per_class'][cls]}")
     m("nClasses", f"{len(CLASS_STEM)}")
 
+    # genome census (09_genome_census.py)
+    cen = json.load(open(osp.join(RES, "genome_census.json")))
+    cnode = {n["node"]: n for n in cen["nodes"]}
+    cord = pd.read_csv(osp.join(RES, "genome_census_orders.csv")).set_index("order")
+    m("cenDate", cen["retrieved_at"][:10])
+    m("cenAsmTotal", f"{cen['n_assemblies']:,}")
+    for stem, node in (
+        ("Scer", "S. cerevisiae"),
+        ("Genus", "Saccharomyces"),
+        ("Fam", "Saccharomycetaceae"),
+        ("Lo", "Saccharomycetes + Pichiomycetes"),
+        ("Hi", "Saccharomycotina"),
+    ):
+        n = cnode[node]
+        m(f"cen{stem}Asm", f"{n['assemblies']:,}")
+        m(f"cen{stem}AsmGff", f"{n['assemblies_annotated']:,}")
+        m(f"cen{stem}AsmChrGff", f"{n['assemblies_chromosome_annotated']:,}")
+        m(f"cen{stem}Spp", f"{n['species']:,}")
+        m(f"cen{stem}Gff", f"{n['species_annotated']:,}")
+        m(f"cen{stem}Chr", f"{n['species_chromosome']:,}")
+        m(f"cen{stem}ChrGff", f"{n['species_chromosome_annotated']:,}")
+    pk = cen["pkudriavzevii"]
+    m("cenPkAsm", f"{pk['assemblies']}")
+    m("cenPkAsmGff", f"{pk['assemblies_annotated']}")
+    m("cenPkAsmChrGff", f"{pk['assemblies_chromosome_annotated']}")
+    m("cenPichSpp", f"{int(cord.loc['Pichiales', 'species'])}")
+    m("cenPichGff", f"{int(cord.loc['Pichiales', 'species_annotated'])}")
+    m("cenPichChrGff", f"{int(cord.loc['Pichiales', 'species_chromosome_annotated'])}")
+    m("shorkieN", f"{cen['shorkie']['n_saccharomycetales_genomes']}")
+    m("shorkieFungi", f"{cen['shorkie']['n_fungal_genomes']:,}")
+    m("shorkieStrains", f"{cen['shorkie']['n_scerevisiae_strains']}")
+    m("shorkieMinContig", f"{cen['shorkie']['min_contig_bp']:,}")
+    m("shorkieRelease", f"{cen['shorkie']['ensembl_fungi_release']}")
+
     os.makedirs(osp.join(DOC, "tables"), exist_ok=True)
     with open(osp.join(DOC, "numbers.tex"), "w") as fh:
         fh.write(HEADER)
@@ -315,7 +349,7 @@ def main() -> None:
     with open(osp.join(DOC, "tables", "headline.tex"), "w") as fh:
         fh.write(HEADER)
         fh.write(
-            "\\begin{table}[H]\\centering\\footnotesize\n"
+            "\\begin{table*}[t]\\centering\\footnotesize\n"
             "\\caption[]{Headline numbers. Script column: the numbered script under "
             "\\texttt{experiments/044-organism-similarity/scripts/} that computed the "
             "value; every value is read from \\texttt{results/headline\\_numbers.json} "
@@ -325,12 +359,12 @@ def main() -> None:
         )
         for q, v, s in rows:
             fh.write(f"{q} & {v} & {s} \\\\\n")
-        fh.write("\\bottomrule\n\\end{tabular}\n\\end{table}\n")
+        fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
     # organism table
     with open(osp.join(DOC, "tables", "organisms.tex"), "w") as fh:
         fh.write(HEADER)
         fh.write(
-            "\\begin{table}[H]\\centering\\footnotesize\n"
+            "\\begin{table*}[t]\\centering\\footnotesize\n"
             f"\\caption[]{{The {len(org)} organisms, {n_prot} with a proteome. Source: "
             "\\emph{tier} is a torchcell genomes tier set, \\emph{NCBI} an assembly "
             "fetched with \\texttt{datasets}; \\emph{Per gene} is the protein count after "
@@ -356,10 +390,45 @@ def main() -> None:
             fh.write(
                 f"{org_name(o['display'])} & {src} & {acc} & {strain} & {n} \\\\\n"
             )
-        fh.write("\\bottomrule\n\\end{tabular}\n\\end{table}\n")
+        fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
     print(
         f"wrote {len(macros)} macros, {len(rows)} headline rows, {len(org)} organisms"
     )
+
+    # genome census table
+    with open(osp.join(DOC, "tables", "census.tex"), "w") as fh:
+        fh.write(HEADER)
+        fh.write(
+            "\\begin{table*}[t]\\centering\\footnotesize\n"
+            "\\caption[]{Public genomes at each node of the NCBI lineage from "
+            "\\org{S. cerevisiae} to its common ancestor with \\org{P. kudriavzevii}. "
+            f"Rows are cumulative. NCBI Datasets, {macros['cenDate']}, "
+            f"{macros['cenAsmTotal']} assemblies after joining each GenBank assembly "
+            "with its RefSeq copy. \\emph{GFF}: NCBI holds a gene annotation for the "
+            "assembly, so \\emph{+ GFF} is FASTA with GFF. \\emph{Chr.}: assembly "
+            "level Chromosome or Complete Genome. The NCBI common ancestor is the subphylum; the two-class row is a "
+            "lower bound for the true common-ancestor clade "
+            "(\\texttt{09\\_genome\\_census.py}; "
+            "\\texttt{results/genome\\_census\\_nodes.csv}).}\n"
+            "\\label{tab:census}\n"
+            "\\begin{tabular}{@{}l l r r r r r r r@{}}\n\\toprule\n"
+            " & & \\multicolumn{3}{c}{Assemblies} & \\multicolumn{4}{c}{Species} \\\\\n"
+            "\\cmidrule(lr){3-5}\\cmidrule(l){6-9}\n"
+            "Node & Rank & FASTA & + GFF & Chr.\\ + GFF & FASTA & "
+            "+ GFF & Chr. & Chr.\\ + GFF \\\\\n\\midrule\n"
+        )
+        for n in cen["nodes"]:
+            name = n["node"]
+            if n["rank"] in ("species", "genus"):
+                name = rf"\org{{{name}}}"
+            fh.write(
+                f"{name} & {n['rank']} & {n['assemblies']:,} & "
+                f"{n['assemblies_annotated']:,} & "
+                f"{n['assemblies_chromosome_annotated']:,} & {n['species']:,} & "
+                f"{n['species_annotated']:,} & {n['species_chromosome']:,} & "
+                f"{n['species_chromosome_annotated']:,} \\\\\n"
+            )
+        fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,27 @@
+%% notes-tex/database/044-organism-similarity/sections/introduction.tex
+%% [[experiments.044-organism-similarity]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/044-organism-similarity/sections/introduction.tex
+%% SOURCE: experiments/044-organism-similarity/scripts/08_notes_tex_numbers.py (every number)
+
+\section{Introduction\secstatus{todo}}\label{sec:intro}
+
+Budding yeasts are often described as more genetically diverse than mammals. Peris et
+al.\ made the comparison at the genus and at the subphylum, where the protein divergence
+between two \org{Saccharomyces} species is set beside the divergence between two mammals
+(Peris et al.\ 2023, Fig.~3c). The comparison does not cover isolates of one species,
+and the \nIsolates{} natural isolates of Peter et al.\ are the population our models are
+trained on.
+
+Training on the isolates is useful for transfer to a second host under two conditions.
+The isolates have to vary enough that performance on held-out isolates tests more than
+recall of the reference, and the second host has to share enough genes with
+\org{S. cerevisiae} that a prediction made on one genome can be read on the other.
+\org{Pichia kudriavzevii} SD108 is the host we plan to transfer to first.
+
+We placed \nOrganisms{} organisms on common axes. Average amino-acid identity (AAI) is
+defined as the mean percent identity over the reciprocal best hits of two per-gene
+proteomes, and the ortholog fraction as the number of reciprocal best hits over the gene
+count of the smaller proteome. The organisms are S288C, SD108,
+other Saccharomycotina hosts, \nBac{} bacteria, and \nAnimal{} amniotes, all listed with their definitions in Methods. We also counted the public genomes at each node of the
+lineage that joins \org{S. cerevisiae} to \org{P. kudriavzevii}, because a sequence
+model that bridges the two hosts is trained on the genomes between them.

@@ -1,0 +1,190 @@
+{
+  "retrieved_at": "2026-12-10T03:37:49+00:00",
+  "datasets_version": "datasets version: 18.39.0",
+  "root_taxon": 147537,
+  "genomes": {
+    "path": "/scratch/projects/torchcell-scratch/data/organism_similarity/genome_census/2026-12-10/saccharomycotina_genomes.jsonl",
+    "sha256": "adefe052e2e22438562d4e0c30cb29cd465ad9e3441f8f32bd68b22c4558a41a",
+    "bytes": 25429232,
+    "n_lines": 7781,
+    "retrieval_method": "ncbi_datasets_cli",
+    "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 147537 --as-json-lines > /scratch/projects/torchcell-scratch/data/organism_similarity/genome_census/2026-12-10/saccharomycotina_genomes.jsonl"
+  },
+  "taxonomy": {
+    "path": "/scratch/projects/torchcell-scratch/data/organism_similarity/genome_census/2026-12-10/taxonomy.jsonl",
+    "sha256": "61456084173d23ad788e97d233a849600a8f8e6c7e580420c3647b7e805ba54b",
+    "bytes": 1703863,
+    "n_lines": 1622,
+    "retrieval_method": "ncbi_datasets_cli",
+    "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary taxonomy taxon --inputfile /scratch/projects/torchcell-scratch/data/organism_similarity/genome_census/2026-12-10/organism_tax_ids.txt --as-json-lines > /scratch/projects/torchcell-scratch/data/organism_similarity/genome_census/2026-12-10/taxonomy.jsonl"
+  },
+  "n_reports": 7781,
+  "n_assemblies": 7673,
+  "assembly_levels": {
+    "Scaffold": 3563,
+    "Contig": 2897,
+    "Chromosome": 955,
+    "Complete Genome": 258
+  },
+  "nodes": [
+    {
+      "node": "S. cerevisiae",
+      "rank": "species",
+      "tax_ids": [
+        4932
+      ],
+      "assemblies": 1785,
+      "species": 1,
+      "assemblies_annotated": 433,
+      "species_annotated": 1,
+      "assemblies_chromosome": 721,
+      "species_chromosome": 1,
+      "assemblies_chromosome_annotated": 130,
+      "species_chromosome_annotated": 1,
+      "species_refseq_annotated": 1
+    },
+    {
+      "node": "Saccharomyces",
+      "rank": "genus",
+      "tax_ids": [
+        4930
+      ],
+      "assemblies": 2058,
+      "species": 22,
+      "assemblies_annotated": 449,
+      "species_annotated": 10,
+      "assemblies_chromosome": 763,
+      "species_chromosome": 11,
+      "assemblies_chromosome_annotated": 143,
+      "species_chromosome_annotated": 9,
+      "species_refseq_annotated": 6
+    },
+    {
+      "node": "Saccharomycetaceae",
+      "rank": "family",
+      "tax_ids": [
+        4893
+      ],
+      "assemblies": 3066,
+      "species": 183,
+      "assemblies_annotated": 562,
+      "species_annotated": 51,
+      "assemblies_chromosome": 845,
+      "species_chromosome": 41,
+      "assemblies_chromosome_annotated": 204,
+      "species_chromosome_annotated": 36,
+      "species_refseq_annotated": 28
+    },
+    {
+      "node": "Saccharomycetales",
+      "rank": "order",
+      "tax_ids": [
+        4892
+      ],
+      "assemblies": 3090,
+      "species": 185,
+      "assemblies_annotated": 562,
+      "species_annotated": 51,
+      "assemblies_chromosome": 845,
+      "species_chromosome": 41,
+      "assemblies_chromosome_annotated": 204,
+      "species_chromosome_annotated": 36,
+      "species_refseq_annotated": 28
+    },
+    {
+      "node": "Saccharomycetes",
+      "rank": "class",
+      "tax_ids": [
+        4891
+      ],
+      "assemblies": 3496,
+      "species": 372,
+      "assemblies_annotated": 594,
+      "species_annotated": 67,
+      "assemblies_chromosome": 877,
+      "species_chromosome": 62,
+      "assemblies_chromosome_annotated": 211,
+      "species_chromosome_annotated": 43,
+      "species_refseq_annotated": 34
+    },
+    {
+      "node": "Saccharomycetes + Pichiomycetes",
+      "rank": "two classes",
+      "tax_ids": [
+        4891,
+        3239874
+      ],
+      "assemblies": 7128,
+      "species": 1044,
+      "assemblies_annotated": 850,
+      "species_annotated": 143,
+      "assemblies_chromosome": 1169,
+      "species_chromosome": 116,
+      "assemblies_chromosome_annotated": 267,
+      "species_chromosome_annotated": 71,
+      "species_refseq_annotated": 83
+    },
+    {
+      "node": "Saccharomycotina",
+      "rank": "subphylum",
+      "tax_ids": [
+        147537
+      ],
+      "assemblies": 7673,
+      "species": 1320,
+      "assemblies_annotated": 914,
+      "species_annotated": 175,
+      "assemblies_chromosome": 1213,
+      "species_chromosome": 131,
+      "assemblies_chromosome_annotated": 272,
+      "species_chromosome_annotated": 74,
+      "species_refseq_annotated": 98
+    }
+  ],
+  "pkudriavzevii": {
+    "node": "P. kudriavzevii",
+    "rank": "species",
+    "tax_ids": [
+      4909
+    ],
+    "assemblies": 62,
+    "species": 1,
+    "assemblies_annotated": 7,
+    "species_annotated": 1,
+    "assemblies_chromosome": 7,
+    "species_chromosome": 1,
+    "assemblies_chromosome_annotated": 1,
+    "species_chromosome_annotated": 1,
+    "species_refseq_annotated": 1
+  },
+  "pkudriavzevii_by_level_and_annotation": {
+    "Chromosome, not annotated": 3,
+    "Complete Genome, annotated": 1,
+    "Complete Genome, not annotated": 3,
+    "Contig, annotated": 3,
+    "Contig, not annotated": 19,
+    "Scaffold, annotated": 3,
+    "Scaffold, not annotated": 30
+  },
+  "shorkie": {
+    "source": "Chao et al., Predicting dynamic expression patterns in budding yeast with a fungal DNA language model (bioRxiv 2025; eLife 2026)",
+    "doi_preprint": "10.1101/2025.09.19.677475",
+    "doi_version_of_record": "eLife version in /bulk/zotero-library/chaoPredictingDynamicExpressionPatternsBudding2026 (quotes pinned to the preprint)",
+    "mirror_key": "chaoPredictingDynamicExpression2025",
+    "mirror_paper_sha256": "95b3e81e6f95506e822fa935c8fb6661efa4c445880a794db77fefb2e6084d89",
+    "quotes": {
+      "sets": "(3) 165_Saccharomycetales: 165 genomes from the Saccharomycetales order; (4) 1341_Fungus: 1,341 fungal kingdom genomes.",
+      "annotation": "For each taxon, we retrieved the unmasked genome FASTA file and its XML metadata, plus the corresponding GTF annotation file.",
+      "order_members": "Five genomes within the Saccharomycetales order: Candida albicans",
+      "best_set": "165_Saccharomycetales model achieved the lowest validation loss",
+      "assembly_filter": "scaffold-level assemblies, discarding contigs shorter than 32,768 bp.",
+      "release": "Ensembl Fungi release 59"
+    },
+    "n_saccharomycetales_genomes": 165,
+    "n_fungal_genomes": 1341,
+    "n_scerevisiae_strains": 80,
+    "min_contig_bp": 32768,
+    "ensembl_fungi_release": 59,
+    "label": "literature value, not computed here"
+  }
+}

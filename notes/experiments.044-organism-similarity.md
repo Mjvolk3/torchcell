@@ -360,3 +360,41 @@ shared (y) and how similar the shared ones are (x).
 `pair_category` in `07_figures.py` now assigns every one of the 528 pairs a class (it
 returned None for the cross-kingdom pairs before); the first six classes are Fig 1's
 columns and their Fig 1 counts are unchanged.
+
+## 2026.12.09 - Genome census on the path to P. kudriavzevii, and a two-column manuscript-style document
+
+Question from the owner: walking up the tree from *S. cerevisiae* to its common ancestor
+with *P. kudriavzevii*, how many public genomes are there with FASTA + GFF, and how many
+at high quality. `scripts/09_genome_census.py` answers it from one NCBI Datasets snapshot
+(retrieved 2026-12-10T03:37:49+00:00, 7,673 assemblies after joining GCA/GCF
+pairs; both JSON-lines files sha256 pinned in `results/genome_census.json`). Rows are
+cumulative; "chr" is assembly level Chromosome or Complete Genome.
+
+| Node | Rank | Assemblies | Assemblies + GFF | Species | Species + GFF | Species chr | Species chr + GFF |
+|---|---|---|---|---|---|---|---|
+| S. cerevisiae | species | 1,785 | 433 | 1 | 1 | 1 | 1 |
+| Saccharomyces | genus | 2,058 | 449 | 22 | 10 | 11 | 9 |
+| Saccharomycetaceae | family | 3,066 | 562 | 183 | 51 | 41 | 36 |
+| Saccharomycetales | order | 3,090 | 562 | 185 | 51 | 41 | 36 |
+| Saccharomycetes | class | 3,496 | 594 | 372 | 67 | 62 | 43 |
+| Saccharomycetes + Pichiomycetes | two classes | 7,128 | 850 | 1,044 | 143 | 116 | 71 |
+| Saccharomycotina | subphylum | 7,673 | 914 | 1,320 | 175 | 131 | 74 |
+
+NCBI places the two species in different classes that meet only at the subphylum, so the
+common-ancestor clade holds at least the two-class row and at most the subphylum row. The
+topology was not resolved against a phylogeny. Only NCBI is counted (not Ensembl Fungi,
+JGI or annotations released with papers), so the annotated counts are lower bounds.
+Per-order counts are in `results/genome_census_orders.csv`, one row per assembly in
+`results/genome_census_assemblies.csv`.
+
+Shorkie (Chao et al., bioRxiv 2025 / eLife 2026) is the comparison: its best pretraining
+set was 165 genomes "from the Saccharomycetales
+order" in the older, broader sense (it lists *Candida albicans* and *Komagataella phaffii*
+there), taken with annotations from Ensembl Fungi release
+59. The quotes are asserted verbatim against the
+torchcell mirror (`chaoPredictingDynamicExpression2025`) by the script.
+
+The notes-tex document is now a two-column trial in the manuscript's order (abstract,
+Introduction, Results, Discussion, Methods) with section prose and the census as Table 1:
+`notes-tex/database/044-organism-similarity/044-organism-similarity.pdf`. Dropping the
+`twocolumn` class option returns it to one column.

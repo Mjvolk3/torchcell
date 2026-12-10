@@ -1,0 +1,21 @@
+%% GENERATED FILE -- do not hand-edit.
+%% SOURCE: experiments/044-organism-similarity/scripts/08_notes_tex_numbers.py
+\begin{table*}[t]\centering\footnotesize
+\caption[]{Public genomes at each node of the NCBI lineage from \org{S. cerevisiae} to its common ancestor with \org{P. kudriavzevii}. Rows are cumulative. NCBI Datasets, 2026-12-10, 7,673 assemblies after joining each GenBank assembly with its RefSeq copy. \emph{GFF}: NCBI holds a gene annotation for the assembly, so \emph{+ GFF} is FASTA with GFF. \emph{Chr.}: assembly level Chromosome or Complete Genome. The NCBI common ancestor is the subphylum; the two-class row is a lower bound for the true common-ancestor clade (\texttt{09\_genome\_census.py}; \texttt{results/genome\_census\_nodes.csv}).}
+\label{tab:census}
+\begin{tabular}{@{}l l r r r r r r r@{}}
+\toprule
+ & & \multicolumn{3}{c}{Assemblies} & \multicolumn{4}{c}{Species} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-9}
+Node & Rank & FASTA & + GFF & Chr.\ + GFF & FASTA & + GFF & Chr. & Chr.\ + GFF \\
+\midrule
+\org{S. cerevisiae} & species & 1,785 & 433 & 130 & 1 & 1 & 1 & 1 \\
+\org{Saccharomyces} & genus & 2,058 & 449 & 143 & 22 & 10 & 11 & 9 \\
+Saccharomycetaceae & family & 3,066 & 562 & 204 & 183 & 51 & 41 & 36 \\
+Saccharomycetales & order & 3,090 & 562 & 204 & 185 & 51 & 41 & 36 \\
+Saccharomycetes & class & 3,496 & 594 & 211 & 372 & 67 & 62 & 43 \\
+Saccharomycetes + Pichiomycetes & two classes & 7,128 & 850 & 267 & 1,044 & 143 & 116 & 71 \\
+Saccharomycotina & subphylum & 7,673 & 914 & 272 & 1,320 & 175 & 131 & 74 \\
+\bottomrule
+\end{tabular}
+\end{table*}

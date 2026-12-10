@@ -1,0 +1,15 @@
+order,class,assemblies,species,assemblies_annotated,species_annotated,assemblies_chromosome,species_chromosome,assemblies_chromosome_annotated,species_chromosome_annotated,species_refseq_annotated
+(no order),,3,3,0,0,0,0,0,0,0
+Alloascoideales,Alloascoideomycetes,3,2,0,0,0,0,0,0,0
+Dipodascales,Dipodascomycetes,447,218,36,16,44,15,5,3,5
+Lipomycetales,Lipomycetes,66,35,27,15,0,0,0,0,10
+Alaninales,Pichiomycetes,24,18,1,1,0,0,0,0,0
+Pichiales,Pichiomycetes,656,174,98,21,32,12,11,6,11
+Serinales,Pichiomycetes,2952,480,157,54,260,42,45,22,38
+(no order),Saccharomycetes,2,2,0,0,0,0,0,0,0
+Ascoideales,Saccharomycetes,87,31,2,2,7,5,0,0,2
+Phaffomycetales,Saccharomycetes,224,129,9,6,10,6,0,0,3
+Saccharomycetales,Saccharomycetes,3090,185,562,51,845,41,204,36,28
+Saccharomycodales,Saccharomycetes,93,25,21,8,15,10,7,7,1
+Sporopachydermiales,Sporopachydermiomycetes,5,3,0,0,0,0,0,0,0
+Trigonopsidales,Trigonopsidomycetes,21,15,1,1,0,0,0,0,0

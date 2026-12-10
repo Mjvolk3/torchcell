@@ -2,53 +2,94 @@
 %% [[experiments.044-organism-similarity]]
 %% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/044-organism-similarity/044-organism-similarity.tex
 %% SOURCE: experiments/044-organism-similarity/scripts/08_notes_tex_numbers.py (numbers.tex, figures.tex, tables/)
+%%
+%% Two-column trial in the manuscript's order (abstract, Introduction, Results,
+%% Discussion, Methods), unnumbered headings, no contents page. To return to one
+%% column, drop the `twocolumn` class option; figure* and table* then set as ordinary
+%% floats and nothing else changes.
 
-\documentclass[10pt,a4paper]{article}
+\documentclass[10pt,a4paper,twocolumn]{article}
 \usepackage[draft]{tcdoc}
-\usepackage{float}
+
+%% 182 mm text block, 6 mm gutter: two 88 mm columns, the `half` panel width, so an
+%% 88 mm panel sits in one column at true size and a 179 mm panel spans both.
+\setlength{\columnsep}{6mm}
+\setcounter{secnumdepth}{0}
+\raggedbottom
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{2.2ex \@plus .4ex}{0.6ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{1.6ex \@plus .3ex}{0.2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\makeatother
+
+%% Float budget. LaTeX's defaults give a two-column float at most 70% of a page and
+%% otherwise set it on a page of its own, which strands each 179 mm figure with its
+%% caption on an empty page. These let a spanning figure take the top of a page with
+%% text running beneath it.
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\dblfloatpagefraction}{0.92}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\floatpagefraction}{0.9}
+\renewcommand{\textfraction}{0.06}
+\setcounter{dbltopnumber}{2}
+\setcounter{topnumber}{2}
+\setcounter{totalnumber}{4}
+
+%% tcdoc loads placeins with [section], which flushes every pending float at each
+%% \section. A spanning float can only start on the page after its call, so in two
+%% columns that barrier ends the text at each heading and sets the queued figures on
+%% pages of their own. Floats are left to trail the text here.
+\AtBeginDocument{\let\FloatBarrier\relax}
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+%% \tcfig across both columns: same true-size contract, figure* float.
+\newcommand{\tcfigwide}[3]{%
+  \begin{figure*}[t]\centering
+  \sbox{\tcfigbox}{\includegraphics{#1}}%
+  \begin{minipage}{\wd\tcfigbox}%
+    \usebox{\tcfigbox}\par\vspace{2pt}
+    \caption[]{#2}\label{#3}%
+  \end{minipage}
+  \end{figure*}}
 
 \input{numbers}
 \input{figures}
 
-\title{\vspace{-1.5em}Organism Similarity: Is There More Genetic Difference Within Yeast
-Than Within Mammals?}
-\author{Michael Volk}
-\date{\today}
-
 \begin{document}
-\maketitle
-\thispagestyle{empty}
 
-\noindent
-Yes, at the genus and the subphylum, which is where the claim is made (Peris et al. 2023,
-Fig.~3c), and the data here reproduce it (terms in Table~\ref{tab:vocab}). Within
-\org{Saccharomyces}, S288C/\org{S. paradoxus} AAI is \aaiShortScerSpar\% and
-S288C/\org{S. eubayanus} \aaiShortScerSeub\%, so the genus spans the distance from
-human/macaque (\aaiShortHumMacaque\%) to human/mouse (\aaiShortHumMouse\%). The median of
-the \nYcotina{} Saccharomycotina pairs outside the genus is \aaiMedianYcotina\% AAI, below
-every one of the \nVertPairs{} vertebrate pairs (lowest \minVertAai\%). Within
-\org{S.~cerevisiae}, an isolate's typical ORF is \isoMedMedId\% identical to S288C at the
-protein level (median over the \nIsolates{} isolates of each isolate's per-ORF median), and
-\isoMedMeanId\% when every frameshifted or indel-bearing ORF is charged in full; one human
-genome differs from GRCh38 at \litIdLo{} to \litIdHi\% protein identity, a literature value
-not computed here. Measured: AAI and ortholog fraction over reciprocal best mmseqs2 hits for
-the \nPairs{} pairs of \nProteomes{} per-gene proteomes, EC-4 repertoires from one
-eggNOG-mapper run, isolate protein identity from Peter et al. 2018's reference-inferred
-alleles, and the clade structure of Peter's SNP distance matrix. For carrying a model
-trained on the isolates to \org{P. kudriavzevii} SD108, the numbers that matter are
-Figure~\ref{fig:transfer}'s: SD108 is \sdAai\% AAI from S288C, beyond every vertebrate
-pair, and \sdOfPct\% of its genes have a one-to-one ortholog in S288C.
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries Protein divergence from \org{S. cerevisiae} S288C across natural
+isolates, industrial hosts, and mammals\par}
+\vspace{0.9em}
+{\normalsize Michael Volk \quad \today\par}
+\end{center}
+\vspace{0.2em}
+\noindent{\bfseries
+A model trained on natural isolates of \org{S. cerevisiae} could be transferred to another
+production host only if the isolates sample enough sequence diversity and the host
+shares enough genes with the reference. We measured average amino-acid identity (AAI)
+and the one-to-one ortholog fraction over \nPairs{} pairs of \nProteomes{} proteomes
+covering yeasts, industrial hosts, bacteria, and mammals. Protein identity between the
+\nIsolates{} isolates of Peter et al.\ and S288C has a median of \isoMedMeanId\% when
+every indel is charged, against \aaiHumChimp\% for human and chimpanzee.
+\org{P. kudriavzevii} SD108 is \sdAai\% identical to S288C, below every vertebrate pair,
+and \sdOfPct\% of its genes have a one-to-one ortholog in S288C. In the clade that holds
+both yeasts, NCBI has genomes for \cenLoSpp{} to \cenHiSpp{} species, of which
+\cenLoGff{} to \cenHiGff{} are annotated and \cenLoChrGff{} to \cenHiChrGff{} are
+annotated at chromosome level. Essentiality of the \sdRbh{} shared genes is the first
+trait we plan to transfer.\par}
+\vspace{0.6em}
+\tcstatuslegend
+\vspace{0.8em}
+}]
 
-\vspace{0.5em}
-\tccontents
-\clearpage
-
-\input{sections/vocabulary}
-\input{sections/figures}
-\input{sections/headline}
-\input{sections/organisms}
-\input{sections/notdone}
+\input{sections/introduction}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/methods}
 
 \end{document}

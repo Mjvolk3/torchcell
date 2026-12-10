@@ -1,0 +1,8 @@
+node,rank,assemblies,species,assemblies_annotated,species_annotated,assemblies_chromosome,species_chromosome,assemblies_chromosome_annotated,species_chromosome_annotated,species_refseq_annotated
+S. cerevisiae,species,1785,1,433,1,721,1,130,1,1
+Saccharomyces,genus,2058,22,449,10,763,11,143,9,6
+Saccharomycetaceae,family,3066,183,562,51,845,41,204,36,28
+Saccharomycetales,order,3090,185,562,51,845,41,204,36,28
+Saccharomycetes,class,3496,372,594,67,877,62,211,43,34
+Saccharomycetes + Pichiomycetes,two classes,7128,1044,850,143,1169,116,267,71,83
+Saccharomycotina,subphylum,7673,1320,914,175,1213,131,272,74,98

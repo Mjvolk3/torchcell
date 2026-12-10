@@ -1,0 +1,106 @@
+%% notes-tex/database/044-organism-similarity/sections/methods.tex
+%% [[experiments.044-organism-similarity]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/044-organism-similarity/sections/methods.tex
+%% SOURCE: hand-authored definitions; experiments/044-organism-similarity/scripts/08_notes_tex_numbers.py (tables/headline.tex, tables/organisms.tex), 09_genome_census.py (census rules)
+
+\section{Methods\secstatus{todo}}\label{sec:methods}
+
+\subsection{Definitions\secstatus{todo}}
+
+Table~\ref{tab:vocab} defines the terms used in the text, figures, and tables.
+
+\begin{table*}[t]\centering\footnotesize
+\caption[]{Terms used in the figures and tables, in alphabetical order.}
+\label{tab:vocab}
+\begin{tabular}{@{}L{38mm} L{140mm}@{}}
+\toprule
+Term & Definition \\
+\midrule
+AAI & Average amino-acid identity: the mean percent identity over the reciprocal best hits
+of two per-gene proteomes (mmseqs2 local alignments, \texttt{03\_mmseqs\_rbh.py}). \\
+Amniote & In this organism set, a mammal or the chicken. \\
+Chromosome level & NCBI assembly level Chromosome or Complete Genome
+(\texttt{09\_genome\_census.py}). \\
+Common-ancestor clade & The smallest clade that holds \org{S. cerevisiae} and
+\org{P. kudriavzevii}. In the NCBI taxonomy it holds at least classes Saccharomycetes and
+Pichiomycetes and at most the subphylum Saccharomycotina. \\
+EC-4 Jaccard & Jaccard index of the sets of complete, four-level EC numbers that one
+eggNOG-mapper run assigns to the two proteomes (\texttt{04\_emapper.py}). \\
+Ortholog fraction & Reciprocal best hits over the gene count of the smaller per-gene
+proteome, $n_\mathrm{RBH}/\min(n_i, n_j)$: the share of the smaller organism's genes that
+have a one-to-one ortholog in the other. \\
+Ortholog Jaccard & Reciprocal best hits over the union of the two per-gene proteomes,
+$n_\mathrm{RBH}/(n_i + n_j - n_\mathrm{RBH})$. \\
+Per-gene proteome & One protein per gene, the longest, keyed by NCBI GeneID where the
+annotation carries it (\texttt{02\_proteome\_prep.py}). \\
+Peter clade & The clade an isolate carries in Peter et al. 2018's Supplementary Table 1,
+with the Wine/European subclades merged; isolates the table gives no clade form one more
+group. \\
+Reciprocal best hit (RBH) & A pair of proteins, one from each proteome, each the other's
+best mmseqs2 hit; the proxy for a one-to-one ortholog. \\
+Single-copy OG proxy & AAI restricted to Eukaryota-level eggNOG orthologous groups that
+hold exactly one protein in each member of the pair; stands in for Peris et al. 2023's
+BUSCO-restricted AAI. \\
+SNP distance & Percent non-identical bases between two isolates in Peter et al. 2018's
+released distance matrix, heterozygous differences half-weighted. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Organisms and proteomes\secstatus{todo}}
+
+The \nOrganisms{} organisms and their sources are listed in Table~\ref{tab:organisms}.
+S288C, \org{E. coli}, \org{P. putida}, and SD108 are read from the torchcell genomes
+tier, and the others are NCBI assemblies fetched with \texttt{datasets}. Each proteome is
+reduced to one protein per gene, the longest (\texttt{02\_proteome\_prep.py}).
+\nProteomes{} organisms have a proteome.
+
+\input{tables/organisms}
+
+\subsection{Similarity measures\secstatus{todo}}
+
+AAI and the ortholog fraction are computed over reciprocal best mmseqs2 hits for the
+\nPairs{} pairs of proteomes (\texttt{03\_mmseqs\_rbh.py}). EC-4 repertoires come from
+one eggNOG-mapper run on eggNOG 5.0.2 (\texttt{04\_emapper.py}). Trees are the NCBI
+taxonomy cladogram and a neighbor-joining tree on $d = -\ln(\mathrm{AAI}/100)$
+(\texttt{05\_trees.py}). Isolate protein identity to S288C is computed per ORF from the
+reference-inferred alleles of Peter et al.\ by global alignment
+(\texttt{06\_isolate\_protein\_identity.py}), and clade structure from their SNP distance
+matrix (\texttt{07\_figures.py}). The within-human value is a literature value from the
+1000 Genomes Project and is not computed here. Table~\ref{tab:headline} lists the
+headline numbers with the script that computed each.
+
+\input{tables/headline}
+
+\subsection{Genome census\secstatus{todo}}
+
+Every GenBank and RefSeq assembly under Saccharomycotina was retrieved with one
+\texttt{datasets summary genome taxon} call on \cenDate{}, and the lineage of every
+organism with one \texttt{datasets summary taxonomy} call
+(\texttt{09\_genome\_census.py}). Both files are stored with their sha256 in
+\file{experiments/044-organism-similarity/results/genome_census.json}. A GenBank assembly
+and its RefSeq copy count as one assembly. An assembly is annotated when NCBI holds a
+gene annotation for either copy. A species is the NCBI species-rank name, so unnamed
+entries and hybrids are counted as NCBI names them. The sentences from Chao et al.\ are
+asserted verbatim against the mirrored preprint.
+
+\subsection{Limitations\secstatus{todo}}
+
+\begin{itemize}
+\item \textbf{BUSCO itself.} The BUSCO-restricted AAI is the single-copy OG proxy.
+  compleasm and a current busco were not installable in the experiment's environment.
+\item \textbf{\org{A. limacinum}.} No annotated assembly exists at NCBI for
+  \org{Aurantiochytrium limacinum} or \org{Schizochytrium}. The organism stays on the
+  cladogram of Figure~\ref{fig:heatmaps} and is excluded from every proteome axis.
+\item \textbf{\org{Z. bailii} CLIB 213.} Its GenBank annotation is partial, so strain
+  IST302 of the same species stands in, and the figure labels say IST302.
+\item \textbf{CLEAN for EC annotation} is not run. eggNOG-mapper is the annotator.
+\item \textbf{Isolates through the mmseqs2 pipeline.} Isolate identity comes from a
+  global alignment that charges every gap column, and species AAI from local alignments
+  of reciprocal best hits. The isolate proteomes were not run through the species
+  pipeline.
+\item \textbf{Census sources.} Only NCBI is counted. Ensembl Fungi, JGI, and
+  annotations released with individual papers are not.
+\item \textbf{Census topology.} The common-ancestor clade is bounded with the NCBI
+  taxonomy and is not resolved against a phylogeny.
+\end{itemize}

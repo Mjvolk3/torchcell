@@ -1,0 +1,21 @@
+%% notes-tex/database/044-organism-similarity/sections/discussion.tex
+%% [[experiments.044-organism-similarity]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/044-organism-similarity/sections/discussion.tex
+%% SOURCE: experiments/044-organism-similarity/scripts/08_notes_tex_numbers.py (every number)
+
+\section{Discussion\secstatus{todo}}\label{sec:discussion}
+
+The isolates of \org{S. cerevisiae} differ from S288C by as much as human differs from
+chimpanzee, and SD108 differs from S288C by more than human differs from chicken. A
+model that performs on held-out isolates has therefore been tested inside the first
+range only. Transfer to SD108 is an extrapolation in sequence, and the \sdOfPct\% of
+SD108 genes with a one-to-one ortholog in S288C are the genes on which a prediction can
+be compared directly.
+
+We plan to start with gene essentiality, which is defined per gene and can be read
+across the \sdRbh{} one-to-one orthologs. A sequence model that bridges the two hosts
+could be pretrained on the \cenLoGff{} to \cenHiGff{} annotated species of the
+common-ancestor clade, a set close in size to the \shorkieN{} genomes of Chao et al.
+Sequence without annotation is available for \cenLoSpp{} to \cenHiSpp{} species. The
+annotated counts are lower bounds, because annotations held outside NCBI were not
+counted.

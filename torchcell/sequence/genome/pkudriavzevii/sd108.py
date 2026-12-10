@@ -456,3 +456,48 @@ class PKudriavzeviiSD108Genome(AnnotatedGenome[PKudriavzeviiSD108Gene]):
             chromosome_lengths=self.chr_to_len,
             crosswalk=self.sc_crosswalk.get(item),
         )
+
+
+def main() -> None:
+    """Open the SD108 genome under DATA_ROOT and print one gene.
+
+    The entry point for a debugger: break on the last line and inspect ``genome``,
+    ``table`` and ``gene``. ``genome_root`` is the gffutils cache (``data.db``); the
+    release files are read from the genomes tier. A machine that has never built the
+    cache raises ``GenomeRootNotFoundError``, which names the build call.
+    """
+    import os
+
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    DATA_ROOT = os.environ["DATA_ROOT"]
+
+    genome = PKudriavzeviiSD108Genome(
+        genome_root=osp.join(DATA_ROOT, "data/pkudriavzevii/sd108/genome"),
+        overwrite=False,
+    )
+    print(f"genome.gene_set: {len(genome.gene_set)} genes")
+    print(f"genome.chr_to_len: {genome.chr_to_len}")
+    print(f"genome.sc_crosswalk: {len(genome.sc_crosswalk)} genes")
+
+    # One row per gene with its GFF3 attributes, among them the two ids other
+    # resources are keyed by: ncbi_jl09 (the 2014 NCBI annotation) and sc_systematic.
+    table = genome.gene_attribute_table
+    print(f"genome.gene_attribute_table: {table.shape}")
+
+    # URA3 of SD108. An S. cerevisiae name is a label, so genome["URA3"] is None.
+    gene = genome["SD108_X2G1933"]
+    assert gene is not None
+    print(f"gene.id: {gene.id}")
+    print(f"gene locus: chr{gene.chromosome}:{gene.start}-{gene.end} ({gene.strand})")
+    print(f"gene.sc_crosswalk: {gene.sc_crosswalk}")
+    print(f"gene.ncbi_jl09: {gene.ncbi_jl09}")
+    protein = gene.protein
+    assert protein is not None
+    print(f"gene.protein: {len(protein.seq)} aa")
+    print()
+
+
+if __name__ == "__main__":
+    main()

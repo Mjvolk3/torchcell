@@ -77,3 +77,32 @@ PYTHONPATH=$WT python scripts/provision_pkudriavzevii_genome.py \
 
 Deposited and verified on GilaHyper at
 `/scratch/projects/torchcell-scratch/torchcell-genomes/pkudriavzevii_SD108_v1/`.
+
+## 2026.11.18 - `--extend` and a 16th member, `validation_per_gene.tsv`
+
+The set gained `validation_per_gene.tsv`
+(`Annotation_Validation/results/validation_per_gene.tsv` at the same pinned commit
+`8ca6a10`, 1,937,414 bytes, sha256
+`be3ca41c23e40066e0922b04ed116c09e08ee3289dffe60953efeb7670fa476d`, role `annotation`). It is
+the release's per-gene protein comparison with CBS573 and with *S. cerevisiae* S288C for all
+5,159 protein-coding genes: best hit, identity, aligned fraction of both proteins, E-value,
+reciprocal-best-hit flag and homology class. `gene_xref.tsv` holds those numbers only for the
+3,471 genes that keep an *S. cerevisiae* name. First reader:
+[[experiments.049-pkudriavzevii-gem.scripts.sd108_scer_homology]].
+
+The member is last in `MEMBERS`, so a first deposit on a new machine and the extended
+manifest list the files in the same order. `MD5SUMS` does not list it, so its integrity
+anchor is the git blob id of the pinned commit's tree.
+
+`--extend` is the step for a set that is already deposited: every member the manifest lists
+must still be the pinned commit's bytes, the members it does not list are copied in and
+appended with `registry.extend_assembly_set`, and the set is re-verified. Run on GilaHyper
+(the manifest's first 15 records and every top-level field are unchanged; the manifest as it
+was is kept at
+`/scratch/projects/torchcell-scratch/tmp/044-inputs/refetch/pkudriavzevii_SD108_v1/manifest.before-2026-11-18-extend.json`):
+
+```bash
+PYTHONPATH=$WT python scripts/provision_pkudriavzevii_genome.py \
+    --refetch-dir /scratch/projects/torchcell-scratch/tmp/044-inputs/refetch \
+    --data-root /scratch/projects/torchcell-scratch --extend
+```

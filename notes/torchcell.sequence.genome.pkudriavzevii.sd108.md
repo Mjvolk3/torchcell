@@ -86,3 +86,20 @@ schema change owed by the first loader that writes records against SD108. It is 
 
 Tests: `tests/torchcell/sequence/genome/pkudriavzevii/test_sd108.py` (26 hermetic, 10
 data-gated with `--data`).
+
+## 2026.11.18 - `main()`, an entry point for the debugger
+
+The module had no runnable entry point, unlike `s288c.py`. `main()` opens the genome under
+`$DATA_ROOT/data/pkudriavzevii/sd108/genome` with `overwrite=False` and prints the gene
+count, the replicon lengths, the size of the name crosswalk, the shape of
+`gene_attribute_table` and one gene (URA3, `SD108_X2G1933`). Break on its last line to
+inspect `genome`, `table` and `gene`.
+
+That cache root did not exist on GilaHyper before this date. It was built once with the
+call the `GenomeRootNotFoundError` names (`overwrite=True`, 1.3 s, 5,376 genes); a reopen
+takes 0.3 s.
+
+The *S. cerevisiae* name on a gene is a subset of the gene's homology to *S. cerevisiae*:
+674 genes with an *S. cerevisiae* hit have no name
+([[experiments.049-pkudriavzevii-gem.scripts.sd108_scer_homology]]). `sc_crosswalk` reads
+the name only.

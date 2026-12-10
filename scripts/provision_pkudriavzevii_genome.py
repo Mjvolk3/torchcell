@@ -31,12 +31,17 @@ Steps, each halting the run before anything reaches the tier:
   (c) manifest: one ``GenomeManifest``, printed; ``--dry-run`` stops here;
   (d) deposit: ``shutil.copy2`` into the set directory (an existing file stops the
       run), a re-hash, ``deposit_assembly_set`` (which re-hashes again and refuses an
-      existing manifest), then ``verify_assembly_set``.
+      existing manifest), then ``verify_assembly_set``;
+  (e) ``--extend`` replaces (d) for a set that is already deposited and has since
+      gained a member in :data:`MEMBERS`: every member the manifest lists must still
+      be the pinned commit's bytes, the unlisted ones are copied in and appended with
+      ``extend_assembly_set``, then ``verify_assembly_set``.
 
 Usage::
 
     PYTHONPATH=$WT python scripts/provision_pkudriavzevii_genome.py --refetch-dir $R --dry-run
     PYTHONPATH=$WT python scripts/provision_pkudriavzevii_genome.py --refetch-dir $R
+    PYTHONPATH=$WT python scripts/provision_pkudriavzevii_genome.py --refetch-dir $R --extend
 """
 
 from __future__ import annotations
@@ -72,6 +77,8 @@ from torchcell.sequence.genome.registry import (
     GenomeManifest,
     assembly_set_dir,
     deposit_assembly_set,
+    extend_assembly_set,
+    load_genome_manifest,
     verify_assembly_set,
 )
 
@@ -130,6 +137,15 @@ MEMBERS: Final[tuple[Member, ...]] = (
     Member(
         path_in_repo="Haplotype2_Build/final/annotation_hap2/cds_hap2.fna",
         role=ROLE_SEQUENCE,
+    ),
+    # Added 2026-11-18 with --extend, so it is last: the release's per-gene protein
+    # comparison with CBS573 and with S. cerevisiae S288C (best hit, identity, aligned
+    # fraction of both proteins, E-value, reciprocal-best-hit flag, homology class) for
+    # all 5,159 protein-coding genes. gene_xref.tsv carries those numbers only for the
+    # 3,471 genes that keep an S. cerevisiae name.
+    Member(
+        path_in_repo="Annotation_Validation/results/validation_per_gene.tsv",
+        role=ROLE_ANNOTATION,
     ),
 )
 
@@ -273,12 +289,45 @@ def deposit(manifest: GenomeManifest, staged: Path, data_root: str | None) -> st
     return path
 
 
+def extend(manifest: GenomeManifest, staged: Path, data_root: str | None) -> str:
+    """Step (e): add the members a deposited set's manifest does not list yet.
+
+    The members it does list must be the pinned commit's bytes, so the set stays one
+    commit. A set with nothing to add is refused by ``extend_assembly_set``.
+    """
+    deposited = {
+        record.path: record.sha256
+        for record in load_genome_manifest(manifest.assembly_set, data_root).files
+    }
+    drifted = sorted(
+        record.path
+        for record in manifest.files
+        if record.path in deposited and deposited[record.path] != record.sha256
+    )
+    if drifted:
+        raise RuntimeError(
+            f"{manifest.assembly_set}: deposited {drifted} are not the bytes of "
+            f"commit {COMMIT}"
+        )
+    new = [record for record in manifest.files if record.path not in deposited]
+    target = Path(assembly_set_dir(manifest.assembly_set, data_root))
+    for record in new:
+        dest = target / record.path
+        if dest.exists():
+            raise RuntimeError(f"{dest} already exists; refusing to deposit over it")
+        shutil.copy2(staged / record.path, dest)
+    path = extend_assembly_set(manifest.assembly_set, new, data_root)
+    verify_assembly_set(manifest.assembly_set, data_root)
+    return path
+
+
 def main(argv: list[str] | None = None) -> int:
     """Provision the set; ``--dry-run`` stops after printing the manifest."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--refetch-dir", required=True)
     parser.add_argument("--data-root")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--extend", action="store_true")
     args = parser.parse_args(argv)
     if GIT_REPOSITORY not in RETRIEVERS:
         raise RuntimeError(f"{GIT_REPOSITORY} is not a registered retriever")
@@ -296,8 +345,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print("  --dry-run: nothing deposited")
         return 0
-    path = deposit(manifest, root / "staged", args.data_root)
-    print(f"  deposited and verified: {osp.dirname(path)}")
+    if args.extend:
+        path = extend(manifest, root / "staged", args.data_root)
+        print(f"  extended and verified: {osp.dirname(path)}")
+    else:
+        path = deposit(manifest, root / "staged", args.data_root)
+        print(f"  deposited and verified: {osp.dirname(path)}")
     return 0
 
 

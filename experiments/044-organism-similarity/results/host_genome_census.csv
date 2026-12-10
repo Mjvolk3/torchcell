@@ -1,0 +1,34 @@
+key,display,role,groups,species,species_tax_id,assemblies_fasta,assemblies_gff,assemblies_chromosome_gff
+scer_s288c,S. cerevisiae S288C,anchor,reference;established,Saccharomyces cerevisiae,4932,1785,433,130
+pkud_sd108,P. kudriavzevii SD108,anchor,cabbi;emerging,Pichia kudriavzevii,4909,62,7,1
+ecoli_mg1655,E. coli K-12 MG1655,anchor,reference;established,Escherichia coli,562,441979,387153,7543
+pput_kt2440,P. putida KT2440,anchor,reference;emerging,Pseudomonas putida,303,652,490,136
+cglu_atcc13032,C. glutamicum ATCC 13032,host,established,Corynebacterium glutamicum,1718,98,89,40
+bsub_168,B. subtilis 168,host,established,Bacillus subtilis,1423,1846,1551,525
+blic_dsm13,B. licheniformis DSM 13,host,established,Bacillus licheniformis,1402,574,498,77
+kpha_gs115,K. phaffii GS115,host,established,Komagataella phaffii,460519,139,7,6
+llac_il1403,L. lactis IL1403,host,established,Lactococcus lactis,1358,1054,780,141
+alim,A. limacinum,host,established,Aurantiochytrium limacinum,87102,1,0,0
+ylip_clib122,Y. lipolytica CLIB122,host,cabbi;emerging,Yarrowia lipolytica,4952,52,14,3
+rtor_np11,R. toruloides NP11,host,cabbi;emerging,Rhodotorula toruloides,5286,40,17,7
+cnec_h16,C. necator H16,host,emerging,Cupriavidus necator,106590,42,33,19
+kmar_dmku3,K. marxianus DMKU3-1042,host,emerging,Kluyveromyces marxianus,4911,57,8,4
+hblu_td01,H. bluephagenesis TD01,host,emerging,Halomonas bluephagenesis,2778948,1,0,0
+opol_ncyc495,O. polymorpha NCYC 495,host,emerging,Ogataea polymorpha,460523,19,13,0
+vnat_atcc14048,V. natriegens ATCC 14048,host,emerging,Vibrio natriegens,691,32,24,11
+mext_am1,M. extorquens AM1,host,emerging,Methylorubrum extorquens,408,42,35,13
+lsta_y11557,L. starkeyi NRRL Y-11557,host,cabbi,Lipomyces starkeyi,29829,9,7,0
+zbai_ist302,Z. bailii IST302,host,cabbi,Zygosaccharomyces bailii,4954,42,3,0
+zrou_cbs732,Z. rouxii CBS 732,host,cabbi,Zygosaccharomyces rouxii,4956,48,3,1
+ltet_y64009,L. tetrasporus NRRL Y-64009,host,cabbi,Lipomyces tetrasporus,54092,5,4,0
+cgri_cho,C. griseus (hamster),comparison,mammal;established,Cricetulus griseus,10029,10,3,0
+hsap_grch38,H. sapiens GRCh38,comparison,mammal;established,Homo sapiens,9606,2590,3,3
+spar_cbs432,S. paradoxus CBS432,comparison,genus,Saccharomyces paradoxus,27291,60,1,1
+seub_fm1318,S. eubayanus FM1318,comparison,genus,Saccharomyces eubayanus,1080349,15,3,3
+ptro,P. troglodytes,comparison,mammal,Pan troglodytes,9598,14,1,1
+ggor,G. gorilla,comparison,mammal,Gorilla gorilla,9593,15,0,0
+pabe,P. abelii,comparison,mammal,Pongo abelii,9601,8,1,1
+mmul,M. mulatta,comparison,mammal,Macaca mulatta,9544,15,1,1
+mmus_c57bl6j,M. musculus C57BL/6J,comparison,mammal,Mus musculus,10090,77,1,1
+rnor,R. norvegicus,comparison,mammal,Rattus norvegicus,10116,20,1,1
+ggal,G. gallus,comparison,outgroup,Gallus gallus,9031,56,0,0

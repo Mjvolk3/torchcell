@@ -398,3 +398,36 @@ The notes-tex document is now a two-column trial in the manuscript's order (abst
 Introduction, Results, Discussion, Methods) with section prose and the census as Table 1:
 `notes-tex/database/044-organism-similarity/044-organism-similarity.pdf`. Dropping the
 `twocolumn` class option returns it to one column.
+
+## 2026.12.10 - Anchor map: host genome census, problem-first introduction, Supplementary Information
+
+Owner's direction: the document should state the problem (estimate the evolutionary and
+genetic distance among the organisms we wish to model, by analogy to familiar species, to
+motivate and later guide transfer), name the organism groups (the four database anchors,
+other industrial hosts, the species between them with FASTA and maybe GFF, and the
+yeast and human comparisons), estimate how many genomes could be captured around the
+anchors, keep figures near their sections, and move part of the figure set to an SI.
+
+`scripts/10_host_genome_census.py` counts GenBank assemblies per host species and along
+the *E. coli* / *P. putida* lineages with count-only NCBI queries (each response stored
+with its command in `results/host_genome_census.json`). The count rule matches the
+pair-joined snapshot of script 09 for *S. cerevisiae* and *P. kudriavzevii* and is one
+annotated assembly short for Saccharomycotina. Anchor species:
+
+| Species | Assemblies | + GFF | Chromosome level + GFF |
+|---|---|---|---|
+| *Saccharomyces cerevisiae* | 1,785 | 433 | 130 |
+| *Pichia kudriavzevii* | 62 | 7 | 1 |
+| *Escherichia coli* | 441,979 | 387,153 | 7,543 |
+| *Pseudomonas putida* | 652 | 490 | 136 |
+
+The 18 other microbial host species have 4,101 assemblies,
+3,086 annotated (`results/host_genome_census.csv`). The bacterial
+path is in `results/bacterial_path_census.csv`. Vertebrate annotated counts are not
+used: those annotations sit on the RefSeq copy, which the GenBank rule does not see.
+
+Document changes: main text keeps Fig 1 (transfer ladder) and Fig 2 (genus versus
+mammals) with the host table and the yeast-path census; the heatmaps, the taxonomy/AAI
+trees, the ortholog scatter and the clade figure are Figures S1 to S4 under three
+Supplementary Notes, set in one column. No transfer was run; every transfer statement in
+the document is a plan or an expectation.

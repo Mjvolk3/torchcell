@@ -4,7 +4,8 @@
 %% SOURCE: experiments/044-organism-similarity/scripts/08_notes_tex_numbers.py (numbers.tex, figures.tex, tables/)
 %%
 %% Two-column trial in the manuscript's order (abstract, Introduction, Results,
-%% Discussion, Methods), unnumbered headings, no contents page. To return to one
+%% Discussion, Methods), unnumbered headings, no contents page. The Supplementary
+%% Information is set in one column so each figure sits with its note. To return to one
 %% column, drop the `twocolumn` class option; figure* and table* then set as ordinary
 %% floats and nothing else changes.
 
@@ -62,26 +63,28 @@
 
 \twocolumn[{%
 \begin{center}
-{\LARGE\bfseries Protein divergence from \org{S. cerevisiae} S288C across natural
-isolates, industrial hosts, and mammals\par}
+{\LARGE\bfseries Evolutionary distance and public genomes across industrial
+microbes, measured for model transfer\par}
 \vspace{0.9em}
 {\normalsize Michael Volk \quad \today\par}
 \end{center}
 \vspace{0.2em}
 \noindent{\bfseries
-A model trained on natural isolates of \org{S. cerevisiae} could be transferred to another
-production host only if the isolates sample enough sequence diversity and the host
-shares enough genes with the reference. We measured average amino-acid identity (AAI)
-and the one-to-one ortholog fraction over \nPairs{} pairs of \nProteomes{} proteomes
-covering yeasts, industrial hosts, bacteria, and mammals. Protein identity between the
-\nIsolates{} isolates of Peter et al.\ and S288C has a median of \isoMedMeanId\% when
-every indel is charged, against \aaiHumChimp\% for human and chimpanzee.
-\org{P. kudriavzevii} SD108 is \sdAai\% identical to S288C, below every vertebrate pair,
-and \sdOfPct\% of its genes have a one-to-one ortholog in S288C. In the clade that holds
-both yeasts, NCBI has genomes for \cenLoSpp{} to \cenHiSpp{} species, of which
-\cenLoGff{} to \cenHiGff{} are annotated and \cenLoChrGff{} to \cenHiChrGff{} are
-annotated at chromosome level. Essentiality of the \sdRbh{} shared genes is the first
-trait we plan to transfer.\par}
+Phenotype data for bioproduction are concentrated in a few microbes, so a model trained
+where data are plentiful has to be transferred to hosts where data are scarce. We
+expect transfer to be harder between more divergent genomes. We therefore measured
+protein divergence and shared one-to-one orthologs among \nProteomes{} organisms. They
+are the four anchor organisms of the torchcell database, other industrial hosts, and the
+yeast and mammalian species that give the distances a familiar scale. Natural isolates of
+\org{S. cerevisiae} differ from the reference about as much as human differs from
+chimpanzee, and one yeast genus spans the distance from human and macaque to human and
+mouse. \org{P. kudriavzevii} SD108 is \sdAai\% identical to \org{S. cerevisiae}, further
+than human is from chicken, and shares \sdOfPct\% of its genes with it one to one. NCBI
+holds \anchorFasta{} genome assemblies for the four anchor species and \hostFasta{} for
+\hostSpp{} other host species. Between the two yeast anchors are \cenLoSpp{} to
+\cenHiSpp{} species with a genome, \cenLoGff{} to \cenHiGff{} of them annotated. These
+measurements will be used to choose transfer targets, to interpret where transfer
+succeeds, and to decide where new experiments are needed.\par}
 \vspace{0.6em}
 \tcstatuslegend
 \vspace{0.8em}
@@ -91,5 +94,6 @@ trait we plan to transfer.\par}
 \input{sections/results}
 \input{sections/discussion}
 \input{sections/methods}
+\input{sections/supplement}
 
 \end{document}

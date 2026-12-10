@@ -1,0 +1,10 @@
+anchor,rank,node,tax_id,assemblies_fasta,assemblies_gff,assemblies_chromosome_gff
+ecoli_mg1655,species,Escherichia coli,562,441979,387153,7543
+ecoli_mg1655,genus,Escherichia,561,444311,389049,7721
+ecoli_mg1655,family,Enterobacteriaceae,543,1351338,1230878,20436
+ecoli_mg1655,order,Enterobacterales,91347,1387717,1257122,23324
+pput_kt2440,species,Pseudomonas putida,303,652,490,136
+pput_kt2440,genus,Pseudomonas,286,74642,53845,4059
+pput_kt2440,family,Pseudomonadaceae,135621,77308,54810,4267
+pput_kt2440,order,Pseudomonadales,72274,83971,56518,4326
+pput_kt2440,class,Gammaproteobacteria,1236,1730332,1474976,37632

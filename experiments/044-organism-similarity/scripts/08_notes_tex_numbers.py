@@ -247,6 +247,54 @@ def main() -> None:
     m("shorkieMinContig", f"{cen['shorkie']['min_contig_bp']:,}")
     m("shorkieRelease", f"{cen['shorkie']['ensembl_fungi_release']}")
 
+    # anchors: pairwise AAI and ortholog fraction (03), genes without an ortholog
+    pw = pd.read_csv(osp.join(RES, "pairwise_similarity.csv"))
+    anchor_stem = {
+        "scer_s288c": "Scer",
+        "pkud_sd108": "Pk",
+        "ecoli_mg1655": "Ecoli",
+        "pput_kt2440": "Pput",
+    }
+    for (ki, si), (kj, sj) in (
+        (a, b)
+        for i, a in enumerate(anchor_stem.items())
+        for b in list(anchor_stem.items())[i + 1 :]
+    ):
+        r = pw[(pw["org_i"] == ki) & (pw["org_j"] == kj)]
+        assert len(r) == 1, (ki, kj)
+        r = r.iloc[0]
+        m(f"anc{si}{sj}Aai", pct(r["aai_mean"], 1))
+        m(f"anc{si}{sj}OfPct", pct(100 * r["ortholog_fraction"], 1))
+        m(f"anc{si}{sj}Rbh", f"{int(r['n_rbh']):,}")
+    sd = pw[(pw["org_i"] == "scer_s288c") & (pw["org_j"] == "pkud_sd108")].iloc[0]
+    n_sd = int(min(sd["n_i"], sd["n_j"]))
+    m("sdNoOrth", f"{n_sd - int(sd['n_rbh']):,}")
+    m("sdNoOrthPct", pct(100 * (1 - sd["n_rbh"] / n_sd), 1))
+    # host census (10_host_genome_census.py)
+    hc = pd.read_csv(osp.join(RES, "host_genome_census.csv"))
+    hcj = json.load(open(osp.join(RES, "host_genome_census.json")))
+    bp = pd.read_csv(osp.join(RES, "bacterial_path_census.csv"))
+    m("hostCensusDate", hcj["queries"][0]["retrieved_at"][:10])
+    for role, stem in (("anchor", "anchor"), ("host", "host")):
+        sub = hc[hc["role"] == role]
+        m(f"{stem}Spp", f"{len(sub)}")
+        m(f"{stem}Fasta", f"{sub['assemblies_fasta'].sum():,}")
+        m(f"{stem}Gff", f"{sub['assemblies_gff'].sum():,}")
+        m(f"{stem}ChrGff", f"{sub['assemblies_chromosome_gff'].sum():,}")
+    hosts_only = hc[hc["role"] == "host"]
+    m("hostNoChrGff", f"{int((hosts_only['assemblies_chromosome_gff'] == 0).sum())}")
+    m("hostFewGff", f"{int((hosts_only['assemblies_gff'] < 10).sum())}")
+    for key, stem in anchor_stem.items():
+        r = hc[hc["key"] == key].iloc[0]
+        m(f"hc{stem}Fasta", f"{r['assemblies_fasta']:,}")
+        m(f"hc{stem}Gff", f"{r['assemblies_gff']:,}")
+        m(f"hc{stem}ChrGff", f"{r['assemblies_chromosome_gff']:,}")
+    gamma = bp[bp["rank"] == "class"].iloc[0]
+    m("bpClassName", gamma["node"])
+    m("bpClassFasta", f"{gamma['assemblies_fasta']:,}")
+    m("bpClassGff", f"{gamma['assemblies_gff']:,}")
+    m("bpClassChrGff", f"{gamma['assemblies_chromosome_gff']:,}")
+
     os.makedirs(osp.join(DOC, "tables"), exist_ok=True)
     with open(osp.join(DOC, "numbers.tex"), "w") as fh:
         fh.write(HEADER)
@@ -349,7 +397,7 @@ def main() -> None:
     with open(osp.join(DOC, "tables", "headline.tex"), "w") as fh:
         fh.write(HEADER)
         fh.write(
-            "\\begin{table*}[t]\\centering\\footnotesize\n"
+            "\\begin{table*}\\centering\\footnotesize\n"
             "\\caption[]{Headline numbers. Script column: the numbered script under "
             "\\texttt{experiments/044-organism-similarity/scripts/} that computed the "
             "value; every value is read from \\texttt{results/headline\\_numbers.json} "
@@ -364,7 +412,7 @@ def main() -> None:
     with open(osp.join(DOC, "tables", "organisms.tex"), "w") as fh:
         fh.write(HEADER)
         fh.write(
-            "\\begin{table*}[t]\\centering\\footnotesize\n"
+            "\\begin{table*}\\centering\\footnotesize\n"
             f"\\caption[]{{The {len(org)} organisms, {n_prot} with a proteome. Source: "
             "\\emph{tier} is a torchcell genomes tier set, \\emph{NCBI} an assembly "
             "fetched with \\texttt{datasets}; \\emph{Per gene} is the protein count after "
@@ -399,7 +447,7 @@ def main() -> None:
     with open(osp.join(DOC, "tables", "census.tex"), "w") as fh:
         fh.write(HEADER)
         fh.write(
-            "\\begin{table*}[t]\\centering\\footnotesize\n"
+            "\\begin{table*}\\centering\\footnotesize\n"
             "\\caption[]{Public genomes at each node of the NCBI lineage from "
             "\\org{S. cerevisiae} to its common ancestor with \\org{P. kudriavzevii}. "
             f"Rows are cumulative. NCBI Datasets, {macros['cenDate']}, "
@@ -427,6 +475,74 @@ def main() -> None:
                 f"{n['assemblies_chromosome_annotated']:,} & {n['species']:,} & "
                 f"{n['species_annotated']:,} & {n['species_chromosome']:,} & "
                 f"{n['species_chromosome_annotated']:,} \\\\\n"
+            )
+        fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
+
+    # host census table (one column wide)
+    role_label = {
+        "established": "established",
+        "emerging": "emerging",
+        "cabbi": "CABBI",
+    }
+    with open(osp.join(DOC, "tables", "hosts.tex"), "w") as fh:
+        fh.write(HEADER)
+        fh.write(
+            # set in the column where it is called, not floated: a column float on a
+            # page that also holds a spanning float overfills the column
+            "\\par\\medskip\\noindent\\begin{minipage}{\\columnwidth}\\centering"
+            "\\footnotesize\n"
+            "\\captionof{table}[]{Public genome assemblies per host species. "
+            f"NCBI GenBank, {macros['hostCensusDate']}. \\emph{{+ GFF}}: with a gene "
+            "annotation. \\emph{Chr.}: chromosome level. "
+            "(\\texttt{10\\_host\\_genome\\_census.py}; "
+            "\\texttt{results/host\\_genome\\_census.csv}).}\n"
+            "\\label{tab:hosts}\n"
+            "\\begin{tabular}{@{}l l r r r@{}}\n\\toprule\n"
+            "Species & Group & FASTA & + GFF & Chr.\\ + GFF \\\\\n\\midrule\n"
+        )
+        for role in ("anchor", "host"):
+            sub = hc[hc["role"] == role]
+            if role == "host":
+                sub = sub.sort_values("assemblies_fasta", ascending=False)
+                fh.write("\\midrule\n")
+            for _, r in sub.iterrows():
+                genus, epithet = r["species"].split()[:2]
+                grp = "anchor"
+                if role == "host":
+                    grp = next(
+                        role_label[g] for g in r["groups"].split(";") if g in role_label
+                    )
+                fh.write(
+                    rf"\org{{{genus[0]}. {epithet}}} & {grp} & "
+                    f"{r['assemblies_fasta']:,} & {r['assemblies_gff']:,} & "
+                    f"{r['assemblies_chromosome_gff']:,} \\\\\n"
+                )
+        fh.write("\\bottomrule\n\\end{tabular}\n\\end{minipage}\\par\\medskip\n")
+    # bacterial anchor path table
+    with open(osp.join(DOC, "tables", "bacterial_path.tex"), "w") as fh:
+        fh.write(HEADER)
+        fh.write(
+            "\\begin{table*}\\centering\\footnotesize\n"
+            "\\caption[]{Public genome assemblies at each node of the NCBI lineages of "
+            "\\org{E. coli} and \\org{P. putida}, up to their common ancestor. "
+            f"NCBI GenBank, {macros['hostCensusDate']}, count-only queries; species are "
+            "not counted because the assembly reports were not downloaded "
+            "(\\texttt{10\\_host\\_genome\\_census.py}; "
+            "\\texttt{results/bacterial\\_path\\_census.csv}).}\n"
+            "\\label{tab:bacpath}\n"
+            "\\begin{tabular}{@{}l l r r r@{}}\n\\toprule\n"
+            "Node & Rank & FASTA & FASTA + GFF & Chromosome level + GFF \\\\\n"
+            "\\midrule\n"
+        )
+        for _, r in bp.iterrows():
+            name = r["node"]
+            if r["rank"] in ("species", "genus"):
+                name = rf"\org{{{name}}}"
+            if r["rank"] == "class":
+                fh.write("\\midrule\n")
+            fh.write(
+                f"{name} & {r['rank']} & {r['assemblies_fasta']:,} & "
+                f"{r['assemblies_gff']:,} & {r['assemblies_chromosome_gff']:,} \\\\\n"
             )
         fh.write("\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
 

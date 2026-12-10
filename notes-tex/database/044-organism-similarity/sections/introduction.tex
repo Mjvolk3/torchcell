@@ -5,23 +5,58 @@
 
 \section{Introduction\secstatus{todo}}\label{sec:intro}
 
-Budding yeasts are often described as more genetically diverse than mammals. Peris et
-al.\ made the comparison at the genus and at the subphylum, where the protein divergence
-between two \org{Saccharomyces} species is set beside the divergence between two mammals
-(Peris et al.\ 2023, Fig.~3c). The comparison does not cover isolates of one species,
-and the \nIsolates{} natural isolates of Peter et al.\ are the population our models are
-trained on.
+Models that predict phenotype from genotype need large sets of measured strains, and for
+bioproduction those sets exist in only a few microbes. \org{S. cerevisiae} has the most.
+Most organisms used or proposed for industrial production have far less. A practical
+route to those organisms is transfer, in which a model is trained where data are
+plentiful and then applied or adapted where data are scarce.
 
-Training on the isolates is useful for transfer to a second host under two conditions.
-The isolates have to vary enough that performance on held-out isolates tests more than
-recall of the reference, and the second host has to share enough genes with
-\org{S. cerevisiae} that a prediction made on one genome can be read on the other.
-\org{Pichia kudriavzevii} SD108 is the host we plan to transfer to first.
+Transfer raises a question of distance. Two organisms can differ in the sequences of the
+genes they share and in which genes they have at all, and we expect a model to transfer
+less well as either difference grows. The problem addressed here is to estimate that
+evolutionary and genetic distance for the organisms we wish to model. A percent identity
+is hard to judge on its own, so each distance is set beside pairs of species that most
+readers know, such as human and chimpanzee, human and mouse, and human and chicken.
 
-We placed \nOrganisms{} organisms on common axes. Average amino-acid identity (AAI) is
-defined as the mean percent identity over the reciprocal best hits of two per-gene
-proteomes, and the ortholog fraction as the number of reciprocal best hits over the gene
-count of the smaller proteome. The organisms are S288C, SD108,
-other Saccharomycotina hosts, \nBac{} bacteria, and \nAnimal{} amniotes, all listed with their definitions in Methods. We also counted the public genomes at each node of the
-lineage that joins \org{S. cerevisiae} to \org{P. kudriavzevii}, because a sequence
-model that bridges the two hosts is trained on the genomes between them.
+%% SOURCE: 07_figures.py fig6_main_transfer_ladder; s288c_centered.csv
+\tcfigwide{\figTransfer}{%
+\textbf{The training isolates reach human/chimp protein divergence from S288C;
+\org{P. kudriavzevii} SD108 lies beyond every vertebrate pair, with \sdOfPct\% of its
+genes in one-to-one orthology with \org{S. cerevisiae}.}
+(a) Protein divergence from S288C (100 minus identity, log scale, inverted; identity on the
+right), columns ordered by distance, colored by the partner's taxonomic group (legend).
+SD108 (large point, black edge) is \sdAai\% AAI from S288C, below the lowest of the
+\nVertPairs{} vertebrate pairs (\minVertAai\%; human/chicken \aaiShortHumChicken\%). The
+\nIsolates{} isolates appear twice: circles are each isolate's median over ORFs of protein
+identity to S288C (median over isolates \isoMedMedId\%), triangles its mean over ORFs, which
+charges every gap column of a frameshifted or indel-bearing ORF (median \isoMedMeanId\%,
+lowest \isoMinMeanId\%, against human/chimp AAI \aaiHumChimp\%). The other \nYco{}
+Saccharomycotina hosts sit at \ycoAaiMin{} to \ycoAaiMax\% AAI, the \nAnimal{} mammals and
+chicken at \animAaiMin{} to \animAaiMax\%, the \nBac{} bacteria at \bacAaiMin{} to
+\bacAaiMax\%. Right of the dashed line, the same axis measured from human over \nYard{}
+partners, as a yardstick (mammals blue, chicken gray). Gray band: one human genome vs GRCh38
+at peptide-altering sites (1000 Genomes Project 2015; literature value).
+(b) Ortholog fraction with S288C for the organisms of (a) without the isolates, same order
+and colors. SD108 shares \sdRbh{} reciprocal best hits with S288C, \sdOfPct\% of its
+\sdGenes{} genes; the other Saccharomycotina range from \ycoOfMin{} to \ycoOfMax{}, and no
+bacterium exceeds \bacOfMax{}.}{fig:transfer}
+
+The organisms fall into four groups. The anchors are the four organisms whose genomes
+are in the torchcell database: \org{S. cerevisiae} S288C, \org{E. coli} K-12 MG1655,
+\org{P. putida} KT2440, and \org{Pichia kudriavzevii} SD108. Around the anchors are
+other microbes with established or emerging industrial use. Between the anchors and
+those hosts are the related species that have a public genome, with or without a gene
+annotation, on which a sequence model could be pretrained. The last group is the
+instructive comparisons, which are other \org{Saccharomyces} species, the \nIsolates{}
+natural isolates of \org{S. cerevisiae} from Peter et al., and \nAnimal{} amniotes
+including human.
+
+This work has three aims. The first is to measure sequence divergence and shared genes
+among these organisms and to express both by analogy to familiar species. The second is
+to estimate how many genomes could be captured around each anchor and on the paths
+between anchors. The third is to guide transfer. Our models are trained on the natural
+isolates, and the first transfer we plan is to SD108, starting with gene essentiality.
+Once that transfer has been tried, the measurements here will be used to choose the next
+targets, to interpret where transfer works and where it fails, and to identify where new
+experiments are needed. The long-term goal is to cover the industrial microbes and the
+species between them.

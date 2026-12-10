@@ -1,0 +1,2045 @@
+{
+  "datasets_version": "datasets version: 18.39.0",
+  "taxa": {
+    "scer_s288c": {
+      "manifest_tax_id": 559292,
+      "species_tax_id": 4932,
+      "species_name": "Saccharomyces cerevisiae",
+      "lineage": {
+        "species": [
+          4932,
+          "Saccharomyces cerevisiae"
+        ],
+        "genus": [
+          4930,
+          "Saccharomyces"
+        ],
+        "family": [
+          4893,
+          "Saccharomycetaceae"
+        ],
+        "order": [
+          4892,
+          "Saccharomycetales"
+        ],
+        "class": [
+          4891,
+          "Saccharomycetes"
+        ]
+      }
+    },
+    "pkud_sd108": {
+      "manifest_tax_id": 4909,
+      "species_tax_id": 4909,
+      "species_name": "Pichia kudriavzevii",
+      "lineage": {
+        "species": [
+          4909,
+          "Pichia kudriavzevii"
+        ],
+        "genus": [
+          4919,
+          "Pichia"
+        ],
+        "family": [
+          1156497,
+          "Pichiaceae"
+        ],
+        "order": [
+          3243775,
+          "Pichiales"
+        ],
+        "class": [
+          3239874,
+          "Pichiomycetes"
+        ]
+      }
+    },
+    "pkud_cbs573": {
+      "manifest_tax_id": 4909,
+      "species_tax_id": 4909,
+      "species_name": "Pichia kudriavzevii",
+      "lineage": {
+        "species": [
+          4909,
+          "Pichia kudriavzevii"
+        ],
+        "genus": [
+          4919,
+          "Pichia"
+        ],
+        "family": [
+          1156497,
+          "Pichiaceae"
+        ],
+        "order": [
+          3243775,
+          "Pichiales"
+        ],
+        "class": [
+          3239874,
+          "Pichiomycetes"
+        ]
+      }
+    },
+    "ecoli_mg1655": {
+      "manifest_tax_id": 511145,
+      "species_tax_id": 562,
+      "species_name": "Escherichia coli",
+      "lineage": {
+        "species": [
+          562,
+          "Escherichia coli"
+        ],
+        "genus": [
+          561,
+          "Escherichia"
+        ],
+        "family": [
+          543,
+          "Enterobacteriaceae"
+        ],
+        "order": [
+          91347,
+          "Enterobacterales"
+        ],
+        "class": [
+          1236,
+          "Gammaproteobacteria"
+        ]
+      }
+    },
+    "pput_kt2440": {
+      "manifest_tax_id": 160488,
+      "species_tax_id": 303,
+      "species_name": "Pseudomonas putida",
+      "lineage": {
+        "species": [
+          303,
+          "Pseudomonas putida"
+        ],
+        "genus": [
+          286,
+          "Pseudomonas"
+        ],
+        "family": [
+          135621,
+          "Pseudomonadaceae"
+        ],
+        "order": [
+          72274,
+          "Pseudomonadales"
+        ],
+        "class": [
+          1236,
+          "Gammaproteobacteria"
+        ]
+      }
+    },
+    "cglu_atcc13032": {
+      "manifest_tax_id": 196627,
+      "species_tax_id": 1718,
+      "species_name": "Corynebacterium glutamicum",
+      "lineage": {
+        "species": [
+          1718,
+          "Corynebacterium glutamicum"
+        ],
+        "genus": [
+          1716,
+          "Corynebacterium"
+        ],
+        "family": [
+          1653,
+          "Corynebacteriaceae"
+        ],
+        "order": [
+          85007,
+          "Mycobacteriales"
+        ],
+        "class": [
+          1760,
+          "Actinomycetes"
+        ]
+      }
+    },
+    "bsub_168": {
+      "manifest_tax_id": 224308,
+      "species_tax_id": 1423,
+      "species_name": "Bacillus subtilis",
+      "lineage": {
+        "species": [
+          1423,
+          "Bacillus subtilis"
+        ],
+        "genus": [
+          1386,
+          "Bacillus"
+        ],
+        "family": [
+          186817,
+          "Bacillaceae"
+        ],
+        "order": [
+          1385,
+          "Caryophanales"
+        ],
+        "class": [
+          91061,
+          "Bacilli"
+        ]
+      }
+    },
+    "blic_dsm13": {
+      "manifest_tax_id": 1402,
+      "species_tax_id": 1402,
+      "species_name": "Bacillus licheniformis",
+      "lineage": {
+        "species": [
+          1402,
+          "Bacillus licheniformis"
+        ],
+        "genus": [
+          1386,
+          "Bacillus"
+        ],
+        "family": [
+          186817,
+          "Bacillaceae"
+        ],
+        "order": [
+          1385,
+          "Caryophanales"
+        ],
+        "class": [
+          91061,
+          "Bacilli"
+        ]
+      }
+    },
+    "kpha_gs115": {
+      "manifest_tax_id": 644223,
+      "species_tax_id": 460519,
+      "species_name": "Komagataella phaffii",
+      "lineage": {
+        "species": [
+          460519,
+          "Komagataella phaffii"
+        ],
+        "genus": [
+          460517,
+          "Komagataella"
+        ],
+        "family": [
+          1156497,
+          "Pichiaceae"
+        ],
+        "order": [
+          3243775,
+          "Pichiales"
+        ],
+        "class": [
+          3239874,
+          "Pichiomycetes"
+        ]
+      }
+    },
+    "cgri_cho": {
+      "manifest_tax_id": 10029,
+      "species_tax_id": 10029,
+      "species_name": "Cricetulus griseus",
+      "lineage": {
+        "species": [
+          10029,
+          "Cricetulus griseus"
+        ],
+        "genus": [
+          10028,
+          "Cricetulus"
+        ],
+        "family": [
+          337677,
+          "Cricetidae"
+        ],
+        "order": [
+          9989,
+          "Rodentia"
+        ],
+        "class": [
+          40674,
+          "Mammalia"
+        ]
+      }
+    },
+    "hsap_grch38": {
+      "manifest_tax_id": 9606,
+      "species_tax_id": 9606,
+      "species_name": "Homo sapiens",
+      "lineage": {
+        "species": [
+          9606,
+          "Homo sapiens"
+        ],
+        "genus": [
+          9605,
+          "Homo"
+        ],
+        "family": [
+          9604,
+          "Hominidae"
+        ],
+        "order": [
+          9443,
+          "Primates"
+        ],
+        "class": [
+          40674,
+          "Mammalia"
+        ]
+      }
+    },
+    "llac_il1403": {
+      "manifest_tax_id": 272623,
+      "species_tax_id": 1358,
+      "species_name": "Lactococcus lactis",
+      "lineage": {
+        "species": [
+          1358,
+          "Lactococcus lactis"
+        ],
+        "genus": [
+          1357,
+          "Lactococcus"
+        ],
+        "family": [
+          1300,
+          "Streptococcaceae"
+        ],
+        "order": [
+          186826,
+          "Lactobacillales"
+        ],
+        "class": [
+          91061,
+          "Bacilli"
+        ]
+      }
+    },
+    "alim": {
+      "manifest_tax_id": 87102,
+      "species_tax_id": 87102,
+      "species_name": "Aurantiochytrium limacinum",
+      "lineage": {
+        "species": [
+          87102,
+          "Aurantiochytrium limacinum"
+        ],
+        "genus": [
+          420535,
+          "Aurantiochytrium"
+        ],
+        "family": [
+          33674,
+          "Thraustochytriidae"
+        ],
+        "order": [
+          2699528,
+          "Thraustochytrida"
+        ],
+        "class": [
+          2683628,
+          "Bigyra"
+        ]
+      }
+    },
+    "ylip_clib122": {
+      "manifest_tax_id": 284591,
+      "species_tax_id": 4952,
+      "species_name": "Yarrowia lipolytica",
+      "lineage": {
+        "species": [
+          4952,
+          "Yarrowia lipolytica"
+        ],
+        "genus": [
+          4951,
+          "Yarrowia"
+        ],
+        "order": [
+          3243772,
+          "Dipodascales"
+        ],
+        "class": [
+          3239873,
+          "Dipodascomycetes"
+        ]
+      }
+    },
+    "rtor_np11": {
+      "manifest_tax_id": 1130832,
+      "species_tax_id": 5286,
+      "species_name": "Rhodotorula toruloides",
+      "lineage": {
+        "species": [
+          5286,
+          "Rhodotorula toruloides"
+        ],
+        "genus": [
+          5533,
+          "Rhodotorula"
+        ],
+        "family": [
+          1799696,
+          "Sporidiobolaceae"
+        ],
+        "order": [
+          231213,
+          "Sporidiobolales"
+        ],
+        "class": [
+          162481,
+          "Microbotryomycetes"
+        ]
+      }
+    },
+    "cnec_h16": {
+      "manifest_tax_id": 381666,
+      "species_tax_id": 106590,
+      "species_name": "Cupriavidus necator",
+      "lineage": {
+        "species": [
+          106590,
+          "Cupriavidus necator"
+        ],
+        "genus": [
+          106589,
+          "Cupriavidus"
+        ],
+        "family": [
+          119060,
+          "Burkholderiaceae"
+        ],
+        "order": [
+          80840,
+          "Burkholderiales"
+        ],
+        "class": [
+          28216,
+          "Betaproteobacteria"
+        ]
+      }
+    },
+    "kmar_dmku3": {
+      "manifest_tax_id": 1003335,
+      "species_tax_id": 4911,
+      "species_name": "Kluyveromyces marxianus",
+      "lineage": {
+        "species": [
+          4911,
+          "Kluyveromyces marxianus"
+        ],
+        "genus": [
+          4910,
+          "Kluyveromyces"
+        ],
+        "family": [
+          4893,
+          "Saccharomycetaceae"
+        ],
+        "order": [
+          4892,
+          "Saccharomycetales"
+        ],
+        "class": [
+          4891,
+          "Saccharomycetes"
+        ]
+      }
+    },
+    "hblu_td01": {
+      "manifest_tax_id": 2778948,
+      "species_tax_id": 2778948,
+      "species_name": "Halomonas bluephagenesis",
+      "lineage": {
+        "species": [
+          2778948,
+          "Halomonas bluephagenesis"
+        ],
+        "genus": [
+          2745,
+          "Halomonas"
+        ],
+        "family": [
+          28256,
+          "Halomonadaceae"
+        ],
+        "order": [
+          135619,
+          "Oceanospirillales"
+        ],
+        "class": [
+          1236,
+          "Gammaproteobacteria"
+        ]
+      }
+    },
+    "opol_ncyc495": {
+      "manifest_tax_id": 460523,
+      "species_tax_id": 460523,
+      "species_name": "Ogataea polymorpha",
+      "lineage": {
+        "species": [
+          460523,
+          "Ogataea polymorpha"
+        ],
+        "genus": [
+          461281,
+          "Ogataea"
+        ],
+        "family": [
+          1156497,
+          "Pichiaceae"
+        ],
+        "order": [
+          3243775,
+          "Pichiales"
+        ],
+        "class": [
+          3239874,
+          "Pichiomycetes"
+        ]
+      }
+    },
+    "vnat_atcc14048": {
+      "manifest_tax_id": 1219067,
+      "species_tax_id": 691,
+      "species_name": "Vibrio natriegens",
+      "lineage": {
+        "species": [
+          691,
+          "Vibrio natriegens"
+        ],
+        "genus": [
+          662,
+          "Vibrio"
+        ],
+        "family": [
+          641,
+          "Vibrionaceae"
+        ],
+        "order": [
+          135623,
+          "Vibrionales"
+        ],
+        "class": [
+          1236,
+          "Gammaproteobacteria"
+        ]
+      }
+    },
+    "mext_am1": {
+      "manifest_tax_id": 272630,
+      "species_tax_id": 408,
+      "species_name": "Methylorubrum extorquens",
+      "lineage": {
+        "species": [
+          408,
+          "Methylorubrum extorquens"
+        ],
+        "genus": [
+          2282523,
+          "Methylorubrum"
+        ],
+        "family": [
+          119045,
+          "Methylobacteriaceae"
+        ],
+        "order": [
+          356,
+          "Hyphomicrobiales"
+        ],
+        "class": [
+          28211,
+          "Alphaproteobacteria"
+        ]
+      }
+    },
+    "lsta_y11557": {
+      "manifest_tax_id": 675824,
+      "species_tax_id": 29829,
+      "species_name": "Lipomyces starkeyi",
+      "lineage": {
+        "species": [
+          29829,
+          "Lipomyces starkeyi"
+        ],
+        "genus": [
+          29828,
+          "Lipomyces"
+        ],
+        "family": [
+          29827,
+          "Lipomycetaceae"
+        ],
+        "order": [
+          3243773,
+          "Lipomycetales"
+        ],
+        "class": [
+          3243770,
+          "Lipomycetes"
+        ]
+      }
+    },
+    "zbai_ist302": {
+      "manifest_tax_id": 4954,
+      "species_tax_id": 4954,
+      "species_name": "Zygosaccharomyces bailii",
+      "lineage": {
+        "species": [
+          4954,
+          "Zygosaccharomyces bailii"
+        ],
+        "genus": [
+          4953,
+          "Zygosaccharomyces"
+        ],
+        "family": [
+          4893,
+          "Saccharomycetaceae"
+        ],
+        "order": [
+          4892,
+          "Saccharomycetales"
+        ],
+        "class": [
+          4891,
+          "Saccharomycetes"
+        ]
+      }
+    },
+    "zrou_cbs732": {
+      "manifest_tax_id": 4956,
+      "species_tax_id": 4956,
+      "species_name": "Zygosaccharomyces rouxii",
+      "lineage": {
+        "species": [
+          4956,
+          "Zygosaccharomyces rouxii"
+        ],
+        "genus": [
+          4953,
+          "Zygosaccharomyces"
+        ],
+        "family": [
+          4893,
+          "Saccharomycetaceae"
+        ],
+        "order": [
+          4892,
+          "Saccharomycetales"
+        ],
+        "class": [
+          4891,
+          "Saccharomycetes"
+        ]
+      }
+    },
+    "ltet_y64009": {
+      "manifest_tax_id": 54092,
+      "species_tax_id": 54092,
+      "species_name": "Lipomyces tetrasporus",
+      "lineage": {
+        "species": [
+          54092,
+          "Lipomyces tetrasporus"
+        ],
+        "genus": [
+          29828,
+          "Lipomyces"
+        ],
+        "family": [
+          29827,
+          "Lipomycetaceae"
+        ],
+        "order": [
+          3243773,
+          "Lipomycetales"
+        ],
+        "class": [
+          3243770,
+          "Lipomycetes"
+        ]
+      }
+    },
+    "spar_cbs432": {
+      "manifest_tax_id": 27291,
+      "species_tax_id": 27291,
+      "species_name": "Saccharomyces paradoxus",
+      "lineage": {
+        "species": [
+          27291,
+          "Saccharomyces paradoxus"
+        ],
+        "genus": [
+          4930,
+          "Saccharomyces"
+        ],
+        "family": [
+          4893,
+          "Saccharomycetaceae"
+        ],
+        "order": [
+          4892,
+          "Saccharomycetales"
+        ],
+        "class": [
+          4891,
+          "Saccharomycetes"
+        ]
+      }
+    },
+    "seub_fm1318": {
+      "manifest_tax_id": 1080349,
+      "species_tax_id": 1080349,
+      "species_name": "Saccharomyces eubayanus",
+      "lineage": {
+        "species": [
+          1080349,
+          "Saccharomyces eubayanus"
+        ],
+        "genus": [
+          4930,
+          "Saccharomyces"
+        ],
+        "family": [
+          4893,
+          "Saccharomycetaceae"
+        ],
+        "order": [
+          4892,
+          "Saccharomycetales"
+        ],
+        "class": [
+          4891,
+          "Saccharomycetes"
+        ]
+      }
+    },
+    "ptro": {
+      "manifest_tax_id": 9598,
+      "species_tax_id": 9598,
+      "species_name": "Pan troglodytes",
+      "lineage": {
+        "species": [
+          9598,
+          "Pan troglodytes"
+        ],
+        "genus": [
+          9596,
+          "Pan"
+        ],
+        "family": [
+          9604,
+          "Hominidae"
+        ],
+        "order": [
+          9443,
+          "Primates"
+        ],
+        "class": [
+          40674,
+          "Mammalia"
+        ]
+      }
+    },
+    "ggor": {
+      "manifest_tax_id": 9595,
+      "species_tax_id": 9593,
+      "species_name": "Gorilla gorilla",
+      "lineage": {
+        "species": [
+          9593,
+          "Gorilla gorilla"
+        ],
+        "genus": [
+          9592,
+          "Gorilla"
+        ],
+        "family": [
+          9604,
+          "Hominidae"
+        ],
+        "order": [
+          9443,
+          "Primates"
+        ],
+        "class": [
+          40674,
+          "Mammalia"
+        ]
+      }
+    },
+    "pabe": {
+      "manifest_tax_id": 9601,
+      "species_tax_id": 9601,
+      "species_name": "Pongo abelii",
+      "lineage": {
+        "species": [
+          9601,
+          "Pongo abelii"
+        ],
+        "genus": [
+          9599,
+          "Pongo"
+        ],
+        "family": [
+          9604,
+          "Hominidae"
+        ],
+        "order": [
+          9443,
+          "Primates"
+        ],
+        "class": [
+          40674,
+          "Mammalia"
+        ]
+      }
+    },
+    "mmul": {
+      "manifest_tax_id": 9544,
+      "species_tax_id": 9544,
+      "species_name": "Macaca mulatta",
+      "lineage": {
+        "species": [
+          9544,
+          "Macaca mulatta"
+        ],
+        "genus": [
+          9539,
+          "Macaca"
+        ],
+        "family": [
+          9527,
+          "Cercopithecidae"
+        ],
+        "order": [
+          9443,
+          "Primates"
+        ],
+        "class": [
+          40674,
+          "Mammalia"
+        ]
+      }
+    },
+    "mmus_c57bl6j": {
+      "manifest_tax_id": 10090,
+      "species_tax_id": 10090,
+      "species_name": "Mus musculus",
+      "lineage": {
+        "species": [
+          10090,
+          "Mus musculus"
+        ],
+        "genus": [
+          10088,
+          "Mus"
+        ],
+        "family": [
+          10066,
+          "Muridae"
+        ],
+        "order": [
+          9989,
+          "Rodentia"
+        ],
+        "class": [
+          40674,
+          "Mammalia"
+        ]
+      }
+    },
+    "rnor": {
+      "manifest_tax_id": 10116,
+      "species_tax_id": 10116,
+      "species_name": "Rattus norvegicus",
+      "lineage": {
+        "species": [
+          10116,
+          "Rattus norvegicus"
+        ],
+        "genus": [
+          10114,
+          "Rattus"
+        ],
+        "family": [
+          10066,
+          "Muridae"
+        ],
+        "order": [
+          9989,
+          "Rodentia"
+        ],
+        "class": [
+          40674,
+          "Mammalia"
+        ]
+      }
+    },
+    "ggal": {
+      "manifest_tax_id": 9031,
+      "species_tax_id": 9031,
+      "species_name": "Gallus gallus",
+      "lineage": {
+        "species": [
+          9031,
+          "Gallus gallus"
+        ],
+        "genus": [
+          9030,
+          "Gallus"
+        ],
+        "family": [
+          9005,
+          "Phasianidae"
+        ],
+        "order": [
+          8976,
+          "Galliformes"
+        ],
+        "class": [
+          8782,
+          "Aves"
+        ]
+      }
+    }
+  },
+  "queries": [
+    {
+      "tax_id": 286,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 286 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 74642}",
+      "total_count": 74642,
+      "retrieved_at": "2026-12-10T04:05:42+00:00"
+    },
+    {
+      "tax_id": 286,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 286 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 53845}",
+      "total_count": 53845,
+      "retrieved_at": "2026-12-10T04:05:42+00:00"
+    },
+    {
+      "tax_id": 286,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 286 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 4059}",
+      "total_count": 4059,
+      "retrieved_at": "2026-12-10T04:05:43+00:00"
+    },
+    {
+      "tax_id": 303,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 303 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 652}",
+      "total_count": 652,
+      "retrieved_at": "2026-12-10T04:05:44+00:00"
+    },
+    {
+      "tax_id": 303,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 303 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 490}",
+      "total_count": 490,
+      "retrieved_at": "2026-12-10T04:05:44+00:00"
+    },
+    {
+      "tax_id": 303,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 303 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 136}",
+      "total_count": 136,
+      "retrieved_at": "2026-12-10T04:05:46+00:00"
+    },
+    {
+      "tax_id": 408,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 408 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 42}",
+      "total_count": 42,
+      "retrieved_at": "2026-12-10T04:05:47+00:00"
+    },
+    {
+      "tax_id": 408,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 408 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 35}",
+      "total_count": 35,
+      "retrieved_at": "2026-12-10T04:05:47+00:00"
+    },
+    {
+      "tax_id": 408,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 408 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 13}",
+      "total_count": 13,
+      "retrieved_at": "2026-12-10T04:05:49+00:00"
+    },
+    {
+      "tax_id": 543,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 543 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 1351338}",
+      "total_count": 1351338,
+      "retrieved_at": "2026-12-10T04:05:50+00:00"
+    },
+    {
+      "tax_id": 543,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 543 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 1230878}",
+      "total_count": 1230878,
+      "retrieved_at": "2026-12-10T04:05:51+00:00"
+    },
+    {
+      "tax_id": 543,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 543 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 20436}",
+      "total_count": 20436,
+      "retrieved_at": "2026-12-10T04:05:51+00:00"
+    },
+    {
+      "tax_id": 561,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 561 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 444311}",
+      "total_count": 444311,
+      "retrieved_at": "2026-12-10T04:05:52+00:00"
+    },
+    {
+      "tax_id": 561,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 561 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 389049}",
+      "total_count": 389049,
+      "retrieved_at": "2026-12-10T04:05:52+00:00"
+    },
+    {
+      "tax_id": 561,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 561 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 7721}",
+      "total_count": 7721,
+      "retrieved_at": "2026-12-10T04:05:52+00:00"
+    },
+    {
+      "tax_id": 562,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 562 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 441979}",
+      "total_count": 441979,
+      "retrieved_at": "2026-12-10T04:05:53+00:00"
+    },
+    {
+      "tax_id": 562,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 562 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 387153}",
+      "total_count": 387153,
+      "retrieved_at": "2026-12-10T04:05:53+00:00"
+    },
+    {
+      "tax_id": 562,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 562 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 7543}",
+      "total_count": 7543,
+      "retrieved_at": "2026-12-10T04:05:54+00:00"
+    },
+    {
+      "tax_id": 691,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 691 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 32}",
+      "total_count": 32,
+      "retrieved_at": "2026-12-10T04:05:54+00:00"
+    },
+    {
+      "tax_id": 691,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 691 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 24}",
+      "total_count": 24,
+      "retrieved_at": "2026-12-10T04:05:55+00:00"
+    },
+    {
+      "tax_id": 691,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 691 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 11}",
+      "total_count": 11,
+      "retrieved_at": "2026-12-10T04:05:55+00:00"
+    },
+    {
+      "tax_id": 1236,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1236 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 1730332}",
+      "total_count": 1730332,
+      "retrieved_at": "2026-12-10T04:05:58+00:00"
+    },
+    {
+      "tax_id": 1236,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1236 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 1474976}",
+      "total_count": 1474976,
+      "retrieved_at": "2026-12-10T04:05:58+00:00"
+    },
+    {
+      "tax_id": 1236,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1236 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 37632}",
+      "total_count": 37632,
+      "retrieved_at": "2026-12-10T04:05:59+00:00"
+    },
+    {
+      "tax_id": 1358,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1358 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 1054}",
+      "total_count": 1054,
+      "retrieved_at": "2026-12-10T04:05:59+00:00"
+    },
+    {
+      "tax_id": 1358,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1358 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 780}",
+      "total_count": 780,
+      "retrieved_at": "2026-12-10T04:06:00+00:00"
+    },
+    {
+      "tax_id": 1358,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1358 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 141}",
+      "total_count": 141,
+      "retrieved_at": "2026-12-10T04:06:00+00:00"
+    },
+    {
+      "tax_id": 1402,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1402 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 574}",
+      "total_count": 574,
+      "retrieved_at": "2026-12-10T04:06:01+00:00"
+    },
+    {
+      "tax_id": 1402,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1402 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 498}",
+      "total_count": 498,
+      "retrieved_at": "2026-12-10T04:06:01+00:00"
+    },
+    {
+      "tax_id": 1402,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1402 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 77}",
+      "total_count": 77,
+      "retrieved_at": "2026-12-10T04:06:02+00:00"
+    },
+    {
+      "tax_id": 1423,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1423 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 1846}",
+      "total_count": 1846,
+      "retrieved_at": "2026-12-10T04:06:02+00:00"
+    },
+    {
+      "tax_id": 1423,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1423 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 1551}",
+      "total_count": 1551,
+      "retrieved_at": "2026-12-10T04:06:05+00:00"
+    },
+    {
+      "tax_id": 1423,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1423 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 525}",
+      "total_count": 525,
+      "retrieved_at": "2026-12-10T04:06:05+00:00"
+    },
+    {
+      "tax_id": 1718,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1718 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 98}",
+      "total_count": 98,
+      "retrieved_at": "2026-12-10T04:06:06+00:00"
+    },
+    {
+      "tax_id": 1718,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1718 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 89}",
+      "total_count": 89,
+      "retrieved_at": "2026-12-10T04:06:06+00:00"
+    },
+    {
+      "tax_id": 1718,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1718 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 40}",
+      "total_count": 40,
+      "retrieved_at": "2026-12-10T04:06:06+00:00"
+    },
+    {
+      "tax_id": 4909,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4909 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 62}",
+      "total_count": 62,
+      "retrieved_at": "2026-12-10T04:06:09+00:00"
+    },
+    {
+      "tax_id": 4909,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4909 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 7}",
+      "total_count": 7,
+      "retrieved_at": "2026-12-10T04:06:09+00:00"
+    },
+    {
+      "tax_id": 4909,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4909 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:10+00:00"
+    },
+    {
+      "tax_id": 4911,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4911 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 57}",
+      "total_count": 57,
+      "retrieved_at": "2026-12-10T04:06:10+00:00"
+    },
+    {
+      "tax_id": 4911,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4911 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 8}",
+      "total_count": 8,
+      "retrieved_at": "2026-12-10T04:06:11+00:00"
+    },
+    {
+      "tax_id": 4911,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4911 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 4}",
+      "total_count": 4,
+      "retrieved_at": "2026-12-10T04:06:13+00:00"
+    },
+    {
+      "tax_id": 4932,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4932 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 1785}",
+      "total_count": 1785,
+      "retrieved_at": "2026-12-10T04:06:13+00:00"
+    },
+    {
+      "tax_id": 4932,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4932 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 433}",
+      "total_count": 433,
+      "retrieved_at": "2026-12-10T04:06:14+00:00"
+    },
+    {
+      "tax_id": 4932,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4932 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 130}",
+      "total_count": 130,
+      "retrieved_at": "2026-12-10T04:06:14+00:00"
+    },
+    {
+      "tax_id": 4952,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4952 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 52}",
+      "total_count": 52,
+      "retrieved_at": "2026-12-10T04:06:15+00:00"
+    },
+    {
+      "tax_id": 4952,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4952 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 14}",
+      "total_count": 14,
+      "retrieved_at": "2026-12-10T04:06:17+00:00"
+    },
+    {
+      "tax_id": 4952,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4952 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 3}",
+      "total_count": 3,
+      "retrieved_at": "2026-12-10T04:06:17+00:00"
+    },
+    {
+      "tax_id": 4954,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4954 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 42}",
+      "total_count": 42,
+      "retrieved_at": "2026-12-10T04:06:18+00:00"
+    },
+    {
+      "tax_id": 4954,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4954 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 3}",
+      "total_count": 3,
+      "retrieved_at": "2026-12-10T04:06:20+00:00"
+    },
+    {
+      "tax_id": 4954,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4954 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:06:21+00:00"
+    },
+    {
+      "tax_id": 4956,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4956 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 48}",
+      "total_count": 48,
+      "retrieved_at": "2026-12-10T04:06:21+00:00"
+    },
+    {
+      "tax_id": 4956,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4956 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 3}",
+      "total_count": 3,
+      "retrieved_at": "2026-12-10T04:06:22+00:00"
+    },
+    {
+      "tax_id": 4956,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 4956 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:24+00:00"
+    },
+    {
+      "tax_id": 5286,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 5286 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 40}",
+      "total_count": 40,
+      "retrieved_at": "2026-12-10T04:06:24+00:00"
+    },
+    {
+      "tax_id": 5286,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 5286 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 17}",
+      "total_count": 17,
+      "retrieved_at": "2026-12-10T04:06:25+00:00"
+    },
+    {
+      "tax_id": 5286,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 5286 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 7}",
+      "total_count": 7,
+      "retrieved_at": "2026-12-10T04:06:27+00:00"
+    },
+    {
+      "tax_id": 9031,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9031 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 56}",
+      "total_count": 56,
+      "retrieved_at": "2026-12-10T04:06:28+00:00"
+    },
+    {
+      "tax_id": 9031,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9031 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:06:28+00:00"
+    },
+    {
+      "tax_id": 9031,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9031 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:06:31+00:00"
+    },
+    {
+      "tax_id": 9544,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9544 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 15}",
+      "total_count": 15,
+      "retrieved_at": "2026-12-10T04:06:31+00:00"
+    },
+    {
+      "tax_id": 9544,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9544 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:31+00:00"
+    },
+    {
+      "tax_id": 9544,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9544 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:34+00:00"
+    },
+    {
+      "tax_id": 9593,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9593 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 15}",
+      "total_count": 15,
+      "retrieved_at": "2026-12-10T04:06:35+00:00"
+    },
+    {
+      "tax_id": 9593,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9593 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:06:35+00:00"
+    },
+    {
+      "tax_id": 9593,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9593 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:06:35+00:00"
+    },
+    {
+      "tax_id": 9598,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9598 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 14}",
+      "total_count": 14,
+      "retrieved_at": "2026-12-10T04:06:36+00:00"
+    },
+    {
+      "tax_id": 9598,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9598 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:38+00:00"
+    },
+    {
+      "tax_id": 9598,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9598 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:39+00:00"
+    },
+    {
+      "tax_id": 9601,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9601 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 8}",
+      "total_count": 8,
+      "retrieved_at": "2026-12-10T04:06:39+00:00"
+    },
+    {
+      "tax_id": 9601,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9601 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:42+00:00"
+    },
+    {
+      "tax_id": 9601,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9601 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:42+00:00"
+    },
+    {
+      "tax_id": 9606,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9606 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 2590}",
+      "total_count": 2590,
+      "retrieved_at": "2026-12-10T04:06:43+00:00"
+    },
+    {
+      "tax_id": 9606,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9606 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 3}",
+      "total_count": 3,
+      "retrieved_at": "2026-12-10T04:06:43+00:00"
+    },
+    {
+      "tax_id": 9606,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 9606 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 3}",
+      "total_count": 3,
+      "retrieved_at": "2026-12-10T04:06:43+00:00"
+    },
+    {
+      "tax_id": 10029,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 10029 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 10}",
+      "total_count": 10,
+      "retrieved_at": "2026-12-10T04:06:44+00:00"
+    },
+    {
+      "tax_id": 10029,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 10029 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 3}",
+      "total_count": 3,
+      "retrieved_at": "2026-12-10T04:06:46+00:00"
+    },
+    {
+      "tax_id": 10029,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 10029 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:06:47+00:00"
+    },
+    {
+      "tax_id": 10090,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 10090 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 77}",
+      "total_count": 77,
+      "retrieved_at": "2026-12-10T04:06:47+00:00"
+    },
+    {
+      "tax_id": 10090,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 10090 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:50+00:00"
+    },
+    {
+      "tax_id": 10090,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 10090 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:50+00:00"
+    },
+    {
+      "tax_id": 10116,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 10116 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 20}",
+      "total_count": 20,
+      "retrieved_at": "2026-12-10T04:06:50+00:00"
+    },
+    {
+      "tax_id": 10116,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 10116 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:53+00:00"
+    },
+    {
+      "tax_id": 10116,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 10116 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:53+00:00"
+    },
+    {
+      "tax_id": 27291,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 27291 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 60}",
+      "total_count": 60,
+      "retrieved_at": "2026-12-10T04:06:54+00:00"
+    },
+    {
+      "tax_id": 27291,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 27291 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:54+00:00"
+    },
+    {
+      "tax_id": 27291,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 27291 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:06:55+00:00"
+    },
+    {
+      "tax_id": 29829,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 29829 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 9}",
+      "total_count": 9,
+      "retrieved_at": "2026-12-10T04:06:55+00:00"
+    },
+    {
+      "tax_id": 29829,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 29829 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 7}",
+      "total_count": 7,
+      "retrieved_at": "2026-12-10T04:06:58+00:00"
+    },
+    {
+      "tax_id": 29829,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 29829 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:06:58+00:00"
+    },
+    {
+      "tax_id": 54092,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 54092 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 5}",
+      "total_count": 5,
+      "retrieved_at": "2026-12-10T04:06:58+00:00"
+    },
+    {
+      "tax_id": 54092,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 54092 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 4}",
+      "total_count": 4,
+      "retrieved_at": "2026-12-10T04:07:01+00:00"
+    },
+    {
+      "tax_id": 54092,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 54092 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:07:01+00:00"
+    },
+    {
+      "tax_id": 72274,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 72274 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 83971}",
+      "total_count": 83971,
+      "retrieved_at": "2026-12-10T04:07:02+00:00"
+    },
+    {
+      "tax_id": 72274,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 72274 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 56518}",
+      "total_count": 56518,
+      "retrieved_at": "2026-12-10T04:07:02+00:00"
+    },
+    {
+      "tax_id": 72274,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 72274 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 4326}",
+      "total_count": 4326,
+      "retrieved_at": "2026-12-10T04:07:03+00:00"
+    },
+    {
+      "tax_id": 87102,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 87102 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:07:05+00:00"
+    },
+    {
+      "tax_id": 87102,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 87102 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:07:05+00:00"
+    },
+    {
+      "tax_id": 87102,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 87102 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:07:06+00:00"
+    },
+    {
+      "tax_id": 91347,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 91347 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 1387717}",
+      "total_count": 1387717,
+      "retrieved_at": "2026-12-10T04:07:08+00:00"
+    },
+    {
+      "tax_id": 91347,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 91347 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 1257122}",
+      "total_count": 1257122,
+      "retrieved_at": "2026-12-10T04:07:09+00:00"
+    },
+    {
+      "tax_id": 91347,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 91347 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 23324}",
+      "total_count": 23324,
+      "retrieved_at": "2026-12-10T04:07:09+00:00"
+    },
+    {
+      "tax_id": 106590,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 106590 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 42}",
+      "total_count": 42,
+      "retrieved_at": "2026-12-10T04:07:10+00:00"
+    },
+    {
+      "tax_id": 106590,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 106590 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 33}",
+      "total_count": 33,
+      "retrieved_at": "2026-12-10T04:07:10+00:00"
+    },
+    {
+      "tax_id": 106590,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 106590 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 19}",
+      "total_count": 19,
+      "retrieved_at": "2026-12-10T04:07:13+00:00"
+    },
+    {
+      "tax_id": 135621,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 135621 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 77308}",
+      "total_count": 77308,
+      "retrieved_at": "2026-12-10T04:07:13+00:00"
+    },
+    {
+      "tax_id": 135621,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 135621 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 54810}",
+      "total_count": 54810,
+      "retrieved_at": "2026-12-10T04:07:14+00:00"
+    },
+    {
+      "tax_id": 135621,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 135621 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 4267}",
+      "total_count": 4267,
+      "retrieved_at": "2026-12-10T04:07:14+00:00"
+    },
+    {
+      "tax_id": 147537,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 147537 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 7673}",
+      "total_count": 7673,
+      "retrieved_at": "2026-12-10T04:07:17+00:00"
+    },
+    {
+      "tax_id": 147537,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 147537 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 913}",
+      "total_count": 913,
+      "retrieved_at": "2026-12-10T04:07:17+00:00"
+    },
+    {
+      "tax_id": 147537,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 147537 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 271}",
+      "total_count": 271,
+      "retrieved_at": "2026-12-10T04:07:17+00:00"
+    },
+    {
+      "tax_id": 460519,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 460519 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 139}",
+      "total_count": 139,
+      "retrieved_at": "2026-12-10T04:07:18+00:00"
+    },
+    {
+      "tax_id": 460519,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 460519 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 7}",
+      "total_count": 7,
+      "retrieved_at": "2026-12-10T04:07:20+00:00"
+    },
+    {
+      "tax_id": 460519,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 460519 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 6}",
+      "total_count": 6,
+      "retrieved_at": "2026-12-10T04:07:21+00:00"
+    },
+    {
+      "tax_id": 460523,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 460523 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 19}",
+      "total_count": 19,
+      "retrieved_at": "2026-12-10T04:07:21+00:00"
+    },
+    {
+      "tax_id": 460523,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 460523 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 13}",
+      "total_count": 13,
+      "retrieved_at": "2026-12-10T04:07:22+00:00"
+    },
+    {
+      "tax_id": 460523,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 460523 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:07:24+00:00"
+    },
+    {
+      "tax_id": 1080349,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1080349 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 15}",
+      "total_count": 15,
+      "retrieved_at": "2026-12-10T04:07:24+00:00"
+    },
+    {
+      "tax_id": 1080349,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1080349 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 3}",
+      "total_count": 3,
+      "retrieved_at": "2026-12-10T04:07:25+00:00"
+    },
+    {
+      "tax_id": 1080349,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 1080349 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 3}",
+      "total_count": 3,
+      "retrieved_at": "2026-12-10T04:07:27+00:00"
+    },
+    {
+      "tax_id": 2778948,
+      "kind": "fasta",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 2778948 --assembly-source genbank --limit 0",
+      "response": "{\"total_count\": 1}",
+      "total_count": 1,
+      "retrieved_at": "2026-12-10T04:07:28+00:00"
+    },
+    {
+      "tax_id": 2778948,
+      "kind": "gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 2778948 --assembly-source genbank --annotated --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:07:28+00:00"
+    },
+    {
+      "tax_id": 2778948,
+      "kind": "chromosome_gff",
+      "retrieval_method": "ncbi_datasets_cli_count",
+      "retrieval_command": "/scratch/projects/torchcell-scratch/envs/orgsim/bin/datasets summary genome taxon 2778948 --assembly-source genbank --annotated --assembly-level chromosome,complete --limit 0",
+      "response": "{\"total_count\": 0}",
+      "total_count": 0,
+      "retrieved_at": "2026-12-10T04:07:28+00:00"
+    }
+  ],
+  "rule_check": {
+    "4932": {
+      "fasta": 0,
+      "gff": 0,
+      "chromosome_gff": 0
+    },
+    "4909": {
+      "fasta": 0,
+      "gff": 0,
+      "chromosome_gff": 0
+    },
+    "147537": {
+      "fasta": 0,
+      "gff": -1,
+      "chromosome_gff": -1
+    }
+  }
+}

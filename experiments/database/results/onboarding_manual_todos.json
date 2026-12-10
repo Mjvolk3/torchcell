@@ -436,12 +436,12 @@
       "issue": 1514,
       "kind": "download",
       "group": null,
-      "what": "The segregant genotypes. Table S2 (per-segregant phenotypes) was deposited on 2026-12-08. Separately, the mirror copy si/si1.pdf is cut off at exactly 1 MiB and needs downloading again.",
+      "what": "The segregant genotypes only. Separately, the mirror copy si/si1.pdf is cut off at exactly 1 MiB and needs downloading again.",
       "url": "http://www.genetics.org/lookup/suppl/doi:10.1534/genetics.113.155515/-/DC1",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/cubillosHighResolutionMappingComplex2013/si/",
       "strain": null,
       "evidence": null,
-      "note": "The Internet Archive holds 19 files of this supplement but not Table S2. Article page: https://doi.org/10.1534/genetics.113.155515"
+      "note": "Table S2 is in the mirror as si/si20.xlsx (203 rows by 28 columns, sha256 a3bd8404...). Still missing: the segregant genotypes, which were not in that download and are not among the 19 Internet Archive files. Article page: https://doi.org/10.1534/genetics.113.155515"
     },
     {
       "slug": "skelly2013",

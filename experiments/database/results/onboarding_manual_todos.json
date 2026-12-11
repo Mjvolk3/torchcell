@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-10",
+  "as_of": "2026-12-11",
   "campaign_file": "campaign_09.json",
   "bacteria_unserved_file": "bacteria_unserved_2026-12-07.json",
   "groups": [
@@ -55,34 +55,6 @@
       "blocks": "landing"
     },
     {
-      "id": "strain-dby7286",
-      "kind": "strain_ruling",
-      "title": "DBY8725, DBY8768, DBY9434, DBY9518",
-      "ruling": "Rule whether DBY8768, DBY9434 and DBY9518 stand for S288C on their markers alone, and fetch Schneider 1996 for DBY8725. No paper prints a background for any of the four: each number occurs in exactly one full text, the dataset paper itself.",
-      "evidence": "DBY9518 is written \"MATa ura3-52 GAL2 pTS3\" beside DBY9439 \"MATa ura3-52 GAL2 pRS416\", and DBY9439 is \"DBY7286 harboring pRS416\", an S288C strain; DBY8768 and DBY9434 carry the same ura3-52 GAL2 markers. DBY8725 is Futcher strain 31 (cln1 cln2 cdc34-2 GAL-CLN3), not written W303a like its two table neighbors; its markers match the BF305-15d lineage, which is neither S288C nor W303.",
-      "links": [
-        {
-          "label": "Schneider 1996, Science 272:560 (DBY8725)",
-          "url": "https://www.science.org/doi/10.1126/science.272.5261.560"
-        }
-      ]
-    },
-    {
-      "id": "strain-y300",
-      "kind": "strain_ruling",
-      "title": "Y300, Y577, Y578, Y580, Y581",
-      "ruling": "Settled, no ruling needed: all five are W303. They wait only on the derived-annotation decision, because W303 has FASTA-only assemblies.",
-      "evidence": "\"All strains used in this study are isogenic with the W303-derived Y300 strain\" (Hu 2001, Genes Dev, Methods); \"Y580 as Y300 TRP1::GAP-RNR1\", \"Y581 as Y300 Δmec1::HIS3 TRP1::GAP-RNR1\" (Desany 1998, Table 2); \"Y578 As Y300 dun1Δ::HIS3\" (Schollaert 2004, Table 1); \"Y577 (crt1-Δ1::LEU2 in Y300)\" (Basrai 1999, Methods). Y581 carries a duplicated chromosome IV (Gasch 2001).",
-      "links": []
-    },
-    {
-      "id": "strain-ylc8",
-      "kind": "strain_ruling",
-      "title": "YLC8",
-      "ruling": "Rule whether YLC8 stands for BY4741 on its markers. It matters only for the in vitro arm: YLC8 is the source of the purified genomic DNA, and the in vivo samples are BY4741.",
-      "evidence": "YLC8 is printed only as \"MATa ura3Δ leu2Δ his3Δ met15Δ\", the BY4741 marker set, with no parent named in any paper. GEO samples GSM351492 and GSM351493 read \"yeast strain: BY4741\". No assembly exists; reads SRX008314 are YLC8 genomic DNA."
-    },
-    {
       "id": "strain-d343",
       "kind": "strain_ruling",
       "title": "D343",
@@ -113,19 +85,6 @@
       ]
     },
     {
-      "id": "strain-yph499",
-      "kind": "strain_ruling",
-      "title": "YPH499",
-      "ruling": "Fetch Sikorski and Hieter 1989 for the congenicity sentence, and rule whether the complexome is attributed to YPH499: Schulte 2023 says only that its strains \"are derived from S. cerevisiae BY4741 and YPH499\" and names no strain for the profiling itself. YPH499 then waits on the derived-annotation decision.",
-      "evidence": "The YPH499 genotype agrees across Schulte's Supplementary Table 4, ATCC 204679 and NBRP BY21467; Song 2015 lists it as \"S288C-congenic laboratory strain\". Assemblies GCA_026000965.1 and GCA_000766375.2 are FASTA only.",
-      "links": [
-        {
-          "label": "Sikorski and Hieter 1989, Genetics 122:19",
-          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1203683/pdf/ge122119.pdf"
-        }
-      ]
-    },
-    {
       "id": "strain-sr8",
       "kind": "strain_ruling",
       "title": "SR8",
@@ -133,25 +92,18 @@
       "evidence": "Closest public sequence: the parent D452-2 (DRR879025, Illumina and PacBio reads, no assembly) and the derivative SR8LDH (SRR13385772)."
     },
     {
-      "id": "strain-byrm",
-      "kind": "strain_ruling",
-      "title": "YLK2442, the RM parent (Sadhu 2016)",
-      "ruling": "Rule whether YLK2442 stands for RM11-1a, which has an annotated assembly (GCA_000149365.1), or fetch Lutz 2019 Table S8 for the printed genotype. With either, the pipeline deposits the genome and the row runs.",
-      "evidence": "Sadhu 2016 calls RM only \"a vineyard strain (RM)\" (paper.md line 15) and lists YLK2442 as \"RM parent | Amy Caudy\" (si/si1.md line 241). The RM of the Kruglyak crosses is RM11-1a; the YLK2442 genotype is so far inferred from a Methods sentence of Lutz 2019."
-    },
-    {
       "id": "genome-fasta-only",
       "kind": "genome",
-      "title": "FASTA-only NCBI assemblies",
-      "ruling": "Nothing to do by hand until the derived-annotation decision. Fourteen FASTA-only sets are already deposited with a lifted S288C annotation, each labeled as derived (#1602, not on main), and none is admitted by the host check.",
-      "evidence": "NCBI Datasets lists an assembly for each strain but no annotation (queried 2026-12-07); the accessions are in the investigation's host_scripts/unplaced_tally.csv."
+      "title": "Isolate panels: FASTA-only assemblies",
+      "ruling": "Nothing by hand. A derived (Liftoff) annotation is admitted since 2026-12-11, labeled as derived, and 14 sets are deposited; W303 and YPH499 pass the host check on theirs. These panel rows still stop because other isolates of each panel have a FASTA-only assembly with no derived set yet (CLIB382, YJM145, DBVPG1788 among them), which the pipeline deposits, and because of the partial-panel decision.",
+      "evidence": "Rerun on 2026-12-11: each row resolves the isolates that have a set and names the rest. Skelly 2013 additionally needs its supplement docx converted to text, which the pipeline does."
     },
     {
       "id": "genome-none",
       "kind": "genome",
       "title": "No public assembly found",
-      "ruling": "No assembly exists, but reads do for nearly all of these isolates: rule whether a genome assembled from public reads is admitted. 273614X is a misprint of 273614N, which has a FASTA-only assembly (GCA_022695675.1).",
-      "evidence": "Illumina reads sit in PRJNA320792 (the SGRP-type isolates), PRJNA261496 (the Sardi panel) and PRJNA287022 (DCM16, DCM6). Sardi's Yllc17_E5 is deposited as YIIc17_E5, and NCY3455 as 322134S. T73 has FASTA-only assemblies (GCA_000209305.1). Peter 2018 was not queried by alias for YS2, YS4, DBVPG1853, DBVPG6040 and CLIB157."
+      "ruling": "No assembly exists, but reads do for nearly all of these isolates: rule whether a genome assembled from public reads is admitted. Warringer's 273614X is probably a misprint of 273614N, which is in the Peter 2018 panel (SACE_MAA); no source confirms the misprint, so it is not equated.",
+      "evidence": "Illumina reads sit in PRJNA320792 (the SGRP-type isolates), PRJNA261496 (the Sardi panel) and PRJNA287022 (DCM16, DCM6). Sardi's Yllc17_E5 is deposited as YIIc17_E5, and NCY3455 as 322134S. T73 has FASTA-only assemblies (GCA_000209305.1). YS2, YS4, DBVPG1853, DBVPG6040 and CLIB157 are not in the Peter 2018 panel under any spelling (checked 2026-12-10)."
     },
     {
       "id": "dec-sga",
@@ -275,24 +227,6 @@
         }
       ],
       "example": "Yvert 2013 has 30 of its 33 unplaced isolates matching a Peter 2018 name only after a clone suffix is stripped, and Eder 2020's T73 matches T73_1b. A reads them as those isolates; B holds all 31 out."
-    },
-    {
-      "id": "dec-derivedgff",
-      "kind": "decision",
-      "title": "Derived annotation",
-      "ruling": "Accept a GFF derived by transferring the S288C annotation (the Peter 2018 blastn precedent) for an assembly released as FASTA only?",
-      "options": [
-        {
-          "choice": "Accept a derived GFF",
-          "consequence": "a FASTA-only assembly is annotated by transferring S288C's annotation, the Peter 2018 blastn precedent, and its datasets become loadable"
-        },
-        {
-          "choice": "Require a released GFF",
-          "consequence": "those assemblies stay sequence-only and every row naming them is blocked:annotation"
-        }
-      ],
-      "example": "W303 GCA_002163515.1: 5,223 of 5,238 Verified ORFs lift and 98.8% are intact. Accepting admits W303 and with it Y300 (Gasch 2001); refusing leaves both held out.",
-      "evidence": "Measured on 2026-12-08 with Liftoff 1.6.3 against four genomes that have their own annotation (slurm job 8927; 5,238 Verified S288C ORFs): exact CDS agreement 95.2% (SK1), 95.3% (Y12), 95.7% (DBVPG6765), 99.3% (YJM981); 97.6% to 98.4% of lifted ORFs intact; only 13 to 15 mitochondrial ORFs intact per genome. On the FASTA-only hosts (job 8928): W303 GCA_002163515.1 98.8% intact, YPH499 GCA_026000965.1 99.6% intact, ten isolates 91.4% to 98.2%. All four validation genomes are chromosome-level, so fragmented assemblies are unmeasured (#1602)."
     },
     {
       "id": "dec-partialpanel",
@@ -465,7 +399,7 @@
       "issue": 1514,
       "kind": "download",
       "group": null,
-      "what": "Two things. (1) The key that joins Table S2's F12 segregant numbers (201 to 396) to the sequencing ids (6178_5#N, 6178_8#N): ask Liti, Parts or Cubillos. (2) The combined supplement PDF 155515SI, because the mirror copy si/si1.pdf is cut off at exactly 1 MiB.",
+      "what": "The key that joins Table S2's F12 segregant numbers (201 to 396) to the sequencing ids (6178_5#N, 6178_8#N): ask Liti, Parts or Cubillos. No file remains to download; the complete supplement was deposited on 2026-12-10.",
       "url": "http://www.genetics.org/lookup/suppl/doi:10.1534/genetics.113.155515/-/DC1",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/cubillosHighResolutionMappingComplex2013/si/",
       "strain": null,
@@ -502,7 +436,7 @@
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/taniguchiQuantifyingColiProteome2010/si/",
       "strain": null,
       "evidence": null,
-      "note": "The paper is filed and the row ran on 2026-12-10; the publisher answers scripts with HTTP 403."
+      "note": "The host check passes as of 2026-12-11; the supplement is the only thing the row waits on. The publisher answers scripts with HTTP 403."
     },
     {
       "slug": "opgenorth2019",
@@ -534,7 +468,7 @@
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/jervisMachineLearningDesigned2019a/si/",
       "strain": null,
       "evidence": null,
-      "note": "The paper is filed and the row ran on 2026-12-10; the publisher answers scripts with HTTP 403."
+      "note": "The host check passes as of 2026-12-11; the supplement is the only thing the row waits on. The publisher answers scripts with HTTP 403."
     },
     {
       "slug": "fong2005",
@@ -550,7 +484,7 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": "The group library holds two items for it (CYYEIVGH, P2NLZ2EK) and neither carries a PDF. Attach the PDF to one; the other is then removed as a duplicate by the pipeline."
+      "note": "The group library holds three items for it (CYYEIVGH, P2NLZ2EK, HILZYJCN); each carries a saved web page, not the PDF. Attach the PDF to one."
     },
     {
       "slug": "gasch2000",
@@ -559,14 +493,15 @@
       "doi": "10.1091/mbc.11.12.4241",
       "citation_key": "gaschGenomicExpressionPrograms2000",
       "issue": 1396,
-      "kind": "strain_ruling",
-      "group": "strain-dby7286",
-      "what": "",
+      "kind": "in_progress",
+      "group": null,
+      "what": "Passed the host check on 2026-12-11; the later stages are running",
       "url": null,
       "target_dir": null,
-      "strain": "DBY7286, DBY8768, DBY9434, DBY9435, DBY9439, DBY9440, DBY9441",
-      "evidence": "gaschGenomicExpressionPrograms2000/paper.md:21 (Table 1, HTML cells): \"DBY7286\", \"MATa ura3-52 GAL2\", \"Ferea et al., 1999\"",
-      "note": null
+      "strain": null,
+      "evidence": null,
+      "note": null,
+      "carried": false
     },
     {
       "slug": "gasch2001",
@@ -575,14 +510,15 @@
       "doi": "10.1091/mbc.12.10.2987",
       "citation_key": "gaschGenomicExpressionResponses2001",
       "issue": 1505,
-      "kind": "strain_ruling",
-      "group": "strain-dby7286",
-      "what": "",
+      "kind": "in_progress",
+      "group": null,
+      "what": "Passed the host check on 2026-12-11; the later stages are running",
       "url": null,
       "target_dir": null,
-      "strain": "DBY9439, DBY9518",
-      "evidence": "gaschGenomicExpressionResponses2001/paper.md:32 to 33: \"| DBY9439 | MATa ura3-52 GAL2 pRS416 | Gasch et al., 2000 |\" and \"| DBY9518 | MATa ura3-52 GAL2 pTS3 | Tae Bum Shin |\"",
-      "note": null
+      "strain": null,
+      "evidence": null,
+      "note": null,
+      "carried": false
     },
     {
       "slug": "spellman1998",
@@ -591,30 +527,15 @@
       "doi": "10.1091/mbc.9.12.3273",
       "citation_key": "spellmanComprehensiveIdentificationCell1998",
       "issue": 1502,
-      "kind": "strain_ruling",
-      "group": "strain-dby7286",
-      "what": "",
+      "kind": "in_progress",
+      "group": null,
+      "what": "Passed the host check on 2026-12-11; the later stages are running",
       "url": null,
       "target_dir": null,
-      "strain": "DBY7286, DBY8724, DBY8725",
-      "evidence": "spellmanComprehensiveIdentificationCell1998/paper.md:51: \"| DBY7286 | MATa GAL2 ura3 | This study |\"; paper.md:164: \"two different yeast strain backgrounds were used (S288C and W303)\"",
-      "note": "DBY8726, DBY8727 and DBY8728 have a stated W303 background (paper.md:55 to 56, 90, 98 and 100); they wait on the lab-strain decision, not on a ruling."
-    },
-    {
-      "slug": "gasch2001",
-      "organism": "scerevisiae",
-      "row_name": "Gasch 2001 (DNA damage response transcriptome)",
-      "doi": "10.1091/mbc.12.10.2987",
-      "citation_key": "gaschGenomicExpressionResponses2001",
-      "issue": 1505,
-      "kind": "strain_ruling",
-      "group": "strain-y300",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "Y300, Y577, Y578, Y580, Y581",
-      "evidence": "gaschGenomicExpressionResponses2001/paper.md:30: \"| Y300 | MATa can1-100, ade2-1, his3-11,15, leu2-3,12, trp1-1, ura3-1 | Zhou and Elledge, 1993 |\"",
-      "note": "GEO GSE3358 is scriptable once the hosts are settled."
+      "strain": null,
+      "evidence": null,
+      "note": null,
+      "carried": false
     },
     {
       "slug": "kaplan2009",
@@ -623,14 +544,15 @@
       "doi": "10.1038/nature07667",
       "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
       "issue": 1507,
-      "kind": "strain_ruling",
-      "group": "strain-ylc8",
-      "what": "",
+      "kind": "in_progress",
+      "group": null,
+      "what": "Passed the host check on 2026-12-11; the later stages are running",
       "url": null,
       "target_dir": null,
-      "strain": "YLC8",
-      "evidence": "kaplanDNAencodedNucleosomeOrganization2009/paper.md:157: \"S. cerevisiae genomic DNA was purified from strain YLC8 (MATa ura3D leu2D his3D met15D)\"",
-      "note": null
+      "strain": null,
+      "evidence": null,
+      "note": null,
+      "carried": false
     },
     {
       "slug": "puchta2016",
@@ -671,14 +593,15 @@
       "doi": "10.1038/s41586-022-05641-w",
       "citation_key": "schulteMitochondrialComplexomeReveals2023",
       "issue": 1495,
-      "kind": "strain_ruling",
-      "group": "strain-yph499",
-      "what": "",
+      "kind": "in_progress",
+      "group": null,
+      "what": "Passed the host check on 2026-12-11; the later stages are running",
       "url": null,
       "target_dir": null,
-      "strain": "YPH499 (and BY4741)",
-      "evidence": "schulteMitochondrialComplexomeReveals2023/paper.md:235: \"The yeast strains used in this study are derived from S. cerevisiae BY4741 and YPH499 (Supplementary Table 4).\"",
-      "note": null
+      "strain": null,
+      "evidence": null,
+      "note": null,
+      "carried": false
     },
     {
       "slug": "hamedirad2018",
@@ -703,14 +626,15 @@
       "doi": "10.1126/science.aaf5124",
       "citation_key": "sadhuCRISPRdirectedMitoticRecombination2016a",
       "issue": 1485,
-      "kind": "strain_ruling",
-      "group": "strain-byrm",
-      "what": "",
+      "kind": "in_progress",
+      "group": null,
+      "what": "Passed the host check on 2026-12-11; the later stages are running",
       "url": null,
       "target_dir": null,
-      "strain": "BY, RM",
-      "evidence": "sadhuCRISPRdirectedMitoticRecombination2016a/paper.md:15: \"a diploid yeast strain generated by crossing a laboratory strain (BY) and a vineyard strain (RM)\"; paper.md:19: \"we measured growth of 768 segregants from a cross between BY and RM\" (ref. 7, Bloom 2013)",
-      "note": null
+      "strain": null,
+      "evidence": null,
+      "note": null,
+      "carried": false
     },
     {
       "slug": "skelly2013",
@@ -724,23 +648,7 @@
       "what": "",
       "url": null,
       "target_dir": null,
-      "strain": "YPS606 (GCA_022695695.1); Supplementary Table 1, deposited 2026-12-10, names all 25 strains, and the host check is rerun on it",
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "galardini2019",
-      "organism": "scerevisiae",
-      "row_name": "Galardini 2019 (four backgrounds x 38 conditions)",
-      "doi": "10.15252/msb.20198831",
-      "citation_key": "galardiniImpactGeneticBackground2019",
-      "issue": 1366,
-      "kind": "genome",
-      "group": "genome-fasta-only",
-      "what": "",
-      "url": null,
-      "target_dir": null,
-      "strain": "YPS606 (GCA_022695695.1)",
+      "strain": "25 strains named in Supplementary Table 1 (deposited 2026-12-10); several resolve to Peter 2018 members, the rest need a derived set",
       "evidence": null,
       "note": null
     },
@@ -885,22 +793,6 @@
       "url": null,
       "target_dir": null,
       "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "spellman1998",
-      "organism": "scerevisiae",
-      "row_name": "Spellman 1998 (cell-cycle transcriptome)",
-      "doi": "10.1091/mbc.9.12.3273",
-      "citation_key": "spellmanComprehensiveIdentificationCell1998",
-      "issue": 1502,
-      "kind": "decision",
-      "group": "dec-derivedgff",
-      "what": "DBY8726, DBY8727 and DBY8728 have a stated W303 background (paper.md lines 55 to 56, 90, 98 and 100); W303 has FASTA-only assemblies.",
-      "url": null,
-      "target_dir": null,
-      "strain": "W303a (DBY8726, DBY8727, DBY8728)",
       "evidence": null,
       "note": null
     },
@@ -1058,70 +950,6 @@
       "kind": "decision",
       "group": "dec-suffix",
       "what": "T73 matches Peter 2018 T73_1b",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "skelly2013",
-      "organism": "scerevisiae",
-      "row_name": "Skelly 2013 (expression variation across isolates)",
-      "doi": "10.1101/gr.155762.113",
-      "citation_key": "skellyIntegrativePhenomicsReveals2013",
-      "issue": 1321,
-      "kind": "decision",
-      "group": "dec-derivedgff",
-      "what": "YPS606",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "galardini2019",
-      "organism": "scerevisiae",
-      "row_name": "Galardini 2019 (four backgrounds x 38 conditions)",
-      "doi": "10.15252/msb.20198831",
-      "citation_key": "galardiniImpactGeneticBackground2019",
-      "issue": 1366,
-      "kind": "decision",
-      "group": "dec-derivedgff",
-      "what": "YPS606 (226,511 released rows)",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "sardi2018",
-      "organism": "scerevisiae",
-      "row_name": "Sardi 2018 (natural variation in hydrolysate tolerance)",
-      "doi": "10.1371/journal.pgen.1007217",
-      "citation_key": "sardiGenomewideAssociationSaccharomyces2018",
-      "issue": 1430,
-      "kind": "decision",
-      "group": "dec-derivedgff",
-      "what": "10 FASTA-only isolates",
-      "url": null,
-      "target_dir": null,
-      "strain": null,
-      "evidence": null,
-      "note": null
-    },
-    {
-      "slug": "yvert2013",
-      "organism": "scerevisiae",
-      "row_name": "Yvert 2013 (single-cell trait variation across isolates)",
-      "doi": "10.1186/1752-0509-7-54",
-      "citation_key": "yvertSinglecellPhenomicsReveals2013",
-      "issue": 1445,
-      "kind": "decision",
-      "group": "dec-derivedgff",
-      "what": "DBVPG1373",
       "url": null,
       "target_dir": null,
       "strain": null,
@@ -1670,7 +1498,8 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": "Every stage passed and the pull request is open; its only CI failure is the four test_reyes2011 butanol tests, which come from main and not from this branch (run 48141575888 and 48138983054, 'assert Butanol == n-butanol'). PR #1591 fixes them on main; this branch lands through the merge queue behind it."
+      "note": "Every stage passed and the pull request is open; its only CI failure is the four test_reyes2011 butanol tests, which come from main and not from this branch (run 48141575888 and 48138983054, 'assert Butanol == n-butanol'). PR #1591 fixes them on main; this branch lands through the merge queue behind it.",
+      "carried": false
     },
     {
       "slug": "czajka2022",

@@ -95,6 +95,9 @@ from .flynn2020 import DmsHsp90Flynn2020Dataset as DmsHsp90Flynn2020Dataset
 from .gameiro2025 import (
     DegronChemicalInteractionGameiro2025Dataset as DegronChemicalInteractionGameiro2025Dataset,
 )
+from .gasch2000 import (
+    MicroarrayRatioGasch2000Dataset as MicroarrayRatioGasch2000Dataset,
+)
 from .gasch2017 import SingleCellNaClGasch2017Dataset as SingleCellNaClGasch2017Dataset
 from .gibney2013 import (
     HeatShockSurvivalGibney2013Dataset as HeatShockSurvivalGibney2013Dataset,
@@ -518,6 +521,8 @@ flynn2020_datasets = ["DmsHsp90Flynn2020Dataset"]
 
 gameiro2025_datasets = ["DegronChemicalInteractionGameiro2025Dataset"]
 
+gasch2000_datasets = ["MicroarrayRatioGasch2000Dataset"]
+
 guo2018_datasets = [
     "CrisprSgs1TilingGuo2018Dataset",
     "CrisprSgs1SubstitutionGuo2018Dataset",
@@ -680,6 +685,7 @@ __all__ = (
     + dutta2026_datasets
     + flynn2020_datasets
     + gameiro2025_datasets
+    + gasch2000_datasets
     + guo2018_datasets
     + keren2013_datasets
     + kuroda2019_datasets

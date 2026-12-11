@@ -172,6 +172,7 @@ from torchcell.adapters import (
     MicroarrayBrauer2008Adapter,
     MicroarrayKemmeren2014Adapter,
     MicroarrayRatioAiroldi2016Adapter,
+    MicroarrayRatioGasch2000Adapter,
     MicroarrayRatioSmith2008Adapter,
     MicroarrayScoreHu2007Adapter,
     MismatchCrispriFitnessHawkins2020Adapter,
@@ -583,6 +584,7 @@ from torchcell.datasets.scerevisiae.flynn2020 import DmsHsp90Flynn2020Dataset
 from torchcell.datasets.scerevisiae.gameiro2025 import (
     DegronChemicalInteractionGameiro2025Dataset,
 )
+from torchcell.datasets.scerevisiae.gasch2000 import MicroarrayRatioGasch2000Dataset
 from torchcell.datasets.scerevisiae.gasch2017 import SingleCellNaClGasch2017Dataset
 from torchcell.datasets.scerevisiae.gibney2013 import HeatShockSurvivalGibney2013Dataset
 from torchcell.datasets.scerevisiae.goldstein2025 import (
@@ -912,6 +914,7 @@ dataset_adapter_map: dict[type, type] = {
     LscGenerationTimeMukherjee2021Dataset: LscGenerationTimeMukherjee2021Adapter,
     MetabolomeBoer2010Dataset: MetabolomeBoer2010Adapter,
     MicroarrayBrauer2008Dataset: MicroarrayBrauer2008Adapter,
+    MicroarrayRatioGasch2000Dataset: MicroarrayRatioGasch2000Adapter,
     MicroarrayRatioSmith2008Dataset: MicroarrayRatioSmith2008Adapter,
     MrnaTurnoverContrastSun2013Dataset: MrnaTurnoverContrastSun2013Adapter,
     MrnaTurnoverSun2013Dataset: MrnaTurnoverSun2013Adapter,

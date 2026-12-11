@@ -268,6 +268,13 @@ def _verify_airoldi_ratio(dataset_root: str, data_root: str) -> VerificationRepo
     return airoldi2016.verify_build(dataset_root, data_root)
 
 
+def _verify_gasch_ratio(dataset_root: str, data_root: str) -> VerificationReport:
+    """Gasch 2000: the released complete data set re-read against the store."""
+    from torchcell.datasets.scerevisiae import gasch2000
+
+    return gasch2000.verify_build(dataset_root, data_root)
+
+
 EXPRESSION_RATIO_DATASETS: dict[str, dict[str, Any]] = {
     "microarray_ratio_airoldi2016": {
         "root": "data/torchcell/microarray_ratio_airoldi2016",
@@ -279,7 +286,19 @@ EXPRESSION_RATIO_DATASETS: dict[str, dict[str, Any]] = {
             "the released log2(Cy5/Cy3) per platform ID, one record per array",
             page="Mol Biol Cell 27:1383, Materials and Methods",
         ),
-    }
+    },
+    "microarray_ratio_gasch2000": {
+        "root": "data/torchcell/microarray_ratio_gasch2000",
+        "verify": _verify_gasch_ratio,
+        "expected_count": 165,
+        "provenance": Provenance(
+            source_uri="http://genome-www.stanford.edu/yeast_stress/data.shtml",
+            citation_key="gaschGenomicExpressionPrograms2000",
+            method="the released complete data set: the normalized log2(Cy5/Cy3) "
+            "per spotted ORF, one record per array (165 of 173 released arrays)",
+            page="Mol Biol Cell 11:4241, Materials and Methods",
+        ),
+    },
 }
 
 

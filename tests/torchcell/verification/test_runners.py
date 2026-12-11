@@ -3062,7 +3062,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
     assert len(roots) == (
         3  # EXPRESSION_DATASETS
         + 1  # EXPRESSION_SCORE_DATASETS
-        + 1  # EXPRESSION_RATIO_DATASETS
+        + 2  # EXPRESSION_RATIO_DATASETS
         + 1  # VISUAL_SCORE_DATASETS
         + 18  # METABOLITE_DATASETS
         + 26  # PROTEIN_DATASETS
@@ -4792,7 +4792,7 @@ def test_the_airoldi_ratio_entry_dispatches_to_the_loader_verify_build(
         return sentinel
 
     monkeypatch.setattr(airoldi2016, "verify_build", fake)
-    assert list(runners.EXPRESSION_RATIO_DATASETS) == ["microarray_ratio_airoldi2016"]
+    assert "microarray_ratio_airoldi2016" in runners.EXPRESSION_RATIO_DATASETS
     spec = runners.EXPRESSION_RATIO_DATASETS["microarray_ratio_airoldi2016"]
     assert spec["root"] == "data/torchcell/microarray_ratio_airoldi2016"
     assert spec["provenance"].citation_key == airoldi2016.CITATION_KEY

@@ -234,6 +234,9 @@ from .fuhrer2017_adapter import (
 from .gameiro2025_adapter import (
     DegronChemicalInteractionGameiro2025Adapter as DegronChemicalInteractionGameiro2025Adapter,
 )
+from .gasch2000_adapter import (
+    MicroarrayRatioGasch2000Adapter as MicroarrayRatioGasch2000Adapter,
+)
 from .gasch2017_adapter import (
     SingleCellNaClGasch2017Adapter as SingleCellNaClGasch2017Adapter,
 )
@@ -921,6 +924,8 @@ flynn2020_adapters = ["DmsHsp90Flynn2020Adapter"]
 
 gameiro2025_adapters = ["DegronChemicalInteractionGameiro2025Adapter"]
 
+gasch2000_adapters = ["MicroarrayRatioGasch2000Adapter"]
+
 gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
 gibney2013_adapters = ["HeatShockSurvivalGibney2013Adapter"]
@@ -1159,6 +1164,7 @@ __all__ = (
     + faure2022_adapters
     + flynn2020_adapters
     + gameiro2025_adapters
+    + gasch2000_adapters
     + gasch2017_adapters
     + gibney2013_adapters
     + jakobson2025_adapters

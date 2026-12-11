@@ -166,6 +166,27 @@ segregant genotype:
         parent_2: str
         n_blocks: int
 
+# A diploid line derived from a two-parent hybrid (DiploidMosaicGenotype, Sadhu 2016):
+# a three-state marker MOSAIC (0, 1 or 2 copies of parent 2 per run), so a heterozygous
+# run is stated, which a haploid `segregant genotype` cannot do. It IS a genotype
+# (is_a); the gene-keyed properties of the plain genotype node are absent and evaluate
+# to null. Blocks travel in the Experiment blob (an interned constant). The three
+# directed_break_* scalars are the DESIGNED double-strand break the line was derived
+# with (cut_parent 1 or 2 = the parent whose allele the nuclease cuts) and are null for
+# a line with no stated cut.
+diploid mosaic genotype:
+    is_a: genotype
+    represented_as: node
+    properties:
+        cross: str
+        line_id: str
+        parent_1: str
+        parent_2: str
+        n_blocks: int
+        directed_break_chromosome: str
+        directed_break_position: int
+        directed_break_cut_parent: int
+
 # Designed gene-keyed perturbations on a segregant (or parent) background
 # (PerturbedSegregantGenotype, Hale 2024): the background's cross/segregant/parents and
 # the perturbations' gene lists on ONE node, so a gene-keyed query that reaches it also
@@ -1201,7 +1222,7 @@ genotype member of:
     is_a: participates in
     represented_as: edge
     input_label: genotype member of
-    source: [genotype, segregant genotype, perturbed segregant genotype]
+    source: [genotype, segregant genotype, perturbed segregant genotype, diploid mosaic genotype]
     target: experiment
 
 # Two sources (`sequence variant perturbation` is its own node class under

@@ -425,12 +425,15 @@ def _pins_from_constants(
             m.SI_OCR: m.SI_OCR_SHA256,
         },
         "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
+        "DiploidMosaicGrowthSadhu2016Dataset": lambda: dict(m.PANEL_RAW_FILES),
+        "FineMappingMosaicGrowthSadhu2016Dataset": lambda: dict(m.FINE_RAW_FILES),
         "PooledBarcodeMpraRenganaath2020Dataset": lambda: dict(m.RAW_FILES),
         "PromoterReporterKeren2013Dataset": lambda: dict(m.RAW_FILES),
         "ProteinAbundanceChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
         "ProteinFoldChangeChong2015Dataset": lambda: {m.S4_NAME: m.S4_SHA256},
         "ProteinMoleculesChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},
         "SegregantFitnessNguyenBa2022Dataset": lambda: dict(m.RAW_SHA256),
+        "SegregantGrowthSadhu2016Dataset": lambda: dict(m.SEGREGANT_RAW_FILES),
     }
     return by_class[cls.__name__]()
 

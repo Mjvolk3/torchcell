@@ -183,6 +183,9 @@ from .deutschbauer2005_adapter import (
 from .deutschbauer2005_adapter import (
     TagFitnessDeutschbauer2005Adapter as TagFitnessDeutschbauer2005Adapter,
 )
+from .diploid_mosaic_growth_sadhu2016_adapter import (
+    DiploidMosaicGrowthSadhu2016Adapter as DiploidMosaicGrowthSadhu2016Adapter,
+)
 from .domingo2018_adapter import (
     TrnaFitnessDomingo2018Adapter as TrnaFitnessDomingo2018Adapter,
 )
@@ -217,6 +220,9 @@ from .farasat2014_adapter import (
 )
 from .faure2022_adapter import (
     ProteinFragmentComplementationFaure2022Adapter as ProteinFragmentComplementationFaure2022Adapter,
+)
+from .fine_mapping_mosaic_growth_sadhu2016_adapter import (
+    FineMappingMosaicGrowthSadhu2016Adapter as FineMappingMosaicGrowthSadhu2016Adapter,
 )
 from .fitness_browser_ecoli_adapter import (
     RbTnseqFitnessBrowserEcoliAdapter as RbTnseqFitnessBrowserEcoliAdapter,
@@ -580,6 +586,9 @@ from .segregant_fitness_nguyenba2022_adapter import (
 )
 from .segregant_growth_bloom2013_adapter import (
     SegregantGrowthBloom2013Adapter as SegregantGrowthBloom2013Adapter,
+)
+from .segregant_growth_sadhu2016_adapter import (
+    SegregantGrowthSadhu2016Adapter as SegregantGrowthSadhu2016Adapter,
 )
 from .sgd_adapter import GeneEssentialitySgdAdapter as GeneEssentialitySgdAdapter
 from .sharifpoor2012_adapter import DmiSharifpoor2012Adapter as DmiSharifpoor2012Adapter
@@ -955,6 +964,12 @@ renganaath2020_adapters = ["PooledBarcodeMpraRenganaath2020Adapter"]
 
 roy2018_adapters = ["Sec14GrowthRoy2018Adapter"]
 
+sadhu2016_adapters = [
+    "DiploidMosaicGrowthSadhu2016Adapter",
+    "SegregantGrowthSadhu2016Adapter",
+    "FineMappingMosaicGrowthSadhu2016Adapter",
+]
+
 sharifpoor2012_adapters = [
     "SdlSharifpoor2012Adapter",
     "SdlSpotAssaySharifpoor2012Adapter",
@@ -1173,6 +1188,7 @@ __all__ = (
     + pereira2014_adapters
     + renganaath2020_adapters
     + roy2018_adapters
+    + sadhu2016_adapters
     + sharifpoor2012_adapters
     + smith2008_adapters
     + sopko2006_adapters

@@ -524,7 +524,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 59 and 104 since #1427's `pooled barcode mpra phenotype` joined.
     # 60 and 106 since Chong 2015's `subcellular localization phenotype` (#1459) joined.
     # 61 and 108 since Farasat 2014's specific productivity phenotype joins the list joined.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (61, 15, 108)
+    # 62 and 109 since Sadhu 2016's `diploid mosaic genotype` joined: one node and one
+    # more source on `genotype member of`.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (62, 15, 109)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -549,7 +551,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 253 = 249 + 4 for #1427's pooled barcode mpra phenotype.
     # 257 = 253 + 4 for Chong 2015's subcellular localization phenotype (#1459).
     # 261 = 257 + 4 for Farasat 2014's specific productivity phenotype joins the list.
-    assert len(lines) == 261
+    # 264 = 261 + 3 for Sadhu 2016's `diploid mosaic genotype`: its declaration, its
+    # ``is_a`` line and its ``genotype member of`` line.
+    assert len(lines) == 264
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [
@@ -595,6 +599,7 @@ def test_real_schema_diagram(md: ModuleType) -> None:
         in lines
     )
     assert [line for line in lines if "genotype member of" in line] == [
+        '    DiploidMosaicGenotype -.->|"genotype member of<br/>(is_a: participates in)"| Experiment',
         '    Genotype -.->|"genotype member of<br/>(is_a: participates in)"| Experiment',
         '    PerturbedSegregantGenotype -.->|"genotype member of<br/>(is_a: participates in)"| Experiment',
         '    SegregantGenotype -.->|"genotype member of<br/>(is_a: participates in)"| Experiment',

@@ -1,0 +1,452 @@
+{
+  "record_version": 1,
+  "slug": "sadhu2016-diploid-mosaic-growth-pair-and-blocks",
+  "date": "2026-12-11",
+  "pr": 1635,
+  "author_kind": "agent",
+  "base_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "DiploidMosaicBlock",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "b2a15a6cc4755dae3343b6e409f79ce6e7213912bda6ba5fd85be473b3652d17",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "DiploidMosaicGenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "f234c5c17fecaabc7717d408a30259ab5cd10c1febd7f481176596f608190f57",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "DiploidMosaicGrowthExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "fad39453376b6bd7d53bd54718164d24571d0a4eb1011a31fd8e271066b63b5b",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "DiploidMosaicGrowthExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "9e69b4ca9fa8577841b5edb954e69e1e0de687e5f013e34a715092abdb6965f8",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "DirectedBreak",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "e1f0afcdb1d58d10219099f932a5b85330e96d8a65ced56d8cd54a36bcbacb0f",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
+      "fingerprint_after": "0d8ef1ff24d65a949f8a8fef35e4bb345df207c54352baac414805dfd5307c70",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'diploid_mosaic_growth': DiploidMosaicGrowthExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
+      "fingerprint_after": "19aa34a29c59da59d1779fcf694032100776094dfe1aec2bb10c2b0bb5699321",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'diploid_mosaic_growth': DiploidMosaicGrowthExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
+      "fingerprint_after": "aa55207ddb12d0bea299c43cfee2a82ff1fe7e9f3d8441540bba4254e076d6cd",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['DiploidMosaicGrowthExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
+      "fingerprint_after": "752d3d4d46c113394f253701af4ebb41964bbccac8f030f0d0b1d3cc9694a9b7",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['DiploidMosaicGrowthExperiment']"
+      ]
+    }
+  ],
+  "correctness_argument": "Sadhu 2016 maps traits in DIPLOID loss-of-heterozygosity (LOH) lines of a BY/RM hybrid: a Cas9 cut makes one chromosome arm homozygous from the cut to the telomere, and the release calls every marker to one of three diploid states (README: 'containing LOH mitombinant genotypes [0 = BY/BY 1 = BY/RM 2 = RM/RM]'). No existing genotype class can hold a per-marker three-state diploid mosaic. SegregantGenotype is the haploid sibling: its HaplotypeBlock.parent is Literal[1, 2], the one parent a haploid run carries, so it cannot state a heterozygous (1 = BY/RM) run, and widening that Literal would change the meaning of a field served datasets hold (Bloom 2019, Boocock 2025, N'Guessan 2025, Hale 2024, Jakobson 2025). Genotype itself is gene-keyed and cannot hold a marker mosaic. The addition is therefore a new diploid sibling, exactly parallel to the haploid SegregantGenotype: DiploidMosaicBlock carries parent_2_copies (Literal[0, 1, 2], the released state) in place of HaplotypeBlock.parent, DiploidMosaicGenotype carries the blocks against two sha256-pinned parent assemblies (SegregantParent, reused unchanged), and the experiment pair narrows genotype to it exactly as SegregantGrowthExperiment narrows genotype to SegregantGenotype. The phenotype is the existing EnvironmentResponsePhenotype (colony radius in image pixels), reused unchanged. DirectedBreak records the designed cut (chromosome, position, cut parent) released in cut_sites.csv; it is the design, not the realized genotype, and is optional (None when the release states no cut site, as for the fine-mapping panel). No existing class, field or member changes; the two experiment unions and the two type maps each gain one member. This is the diploid counterpart of the Jakobson 2025 / Grossbach 2022 pattern (#1303, #1582) where a new segregant pair narrows genotype to an existing mosaic class for an existing phenotype leaf.",
+  "measurement_type_decision": false,
+  "source_quotes": [
+    {
+      "value": "0 = BY/BY 1 = BY/RM 2 = RM/RM",
+      "provenance": {
+        "source_uri": "code_release/full_panel/README",
+        "citation_key": "sadhuCRISPRdirectedMitoticRecombination2016a",
+        "sha256": "2afd13c0aeee23a7f6d0e83efabcd43d238ab7c94e623388a33c90e367728094",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "containing LOH mitombinant genotypes [0 = BY/BY 1 = BY/RM 2 = RM/RM]",
+      "note": null
+    },
+    {
+      "value": "diploid BY/RM hybrid, cut on one homolog",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "sadhuCRISPRdirectedMitoticRecombination2016a",
+        "sha256": "7c503b258604c2c6c8e3080a0512da12a5e0ce31ea6dbe9ab2bbe2b1ba35ba20",
+        "method": null,
+        "page": null,
+        "retrieved": null
+      },
+      "quote": "In a heterozygous diploid individual, an LOH event can be generated by cutting only one chromosome, leaving its homolog intact to serve as a template for repair by HR.",
+      "note": null
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "Widen HaplotypeBlock.parent to Literal[0, 1, 2] and reuse SegregantGenotype",
+      "why_rejected": "SegregantGenotype is a served field of five datasets; changing the meaning of parent (a haploid parent id) to a diploid copy count is a changed field meaning that needs the owner's sign-off, and it would make a heterozygous run unrepresentable as a single parent. The additive diploid sibling leaves the haploid class untouched."
+    },
+    {
+      "alternative": "Store the LOH lines as SegregantGrowthExperiment with SegregantGenotype",
+      "why_rejected": "These lines are diploid mosaics with heterozygous runs; a haploid single-parent block cannot state the 1 = BY/RM state the release carries for most markers."
+    },
+    {
+      "alternative": "Use Genotype with gene-keyed perturbations",
+      "why_rejected": "The release carries a per-marker mosaic over two parents, not gene-keyed edits; an empty perturbation list would read as wild-type S288C to every gene-keyed consumer."
+    },
+    {
+      "alternative": "A new phenotype leaf for colony radius",
+      "why_rejected": "EnvironmentResponsePhenotype already holds colony size (MeasurementType.colony_size, AssayType.colony_size_array); the released quantity is identical to Bloom 2013's."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/blank2005.py",
+      "dataset_classes": [
+        "FluxBlank2005Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brauer2008.py",
+      "dataset_classes": [
+        "MicroarrayBrauer2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/sadhu2016.py",
+      "dataset_classes": [
+        "_Sadhu2016Dataset",
+        "_DiploidMosaicSadhu2016Dataset",
+        "DiploidMosaicGrowthSadhu2016Dataset",
+        "FineMappingMosaicGrowthSadhu2016Dataset",
+        "SegregantGrowthSadhu2016Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "DiploidMosaicBlock",
+        "DiploidMosaicGenotype",
+        "DiploidMosaicGrowthExperiment",
+        "DiploidMosaicGrowthExperimentReference",
+        "DirectedBreak"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yofe2016.py",
+      "dataset_classes": [
+        "GfpAbundanceYofe2016Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

@@ -62,6 +62,7 @@ from torchcell.adapters import (
     CrisprSgs1TilingGuo2018Adapter,
     DegronChemicalInteractionGameiro2025Adapter,
     DegronGrowthValenti2025Adapter,
+    DiploidMosaicGrowthSadhu2016Adapter,
     DmfCostanzo2016Adapter,
     DmfKuzmin2018Adapter,
     DmfKuzmin2020Adapter,
@@ -102,6 +103,7 @@ from torchcell.adapters import (
     ExometaboliteBrunk2016Adapter,
     FattyAcidXue2025Adapter,
     FfaTiterFang2025Adapter,
+    FineMappingMosaicGrowthSadhu2016Adapter,
     FitnessContrastBorchert2023Adapter,
     FitnessDeutschbauer2005Adapter,
     FluxBlank2005Adapter,
@@ -273,6 +275,7 @@ from torchcell.adapters import (
     Sec14GrowthRoy2018Adapter,
     SegregantFitnessNguyenBa2022Adapter,
     SegregantGrowthBloom2013Adapter,
+    SegregantGrowthSadhu2016Adapter,
     SingleCellNaClGasch2017Adapter,
     SmfBaryshnikova2010Adapter,
     SmfCostanzo2016Adapter,
@@ -703,6 +706,11 @@ from torchcell.datasets.scerevisiae.renganaath2020 import (
     PooledBarcodeMpraRenganaath2020Dataset,
 )
 from torchcell.datasets.scerevisiae.roy2018 import Sec14GrowthRoy2018Dataset
+from torchcell.datasets.scerevisiae.sadhu2016 import (
+    DiploidMosaicGrowthSadhu2016Dataset,
+    FineMappingMosaicGrowthSadhu2016Dataset,
+    SegregantGrowthSadhu2016Dataset,
+)
 from torchcell.datasets.scerevisiae.sameith2015 import (
     DmMicroarraySameith2015Dataset,
     SmMicroarraySameith2015Dataset,
@@ -884,6 +892,7 @@ dataset_adapter_map: dict[type, type] = {
     CrispriSegregantGoldstein2025Dataset: CrispriSegregantGoldstein2025Adapter,
     DegronChemicalInteractionGameiro2025Dataset: DegronChemicalInteractionGameiro2025Adapter,
     DegronGrowthValenti2025Dataset: DegronGrowthValenti2025Adapter,
+    DiploidMosaicGrowthSadhu2016Dataset: DiploidMosaicGrowthSadhu2016Adapter,
     DmiSharifpoor2012Dataset: DmiSharifpoor2012Adapter,
     DmsHsp90Flynn2020Dataset: DmsHsp90Flynn2020Adapter,
     DmsUbiquitinMavor2016Dataset: DmsUbiquitinMavor2016Adapter,
@@ -900,6 +909,7 @@ dataset_adapter_map: dict[type, type] = {
     EnvChemgenYoshikawa2009Dataset: EnvChemgenYoshikawa2009Adapter,
     EnvMetalDepletionEffectAulakh2025Dataset: EnvMetalDepletionEffectAulakh2025Adapter,
     EnvMetalDepletionFitnessAulakh2025Dataset: EnvMetalDepletionFitnessAulakh2025Adapter,
+    FineMappingMosaicGrowthSadhu2016Dataset: FineMappingMosaicGrowthSadhu2016Adapter,
     FitnessDeutschbauer2005Dataset: FitnessDeutschbauer2005Adapter,
     FluxBlank2005Dataset: FluxBlank2005Adapter,
     FurfuralToleranceXiao2014Dataset: FurfuralToleranceXiao2014Adapter,
@@ -956,6 +966,7 @@ dataset_adapter_map: dict[type, type] = {
     Sec14GrowthRoy2018Dataset: Sec14GrowthRoy2018Adapter,
     SegregantFitnessNguyenBa2022Dataset: SegregantFitnessNguyenBa2022Adapter,
     SegregantGrowthBloom2013Dataset: SegregantGrowthBloom2013Adapter,
+    SegregantGrowthSadhu2016Dataset: SegregantGrowthSadhu2016Adapter,
     SingleCellNaClGasch2017Dataset: SingleCellNaClGasch2017Adapter,
     SynthRescueSharifpoor2012Dataset: SynthRescueSharifpoor2012Adapter,
     TagFitnessDeutschbauer2005Dataset: TagFitnessDeutschbauer2005Adapter,

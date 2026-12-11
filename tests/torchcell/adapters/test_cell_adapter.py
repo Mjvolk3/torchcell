@@ -374,6 +374,7 @@ NODE_METHODS = [
     "segregant genotype (chunked)",
     "perturbed segregant genotype (chunked)",
     "segregant background (chunked)",
+    "diploid mosaic genotype (chunked)",
     "perturbation (chunked)",
     "crispr construct (chunked)",
     "environment (chunked)",

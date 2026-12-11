@@ -13,16 +13,16 @@
     },
     {
       "gate": "G2",
-      "outcome": "blocked",
-      "reason": "assembly_set: YLC8 has no assembly set (genomes-tier deposit PR first); S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads",
+      "outcome": "pass",
+      "reason": "assembly_set: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; the source writes 'YLC8', which is that reference plus the edits the loader states; 'YLC8' is placed on that reference by INFERENCE, which no source prints: BY4741 by its printed markers at the gene level only: kaplanDNAencodedNucleosomeOrganization2009 paper.md:157 'strain YLC8 (MATa ura3D leu2D his3D met15D)' and si/si1.md:9, no allele numbers and no parent printed; GEO data/geo/GSM351491.txt:12 'yeast strain: YLC8', GSM351492.txt to GSM351494.txt:12 'yeast strain: BY4741'",
       "evidence": [],
       "issue": null,
-      "blocked_kind": "provision"
+      "blocked_kind": null
     },
     {
       "gate": "G3",
       "outcome": "pass",
-      "reason": "37 file(s) in library, 0 worksheet row(s) counted; all intact",
+      "reason": "41 file(s) in library, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -37,10 +37,10 @@
     },
     {
       "gate": "G5",
-      "outcome": "unmeasured",
-      "reason": "not evaluated: no --phenotype-class",
+      "outcome": "gap",
+      "reason": "no Phenotype subclass 'MnaseNucleosomeOccupancyPhenotype' in schema.py",
       "evidence": [],
-      "issue": null,
+      "issue": 1630,
       "blocked_kind": null
     }
   ],
@@ -49,17 +49,8 @@
   "aggregation": null,
   "g2": {
     "branch": "assembly_set",
-    "outcome": "absent_provisionable",
+    "outcome": "resolvable_readable",
     "hosts": [
-      {
-        "name": "YLC8",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
-        "public": true,
-        "member": null,
-        "annotated": null
-      },
       {
         "name": "S288C",
         "assembly_set": "sgd_S288C_R64-4-1_20230830",
@@ -67,7 +58,16 @@
         "readable": true,
         "public": true,
         "member": null,
-        "annotated": true
+        "isolate_name": null,
+        "annotated": true,
+        "written_as": "YLC8",
+        "edits_on_reference": true,
+        "panel_member": null,
+        "derived_annotation": null,
+        "placement": {
+          "kind": "inferred",
+          "basis": "BY4741 by its printed markers at the gene level only: kaplanDNAencodedNucleosomeOrganization2009 paper.md:157 'strain YLC8 (MATa ura3D leu2D his3D met15D)' and si/si1.md:9, no allele numbers and no parent printed; GEO data/geo/GSM351491.txt:12 'yeast strain: YLC8', GSM351492.txt to GSM351494.txt:12 'yeast strain: BY4741'"
+        }
       }
     ]
   },
@@ -79,12 +79,12 @@
     "files": [
       {
         "tree": "library",
-        "path": "si/si1.pdf",
-        "role": "si_pdf",
-        "bytes": 408354,
-        "sha256_manifest": "81fc2732ddb1ba360b4b780753204378b86aa85ba609cf457a14513973de1a55",
-        "sha256_disk": "81fc2732ddb1ba360b4b780753204378b86aa85ba609cf457a14513973de1a55",
-        "retrieval_method": "springer_esm",
+        "path": "data/geo/GSM351491.txt",
+        "role": "raw_data",
+        "bytes": 5445,
+        "sha256_manifest": "f267dca9bac93fb081474a5a27d544d6aa129c48f45a3dda1df542a3dbcabc6e",
+        "sha256_disk": "f267dca9bac93fb081474a5a27d544d6aa129c48f45a3dda1df542a3dbcabc6e",
+        "retrieval_method": "direct_url",
         "is_zip": false,
         "zip_ok": null,
         "leading_archive_sha256": null,
@@ -92,12 +92,12 @@
       },
       {
         "tree": "library",
-        "path": "si/si2.ppt",
-        "role": "si_data",
-        "bytes": 813056,
-        "sha256_manifest": "836536881b22a5dd8582c82f69740730b868dd2d676a6b76c28075bff0453792",
-        "sha256_disk": "836536881b22a5dd8582c82f69740730b868dd2d676a6b76c28075bff0453792",
-        "retrieval_method": "springer_esm",
+        "path": "data/geo/GSM351492.txt",
+        "role": "raw_data",
+        "bytes": 5289,
+        "sha256_manifest": "4aa69f01f940d5d04e234cac5446c8c5ab172451f2e7274f435b012addd98650",
+        "sha256_disk": "4aa69f01f940d5d04e234cac5446c8c5ab172451f2e7274f435b012addd98650",
+        "retrieval_method": "direct_url",
         "is_zip": false,
         "zip_ok": null,
         "leading_archive_sha256": null,
@@ -105,12 +105,12 @@
       },
       {
         "tree": "library",
-        "path": "si/si3.ppt",
-        "role": "si_data",
-        "bytes": 549376,
-        "sha256_manifest": "63f9cf2bb9c89630b142b1e6119cf8f260ebf3ebc1d328a1f27cf505d827861b",
-        "sha256_disk": "63f9cf2bb9c89630b142b1e6119cf8f260ebf3ebc1d328a1f27cf505d827861b",
-        "retrieval_method": "springer_esm",
+        "path": "data/geo/GSM351493.txt",
+        "role": "raw_data",
+        "bytes": 4489,
+        "sha256_manifest": "a5b6c13f217478ae093b35b60fb3fcc57c603258f602898981d89ec80e4f5f5f",
+        "sha256_disk": "a5b6c13f217478ae093b35b60fb3fcc57c603258f602898981d89ec80e4f5f5f",
+        "retrieval_method": "direct_url",
         "is_zip": false,
         "zip_ok": null,
         "leading_archive_sha256": null,
@@ -118,25 +118,12 @@
       },
       {
         "tree": "library",
-        "path": "si/si4.ppt",
-        "role": "si_data",
-        "bytes": 795136,
-        "sha256_manifest": "0f1a16bae091930962538d98a26bbe7054995f7d5f7fc0841f47f62fbe57528a",
-        "sha256_disk": "0f1a16bae091930962538d98a26bbe7054995f7d5f7fc0841f47f62fbe57528a",
-        "retrieval_method": "springer_esm",
-        "is_zip": false,
-        "zip_ok": null,
-        "leading_archive_sha256": null,
-        "sheets": []
-      },
-      {
-        "tree": "library",
-        "path": "si/si5.ppt",
-        "role": "si_data",
-        "bytes": 946176,
-        "sha256_manifest": "d2a67323daec24a5ba15029ee25367d185734bed93ab4c28f146be8954c90cdc",
-        "sha256_disk": "d2a67323daec24a5ba15029ee25367d185734bed93ab4c28f146be8954c90cdc",
-        "retrieval_method": "springer_esm",
+        "path": "data/geo/GSM351494.txt",
+        "role": "raw_data",
+        "bytes": 4616,
+        "sha256_manifest": "1f72a2a152c1ed4616a96d64fd1e8cfeff0a6d1f7983ebcc9d18be4b17e0b9cd",
+        "sha256_disk": "1f72a2a152c1ed4616a96d64fd1e8cfeff0a6d1f7983ebcc9d18be4b17e0b9cd",
+        "retrieval_method": "direct_url",
         "is_zip": false,
         "zip_ok": null,
         "leading_archive_sha256": null,
@@ -521,6 +508,19 @@
       },
       {
         "tree": "library",
+        "path": "si/si1.pdf",
+        "role": "si_pdf",
+        "bytes": 408354,
+        "sha256_manifest": "81fc2732ddb1ba360b4b780753204378b86aa85ba609cf457a14513973de1a55",
+        "sha256_disk": "81fc2732ddb1ba360b4b780753204378b86aa85ba609cf457a14513973de1a55",
+        "retrieval_method": "springer_esm",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
         "path": "si/si1_content_list.json",
         "role": "ocr_layout",
         "bytes": 51530,
@@ -557,6 +557,58 @@
         "zip_ok": null,
         "leading_archive_sha256": null,
         "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si2.ppt",
+        "role": "si_data",
+        "bytes": 813056,
+        "sha256_manifest": "836536881b22a5dd8582c82f69740730b868dd2d676a6b76c28075bff0453792",
+        "sha256_disk": "836536881b22a5dd8582c82f69740730b868dd2d676a6b76c28075bff0453792",
+        "retrieval_method": "springer_esm",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si3.ppt",
+        "role": "si_data",
+        "bytes": 549376,
+        "sha256_manifest": "63f9cf2bb9c89630b142b1e6119cf8f260ebf3ebc1d328a1f27cf505d827861b",
+        "sha256_disk": "63f9cf2bb9c89630b142b1e6119cf8f260ebf3ebc1d328a1f27cf505d827861b",
+        "retrieval_method": "springer_esm",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si4.ppt",
+        "role": "si_data",
+        "bytes": 795136,
+        "sha256_manifest": "0f1a16bae091930962538d98a26bbe7054995f7d5f7fc0841f47f62fbe57528a",
+        "sha256_disk": "0f1a16bae091930962538d98a26bbe7054995f7d5f7fc0841f47f62fbe57528a",
+        "retrieval_method": "springer_esm",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
+      },
+      {
+        "tree": "library",
+        "path": "si/si5.ppt",
+        "role": "si_data",
+        "bytes": 946176,
+        "sha256_manifest": "d2a67323daec24a5ba15029ee25367d185734bed93ab4c28f146be8954c90cdc",
+        "sha256_disk": "d2a67323daec24a5ba15029ee25367d185734bed93ab4c28f146be8954c90cdc",
+        "retrieval_method": "springer_esm",
+        "is_zip": false,
+        "zip_ok": null,
+        "leading_archive_sha256": null,
+        "sheets": []
       }
     ],
     "walls": []
@@ -569,8 +621,13 @@
     "pmid_checked": false
   },
   "g4_value": null,
-  "g5": null,
+  "g5": {
+    "phenotype_class": "MnaseNucleosomeOccupancyPhenotype",
+    "class_exists": false,
+    "unresolved_compounds": [],
+    "proposed_class": "MnaseNucleosomeOccupancyPhenotype"
+  },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-06",
-  "torchcell_commit": "beed83bc060d9853bcf253022efbc117fc466ab6"
+  "decided_at": "2026-12-11",
+  "torchcell_commit": "6d495545e9f966d40cb31bfc17db457dca09018b"
 }

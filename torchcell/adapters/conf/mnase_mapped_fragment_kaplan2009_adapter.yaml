@@ -1,0 +1,53 @@
+# Kaplan 2009 MNase-seq mapped reads: 15 records, MnaseMappedFragmentExperiment, one
+# per released replicate table (2 in vitro, 6 YPD, 3 YP galactose, 4 YP ethanol). Every
+# record is an unperturbed strain, so no perturbation node or edge is served, and no
+# environment perturbation (the carbon source is the medium). The growth temperature
+# is a typed gap: the temperature methods are enabled like every other conf and write
+# no node or edge for these records. The phenotype node carries the genome build, the
+# replicate's chromatin preparation and label, and the ArtifactRef of the released
+# table; the 2 to 3 million rows of a replicate stay in the Experiment blob.
+cell_adapter:
+  node_methods:
+    - method_name: "experiment reference"
+    - method_name: "genome"
+    - method_name: "experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment reference"
+    - method_name: "media (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media reference"
+    - method_name: "temperature (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature reference"
+    - method_name: "mnase mapped fragment phenotype (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "mnase mapped fragment phenotype reference"
+    - method_name: "dataset"
+    - method_name: "publication (chunked)"
+      memory_reduction_factor: 1.0
+
+  edge_methods:
+    - method_name: "experiment reference to dataset"
+    - method_name: "experiment to dataset (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "experiment reference to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "environment to experiment reference"
+    - method_name: "phenotype to experiment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "media to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "temperature to environment (chunked)"
+      memory_reduction_factor: 1.0
+    - method_name: "genome to experiment reference"
+    - method_name: "phenotype to experiment reference"
+    - method_name: "publication to experiment (chunked)"
+      memory_reduction_factor: 1.0

@@ -343,12 +343,6 @@ def _pins_from_constants(
         "MicroarrayBrauer2008Dataset": lambda: {
             raw.name: raw.sha256 for raw in m.RAW_FILES
         },
-        "MnaseMappedFragmentKaplan2009Dataset": lambda: {
-            table.filename: table.sha256 for table in m.RELEASED_REPLICATES
-        },
-        "MnaseNucleosomeOccupancyKaplan2009Dataset": lambda: {
-            table.filename: table.sha256 for table in m.RELEASED_TRACKS
-        },
         "NucleosomePositionBrogaard2012Dataset": lambda: {
             released.filename: released.sha256 for released in m.RELEASED_MAPS
         },
@@ -431,6 +425,12 @@ def _pins_from_constants(
             m.SI_OCR: m.SI_OCR_SHA256,
         },
         "Sec14GrowthRoy2018Dataset": lambda: {m.SI3_BASENAME: m.SI3_SHA256},
+        "MnaseMappedFragmentKaplan2009Dataset": lambda: {
+            table.filename: table.sha256 for table in m.RELEASED_REPLICATES
+        },
+        "MnaseNucleosomeOccupancyKaplan2009Dataset": lambda: {
+            table.filename: table.sha256 for table in m.RELEASED_TRACKS
+        },
         "PooledBarcodeMpraRenganaath2020Dataset": lambda: dict(m.RAW_FILES),
         "PromoterReporterKeren2013Dataset": lambda: dict(m.RAW_FILES),
         "ProteinAbundanceChong2015Dataset": lambda: {m.S1_NAME: m.S1_SHA256},

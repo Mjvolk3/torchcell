@@ -1137,6 +1137,39 @@ nucleosome position phenotype:
         nucleosomes: str
         call_ref: str
         n_samples: int
+# ADDITIVE (Kaplan 2009, #1630): one released per-base-pair track of normalized
+# nucleosome occupancy from MNase-seq. The track itself (about 10.8 million values)
+# is NOT a node property: it is held byte for byte in the Experiment blob, and
+# `track_ref` is the JSON of the ArtifactRef pinning the released file it is read
+# from (null on a reference track). `genome_build` is the JSON of the shared
+# ReleasedGenomeBuild; `chromatin_preparations` lists every preparation whose
+# replicates the track averages.
+mnase nucleosome occupancy phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        genome_build: str
+        chromatin_preparations: list
+        track_ref: str
+        n_samples: int
+# ADDITIVE (Kaplan 2009, #1630): one released MNase-seq replicate table of mapped
+# nucleosome-protected fragments. The rows (2 to 3 million per replicate) are held in
+# the Experiment blob, not on the node; `fragment_ref` is the JSON of the ArtifactRef
+# pinning the released table (null on a reference).
+mnase mapped fragment phenotype:
+    is_a: phenotypic feature
+    represented_as: node
+    properties:
+        graph_level: str
+        label_name: str
+        label_statistic_name: str
+        genome_build: str
+        chromatin_preparation: str
+        replicate_id: str
+        fragment_ref: str
 # A released significance test of one gene's fitness between two culture arms
 # (FitnessContrastPhenotype, issue #913: Borchert 2023's t, p, pFDR q and adjusted q).
 # Every field but provenance_gaps is a scalar property named by its field.
@@ -1309,6 +1342,8 @@ phenotype member of:
             ribosome footprint phenotype,
             rnaseq rpkm expression phenotype,
             subcellular localization phenotype,
+            mnase nucleosome occupancy phenotype,
+            mnase mapped fragment phenotype,
         ]
     target: [experiment, experiment reference]
 

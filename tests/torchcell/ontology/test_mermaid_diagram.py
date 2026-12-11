@@ -524,7 +524,9 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 59 and 104 since #1427's `pooled barcode mpra phenotype` joined.
     # 60 and 106 since Chong 2015's `subcellular localization phenotype` (#1459) joined.
     # 61 and 108 since Farasat 2014's specific productivity phenotype joins the list joined.
-    assert (len(gen.nodes), n_edges, n_data_lines) == (61, 15, 108)
+    # 63 and 112 since Kaplan 2009's `mnase nucleosome occupancy phenotype` and
+    # `mnase mapped fragment phenotype` (#1630) joined.
+    assert (len(gen.nodes), n_edges, n_data_lines) == (63, 15, 112)
     # 182 = 158 + 4 + 4 + 4 + 4 + 4 + 4: one node is a declaration, an ``is_a`` line and
     # one data line per ``phenotype member of`` target, of which there are two. 186 =
     # 182 + 4 for Hale 2024: the node's declaration and ``is_a`` line, its ``genotype
@@ -549,7 +551,8 @@ def test_real_schema_diagram(md: ModuleType) -> None:
     # 253 = 249 + 4 for #1427's pooled barcode mpra phenotype.
     # 257 = 253 + 4 for Chong 2015's subcellular localization phenotype (#1459).
     # 261 = 257 + 4 for Farasat 2014's specific productivity phenotype joins the list.
-    assert len(lines) == 261
+    # 269 = 261 + 8 for Kaplan 2009's two MNase-seq phenotypes (#1630).
+    assert len(lines) == 269
     # `perturbation` is listed among the parents since `sequence variant perturbation`
     # sits under it (ontology unification G); it is torchcell's own class, not Biolink's
     assert lines[2:10] == [

@@ -1329,6 +1329,29 @@ class MnaseMappedFragmentKaplan2009Dataset(_Kaplan2009Dataset):
         )
 
 
+#: The two stores' directory names, which are also their verification-family entries.
+STORE_NAMES: tuple[str, ...] = (
+    "mnase_nucleosome_occupancy_kaplan2009",
+    "mnase_mapped_fragment_kaplan2009",
+)
+
+
+def verify_build(dataset_root: str, data_root: str | None = None) -> Any:
+    """L0-L4 report for a built store (``build_dataset_lmdb --verify`` calls this).
+
+    Both stores of this module reach this function, so the gate is picked from the
+    store root's directory name; a root that is neither store is refused.
+    """
+    from torchcell.verification import runners
+
+    store = osp.basename(osp.normpath(dataset_root))
+    if store not in STORE_NAMES:
+        raise ValueError(f"{dataset_root} is not a Kaplan 2009 store ({STORE_NAMES})")
+    return runners.verify_mnase_nucleosome_dataset(
+        store, data_root or _data_root(), abs_root=dataset_root
+    )
+
+
 def main() -> None:
     """Build/load both stores and print each record's summary."""
     data_root = _data_root()

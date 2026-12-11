@@ -117,6 +117,8 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
         "full length single cell expression phenotype"
     ),
     s.NucleosomePositionPhenotype: "nucleosome position phenotype",
+    s.MnaseNucleosomeOccupancyPhenotype: "mnase nucleosome occupancy phenotype",
+    s.MnaseMappedFragmentPhenotype: "mnase mapped fragment phenotype",
     s.RibosomeFootprintPhenotype: "ribosome footprint phenotype",
     s.RNASeqRPKMExpressionPhenotype: "rnaseq rpkm expression phenotype",
     s.SubcellularLocalizationPhenotype: "subcellular localization phenotype",

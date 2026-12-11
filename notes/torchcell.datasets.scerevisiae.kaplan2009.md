@@ -48,3 +48,37 @@ Two additive sibling leaves of the nucleosome-position family, issue #1630, reco
 |---|---|---|---|
 | `MnaseNucleosomeOccupancyKaplan2009Dataset` | 7,322,074 | 9.15 | 0.40 GB |
 | `MnaseMappedFragmentKaplan2009Dataset` | 34,626,010 | 11.54 | 0.38 GB |
+
+## 2026.12.11 - Registration: graph classes, adapters, verifier family
+
+### Graph
+
+Two node classes in `biocypher/config/torchcell_schema_config.yaml`, both under `phenotypic feature` and both sources of `phenotype member of`:
+
+- `mnase nucleosome occupancy phenotype`: `genome_build`, `chromatin_preparations`, `track_ref`, `n_samples`.
+- `mnase mapped fragment phenotype`: `genome_build`, `chromatin_preparation`, `replicate_id`, `fragment_ref`.
+
+The rows are not node properties. A track is about 10.8 million values and a replicate table 2 to 3 million rows; the full typed phenotype is already in the Experiment blob, so the node carries the `ArtifactRef` of the released file and the fields a query filters on. This differs from `nucleosome position phenotype` (Brogaard 2012), which carries its calls as a JSON string: a call list is at most 351,264 rows.
+
+Adapters: `MnaseNucleosomeOccupancyKaplan2009Adapter` and `MnaseMappedFragmentKaplan2009Adapter` in `torchcell/adapters/kaplan2009_adapter.py`, 14 node and 12 edge methods each (no perturbation node, no environment perturbation).
+
+### Verification
+
+New family `MNASE_NUCLEOSOME_DATASETS` in `torchcell/verification/runners.py`, verifier `torchcell/verification/mnase_nucleosome.py`. The nucleosome-position family did not fit: its rules are about called centers and their two scores. The verifier streams the records (one record and one released table in memory at a time) and re-reads every released table with its own line reader.
+
+| level | rule | tracks | replicates |
+|---|---|---|---|
+| L0 | `structural` | yes | yes |
+| L1 | `count` (4, 15) | yes | yes |
+| L1 | `one_record_per_released_table` | yes | yes |
+| L1 | `row_count` against the pinned released rows | yes | yes |
+| L1 | `provenance_gaps` census | yes | yes |
+| L2 | `value_fidelity` | finite | count at least 1, no negative coordinate |
+| L2 | `released_rows`, every row and column in release order | yes | yes |
+| L3 | `table_is_described` | yes | yes |
+| L3 | `reference_is_gapped` | yes | yes |
+| L3 | `runs_are_maximal_and_ascending` | yes | no |
+| L4 | `track_is_centered_on_zero`, bound 0.01 | yes | no |
+| L4 | `fragment_span_is_constant`, 146 bp inside the stated 140 to 170 bp | no | yes |
+
+No rule consults a genome. The two L4 bounds were measured on the 19 released files in the raw mirror before they were pinned: track means -0.0021 (in vitro), -0.0044 (YPD), -0.0038 (YPGal), -0.0043 (YPEtOH); `End - Start` is 146 or -146 on every one of the 32,950,627 replicate rows. The track positions ascend strictly within each of 16 chromosomes in all four tracks. The stores are not built yet, so this table is the rule set and not a verdict.

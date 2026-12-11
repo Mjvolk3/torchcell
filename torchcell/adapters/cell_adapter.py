@@ -474,6 +474,16 @@ class CellAdapter:
                 self._subcellular_localization_phenotype_node,
             ),
             # --- end Chong 2015 ---
+            # --- begin Kaplan 2009 (#1630): the two MNase-seq leaves ---
+            (
+                "mnase nucleosome occupancy phenotype (chunked)",
+                self._mnase_nucleosome_occupancy_phenotype_node,
+            ),
+            (
+                "mnase mapped fragment phenotype (chunked)",
+                self._mnase_mapped_fragment_phenotype_node,
+            ),
+            # --- end Kaplan 2009 ---
             (
                 "fitness phenotype reference",
                 self._get_fitness_phenotype_reference_nodes,
@@ -667,6 +677,16 @@ class CellAdapter:
                 self._get_subcellular_localization_phenotype_reference_nodes,
             ),
             # --- end Chong 2015 ---
+            # --- begin Kaplan 2009 (#1630): the two MNase-seq leaves ---
+            (
+                "mnase nucleosome occupancy phenotype reference",
+                self._get_mnase_nucleosome_occupancy_phenotype_reference_nodes,
+            ),
+            (
+                "mnase mapped fragment phenotype reference",
+                self._get_mnase_mapped_fragment_phenotype_reference_nodes,
+            ),
+            # --- end Kaplan 2009 ---
             ("dataset", self._get_dataset_nodes),
             ("publication (chunked)", self._publication_node),
         ]
@@ -4621,6 +4641,137 @@ class CellAdapter:
         return nodes
 
     # --- end Brogaard 2012 --------------------------------------------------- #
+
+    # --- begin Kaplan 2009 (#1630): the two MNase-seq phenotypes -------------- #
+    @staticmethod
+    def _mnase_nucleosome_occupancy_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``MnaseNucleosomeOccupancyPhenotype``.
+
+        The track is not a property. One track is about 10.8 million per-base-pair
+        values, and the record's full typed phenotype is already held byte for byte
+        in the Experiment blob, so the node carries what a query filters on: the
+        genome build (the JSON of the ``ReleasedGenomeBuild``), every chromatin
+        preparation the track averages, the replicate count, and ``track_ref``, the
+        JSON of the ``ArtifactRef`` pinning the released file the track is read
+        from. A reference track, which does not exist, has no ``track_ref``.
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "genome_build": phenotype.genome_build.model_dump_json(),
+            "chromatin_preparations": [
+                preparation.value for preparation in phenotype.chromatin_preparations
+            ],
+            "track_ref": (
+                phenotype.track_ref.model_dump_json()
+                if phenotype.track_ref is not None
+                else None
+            ),
+            "n_samples": phenotype.n_samples,
+        }
+
+    @data_chunker
+    def _mnase_nucleosome_occupancy_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="mnase nucleosome occupancy phenotype",
+            properties=self._mnase_nucleosome_occupancy_properties(phenotype),
+        )
+
+    def _get_mnase_nucleosome_occupancy_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="mnase nucleosome occupancy phenotype",
+                    node_label="mnase nucleosome occupancy phenotype",
+                    properties=self._mnase_nucleosome_occupancy_properties(phenotype),
+                )
+            )
+        return nodes
+
+    @staticmethod
+    def _mnase_mapped_fragment_properties(phenotype: Any) -> dict[str, Any]:
+        """Node properties of a ``MnaseMappedFragmentPhenotype``.
+
+        The rows are not a property, for the reason the occupancy track is not: a
+        replicate table is 2 to 3 million rows and the Experiment blob already holds
+        them. The node carries the genome build, the replicate's chromatin
+        preparation, its label as released, and ``fragment_ref``, the JSON of the
+        ``ArtifactRef`` pinning the released table (``None`` on a reference).
+        """
+        return {
+            "graph_level": phenotype.graph_level,
+            "label_name": phenotype.label_name,
+            "label_statistic_name": phenotype.label_statistic_name,
+            "genome_build": phenotype.genome_build.model_dump_json(),
+            "chromatin_preparation": phenotype.chromatin_preparation.value,
+            "replicate_id": phenotype.replicate_id,
+            "fragment_ref": (
+                phenotype.fragment_ref.model_dump_json()
+                if phenotype.fragment_ref is not None
+                else None
+            ),
+        }
+
+    @data_chunker
+    def _mnase_mapped_fragment_phenotype_node(
+        self, data: dict[str, Any], method_name: str
+    ) -> BioCypherNode:
+        phenotype = data["experiment"].phenotype
+        phenotype_id = hashlib.sha256(
+            json.dumps(phenotype.model_dump()).encode("utf-8")
+        ).hexdigest()
+        return BioCypherNode(
+            node_id=phenotype_id,
+            preferred_id=f"phenotype_{phenotype_id}",
+            node_label="mnase mapped fragment phenotype",
+            properties=self._mnase_mapped_fragment_properties(phenotype),
+        )
+
+    def _get_mnase_mapped_fragment_phenotype_reference_nodes(
+        self,
+    ) -> list[BioCypherNode]:
+        nodes = []
+        seen_node_ids: set[str] = set()
+        for data in tqdm(self.dataset.experiment_reference_index):
+            phenotype = data.reference.phenotype_reference
+            phenotype_id = hashlib.sha256(
+                json.dumps(phenotype.model_dump()).encode("utf-8")
+            ).hexdigest()
+            if phenotype_id in seen_node_ids:
+                continue
+            seen_node_ids.add(phenotype_id)
+            nodes.append(
+                BioCypherNode(
+                    node_id=phenotype_id,
+                    preferred_id="mnase mapped fragment phenotype",
+                    node_label="mnase mapped fragment phenotype",
+                    properties=self._mnase_mapped_fragment_properties(phenotype),
+                )
+            )
+        return nodes
+
+    # --- end Kaplan 2009 ------------------------------------------------------ #
 
     # --- begin #913: the fitness-contrast phenotype --------------------------- #
     @staticmethod

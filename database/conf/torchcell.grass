@@ -382,6 +382,24 @@ node.MicroarrayExpressionScorePhenotype {
   caption: "{id}";
 }
 
+node.MnaseMappedFragmentPhenotype {
+  color: #E1D5E7;
+  border-color: #9673A6;
+  border-width: 2px;
+  text-color-internal: #000000;
+  diameter: 50px;
+  caption: "{id}";
+}
+
+node.MnaseNucleosomeOccupancyPhenotype {
+  color: #E1D5E7;
+  border-color: #9673A6;
+  border-width: 2px;
+  text-color-internal: #000000;
+  diameter: 50px;
+  caption: "{id}";
+}
+
 node.MrnaNumberFractionPhenotype {
   color: #E1D5E7;
   border-color: #9673A6;

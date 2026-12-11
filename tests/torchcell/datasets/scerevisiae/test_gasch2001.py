@@ -345,7 +345,7 @@ def test_the_rox1_array_is_four_hours_in_galactose_for_both_channels() -> None:
     (galactose,) = environment.media.components
     assert galactose.role is s.MediaComponentRole.carbon_source
     assert galactose.concentration == s.Concentration(
-        value=2.0, unit=s.ConcentrationUnit.percent_w_v
+        value=2.0, unit=s.ConcentrationUnit.percent
     )
     assert environment.media.is_synthetic is True
 

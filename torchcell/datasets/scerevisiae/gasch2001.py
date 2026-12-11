@@ -895,11 +895,11 @@ def galactose_medium() -> Media:
                 role=MediaComponentRole.carbon_source,
                 concentration=Concentration(
                     value=SOURCED["rox1_medium"].value[0],
-                    unit=ConcentrationUnit.percent_w_v,
+                    unit=ConcentrationUnit.percent,
                 ),
                 provenance=[SOURCED["rox1_medium"]],
-                note="the source writes '2%' with no basis; recorded as w/v. The "
-                "minimal base's recipe is not stated",
+                note="the source writes '2%' with no w/v or v/v basis, so the unit is "
+                "the basis-free percent. The minimal base's recipe is not stated",
             )
         ],
         provenance=[SOURCED["rox1_medium"]],

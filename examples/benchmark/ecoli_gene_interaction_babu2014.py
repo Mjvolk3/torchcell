@@ -2,8 +2,9 @@
 """Genetic interactions of *E. coli* double mutants (Babu 2014), gene-holdout split.
 
 A complete benchmark run in one file: load the standardized task, describe each deleted
-gene by the composition of its protein, fit ordinary least squares on the training
-part, report the validation score, and score the test part once.
+gene by the composition of its protein, fit ridge regression on the training part at
+each penalty of the benchmark's standard grid, choose the penalty on validation, and
+score the test part once.
 
 Needs only ``pip install "torchcell>=1.8.8"``. Run it in an empty directory::
 
@@ -27,6 +28,8 @@ TASK = "ecoli-gene-interaction-babu2014"
 # test gene, so every test pair holds a gene no training pair has.
 SPLIT = "gene_holdout_s0"  # <family>_s<seed>; task.split_names lists every split
 AMINO_ACIDS = "ACDEFGHIKLMNPQRSTVWY"
+# The standard ridge grid of the benchmark baselines; 0 is ordinary least squares.
+RIDGE_LAMBDAS = (0.0, 1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0, 100.0, 1e3, 1e4)
 
 
 def protein_features(genome: Any, locus_tag: str) -> np.ndarray:
@@ -36,14 +39,16 @@ def protein_features(genome: Any, locus_tag: str) -> np.ndarray:
     return np.array([*fractions, np.log(len(protein))])
 
 
-def fit_predict_least_squares(
-    x_fit: np.ndarray, y_fit: np.ndarray, x_new: np.ndarray
+def fit_predict_ridge(
+    x_fit: np.ndarray, y_fit: np.ndarray, x_new: np.ndarray, penalty: float
 ) -> np.ndarray:
-    """Fit ordinary least squares per target on ``x_fit`` and predict ``x_new``.
+    """Fit ridge regression per target on ``x_fit`` and predict ``x_new``.
 
     Features are standardized with the fitting rows' mean and spread, and the model has
-    an intercept. Each target is fit only on the rows where it was measured (``y_fit``
-    is ``nan`` elsewhere). There is no hyperparameter and no random step.
+    an intercept. The weights minimize ``||y - z w||^2 + penalty * n * ||w||^2`` over
+    the ``n`` rows where the target was measured (``y_fit`` is ``nan`` elsewhere), so
+    ``penalty`` is relative to unit feature variance. ``penalty`` 0 is ordinary least
+    squares, minimum norm when the fit is not unique. There is no random step.
     """
     mean = x_fit.mean(axis=0)
     spread = x_fit.std(axis=0)
@@ -53,7 +58,11 @@ def fit_predict_least_squares(
     for target in range(y_fit.shape[1]):
         measured = ~np.isnan(y_fit[:, target])
         z, y = z_fit[measured], y_fit[measured, target]
-        weights = np.linalg.lstsq(z, y - y.mean(), rcond=None)[0]  # minimum norm
+        u, s, vt = np.linalg.svd(z, full_matrices=False)
+        kept = s > s.max() * max(z.shape) * np.finfo(float).eps  # rank of z
+        gain = np.zeros_like(s)
+        gain[kept] = s[kept] / (s[kept] ** 2 + penalty * len(z))
+        weights = vt.T @ (gain * (u.T @ (y - y.mean())))
         predictions[:, target] = z_new @ weights + y.mean()
     return predictions
 
@@ -78,14 +87,28 @@ by_gene = {tag: protein_features(task.genome, tag) for tag in np.unique(task.gen
 features = np.array([sum(by_gene[tag] for tag in tags) for tags in task.genes])
 labels = task.y  # (n_samples, n_targets); nan where a target was not measured
 
-# Fit on train and score on validation. Least squares has nothing to tune; with a
-# model that does, choose it here, on validation, while the test part stays locked.
+# Fit on train at every penalty and choose the penalty on validation, by the mean
+# Pearson correlation over targets, while the test part stays locked. A tie goes to
+# the larger penalty.
 x_train, y_train = features[split.train], labels[split.train]
-val_prediction = fit_predict_least_squares(x_train, y_train, features[split.val])
-print("validation", rounded(task.score(labels[split.val], val_prediction)))
+headline = task.spec.headline_metric
+val_scores = {}
+for penalty in RIDGE_LAMBDAS:
+    prediction = fit_predict_ridge(x_train, y_train, features[split.val], penalty)
+    val_scores[penalty] = task.score(labels[split.val], prediction)
+print(
+    f"validation {headline} by penalty",
+    {p: round(s[headline], 4) for p, s in val_scores.items()},
+)
+defined = [p for p in RIDGE_LAMBDAS if not np.isnan(val_scores[p][headline])]
+best = max(defined, key=lambda p: (val_scores[p][headline], p))
+print(f"selected penalty {best:g}")
+print("validation", rounded(val_scores[best]))
 
-# One final evaluation; unlock_test warns by design.
-test = split.unlock_test(reason="final evaluation of the least-squares fit")
-test_prediction = fit_predict_least_squares(x_train, y_train, features[test])
+# One final evaluation of the selected penalty; unlock_test warns by design.
+test = split.unlock_test(
+    reason="final evaluation of the penalty selected on validation"
+)
+test_prediction = fit_predict_ridge(x_train, y_train, features[test], best)
 print("test      ", rounded(task.score(labels[test], test_prediction)))
 print(f"headline metric: {task.spec.headline_metric} (mean over targets)")

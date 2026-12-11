@@ -14,6 +14,14 @@ every split family of a task, a board directory the bundle builder on that branc
         submissions/<name>/predictions.csv   record_id,split,target,prediction
         submissions/<name>/metadata.json     the board's submission metadata
 
+Each representation (and pair combination) gives two submissions: ``<feature>.<combine>.ridge``,
+ridge regression with the penalty selected on validation from the standard grid of
+``linear_probes.py``, which is the baseline, and ``<feature>.<combine>.ols``, ordinary
+least squares (penalty 0), a reference row labeled as such. They are read from the
+``.ridge.npz`` and ``.ols.npz`` prediction files ``linear_probes.py`` writes. A board
+directory that already holds a submission this run does not write is refused, so a
+board never mixes old and new baseline rows.
+
 A record id is the row of the source dataset (``record_index``). A target is named
 as the task names it, with characters the board does not accept replaced
 (:func:`board_target`; ``board.json`` keeps the original names). A label that was not
@@ -94,6 +102,26 @@ ENCODING = {
     "prot_t5": "ProtT5-XL-UniRef50, mean-pooled",
 }
 COMBINE = {"single": "", "concat": ", genes concatenated", "sum": ", genes summed"}
+# The standard ridge grid of linear_probes.py (RIDGE_LAMBDAS), recorded with each row.
+RIDGE_GRID = "0, 1e-4, 1e-3, 1e-2, 1e-1, 1, 10, 100, 1e3, 1e4"
+FITS = {
+    "ridge": (
+        "Ridge probe",
+        "ridge regression",
+        "Ridge regression on a frozen representation of each deleted gene, features "
+        "standardized on train, objective ||y - Zw||^2 + lambda * n_train * ||w||^2, "
+        f"lambda selected on validation (mean Pearson over targets, ties to the larger "
+        f"lambda) from the standard grid {RIDGE_GRID}, test scored once.",
+    ),
+    "ols": (
+        "OLS reference (lambda 0)",
+        "ordinary least squares",
+        "Reference row: ordinary least squares (ridge at lambda 0) on a frozen "
+        "representation of each deleted gene, features standardized on train, "
+        "minimum-norm solution when the fit is not unique, nothing selected on "
+        "validation, test scored once.",
+    ),
+}
 
 
 def board_target(name: str) -> str:
@@ -188,12 +216,25 @@ def main() -> None:
                                     repr(float(task.y[i, j])),
                                 ]
                             )
-            pattern = osp.join(
-                data_root, ROOT, "predictions", name, split_name, "*.npz"
+            directory = osp.join(data_root, ROOT, "predictions", name, split_name)
+            paths = sorted(
+                glob.glob(osp.join(directory, "*.ridge.npz"))
+                + glob.glob(osp.join(directory, "*.ols.npz"))
             )
+            expected = {osp.basename(path)[: -len(".npz")] for path in paths}
+            present = (
+                set(os.listdir(osp.join(out, "submissions")))
+                if osp.isdir(osp.join(out, "submissions"))
+                else set()
+            )
+            if present - expected:
+                raise SystemExit(
+                    f"{out}/submissions holds {sorted(present - expected)}, which this "
+                    "export does not write; move the old board directory aside first"
+                )
             written = 0
-            for path in sorted(glob.glob(pattern)):
-                feature, combine = osp.basename(path)[: -len(".npz")].split(".")
+            for path in paths:
+                feature, combine, fit = osp.basename(path)[: -len(".npz")].split(".")
                 saved = np.load(path)
                 if not (
                     np.array_equal(saved["val_index"], split.val)
@@ -211,9 +252,11 @@ def main() -> None:
                     for _, block in blocks
                     for j in range(block.shape[1])
                 ):
-                    print(f"{slug}: {feature}.{combine} predicts a constant, skipped")
+                    print(
+                        f"{slug}: {feature}.{combine}.{fit} predicts a constant, skipped"
+                    )
                     continue
-                sub = osp.join(out, "submissions", f"{feature}.{combine}")
+                sub = osp.join(out, "submissions", f"{feature}.{combine}.{fit}")
                 os.makedirs(sub, exist_ok=True)
                 with open(
                     osp.join(sub, "predictions.csv"), "w", newline="", encoding="utf-8"
@@ -235,15 +278,22 @@ def main() -> None:
                 with open(
                     osp.join(sub, "metadata.json"), "w", encoding="utf-8"
                 ) as handle:
+                    method, family_name, description = FITS[fit]
                     json.dump(
                         {
-                            "method_name": f"Linear probe: {ENCODING[feature].split(',')[0].split(' (')[0]}{COMBINE[combine]}",
-                            "description": "Ordinary least squares on a frozen representation of each deleted gene, features standardized on train, minimum-norm solution when the fit is not unique, no hyperparameter, test scored once.",
-                            "model_family": "ordinary least squares",
+                            "method_name": f"{method}: {ENCODING[feature].split(',')[0].split(' (')[0]}{COMBINE[combine]}",
+                            "description": description,
+                            "model_family": family_name,
                             "encoding": ENCODING[feature] + COMBINE[combine],
                             "code_url": CODE,
                             "data_scope": "split_only",
-                            "hyperparameters": {},
+                            "hyperparameters": {
+                                "lambda": float(saved["ridge_lambda"]),
+                                "lambda_grid": RIDGE_GRID,
+                                "selected_on": "validation mean Pearson"
+                                if fit == "ridge"
+                                else "none (reference)",
+                            },
                         },
                         handle,
                         indent=2,

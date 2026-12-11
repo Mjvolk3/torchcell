@@ -2184,6 +2184,16 @@ def test_the_assembly_set_vocabulary_equals_the_registry_ids() -> None:
             # is an AssemblySet member and no genome class reads them.
             "SCEREVISIAE_W303_ASM216351V1",
             "SCEREVISIAE_YPH499_SCYPH499",
+            # deposited 2026-12-10 (RM11-1a's own Broad assembly GCA_000149365.1, and
+            # E. coli K-12 DH10B GCA_000019425.1 / GCF_000019425.1 for the Jervis 2019
+            # row), and no record can pin either YET: neither is a
+            # YeastAssemblySet / BacterialAssemblySet / ReferenceStrain member nor has
+            # a GeneIdNamespace member for its SCRG_ or ECDH10B_ tags. Genome classes
+            # read them (RM11_1aGenome, EcoliK12DH10BGenome). Admitting one to
+            # AssemblySet is the schema change owed by the first loader that writes
+            # records against it.
+            "SCEREVISIAE_RM11_1A",
+            "ECOLI_K12_DH10B",
         }
         and not name.startswith("ROLE_")
     }

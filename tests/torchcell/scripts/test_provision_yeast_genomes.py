@@ -135,9 +135,12 @@ def test_published_md5s_reads_the_listings_own_paths(tmp_path: Path) -> None:
 # --------------------------------------------------------------------------- #
 # 2026.12.08: the second wave (eight NCBI sets, three Yue 2017 author-site sets)
 # --------------------------------------------------------------------------- #
-def test_the_specs_are_cenpk_plus_the_eleven_annotated_host_sets() -> None:
-    """Twelve sets, each keyed by its own id; three come from the authors' page."""
-    assert len(p.SPECS) == 12
+def test_the_specs_are_cenpk_plus_the_twelve_annotated_host_sets() -> None:
+    """Thirteen sets, each keyed by its own id: CEN.PK113-7D, the eleven 2026-12-08
+    host sets and RM11-1a (2026-12-10); three come from the authors' page.
+    """
+    assert len(p.SPECS) == 13
+    assert "scerevisiae_RM11-1a_ASM14936v1" in p.SPECS
     assert all(name == spec.assembly_set for name, spec in p.SPECS.items())
     author_site = [
         name

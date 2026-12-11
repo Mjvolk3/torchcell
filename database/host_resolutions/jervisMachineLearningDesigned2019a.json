@@ -5,19 +5,19 @@
   "resolved_on": "2026-12-10",
   "session_id": "bcef8b01-bb0f-4860-b6c2-494dd4257e28",
   "model": "claude-sonnet-5-5",
-  "g2_before": "G2 blocked:provision: assembly_set: DH10B has no assembly set (genomes-tier deposit PR first)",
+  "g2_before": "G2 blocked:provision: assembly_set: DH10B has no assembly set (genomes-tier deposit PR first); DH10β has no assembly set (genomes-tier deposit PR first)",
   "g2_after": "G2 blocked:provision: assembly_set: DH10B has no assembly set (genomes-tier deposit PR first); DH10β has no assembly set (genomes-tier deposit PR first)",
   "hosts": [
     {
       "written_name": "DH10β",
       "citation_key": "jervisMachineLearningDesigned2019a",
-      "outcome": "undetermined",
-      "reference": null,
-      "same_strain": false,
+      "outcome": "resolved_needs_genome",
+      "reference": "DH10β",
+      "same_strain": true,
       "edits": [],
       "evidence": [
         {
-          "value": "DH10B",
+          "value": "DH10β",
           "provenance": {
             "source_uri": "paper.md",
             "citation_key": "jervisMachineLearningDesigned2019a",
@@ -31,11 +31,28 @@
         }
       ],
       "assembly_set": null,
-      "genome": null,
+      "genome": {
+        "reference": "DH10β",
+        "outcome": "none",
+        "assembly_set": null,
+        "lookup": {
+          "strain": "DH10β",
+          "organism": "Escherichia coli",
+          "outcome": "none",
+          "candidates": [],
+          "chosen": null,
+          "other_strains": [],
+          "queries": [
+            "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/562/dataset_report?filters.search_text=DH10%CE%B2&page_size=200"
+          ],
+          "looked_up_on": "2026-12-10"
+        },
+        "readback": null,
+        "source_row": null,
+        "sequence_sets": []
+      },
       "settling_source": "",
-      "problems": [
-        "no verified quote names the reference 'DH10B': a background reached by elimination is undetermined"
-      ],
+      "problems": [],
       "token_row": null,
       "name_verified": true,
       "placed_by": null,

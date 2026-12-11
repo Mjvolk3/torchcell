@@ -103,3 +103,12 @@ Built under slurm with `--retire-existing --verify` (jobs 9253 tracks, 9254 repl
 | L4 | `fragment_span_is_constant` | not applicable | every row 146 bp |
 
 Reports: `$DATA_ROOT/data/torchcell/mnase_nucleosome_occupancy_kaplan2009/preprocess/verification_report.json` and `$DATA_ROOT/data/torchcell/mnase_mapped_fragment_kaplan2009/preprocess/verification_report.json`.
+
+## 2026.12.11 - Independent review
+
+- Recount from the raw mirror (`zcat | awk`, header excluded): the 4 normalized tracks hold 43,199,162 rows and the 15 replicate tables 32,950,627, every row with the header's column count and no blank line. Both equal the pins and the stored rows; no released row is held out. The 4 `SRA_README` files (no measurement) are the only released files not stored.
+- Every value in the tracks parses as a number; 223 are printed in scientific notation (`-4.999e-05`) and are stored as the same float. Positions ascend strictly within each of 16 chromosomes in all four tracks.
+- All 22 `SOURCED_VALUES` quotes read back verbatim, each once, from their sha256-pinned file (paper OCR and the four GEO records).
+- Fixed: the in vivo cultures are "prepared ... as described previously<sup>5</sup>" (Segal et al. 2006, Nature 442:772-778; GSM351492 defers the same way), which is not in the mirror. Temperature and aerobicity on the YPD, YPGal and YPEtOH records are now `deferred_pending_source_review` with `resolve_with` Segal 2006 (doi 10.1038/nature04979) instead of `not_reported_by_primary`. The in vitro sample's DNA came from cells grown by uncited "standard methods", so its two gaps stay `not_reported_by_primary`.
+- Rebuilt under slurm with `--retire-existing --verify` (jobs 9255 tracks, 9256 replicates): both `VERIFY OUTCOME: passed`, row counts unchanged.
+- `python -m torchcell.onboarding register --check` with both dataset classes changes nothing.

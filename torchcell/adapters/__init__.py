@@ -246,6 +246,12 @@ from .gameiro2025_adapter import (
 from .gasch2000_adapter import (
     MicroarrayRatioGasch2000Adapter as MicroarrayRatioGasch2000Adapter,
 )
+from .gasch2001_adapter import (
+    MicroarrayRatioGasch2001Adapter as MicroarrayRatioGasch2001Adapter,
+)
+from .gasch2001_genomic_dna_adapter import (
+    GenomicDnaRatioGasch2001Adapter as GenomicDnaRatioGasch2001Adapter,
+)
 from .gasch2017_adapter import (
     SingleCellNaClGasch2017Adapter as SingleCellNaClGasch2017Adapter,
 )
@@ -959,6 +965,11 @@ gameiro2025_adapters = ["DegronChemicalInteractionGameiro2025Adapter"]
 
 gasch2000_adapters = ["MicroarrayRatioGasch2000Adapter"]
 
+gasch2001_adapters = [
+    "MicroarrayRatioGasch2001Adapter",
+    "GenomicDnaRatioGasch2001Adapter",
+]
+
 gasch2017_adapters = ["SingleCellNaClGasch2017Adapter"]
 
 gibney2013_adapters = ["HeatShockSurvivalGibney2013Adapter"]
@@ -1210,6 +1221,7 @@ __all__ = (
     + flynn2020_adapters
     + gameiro2025_adapters
     + gasch2000_adapters
+    + gasch2001_adapters
     + gasch2017_adapters
     + gibney2013_adapters
     + handfield2013_adapters

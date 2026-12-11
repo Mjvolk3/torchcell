@@ -433,6 +433,7 @@ NODE_METHODS = [
     "rnaseq log expression phenotype (chunked)",  # Nagalakshmi 2008
     "transcript boundary phenotype (chunked)",  # Nagalakshmi 2008
     "single cell normalized expression phenotype (chunked)",
+    "microarray genomic dna ratio phenotype (chunked)",
     "fitness phenotype reference",
     "gene interaction phenotype reference",
     "gene essentiality phenotype reference",
@@ -482,6 +483,7 @@ NODE_METHODS = [
     "rnaseq log expression phenotype reference",  # Nagalakshmi 2008
     "transcript boundary phenotype reference",  # Nagalakshmi 2008
     "single cell normalized expression phenotype reference",
+    "microarray genomic dna ratio phenotype reference",
     "dataset",
     "publication (chunked)",
 ]

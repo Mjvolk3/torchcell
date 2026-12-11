@@ -129,6 +129,7 @@ PHENOTYPE_METHOD: dict[type[Any], str] = {
     ),
     s.RNASeqLogExpressionPhenotype: "rnaseq log expression phenotype",
     s.TranscriptBoundaryPhenotype: "transcript boundary phenotype",
+    s.MicroarrayGenomicDnaRatioPhenotype: "microarray genomic dna ratio phenotype",
 }
 
 PHENOTYPE_CHUNKED = "<phenotype> (chunked)"

@@ -107,6 +107,12 @@ from .gameiro2025 import (
 from .gasch2000 import (
     MicroarrayRatioGasch2000Dataset as MicroarrayRatioGasch2000Dataset,
 )
+from .gasch2001 import (
+    GenomicDnaRatioGasch2001Dataset as GenomicDnaRatioGasch2001Dataset,
+)
+from .gasch2001 import (
+    MicroarrayRatioGasch2001Dataset as MicroarrayRatioGasch2001Dataset,
+)
 from .gasch2017 import SingleCellNaClGasch2017Dataset as SingleCellNaClGasch2017Dataset
 from .gibney2013 import (
     HeatShockSurvivalGibney2013Dataset as HeatShockSurvivalGibney2013Dataset,
@@ -555,6 +561,11 @@ gameiro2025_datasets = ["DegronChemicalInteractionGameiro2025Dataset"]
 
 gasch2000_datasets = ["MicroarrayRatioGasch2000Dataset"]
 
+gasch2001_datasets = [
+    "MicroarrayRatioGasch2001Dataset",
+    "GenomicDnaRatioGasch2001Dataset",
+]
+
 guo2018_datasets = [
     "CrisprSgs1TilingGuo2018Dataset",
     "CrisprSgs1SubstitutionGuo2018Dataset",
@@ -731,6 +742,7 @@ __all__ = (
     + flynn2020_datasets
     + gameiro2025_datasets
     + gasch2000_datasets
+    + gasch2001_datasets
     + guo2018_datasets
     + handfield2013_datasets
     + keren2013_datasets

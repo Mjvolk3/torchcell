@@ -685,10 +685,16 @@ def test_verify_build_passes_the_synthetic_stores_and_reports_the_genome_finding
     assert containment.level is Level.L4
     assert containment.passed is True
     assert containment.details == {"n_names": 3, "n_absent": 1, "absent": ["YBR136W"]}
-    dna = m.verify_genomic_dna_build(genomic_dna.root, str(data_root))
+    dna = m.verify_build(genomic_dna.root, str(data_root))
     assert dna.dataset_name == m.GENOMIC_DNA_STORE
     assert dna.passed is True
     assert _by_name(dna)["released_value_count"].details["n_stored_values"] == 9
+
+
+def test_verify_build_refuses_a_root_that_is_neither_store(tmp_path: Path) -> None:
+    """Both stores share the entry point, so the root's name chooses the store."""
+    with pytest.raises(ValueError, match="not_a_store is not a Gasch 2001 store"):
+        m.verify_build(str(tmp_path / "not_a_store"), data_root=str(tmp_path))
 
 
 def test_released_fidelity_names_a_column_the_store_does_not_hold(
@@ -763,7 +769,7 @@ def test_verify_build_audits_the_quotes_when_the_library_is_mounted(
     genomic_dna.close_lmdb()
     (data_root / m.LIBRARY_REL).mkdir()
     monkeypatch.setattr(m, "SOURCED", {})
-    report = m.verify_genomic_dna_build(genomic_dna.root)
+    report = m.verify_build(genomic_dna.root)
     assert _by_name(report)["sourced_value_audit"].passed is True
 
 

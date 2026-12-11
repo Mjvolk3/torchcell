@@ -392,16 +392,6 @@ def _pins_from_constants(
             **m.RAW_SHA256,
             **{name: genome(name) for name in m.GENOTYPE_FILES},
         },
-        **{
-            name: lambda: {
-                m.CDT_NAME: m.CDT_SHA256,
-                m.DATA_PAGE_NAME: m.DATA_PAGE_SHA256,
-            }
-            for name in (
-                "MicroarrayRatioGasch2001Dataset",
-                "GenomicDnaRatioGasch2001Dataset",
-            )
-        },
         "ProteinTurnoverChristiano2014Dataset": lambda: {
             m.TABLE_S1_FILENAME: m.TABLE_S1_SHA256
         },
@@ -450,6 +440,16 @@ def _pins_from_constants(
         "ObjectFeaturesHandfield2013Dataset": lambda: {
             m.FEATURES_NAME: m.FEATURES_SHA256,
             m.SUMMARY_NAME: m.SUMMARY_SHA256,
+        },
+        **{
+            name: lambda: {
+                m.CDT_NAME: m.CDT_SHA256,
+                m.DATA_PAGE_NAME: m.DATA_PAGE_SHA256,
+            }
+            for name in (
+                "MicroarrayRatioGasch2001Dataset",
+                "GenomicDnaRatioGasch2001Dataset",
+            )
         },
         "PooledBarcodeMpraRenganaath2020Dataset": lambda: dict(m.RAW_FILES),
         "PromoterReporterKeren2013Dataset": lambda: dict(m.RAW_FILES),

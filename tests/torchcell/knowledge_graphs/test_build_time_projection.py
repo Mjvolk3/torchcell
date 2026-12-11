@@ -788,6 +788,7 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         + 1  # brettner2024
         + 1  # causton2001
         + 1  # gasch2000
+        + 2  # gasch2001
         + 1  # handfield2013
         + 4  # kochanowski2017
         + 2  # nagalakshmi2008
@@ -921,8 +922,10 @@ def test_adapter_to_dataset_is_the_inverse_of_the_served_adapter_map() -> None:
         "SmfODuibhir2014Dataset",
         "TagFitnessDeutschbauer2005Dataset",
         "TcaMetaboliteTengolics2024Dataset",
+        "GenomicDnaRatioGasch2001Dataset",
         "GrowthCurveSplitSeqBrettner2024Dataset",
         "MicroarrayRatioGasch2000Dataset",
+        "MicroarrayRatioGasch2001Dataset",
         "MicroarrayRatioSpellman1998Dataset",
         "ObjectFeaturesHandfield2013Dataset",
         "RnaSeqLogExpressionNagalakshmi2008Dataset",

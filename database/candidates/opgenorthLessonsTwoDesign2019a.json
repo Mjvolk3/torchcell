@@ -1,0 +1,89 @@
+{
+  "citation_key": "opgenorthLessonsTwoDesign2019a",
+  "table": "bacteria",
+  "row_name": "Opgenorth 2019",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "unmeasured",
+      "reason": "accession_confirmed=False: whether the values sit in a deposited artifact is not established",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "pass",
+      "reason": "assembly_set: MG1655 -> ecoli_K12_MG1655_ASM584v2 resolves and reads",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G3",
+      "outcome": "unmeasured",
+      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "gap",
+      "reason": "1 compound(s) unresolved: 1-dodecanol",
+      "evidence": [],
+      "issue": 1619,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": null,
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "resolvable_readable",
+    "hosts": [
+      {
+        "name": "MG1655",
+        "assembly_set": "ecoli_K12_MG1655_ASM584v2",
+        "resolvable": true,
+        "readable": true,
+        "public": true,
+        "member": null,
+        "isolate_name": null,
+        "annotated": true,
+        "written_as": "MG1655",
+        "edits_on_reference": false,
+        "panel_member": null
+      }
+    ]
+  },
+  "g3": null,
+  "g4_key": {
+    "doi": "10.1021/acssynbio.9b00020",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "ProductTiterPhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [
+      "1-dodecanol"
+    ],
+    "proposed_class": "OpgenorthDodecanol2019"
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-10",
+  "torchcell_commit": "2b90cb85958a4efd513e79f43e298c90fc4a30ce"
+}

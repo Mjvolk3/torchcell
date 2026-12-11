@@ -666,13 +666,53 @@ def _gap(field: str, note: str) -> ProvenanceGap:
     )
 
 
-TEMPERATURE_GAP = _gap(
-    "temperature",
-    "no growth temperature is stated; the temperatures the Methods give (30 C for "
-    "the formaldehyde step, 37 C for the MNase digestion) are of steps after the "
-    "culture",
+SEGAL_2006 = Provenance(
+    source_uri="https://doi.org/10.1038/nature04979",
+    method="not mirrored; the culture protocol this paper defers to: 'prepared from "
+    "log-phase cells grown in rich medium (YPD, six independent replicates) as "
+    "described previously<sup>5</sup>', where 5 is Segal, E. et al. A genomic code "
+    "for nucleosome positioning. Nature 442, 772-778 (2006); the GEO record of "
+    "GSM351492 defers the same way ('as described in Segal et. al, Nature 442, 772-8 "
+    "(2006)')",
+    page="Nature 442:772-778",
 )
-AEROBICITY_GAP = _gap("aerobicity", "the culture vessel and aeration are not described")
+"""``resolve_with`` target for the culture conditions the paper defers to ref. 5."""
+
+
+def _deferred_gap(field: str, note: str) -> ProvenanceGap:
+    """A gap on a culture value this paper defers to Segal 2006, which is not mirrored."""
+    return ProvenanceGap(
+        field=field,
+        reason=ProvenanceGapReason.deferred_pending_source_review,
+        looked_in=_LOOKED_IN,
+        resolve_with=SEGAL_2006,
+        note=note,
+    )
+
+
+TEMPERATURE_GAP = _deferred_gap(
+    "temperature",
+    "no growth temperature is stated in this paper, its Supplementary Information or "
+    "the GEO records; the culture is deferred to Segal et al. 2006 (ref. 5), which is "
+    "not in the mirror. The temperatures this source gives (30 C for the formaldehyde "
+    "step, 37 C for the MNase digestion) are of steps after the culture",
+)
+AEROBICITY_GAP = _deferred_gap(
+    "aerobicity",
+    "the culture vessel and aeration are not described in this paper, its "
+    "Supplementary Information or the GEO records; the culture is deferred to Segal "
+    "et al. 2006 (ref. 5), which is not in the mirror",
+)
+IN_VITRO_TEMPERATURE_GAP = _gap(
+    "temperature",
+    "the YLC8 cells whose DNA was purified were grown by 'standard methods', with no "
+    "temperature and no citation; the assembly and the digestion were cell-free",
+)
+IN_VITRO_AEROBICITY_GAP = _gap(
+    "aerobicity",
+    "the YLC8 cells whose DNA was purified were grown by 'standard methods', with no "
+    "culture vessel, aeration or citation stated",
+)
 _IN_VITRO_MEDIUM_NOTE = (
     "the nucleosomes of the in vitro sample were assembled from purified DNA and "
     "purified histone octamer, with no culture at assembly or digestion "
@@ -898,7 +938,13 @@ def kaplan_media(condition: Condition) -> Media:
 
 
 def kaplan_environment(condition: Condition) -> Environment:
-    """One condition's environment; temperature and oxygen regime are typed gaps."""
+    """One condition's environment; temperature and oxygen regime are typed gaps.
+
+    The in vivo cultures are deferred to Segal 2006 (not mirrored), so their gaps are
+    ``deferred_pending_source_review``; the in vitro sample's DNA came from cells grown
+    by unstated "standard methods", so its gaps are ``not_reported_by_primary``.
+    """
+    in_vitro = condition is Condition.in_vitro
     return Environment(
         media=kaplan_media(condition),
         growth_phase=(
@@ -906,7 +952,11 @@ def kaplan_environment(condition: Condition) -> Environment:
         ),
         temperature=None,
         aerobicity=None,
-        provenance_gaps=[TEMPERATURE_GAP, AEROBICITY_GAP],
+        provenance_gaps=(
+            [IN_VITRO_TEMPERATURE_GAP, IN_VITRO_AEROBICITY_GAP]
+            if in_vitro
+            else [TEMPERATURE_GAP, AEROBICITY_GAP]
+        ),
     )
 
 

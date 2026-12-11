@@ -1,0 +1,31 @@
+{
+  "citation_key": "taniguchiQuantifyingColiProteome2010",
+  "row_name": "Taniguchi 2010",
+  "organism": "E. coli",
+  "resolved_on": "2026-12-10",
+  "session_id": "ce4a494c-03ed-4291-a740-721fe1c08a0f",
+  "model": "claude-sonnet-5-5",
+  "g2_before": "G2 blocked:provision: assembly_set: Butland 2005 affinity-tagged E. coli library has no assembly set (genomes-tier deposit PR first)",
+  "g2_after": "G2 blocked:provision: assembly_set: Butland 2005 affinity-tagged E. coli library has no assembly set (genomes-tier deposit PR first)",
+  "hosts": [
+    {
+      "written_name": "Butland 2005 affinity-tagged E. coli library",
+      "citation_key": "taniguchiQuantifyingColiProteome2010",
+      "outcome": "undetermined",
+      "reference": null,
+      "same_strain": false,
+      "edits": [],
+      "evidence": [],
+      "assembly_set": null,
+      "genome": null,
+      "settling_source": "Butland et al., Nature 433, 531-537 (2005), doi 10.1038/nature03239 (Methods, bacterial strains; the background of the chromosomal SPA-tagged strains). It must be added to the mirror. The Taniguchi 2010 SI (Table S1, SOM PDF; needs-manual-download) may also state the parental strain.",
+      "problems": [
+        "'Butland 2005 affinity-tagged E. coli library' is a phrase, not a strain name (it holds the plain words affinity-tagged, coli, library): a host is the name itself, as the source writes it"
+      ],
+      "token_row": null,
+      "name_verified": false,
+      "placed_by": null,
+      "species": null
+    }
+  ]
+}

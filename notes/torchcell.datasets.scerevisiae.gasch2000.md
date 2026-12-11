@@ -122,4 +122,19 @@ The eight held-out columns are arrays of DeRisi et al. 1997 that the release re-
 
 A 24-array slice of the real release (all 6,152 genes; ten hs-1/hs-2 columns and the fourteen regulator columns) built in the onboarding scratch directory: `processed/` is 5,695,962 bytes, 237,332 bytes per record, so 165 records are about 0.039 GB.
 
-No dev store is built yet, so there is no L0-L4 table.
+## 2026.12.11 - Dev store build and L0-L4 table
+
+Built under slurm job 9235 (`--retire-existing --verify`) at `/scratch/projects/torchcell-scratch/data/torchcell/microarray_ratio_gasch2000`: 173 arrays released, 165 records stored, 8 held out (DeRisi 1997 re-carried columns, stated above). Gene set size 3, 165 references. Store 76 MB on disk.
+
+| Level | Rule | Result |
+|---|---|---|
+| L0 | structural | PASS, 165 records validated |
+| L1 | count | PASS, observed 165, expected 165 |
+| L2 | ratio_finite | PASS, 984,363 values |
+| L2 | reference_keys_match_experiment | PASS, 165 of 165 |
+| L2 | released_ratio_fidelity | PASS, 165 arrays (984,363 values) stored exactly, each once |
+| L3 | reference_ratio_zero | PASS, 984,363 values |
+| L3 | sourced_value_audit | PASS, 50 sourced values with verbatim quotes |
+| L4 | genome-reference rules | 0 findings reported (findings only, never gates) |
+
+Report: `/scratch/projects/torchcell-scratch/data/torchcell/microarray_ratio_gasch2000/preprocess/verification_report.json`

@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "mnase-nucleosome-occupancy-and-mapped-fragment-phenotypes",
   "date": "2026-12-11",
-  "pr": null,
+  "pr": 1634,
   "author_kind": "agent",
   "base_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
   "python_version": "3.13.0",

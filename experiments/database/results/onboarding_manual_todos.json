@@ -433,12 +433,12 @@
       "issue": 1369,
       "kind": "download",
       "group": null,
-      "what": "The per-genotype fitness table. The Supplementary Materials PDF was deposited on 2026-12-08; its Tables S1 to S4 are not per-genotype fitness, so the values are in a data deposit the paper names or with the authors.",
-      "url": "https://www.science.org/doi/10.1126/science.aae0568",
+      "what": "No download: rule whether a secondary copy is accepted. The per-genotype fitness table (65,537 rows, matching the paper) is scriptable from the RNAGym benchmark, not from the authors; no first-party copy was found, and the Zhang laboratory site answers scripts with 403.",
+      "url": "https://marks.hms.harvard.edu/rnagym/",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/liFitnessLandscapeTRNA2016/",
       "strain": null,
       "evidence": null,
-      "note": "science.org answers scripts with HTTP 403 and PMC4894649 is an author manuscript without the tables. Copy the SM PDF into the library mirror si/ as well, for the replicate count and the fitness floor."
+      "note": "File raw_data/li_2016/FitnessData.txt inside marks.hms.harvard.edu/rnagym/fitness_prediction/fitness_raw_data.zip, sha256 00833edd..., one fitness value per genotype with no replicates or read counts. The paper's own accession PRJNA311172 is raw reads. If the copy is accepted the row runs without anything further by hand; otherwise the table is requested from the Zhang laboratory."
     },
     {
       "slug": "melamed2013",
@@ -1697,12 +1697,12 @@
       "issue": 1368,
       "kind": "download",
       "group": null,
-      "what": "The fitness-defect score matrix the loader needs. Supplementary Tables S1 to S10 were deposited on 2026-12-08 and none of them is that matrix; find where the authors released it (the HIPHOP chemogenomics site the paper names) and download it.",
-      "url": "https://www.science.org/doi/suppl/10.1126/science.1250217",
+      "what": "The strain-by-screen fitness-defect matrix, by request to the Nislow laboratory (the site's last archived page names it for data inquiries). The eleven supplement workbooks are all in the mirror and none is the matrix: the only fitness-defect values are 455 hit rows (S2) and per-signature medians (S4).",
+      "url": "http://matrika.pharmacy.ubc.ca:3838",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/leeMappingCellularResponse2014/si/",
       "strain": null,
       "evidence": null,
-      "note": "Science answers scripts with HTTP 403. The authors' HIPHOP site (chemogenomics.pharmacy.ubc.ca) is gone and its archived notice directs data requests to the Nislow lab. ArrayExpress E-MTAB-2391 holds only raw CEL files. It is not established that Tables S1 to S10 hold the full matrix; if they do not, the matrix has to be requested from the authors."
+      "note": "Nothing more to download from Science. The Internet Archive holds part of the site's per-screen and per-strain files, roughly two thirds of the heterozygous block and two fifths of the homozygous block (an extrapolation from three files opened), with some files cut at 1 MiB; loading that part is a decision in place of the request. The comparison app at matrika.pharmacy.ubc.ca:3838 still answers and was not tried by hand. No compound is withheld: all 3,356 screens carry a structure."
     },
     {
       "slug": "denervaud2013",
@@ -1713,12 +1713,12 @@
       "issue": 1441,
       "kind": "download",
       "group": null,
-      "what": "The per-strain, per-timepoint protein abundance and localization tables (about 4,085 GFP strains), by request to the authors (Maerkl lab, EPFL). Both supplement PDFs were read on 2026-12-08 and hold only Tables S1 to S3 (molds, experiments, features).",
+      "what": "The remaining per-strain tables, by request to the Maerkl laboratory (EPFL): HU_info.mat, Sorbitol_info.mat, strainList.mat and Denervaud_AbundanceInfo.zip. Nothing more to download from PNAS.",
       "url": "https://doi.org/10.1073/pnas.1308265110",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/denervaudChemostatArrayEnables2013/",
       "strain": null,
       "evidence": null,
-      "note": "The values were served only by the cellbase.epfl.ch query server, which is gone; the Internet Archive holds the application page and no data. The PNAS SI, now in the mirror, has no per-record table."
+      "note": "Four of the summaries are scriptable from Internet Archive captures of the laboratory's old data directory (128.178.104.170/MMS_screen/datafiles/): MMS_high_info.mat, MMS_low_info.mat, MMS_Pulse_info.mat and UV_Pulse_info.mat, with a README. MMS_low was opened: 576 strains by 40 time points, abundance mean and SD and localization probabilities. Without strainList.mat the rows may not be nameable, which was not checked."
     },
     {
       "slug": "si2017",

@@ -13,11 +13,11 @@
     },
     {
       "gate": "G2",
-      "outcome": "blocked",
-      "reason": "haplotype_mosaic: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; YLK2442 has no assembly set (genomes-tier deposit PR first)",
+      "outcome": "pass",
+      "reason": "haplotype_mosaic: S288C -> sgd_S288C_R64-4-1_20230830 resolves and reads; RM11-1a -> peter2018_1011_assemblies resolves and reads; the source writes 'YLK2442', which is that reference plus the edits the loader states; 'YLK2442' is placed on that reference by quote: lutzDNAVariantsAffecting2019 si/si1.xlsx (S8 Table) row 2 'YLK2442 | RM-11a | MAT a leu2Δ0 his3Δ1::ClonNAT ura3Δ0 ho::HYG AMN1(BY allele)'; that RM-11a is RM11-1a is the lead's reading of the standard name of the Kruglyak RM parent (2026-12-11); dataset side sadhuCRISPRdirectedMitoticRecombination2016a si/si1.md:241 'RM parent | Amy Caudy' and :27",
       "evidence": [],
       "issue": null,
-      "blocked_kind": "provision"
+      "blocked_kind": null
     },
     {
       "gate": "G3",
@@ -49,7 +49,7 @@
   "aggregation": null,
   "g2": {
     "branch": "haplotype_mosaic",
-    "outcome": "absent_provisionable",
+    "outcome": "resolvable_readable",
     "hosts": [
       {
         "name": "S288C",
@@ -62,20 +62,27 @@
         "annotated": true,
         "written_as": "BY4742",
         "edits_on_reference": false,
-        "panel_member": null
+        "panel_member": null,
+        "derived_annotation": null,
+        "placement": null
       },
       {
-        "name": "YLK2442",
-        "assembly_set": null,
-        "resolvable": false,
-        "readable": false,
+        "name": "RM11-1a",
+        "assembly_set": "peter2018_1011_assemblies",
+        "resolvable": true,
+        "readable": true,
         "public": true,
         "member": null,
         "isolate_name": null,
-        "annotated": null,
-        "written_as": null,
-        "edits_on_reference": null,
-        "panel_member": null
+        "annotated": true,
+        "written_as": "YLK2442",
+        "edits_on_reference": true,
+        "panel_member": null,
+        "derived_annotation": null,
+        "placement": {
+          "kind": "quoted",
+          "basis": "lutzDNAVariantsAffecting2019 si/si1.xlsx (S8 Table) row 2 'YLK2442 | RM-11a | MAT a leu2Δ0 his3Δ1::ClonNAT ura3Δ0 ho::HYG AMN1(BY allele)'; that RM-11a is RM11-1a is the lead's reading of the standard name of the Kruglyak RM parent (2026-12-11); dataset side sadhuCRISPRdirectedMitoticRecombination2016a si/si1.md:241 'RM parent | Amy Caudy' and :27"
+        }
       }
     ]
   },
@@ -350,6 +357,6 @@
     "proposed_class": null
   },
   "derived_from_compendium": null,
-  "decided_at": "2026-12-09",
-  "torchcell_commit": "b3f741c24d6d06cb2f2dcf3657b71795771410c0"
+  "decided_at": "2026-12-11",
+  "torchcell_commit": "010af1db2cdaf02b11b24d47edee422c4cf7c26d"
 }

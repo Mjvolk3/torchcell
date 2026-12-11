@@ -22,7 +22,7 @@
     {
       "gate": "G3",
       "outcome": "pass",
-      "reason": "19 file(s) in library, 0 worksheet row(s) counted; all intact",
+      "reason": "19 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -89,7 +89,8 @@
   "g3": {
     "citation_key": "sadhuCRISPRdirectedMitoticRecombination2016a",
     "trees_read": [
-      "library"
+      "library",
+      "raw"
     ],
     "files": [
       {
@@ -358,5 +359,5 @@
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-11",
-  "torchcell_commit": "010af1db2cdaf02b11b24d47edee422c4cf7c26d"
+  "torchcell_commit": "4a4c6833c472b88253e1a8db7baf5a93bc1cc74f"
 }

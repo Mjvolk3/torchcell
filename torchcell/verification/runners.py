@@ -6619,6 +6619,169 @@ def run_nucleosome_position(data_root: str) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# ADDITIVE (Kaplan 2009, #1630): the MNase-seq nucleosome family, two leaves. One
+# record is one released table (a per-base-pair occupancy track, or a replicate's
+# mapped-read table); the verifier streams the records and re-reads every released
+# table from the store's own raw directory with its own reader, one at a time.
+# --------------------------------------------------------------------------- #
+MNASE_NUCLEOSOME_DATASETS: dict[str, dict[str, Any]] = {
+    "mnase_nucleosome_occupancy_kaplan2009": {
+        "root": "data/torchcell/mnase_nucleosome_occupancy_kaplan2009",
+        "raw_mirror": "torchcell-raw/kaplanDNAencodedNucleosomeOrganization2009",
+        "leaf": "occupancy",
+        # One record per released normalized track: GSM351491 (in vitro), GSM351492
+        # (YPD), GSM351493 (YP galactose), GSM351494 (YP ethanol).
+        "expected_count": 4,
+        # Released rows per track, each a stored value:
+        # 10,774,972 + 10,812,065 + 10,802,647 + 10,809,478 = 43,199,162.
+        "expected_rows": {
+            "geo/GSM351491_InVitro_normalized.tab.gz": 10774972,
+            "geo/GSM351492_YPD_normalized.tab.gz": 10812065,
+            "geo/GSM351493_YPGal_normalized.tab.gz": 10802647,
+            "geo/GSM351494_YPEtOH_normalized.tab.gz": 10809478,
+        },
+        # "for each replicate we took the log of the ratio at every base pair and
+        # set the genomic mean to zero by subtracting the mean from every base pair"
+        # (Methods). A released track averages its replicates over the positions it
+        # prints, so its mean is near zero and not exactly zero. Measured on the
+        # four released tracks: -0.0021, -0.0044, -0.0038, -0.0043.
+        "max_abs_track_mean": 0.01,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/kaplanDNAencodedNucleosomeOrganization2009/"
+                "geo/GSM351491_InVitro_normalized.tab.gz (the pinned digest), "
+                "GSM351492_YPD_normalized.tab.gz, GSM351493_YPGal_normalized.tab.gz "
+                "and GSM351494_YPEtOH_normalized.tab.gz, the supplementary files of "
+                "GEO series GSE13622"
+            ),
+            citation_key="kaplanDNAencodedNucleosomeOrganization2009",
+            sha256="465b3be7ba118d184d543d924ad2a75f8cf0b4b015f48ebc162c87863f90a70c",
+            method=(
+                "one record per released track: the normalized nucleosome occupancy "
+                "at every printed base pair, as runs of consecutive positions in "
+                "release order, from MNase digestion and parallel sequencing of "
+                "nucleosomes of BY4741 in three media and of nucleosomes "
+                "reconstituted in vitro on YLC8 genomic DNA"
+            ),
+            page="Nature 458:362 (doi:10.1038/nature07667); Methods; GEO GSE13622",
+        ),
+    },
+    "mnase_mapped_fragment_kaplan2009": {
+        "root": "data/torchcell/mnase_mapped_fragment_kaplan2009",
+        "raw_mirror": "torchcell-raw/kaplanDNAencodedNucleosomeOrganization2009",
+        "leaf": "fragments",
+        # One record per released replicate table: 2 in vitro, 6 YPD, 3 YP
+        # galactose, 4 YP ethanol.
+        "expected_count": 15,
+        # Released rows per replicate table, each stored: 32,950,627 in all.
+        "expected_rows": {
+            "geo/GSM351491_InVitro_MS_R1.tab.gz": 2592455,
+            "geo/GSM351491_InVitro_R2.tab.gz": 2727215,
+            "geo/GSM351492_YPD_CL_R2.tab.gz": 2223118,
+            "geo/GSM351492_YPD_CL_R3.tab.gz": 1740426,
+            "geo/GSM351492_YPD_NOCL_R1.tab.gz": 1609793,
+            "geo/GSM351492_YPD_NOCL_R2.tab.gz": 2351785,
+            "geo/GSM351492_YPD_NOCL_R3.tab.gz": 2301113,
+            "geo/GSM351492_YPD_NOCL_R4.tab.gz": 2544572,
+            "geo/GSM351493_YPGal_CL_R1.tab.gz": 2783196,
+            "geo/GSM351493_YPGal_NOCL_R1.tab.gz": 1722136,
+            "geo/GSM351493_YPGal_NOCL_R2.tab.gz": 1995647,
+            "geo/GSM351494_YPEtOH_CL_R1.tab.gz": 1992248,
+            "geo/GSM351494_YPEtOH_CL_R2.tab.gz": 2495411,
+            "geo/GSM351494_YPEtOH_NOCL_R1.tab.gz": 1566778,
+            "geo/GSM351494_YPEtOH_NOCL_R2.tab.gz": 2304734,
+        },
+        # "Unique reads mapped to the yeast genome, and extended to the average
+        # fragment length in the experiment (140-170 bp)" (the GEO sample records).
+        # Measured on all fifteen released tables: End and Start differ by 146 on
+        # every row, in either order.
+        "expected_span_bp": 146,
+        "stated_fragment_length_bp": (140, 170),
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/kaplanDNAencodedNucleosomeOrganization2009/"
+                "geo/GSM351491_InVitro_MS_R1.tab.gz (the pinned digest) and the "
+                "fourteen other replicate mapped-read tables of GEO series GSE13622"
+            ),
+            citation_key="kaplanDNAencodedNucleosomeOrganization2009",
+            sha256="b32729744beb38d088f710614cc3fa7ad026db0117acacdb4390a834a656baec",
+            method=(
+                "one record per released replicate table: every mapped fragment row "
+                "as chromosome, start, end and read count, in release order, from "
+                "MNase digestion and parallel sequencing of one independently "
+                "prepared nucleosome sample"
+            ),
+            page="Nature 458:362 (doi:10.1038/nature07667); Methods; GEO GSE13622",
+        ),
+    },
+}
+
+
+def verify_mnase_nucleosome_dataset(
+    name: str, data_root: str, abs_root: str | None = None
+) -> VerificationReport:
+    """One MNASE_NUCLEOSOME_DATASETS entry's report (written by the caller).
+
+    ``abs_root`` defaults to the registry root under ``data_root``; the loader's
+    ``verify_build`` passes the store it just built. The records are streamed, and
+    each record's released table is re-read from the store's own ``raw/`` directory
+    by the verifier's own reader when its record arrives, so one record and one
+    table are in memory at a time and L2 compares every stored row with the bytes
+    the build consumed.
+    """
+    import torchcell.datasets.scerevisiae.kaplan2009 as kaplan
+    from torchcell.verification.mnase_nucleosome import (
+        OCCUPANCY,
+        Rows,
+        read_released_rows,
+        verify_mnase_nucleosome_records,
+    )
+
+    spec = MNASE_NUCLEOSOME_DATASETS[name]
+    root = abs_root or osp.join(data_root, spec["root"])
+    leaf = spec["leaf"]
+    tables = kaplan.RELEASED_TRACKS if leaf == OCCUPANCY else kaplan.RELEASED_REPLICATES
+    dataset_class = (
+        kaplan.MnaseNucleosomeOccupancyKaplan2009Dataset
+        if leaf == OCCUPANCY
+        else kaplan.MnaseMappedFragmentKaplan2009Dataset
+    )
+    filenames = {table.relpath: table.filename for table in tables}
+
+    def released(table: str) -> Rows | None:
+        if table not in filenames:
+            return None
+        return read_released_rows(osp.join(root, "raw", filenames[table]), leaf)
+
+    return verify_mnase_nucleosome_records(
+        stream_records(root),
+        leaf=leaf,
+        dataset_name=dataset_class.__name__,
+        provenance=spec["provenance"],
+        expected_count=spec["expected_count"],
+        expected_rows=spec["expected_rows"],
+        released=released,
+        max_abs_track_mean=spec.get("max_abs_track_mean"),
+        expected_span_bp=spec.get("expected_span_bp"),
+        stated_fragment_length_bp=spec.get("stated_fragment_length_bp"),
+        sourced_values=list(kaplan.SOURCED_VALUES.values()),
+        library_root=osp.join(data_root, "torchcell-library"),
+    )
+
+
+def run_mnase_nucleosome(data_root: str) -> bool:
+    """Verify the MNase-seq nucleosome datasets (L0-L4). True if all pass."""
+    all_passed = True
+    for name, spec in MNASE_NUCLEOSOME_DATASETS.items():
+        report = verify_mnase_nucleosome_dataset(name, data_root)
+        out = _write_report(report, osp.join(data_root, spec["root"], "preprocess"))
+        print(report.summary())
+        print(f"  -> wrote {out}\n")
+        all_passed = all_passed and report.passed
+    return all_passed
+
+
+# --------------------------------------------------------------------------- #
 # Pooled sort-seq expression datasets (#991): a massively parallel reporter assay,
 # where the identity of a record is the SEQUENCE rather than a well.
 # --------------------------------------------------------------------------- #
@@ -9644,6 +9807,7 @@ def run_all(data_root: str) -> bool:
     promoter_activity_ok = run_promoter_activity(data_root)
     morphology_assay_ok = run_morphology_assay(data_root)
     nucleosome_position_ok = run_nucleosome_position(data_root)
+    mnase_nucleosome_ok = run_mnase_nucleosome(data_root)
     pooled_barcode_mpra_ok = run_pooled_barcode_mpra(data_root)
     return (
         expression_ok
@@ -9686,6 +9850,7 @@ def run_all(data_root: str) -> bool:
         and promoter_activity_ok
         and morphology_assay_ok
         and nucleosome_position_ok
+        and mnase_nucleosome_ok
         and pooled_barcode_mpra_ok
     )
 

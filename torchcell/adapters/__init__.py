@@ -304,6 +304,12 @@ from .jariani2020_adapter import (
 from .kang2026_adapter import (
     IsoprenylAcetateTiterKang2026Adapter as IsoprenylAcetateTiterKang2026Adapter,
 )
+from .kaplan2009_adapter import (
+    MnaseMappedFragmentKaplan2009Adapter as MnaseMappedFragmentKaplan2009Adapter,
+)
+from .kaplan2009_adapter import (
+    MnaseNucleosomeOccupancyKaplan2009Adapter as MnaseNucleosomeOccupancyKaplan2009Adapter,
+)
 from .kemmeren2014_adapter import (
     MicroarrayKemmeren2014Adapter as MicroarrayKemmeren2014Adapter,
 )
@@ -927,6 +933,11 @@ gibney2013_adapters = ["HeatShockSurvivalGibney2013Adapter"]
 
 jakobson2025_adapters = ["ProteomeSegregantJakobson2025Adapter"]
 
+kaplan2009_adapters = [
+    "MnaseNucleosomeOccupancyKaplan2009Adapter",
+    "MnaseMappedFragmentKaplan2009Adapter",
+]
+
 keren2013_adapters = ["PromoterReporterKeren2013Adapter"]
 
 kofoed2015_adapters = ["BarcodeIntensityKofoed2015Adapter", "PBodyKofoed2015Adapter"]
@@ -1162,6 +1173,7 @@ __all__ = (
     + gasch2017_adapters
     + gibney2013_adapters
     + jakobson2025_adapters
+    + kaplan2009_adapters
     + keren2013_adapters
     + kofoed2015_adapters
     + kuroda2019_adapters

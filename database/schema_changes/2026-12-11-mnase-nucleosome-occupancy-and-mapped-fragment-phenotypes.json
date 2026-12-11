@@ -1,0 +1,622 @@
+{
+  "record_version": 1,
+  "slug": "mnase-nucleosome-occupancy-and-mapped-fragment-phenotypes",
+  "date": "2026-12-11",
+  "pr": 1634,
+  "author_kind": "agent",
+  "base_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
+  "python_version": "3.13.0",
+  "symbols": [
+    {
+      "symbol": "ChromatinPreparation",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "34ad197606decd0fa7e74bdf8d890c56b89245c2324bc090778d95b92bbd7f6f",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_REFERENCE_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "9452d215a7ba3f36f49ef6d1e251755e0d33c87a22c9b66ab6cdb9dce3f5d09a",
+      "fingerprint_after": "0dd780bde52ee619e74fbd5b9e63c8b955375b6f6007227a30eff42fc63d06a9",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'mnase_mapped_fragment': MnaseMappedFragmentExperimentReference\", \"'mnase_nucleosome_occupancy': MnaseNucleosomeOccupancyExperimentReference\"]"
+      ]
+    },
+    {
+      "symbol": "EXPERIMENT_TYPE_MAP",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "3bcbf6772b0e5d8ef9516a380c42d12614125d2b837ef3f3153f5fdb4ce34cbc",
+      "fingerprint_after": "718b7e966bc925cebff874cce8161fb2131742825a35b0f18a49e46b50647cc0",
+      "impact": "stale",
+      "reasons": [
+        "gained members [\"'mnase_mapped_fragment': MnaseMappedFragmentExperiment\", \"'mnase_nucleosome_occupancy': MnaseNucleosomeOccupancyExperiment\"]"
+      ]
+    },
+    {
+      "symbol": "ExperimentReferenceType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "27d68356dae5f12ec618d010bcccbe39bdedbb83d48c59444b4c4916ce4de346",
+      "fingerprint_after": "6ba9b672792102518f1fe5a351254557d143966dfc1945e647f75876ce0b64ab",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['MnaseMappedFragmentExperimentReference', 'MnaseNucleosomeOccupancyExperimentReference']"
+      ]
+    },
+    {
+      "symbol": "ExperimentType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "8acc8a2ef1a646b3edf2470278136b212a52858a437ec1e3cea966259d150614",
+      "fingerprint_after": "da5e3fed353bfd00c15180765e00cee0ff263191b5519fca2447707103acbe76",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['MnaseMappedFragmentExperiment', 'MnaseNucleosomeOccupancyExperiment']"
+      ]
+    },
+    {
+      "symbol": "MappedFragmentBlock",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "8046b0df14c91384f2b63b0bf9b89ec87d98c8489997f852a59452dfb9600124",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MnaseMappedFragmentExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "0020f9c676083fdbe55304e47668014ea0f6eccfad388876f15358eb8257e1fc",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MnaseMappedFragmentExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "b14cf4a5d33324d9d38ef764004b57b6381f50654dd2e794ea0e287d81c84830",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MnaseMappedFragmentPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "3662823e94f7b700efbfe6e5ecb900a8ca6d9826b6f29cc8efd13dc37745e0c7",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MnaseNucleosomeOccupancyExperiment",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "a8fd754d72eb422f92fefb33fc48bd7a4be1db7a4b6287a772f59eb4251abc4f",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MnaseNucleosomeOccupancyExperimentReference",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "798293603ad098189039634ca431d2ff83c421064f121c19e5d3ebd656cc13d8",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "MnaseNucleosomeOccupancyPhenotype",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "5d6bf3788e0afea6e0d7bf5022cd2dab222fd3bb9e8250ac650e599b659bc062",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "OccupancyRun",
+      "status": "added",
+      "kinds": [
+        "additive_leaf"
+      ],
+      "fingerprint_before": null,
+      "fingerprint_after": "64ad402cfc9b0bf70be204bdb5a4557add06b6275da1c9934c9c224ed75d510f",
+      "impact": "stale",
+      "reasons": [
+        "new symbol"
+      ]
+    },
+    {
+      "symbol": "PhenotypeType",
+      "status": "modified",
+      "kinds": [
+        "enum_member_added"
+      ],
+      "fingerprint_before": "0014402e9d7f6353dd1d15220b6c950bca0a6a7fbfeae5f688c35fcd88f3937b",
+      "fingerprint_after": "738cd43713e2d9424e362d051c0376834e172def58a1ea8df323204a6d634f2d",
+      "impact": "stale",
+      "reasons": [
+        "gained members ['MnaseMappedFragmentPhenotype', 'MnaseNucleosomeOccupancyPhenotype']"
+      ]
+    }
+  ],
+  "correctness_argument": "Kaplan 2009 (#1630, doi 10.1038/nature07667, GEO GSE13622) releases micrococcal-nuclease sequencing of nucleosome-protected DNA as two kinds of table: 15 per-replicate mapped-read tables (chromosome, two coordinates, a read count; 32,950,627 rows) and 4 per-condition normalized tracks (chromosome, position, a log-ratio occupancy; 43,199,162 rows). No served phenotype holds either. NucleosomePositionPhenotype is the chemical-cleavage call set: a list of called nucleosome centers with that method's NCP score and score-to-noise ratio, and its docstring names an MNase map as a sibling leaf, not a mode of it. The MNase release calls no nucleosome: it gives a continuous value at every base pair and integer counts at fragment coordinates. Placement is by the physical measurement (constitution principle 9): one technology, two released quantities, so two sibling leaves, MnaseNucleosomeOccupancyPhenotype (normalized value per base pair, averaged over replicates) and MnaseMappedFragmentPhenotype (read counts per mapped fragment of one replicate), each with its experiment pair. One record is one released table, the NucleosomePositionPhenotype precedent: every row shares one genotype, one environment and one sample, so a position or a fragment is a feature of one measurement. OccupancyRun derives from the shared ReleasedLocus and lays consecutive released positions out as one run with one value per position, which is expanded back to the released rows exactly; MappedFragmentBlock holds one chromosome's rows as three verbatim columns because the release prints the higher coordinate first on half its rows and prints no strand, which ReleasedLocus (lower coordinate first, a printed strand) cannot state without replacing the released columns with a reading of them. ChromatinPreparation states how the digested chromatin came to be (native, formaldehyde-crosslinked, reconstituted in vitro), a property of the assayed sample that no Environment field carries: a crosslinked and an uncrosslinked sample share their culture, and a reconstituted sample has no culture at assembly. Every change is additive: new classes, and new members of the three type unions and the two type maps. No existing field, validator or meaning changes.",
+  "measurement_type_decision": true,
+  "source_quotes": [
+    {
+      "value": "YPD 6, YP galactose 3, YP ethanol 4",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "sha256": "08cf76420fab2f544c95a4dd90daaaada5ad9f2153cff4b57850e32c1e6eef62",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Methods Summary",
+        "retrieved": null
+      },
+      "quote": "In vivo maps from yeast nucleosome DNAs were prepared from log-phase cells grown in rich medium (YPD, six independent replicates) as described previously<sup>5</sup>, as well as from cells grown in YP media supplemented with 2% galactose (three replicates) or 2.8% ethanol (four replicates) instead of glucose.",
+      "note": "the released replicate tables number the same: 6 YPD, 3 YPGal and 4 YPEtOH"
+    },
+    {
+      "value": 2,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "sha256": "08cf76420fab2f544c95a4dd90daaaada5ad9f2153cff4b57850e32c1e6eef62",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Methods Summary",
+        "retrieved": null
+      },
+      "quote": "For the in vitro map, histone octamer was purified from chicken erythrocytes, assembled on purified yeast genomic DNA by salt gradient dialysis<sup>13</sup>, digested with micrococcal nuclease and subjected to Illumina sequencing (two independent replicates).",
+      "note": null
+    },
+    {
+      "value": "YPD 4, galactose 2, ethanol 2, not crosslinked",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "sha256": "08cf76420fab2f544c95a4dd90daaaada5ad9f2153cff4b57850e32c1e6eef62",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Methods, 'Parallel sequencing of yeast nucleosomes in vivo'",
+        "retrieved": null
+      },
+      "quote": "Four samples of yeast nucleosome DNAs (\u2018in vivo nucleosomes\u2019) were prepared from log-phase cells grown in rich medium (YPD) as described previously<sup>5</sup>. Additionally, samples were pre-pared from cells grown in YP media supplemented with 2% galactose (two samples) or 2.8% ethanol (two samples) instead of glucose.",
+      "note": "the released tables labelled NOCL number the same: 4 YPD, 2 YPGal and 2 YPEtOH"
+    },
+    {
+      "value": "YPD 2, galactose 1, ethanol 2, formaldehyde-crosslinked",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "sha256": "08cf76420fab2f544c95a4dd90daaaada5ad9f2153cff4b57850e32c1e6eef62",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Methods, 'Parallel sequencing of yeast nucleosomes in vivo'",
+        "retrieved": null
+      },
+      "quote": "Five additional samples (two in YPD, one in galactose and two in ethanol) were prepared from cells that were formaldehyde-crosslinked before isolating nucleosomes.",
+      "note": "the released tables labelled CL number the same: 2 YPD, 1 YPGal and 2 YPEtOH"
+    },
+    {
+      "value": "YPD 6, YPEtOH 4, YPGal 3, crosslinked and uncrosslinked averaged together",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "sha256": "08cf76420fab2f544c95a4dd90daaaada5ad9f2153cff4b57850e32c1e6eef62",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Methods, 'Parallel sequencing of yeast nucleosomes in vivo'",
+        "retrieved": null
+      },
+      "quote": "therefore, we averaged the replicates within each growth medium (six YPD, four YPEtOH, three YPGal).",
+      "note": null
+    },
+    {
+      "value": "unique reads, extended to the experiment's average fragment length",
+      "provenance": {
+        "source_uri": "data/geo/GSM351491.txt",
+        "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "sha256": "f267dca9bac93fb081474a5a27d544d6aa129c48f45a3dda1df542a3dbcabc6e",
+        "method": "GEO sample record, SOFT text (torchcell-library mirror)",
+        "page": "Sample_data_processing",
+        "retrieved": null
+      },
+      "quote": "!Sample_data_processing = Mapped Reads: Unique reads mapped to the yeast genome, and extended to the average fragment length in the experiment (140-170 bp).",
+      "note": "every released replicate table prints |End - Start| = 146 on every row, one length for all fifteen replicates"
+    },
+    {
+      "value": "log of coverage over its genomic mean, centered on zero",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "sha256": "08cf76420fab2f544c95a4dd90daaaada5ad9f2153cff4b57850e32c1e6eef62",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Methods, 'Mapping and post-processing of parallel sequencing reads'",
+        "retrieved": null
+      },
+      "quote": "Finally, for each replicate we took the log of the ratio at every base pair and set the genomic mean to zero by subtracting the mean from every base pair.",
+      "note": "the base of the logarithm is not stated"
+    },
+    {
+      "value": 4,
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "sha256": "08cf76420fab2f544c95a4dd90daaaada5ad9f2153cff4b57850e32c1e6eef62",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Methods, 'Mapping and post-processing of parallel sequencing reads'",
+        "retrieved": null
+      },
+      "quote": "so we averaged the replicates within each type to create four nucleosome occupancy maps: three in vivo (YPD, YPEtOH, YPGal) and one in vitro.",
+      "note": null
+    },
+    {
+      "value": "May 2006 build",
+      "provenance": {
+        "source_uri": "paper.md",
+        "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
+        "sha256": "08cf76420fab2f544c95a4dd90daaaada5ad9f2153cff4b57850e32c1e6eef62",
+        "method": "MinerU OCR of the publisher PDF (torchcell-library mirror)",
+        "page": "Methods, 'Data sets'",
+        "retrieved": null
+      },
+      "quote": "The yeast genome sequence (May 2006 build) and gene and chromosome annotations were obtained from SGD<sup>30</sup>.",
+      "note": "the released name, not an assembly-set id"
+    }
+  ],
+  "alternatives_rejected": [
+    {
+      "alternative": "One record per released row (76,149,789 experiments)",
+      "why_rejected": "Every row of a table shares one genotype, one environment and one sample; a base pair or a fragment is a feature of that measurement, not an experiment. It would also write tens of millions of experiment nodes that state nothing a single record does not."
+    },
+    {
+      "alternative": "Carry the track or the reads on NucleosomePositionPhenotype",
+      "why_rejected": "Its payload is NucleosomeCall, a point locus with the chemical method's NCP score and score-to-noise ratio, both required; an MNase track has no called center and neither score. Its docstring states that an MNase map is a sibling leaf."
+    },
+    {
+      "alternative": "One MNase leaf with two optional payloads (track and reads)",
+      "why_rejected": "The two tables are different released quantities with different shapes and different sample units (a per-condition average against a single replicate); one class with two optional payloads would make each record leave half the class unset and would let a record carry both."
+    },
+    {
+      "alternative": "One OccupancyRun-free payload: a ReleasedLocus per position",
+      "why_rejected": "43,199,162 point loci, each repeating its chromosome name, to state what a run states with a start, an end and the values in order. The run is the same rows, exactly recoverable, and it derives from ReleasedLocus so the build and convention checks still apply."
+    },
+    {
+      "alternative": "Mapped reads as a list of ReleasedLocus with a derived strand",
+      "why_rejected": "ReleasedLocus puts the lower coordinate first and its strand is 'the strand the release prints'. The release prints no strand and does not say what Start above End means; swapping the columns and writing a strand would store an interpretation in place of the released columns."
+    },
+    {
+      "alternative": "State the reconstitution or the crosslinking in Environment",
+      "why_rejected": "Environment describes the culture. Crosslinking is a step on harvested cells and the reconstitution happens with no cell present; Environment.media is the growth medium and reusing it for a dialysis or digestion buffer would change the field's meaning. The fact belongs to the assayed sample, so it is a typed field of the phenotype."
+    },
+    {
+      "alternative": "Hold out the in vitro sample (2 replicate tables and 1 track)",
+      "why_rejected": "Its material is identified: the genomic DNA of a named strain with a printed genotype on a deposited reference, and a stated preparation. Nothing about it is unidentified; only the growth medium of the cells the DNA came from is unstated, which is a typed gap on Media, not a missing identity."
+    }
+  ],
+  "served_release": "2026.10.17-4295f7ca",
+  "affected_loaders": [
+    {
+      "loader": "torchcell/datasets/ecoli/caglar2017.py",
+      "dataset_classes": [
+        "RnaseqCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "ProteinFoldChangeCaglar2017Dataset"
+      ],
+      "served_classes": [
+        "ProteinFoldChangeCaglar2017Dataset",
+        "ProteomeCaglar2017Dataset",
+        "RnaseqCaglar2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/gupta2024.py",
+      "dataset_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "served_classes": [
+        "ProteinTurnoverGupta2024Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/ishii2007.py",
+      "dataset_classes": [
+        "_Ishii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset",
+        "FluxIshii2007Dataset"
+      ],
+      "served_classes": [
+        "FluxIshii2007Dataset",
+        "MetabolomeIshii2007Dataset",
+        "ProteomeIshii2007Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2014.py",
+      "dataset_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "served_classes": [
+        "ProteinSynthesisRateLi2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/li2021.py",
+      "dataset_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "served_classes": [
+        "FluxLi2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/ecoli/schastnaya2021.py",
+      "dataset_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "served_classes": [
+        "MetabolomeSchastnaya2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/borchert2023_contrast.py",
+      "dataset_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "served_classes": [
+        "FitnessContrastBorchert2023Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/desiqueira2025.py",
+      "dataset_classes": [
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "IsoprenolTiterDeSiqueira2025Dataset"
+      ],
+      "served_classes": [
+        "IsoprenolTiterDeSiqueira2025Dataset",
+        "ProteomeDeSiqueira2025Dataset",
+        "ProteomeLog10PercentDeSiqueira2025Dataset",
+        "ProteomePercentDeSiqueira2025Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/pputida/lim2022.py",
+      "dataset_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "served_classes": [
+        "PutidaPrecise321Lim2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/private_torchcell/volk2021_inhibitor_bioscreen.py",
+      "dataset_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "served_classes": [
+        "InhibitorBioscreenVolk2021Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/blank2005.py",
+      "dataset_classes": [
+        "FluxBlank2005Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/brauer2008.py",
+      "dataset_classes": [
+        "MicroarrayBrauer2008Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/dechiara2022.py",
+      "dataset_classes": [
+        "_DeChiara2022Dataset",
+        "_GrowthDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "CellYieldDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "served_classes": [
+        "CellYieldDeChiara2022Dataset",
+        "DoublingTimeDeChiara2022Dataset",
+        "LifeCycleDeChiara2022Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "EXPERIMENT_REFERENCE_TYPE_MAP",
+        "EXPERIMENT_TYPE_MAP"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/hoepfner2014.py",
+      "dataset_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenHoepfner2014Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/kaplan2009.py",
+      "dataset_classes": [
+        "_Kaplan2009Dataset",
+        "MnaseNucleosomeOccupancyKaplan2009Dataset",
+        "MnaseMappedFragmentKaplan2009Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ChromatinPreparation",
+        "MappedFragmentBlock",
+        "MnaseMappedFragmentExperiment",
+        "MnaseMappedFragmentExperimentReference",
+        "MnaseMappedFragmentPhenotype",
+        "MnaseNucleosomeOccupancyExperiment",
+        "MnaseNucleosomeOccupancyExperimentReference",
+        "MnaseNucleosomeOccupancyPhenotype",
+        "OccupancyRun"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/piotrowski2017.py",
+      "dataset_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "served_classes": [
+        "EnvChemgenPiotrowski2017Dataset"
+      ],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    },
+    {
+      "loader": "torchcell/datasets/scerevisiae/yofe2016.py",
+      "dataset_classes": [
+        "GfpAbundanceYofe2016Dataset"
+      ],
+      "served_classes": [],
+      "impact": "stale",
+      "via": [
+        "ExperimentType"
+      ]
+    }
+  ],
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "rebuild_scope": "full_kg_rebuild",
+  "owner_sign_off": {
+    "signed": false,
+    "quote": null,
+    "url": null
+  }
+}

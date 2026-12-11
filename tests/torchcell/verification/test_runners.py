@@ -220,6 +220,8 @@ RUN_ALL_ORDER = [
     "run_morphology_assay",
     # Brogaard 2012: the nucleosome-position family, after the pooled sort-seq one.
     "run_nucleosome_position",
+    # Kaplan 2009 (#1630): the MNase-seq nucleosome family, called after it.
+    "run_mnase_nucleosome",
     # #1427: the pooled barcode-count MPRA family, after its sort-seq sibling.
     "run_pooled_barcode_mpra",
 ]
@@ -3010,6 +3012,10 @@ def test_registry_count_oracles_and_flags_are_pinned() -> None:
         "drug_treatment_dropseq_urbonaite2021": 844
     }
     assert runners.MIN_URBONAITE_FEATURE_CONTAINMENT == 0.99
+    assert _oracles(runners.MNASE_NUCLEOSOME_DATASETS) == {
+        "mnase_nucleosome_occupancy_kaplan2009": 4,
+        "mnase_mapped_fragment_kaplan2009": 15,
+    }
     assert (runners.MIN_GENE_OVERLAP, runners.MIN_RNASEQ_GENE_CONTAINMENT) == (
         0.90,
         0.90,
@@ -3052,6 +3058,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         runners.PROMOTER_ACTIVITY_DATASETS,
         runners.MORPHOLOGY_ASSAY_DATASETS,
         runners.NUCLEOSOME_POSITION_DATASETS,
+        runners.MNASE_NUCLEOSOME_DATASETS,
         runners.POOLED_BARCODE_MPRA_DATASETS,
     ]
     roots = {
@@ -3090,6 +3097,7 @@ def test_every_registry_root_is_the_dev_tree_path_of_its_own_name() -> None:
         + 1  # PROTEIN_FRAGMENT_COMPLEMENTATION_DATASETS
         + 1  # PROTEIN_FLUORESCENCE_DATASETS
         + 4  # PROMOTER_ACTIVITY_DATASETS
+        + 2  # MNASE_NUCLEOSOME_DATASETS
         + 1  # POOLED_BARCODE_MPRA_DATASETS
     )
     assert all(

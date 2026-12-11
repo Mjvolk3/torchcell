@@ -1280,6 +1280,10 @@ def test_a_verify_build_shared_by_several_mapped_stores_refuses_a_root_of_none(
             "protein_turnover_lahtvee2017",
             "proteome_lahtvee2017",
         ],
+        "torchcell.datasets.scerevisiae.kaplan2009.verify_build": [
+            "mnase_mapped_fragment_kaplan2009",
+            "mnase_nucleosome_occupancy_kaplan2009",
+        ],
         "torchcell.datasets.scerevisiae.muenzner2024.verify_build": [
             "protein_turnover_muenzner2024",
             "proteome_muenzner2024",

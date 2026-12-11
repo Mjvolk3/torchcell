@@ -40,3 +40,8 @@ The reference sequence and the reference coordinates come from one file: the SGD
 Liftoff's choice among identical paralogs follows Python's string hashing. With the hash seed left random, six lifts of SK1 gave three different outputs (slurm job 8925); with `PYTHONHASHSEED=0`, six lifts were byte-identical (job 8926). `run_liftoff` therefore always sets the seed (`LIFTOFF_HASH_SEED`), and the record stores it in `environment`.
 
 Results and the method's measured error rate: [[experiments.database.scripts.derived_annotation_liftover]]. Deposits: [[scripts.provision_yeast_derived_annotation]]. Tests: `tests/torchcell/sequence/genome/test_derived_annotation.py`.
+
+## 2026.12.10 - The method's validation as a literal, and the mitochondrial caveat
+
+- `MethodValidation` and `method_validation(study, arm)` read the tracked study (`VALIDATION_RECORD`, job 8927) for one arm, the S288C self-lift excluded. `LIFTOFF_VALIDATION` is the default arm as a literal: exact CDS agreement 5,110 / 5,369 (SK1) to 5,417 / 5,454 (YJM981), mitochondrial ORFs 13 to 15 intact of 26 to 28 lifted. `test_derived_annotation.py` re-reads the study and requires equality.
+- `mitochondrial_caveats(record)` returns two sentences, never omitted: the method's measurement (the lifted mitochondrial models are not usable as they stand) and this assembly's own count, or "no mitochondrial ORF was placed" for YPS606, BC187 and L1374. The host gate puts both into every G2 record of a host on a derived set ([[torchcell.candidates.gates]]). The deposited manifests are unchanged: the count is already in each record's `stats.orfs["mitochondrial"]`.

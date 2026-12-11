@@ -50,6 +50,7 @@ from torchcell.sequence.genome.registry import (
     PETER2018_1011,
     SCEREVISIAE_DBVPG6765_YUE2017,
     SCEREVISIAE_SK1_YUE2017,
+    SCEREVISIAE_W303_ASM216351V1,
     SCEREVISIAE_Y12_YUE2017,
     SCEREVISIAE_Y55,
     SCEREVISIAE_YJM320,
@@ -59,6 +60,7 @@ from torchcell.sequence.genome.registry import (
     SCEREVISIAE_YJM789,
     SCEREVISIAE_YJM981,
     SCEREVISIAE_YJM1133,
+    SCEREVISIAE_YPH499_SCYPH499,
     SGD_S288C_R64,
 )
 
@@ -486,7 +488,6 @@ def test_g2_a_stated_sourced_yeast_name_resolves_to_s288c(
         "D343",
         "SR8",
         "PJ69-4alpha",
-        "YPH499",
         "Y300",
         "BY",
         "RM",
@@ -691,9 +692,17 @@ def test_g2_a_host_with_no_public_genome_refuses_the_row(tier: Path) -> None:
 
 
 def test_every_set_a_host_resolves_to_is_declared_annotated() -> None:
-    """The tier holds no sequence-only set today; a new set must be declared."""
+    """No host resolves to a sequence-only set: each set is declared annotated with
+    its released annotation, or derived (W303 and YPH499, since 2026-12-10).
+    """
     sets = {h.assembly_set for h in gates.HOSTS if h.assembly_set is not None}
-    assert sets <= gates.ANNOTATED_ASSEMBLY_SETS
+    assert (
+        sets <= gates.ANNOTATED_ASSEMBLY_SETS | gates.DERIVED_ANNOTATION_ASSEMBLY_SETS
+    )
+    assert sets & gates.DERIVED_ANNOTATION_ASSEMBLY_SETS == {
+        SCEREVISIAE_W303_ASM216351V1,
+        SCEREVISIAE_YPH499_SCYPH499,
+    }
 
 
 ISOLATES = {"YJM975": "YBA", "YPS128": "AKN"}
@@ -769,14 +778,32 @@ LAB_ISOLATES = {
 }
 
 
+def _w303_without_a_set() -> tuple[gates.HostToken, ...]:
+    """The host table as it was before W303 resolved to its own derived set."""
+    return tuple(
+        t.model_copy(
+            update={
+                "assembly_set": None,
+                "pattern": r"\bW303\b",
+                "reference_spellings": None,
+            }
+        )
+        if t.name == "W303"
+        else t
+        for t in gates.HOSTS
+    )
+
+
 def test_g2_an_isolate_name_wins_over_a_token_without_an_assembly_set(
-    tier: Path,
+    tier: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Causton 2001 states W303, a token with no set of its own and an exact Peter
-    2018 isolate name: the isolate's assembly is the material, in whatever case the
-    name is stated. Sigma1278b is no isolate name and still blocks; YS2 has no
-    public genome and still refuses, whatever the isolate table holds.
+    """A token with no set of its own whose name is an exact Peter 2018 isolate
+    name (W303 before 2026-12-10, Causton 2001): the isolate's assembly is the
+    material, in whatever case the name is stated. Sigma1278b is no isolate name
+    and still blocks; YS2 has no public genome and still refuses, whatever the
+    isolate table holds.
     """
+    monkeypatch.setattr(gates, "HOSTS", _w303_without_a_set())
     row = yeast_row(why="a lab strain", seq_basis="reference-only")
     run = gates.evaluate_g2(
         row,
@@ -954,8 +981,13 @@ def test_only_sk1_declares_a_panel_member() -> None:
     }
 
 
-def test_g2_a_token_the_row_names_also_resolves_to_its_isolate(tier: Path) -> None:
-    """The row's own text names W303; with the isolate table loaded, it resolves."""
+def test_g2_a_token_the_row_names_also_resolves_to_its_isolate(
+    tier: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The row's own text names a set-less token that is an isolate name (W303
+    before it had a set); with the isolate table loaded, it resolves.
+    """
+    monkeypatch.setattr(gates, "HOSTS", _w303_without_a_set())
     row = yeast_row(why="msn2 msn4 in W303", seq_basis="reference-only")
     assert gates.hosts_named(row) == ("W303",)
     run = gates.evaluate_g2(
@@ -969,6 +1001,34 @@ def test_g2_a_token_the_row_names_also_resolves_to_its_isolate(tier: Path) -> No
         "pass",
         ["SACE_GAV"],
     )
+
+
+@pytest.mark.parametrize(
+    ("stated", "edits"),
+    [("W303", False), ("w303", False), ("W303a", True), ("W303-1A", True)],
+)
+def test_g2_w303_resolves_to_its_own_set_whatever_the_isolate_table_holds(
+    tier: Path, stated: str, edits: bool
+) -> None:
+    """W303 resolves to its own assembly, GCA_002163515.1, and never to the Peter
+    2018 isolate of that name; a W303-prefixed name is W303 plus edits. This tier
+    does not hold the set, so G2 blocks on provisioning; the derived set's admission
+    is tested where it is deposited (test_provision_yeast_derived_annotation.py).
+    """
+    row = yeast_row(why="a lab strain", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=(stated,),
+        isolates=LAB_ISOLATES,
+    )
+    assert [
+        (h.name, h.assembly_set, h.member, h.resolvable) for h in run.record.hosts
+    ] == [("W303", SCEREVISIAE_W303_ASM216351V1, None, False)]
+    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "provision")
+    host = gates.probe_named(stated, "S. cerevisiae", str(tier), LAB_ISOLATES)
+    assert (host.written_as, host.edits_on_reference) == (stated, edits)
 
 
 def test_isolate_names_match_ignoring_case_and_punctuation_but_never_a_suffix() -> None:
@@ -1849,13 +1909,15 @@ def _resolved(name: str, reference: str, *, same_strain: bool) -> gates.HostToke
 def test_g2_a_resolved_name_reads_its_references_set_and_reports_the_edits(
     tier: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """YPH499 placed on S288C by a data row: the host resolves, named as written."""
+    """A name placed on S288C by a data row (TCY0001, a fictional name): the host
+    resolves, named as written.
+    """
     monkeypatch.setattr(
         gates,
         "HOSTS",
         (
             *gates.HAND_HOSTS,
-            _resolved("YPH499", "S288C", same_strain=False),
+            _resolved("TCY0001", "S288C", same_strain=False),
             _resolved("ATCC4040002", "S288C", same_strain=True),
         ),
     )
@@ -1864,7 +1926,7 @@ def test_g2_a_resolved_name_reads_its_references_set_and_reports_the_edits(
         row,
         str(tier),
         source_kind="primary",
-        stated_hosts=("YPH499", "ATCC4040002"),
+        stated_hosts=("TCY0001", "ATCC4040002"),
         isolates=ISOLATES,
     )
     assert (run.result.outcome, run.record.outcome) == ("pass", "resolvable_readable")
@@ -1872,12 +1934,12 @@ def test_g2_a_resolved_name_reads_its_references_set_and_reports_the_edits(
         (h.name, h.assembly_set, h.written_as, h.edits_on_reference)
         for h in run.record.hosts
     ] == [
-        ("YPH499", SGD_S288C_R64, "YPH499", True),
+        ("TCY0001", SGD_S288C_R64, "TCY0001", True),
         ("ATCC4040002", SGD_S288C_R64, "ATCC4040002", False),
     ]
     assert run.result.reason == (
-        "assembly_set: YPH499 -> sgd_S288C_R64-4-1_20230830 resolves and reads; the "
-        "source writes 'YPH499', which is that reference plus the edits the loader "
+        "assembly_set: TCY0001 -> sgd_S288C_R64-4-1_20230830 resolves and reads; the "
+        "source writes 'TCY0001', which is that reference plus the edits the loader "
         "states; ATCC4040002 -> sgd_S288C_R64-4-1_20230830 resolves and reads"
     )
 

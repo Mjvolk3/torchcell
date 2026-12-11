@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from tests.torchcell.candidates._builders import admissible_verdict, gate
+from torchcell.candidates import gates
 from torchcell.candidates.verdict import G2Host, G2Record, GateResult
 from torchcell.literature.capture_si import SiOutcome
 from torchcell.literature.manifest import Manifest, write_manifest
@@ -1153,7 +1154,10 @@ def test_the_host_prompt_lists_the_open_names_and_the_organisms_table(
     assert "`G2 blocked:provision: YPH499 has no assembly set; W303 has no" in text
     assert "- `YPH499`\n- `W303`\n" in text
     assert "- `S288C`: assembly set `sgd_S288C_R64-4-1_20230830`\n" in text
-    assert "- `W303`: no assembly set in the tier\n" in text
+    assert (
+        "- `W303`: assembly set `scerevisiae_W303_ASM216351v1` (its gene annotation "
+        "is derived, lifted from S288C, not released)\n"
+    ) in text
     assert "- `4CAR1`: no assembly set in the tier, no public genome exists\n" in text
     assert "MG1655" not in text
     assert f"`{tmp_path}/torchcell-library/k`" in text
@@ -1429,10 +1433,19 @@ def host_session(run: CandidateRun, *resolutions: StrainResolution) -> None:
     )
 
 
+def without_yph499_token() -> tuple[gates.HostToken, ...]:
+    """The hand-written host table without YPH499, which has a set of its own since
+    2026-12-10: the audit tests below check what the stage does with a session's
+    claim for a name the table does not place.
+    """
+    return tuple(t for t in gates.HAND_HOSTS if t.name != "YPH499")
+
+
 def test_audit_host_writes_the_rows_and_passes_when_g2_clears(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    monkeypatch.setattr(gates, "HAND_HOSTS", without_yph499_token())
     paper = tmp_path / "torchcell-library" / "k" / "paper.md"
     paper.parent.mkdir(parents=True)
     paper.write_text("Strain YPH499 (ura3-52) is congenic with S288C.\n")
@@ -1492,6 +1505,7 @@ def test_audit_host_sends_an_unverifiable_claim_back_once_and_blocks_on_what_is_
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("DATA_ROOT", str(tmp_path))
+    monkeypatch.setattr(gates, "HAND_HOSTS", without_yph499_token())
     (tmp_path / "torchcell-library" / "k").mkdir(parents=True)
     (tmp_path / "torchcell-library" / "k" / "paper.md").write_text("no strain here\n")
     run = host_run(tmp_path / "wt", "YPH499")

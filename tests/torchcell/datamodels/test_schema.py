@@ -2178,6 +2178,12 @@ def test_the_assembly_set_vocabulary_equals_the_registry_ids() -> None:
             "SCEREVISIAE_YJM470",
             "SCEREVISIAE_YJM789",
             "SCEREVISIAE_YJM981",
+            # FASTA-only assemblies deposited 2026-12-09 with a DERIVED annotation (the
+            # S288C models lifted by Liftoff), named because the W303 and YPH499 host
+            # tokens point at them (2026-12-10). No record can pin either YET: neither
+            # is an AssemblySet member and no genome class reads them.
+            "SCEREVISIAE_W303_ASM216351V1",
+            "SCEREVISIAE_YPH499_SCYPH499",
         }
         and not name.startswith("ROLE_")
     }

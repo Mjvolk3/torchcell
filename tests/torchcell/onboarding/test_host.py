@@ -22,6 +22,7 @@ from tests.torchcell.candidates._builders import admissible_verdict, evidence, g
 from torchcell.candidates import gates
 from torchcell.candidates.host_table import HostRow, StrainAlias, load_rows
 from torchcell.candidates.verdict import CandidateVerdict, G2Host, G2Record, GateResult
+from torchcell.literature.manifest import ArtifactRecord, sha256_file
 from torchcell.onboarding import host
 from torchcell.onboarding.state import (
     Candidate,
@@ -31,13 +32,26 @@ from torchcell.onboarding.state import (
     StrainResolution,
 )
 from torchcell.sequence.genome import lookup as lk
+from torchcell.sequence.genome.derived_annotation import (
+    DerivedAnnotationRecord,
+    LiftoverStats,
+    OrfStats,
+)
 from torchcell.sequence.genome.provision import (
     MD5_LISTING,
     load_source_rows,
     ncbi_directory_url,
     ncbi_stem,
 )
-from torchcell.sequence.genome.registry import load_genome_manifest
+from torchcell.sequence.genome.registry import (
+    ROLE_DERIVED_ANNOTATION,
+    ROLE_DERIVED_ANNOTATION_REPORT,
+    ROLE_SEQUENCE,
+    GenomeManifest,
+    assembly_set_dir,
+    deposit_assembly_set,
+    load_genome_manifest,
+)
 
 YEAST = lk.ORGANISMS["scerevisiae"]
 KEY = "schulteKey2023"
@@ -525,20 +539,19 @@ def test_a_fasta_only_strain_stops_and_is_named_for_the_annotation_backlog(
     assert not (tmp_path / "data").exists() and not (tmp_path / "wt").exists()
 
 
-def test_a_fasta_only_strain_names_the_sequence_set_the_tier_already_holds(
+def test_a_fasta_only_strain_names_a_held_set_not_declared_derived(
     tmp_path: Path,
 ) -> None:
-    """Where the derived-annotation deposits plug in: the stage names the set."""
-    held = tmp_path / "data" / "torchcell-genomes" / "scerevisiae_W303_ASM29281v1"
+    """A held sequence set the gates do not declare derived is named, not adopted."""
+    held = tmp_path / "data" / "torchcell-genomes" / "scerevisiae_W303_undeclared"
     held.mkdir(parents=True)
     directory = ncbi_directory_url("GCA_000292815.1", "ASM29281v1")
     (held / "manifest.json").write_text(
         json.dumps(
             {
-                "assembly_set": "scerevisiae_W303_ASM29281v1",
+                "assembly_set": "scerevisiae_W303_undeclared",
                 "strain_or_population": "W303",
                 "source_url": directory,
-                "derived_annotations": [{"kind": "derived_annotation"}],
             }
         )
     )
@@ -546,13 +559,190 @@ def test_a_fasta_only_strain_names_the_sequence_set_the_tier_already_holds(
     found = genome(web, tmp_path, "W303")
     assert (found.outcome, found.assembly_set) == ("fasta_only", None)
     assert [c.url for c in found.lookup.candidates] == [directory]
-    assert found.sequence_sets == ("scerevisiae_W303_ASM29281v1",)
+    assert found.sequence_sets == ("scerevisiae_W303_undeclared",)
     assert found.blocker is not None and found.blocker[0].endswith(
         "the annotation has to be developed before a loader; the tier holds the "
-        "sequence as scerevisiae_W303_ASM29281v1, where any annotation is derived "
+        "sequence as scerevisiae_W303_undeclared, where any annotation is derived "
         "and not the source's"
     )
     assert found.blocker[1] is StatusTag.needs_annotation
+
+
+def orf_stats(reference: int, lifted: int, intact: int) -> OrfStats:
+    """One stratum of liftover statistics; the failure and identity counts are zero."""
+    return OrfStats(
+        reference_orfs=reference,
+        reference_intact=reference,
+        lifted=lifted,
+        unplaced=reference - lifted,
+        intact=intact,
+        not_multiple_of_3=0,
+        bad_start=0,
+        bad_stop=0,
+        internal_stop=0,
+        protein_identical=intact,
+        protein_identity_ge_99=intact,
+        protein_identity_ge_95=intact,
+        protein_identity_median=None,
+        protein_identity_mean=None,
+        protein_identity_min=None,
+    )
+
+
+def deposit_derived(
+    data_root: Path, assembly_set: str, accession: str, name: str
+) -> None:
+    """A FASTA-only W303 set with a DERIVED annotation, laid out as the provisioning
+    script deposits one: the sequence, the labeled GFF, the unplaced list, the record.
+    """
+    directory = Path(assembly_set_dir(assembly_set, str(data_root)))
+    directory.mkdir(parents=True)
+    stem = ncbi_stem(accession, name)
+    members = {
+        f"{stem}_genomic.fna.gz": (ROLE_SEQUENCE, FASTA),
+        f"{stem}_genomic.DERIVED_liftoff.gff3.gz": (
+            ROLE_DERIVED_ANNOTATION,
+            gzip.compress(b"##gff-version 3\n#!derived-annotation true\n"),
+        ),
+        f"{stem}_genomic.DERIVED_unplaced.txt": (
+            ROLE_DERIVED_ANNOTATION_REPORT,
+            b"g2\n",
+        ),
+    }
+    files = []
+    for member, (role, data) in members.items():
+        (directory / member).write_bytes(data)
+        files.append(
+            ArtifactRecord(
+                path=member,
+                role=role,
+                bytes=len(data),
+                sha256=sha256_file(directory / member),
+            )
+        )
+    sha = {record.path: record.sha256 for record in files}
+    gff, unplaced = list(members)[1:]
+    record = DerivedAnnotationRecord(
+        tool="Liftoff",
+        tool_version="v1.6.3",
+        aligner="minimap2",
+        aligner_version="2.31-r1302",
+        arguments=["-g", "reference.gff"],
+        environment={"PYTHONHASHSEED": "0"},
+        feature_types=["gene"],
+        source_assembly_set="sgd_S288C_R64-4-1_20230830",
+        source_annotation="saccharomyces_cerevisiae_R64-4-1_20230830.gff",
+        source_annotation_sha256="a" * 64,
+        source_sequence="the ##FASTA section",
+        target_sequence=f"{stem}_genomic.fna.gz",
+        target_sequence_sha256=sha[f"{stem}_genomic.fna.gz"],
+        output=gff,
+        output_sha256=sha[gff],
+        unplaced_output=unplaced,
+        unplaced_output_sha256=sha[unplaced],
+        slurm_job_id="8928",
+        created_at="2026-12-09",
+        stats=LiftoverStats(
+            target_sequences=1,
+            target_base_pairs=8,
+            reference_features={"gene": 2},
+            lifted_features={"gene": 1},
+            unplaced_features={"gene": 1},
+            partial_mapping=0,
+            low_identity=0,
+            orfs={
+                "nuclear_verified": orf_stats(2, 1, 1),
+                "mitochondrial": orf_stats(28, 28, 27),
+            },
+        ),
+        validation="experiments/database/results/derived_annotation_validation.json",
+    )
+    deposit_assembly_set(
+        GenomeManifest(
+            assembly_set=assembly_set,
+            organism="Saccharomyces cerevisiae",
+            strain_or_population="W303",
+            source="NCBI GenBank",
+            release=f"{accession} {name}",
+            source_url=ncbi_directory_url(accession, name),
+            files=files,
+            provenance_complete=True,
+            created_at="2026-12-09",
+            derived_annotations=[record],
+        ),
+        str(data_root),
+    )
+
+
+def test_a_fasta_only_strain_adopts_the_one_held_set_with_a_derived_annotation(
+    tmp_path: Path,
+) -> None:
+    """Decided 2026-12-10: the derived set is the strain's genome, adopted as held."""
+    deposit_derived(
+        tmp_path / "data",
+        "scerevisiae_W303_ASM29281v1",
+        "GCA_000292815.1",
+        "ASM29281v1",
+    )
+    web = Web("W303", "GCA_000292815.1", "ASM29281v1", gff=False)
+    found = genome(web, tmp_path, "W303")
+    assert (found.outcome, found.assembly_set, found.blocker) == (
+        "in_tier_derived",
+        "scerevisiae_W303_ASM29281v1",
+        None,
+    )
+    assert found.sequence_sets == ("scerevisiae_W303_ASM29281v1",)
+    # The read-back counts the RELEASED annotation only: the set has none.
+    assert found.readback is not None
+    assert (found.readback.sequences, found.readback.gff_genes) == (1, 0)
+    rows = load_source_rows(tmp_path / "wt" / "database" / "genome_sources")
+    assert [(r.source.assembly_set, r.annotated, r.citation_key) for r in rows] == [
+        ("scerevisiae_W303_ASM29281v1", False, KEY)
+    ]
+    assert rows[0].found_by.endswith(
+        "FASTA only, and the tier already held the set with a DERIVED annotation "
+        "(S288C models lifted by Liftoff), every member matching its sha256"
+    )
+    assert not (tmp_path / "staging").exists()
+
+
+def test_a_fasta_only_strain_with_two_held_derived_sets_goes_to_the_owner(
+    tmp_path: Path,
+) -> None:
+    """Two derived sets for one strain: which is its reference is not picked here."""
+    deposit_derived(
+        tmp_path / "data",
+        "scerevisiae_W303_ASM29281v1",
+        "GCA_000292815.1",
+        "ASM29281v1",
+    )
+    deposit_derived(
+        tmp_path / "data",
+        "scerevisiae_W303_ASM216351v1",
+        "GCA_002163515.1",
+        "ASM216351v1",
+    )
+    web = Web("W303", "GCA_000292815.1", "ASM29281v1", gff=False)
+    second = Web("W303", "GCA_002163515.1", "ASM216351v1", gff=False)
+    search = lk.search_url(4932, "W303")
+    reports = json.loads(web.pages[search])["reports"]
+    reports += json.loads(second.pages[search])["reports"]
+    web.pages.update({k: v for k, v in second.pages.items() if k != search})
+    web.pages[search] = json.dumps({"reports": reports}).encode()
+    found = genome(web, tmp_path, "W303")
+    assert (found.outcome, found.assembly_set) == ("several_derived", None)
+    assert found.sequence_sets == (
+        "scerevisiae_W303_ASM29281v1",
+        "scerevisiae_W303_ASM216351v1",
+    )
+    assert found.blocker is not None
+    assert found.blocker[1] is StatusTag.needs_owner_decision
+    assert found.blocker[0].endswith(
+        "the tier holds a derived annotation on 2 of these assemblies "
+        "(scerevisiae_W303_ASM29281v1, scerevisiae_W303_ASM216351v1), and which one "
+        "is the strain's reference is the owner's decision"
+    )
+    assert not (tmp_path / "wt").exists()
 
 
 def test_a_strain_with_no_assembly_stops_and_is_named_as_needing_a_genome(
@@ -659,6 +849,9 @@ def resolve(
 def test_resolve_writes_the_row_re_evaluates_g2_and_commits_once(
     tmp_path: Path, library: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # The stage against the fixed TOKENS table: the live one places YPH499 on its
+    # own assembly (2026-12-10), so a claim of S288C would be the table's, not this.
+    monkeypatch.setattr(gates, "HAND_HOSTS", TOKENS)
     worktree = tmp_path / "wt"
     write_verdict(worktree, blocked_verdict("YPH499"))
     recorder = Recorder(admissible_verdict(citation_key=KEY))
@@ -705,6 +898,9 @@ def test_resolve_writes_the_row_re_evaluates_g2_and_commits_once(
 def test_resolve_twice_keeps_the_row_it_wrote(
     tmp_path: Path, library: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # The stage against the fixed TOKENS table: the live one places YPH499 on its
+    # own assembly (2026-12-10), so a claim of S288C would be the table's, not this.
+    monkeypatch.setattr(gates, "HAND_HOSTS", TOKENS)
     worktree = tmp_path / "wt"
     write_verdict(worktree, blocked_verdict("YPH499"))
     recorder = Recorder(admissible_verdict(citation_key=KEY))

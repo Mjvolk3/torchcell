@@ -259,3 +259,23 @@ now matches the `S288C` token as a derivative, reported as the reference plus ed
 The OCR glued "YMS196background" in the checklist, so the test pins the article's
 spelling. `YLK2442`, the RM parent in Sadhu 2016, stays unplaced: the paper calls RM
 only "a vineyard strain (RM)" (`paper.md` line 15) and never names RM11-1a.
+
+## 2026.12.10 - G2 admits a host on a derived annotation, and flags it
+
+Decided 2026-12-10 by the lead on the owner's delegation ("i am defaulting on your judgement on these"): a GFF made by lifting the S288C R64-4-1 annotation onto a FASTA-only assembly with Liftoff meets the FASTA + GFF minimum, provided it stays labeled as derived everywhere. Precedent: Peter 2018's blastn-transferred annotation. Under [[database.constitution]] the genome never gates a record, and a labeled derived annotation is more information than none.
+
+- `DERIVED_ANNOTATION_ASSEMBLY_SETS` is the fourteen sets of `SCEREVISIAE_DERIVED_ANNOTATION_SETS` ([[torchcell.sequence.genome.registry]]). It is disjoint from `ANNOTATED_ASSEMBLY_SETS`, which keeps meaning a released annotation.
+- `probe_host` reads a derived set's manifest record through `derived_annotation_of` and sets `annotated=True` with `G2Host.derived_annotation` ([[torchcell.candidates.verdict]]). A set declared derived whose manifest holds a released annotation, or not exactly one derivation record, raises.
+- The G2 reason carries the label: "its annotation is DERIVED, not released: a Liftoff v1.6.3 liftover of sgd_S288C_R64-4-1_20230830 (job 8928), N of 5,238 Verified ORFs placed and M intact; the method's exact-CDS agreement with released annotations is 95.2% to 99.3% (job 8927)", then the mitochondrial caveat (13 to 15 of 26 to 28 lifted mitochondrial ORFs intact in the validation, so the models are not usable as they stand) and this assembly's own mitochondrial count.
+- No genome class reads a derived set, so a host on one is `resolvable_not_ingestible` (`blocked:ingest`), never `blocked:annotation`.
+
+Two hand tokens point at derived sets, each the assembly of its strain that lifts best in job 8928 (`experiments/database/results/derived_annotation_hosts.csv`):
+
+| Token | Set | Verified ORFs placed / intact | Mito ORFs intact | Other deposit |
+| --- | --- | --- | --- | --- |
+| `W303` (pattern `\bW303`, so `W303a`, `W303-1A` are W303 plus edits) | `scerevisiae_W303_ASM216351v1`, GCA_002163515.1 | 5,223 / 5,161 | 27 of 28 | GCA_000292815.1: 5,206 / 4,819, 23 of 28 |
+| `YPH499` (its own reference; Drozdova 2016: "congenic to S288C ... some non-S288C SNVs") | `scerevisiae_YPH499_ScYPH499_1.0`, GCA_026000965.1 | 5,213 / 5,194 | 28 of 28 | GCA_000766375.2: 5,185 / 5,066, 18 of 28 |
+
+W303 no longer resolves to the Peter 2018 isolate named W303 (`SACE_GAV`): the token has its own set, and no source read shows the two are one stock, so no panel member is recorded. A row that passed G2 on `SACE_GAV` now blocks on ingest until a genome class reads the derived set. The individual strain names (Y300, the DBY strains, YLK2442, YLC8) are not added here.
+
+Tests: `tests/torchcell/scripts/test_provision_yeast_derived_annotation.py` replaces "no derived set is annotated, readable or a host's assembly" with the admission of a deposited derived W303 set (annotated, labeled, `blocked:ingest`, the reason string pinned), the backlog for a set with neither annotation (`blocked:annotation`), and the refusal of a declared set whose manifest says otherwise. `tests/torchcell/candidates/test_gates.py` pins W303 to its own set over the isolate table.

@@ -117,3 +117,7 @@ Five sessions, 1.6891 USD, model `claude-sonnet-5-5`, pipeline commit `a39724135
 
 - Two stated names that resolve to one hand-written token leave one host in the record, so the second written name (`Y8205`, `ATCC 201388`) is not recorded (Sharon 2012, Ghaemmaghami 2003, Huh 2003). Recording several written names per host changes `G2Host`; see [[torchcell.candidates.gates]].
 - `DBY12045` (Hackett 2016) is a new undetermined name. The paper gives "DBY12045 (MATa, HAP1+ ura3D0)" and no background.
+
+## 2026.12.10 - A FASTA-only strain adopts the one held derived set
+
+`genome_step`: when the lookup finds the strain FASTA only and the tier already holds exactly one of those assemblies as a set declared derived (`gates.DERIVED_ANNOTATION_ASSEMBLY_SETS`), the set is verified, its manifest's derivation record is checked (`gates.derived_annotation_of`), and it is adopted as `in_tier_derived` with its source row written, as `in_tier` does for a released set. The read-back counts released gene rows only, so the row reads `annotated: false`; G2 reports the derived annotation. Two such sets give `several_derived`, a `needs-owner-decision` blocker naming both. A held set not declared derived still stops as `fasta_only` (`needs-annotation`). Decided 2026-12-10 on the owner's delegation; see [[torchcell.candidates.gates]].

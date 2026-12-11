@@ -43,3 +43,7 @@ How a candidate reaches the stage:
 - A gate that ends blocked on several things still has `host` run once in the same pass (`orchestrator.advance`, `host_can_follow_blocked_gate`), when the verdict's G2 is `absent_provisionable` or `absent_unnamed`. The candidate stops at the gate; the tracking issue then ends with what the host stage left open.
 
 `host_outcomes` gives the `report` command its host section: counts of strain outcomes and genome outcomes over the saved stage records (`$DATA_ROOT/torchcell-onboarding/<slug>/host_resolution.json`).
+
+## 2026.12.10 - The host prompt labels a derived set
+
+`host_fields` lists a token whose set is in `gates.DERIVED_ANNOTATION_ASSEMBLY_SETS` as "assembly set `<set>` (its gene annotation is derived, lifted from S288C, not released)", so a session reading the host table sees the label too.

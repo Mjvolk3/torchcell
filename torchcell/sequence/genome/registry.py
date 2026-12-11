@@ -186,16 +186,19 @@ SCEREVISIAE_SK1_YUE2017: Final = "scerevisiae_SK1_yue2017"
 #: Liftoff. A derived annotation is not a released one. Each set's manifest says so in
 #: ``derived_annotations`` (method, tool versions, arguments, source annotation and its
 #: sha256, measured statistics), the GFF member has the role ``derived_annotation``
-#: (never ``annotation``) and opens with a ``#!derived-annotation`` header. None of
-#: these sets is in ``torchcell.candidates.gates.ANNOTATED_ASSEMBLY_SETS`` and no host
-#: token resolves to one: whether a derived annotation admits a host is the owner's
-#: open decision, and the measured error rate of the method is in
+#: (never ``annotation``) and opens with a ``#!derived-annotation`` header. The host
+#: gate admits a host on one of these sets as annotated and flags it as derived
+#: (``torchcell.candidates.gates.DERIVED_ANNOTATION_ASSEMBLY_SETS``, decided
+#: 2026-12-10 on the owner's delegation); the measured error rate of the method is in
 #: ``[[experiments.database.scripts.derived_annotation_liftover]]``. Each id is
-#: ``scerevisiae_<strain>_<NCBI assembly name>``.
+#: ``scerevisiae_<strain>_<NCBI assembly name>``. Two have names because a host token
+#: points at them: the W303 and the YPH499 assembly that lift best (job 8928).
+SCEREVISIAE_W303_ASM216351V1: Final = "scerevisiae_W303_ASM216351v1"
+SCEREVISIAE_YPH499_SCYPH499: Final = "scerevisiae_YPH499_ScYPH499_1.0"
 SCEREVISIAE_DERIVED_ANNOTATION_SETS: Final[tuple[str, ...]] = (
-    "scerevisiae_W303_ASM216351v1",  # GCA_002163515.1, Princeton University, 2017
+    SCEREVISIAE_W303_ASM216351V1,  # GCA_002163515.1, Princeton University, 2017
     "scerevisiae_W303_ASM29281v1",  # GCA_000292815.1, MPI Molecular Genetics, 2013
-    "scerevisiae_YPH499_ScYPH499_1.0",  # GCA_026000965.1, University of Tokyo, 2022
+    SCEREVISIAE_YPH499_SCYPH499,  # GCA_026000965.1, University of Tokyo, 2022
     "scerevisiae_YPH499_ASM76637v2",  # GCA_000766375.2, Stanford University, 2014
     "scerevisiae_YPS606_ASM2269569v1",  # GCA_022695695.1, UC Irvine, 2022
     "scerevisiae_BC187_ASM2572722v1",  # GCA_025727225.1, UC Irvine, 2022

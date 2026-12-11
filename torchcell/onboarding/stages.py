@@ -26,6 +26,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from torchcell.candidates import gates
 from torchcell.candidates.verdict import BlockedKind, CandidateVerdict, GateResult
 from torchcell.literature.capture import capture_by_doi
 from torchcell.literature.zotero import ZoteroLibrary
@@ -717,6 +718,11 @@ def host_fields(run: CandidateRun) -> dict[str, str]:
         elif token.assembly_set is None:
             public = "" if token.public_assembly else ", no public genome exists"
             lines.append(f"- `{token.name}`: no assembly set in the tier{public}")
+        elif token.assembly_set in gates.DERIVED_ANNOTATION_ASSEMBLY_SETS:
+            lines.append(
+                f"- `{token.name}`: assembly set `{token.assembly_set}` (its gene "
+                "annotation is derived, lifted from S288C, not released)"
+            )
         else:
             lines.append(f"- `{token.name}`: assembly set `{token.assembly_set}`")
     return {

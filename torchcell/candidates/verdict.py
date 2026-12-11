@@ -90,7 +90,9 @@ G2_GATE: Final[dict[str, tuple[GateOutcome, BlockedKind | None]]] = {
     # Owner rule, 2026-12-04: "if we don't know the material we don't know what we
     # are modeling. we need fasta and gff". A host with no public genome refuses the
     # candidate; a host with sequence but no gene annotation is denied to the backlog
-    # until the annotation is developed.
+    # until the annotation is developed. A derived annotation (the S288C models lifted
+    # onto the assembly, labeled as derived) meets that minimum (decided 2026-12-10 on
+    # the owner's delegation); the host then carries G2Host.derived_annotation.
     "resolvable_unannotated": ("blocked", "annotation"),
     "absent_no_public_genome": ("fail", None),
 }
@@ -360,6 +362,71 @@ def _check_sources(
         )
 
 
+class G2DerivedAnnotation(_Frozen):
+    """The derived annotation a host's set carries where its source released none.
+
+    Owner's delegation, decided 2026-12-10: a GFF made by lifting the S288C annotation
+    onto a FASTA-only assembly meets the FASTA + GFF minimum, provided it stays labeled
+    as derived everywhere. This record is that label on the verdict: how the models
+    were made, what lifted onto this assembly, the method's measured agreement with
+    released annotations, and every caveat (always the mitochondrial one). It is read
+    from the set's own manifest record (``GenomeManifest.derived_annotations``).
+    """
+
+    annotation_origin: Literal["derived"] = "derived"
+    method: str = Field(description="How the models were placed: 'liftover'.")
+    tool: str
+    tool_version: str
+    aligner: str
+    aligner_version: str
+    python_hash_seed: str = Field(
+        description="PYTHONHASHSEED of the run; fixed, it makes the output reproducible"
+    )
+    source_assembly_set: str = Field(description="The set whose annotation was lifted.")
+    output: str = Field(description="The derived GFF, a member of the host's set.")
+    output_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    slurm_job_id: str = Field(description="The job that made the derived GFF.")
+    verified_orfs: int = Field(
+        ge=0, description="Verified nuclear ORFs of the source, intact there."
+    )
+    verified_lifted: int = Field(ge=0, description="Of those, placed on this assembly.")
+    verified_intact: int = Field(
+        ge=0, description="Of those placed, intact reading frames on this assembly."
+    )
+    mitochondrial_orfs: int = Field(ge=0)
+    mitochondrial_lifted: int = Field(ge=0)
+    mitochondrial_intact: int = Field(ge=0)
+    validation_job: str = Field(
+        description="The job that measured the method against released annotations."
+    )
+    exact_cds_agreement_min: float = Field(
+        ge=0,
+        le=1,
+        description="Lowest fraction of shared genes whose lifted CDS is exactly the "
+        "released CDS, over the validation assemblies.",
+    )
+    exact_cds_agreement_max: float = Field(ge=0, le=1)
+    caveats: tuple[str, ...] = Field(
+        min_length=1,
+        description="What the derived models cannot be used for; the mitochondrial "
+        "caveat is always present.",
+    )
+
+    @model_validator(mode="after")
+    def _counts_nest(self) -> G2DerivedAnnotation:
+        if not self.verified_intact <= self.verified_lifted <= self.verified_orfs:
+            raise ValueError("verified ORFs: intact <= lifted <= reference")
+        if not (
+            self.mitochondrial_intact
+            <= self.mitochondrial_lifted
+            <= self.mitochondrial_orfs
+        ):
+            raise ValueError("mitochondrial ORFs: intact <= lifted <= reference")
+        if self.exact_cds_agreement_min > self.exact_cds_agreement_max:
+            raise ValueError("exact CDS agreement: min above max")
+        return self
+
+
 class G2Host(_Frozen):
     """One host strain and what the genomes tier says about it."""
 
@@ -411,9 +478,17 @@ class G2Host(_Frozen):
         "holds a second representation of it; recorded for cross-checks, never the "
         "set the host resolved to",
     )
+    derived_annotation: G2DerivedAnnotation | None = Field(
+        default=None,
+        description="Set when the set's only gene annotation is one we derived (a "
+        "liftover), never released by its source; None when the annotation is the "
+        "source's, the set has none, or the verdict was written before the gate asked",
+    )
 
     @model_validator(mode="after")
     def _readable_implies_resolvable(self) -> G2Host:
+        if self.derived_annotation is not None and self.annotated is not True:
+            raise ValueError(f"{self.name}: a derived annotation, yet not annotated")
         if not self.public and self.assembly_set is not None:
             raise ValueError(f"{self.name}: no public genome, yet an assembly set")
         if self.annotated and not self.resolvable:

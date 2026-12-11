@@ -17,12 +17,15 @@ The fixture reference is one chromosome ``chrA`` of 60 bases holding two genes:
 from __future__ import annotations
 
 import gzip
+import json
 import stat
 from pathlib import Path
 
 import pytest
 
 from torchcell.sequence.genome import derived_annotation as d
+
+REPO = Path(__file__).resolve().parents[4]
 
 G1_CDS = "ATGAAACCCTAA"
 G2_CDS = "ATGGGGTTTTGA"
@@ -501,3 +504,84 @@ def test_lift_runs_the_tool_in_a_new_directory_and_checks_the_unplaced_list(
             minimap2=minimap2,
             threads=2,
         )
+
+
+def test_the_validation_literal_is_what_the_tracked_study_measured() -> None:
+    """LIFTOFF_VALIDATION is re-read from job 8927's tracked results, default arm."""
+    study = json.loads((REPO / d.VALIDATION_RECORD).read_text())
+    assert d.method_validation(study) == d.LIFTOFF_VALIDATION
+    assert d.LIFTOFF_VALIDATION.exact_cds_fraction_min == 5110 / 5369
+    assert d.LIFTOFF_VALIDATION.exact_cds_fraction_max == 5417 / 5454
+    assert d.method_validation(study, arm="polish").mitochondrial_intact_min == 12
+
+
+def _record_with_mito(lifted: int, intact: int) -> d.DerivedAnnotationRecord:
+    """A derivation record whose only statistic read is the mitochondrial stratum."""
+    stratum = d.OrfStats(
+        reference_orfs=28,
+        reference_intact=28,
+        lifted=lifted,
+        unplaced=28 - lifted,
+        intact=intact,
+        not_multiple_of_3=0,
+        bad_start=0,
+        bad_stop=0,
+        internal_stop=0,
+        protein_identical=0,
+        protein_identity_ge_99=0,
+        protein_identity_ge_95=0,
+        protein_identity_median=None,
+        protein_identity_mean=None,
+        protein_identity_min=None,
+    )
+    stats = d.LiftoverStats(
+        target_sequences=1,
+        target_base_pairs=1,
+        reference_features={},
+        lifted_features={},
+        unplaced_features={},
+        partial_mapping=0,
+        low_identity=0,
+        orfs={"mitochondrial": stratum},
+    )
+    sha = "0" * 64
+    return d.DerivedAnnotationRecord(
+        tool="Liftoff",
+        tool_version="v1.6.3",
+        aligner="minimap2",
+        aligner_version="2.31-r1302",
+        arguments=[],
+        environment={"PYTHONHASHSEED": "0"},
+        feature_types=["gene"],
+        source_assembly_set="sgd",
+        source_annotation="a.gff",
+        source_annotation_sha256=sha,
+        source_sequence="a.gff",
+        target_sequence="t.fa",
+        target_sequence_sha256=sha,
+        output="o.gff3.gz",
+        output_sha256=sha,
+        unplaced_output="u.txt",
+        unplaced_output_sha256=sha,
+        slurm_job_id="8928",
+        created_at="2026-12-09",
+        stats=stats,
+        validation=d.VALIDATION_RECORD,
+    )
+
+
+def test_the_mitochondrial_caveat_is_always_stated_with_this_assemblys_count() -> None:
+    """The method's 13 to 15 first; then 27 of 28 here, or none placed (YPS606)."""
+    method, here = d.mitochondrial_caveats(_record_with_mito(28, 27))
+    assert method == (
+        "mitochondrial gene models are not usable as they stand: on 4 assemblies "
+        "with their own annotation (job 8927) only 13 to 15 of the 26 to 28 "
+        "mitochondrial ORFs that lifted were intact"
+    )
+    assert here == (
+        "27 of the 28 mitochondrial ORFs placed on this assembly (of 28) are intact "
+        "reading frames, which is not a check of the gene models"
+    )
+    assert d.mitochondrial_caveats(_record_with_mito(0, 0))[1] == (
+        "no mitochondrial ORF was placed on this assembly (0 of 28)"
+    )

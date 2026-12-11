@@ -21,8 +21,11 @@ the strain's public genome is looked up by name
 (:mod:`torchcell.sequence.genome.lookup`). One annotated assembly is the genome: when
 the tier already holds it the set is verified and used, otherwise it is fetched,
 hash-pinned, deposited and read back (:mod:`torchcell.sequence.genome.provision`) and
-its source row is written. FASTA only, no assembly, and several annotated assemblies
-are recorded and stop, each named for the owner.
+its source row is written. A FASTA-only strain whose sequence the tier already holds
+with a DERIVED annotation (the S288C models lifted onto it, labeled as derived;
+decided 2026-12-10 on the owner's delegation) adopts that set the same way, as
+``in_tier_derived``. FASTA only with no such set, several such sets, no assembly, and
+several annotated assemblies are recorded and stop, each named for the owner.
 
 :func:`resolve` runs both for one candidate and writes what they found into the
 candidate's worktree, as one commit on its branch: a ``HostRow`` per resolved name
@@ -91,7 +94,14 @@ ACTIONABLE_G2: Final = frozenset({"absent_provisionable", "absent_unnamed"})
 OUTSTANDING: Final = frozenset({"fail", "blocked"})
 
 GenomeOutcome = Literal[
-    "in_tier", "deposited", "several_annotated", "fasta_only", "none", "other_species"
+    "in_tier",
+    "in_tier_derived",
+    "deposited",
+    "several_annotated",
+    "several_derived",
+    "fasta_only",
+    "none",
+    "other_species",
 ]
 BINOMIAL: Final = re.compile(r"[A-Z][a-z]+ [a-z]+")
 
@@ -119,10 +129,11 @@ class GenomeResolution(_Frozen):
     )
     sequence_sets: tuple[str, ...] = Field(
         default=(),
-        description="fasta_only: sets the tier already holds for these assemblies' "
-        "sequence. An annotation inside such a set is derived (lifted from another "
-        "strain), not released by the source, and whether it stands in for one is "
-        "not decided here.",
+        description="fasta_only, in_tier_derived and several_derived: sets the tier "
+        "already holds for these assemblies' sequence. An annotation inside such a "
+        "set is derived (lifted from another strain), not released by the source; "
+        "one set with a derived annotation is adopted (in_tier_derived), and the G2 "
+        "record of a host on it says the annotation is derived.",
     )
 
     @property
@@ -155,6 +166,14 @@ class GenomeResolution(_Frozen):
                 f"({len(self.lookup.queries)} queries; other strains returned: "
                 f"{', '.join(self.lookup.other_strains) or 'none'})",
                 StatusTag.needs_genome,
+            )
+        if self.outcome == "several_derived":
+            return (
+                f"host {self.reference}: FASTA only ({found}); the tier holds a "
+                f"derived annotation on {len(self.sequence_sets)} of these assemblies "
+                f"({', '.join(self.sequence_sets)}), and which one is the strain's "
+                "reference is the owner's decision",
+                StatusTag.needs_owner_decision,
             )
         if self.outcome == "several_annotated":
             return (
@@ -621,19 +640,37 @@ def genome_step(
     if found.chosen is None:
         if found.outcome == "annotated":
             raise ValueError(f"{reference}: an annotated lookup chose no candidate")
-        sequence_sets = [
-            provision.deposited_set(
+        held_sequence: dict[str, genome_lookup.AssemblyCandidate] = {}
+        for candidate in found.candidates:
+            if found.outcome != "fasta_only" or candidate.origin != "ncbi":
+                continue
+            held_set = provision.deposited_set(
                 source_url=candidate.url, strain=candidate.strain, data_root=data_root
             )
-            for candidate in found.candidates
-            if found.outcome == "fasta_only" and candidate.origin == "ncbi"
+            if held_set is not None:
+                held_sequence[held_set] = candidate
+        derived = [
+            s for s in held_sequence if s in gates.DERIVED_ANNOTATION_ASSEMBLY_SETS
         ]
+        if len(derived) == 1:
+            return _adopt_derived(
+                reference,
+                organism,
+                found,
+                derived[0],
+                held_sequence[derived[0]],
+                citation_key=citation_key,
+                data_root=data_root,
+                sources_dir=sources_dir,
+                today=today,
+                sites=known,
+            )
         return GenomeResolution(
             reference=reference,
-            outcome=found.outcome,
+            outcome="several_derived" if derived else found.outcome,
             assembly_set=None,
             lookup=found,
-            sequence_sets=tuple(s for s in sequence_sets if s is not None),
+            sequence_sets=tuple(held_sequence),
         )
     by = (
         f"Found by name ({reference!r}, {organism.binomial}) on {today}: "
@@ -684,6 +721,61 @@ def genome_step(
         lookup=found,
         readback=back,
         source_row=str(row_file),
+    )
+
+
+def _adopt_derived(
+    reference: str,
+    organism: Organism,
+    found: GenomeLookup,
+    held: str,
+    candidate: genome_lookup.AssemblyCandidate,
+    *,
+    citation_key: str,
+    data_root: str,
+    sources_dir: Path,
+    today: str,
+    sites: tuple[genome_lookup.KnownSite, ...],
+) -> GenomeResolution:
+    """Adopt the one set the tier holds for a FASTA-only strain with a derived annotation.
+
+    The set is verified sha256 by sha256 and its manifest must say its annotation is
+    derived (:func:`torchcell.candidates.gates.derived_annotation_of` raises
+    otherwise); its source row is written as for any adopted set. The read-back
+    counts the released annotation only, so it reads as not annotated: the derived
+    one is what G2 reports for a host on the set.
+    """
+    verify_assembly_set(held, data_root)
+    manifest = load_genome_manifest(held, data_root)
+    gates.derived_annotation_of(manifest)
+    source = genome_lookup.adopted_source(manifest, candidate, organism, sites)
+    by = (
+        f"Found by name ({reference!r}, {organism.binomial}) on {today}: "
+        f"{len(found.queries)} queries, the first {found.queries[0]}; FASTA only, "
+        "and the tier already held the set with a DERIVED annotation (S288C models "
+        "lifted by Liftoff), every member matching its sha256"
+    )
+    row_file = provision.source_row_path(source.assembly_set, sources_dir)
+    back = provision.readback(held, data_root)
+    if not row_file.exists():
+        provision.write_source_row(
+            GenomeSourceRow(
+                source=source,
+                readback=back,
+                found_by=by,
+                deposited_on=today,
+                citation_key=citation_key,
+            ),
+            sources_dir,
+        )
+    return GenomeResolution(
+        reference=reference,
+        outcome="in_tier_derived",
+        assembly_set=held,
+        lookup=found,
+        readback=back,
+        source_row=str(row_file),
+        sequence_sets=(held,),
     )
 
 

@@ -22,7 +22,11 @@ What each gate reads:
 - **G2** host strains named in the row's text against :data:`HOSTS`, then the genomes tier
   through :func:`torchcell.sequence.genome.registry.resolve`. Readable means the set is in
   the schema's ``BacterialAssemblySet`` vocabulary or is one of the two yeast sets a loader
-  already reads (:data:`READABLE_ASSEMBLY_SETS`). G2 checks the strain BACKGROUND only:
+  already reads (:data:`READABLE_ASSEMBLY_SETS`). Annotated means the set holds a gene
+  annotation released with it (:data:`ANNOTATED_ASSEMBLY_SETS`) or one we derived by
+  lifting the S288C models onto it (:data:`DERIVED_ANNOTATION_ASSEMBLY_SETS`), and a
+  derived one is carried on the host as :class:`G2DerivedAnnotation` with its method,
+  its counts and its caveats. G2 checks the strain BACKGROUND only:
   that it resolves to a genomes-tier assembly, or to a declared probabilistic
   representation (the ``haplotype_mosaic`` branch, a segregant panel over its parents).
   It is NOT a per-record gate (owner, 2026-10-12: "the genome is separate.. it doesn't
@@ -74,6 +78,7 @@ from torchcell.candidates.verdict import (
     CandidateVerdict,
     CompendiumDerivation,
     G2Branch,
+    G2DerivedAnnotation,
     G2Host,
     G2Record,
     G4KeyHit,
@@ -100,6 +105,12 @@ from torchcell.literature.manifest import (
     RetrievalMethod,
     scan_mirror,
 )
+from torchcell.sequence.genome.derived_annotation import (
+    LIFTOFF_VALIDATION,
+    DerivedAnnotationRecord,
+    MethodValidation,
+    mitochondrial_caveats,
+)
 from torchcell.sequence.genome.lookup import ORGANISMS, strain_key
 from torchcell.sequence.genome.provision import (
     SOURCES_DIR,
@@ -119,7 +130,9 @@ from torchcell.sequence.genome.registry import (
     PPUTIDA_KT2440,
     SCEREVISIAE_CENPK113_7D,
     SCEREVISIAE_DBVPG6765_YUE2017,
+    SCEREVISIAE_DERIVED_ANNOTATION_SETS,
     SCEREVISIAE_SK1_YUE2017,
+    SCEREVISIAE_W303_ASM216351V1,
     SCEREVISIAE_Y12_YUE2017,
     SCEREVISIAE_Y55,
     SCEREVISIAE_YJM320,
@@ -129,7 +142,9 @@ from torchcell.sequence.genome.registry import (
     SCEREVISIAE_YJM789,
     SCEREVISIAE_YJM981,
     SCEREVISIAE_YJM1133,
+    SCEREVISIAE_YPH499_SCYPH499,
     SGD_S288C_R64,
+    GenomeManifest,
     assembly_set_dir,
     load_genome_manifest,
     resolve,
@@ -621,8 +636,44 @@ HAND_HOSTS: Final[tuple[HostToken, ...]] = (
         pattern=r"\bCEN\.PK",
         assembly_set=SCEREVISIAE_CENPK113_7D,
     ),
+    # W303 resolves to its own chromosome-level assembly, GCA_002163515.1 (ASM216351v1,
+    # Princeton University 2017; its assembly report reads "strain=W303"), whose only
+    # gene annotation is DERIVED: the S288C R64-4-1 models lifted by Liftoff
+    # (scripts/provision_yeast_derived_annotation.py, slurm job 8928). The host gate
+    # admits it as annotated and its G2 record says the annotation is derived, with
+    # the counts below and the mitochondrial caveat (decided 2026-12-10 on the owner's
+    # delegation). Of the two W303 assemblies deposited it lifts best
+    # (experiments/database/results/derived_annotation_hosts.csv): 5,223 of 5,238
+    # Verified ORFs placed and 5,161 intact, against 5,206 and 4,819 on
+    # GCA_000292815.1 (ASM29281v1, MPI Molecular Genetics 2013); 27 of 28
+    # mitochondrial ORFs intact, against 23.
+    # Every W303-prefixed name a paper writes (W303a, W303-1A, W303-1B) is that
+    # reference plus the edits the loader states, as every BL21 name is BL21(DE3)
+    # plus edits. Peter 2018 Table S1 also lists an isolate named W303 (SACE_GAV);
+    # no source read shows the two are one stock, so no panel member is recorded.
     HostToken(
-        name="W303", organism="S. cerevisiae", pattern=r"\bW303\b", assembly_set=None
+        name="W303",
+        organism="S. cerevisiae",
+        pattern=r"\bW303",
+        assembly_set=SCEREVISIAE_W303_ASM216351V1,
+        reference_spellings=r"W303",
+    ),
+    # YPH499 resolves to its own chromosome-level assembly, GCA_026000965.1
+    # (ScYPH499_1.0, Ohta Lab, The University of Tokyo 2022; "strain=YPH499"), with a
+    # DERIVED annotation made the same way (job 8928). It is S288C-congenic, which is
+    # not S288C, so it is not placed on the S288C token: Drozdova 2016 (doi
+    # 10.1371/journal.pone.0154722) "YPH499 originates from a strain congenic to S288C
+    # [ 77 ] but is known to have some non-S288C SNVs [ 78 ]." (recorded in
+    # [[torchcell.candidates.gates]], 2026-12-08). Of the two YPH499 assemblies it
+    # lifts best: 5,213 of 5,238 Verified ORFs placed and 5,194 intact, against 5,185
+    # and 5,066 on GCA_000766375.2 (ASM76637v2, Stanford 2014, 344 scaffolds); 28 of
+    # 28 mitochondrial ORFs intact, against 18.
+    HostToken(
+        name="YPH499",
+        organism="S. cerevisiae",
+        pattern=r"\bYPH[ -]?499\b",
+        assembly_set=SCEREVISIAE_YPH499_SCYPH499,
+        reference_spellings=r"YPH[ -]?499",
     ),
     HostToken(
         name="Sigma1278b",
@@ -1028,6 +1079,62 @@ ANNOTATED_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
     )
 )
 
+#: Sets whose only gene annotation is one we DERIVED: the S288C R64-4-1 models lifted
+#: onto a FASTA-only assembly by Liftoff (``scripts/provision_yeast_derived_annotation.py``).
+#: A host on one of them is annotated for G2, because a labeled derived annotation is
+#: more information than none and the genome never gates a record (decided 2026-12-10
+#: on the owner's delegation; precedent, Peter 2018's blastn-transferred annotation).
+#: It is never listed in :data:`ANNOTATED_ASSEMBLY_SETS`: :func:`probe_host` reads the
+#: set's manifest record and carries it on the host as :class:`G2DerivedAnnotation`.
+DERIVED_ANNOTATION_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
+    SCEREVISIAE_DERIVED_ANNOTATION_SETS
+)
+
+
+def derived_annotation_of(
+    manifest: GenomeManifest, validation: MethodValidation = LIFTOFF_VALIDATION
+) -> G2DerivedAnnotation:
+    """The verdict's label for a set whose only gene annotation is derived.
+
+    Read from the manifest's one derivation record. A set declared derived whose
+    manifest holds a released annotation, or not exactly one derived GFF, raises: the
+    declaration and the bytes disagree, and the gate does not pick one.
+    """
+    if (
+        manifest.annotation_origin != "derived"
+        or len(manifest.derived_annotations) != 1
+    ):
+        raise ValueError(
+            f"{manifest.assembly_set}: declared derived, but its manifest's annotation "
+            f"is {manifest.annotation_origin!r} with "
+            f"{len(manifest.derived_annotations)} derivation record(s)"
+        )
+    record: DerivedAnnotationRecord = manifest.derived_annotations[0]
+    verified = record.stats.orfs["nuclear_verified"]
+    mito = record.stats.orfs["mitochondrial"]
+    return G2DerivedAnnotation(
+        method=record.method,
+        tool=record.tool,
+        tool_version=record.tool_version,
+        aligner=record.aligner,
+        aligner_version=record.aligner_version,
+        python_hash_seed=record.environment["PYTHONHASHSEED"],
+        source_assembly_set=record.source_assembly_set,
+        output=record.output,
+        output_sha256=record.output_sha256,
+        slurm_job_id=record.slurm_job_id,
+        verified_orfs=verified.reference_intact,
+        verified_lifted=verified.lifted,
+        verified_intact=verified.intact,
+        mitochondrial_orfs=mito.reference_intact,
+        mitochondrial_lifted=mito.lifted,
+        mitochondrial_intact=mito.intact,
+        validation_job=validation.slurm_job_id,
+        exact_cds_agreement_min=validation.exact_cds_fraction_min,
+        exact_cds_agreement_max=validation.exact_cds_fraction_max,
+        caveats=(record.warning, *mitochondrial_caveats(record, validation)),
+    )
+
 
 #: Peter 2018 Table S1 in the tier: every isolate's name and its standardized name,
 #: which is also its assembly's member name in the tarball.
@@ -1144,13 +1251,19 @@ def probe_host(name: str, data_root: str, *, verify: bool = True) -> G2Host:
     manifest = load_genome_manifest(token.assembly_set, data_root)
     for rec in manifest.files:
         resolve(token.assembly_set, rec.path, verify=verify, data_root=data_root)
+    derived = (
+        derived_annotation_of(manifest)
+        if token.assembly_set in DERIVED_ANNOTATION_ASSEMBLY_SETS
+        else None
+    )
     return G2Host(
         name=name,
         assembly_set=token.assembly_set,
         resolvable=True,
         readable=token.assembly_set in READABLE_ASSEMBLY_SETS,
-        annotated=token.assembly_set in ANNOTATED_ASSEMBLY_SETS,
+        annotated=token.assembly_set in ANNOTATED_ASSEMBLY_SETS or derived is not None,
         panel_member=token.panel_member,
+        derived_annotation=derived,
     )
 
 
@@ -1194,12 +1307,12 @@ def _probe_token(
 ) -> G2Host:
     """A host token's resolution, unless the name is a Peter 2018 isolate it shadows.
 
-    A token with no assembly set and a public genome (``W303``) only says the tier
-    holds no set of its own; when the name is also an isolate name of Peter 2018
-    Table S1, the isolate's assembly is the material (Causton 2001 states W303). A
-    token whose strain has no public genome still refuses. A token WITH a set
-    (``SK1``) resolves to that set whatever the isolate table holds: one name, one
-    reference, and the panel member it declares is only recorded.
+    A token with no assembly set and a public genome (``Sigma1278b``) only says the
+    tier holds no set of its own; when the name is also an isolate name of Peter 2018
+    Table S1, the isolate's assembly is the material. A token whose strain has no
+    public genome still refuses. A token WITH a set (``SK1``, ``W303``) resolves to
+    that set whatever the isolate table holds: one name, one reference, and a panel
+    member it declares is only recorded.
     """
     if (
         token.assembly_set is None
@@ -1402,11 +1515,27 @@ def _host_phrase(host: G2Host) -> str:
             f"{phrase}; the same strain is also Peter 2018 member "
             f"{host.panel_member}, a second representation and not a second host"
         )
+    if host.derived_annotation is not None:
+        phrase = f"{phrase}; {derived_phrase(host.derived_annotation)}"
     if not host.edits_on_reference:
         return phrase
     return (
         f"{phrase}; the source writes {host.written_as!r}, which is that reference "
         "plus the edits the loader states"
+    )
+
+
+def derived_phrase(derived: G2DerivedAnnotation) -> str:
+    """The derived annotation in the G2 reason: what it is, what lifted, its caveats."""
+    return (
+        f"its annotation is DERIVED, not released: a {derived.tool} "
+        f"{derived.tool_version} {derived.method} of {derived.source_assembly_set} "
+        f"(job {derived.slurm_job_id}), {derived.verified_lifted:,} of "
+        f"{derived.verified_orfs:,} Verified ORFs placed and "
+        f"{derived.verified_intact:,} intact; the method's exact-CDS agreement with "
+        f"released annotations is {derived.exact_cds_agreement_min:.1%} to "
+        f"{derived.exact_cds_agreement_max:.1%} (job {derived.validation_job}); "
+        + "; ".join(derived.caveats[1:])
     )
 
 

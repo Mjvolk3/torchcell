@@ -33,7 +33,7 @@ import statistics
 import subprocess
 from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
-from typing import IO, Final, Literal
+from typing import IO, Any, Final, Literal
 from urllib.parse import unquote
 
 from Bio import SeqIO
@@ -920,3 +920,123 @@ def is_derived_gff(path: Path) -> bool:
     with open_text(path) as handle:
         handle.readline()
         return handle.readline().rstrip("\n") == DERIVED_GFF_PRAGMA
+
+
+# --------------------------------------------------------------------------- #
+# The method's measured error, and what a derived set's own numbers say
+# --------------------------------------------------------------------------- #
+class MethodValidation(BaseModel):
+    """The method measured on assemblies that carry their own annotation.
+
+    Read from the validation study (:func:`method_validation`): Liftoff lifted the
+    S288C annotation onto genomes whose authors released gene models, and the lifted
+    models were compared with the released ones. The S288C self-lift control is not
+    a target.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    slurm_job_id: str
+    arm: str = Field(description="The arm whose arguments the deposits used.")
+    targets: tuple[str, ...]
+    exact_cds_fraction_min: float = Field(
+        description="Lowest fraction, over the genes both annotations name, whose "
+        "lifted CDS is exactly the native CDS."
+    )
+    exact_cds_fraction_max: float
+    mitochondrial_reference: int = Field(description="Mitochondrial ORFs of S288C.")
+    mitochondrial_lifted_min: int
+    mitochondrial_lifted_max: int
+    mitochondrial_intact_min: int
+    mitochondrial_intact_max: int
+    record: str = Field(description="The tracked file the numbers are read from.")
+
+
+#: The tracked validation study, relative to the repository root.
+VALIDATION_RECORD: Final = (
+    "experiments/database/results/derived_annotation_validation.json"
+)
+
+
+def method_validation(study: dict[str, Any], arm: str = "default") -> MethodValidation:
+    """The validation study (the parsed :data:`VALIDATION_RECORD`) for one arm."""
+    entries = [
+        entry
+        for entry in study["entries"]
+        if entry["arm"] == arm and entry["naming"] != "reference"
+    ]
+    exact = [e["agreement"]["exact_cds"] / e["agreement"]["both"] for e in entries]
+    mito = [e["stats"]["orfs"]["mitochondrial"] for e in entries]
+    (reference,) = {m["reference_intact"] for m in mito}
+    return MethodValidation(
+        slurm_job_id=str(study["slurm_job_id"]),
+        arm=arm,
+        targets=tuple(e["label"] for e in entries),
+        exact_cds_fraction_min=min(exact),
+        exact_cds_fraction_max=max(exact),
+        mitochondrial_reference=reference,
+        mitochondrial_lifted_min=min(m["lifted"] for m in mito),
+        mitochondrial_lifted_max=max(m["lifted"] for m in mito),
+        mitochondrial_intact_min=min(m["intact"] for m in mito),
+        mitochondrial_intact_max=max(m["intact"] for m in mito),
+        record=VALIDATION_RECORD,
+    )
+
+
+#: MEASURED (slurm job 8927, 2026-12-09, the default arm every deposit used): the
+#: lifted CDS equals the native CDS for 5,110 of 5,369 genes on Yue 2017 SK1 up to
+#: 5,417 of 5,454 on Duke YJM981, and only 13 to 15 of the 26 to 28 mitochondrial ORFs
+#: that lifted are intact. ``test_derived_annotation.py`` re-reads
+#: :data:`VALIDATION_RECORD` and requires this literal to equal it.
+LIFTOFF_VALIDATION: Final = MethodValidation(
+    slurm_job_id="8927",
+    arm="default",
+    targets=(
+        "SK1 (Yue 2017)",
+        "Y12 (Yue 2017)",
+        "DBVPG6765 (Yue 2017)",
+        "YJM981 (NCBI, Duke)",
+    ),
+    exact_cds_fraction_min=5110 / 5369,
+    exact_cds_fraction_max=5417 / 5454,
+    mitochondrial_reference=28,
+    mitochondrial_lifted_min=26,
+    mitochondrial_lifted_max=28,
+    mitochondrial_intact_min=13,
+    mitochondrial_intact_max=15,
+    record=VALIDATION_RECORD,
+)
+
+
+def mitochondrial_caveats(
+    record: DerivedAnnotationRecord, validation: MethodValidation = LIFTOFF_VALIDATION
+) -> tuple[str, str]:
+    """What a derived set says about its mitochondrial gene models, never omitted.
+
+    The method's own measurement first (the lifted mitochondrial models are not
+    usable as they stand), then this assembly's count, which can look better or
+    worse: an intact ORF on a target is a well-formed reading frame, not a confirmed
+    gene model, and an assembly that holds no mitochondrial sequence places none.
+    """
+    mito = record.stats.orfs["mitochondrial"]
+    method = (
+        "mitochondrial gene models are not usable as they stand: on "
+        f"{len(validation.targets)} assemblies with their own annotation (job "
+        f"{validation.slurm_job_id}) only {validation.mitochondrial_intact_min} to "
+        f"{validation.mitochondrial_intact_max} of the "
+        f"{validation.mitochondrial_lifted_min} to "
+        f"{validation.mitochondrial_lifted_max} mitochondrial ORFs that lifted were "
+        "intact"
+    )
+    if mito.lifted == 0:
+        here = (
+            f"no mitochondrial ORF was placed on this assembly (0 of "
+            f"{mito.reference_intact})"
+        )
+    else:
+        here = (
+            f"{mito.intact} of the {mito.lifted} mitochondrial ORFs placed on this "
+            f"assembly (of {mito.reference_intact}) are intact reading frames, which "
+            "is not a check of the gene models"
+        )
+    return method, here

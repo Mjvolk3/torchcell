@@ -7,8 +7,10 @@ Hermetic: the retriever is stubbed, the tier is a ``tmp_path`` one holding a 60-
 stand-in for the SGD set, and Liftoff and minimap2 are stub executables. What is checked
 is what keeps a derived annotation from being mistaken for a released one: the fetch
 refuses an assembly NCBI annotates, the derived GFF is deposited under the role
-``derived_annotation`` with a derivation record the manifest validates, and no derived
-set is declared annotated, readable or a host's assembly in the gates.
+``derived_annotation`` with a derivation record the manifest validates, and the host
+gate admits a host on a derived set as annotated while flagging the annotation as
+derived (decided 2026-12-10 on the owner's delegation); a set with neither a released
+nor a derived annotation is still sent to the annotation backlog.
 
 The stand-in reference is ``chrA`` with ``G1`` (CDS 1..12 = ATGAAACCCTAA, Verified) and
 ``G2`` (CDS 21..32, minus strand, Dubious). The stub Liftoff places ``G1`` at 3..14 of
@@ -30,6 +32,8 @@ from pydantic import ValidationError
 from scripts import provision_yeast_derived_annotation as p
 from scripts.provision_yeast_genomes import MD5_LISTING, deposit
 from torchcell.candidates import gates
+from torchcell.candidates.gates import CandidateRow
+from torchcell.candidates.verdict import worst_g2_outcome
 from torchcell.literature.manifest import ArtifactRecord, sha256_file
 from torchcell.literature.retrieve import RETRIEVERS
 from torchcell.sequence.genome.derived_annotation import (
@@ -65,6 +69,22 @@ SGD_GFF_TEXT = (
     "chrA\tSGD\tCDS\t21\t32\t.\t-\t0\tParent=G2_mRNA;orf_classification=Dubious\n"
     "##FASTA\n>chrA\n" + REFERENCE + "\n"
 )
+
+
+def yeast_row() -> CandidateRow:
+    """A yeast candidate row whose own text names no host."""
+    return CandidateRow(
+        table="yeast",
+        name="row",
+        organism="S. cerevisiae",
+        status="candidate",
+        klass="Natural variation",
+        seq_basis="reference-only",
+        url="https://doi.org/10.1000/yeast",
+        accession="",
+        accession_confirmed=None,
+        text="a lab strain",
+    )
 
 
 def _gz(text: str) -> bytes:
@@ -185,12 +205,113 @@ def test_a_spec_fetches_the_sequence_and_report_and_names_the_derived_files() ->
     assert SPEC.directory_url.endswith("GCA/002/163/515/GCA_002163515.1_ASM216351v1")
 
 
-def test_no_derived_set_is_annotated_readable_or_a_hosts_assembly() -> None:
-    """The gate decision is the owner's: this change admits nothing."""
+def test_the_gates_declare_every_derived_set_derived_and_none_released() -> None:
+    """Derived is its own declaration: never in the released-annotation sets."""
     derived = set(SCEREVISIAE_DERIVED_ANNOTATION_SETS)
+    assert gates.DERIVED_ANNOTATION_ASSEMBLY_SETS == derived
     assert derived.isdisjoint(gates.ANNOTATED_ASSEMBLY_SETS)
     assert derived.isdisjoint(gates.READABLE_ASSEMBLY_SETS)
-    assert derived.isdisjoint({token.assembly_set for token in gates.HOSTS})
+    assert {
+        token.name: token.assembly_set
+        for token in gates.HOSTS
+        if token.assembly_set in derived
+    } == {
+        "W303": "scerevisiae_W303_ASM216351v1",
+        "YPH499": "scerevisiae_YPH499_ScYPH499_1.0",
+    }
+
+
+def test_the_host_gate_admits_a_derived_set_and_flags_it_derived(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W303 on its deposited derived set: annotated, labeled, blocked only on ingest."""
+    staged, root = _lifted(tmp_path, monkeypatch)
+    deposit(p.derived_manifest(SPEC, staged), staged, root)
+    host = gates.probe_host("W303", root)
+    assert (host.assembly_set, host.resolvable, host.annotated, host.readable) == (
+        SPEC.assembly_set,
+        True,
+        True,
+        False,
+    )
+    derived = host.derived_annotation
+    assert derived is not None
+    assert (derived.tool, derived.tool_version, derived.python_hash_seed) == (
+        "Liftoff",
+        "v1.6.3",
+        "0",
+    )
+    assert (derived.output, derived.slurm_job_id, derived.validation_job) == (
+        SPEC.derived_gff,
+        "4242",
+        "8927",
+    )
+    # The stub lift places G1 (Verified) intact and leaves G2 (Dubious) unplaced.
+    assert (
+        derived.verified_orfs,
+        derived.verified_lifted,
+        derived.verified_intact,
+    ) == (1, 1, 1)
+    assert derived.caveats[0].startswith("NOT A RELEASED ANNOTATION")
+    assert derived.caveats[1] == (
+        "mitochondrial gene models are not usable as they stand: on 4 assemblies "
+        "with their own annotation (job 8927) only 13 to 15 of the 26 to 28 "
+        "mitochondrial ORFs that lifted were intact"
+    )
+    assert derived.caveats[2] == (
+        "no mitochondrial ORF was placed on this assembly (0 of 0)"
+    )
+    assert worst_g2_outcome((host,)) == "resolvable_not_ingestible"
+    run = gates.evaluate_g2(
+        yeast_row(), root, source_kind="primary", stated_hosts=("W303-1A",)
+    )
+    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "ingest")
+    assert run.result.reason == (
+        f"assembly_set: W303 -> {SPEC.assembly_set} resolves but no genome class "
+        "reads it; its annotation is DERIVED, not released: a Liftoff v1.6.3 "
+        "liftover of sgd_S288C_R64-4-1_20230830 (job 4242), 1 of 1 Verified ORFs "
+        "placed and 1 intact; the method's exact-CDS agreement with released "
+        "annotations is 95.2% to 99.3% (job 8927); "
+        + derived.caveats[1]
+        + "; "
+        + derived.caveats[2]
+        + "; the source writes 'W303-1A', which is that "
+        "reference plus the edits the loader states"
+    )
+
+
+def test_a_set_with_neither_annotation_still_goes_to_the_annotation_backlog(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The FASTA alone, not declared derived: G2 is blocked on annotation, as before."""
+    _serve(monkeypatch, MEMBERS)
+    root = _tier(tmp_path)
+    staged = tmp_path / "staged"
+    deposit(p.fetch_set(SPEC, staged), staged, root)
+    monkeypatch.setattr(gates, "DERIVED_ANNOTATION_ASSEMBLY_SETS", frozenset())
+    host = gates.probe_host("W303", root)
+    assert (host.resolvable, host.annotated, host.derived_annotation) == (
+        True,
+        False,
+        None,
+    )
+    run = gates.evaluate_g2(
+        yeast_row(), root, source_kind="primary", stated_hosts=("W303",)
+    )
+    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "annotation")
+    assert run.record is not None and run.record.outcome == "resolvable_unannotated"
+
+
+def test_a_set_declared_derived_whose_bytes_say_otherwise_raises(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The declaration and the manifest disagree: the gate refuses to pick one."""
+    _serve(monkeypatch, MEMBERS)
+    root = _tier(tmp_path)
+    staged = tmp_path / "staged"
+    deposit(p.fetch_set(SPEC, staged), staged, root)
+    with pytest.raises(ValueError, match=r"declared derived, but its manifest's "):
+        gates.probe_host("W303", root)
 
 
 def test_fetch_accepts_an_ncbi_gff_that_holds_only_region_rows(

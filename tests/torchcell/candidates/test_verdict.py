@@ -22,6 +22,7 @@ from tests.torchcell.candidates._builders import (
 from torchcell.candidates.verdict import (
     AggregationRecord,
     CompendiumDerivation,
+    G2DerivedAnnotation,
     G2Host,
     G2Record,
     G4KeyHit,
@@ -33,6 +34,7 @@ from torchcell.candidates.verdict import (
     SourceCrossCheck,
     derive_outcome,
     verdict_json_schema,
+    worst_g2_outcome,
 )
 
 READABLE = G2Host(name="MG1655", assembly_set="set", resolvable=True, readable=True)
@@ -86,6 +88,65 @@ def test_g2_host_rules() -> None:
         G2Host(name="x", assembly_set="s", resolvable=False, readable=True)
     with pytest.raises(ValidationError, match="resolvable without an assembly set"):
         G2Host(name="x", assembly_set=None, resolvable=True, readable=False)
+
+
+DERIVED: dict[str, Any] = {
+    "method": "liftover",
+    "tool": "Liftoff",
+    "tool_version": "v1.6.3",
+    "aligner": "minimap2",
+    "aligner_version": "2.31-r1302",
+    "python_hash_seed": "0",
+    "source_assembly_set": "sgd",
+    "output": "x.DERIVED.gff3.gz",
+    "output_sha256": "a" * 64,
+    "slurm_job_id": "8928",
+    "verified_orfs": 5238,
+    "verified_lifted": 5223,
+    "verified_intact": 5161,
+    "mitochondrial_orfs": 28,
+    "mitochondrial_lifted": 28,
+    "mitochondrial_intact": 27,
+    "validation_job": "8927",
+    "exact_cds_agreement_min": 0.952,
+    "exact_cds_agreement_max": 0.993,
+    "caveats": ("mitochondrial gene models are not usable as they stand",),
+}
+
+
+def test_a_derived_annotation_is_an_annotated_host_and_keeps_its_counts_nested() -> (
+    None
+):
+    """The label needs annotated=True; counts nest intact <= lifted <= reference."""
+    derived = G2DerivedAnnotation.model_validate(DERIVED)
+    host = G2Host(
+        name="W303",
+        assembly_set="w303",
+        resolvable=True,
+        readable=False,
+        annotated=True,
+        derived_annotation=derived,
+    )
+    assert host.derived_annotation is not None
+    assert host.derived_annotation.annotation_origin == "derived"
+    assert worst_g2_outcome((host,)) == "resolvable_not_ingestible"
+    with pytest.raises(
+        ValidationError, match="a derived annotation, yet not annotated"
+    ):
+        G2Host(
+            name="W303",
+            assembly_set="w303",
+            resolvable=True,
+            readable=False,
+            annotated=False,
+            derived_annotation=derived,
+        )
+    with pytest.raises(ValidationError, match="verified ORFs: intact <= lifted"):
+        G2DerivedAnnotation.model_validate({**DERIVED, "verified_intact": 5224})
+    with pytest.raises(ValidationError, match="mitochondrial ORFs: intact <= lifted"):
+        G2DerivedAnnotation.model_validate({**DERIVED, "mitochondrial_lifted": 29})
+    with pytest.raises(ValidationError, match="at least 1 item"):
+        G2DerivedAnnotation.model_validate({**DERIVED, "caveats": ()})
 
 
 @pytest.mark.parametrize(

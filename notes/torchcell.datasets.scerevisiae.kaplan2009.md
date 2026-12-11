@@ -82,3 +82,24 @@ New family `MNASE_NUCLEOSOME_DATASETS` in `torchcell/verification/runners.py`, v
 | L4 | `fragment_span_is_constant`, 146 bp inside the stated 140 to 170 bp | no | yes |
 
 No rule consults a genome. The two L4 bounds were measured on the 19 released files in the raw mirror before they were pinned: track means -0.0021 (in vitro), -0.0044 (YPD), -0.0038 (YPGal), -0.0043 (YPEtOH); `End - Start` is 146 or -146 on every one of the 32,950,627 replicate rows. The track positions ascend strictly within each of 16 chromosomes in all four tracks. The stores are not built yet, so this table is the rule set and not a verdict.
+
+## 2026.12.11 - Dev store build and verification
+
+Built under slurm with `--retire-existing --verify` (jobs 9253 tracks, 9254 replicates); both ended `VERIFY OUTCOME: passed`. Every rule below is gate class and passed; no genome-reference rule is involved.
+
+| level | rule | tracks (4 records) | replicates (15 records) |
+|---|---|---|---|
+| L0 | `structural` | 4 validated | 15 validated |
+| L1 | `count` | 4 of 4 | 15 of 15 |
+| L1 | `one_record_per_released_table` | pass | pass |
+| L1 | `row_count` | 43,199,162 rows, as released | 32,950,627 rows, as released |
+| L1 | `provenance_gaps` | none | none |
+| L2 | `value_fidelity` | pass | pass |
+| L2 | `released_rows` | all rows equal, in order | all rows equal, in order |
+| L3 | `table_is_described`, `reference_is_gapped` | pass | pass |
+| L3 | `runs_are_maximal_and_ascending` | 3158 runs | not applicable |
+| L3 | `provenance_audit` | all quotes found | all quotes found |
+| L4 | `track_is_centered_on_zero` | largest absolute mean 0.00442 (bound 0.01) | not applicable |
+| L4 | `fragment_span_is_constant` | not applicable | every row 146 bp |
+
+Reports: `$DATA_ROOT/data/torchcell/mnase_nucleosome_occupancy_kaplan2009/preprocess/verification_report.json` and `$DATA_ROOT/data/torchcell/mnase_mapped_fragment_kaplan2009/preprocess/verification_report.json`.

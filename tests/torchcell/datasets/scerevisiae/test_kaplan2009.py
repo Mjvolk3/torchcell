@@ -418,9 +418,19 @@ def test_the_environments_gap_temperature_and_oxygen_and_phase_only_ypd() -> Non
             "temperature",
             "aerobicity",
         ]
+        in_vitro = condition is k.Condition.in_vitro
+        assert {g.reason for g in environment.provenance_gaps} == {
+            ProvenanceGapReason.not_reported_by_primary
+            if in_vitro
+            else ProvenanceGapReason.deferred_pending_source_review
+        }
+        assert [g.resolve_with for g in environment.provenance_gaps] == (
+            [None, None] if in_vitro else [k.SEGAL_2006, k.SEGAL_2006]
+        )
         assert environment.growth_phase == (
             CultureGrowthPhase.exponential if condition is k.Condition.ypd else None
         )
+    assert k.SEGAL_2006.source_uri == "https://doi.org/10.1038/nature04979"
 
 
 def test_the_strains_are_by4741_in_vivo_and_ylc8_in_vitro() -> None:

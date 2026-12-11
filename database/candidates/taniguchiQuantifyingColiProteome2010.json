@@ -1,0 +1,87 @@
+{
+  "citation_key": "taniguchiQuantifyingColiProteome2010",
+  "table": "bacteria",
+  "row_name": "Taniguchi 2010",
+  "gates": [
+    {
+      "gate": "G1",
+      "outcome": "unmeasured",
+      "reason": "accession_confirmed=False: whether the values sit in a deposited artifact is not established",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G2",
+      "outcome": "blocked",
+      "reason": "assembly_set: Butland 2005 affinity-tagged E. coli library has no assembly set (genomes-tier deposit PR first)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": "provision"
+    },
+    {
+      "gate": "G3",
+      "outcome": "unmeasured",
+      "reason": "the manifests in ('library',) list nothing under si/ or data/",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G4",
+      "outcome": "pass",
+      "reason": "no key held by another module (0 mention(s)); no PMID check; values not compared (no dev store named)",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    },
+    {
+      "gate": "G5",
+      "outcome": "pass",
+      "reason": "ProteinAbundancePhenotype exists; compounds resolve",
+      "evidence": [],
+      "issue": null,
+      "blocked_kind": null
+    }
+  ],
+  "zotero_item": "present",
+  "source_kind": null,
+  "aggregation": null,
+  "g2": {
+    "branch": "assembly_set",
+    "outcome": "absent_provisionable",
+    "hosts": [
+      {
+        "name": "Butland 2005 affinity-tagged E. coli library",
+        "assembly_set": null,
+        "resolvable": false,
+        "readable": false,
+        "public": true,
+        "member": null,
+        "isolate_name": null,
+        "annotated": null,
+        "written_as": null,
+        "edits_on_reference": null,
+        "panel_member": null
+      }
+    ]
+  },
+  "g3": null,
+  "g4_key": {
+    "doi": "10.1126/science.1188308",
+    "pmid": null,
+    "accessions": [],
+    "hits": [],
+    "pmid_checked": false
+  },
+  "g4_value": null,
+  "g5": {
+    "phenotype_class": "ProteinAbundancePhenotype",
+    "class_exists": true,
+    "unresolved_compounds": [],
+    "proposed_class": null
+  },
+  "derived_from_compendium": null,
+  "decided_at": "2026-12-10",
+  "torchcell_commit": "91a1358c681d14c3e06b792e16d07b9b2baf5faf"
+}

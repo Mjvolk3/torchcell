@@ -138,3 +138,13 @@ Built under slurm job 9235 (`--retire-existing --verify`) at `/scratch/projects/
 | L4 | genome-reference rules | 0 findings reported (findings only, never gates) |
 
 Report: `/scratch/projects/torchcell-scratch/data/torchcell/microarray_ratio_gasch2000/preprocess/verification_report.json`
+
+## 2026.12.11 - Independent review
+
+The counts were checked by a stand-alone reader, not the loader: `data/complete_dataset.txt` is 6,153 lines, all 176 fields wide, with 6,152 distinct UIDs, 173 array columns and 1,032,274 numeric cells. No cell is non-numeric, whitespace-only or NaN-like. The 8 held-out columns are 108 to 114 (diauxic shift, 41,898) and 149 (`YAP1 overexpression`, 6,013). The dev store, read back with `load_records`, holds 165 records and 984,363 values. Its build manifest reports 165 distinct content ids with none lost, so the two columns headed `Heat Shock 000 minutes  hs-2` stay separate records.
+
+- **Pool-referenced series are not zero-transformed in the release.** The supplement says dtt-2 was "zero-transformed" and car-1/car-2 were "transformed relative to the YP glucose experiment subsequent to clustering". In the release no hs-2, dtt-2, car-1, car-2 or ct-2 column is all zero (the hs-2 and dtt-2 time-zero and YP glucose columns have mean absolute log2 ratios of 0.44 to 0.56), so the values are against the pool, as the loader stores them.
+- **The quotes read verbatim** in their sha256-pinned files: Table 1's DBY7286 row and the DeRisi 1997 clustering sentence in `paper.md`, the mutant heat-shock and H2O2 sentences in `si/si1.md`, the RAT2N sentence in `si/data.shtml` and the S288C derivation in Hose 2015.
+- **The arraylist lists `YAP1 overexpression`** (array `yap59`) and no diauxic-shift array. Neither it nor the Methods state the YAP1 array's strain, construct, medium or reference, so the hold-out stands on Figure 7's attribution to DeRisi 1997.
+- **Supplement statement not in the record:** the mutant heat-shock and H2O2 arrays were "in triplicate experiments", and the release carries 5 of each (DBY7286 1, `msn2 msn4` 2, `yap1` 2). Each released column is stored. `n_replicates` stays a typed gap, since it counts the measurements behind one column's ratio, not the number of experiments.
+- **Registration and gates:** `python -m torchcell.onboarding register --check` exits 0. CI's diff-scoped strict mypy and ruff pass on the 11 changed files. The loader and adapter have 100% line and branch coverage. `check_candidate_verdicts.py` and `check_schema_change_records.py` pass.

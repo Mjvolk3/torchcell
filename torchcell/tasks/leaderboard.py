@@ -144,10 +144,12 @@ def leaderboard(
     base = _base(url)
     query = urllib.parse.urlencode({"verified_only": str(verified_only).lower()})
     blocks: list[pd.DataFrame] = []
-    for board in mine.itertuples(index=False):
-        slug = urllib.parse.quote(str(board.slug), safe="")
+    names: list[Any] = mine["split"].tolist()
+    slugs: list[Any] = mine["slug"].tolist()
+    for name, raw in zip(names, slugs, strict=True):
+        slug = urllib.parse.quote(str(raw), safe="")
         block = _rows(fetch(f"{base}/leaderboard/{slug}?{query}"), target)
-        block.insert(0, "split", board.split)
+        block.insert(0, "split", name)
         block.insert(0, "task", task)
         blocks.append(block)
     return pd.concat(blocks, ignore_index=True)

@@ -1531,15 +1531,20 @@ def sgd_containment(
     )
 
 
-def verify_build(
-    dataset_root: str, data_root: str | None = None, store: str = EXPRESSION_STORE
-) -> VerificationReport:
-    """L0-L4 for a built store, re-reading the released table the build consumed."""
+def verify_build(dataset_root: str, data_root: str | None = None) -> VerificationReport:
+    """L0-L4 for a built store, chosen by the store root's name.
+
+    Both stores share this entry point, so the root names the store: a root that is
+    neither is refused before a record is read.
+    """
     from pydantic import TypeAdapter
 
     from torchcell.datamodels.schema import ExperimentType
     from torchcell.verification import runners
 
+    store = osp.basename(osp.normpath(dataset_root))
+    if store not in STORES:
+        raise ValueError(f"{dataset_root} is not a Gasch 2001 store: {sorted(STORES)}")
     data_root = data_root or _data_root()
     records = runners.load_records(dataset_root)
     report = VerificationReport(dataset_name=store, provenance=VERIFICATION_PROVENANCE)
@@ -1559,13 +1564,6 @@ def verify_build(
         report.add(audit_quotes(data_root))
     report.add(sgd_containment(records, runners._sgd_gene_set(data_root), store))
     return report
-
-
-def verify_genomic_dna_build(
-    dataset_root: str, data_root: str | None = None
-) -> VerificationReport:
-    """L0-L4 for the genomic DNA store."""
-    return verify_build(dataset_root, data_root, GENOMIC_DNA_STORE)
 
 
 def main() -> None:

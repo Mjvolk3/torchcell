@@ -9375,6 +9375,17 @@ def _verify_smith2008(dataset_root: str, data_root: str) -> VerificationReport:
     return smith2008.verify_build(dataset_root, data_root=data_root)
 
 
+def _verify_gasch2001_ratio(dataset_root: str, data_root: str) -> VerificationReport:
+    """Gasch 2001: the supplement's clustered table re-read against the store.
+
+    The loader's gate picks the store (mRNA arrays or genomic DNA comparisons) by the
+    root's name.
+    """
+    from torchcell.datasets.scerevisiae import gasch2001
+
+    return gasch2001.verify_build(dataset_root, data_root)
+
+
 NATURAL_ISOLATE_DATASETS: dict[str, dict[str, Any]] = {
     "life_cycle_dechiara2022": {
         "root": "data/torchcell/life_cycle_dechiara2022",
@@ -9457,6 +9468,46 @@ NATURAL_ISOLATE_DATASETS: dict[str, dict[str, Any]] = {
             "Dataset S2, 78 putative metabolites by flow-injection high-resolution MS",
         ),
         "verify": _verify_tengolics,
+    },
+    "genomic_dna_ratio_gasch2001": {
+        "root": "data/torchcell/genomic_dna_ratio_gasch2001",
+        # the 3 released genomic DNA comparison columns (mec1 twice, dun1 once), the
+        # same two-channel arrays hybridized with DNA: a
+        # MicroarrayGenomicDnaRatioPhenotype, gated by the same loader re-read.
+        "expected_count": 3,
+        "verify": _verify_gasch2001_ratio,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/gaschGenomicExpressionResponses2001/data/"
+                "DNAcomplete_dataset.cdt (raw mirror; Wayback capture of the Stanford "
+                "Mec1 supplement site)"
+            ),
+            citation_key="gaschGenomicExpressionResponses2001",
+            method="the supplement's complete clustered data set: the released "
+            "log2(Red/Green) per YORF of each genomic DNA comparison column, mutant "
+            "DNA over wild-type DNA, one record per array",
+            page="Mol Biol Cell 12:2987, Materials and Methods",
+        ),
+    },
+    "microarray_ratio_gasch2001": {
+        "root": "data/torchcell/microarray_ratio_gasch2001",
+        # Not an isolate panel: filed here, beside Smith 2008's ratio arrays, because
+        # this family's runner is the loader gate plus the registry count.
+        # 49 of the 52 released array columns are mRNA comparisons, one record each;
+        # the other 3 are the genomic DNA store below.
+        "expected_count": 49,
+        "verify": _verify_gasch2001_ratio,
+        "provenance": Provenance(
+            source_uri=(
+                "$DATA_ROOT/torchcell-raw/gaschGenomicExpressionResponses2001/data/"
+                "DNAcomplete_dataset.cdt (raw mirror; Wayback capture of the Stanford "
+                "Mec1 supplement site)"
+            ),
+            citation_key="gaschGenomicExpressionResponses2001",
+            method="the supplement's complete clustered data set: the released "
+            "log2(Red/Green) per YORF of each mRNA array column, one record per array",
+            page="Mol Biol Cell 12:2987, Materials and Methods",
+        ),
     },
     "microarray_ratio_smith2008": {
         "root": "data/torchcell/microarray_ratio_smith2008",

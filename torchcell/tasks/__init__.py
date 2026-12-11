@@ -17,11 +17,13 @@ and that call warns. The modules:
 
 - :mod:`torchcell.tasks.splits`: the split functions (random, grouped, pair).
 - :mod:`torchcell.tasks.task`: the task and split objects, the test lock, the metrics.
+- :mod:`torchcell.tasks.leaderboard`: the public leaderboard of a task, as a table.
 - :mod:`torchcell.tasks.ecoli`: the four *E. coli* tasks and the helper functions that
   match a dataset's records to genes of its genome.
 """
 
 from torchcell.tasks.ecoli import ECOLI_TASKS, load_task
+from torchcell.tasks.leaderboard import leaderboard, leaderboard_tasks
 from torchcell.tasks.task import (
     BenchmarkTask,
     Split,
@@ -38,6 +40,8 @@ __all__ = [
     "TaskSpec",
     "TestSplitLocked",
     "TestSplitWarning",
+    "leaderboard",
+    "leaderboard_tasks",
     "load_task",
     "regression_metrics",
 ]

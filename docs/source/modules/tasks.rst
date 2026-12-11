@@ -64,3 +64,17 @@ Split functions
    pair_parts
    pair_novelty
    part_sizes
+
+Leaderboard
+-----------
+
+Reading a board needs no account and does not count against the submission quota.
+
+.. currentmodule:: torchcell.tasks.leaderboard
+
+.. autosummary::
+   :nosignatures:
+   :toctree: ../generated
+
+   leaderboard
+   leaderboard_tasks

@@ -2,7 +2,7 @@
   "record_version": 1,
   "slug": "sadhu2016-diploid-mosaic-growth-pair-and-blocks",
   "date": "2026-12-11",
-  "pr": null,
+  "pr": 1635,
   "author_kind": "agent",
   "base_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
   "python_version": "3.13.0",

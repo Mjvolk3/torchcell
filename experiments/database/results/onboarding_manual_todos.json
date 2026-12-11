@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-09",
+  "as_of": "2026-12-10",
   "campaign_file": "campaign_09.json",
   "bacteria_unserved_file": "bacteria_unserved_2026-12-07.json",
   "groups": [
@@ -58,57 +58,86 @@
       "id": "strain-dby7286",
       "kind": "strain_ruling",
       "title": "DBY8725, DBY8768, DBY9434, DBY9518",
-      "ruling": "Name the genome each of DBY8725, DBY8768, DBY9434 and DBY9518 stands for. DBY7286, DBY8724, DBY9435 and DBY9439 to DBY9441 now resolve to S288C from quoted sources (#1603).",
-      "evidence": "Would settle it: Schneider 1996 for DBY8725; a Botstein laboratory strain list for the other three."
+      "ruling": "Rule whether DBY8768, DBY9434 and DBY9518 stand for S288C on their markers alone, and fetch Schneider 1996 for DBY8725. No paper prints a background for any of the four: each number occurs in exactly one full text, the dataset paper itself.",
+      "evidence": "DBY9518 is written \"MATa ura3-52 GAL2 pTS3\" beside DBY9439 \"MATa ura3-52 GAL2 pRS416\", and DBY9439 is \"DBY7286 harboring pRS416\", an S288C strain; DBY8768 and DBY9434 carry the same ura3-52 GAL2 markers. DBY8725 is Futcher strain 31 (cln1 cln2 cdc34-2 GAL-CLN3), not written W303a like its two table neighbors; its markers match the BF305-15d lineage, which is neither S288C nor W303.",
+      "links": [
+        {
+          "label": "Schneider 1996, Science 272:560 (DBY8725)",
+          "url": "https://www.science.org/doi/10.1126/science.272.5261.560"
+        }
+      ]
     },
     {
       "id": "strain-y300",
       "kind": "strain_ruling",
-      "title": "Y300, Y577 to Y581",
-      "ruling": "The reference is found: Y300 is W303 (Bachant 2005, Methods), and Y577, Y578, Y580 and Y581 repeat its markers. W303 has only FASTA-only assemblies (GCA_002163515.1 lifts best), so these names wait on the derived-annotation decision, not on a ruling.",
-      "evidence": "The same marker set (ade2-1 can1-100 his3-11,15 leu2-3,112 trp1-1 ura3-1) is printed with \"(W303)\" in Causton 2001 (paper.md:33 and 35) and as strain \"W303a\" in Spellman 1998 (paper.md:53). Zhou and Elledge 1993, the cited source of Y300, is not mirrored."
+      "title": "Y300, Y577, Y578, Y580, Y581",
+      "ruling": "Settled, no ruling needed: all five are W303. They wait only on the derived-annotation decision, because W303 has FASTA-only assemblies.",
+      "evidence": "\"All strains used in this study are isogenic with the W303-derived Y300 strain\" (Hu 2001, Genes Dev, Methods); \"Y580 as Y300 TRP1::GAP-RNR1\", \"Y581 as Y300 Δmec1::HIS3 TRP1::GAP-RNR1\" (Desany 1998, Table 2); \"Y578 As Y300 dun1Δ::HIS3\" (Schollaert 2004, Table 1); \"Y577 (crt1-Δ1::LEU2 in Y300)\" (Basrai 1999, Methods). Y581 carries a duplicated chromosome IV (Gasch 2001).",
+      "links": []
     },
     {
       "id": "strain-ylc8",
       "kind": "strain_ruling",
       "title": "YLC8",
-      "ruling": "Name the genome YLC8 stands for. No source read states its background; a Widom laboratory strain record would settle it.",
-      "evidence": "NCBI holds no YLC8 assembly. The in vivo samples are BY4741 by their GEO metadata (\"yeast strain: BY4741\"), and the YLC8 marker set matches BY4741, an inference the paper does not state."
+      "ruling": "Rule whether YLC8 stands for BY4741 on its markers. It matters only for the in vitro arm: YLC8 is the source of the purified genomic DNA, and the in vivo samples are BY4741.",
+      "evidence": "YLC8 is printed only as \"MATa ura3Δ leu2Δ his3Δ met15Δ\", the BY4741 marker set, with no parent named in any paper. GEO samples GSM351492 and GSM351493 read \"yeast strain: BY4741\". No assembly exists; reads SRX008314 are YLC8 genomic DNA."
     },
     {
       "id": "strain-d343",
       "kind": "strain_ruling",
       "title": "D343",
-      "ruling": "Name the genome D343 stands for. Samarsky and Fournier 1998 was read and does not state a background; Hughes and Ares 1991 would settle it.",
-      "evidence": "Ref. 12 (Samarsky and Fournier 1998) is not mirrored; NCBI holds no D343 assembly."
+      "ruling": "Fetch Hughes and Ares 1991, which defines the GAL::U3A strains (JH44, JH84) that D343 matches. Samarsky and Fournier 1998 names JH84, not D343, and gives no background.",
+      "evidence": "Puchta's supplement gives D343 a genotype with no allele numbers, mating type or background, and adds his1 and trp1 to the JH84 markers. NCBI holds nothing under D343.",
+      "links": [
+        {
+          "label": "Hughes and Ares 1991, EMBO J 10:4231",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC453175/pdf/emboj00111-0241.pdf"
+        }
+      ]
     },
     {
       "id": "strain-pj694",
       "kind": "strain_ruling",
       "title": "PJ69-4alpha",
-      "ruling": "Name the genome PJ69-4alpha stands for. James 1996 Table 1 was read and does not settle a background; the background of its parent DGY63::171 would.",
-      "evidence": "Ref. 30 (James 1996) is not mirrored; NCBI holds no PJ69-4 assembly."
+      "ruling": "Fetch Uetz 2000 and the BioTechniques paper that describes the mating-type switch. PJ69-4A was built from DGY63::171 (James 1996, source D. Gietz), and no document read gives DGY63 a background, so a request to the Gietz laboratory may be the only route.",
+      "evidence": "James 1996 Table 1 and its construction paragraph were read from the page scans. The Fields laboratory page says the two strains \"are identical except for the mating type\". No assembly or host-genome reads exist.",
+      "links": [
+        {
+          "label": "Uetz 2000, Nature 403:623",
+          "url": "https://www.nature.com/articles/35001009"
+        },
+        {
+          "label": "BioTechniques, doi:10.2144/05386RR03",
+          "url": "https://www.tandfonline.com/doi/pdf/10.2144/05386RR03"
+        }
+      ]
     },
     {
       "id": "strain-yph499",
       "kind": "strain_ruling",
       "title": "YPH499",
-      "ruling": "The reference is found: YPH499 has its own assembly, \"congenic to S288C\" (Drozdova 2016). Its assemblies are FASTA only (GCA_026000965.1 lifts best, 99.6% of lifted ORFs intact), so it waits on the derived-annotation decision. Still to confirm by hand: that the complexome profile used YPH499 (Sikorski and Hieter 1989 would settle it).",
-      "evidence": "si/si1.md:85 lists YPH499 as wild type citing Ref. 43 (Sikorski and Hieter 1989, not mirrored). NCBI holds YPH499 as FASTA only (GCA_026000965.1, GCA_000766375.2)."
+      "ruling": "Fetch Sikorski and Hieter 1989 for the congenicity sentence, and rule whether the complexome is attributed to YPH499: Schulte 2023 says only that its strains \"are derived from S. cerevisiae BY4741 and YPH499\" and names no strain for the profiling itself. YPH499 then waits on the derived-annotation decision.",
+      "evidence": "The YPH499 genotype agrees across Schulte's Supplementary Table 4, ATCC 204679 and NBRP BY21467; Song 2015 lists it as \"S288C-congenic laboratory strain\". Assemblies GCA_026000965.1 and GCA_000766375.2 are FASTA only.",
+      "links": [
+        {
+          "label": "Sikorski and Hieter 1989, Genetics 122:19",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1203683/pdf/ge122119.pdf"
+        }
+      ]
     },
     {
       "id": "strain-sr8",
       "kind": "strain_ruling",
       "title": "SR8",
-      "ruling": "The reference is found: SR8 derives from D452-2 (Kim 2013). D452-2 has no NCBI assembly (0 assemblies, 14 BioSamples not examined), so SR8 stays held out unless a genome is obtained from the authors or assembled from reads.",
-      "evidence": "Kim 2013, the cited source, is not mirrored (the mirrored kimGenomewideAnalysisRedox2013 is an E. coli paper); NCBI holds no SR8 assembly."
+      "ruling": "Ask the Jin laboratory for the SR8 genome or its reads; SR8 has no public sequence. Kim 2013 says the SR7 reads were \"deposited in the SRA\" and gives no accession.",
+      "evidence": "Closest public sequence: the parent D452-2 (DRR879025, Illumina and PacBio reads, no assembly) and the derivative SR8LDH (SRR13385772)."
     },
     {
       "id": "strain-byrm",
       "kind": "strain_ruling",
       "title": "YLK2442, the RM parent (Sadhu 2016)",
-      "ruling": "Name the genome YLK2442 stands for. The BY parent is settled: BY4742, stock YLK3218 (#1603).",
-      "evidence": "Sadhu 2016 calls RM only \"a vineyard strain (RM)\" (paper.md line 15) and lists YLK2442 as \"RM parent | Amy Caudy\" (si/si1.md line 241). Would settle it: a Kruglyak or Caudy laboratory strain record."
+      "ruling": "Rule whether YLK2442 stands for RM11-1a, which has an annotated assembly (GCA_000149365.1), or fetch Lutz 2019 Table S8 for the printed genotype. With either, the pipeline deposits the genome and the row runs.",
+      "evidence": "Sadhu 2016 calls RM only \"a vineyard strain (RM)\" (paper.md line 15) and lists YLK2442 as \"RM parent | Amy Caudy\" (si/si1.md line 241). The RM of the Kruglyak crosses is RM11-1a; the YLK2442 genotype is so far inferred from a Methods sentence of Lutz 2019."
     },
     {
       "id": "genome-fasta-only",
@@ -121,8 +150,8 @@
       "id": "genome-none",
       "kind": "genome",
       "title": "No public assembly found",
-      "ruling": "No deposit is possible from a public source; these strains stay held out unless a genome is obtained from the authors or assembled from reads. The host-stage sweep of 2026-12-09 adds 4CAR1 (Eder 2020) and confirms YS2; Strope 2015 still has seven strains never looked up.",
-      "evidence": "Neither the Peter 2018 panel nor NCBI Datasets (all S. cerevisiae assemblies, queried 2026-12-07) holds these names."
+      "ruling": "No assembly exists, but reads do for nearly all of these isolates: rule whether a genome assembled from public reads is admitted. 273614X is a misprint of 273614N, which has a FASTA-only assembly (GCA_022695675.1).",
+      "evidence": "Illumina reads sit in PRJNA320792 (the SGRP-type isolates), PRJNA261496 (the Sardi panel) and PRJNA287022 (DCM16, DCM6). Sardi's Yllc17_E5 is deposited as YIIc17_E5, and NCY3455 as 322134S. T73 has FASTA-only assemblies (GCA_000209305.1). Peter 2018 was not queried by alias for YS2, YS4, DBVPG1853, DBVPG6040 and CLIB157."
     },
     {
       "id": "dec-sga",
@@ -385,7 +414,7 @@
       "kind": "genome",
       "title": "E. coli ATCC 21277, no public assembly",
       "ruling": "No deposit is possible from a public source. Rule whether the MG1655 arm of the dataset loads on its own with the ATCC 21277 arm held out and counted, or whether the whole row waits for a genome.",
-      "evidence": "NCBI assembly and biosample searches for \"ATCC 21277\" both return zero records (E-utilities esearch, queried 2026-12-08). The paper states only \"All strains are derived from Escherichia coli K-12\" and never names the strain's parent, so it is not read as MG1655. Methods 2.2.2: \"Chromosomal deletions were made in strains MG1655 and ATCC 21277\".",
+      "evidence": "NCBI assembly and biosample searches for \"ATCC 21277\" both return zero records (E-utilities esearch, queried 2026-12-08). The paper states only \"All strains are derived from Escherichia coli K-12\" and never names the strain's parent, so it is not read as MG1655. Methods 2.2.2: \"Chromosomal deletions were made in strains MG1655 and ATCC 21277\". The strain comes from US patent 3,580,810 (Ajinomoto, 1968), derived from E. coli PB-8; it has no reads either.",
       "links": [
         {
           "label": "ATCC 21277",
@@ -420,12 +449,12 @@
       "issue": 1444,
       "kind": "download",
       "group": null,
-      "what": "Supplemental Tables 1 and 2 (per-variant scores)",
+      "what": "Supplementary_Table_1.xlsx and Supplementary_Table_2.xlsx (per-variant scores), through an institutional login to RNA, or by request to the Fields laboratory",
       "url": "http://rnajournal.cshlp.org/content/suppl/2013/09/09/rna.040709.113.DC1",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/melamedDeepMutationalScanning2013/si/",
       "strain": null,
       "evidence": null,
-      "note": "Tried by hand on 2026-12-08: the publisher answers \"You are not authorized to access this page.\" An institutional login or a request to the authors is the remaining route."
+      "note": "The files sit under the same publisher folder and were never archived; the browser attempt of 2026-12-08 was refused. No raw-read accession exists. The only scriptable copy is MaveDB urn:mavedb:00000010-a-1, 40,852 variants (1,244 singles, 39,608 doubles) of the 110,745 released; loading that subset is a decision the owner can take in place of the download."
     },
     {
       "slug": "cubillos2013",
@@ -436,12 +465,12 @@
       "issue": 1514,
       "kind": "download",
       "group": null,
-      "what": "The segregant genotypes only. Separately, the mirror copy si/si1.pdf is cut off at exactly 1 MiB and needs downloading again.",
+      "what": "Two things. (1) The key that joins Table S2's F12 segregant numbers (201 to 396) to the sequencing ids (6178_5#N, 6178_8#N): ask Liti, Parts or Cubillos. (2) The combined supplement PDF 155515SI, because the mirror copy si/si1.pdf is cut off at exactly 1 MiB.",
       "url": "http://www.genetics.org/lookup/suppl/doi:10.1534/genetics.113.155515/-/DC1",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/cubillosHighResolutionMappingComplex2013/si/",
       "strain": null,
       "evidence": null,
-      "note": "Table S2 is in the mirror as si/si20.xlsx (203 rows by 28 columns, sha256 a3bd8404...). Still missing: the segregant genotypes, which were not in that download and are not among the 19 Internet Archive files. Article page: https://doi.org/10.1534/genetics.113.155515"
+      "note": "The genotypes themselves need nothing by hand: called genotypes for 177 segregants are at ftp.sanger.ac.uk/pub/teams/153/AIL-yeast/AIL-yeast-281012.tar.gz and the reads are ENA ERP000547, both scriptable. A lane-and-tag offset does not join them to Table S2 (11 ids and 18 labels left over). Table S1 (tables1.pdf) is the selected-regions table, already held as si/si13.pdf."
     },
     {
       "slug": "skelly2013",
@@ -452,60 +481,60 @@
       "issue": 1321,
       "kind": "download",
       "group": null,
-      "what": "Supplemental Tables 1 to 8 (Table 1 names the 22 strains) and the Supplemental Note",
-      "url": "https://doi.org/10.1101/gr.155762.113",
+      "what": "The processed per-strain tables (protein, metabolite, morphology, RNA levels), by request to the Yeast Resource Center (Riffle, Davis), the MacCoss laboratory or Akey. The supplement itself is done: both files were deposited on 2026-12-10.",
+      "url": "http://www.yeastrc.org/g2p/",
       "target_dir": "/scratch/projects/torchcell-scratch/torchcell-raw/skellyIntegrativePhenomicsReveals2013/",
       "strain": null,
       "evidence": null,
-      "note": "Tried by hand on 2026-12-08: the supplement URL is dead. A request to the authors or to the journal is the remaining route."
+      "note": "The paper releases its data only through http://www.yeastrc.org/g2p/, which now answers 404; its data folders were never archived apart from four metabolomics raw files. No PRIDE deposit was found. SRA SRP018005 holds the reads (22 genome, 23 RNA-seq runs), which are raw reads only."
     },
     {
       "slug": "taniguchi2010",
       "organism": "ecoli",
       "row_name": "Taniguchi 2010",
       "doi": "10.1126/science.1188308",
-      "citation_key": null,
-      "issue": null,
-      "kind": "file_paper",
+      "citation_key": "taniguchiQuantifyingColiProteome2010",
+      "issue": 1622,
+      "kind": "download",
       "group": null,
-      "what": "The primary paper with its PDF, publisher version first",
-      "url": "https://doi.org/10.1126/science.1188308",
-      "target_dir": null,
+      "what": "The SOM PDF and Tables S1, S2, S3, S5 and S6 (xls), about 1,018 strain records",
+      "url": "https://www.science.org/doi/suppl/10.1126/science.1188308",
+      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/taniguchiQuantifyingColiProteome2010/si/",
       "strain": null,
       "evidence": null,
-      "note": "In the personal library only (item 3KUTYTQ3); the pipeline reads the group library."
+      "note": "The paper is filed and the row ran on 2026-12-10; the publisher answers scripts with HTTP 403."
     },
     {
       "slug": "opgenorth2019",
       "organism": "ecoli",
       "row_name": "Opgenorth 2019",
       "doi": "10.1021/acssynbio.9b00020",
-      "citation_key": null,
-      "issue": null,
-      "kind": "file_paper",
+      "citation_key": "opgenorthLessonsTwoDesign2019a",
+      "issue": 1620,
+      "kind": "download",
       "group": null,
-      "what": "The primary paper with its PDF, publisher version first",
-      "url": "https://doi.org/10.1021/acssynbio.9b00020",
-      "target_dir": null,
+      "what": "The Supporting Information files (about 240 strain records)",
+      "url": "https://pubs.acs.org/doi/suppl/10.1021/acssynbio.9b00020",
+      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/opgenorthLessonsTwoDesign2019a/si/",
       "strain": null,
       "evidence": null,
-      "note": "In the personal library only (item XGYLJ35B); the pipeline reads the group library."
+      "note": "The paper is filed and the row ran on 2026-12-10; the publisher answers scripts with HTTP 403."
     },
     {
       "slug": "jervis2019",
       "organism": "ecoli",
       "row_name": "Jervis 2019",
       "doi": "10.1021/acssynbio.8b00398",
-      "citation_key": null,
-      "issue": null,
-      "kind": "file_paper",
+      "citation_key": "jervisMachineLearningDesigned2019a",
+      "issue": 1623,
+      "kind": "download",
       "group": null,
-      "what": "The primary paper with its PDF, publisher version first",
-      "url": "https://doi.org/10.1021/acssynbio.8b00398",
-      "target_dir": null,
+      "what": "The Supporting Information files",
+      "url": "https://pubs.acs.org/doi/suppl/10.1021/acssynbio.8b00398",
+      "target_dir": "/scratch/projects/torchcell-scratch/torchcell-library/jervisMachineLearningDesigned2019a/si/",
       "strain": null,
       "evidence": null,
-      "note": "In the personal library only (item TG4D2BQL); the pipeline reads the group library."
+      "note": "The paper is filed and the row ran on 2026-12-10; the publisher answers scripts with HTTP 403."
     },
     {
       "slug": "fong2005",
@@ -521,7 +550,7 @@
       "target_dir": null,
       "strain": null,
       "evidence": null,
-      "note": "In neither library (searched by DOI on 2026-12-09)."
+      "note": "The group library holds two items for it (CYYEIVGH, P2NLZ2EK) and neither carries a PDF. Attach the PDF to one; the other is then removed as a duplicate by the pipeline."
     },
     {
       "slug": "gasch2000",
@@ -695,7 +724,7 @@
       "what": "",
       "url": null,
       "target_dir": null,
-      "strain": "YPS606 (GCA_022695695.1); the other 21 strains are named only in Supplemental Table 1",
+      "strain": "YPS606 (GCA_022695695.1); Supplementary Table 1, deposited 2026-12-10, names all 25 strains, and the host check is rerun on it",
       "evidence": null,
       "note": null
     },
@@ -1754,7 +1783,7 @@
       "doi": "10.1016/j.mec.2023.e00225",
       "citation_key": "hankeEngineeringIncreasedLThreonine2023a",
       "issue": 1592,
-      "note": "The paper is held once, as the owner's item 5BE43M35 in the group database collection, citation key hankeEngineeringIncreasedLThreonine2023a, whose mirror tree carries the manifest and the supplements. Both items' PDFs were measured to be the Elsevier version of record, 15 pages with the ScienceDirect CrossMark, differing only in their ModDate stamp, so the pipeline's earlier copy was never a PubMed Central one. The redundant mirror tree was retired to the graveyard on 2026-12-08. The duplicate item PV2VKRNG was deleted on 2026-12-08 through the guarded script (#1595), so one item holds the paper."
+      "note": null
     },
     {
       "group": null,

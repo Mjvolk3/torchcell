@@ -5,20 +5,19 @@
 %% experiments/database/scripts/onboarding_manual_todos.py; prose hand-authored
 
 \noindent
-The onboarding pipeline takes a candidate dataset from its paper to a built, verified
-store and a pull request, for \org{Saccharomyces cerevisiae}, \org{Escherichia coli}
-and \org{Pseudomonas putida}. It has started \omtNStarted{} datasets, and
-\omtNManual{} datasets, counting the bacterial rows it has not started, wait on an
-action only a person can take. Each such action is listed once per dataset, grouped by
-kind: files to download in a browser (Sec.~\ref{sec:download}), papers to file in
-Zotero (Sec.~\ref{sec:zotero}), strain rulings (Sec.~\ref{sec:strain}), genomes to
-deposit (Sec.~\ref{sec:genome}) and decisions (Sec.~\ref{sec:decision}). Anything the
-pipeline can still do by itself is left out of those lists; the datasets it is working
-on are named in Sec.~\ref{sec:progress}, and the datasets with nothing left for anyone
-to do are in Appendix~\ref{sec:nothing} with the reason. What the next database rebuild
-needs is in Sec.~\ref{sec:rebuild}, and what left this list since the previous version
-is in Sec.~\ref{sec:done}. Table~\ref{tab:counts} counts
-them as of \omtAsOf{}, and Table~\ref{tab:vocab} defines the terms the tables use.
+This list holds only what is still to be done by a person before the remaining
+\org{Saccharomyces cerevisiae}, \org{Escherichia coli} and \org{Pseudomonas putida}
+datasets can be onboarded, as of \omtAsOf{}. \omtNManual{} datasets wait on such an
+action. Each action is listed once per dataset, grouped by kind: files to download or
+request (Sec.~\ref{sec:download}), one paper to attach in Zotero
+(Sec.~\ref{sec:zotero}), strain rulings and the papers that would settle them
+(Sec.~\ref{sec:strain}), genomes (Sec.~\ref{sec:genome}), decisions
+(Sec.~\ref{sec:decision}) and what the database rebuild needs
+(Sec.~\ref{sec:rebuild}). Work the pipeline carries by itself, finished items and
+datasets nothing can be done for are left out. Drop any downloaded file in
+\file{/tmp/screenshots/2026-11-10-blockers/}; it is placed, hashed and recorded from
+there. Table~\ref{tab:counts} counts the actions, and Table~\ref{tab:vocab} defines
+the terms the tables use.
 
 \input{tables/t1-counts}
 

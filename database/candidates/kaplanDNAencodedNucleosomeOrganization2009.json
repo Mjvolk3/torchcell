@@ -22,7 +22,7 @@
     {
       "gate": "G3",
       "outcome": "pass",
-      "reason": "41 file(s) in library, 0 worksheet row(s) counted; all intact",
+      "reason": "41 file(s) in library+raw, 0 worksheet row(s) counted; all intact",
       "evidence": [],
       "issue": null,
       "blocked_kind": null
@@ -74,7 +74,8 @@
   "g3": {
     "citation_key": "kaplanDNAencodedNucleosomeOrganization2009",
     "trees_read": [
-      "library"
+      "library",
+      "raw"
     ],
     "files": [
       {
@@ -625,9 +626,9 @@
     "phenotype_class": "MnaseNucleosomeOccupancyPhenotype",
     "class_exists": false,
     "unresolved_compounds": [],
-    "proposed_class": "MnaseNucleosomeOccupancyPhenotype"
+    "proposed_class": null
   },
   "derived_from_compendium": null,
   "decided_at": "2026-12-11",
-  "torchcell_commit": "6d495545e9f966d40cb31bfc17db457dca09018b"
+  "torchcell_commit": "52d7e4fe44e83a901d9c108bacab6fb495e6a3e4"
 }

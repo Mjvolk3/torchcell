@@ -1,0 +1,18 @@
+%% notes-tex/database/onboarding-manual-todos/sections/5-decisions.tex
+%% [[experiments.database.scripts.onboarding_manual_todos]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/onboarding-manual-todos/sections/5-decisions.tex
+%% SOURCE: numbers and tables from
+%% experiments/database/scripts/onboarding_manual_todos.py; prose hand-authored
+
+\section{Decisions\secstatus{todo}}\label{sec:decision}
+
+\omtNDecisions{} schema or policy questions only the owner can settle are in
+Table~\ref{tab:decisions}, numbered D1 onward. The rulings of 2026-12-07 on the schema
+audit's clusters (fusion-protein fluorescence, protein-fragment complementation,
+single-cell expression, ribosome profiling and RNA-seq units, coordinate call sets,
+mRNA turnover and the DAmP class) are being applied by the running campaign and are not
+repeated. Additive schema changes (a new leaf, an optional field, a typed gap or an
+enum member) are the pipeline's to make under the current rules, so a dataset that
+needs only one of those is not listed here.
+
+\input{tables/t6-decisions}

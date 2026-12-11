@@ -1,0 +1,26 @@
+%% notes-tex/database/onboarding-manual-todos/sections/7-rebuild.tex
+%% [[experiments.database.scripts.onboarding_manual_todos]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/onboarding-manual-todos/sections/7-rebuild.tex
+%% SOURCE: prose hand-authored from measurements of 2026-12-08 and 2026-12-09
+%% (df, build_dataset_lmdb --list-stale, build_manifest, du); no generating script yet
+
+\section{Before the next database rebuild\secstatus{todo}}\label{sec:rebuild}
+
+No rebuild has run since slurm job 5745 on 2026-10-17. Measured on 2026-12-10, three
+things stand before one, in this order.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Sign or return the seven schema records} (D1 of
+Sec.~\ref{sec:decision}). Their pull requests add schema members, and a landing after
+the sweep makes the swept stores stale again, so they land first or wait for the
+rebuild after this one.
+\item \textbf{Free 113 GB on \file{/db}.} The volume has 1,387 GB free and the
+rebuild script requires 1,500 GB. Removing
+\texttt{data.superseded.2026-10-06\_04-41-16} (135 GB, two generations old) leaves
+1,522 GB and keeps the current rollback copy. It belongs to the build user, so an
+agent cannot remove it.
+\item \textbf{Say go on the sweep.} 285 dev stores read stale. Once the landings of
+step 1 are in and landings are frozen, the sweep and then the rebuild are started
+without further input. The sweep sets aside at most 482 GB on \file{/scratch}, which
+has 957 GB free.
+\end{enumerate}

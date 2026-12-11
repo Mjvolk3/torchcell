@@ -89,3 +89,6 @@
 !host_stage_free_pass_2026-12-09_yeast.json
 !host_stage_free_pass_2026-12-09_ecoli.json
 !host_stage_confirm_2026-12-09.json
+# The curated manual to-do list of dataset onboarding (2026-12-07): hand-edited input,
+# not generated, read by experiments/database/scripts/onboarding_manual_todos.py.
+!onboarding_manual_todos.json

@@ -1,0 +1,57 @@
+%% notes-tex/database/onboarding-manual-todos/sections/0-overview.tex
+%% [[experiments.database.scripts.onboarding_manual_todos]]
+%% https://github.com/Mjvolk3/torchcell/tree/main/notes-tex/database/onboarding-manual-todos/sections/0-overview.tex
+%% SOURCE: numbers and tables from
+%% experiments/database/scripts/onboarding_manual_todos.py; prose hand-authored
+
+\noindent
+This list holds only what is still to be done by a person before the remaining
+\org{Saccharomyces cerevisiae}, \org{Escherichia coli} and \org{Pseudomonas putida}
+datasets can be onboarded, as of \omtAsOf{}. \omtNManual{} datasets wait on such an
+action. Each action is listed once per dataset, grouped by kind: files to download or
+request (Sec.~\ref{sec:download}), one paper to attach in Zotero
+(Sec.~\ref{sec:zotero}), strain rulings and the papers that would settle them
+(Sec.~\ref{sec:strain}), genomes (Sec.~\ref{sec:genome}), decisions
+(Sec.~\ref{sec:decision}) and what the database rebuild needs
+(Sec.~\ref{sec:rebuild}). Work the pipeline carries by itself, finished items and
+datasets nothing can be done for are left out. Drop any downloaded file in
+\file{/tmp/screenshots/2026-11-10-blockers/}; it is placed, hashed and recorded from
+there. Table~\ref{tab:counts} counts the actions, and Table~\ref{tab:vocab} defines
+the terms the tables use.
+
+\input{tables/t1-counts}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Controlled vocabulary}, in alphabetical order.}
+\label{tab:vocab}
+\begin{tabular}{@{}L{30mm} L{146mm}@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning} \\
+\midrule
+campaign & One run of the pipeline over a fixed list of datasets. The list of the
+running campaign is \texttt{\omtCampaign} under
+\file{/scratch/projects/torchcell-scratch/torchcell-onboarding/}. \\
+\addlinespace[2pt]
+genomes tier & The deposited assembly sets (FASTA with GFF) a host strain must resolve
+to before its records can be stored; a strain without one stops the host check. \\
+\addlinespace[2pt]
+host check & The pipeline step that resolves every host strain a paper names to a
+genome in the genomes tier, or to an existing host token such as S288C. \\
+\addlinespace[2pt]
+library mirror & \file{/scratch/projects/torchcell-scratch/torchcell-library/<key>/}:
+the paper PDF, its OCR text and the supplements, one folder per citation key. \\
+\addlinespace[2pt]
+raw mirror & \file{/scratch/projects/torchcell-scratch/torchcell-raw/<key>/}: the data
+files a loader reads, each with its retrieval record and sha256. \\
+\addlinespace[2pt]
+strain ruling & The owner's statement that a strain a paper names without a background
+stands for a given genome, such as ``FY stands for S288C R64''. \\
+\addlinespace[2pt]
+tracking issue & The GitHub issue titled \emph{Onboarding: <row name>} that follows one
+yeast dataset; the bacterial rows do not have one yet. \\
+\bottomrule
+\end{tabular}
+\end{table}

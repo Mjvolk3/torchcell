@@ -105,6 +105,9 @@ LANE_ROOTS: dict[str, tuple[str, ...]] = {
         # phenotypes. A called nucleosome center (#1469) derives from the locus.
         "ReleasedLocus",
         "ReleasedGenomeBuild",
+        # One chromosome's mapped MNase fragments, column by column (#1630): the
+        # payload of a mapped-fragment phenotype, so it sits on the phenotype lane.
+        "MappedFragmentBlock",
         # The evidence behind a gene-essentiality call (#924): it qualifies what the
         # phenotype's boolean means, so it is drawn beside the phenotypes.
         "GeneEssentialityEvidence",

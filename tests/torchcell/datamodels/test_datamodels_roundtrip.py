@@ -158,6 +158,52 @@ _CONSTRUCT_CALL_EXAMPLE: dict[str, Any] = {
 
 
 EXAMPLES: dict[str, dict[str, Any]] = {
+    # Kaplan 2009 (#1630): a run carries one value per position and each
+    # phenotype's file pointer is set exactly when its
+    # payload is; the generic builder can state none of these.
+    "torchcell.datamodels.schema.OccupancyRun": {
+        "chromosome": "1",
+        "start": 2904,
+        "end": 2905,
+        "values": [0.504, 0.482],
+    },
+    "torchcell.datamodels.schema.MnaseNucleosomeOccupancyPhenotype": {
+        "genome_build": {
+            "name": "May 2006 build",
+            "coordinate_convention": "one_based_closed",
+        },
+        "chromatin_preparations": ["native"],
+        "occupancy": [
+            {"chromosome": "1", "start": 2904, "end": 2905, "values": [0.504, 0.482]}
+        ],
+        "track_ref": {
+            "tier": "raw",
+            "key": "kaplanDNAencodedNucleosomeOrganization2009",
+            "path": "geo/GSM351492_YPD_normalized.tab.gz",
+            "sha256": "a" * 64,
+        },
+    },
+    "torchcell.datamodels.schema.MnaseMappedFragmentPhenotype": {
+        "genome_build": {
+            "name": "May 2006 build",
+            "coordinate_convention": "one_based_closed",
+        },
+        "chromatin_preparation": "native",
+        "fragments": [
+            {
+                "chromosome": "1",
+                "starts": [2925, 3084],
+                "ends": [3071, 2938],
+                "amounts": [1, 1],
+            }
+        ],
+        "fragment_ref": {
+            "tier": "raw",
+            "key": "kaplanDNAencodedNucleosomeOrganization2009",
+            "path": "geo/GSM351492_YPD_NOCL_R1.tab.gz",
+            "sha256": "a" * 64,
+        },
+    },
     # call_ref is set exactly when nucleosomes is, and the generic builder leaves the
     # optional call_ref out.
     "torchcell.datamodels.schema.NucleosomePositionPhenotype": {

@@ -1,0 +1,2705 @@
+{
+  "record_version": 1,
+  "branch": "feat/scerevisiae-gasch2001",
+  "schema_change_records": [
+    "2026-12-11-microarray-genomic-dna-ratio-phenotype.json"
+  ],
+  "base_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
+  "main_commit": "d78d6b5a17e956b97cddec323a4a0dd1fe0fba0b",
+  "review_model": "claude-fable-5-2",
+  "review_sessions": [
+    "46eee3bf-8849-4e90-8c36-331fdddb4281"
+  ],
+  "written_at": "2026-12-11T12:03:10+00:00",
+  "served_release": "2026.10.17-4295f7ca",
+  "rebuild_scope": "full_kg_rebuild",
+  "served_datasets": [
+    "CellYieldDeChiara2022Dataset",
+    "DoublingTimeDeChiara2022Dataset",
+    "EnvChemgenHoepfner2014Dataset",
+    "EnvChemgenPiotrowski2017Dataset",
+    "FitnessContrastBorchert2023Dataset",
+    "FluxIshii2007Dataset",
+    "FluxLi2021Dataset",
+    "InhibitorBioscreenVolk2021Dataset",
+    "IsoprenolTiterDeSiqueira2025Dataset",
+    "LifeCycleDeChiara2022Dataset",
+    "MetabolomeIshii2007Dataset",
+    "MetabolomeSchastnaya2021Dataset",
+    "ProteinFoldChangeCaglar2017Dataset",
+    "ProteinSynthesisRateLi2014Dataset",
+    "ProteinTurnoverGupta2024Dataset",
+    "ProteomeCaglar2017Dataset",
+    "ProteomeDeSiqueira2025Dataset",
+    "ProteomeIshii2007Dataset",
+    "ProteomeLog10PercentDeSiqueira2025Dataset",
+    "ProteomePercentDeSiqueira2025Dataset",
+    "PutidaPrecise321Lim2022Dataset",
+    "RnaseqCaglar2017Dataset"
+  ],
+  "other_changes": [
+    "binding PhenotypeType changed; gains MicroarrayGenomicDnaRatioPhenotype",
+    "binding ExperimentType changed; gains MicroarrayGenomicDnaRatioExperiment",
+    "binding ExperimentReferenceType changed; gains MicroarrayGenomicDnaRatioExperimentReference",
+    "binding EXPERIMENT_TYPE_MAP changed; gains MicroarrayGenomicDnaRatioExperiment, microarray_genomic_dna_ratio",
+    "binding EXPERIMENT_REFERENCE_TYPE_MAP changed; gains MicroarrayGenomicDnaRatioExperimentReference, microarray_genomic_dna_ratio"
+  ],
+  "symbols": [
+    {
+      "symbol": "MicroarrayGenomicDnaRatioPhenotype",
+      "kind": "class",
+      "definition_sha256": "a25ea22882b651ba6e0df73653077aceb7c05b937c83eaf02491480daff9a80c",
+      "present": true,
+      "family": [
+        "Phenotype"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "MicroarrayExpressionRatioPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.5206,
+            "fields": 0.7825,
+            "names": 0.3852,
+            "bases": 0.5,
+            "doc": 0.3015
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dna_log2_ratio'",
+              "neighbor": "str = 'expression_log2_ratio'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|only_new|dna_log2_ratio",
+              "category": "only_new",
+              "name": "dna_log2_ratio",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of the per-element log2(sample DNA/reference DNA) as released; an element the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|same|reference_basis",
+              "category": "same",
+              "name": "reference_basis",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|same|array_platform",
+              "category": "same",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|same|n_replicates",
+              "category": "same",
+              "name": "n_replicates",
+              "new": "dict[str, int] | None = None",
+              "neighbor": "dict[str, int] | None = None",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|only_neighbor|expression_log2_ratio",
+              "category": "only_neighbor",
+              "name": "expression_log2_ratio",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of the per-gene log2(sample/reference) as released; a gene the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "TwoChannelMicroarrayExpressionPhenotype, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleChannelMicroarrayExpressionPhenotype",
+          "origin": "#1610",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3356,
+            "fields": 0.3254,
+            "names": 0.1369,
+            "bases": 1.0,
+            "doc": 0.1499
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dna_log2_ratio'",
+              "neighbor": "str = 'expression_intensity'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|only_new|dna_log2_ratio",
+              "category": "only_new",
+              "name": "dna_log2_ratio",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of the per-element log2(sample DNA/reference DNA) as released; an element the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|only_new|reference_basis",
+              "category": "only_new",
+              "name": "reference_basis",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the reference-channel DNA is, in the source's own terms"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|same|array_platform",
+              "category": "same",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|only_new|n_replicates",
+              "category": "only_new",
+              "name": "n_replicates",
+              "new": "dict[str, int] | None = None",
+              "neighbor": "",
+              "note": "SortedDict of the measurements behind each element's ratio, keyed exactly like dna_log2_ratio; None only with a typed gap"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|only_neighbor|expression_intensity",
+              "category": "only_neighbor",
+              "name": "expression_intensity",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of gene name as released -> the array's signal for that gene on a linear scale, in the release's own arbitrary fluorescence un..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|only_neighbor|detection_call",
+              "category": "only_neighbor",
+              "name": "detection_call",
+              "new": "",
+              "neighbor": "dict[str, MicroarrayDetectionCall] | None",
+              "note": "SortedDict of the array software's per-gene detection call, keyed exactly like expression_intensity; None only with a typed gap"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|only_neighbor|intensity_floor",
+              "category": "only_neighbor",
+              "name": "intensity_floor",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "the value the release clips its signals up to, in the units of expression_intensity; a stored value equal to it is a signal at or below t..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE array this record is: the source's own label of the array (the release's column label) where it prints one, so two arrays of on..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "neighbor": "convert_and_validate_intensity, convert_detection_call, validate_named, validate_calls_and_floor",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScorePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3205,
+            "fields": 0.4598,
+            "names": 0.1689,
+            "bases": 0.5,
+            "doc": 0.1695
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dna_log2_ratio'",
+              "neighbor": "str = 'expression_score'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'expression_score_p_value'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|only_new|dna_log2_ratio",
+              "category": "only_new",
+              "name": "dna_log2_ratio",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of the per-element log2(sample DNA/reference DNA) as released; an element the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|same|reference_basis",
+              "category": "same",
+              "name": "reference_basis",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|same|array_platform",
+              "category": "same",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|different|n_replicates",
+              "category": "different",
+              "name": "n_replicates",
+              "new": "dict[str, int] | None = None",
+              "neighbor": "int",
+              "note": "independent cultures profiled for this strain (a strain-level count; the release does not resolve it per gene)"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|expression_score",
+              "category": "only_neighbor",
+              "name": "expression_score",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of the per-gene error-model score of the sample against the reference, as released (signed: positive = higher in the sample); ..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|expression_score_p_value",
+              "category": "only_neighbor",
+              "name": "expression_score_p_value",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "SortedDict of the released per-gene p-value of the score, a probability in [0, 1], keyed exactly like expression_score; None on a reference"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|harvest_optical_density",
+              "category": "only_neighbor",
+              "name": "harvest_optical_density",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "culture optical density at harvest as released (averaged over the replicate cultures when the source says so); None when not released"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "TwoChannelMicroarrayExpressionPhenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "neighbor": "convert_and_validate_score, convert_and_validate_p_value, validate_named, validate_n_replicates, validate_harvest_optical_density, validate_p_value_keys",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "PseudobulkExpressionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2943,
+            "fields": 0.3594,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0739
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dna_log2_ratio'",
+              "neighbor": "str = 'expression_log2_ratio'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'dispersion'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|only_new|dna_log2_ratio",
+              "category": "only_new",
+              "name": "dna_log2_ratio",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of the per-element log2(sample DNA/reference DNA) as released; an element the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str = 'pseudobulk_scrnaseq_log2fc'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|only_new|reference_basis",
+              "category": "only_new",
+              "name": "reference_basis",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the reference-channel DNA is, in the source's own terms"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the ratio was measured on, as the source names it"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|only_new|n_replicates",
+              "category": "only_new",
+              "name": "n_replicates",
+              "new": "dict[str, int] | None = None",
+              "neighbor": "",
+              "note": "SortedDict of the measurements behind each element's ratio, keyed exactly like dna_log2_ratio; None only with a typed gap"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|only_neighbor|expression_log2_ratio",
+              "category": "only_neighbor",
+              "name": "expression_log2_ratio",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene pseudobulk log2 fold-change vs the WT profiled in the SAME condition (log2(genotype/WT); positive = up-, negative ..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|only_neighbor|dispersion",
+              "category": "only_neighbor",
+              "name": "dispersion",
+              "new": "",
+              "neighbor": "float | None = None",
+              "note": "per-genotype transcriptional heterogeneity: the standard deviation of the scaled (WT-z-scored) SVD leverage score across the genotype's c..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|only_neighbor|n_cells",
+              "category": "only_neighbor",
+              "name": "n_cells",
+              "new": "",
+              "neighbor": "int | None = None",
+              "note": "number of assigned single cells the pseudobulk logFC was estimated from (source column ``cell_number``); a per-genotype confidence weight..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|PseudobulkExpressionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "neighbor": "convert_and_validate_log2_ratio, validate_dispersion, validate_n_cells",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqLogExpressionPhenotype",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2877,
+            "fields": 0.3413,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0732
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dna_log2_ratio'",
+              "neighbor": "str = 'expression_log2'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|dna_log2_ratio",
+              "category": "only_new",
+              "name": "dna_log2_ratio",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of the per-element log2(sample DNA/reference DNA) as released; an element the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|reference_basis",
+              "category": "only_new",
+              "name": "reference_basis",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the reference-channel DNA is, in the source's own terms"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the ratio was measured on, as the source names it"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|only_new|n_replicates",
+              "category": "only_new",
+              "name": "n_replicates",
+              "new": "dict[str, int] | None = None",
+              "neighbor": "",
+              "note": "SortedDict of the measurements behind each element's ratio, keyed exactly like dna_log2_ratio; None only with a typed gap"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|expression_log2",
+              "category": "only_neighbor",
+              "name": "expression_log2",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene id as released -> normalized log2 expression in this sample"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE sample (culture) this record is, the release's own label; None on an aggregate such as a phenotype_reference"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1303|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "neighbor": "_check_expression",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "RNASeqLogExpressionPhenotype",
+          "origin": "#1611",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2877,
+            "fields": 0.3413,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0732
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dna_log2_ratio'",
+              "neighbor": "str = 'expression_log2'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|only_new|dna_log2_ratio",
+              "category": "only_new",
+              "name": "dna_log2_ratio",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of the per-element log2(sample DNA/reference DNA) as released; an element the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|only_new|reference_basis",
+              "category": "only_new",
+              "name": "reference_basis",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the reference-channel DNA is, in the source's own terms"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the ratio was measured on, as the source names it"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|only_new|n_replicates",
+              "category": "only_new",
+              "name": "n_replicates",
+              "new": "dict[str, int] | None = None",
+              "neighbor": "",
+              "note": "SortedDict of the measurements behind each element's ratio, keyed exactly like dna_log2_ratio; None only with a typed gap"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|only_neighbor|expression_log2",
+              "category": "only_neighbor",
+              "name": "expression_log2",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "gene id as released -> normalized log2 expression in this sample"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE sample (culture) this record is, the release's own label; None on an aggregate such as a phenotype_reference"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|RNASeqLogExpressionPhenotype@#1611|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "neighbor": "_check_expression",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinAbundancePhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2804,
+            "fields": 0.3155,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0798
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dna_log2_ratio'",
+              "neighbor": "str = 'protein_abundance'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = 'protein_abundance_se'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|only_new|dna_log2_ratio",
+              "category": "only_new",
+              "name": "dna_log2_ratio",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of the per-element log2(sample DNA/reference DNA) as released; an element the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|only_new|reference_basis",
+              "category": "only_new",
+              "name": "reference_basis",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the reference-channel DNA is, in the source's own terms"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the ratio was measured on, as the source names it"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|different|n_replicates",
+              "category": "different",
+              "name": "n_replicates",
+              "new": "dict[str, int] | None = None",
+              "neighbor": "dict[str, int]",
+              "note": "protein ORF -> number of independent samples/replicates"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance",
+              "category": "only_neighbor",
+              "name": "protein_abundance",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "protein systematic ORF -> abundance (batch-corrected label-free signal)"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|only_neighbor|protein_abundance_se",
+              "category": "only_neighbor",
+              "name": "protein_abundance_se",
+              "new": "",
+              "neighbor": "dict[str, float] | None = None",
+              "note": "protein ORF -> standard error across replicates"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|only_neighbor|replicate_id",
+              "category": "only_neighbor",
+              "name": "replicate_id",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": "which ONE replicate sample this record is, when the release is per replicate and the record stores that replicate's own value rather than..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|ProteinAbundancePhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "neighbor": "validate_protein_abundance",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MrnaNumberFractionPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.272,
+            "fields": 0.2823,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0927
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|same|provenance_gaps",
+              "category": "same",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|same|graph_level",
+              "category": "same",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|same|label_name",
+              "category": "same",
+              "name": "label_name",
+              "new": "str = 'dna_log2_ratio'",
+              "neighbor": "str = 'mrna_number_fraction'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|same|label_statistic_name",
+              "category": "same",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|only_new|dna_log2_ratio",
+              "category": "only_new",
+              "name": "dna_log2_ratio",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of the per-element log2(sample DNA/reference DNA) as released; an element the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|same|measurement_type",
+              "category": "same",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|only_new|reference_basis",
+              "category": "only_new",
+              "name": "reference_basis",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the reference-channel DNA is, in the source's own terms"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the ratio was measured on, as the source names it"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|only_new|n_replicates",
+              "category": "only_new",
+              "name": "n_replicates",
+              "new": "dict[str, int] | None = None",
+              "neighbor": "",
+              "note": "SortedDict of the measurements behind each element's ratio, keyed exactly like dna_log2_ratio; None only with a typed gap"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|only_neighbor|mrna_number_fraction",
+              "category": "only_neighbor",
+              "name": "mrna_number_fraction",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of per-gene mRNA number fraction (dimensionless, in [0, 1]); a gene the release does not identify on the pinned assembly is no..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|only_neighbor|n_libraries",
+              "category": "only_neighbor",
+              "name": "n_libraries",
+              "new": "",
+              "neighbor": "int",
+              "note": "number of sequenced libraries the stored fractions are taken over"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MrnaNumberFractionPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "neighbor": "convert_and_validate_fraction, validate_n_libraries, validate_measurement_type",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionRatioExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1004,
+            "fields": 0.0,
+            "names": 0.3852,
+            "bases": 0.0,
+            "doc": 0.0166
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'dna_log2_ratio'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_new|dna_log2_ratio",
+              "category": "only_new",
+              "name": "dna_log2_ratio",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of the per-element log2(sample DNA/reference DNA) as released; an element the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the ratio is and how it was computed"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_new|reference_basis",
+              "category": "only_new",
+              "name": "reference_basis",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the reference-channel DNA is, in the source's own terms"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the ratio was measured on, as the source names it"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_new|n_replicates",
+              "category": "only_new",
+              "name": "n_replicates",
+              "new": "dict[str, int] | None = None",
+              "neighbor": "",
+              "note": "SortedDict of the measurements behind each element's ratio, keyed exactly like dna_log2_ratio; None only with a typed gap"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'microarray_expression_ratio'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "MicroarrayExpressionRatioPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperimentReference|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionRatioExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0987,
+            "fields": 0.0,
+            "names": 0.3852,
+            "bases": 0.0,
+            "doc": 0.0097
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_new|provenance_gaps",
+              "category": "only_new",
+              "name": "provenance_gaps",
+              "new": "list[ProvenanceGap] = list()",
+              "neighbor": "",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_new|graph_level",
+              "category": "only_new",
+              "name": "graph_level",
+              "new": "str = 'node'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_new|label_name",
+              "category": "only_new",
+              "name": "label_name",
+              "new": "str = 'dna_log2_ratio'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_new|label_statistic_name",
+              "category": "only_new",
+              "name": "label_statistic_name",
+              "new": "str | None = None",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_new|dna_log2_ratio",
+              "category": "only_new",
+              "name": "dna_log2_ratio",
+              "new": "dict[str, float]",
+              "neighbor": "",
+              "note": "SortedDict of the per-element log2(sample DNA/reference DNA) as released; an element the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_new|measurement_type",
+              "category": "only_new",
+              "name": "measurement_type",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the ratio is and how it was computed"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_new|reference_basis",
+              "category": "only_new",
+              "name": "reference_basis",
+              "new": "str",
+              "neighbor": "",
+              "note": "what the reference-channel DNA is, in the source's own terms"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_new|array_platform",
+              "category": "only_new",
+              "name": "array_platform",
+              "new": "str",
+              "neighbor": "",
+              "note": "the array the ratio was measured on, as the source names it"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_new|n_replicates",
+              "category": "only_new",
+              "name": "n_replicates",
+              "new": "dict[str, int] | None = None",
+              "neighbor": "",
+              "note": "SortedDict of the measurements behind each element's ratio, keyed exactly like dna_log2_ratio; None only with a typed gap"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'microarray_expression_ratio'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_neighbor|dataset_name",
+              "category": "only_neighbor",
+              "name": "dataset_name",
+              "new": "",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "MicroarrayExpressionRatioPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Phenotype, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioExperiment|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "neighbor": "",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "MicroarrayGenomicDnaRatioPhenotype",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "The array and the per-spot red/green ratio are those of the ratio-only expression leaf, but the labeled analyte is genomic DNA of two strains, so the released quantity is relative DNA copy number per arrayed element and not an mRNA level; it cannot sit under TwoChannelMicroarrayExpressionPhenotype or reuse expression_log2_ratio without changing that field's meaning. GenomeArchitecturePhenotype, the only class that holds copy number, stores absolute sequencing-derived values under a closed registered assay vocabulary at graph_level global, which a reference-relative log2 ratio keyed by released ORF elements does not fit.",
+        "difference_rows": [
+          "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|only_new|dna_log2_ratio",
+          "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|only_neighbor|expression_log2_ratio",
+          "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionRatioPhenotype|bases|bases",
+          "MicroarrayGenomicDnaRatioPhenotype|MicroarrayExpressionScorePhenotype|only_neighbor|expression_score",
+          "MicroarrayGenomicDnaRatioPhenotype|SingleChannelMicroarrayExpressionPhenotype@#1610|only_neighbor|expression_intensity"
+        ],
+        "also_read": [
+          "TwoChannelMicroarrayExpressionPhenotype",
+          "MicroarrayExpressionPhenotype",
+          "GenomeArchitecturePhenotype",
+          "NucleosomePositionPhenotype",
+          "NaturalIsolateDescriptor",
+          "ChromosomeCopyChange"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "MicroarrayGenomicDnaRatioExperimentReference",
+      "kind": "class",
+      "definition_sha256": "5e4d65a328c3d9e4258d64597835b27bbd3564e7a079cf0221849240206af4e1",
+      "present": true,
+      "family": [
+        "ExperimentReference"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "MicroarrayExpressionRatioExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3557,
+            "fields": 0.2134,
+            "names": 0.3852,
+            "bases": 1.0,
+            "doc": 0.1387
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'microarray_expression_ratio'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "MicroarrayExpressionRatioPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleChannelMicroarrayExpressionExperimentReference",
+          "origin": "#1610",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3167,
+            "fields": 0.2134,
+            "names": 0.1369,
+            "bases": 1.0,
+            "doc": 0.2312
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|SingleChannelMicroarrayExpressionExperimentReference@#1610|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'single_channel_microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|SingleChannelMicroarrayExpressionExperimentReference@#1610|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|SingleChannelMicroarrayExpressionExperimentReference@#1610|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|SingleChannelMicroarrayExpressionExperimentReference@#1610|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|SingleChannelMicroarrayExpressionExperimentReference@#1610|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "SingleChannelMicroarrayExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3089,
+            "fields": 0.2134,
+            "names": 0.1976,
+            "bases": 1.0,
+            "doc": 0.1393
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScoreExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2991,
+            "fields": 0.2134,
+            "names": 0.1689,
+            "bases": 1.0,
+            "doc": 0.129
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionScoreExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'microarray_expression_score'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionScoreExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionScoreExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionScoreExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionScoreExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "MicroarrayExpressionScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "FitnessExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2632,
+            "fields": 0.2134,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1542
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|FitnessExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'fitness'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|FitnessExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|FitnessExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|FitnessExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|FitnessExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "FitnessPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "CalMorphExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2616,
+            "fields": 0.2134,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1476
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|CalMorphExperimentReference|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'calmorph'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|CalMorphExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|CalMorphExperimentReference|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|CalMorphExperimentReference|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|CalMorphExperimentReference|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "CalMorphPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinLocalizationExperimentReference",
+          "origin": "#1471",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2592,
+            "fields": 0.2134,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1382
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|ProteinLocalizationExperimentReference@#1471|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'protein_localization'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|ProteinLocalizationExperimentReference@#1471|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|ProteinLocalizationExperimentReference@#1471|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|ProteinLocalizationExperimentReference@#1471|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|ProteinLocalizationExperimentReference@#1471|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "ProteinLocalizationPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SegregantPhosphopeptideAbundanceExperimentReference",
+          "origin": "#1303",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2573,
+            "fields": 0.2134,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1304
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|experiment_reference_type",
+              "category": "same",
+              "name": "experiment_reference_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'segregant_phosphopeptide_abundance'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|genome_reference",
+              "category": "same",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|same|environment_reference",
+              "category": "same",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|SegregantPhosphopeptideAbundanceExperimentReference@#1303|different|phenotype_reference",
+              "category": "different",
+              "name": "phenotype_reference",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "PhosphopeptideAbundancePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionRatioPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1034,
+            "fields": 0.0,
+            "names": 0.3852,
+            "bases": 0.0,
+            "doc": 0.0283
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str = 'expression_log2_ratio'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_neighbor|expression_log2_ratio",
+              "category": "only_neighbor",
+              "name": "expression_log2_ratio",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of the per-gene log2(sample/reference) as released; a gene the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the ratio is and how it was computed, e.g. 'scanalyze_rat2n_normalized_log2_ratio'"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_neighbor|reference_basis",
+              "category": "only_neighbor",
+              "name": "reference_basis",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the reference channel is, in the source's own terms"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_neighbor|array_platform",
+              "category": "only_neighbor",
+              "name": "array_platform",
+              "new": "",
+              "neighbor": "str",
+              "note": "the array the ratio was measured on, as the source names it"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int] | None = None",
+              "note": "SortedDict of the measurements behind each gene's ratio, keyed exactly like expression_log2_ratio; None only with a typed gap"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "TwoChannelMicroarrayExpressionPhenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "",
+              "neighbor": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionRatioExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.0963,
+            "fields": 0.0,
+            "names": 0.3852,
+            "bases": 0.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperiment|only_new|experiment_reference_type",
+              "category": "only_new",
+              "name": "experiment_reference_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperiment|only_new|genome_reference",
+              "category": "only_new",
+              "name": "genome_reference",
+              "new": "ReferenceGenome | StrainReferenceGenome",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperiment|only_new|environment_reference",
+              "category": "only_new",
+              "name": "environment_reference",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperiment|only_new|phenotype_reference",
+              "category": "only_new",
+              "name": "phenotype_reference",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperiment|only_neighbor|experiment_type",
+              "category": "only_neighbor",
+              "name": "experiment_type",
+              "new": "",
+              "neighbor": "str = 'microarray_expression_ratio'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperiment|only_neighbor|genotype",
+              "category": "only_neighbor",
+              "name": "genotype",
+              "new": "",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperiment|only_neighbor|environment",
+              "category": "only_neighbor",
+              "name": "environment",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperiment|only_neighbor|phenotype",
+              "category": "only_neighbor",
+              "name": "phenotype",
+              "new": "",
+              "neighbor": "MicroarrayExpressionRatioPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperiment|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "ExperimentReference, ModelStrict",
+              "neighbor": "Experiment, ModelStrict",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "MicroarrayGenomicDnaRatioExperimentReference",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows MicroarrayGenomicDnaRatioPhenotype: the reference class exists only to type phenotype_reference to the new genomic-DNA leaf, as every phenotype leaf's reference class does.",
+        "difference_rows": [
+          "MicroarrayGenomicDnaRatioExperimentReference|MicroarrayExpressionRatioExperimentReference|different|phenotype_reference"
+        ],
+        "also_read": [
+          "MicroarrayExpressionRatioExperimentReference",
+          "MicroarrayExpressionScoreExperimentReference"
+        ]
+      },
+      "decided_by": "review"
+    },
+    {
+      "symbol": "MicroarrayGenomicDnaRatioExperiment",
+      "kind": "class",
+      "definition_sha256": "d177411e72f5d062312786e9a10fd4b49323e64fb3a7cb963ae5a06e247ee744",
+      "present": true,
+      "family": [
+        "Experiment"
+      ],
+      "neighbors": [
+        {
+          "neighbor": "MicroarrayExpressionRatioExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.3034,
+            "fields": 0.1632,
+            "names": 0.3852,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'microarray_expression_ratio'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "MicroarrayExpressionRatioPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "SingleChannelMicroarrayExpressionExperiment",
+          "origin": "#1610",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2648,
+            "fields": 0.1632,
+            "names": 0.1369,
+            "bases": 1.0,
+            "doc": 0.0938
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|SingleChannelMicroarrayExpressionExperiment@#1610|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'single_channel_microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|SingleChannelMicroarrayExpressionExperiment@#1610|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|SingleChannelMicroarrayExpressionExperiment@#1610|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|SingleChannelMicroarrayExpressionExperiment@#1610|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|SingleChannelMicroarrayExpressionExperiment@#1610|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "SingleChannelMicroarrayExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2565,
+            "fields": 0.1632,
+            "names": 0.1976,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'microarray_expression'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "MicroarrayExpressionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinFoldChangeExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2535,
+            "fields": 0.1632,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.1857
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|ProteinFoldChangeExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'protein_fold_change'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|ProteinFoldChangeExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|ProteinFoldChangeExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|ProteinFoldChangeExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|ProteinFoldChangeExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "ProteinFoldChangePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionScoreExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2493,
+            "fields": 0.1632,
+            "names": 0.1689,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionScoreExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'microarray_expression_score'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionScoreExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionScoreExperiment|different|genotype",
+              "category": "different",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype | list[Genotype,]",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionScoreExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionScoreExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "MicroarrayExpressionScorePhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "ProteinDnaBindingExperiment",
+          "origin": "#1455",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2476,
+            "fields": 0.1497,
+            "names": 0.1807,
+            "bases": 1.0,
+            "doc": 0.0
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|ProteinDnaBindingExperiment@#1455|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'protein_dna_binding'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|ProteinDnaBindingExperiment@#1455|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|ProteinDnaBindingExperiment@#1455|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|ProteinDnaBindingExperiment@#1455|different|environment",
+              "category": "different",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "CultureEnvironment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|ProteinDnaBindingExperiment@#1455|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "ProteinDnaBindingPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "TranscriptIsoformExperiment",
+          "origin": "#1515",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.2384,
+            "fields": 0.2134,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0548
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|TranscriptIsoformExperiment@#1515|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'transcript_isoform'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|TranscriptIsoformExperiment@#1515|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|TranscriptIsoformExperiment@#1515|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|TranscriptIsoformExperiment@#1515|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|TranscriptIsoformExperiment@#1515|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "TranscriptIsoformPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "NucleosomePositionExperiment",
+          "origin": "main",
+          "kind": "class",
+          "same_family": true,
+          "score": {
+            "total": 0.237,
+            "fields": 0.2134,
+            "names": 0.0,
+            "bases": 1.0,
+            "doc": 0.0492
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|NucleosomePositionExperiment|same|experiment_type",
+              "category": "same",
+              "name": "experiment_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "str = 'nucleosome_position'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|NucleosomePositionExperiment|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|NucleosomePositionExperiment|same|genotype",
+              "category": "same",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "Genotype",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|NucleosomePositionExperiment|same|environment",
+              "category": "same",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|NucleosomePositionExperiment|different|phenotype",
+              "category": "different",
+              "name": "phenotype",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "NucleosomePositionPhenotype",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionRatioExperimentReference",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1106,
+            "fields": 0.0,
+            "names": 0.3852,
+            "bases": 0.0,
+            "doc": 0.0574
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperimentReference|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperimentReference|same|dataset_name",
+              "category": "same",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "str",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperimentReference|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperimentReference|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperimentReference|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperimentReference|only_neighbor|experiment_reference_type",
+              "category": "only_neighbor",
+              "name": "experiment_reference_type",
+              "new": "",
+              "neighbor": "str = 'microarray_expression_ratio'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperimentReference|only_neighbor|genome_reference",
+              "category": "only_neighbor",
+              "name": "genome_reference",
+              "new": "",
+              "neighbor": "ReferenceGenome | StrainReferenceGenome",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperimentReference|only_neighbor|environment_reference",
+              "category": "only_neighbor",
+              "name": "environment_reference",
+              "new": "",
+              "neighbor": "Environment",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperimentReference|only_neighbor|phenotype_reference",
+              "category": "only_neighbor",
+              "name": "phenotype_reference",
+              "new": "",
+              "neighbor": "MicroarrayExpressionRatioPhenotype",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperimentReference|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "ExperimentReference, ModelStrict",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "neighbor": "MicroarrayExpressionRatioPhenotype",
+          "origin": "main",
+          "kind": "class",
+          "same_family": false,
+          "score": {
+            "total": 0.1027,
+            "fields": 0.0,
+            "names": 0.3852,
+            "bases": 0.0,
+            "doc": 0.0256
+          },
+          "rows": [
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_new|experiment_type",
+              "category": "only_new",
+              "name": "experiment_type",
+              "new": "str = 'microarray_genomic_dna_ratio'",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_new|dataset_name",
+              "category": "only_new",
+              "name": "dataset_name",
+              "new": "str",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_new|genotype",
+              "category": "only_new",
+              "name": "genotype",
+              "new": "Genotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_new|environment",
+              "category": "only_new",
+              "name": "environment",
+              "new": "Environment",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_new|phenotype",
+              "category": "only_new",
+              "name": "phenotype",
+              "new": "MicroarrayGenomicDnaRatioPhenotype",
+              "neighbor": "",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_neighbor|provenance_gaps",
+              "category": "only_neighbor",
+              "name": "provenance_gaps",
+              "new": "",
+              "neighbor": "list[ProvenanceGap] = list()",
+              "note": "documented, typed ABSENCES of a sourced value for a field on this model (e.g. a phenotype n_samples, or an environment temperature the cu..."
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_neighbor|graph_level",
+              "category": "only_neighbor",
+              "name": "graph_level",
+              "new": "",
+              "neighbor": "str = 'node'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_neighbor|label_name",
+              "category": "only_neighbor",
+              "name": "label_name",
+              "new": "",
+              "neighbor": "str = 'expression_log2_ratio'",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_neighbor|label_statistic_name",
+              "category": "only_neighbor",
+              "name": "label_statistic_name",
+              "new": "",
+              "neighbor": "str | None = None",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_neighbor|expression_log2_ratio",
+              "category": "only_neighbor",
+              "name": "expression_log2_ratio",
+              "new": "",
+              "neighbor": "dict[str, float]",
+              "note": "SortedDict of the per-gene log2(sample/reference) as released; a gene the release left null is not a key"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_neighbor|measurement_type",
+              "category": "only_neighbor",
+              "name": "measurement_type",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the ratio is and how it was computed, e.g. 'scanalyze_rat2n_normalized_log2_ratio'"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_neighbor|reference_basis",
+              "category": "only_neighbor",
+              "name": "reference_basis",
+              "new": "",
+              "neighbor": "str",
+              "note": "what the reference channel is, in the source's own terms"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_neighbor|array_platform",
+              "category": "only_neighbor",
+              "name": "array_platform",
+              "new": "",
+              "neighbor": "str",
+              "note": "the array the ratio was measured on, as the source names it"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|only_neighbor|n_replicates",
+              "category": "only_neighbor",
+              "name": "n_replicates",
+              "new": "",
+              "neighbor": "dict[str, int] | None = None",
+              "note": "SortedDict of the measurements behind each gene's ratio, keyed exactly like expression_log2_ratio; None only with a typed gap"
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|bases|bases",
+              "category": "bases",
+              "name": "bases",
+              "new": "Experiment, ModelStrict",
+              "neighbor": "TwoChannelMicroarrayExpressionPhenotype, ModelStrict",
+              "note": ""
+            },
+            {
+              "id": "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioPhenotype|validators|validators",
+              "category": "validators",
+              "name": "validators",
+              "new": "",
+              "neighbor": "convert_and_validate_ratio, convert_and_validate_n_replicates, validate_named, validate_counts",
+              "note": ""
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "symbol": "MicroarrayGenomicDnaRatioExperiment",
+        "decision": "new_justified",
+        "target": null,
+        "change": null,
+        "justification": "Follows MicroarrayGenomicDnaRatioPhenotype: the experiment class exists only to type phenotype to the new genomic-DNA leaf and to register experiment_type 'microarray_genomic_dna_ratio'.",
+        "difference_rows": [
+          "MicroarrayGenomicDnaRatioExperiment|MicroarrayExpressionRatioExperiment|different|phenotype"
+        ],
+        "also_read": [
+          "MicroarrayExpressionRatioExperiment",
+          "MicroarrayExpressionScoreExperiment"
+        ]
+      },
+      "decided_by": "review"
+    }
+  ]
+}

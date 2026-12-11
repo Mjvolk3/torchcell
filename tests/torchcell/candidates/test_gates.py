@@ -13,6 +13,7 @@ Thompson-shaped fixture (one released column, the right sample and a wrong one).
 """
 
 import io
+import re
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -456,30 +457,27 @@ def test_hosts_named_a_sourced_yeast_name_is_s288c_plus_edits(
         "ATCC 2013880",
         "Y82050 and XY8205",
         # Names with no retrieved statement of their reference stay unplaced.
-        # Gasch 2000 Table 1 and Gasch 2001 paper.md:33: no source states these.
-        "DBY8768 ura3-52/ura3-52 GAL2/GAL2 Ferea et al., 1999",
-        "DBY9434 MATa ura3-52 yap1:KANMX4 GAL2 This study",
-        "DBY9518 | MATa ura3-52 GAL2 pTS3 | Tae Bum Shin",
-        # Spellman 1998, paper.md:96 and :90: strain 31 has no stated background,
-        # and the W303a strains have a reference with no assembly set.
+        # Spellman 1998, paper.md:96 and :90: strain 31 has no stated background
+        # (held out by the ruling of 2026-12-11), and DBY8728 is not placed.
         "For the Cln3 experiment strain 31 (DBY8725) was grown",
+        "DBY87250",
+        "DBY95180 and XDBY8768",
         "The cdc15-2 (DBY8728) strain was grown",
         # Boer 2010's DBY7284 is not DBY7286.
         "the uracil auxotroph DBY7284 (MATa ura3-52)",
         "DBY72860",
         "XDBY7286",
-        # Sadhu 2016 Supplementary Table 2: the RM parent's reference is stated
-        # only under another spelling, by a third party.
-        "YLK2442 MATa leu2Δ his3Δ::NatMX ura3Δ ho::HygMX AMN1_BY RM parent",
+        "YLK24420",
         "YLK32180",
         # Aggeli 2021 names other GSY stocks; only three numbers are sourced here.
         "GSY5096/ SHA118 MATα ura3Δ ybr209w:: GalCre-natMX",
         "GSY53060 and XGSY5306",
-        "strain YLC8",
+        "strain YLC80",
         "the D343 yeast strain",
         "strain PJ69-4alpha",
         "S. cerevisiae strain SR8",
-        "Y300 and Y577",
+        "Y3000 and Y5770 and XY580",
+        "RM-11b",
     ],
 )
 def test_hosts_named_yeast_names_that_match_no_token(text: str) -> None:
@@ -540,18 +538,12 @@ def test_g2_a_stated_sourced_yeast_name_resolves_to_s288c(
     [
         "FY derivative",
         "FYI",
-        "DBY8768",
-        "DBY9434",
-        "DBY9518",
         "DBY8725",
         "DBY8728",
-        "YLK2442",
         "GSY5096",
-        "YLC8",
         "D343",
         "SR8",
         "PJ69-4alpha",
-        "Y300",
         "BY",
         "RM",
     ],
@@ -2056,6 +2048,278 @@ def test_the_owner_held_names_are_tokens_with_no_set() -> None:
         assert token.assembly_set is None, name
     # SK1 was the one held name; it resolves to its own Yue 2017 assembly now.
     assert list(gates.OWNER_HELD_HOSTS) == []
+
+
+def token_named(name: str) -> gates.HostToken:
+    """The host token of that name."""
+    return next(h for h in gates.HOSTS if h.name == name)
+
+
+# --------------------------------------------------------------------------- #
+# Strain rulings of 2026-12-11 (lead's rulings on the owner's delegation)
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize(
+    ("stated", "reference", "assembly_set", "edits", "kind", "cited"),
+    [
+        # W303 by Hu 2001's "W303-derived Y300", the others "as/in Y300".
+        (
+            "Y300",
+            "W303",
+            SCEREVISIAE_W303_ASM216351V1,
+            True,
+            "quoted",
+            "huAsf1LinksRad532001 paper.md:129",
+        ),
+        (
+            "Y580",
+            "W303",
+            SCEREVISIAE_W303_ASM216351V1,
+            True,
+            "quoted",
+            "desanyRecoveryDNAReplicational1998 paper.md:273",
+        ),
+        (
+            "Y581",
+            "W303",
+            SCEREVISIAE_W303_ASM216351V1,
+            True,
+            "quoted",
+            "chromosome IV is duplicated",
+        ),
+        (
+            "Y578",
+            "W303",
+            SCEREVISIAE_W303_ASM216351V1,
+            True,
+            "quoted",
+            "schollaertRoleSaccharomycesCerevisiae2004 paper.md:35",
+        ),
+        (
+            "Y577",
+            "W303",
+            SCEREVISIAE_W303_ASM216351V1,
+            True,
+            "quoted",
+            "basraiNORF5HUG1Component1999 paper.md:41",
+        ),
+        # S288C by the DBY7286 markers ura3-52 and GAL2, never printed.
+        (
+            "DBY8768",
+            "S288C",
+            SGD_S288C_R64,
+            True,
+            "inferred",
+            "Ferea 1999 is not mirrored",
+        ),
+        ("DBY9434", "S288C", SGD_S288C_R64, True, "inferred", "si/si1.md:5"),
+        (
+            "DBY9518",
+            "S288C",
+            SGD_S288C_R64,
+            True,
+            "inferred",
+            "DBY7286 harboring pRS416",
+        ),
+        # BY4741 by gene-level marker identity: S288C plus the printed deletions.
+        ("YLC8", "S288C", SGD_S288C_R64, True, "inferred", "GSM351491.txt:12"),
+        # Lutz 2019 S8 Table: YLK2442 is "RM-11a"; RM-11a is RM11-1a by reading.
+        (
+            "YLK2442",
+            "RM11-1a",
+            PETER2018_1011,
+            True,
+            "quoted",
+            "lutzDNAVariantsAffecting2019 si/si1.xlsx (S8 Table) row 2",
+        ),
+        ("RM-11a", "RM11-1a", PETER2018_1011, False, "inferred", "the lead's reading"),
+        ("RM11a", "RM11-1a", PETER2018_1011, False, "inferred", "paper.md:59"),
+    ],
+)
+def test_g2_a_ruled_name_resolves_with_its_edits_and_placement_kind(
+    tier: Path,
+    stated: str,
+    reference: str,
+    assembly_set: str,
+    edits: bool,
+    kind: str,
+    cited: str,
+) -> None:
+    """Each name ruled on 2026-12-11 resolves to its reference's set, records what the
+    source wrote and whether that is the reference plus edits, and carries whether a
+    source prints the placement (quoted) or it is inferred, with the basis.
+    """
+    host = gates.probe_named(stated, "S. cerevisiae", str(tier), ISOLATES)
+    assert (host.name, host.assembly_set, host.written_as, host.edits_on_reference) == (
+        reference,
+        assembly_set,
+        stated,
+        edits,
+    )
+    assert host.placement is not None
+    assert host.placement.kind == kind
+    assert cited in host.placement.basis
+
+
+def test_g2_an_inferred_placement_is_named_in_the_reason(tier: Path) -> None:
+    """A verdict's G2 reason says when a host's name was placed by inference, and the
+    record carries the kind for every ruled name it names.
+    """
+    row = yeast_row(why="a lab strain", seq_basis="reference-only")
+    run = gates.evaluate_g2(
+        row,
+        str(tier),
+        source_kind="primary",
+        stated_hosts=("DBY9518", "YLC8"),
+        isolates=ISOLATES,
+    )
+    assert (run.result.outcome, run.record.outcome) == ("pass", "resolvable_readable")
+    # One reference, so one host: the first name stated is the one recorded.
+    assert [(h.name, h.written_as, h.placement) for h in run.record.hosts] == [
+        (
+            "S288C",
+            "DBY9518",
+            next(
+                p for p in token_named("S288C").placements if p.names == "DBY9518"
+            ).record(),
+        )
+    ]
+    assert run.result.reason.startswith(
+        f"assembly_set: S288C -> {SGD_S288C_R64} resolves and reads; the source writes "
+        "'DBY9518', which is that reference plus the edits the loader states; "
+        "'DBY9518' is placed on that reference by INFERENCE, which no source prints: "
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "host", "written"),
+    [
+        # Gasch 2001 paper.md:30 and :27.
+        (
+            "| Y300 | MATa can1-100, ade2-1, his3-11,15, leu2-3,12, trp1-1, ura3-1 | "
+            "Zhou and Elledge, 1993 |",
+            "W303",
+            "Y300",
+        ),
+        (
+            "| Y580 | MATa trp1::GAP-RNR1-TRP1, can1-100, ade2-1, his3-11,15, "
+            "leu2-3,12, trp1-1, ura3-1 | Desany et al., 1998 |",
+            "W303",
+            "Y580",
+        ),
+        # Gasch 2001 paper.md:28 as the file holds it: U+0003 where a delta prints.
+        (
+            "| Y581 | MATa mec1\x03::HIS3 trp1::GAP-RNR1-TRP1 can1-100, ade2-1, "
+            "his3-11,15, leu2-3,12, trp1-1, ura3-1 | Desany et al., 1998 |",
+            "W303",
+            "Y581",
+        ),
+        # Gasch 2000 paper.md:21 cells and Gasch 2001 paper.md:33.
+        ("<td>DBY8768</td><td>ura3-52/ura3-52 GAL2/GAL2</td>", "S288C", "DBY8768"),
+        ("<td>DBY9434</td><td>MATa ura3-52 yap1:KANMX4 GAL2</td>", "S288C", "DBY9434"),
+        ("| DBY9518 | MATa ura3-52 GAL2 pTS3 | Tae Bum Shin |", "S288C", "DBY9518"),
+        # Kaplan 2009 paper.md:157.
+        (
+            "genomic DNA was purified from strain YLC8 (MATa ura3D leu2D his3D met15D)",
+            "S288C",
+            "YLC8",
+        ),
+        # Sadhu 2016 si/si1.md:241.
+        (
+            "| YLK2442 | MATa leu2Δ his3Δ::NatMX ura3Δho::HygMX AMN1_BY | RM parent | "
+            "Amy Caudy |",
+            "RM11-1a",
+            "YLK2442",
+        ),
+        # Lutz 2019 paper.md:59.
+        ("a wine strain (RM11a, “RM”)", "RM11-1a", "RM11a"),
+    ],
+)
+def test_hosts_named_a_ruled_name_in_its_source_line(
+    text: str, host: str, written: str
+) -> None:
+    """The source's own line names the ruled host, read as the source writes it,
+    including Gasch 2001's row whose delta the OCR holds as a control character.
+    """
+    row = yeast_row(why=text, seq_basis="reference-only", citation="c", genotypes="g")
+    assert gates.hosts_named(row) == (host,)
+    assert gates.written_name(token_named(host), text) == written
+
+
+def test_dby8725_stays_unresolved(tier: Path) -> None:
+    """DBY8725 is held out by the 2026-12-11 ruling: Spellman 1998 gives strain #31
+    only as a genotype from Schneider et al. 1996, with no background. No token of
+    any organism matches it, in its source lines or stated alone, so a row stating it
+    blocks with no assembly set and no placement.
+    """
+    lines = (
+        # spellmanComprehensiveIdentificationCell1998/paper.md:54 and :96.
+        "| #31 | MATa leu2 ura3 cln1::HIS3 cln2::TRP1 cdc34-2<sup>ts</sup> "
+        "ura3-GAL-CLN3 | Schneider et al., 1996 |",
+        "For the Cln3 experiment strain 31 (DBY8725) was grown",
+        "DBY8725",
+    )
+    for text in lines:
+        assert not any(
+            re.search(h.pattern, text, re.IGNORECASE) for h in gates.HOSTS
+        ), text
+    assert gates.named_token("DBY8725", "S. cerevisiae") is None
+    host = gates.probe_named("DBY8725", "S. cerevisiae", str(tier), ISOLATES)
+    assert (host.assembly_set, host.written_as, host.placement) == (None, None, None)
+
+
+@pytest.mark.parametrize(
+    ("stated", "reference", "edits"),
+    [
+        ("DBY7286", "S288C", True),
+        ("DBY9439", "S288C", True),
+        ("DBY9435", "S288C", True),
+        ("YMS196", "S288C", True),
+        ("BY4741", "S288C", False),
+        ("W303a", "W303", True),
+        ("W303", "W303", False),
+        ("RM11-1a", "RM11-1a", False),
+        ("RM11-1A", "RM11-1a", False),
+        ("RM11", "RM11-1a", False),
+    ],
+)
+def test_names_resolved_before_the_rulings_resolve_as_before(
+    tier: Path, stated: str, reference: str, edits: bool
+) -> None:
+    """The rulings add names and spellings; every name placed before resolves to the
+    same reference with the same edits and declares no placement.
+    """
+    host = gates.probe_named(stated, "S. cerevisiae", str(tier), ISOLATES)
+    assert (host.name, host.written_as, host.edits_on_reference, host.placement) == (
+        reference,
+        stated,
+        edits,
+        None,
+    )
+
+
+def test_every_placement_covers_a_name_its_token_matches() -> None:
+    """A placement's names are names the token's pattern matches; an entry that
+    could never apply would hide a ruling behind a typo.
+    """
+    examples = {
+        "DBY8768": "DBY8768",
+        "DBY9434": "DBY9434",
+        "DBY9518": "DBY9518",
+        "YLC8": "YLC8",
+        "Y300": "Y300",
+        "Y580": "Y580",
+        "Y581": "Y581",
+        "Y578": "Y578",
+        "Y577": "Y577",
+        "YLK2442": "YLK2442",
+        "RM-11a|RM11a": "RM-11a",
+    }
+    placed = [(t, p) for t in gates.HOSTS for p in t.placements]
+    assert sorted(p.names for _, p in placed) == sorted(examples)
+    for token, placement in placed:
+        name = examples[placement.names]
+        assert re.fullmatch(placement.names, name)
+        assert gates.named_token(name, token.organism) == token
 
 
 # --------------------------------------------------------------------------- #

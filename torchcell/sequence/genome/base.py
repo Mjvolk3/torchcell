@@ -1072,13 +1072,16 @@ class GenomeReleaseFiles(BaseModel):
     ``None``, which states that the release ships no CDS FASTA: the subclass then
     derives the CDS sequences in :meth:`AnnotatedGenome._read_sequences` (an NCBI
     GenBank assembly carries them as the CDS features of its flat file).
+    ``protein_fasta`` is required the same way: ``None`` states that the set holds no
+    protein FASTA (a set whose only annotation is derived), and the subclass's
+    :meth:`AnnotatedGenome._read_sequences` says what ``fasta_protein`` then holds.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     dna_fasta: str
     gff: str
-    protein_fasta: str
+    protein_fasta: str | None
     cds_fasta: str | None
 
 
@@ -1603,6 +1606,12 @@ class AnnotatedGenome[GeneT: AnnotatedGene](Genome):
                 "without a CDS FASTA derives its CDS sequences in an override of "
                 "_read_sequences"
             )
+        if self._protein_fasta_path is None:
+            raise ValueError(
+                f"{type(self).__name__}.release_files() names no protein_fasta; a set "
+                "without a protein FASTA says what fasta_protein holds in an override "
+                "of _read_sequences"
+            )
         self.fasta_dna = SeqIO.to_dict(SeqIO.parse(self._dna_fasta_path, "fasta"))  # type: ignore[no-untyped-call]  # Bio.SeqIO is untyped
         self.fasta_protein = SeqIO.to_dict(  # type: ignore[no-untyped-call]  # Bio.SeqIO is untyped
             SeqIO.parse(self._protein_fasta_path, "fasta")  # type: ignore[no-untyped-call]  # Bio.SeqIO is untyped
@@ -1624,7 +1633,8 @@ class AnnotatedGenome[GeneT: AnnotatedGene](Genome):
         self._dna_fasta_path: str = resolve(self.ASSEMBLY_SET, files.dna_fasta)
         gff_filename = files.gff
         self._gff_path: str = resolve(self.ASSEMBLY_SET, gff_filename)
-        self._protein_fasta_path = resolve(self.ASSEMBLY_SET, files.protein_fasta)
+        if files.protein_fasta is not None:
+            self._protein_fasta_path = resolve(self.ASSEMBLY_SET, files.protein_fasta)
         if files.cds_fasta is not None:
             self._cds_fasta_path = resolve(self.ASSEMBLY_SET, files.cds_fasta)
 

@@ -1914,6 +1914,22 @@ def test_every_readable_set_has_a_genome_class_or_a_named_reader() -> None:
     ] == ["SK1"]
 
 
+def test_every_derived_set_is_readable_by_its_bound_class_and_still_derived() -> None:
+    """Since 2026-12-11 the fourteen derived sets are readable: each maps to the class
+    ``derived.py`` binds to it, and none is declared released, so a host on one keeps
+    its derived label in G2.
+    """
+    from torchcell.sequence.genome.scerevisiae.derived import DERIVED_ANNOTATION_GENOMES
+
+    derived = gates.DERIVED_ANNOTATION_ASSEMBLY_SETS
+    assert len(derived) == 14
+    assert derived <= gates.READABLE_ASSEMBLY_SETS
+    assert derived.isdisjoint(gates.ANNOTATED_ASSEMBLY_SETS)
+    assert set(DERIVED_ANNOTATION_GENOMES) == derived
+    for assembly_set, cls in DERIVED_ANNOTATION_GENOMES.items():
+        assert (cls.ASSEMBLY_SET, cls.ANNOTATION_ORIGIN) == (assembly_set, "derived")
+
+
 def test_g2_a_yeast_host_whose_set_is_not_in_the_tier_is_still_provisionable(
     tier: Path,
 ) -> None:

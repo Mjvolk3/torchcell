@@ -582,3 +582,104 @@ def test_dh10_beta_finds_the_durfee_assembly_under_its_substrain_label() -> None
     ]
     assert found.candidates[0].strain == "K-12 substr. DH10B"
     assert found.other_strains == ("K-12 substr. DH10B-T1R",)
+
+
+@pytest.mark.parametrize(
+    ("name", "other", "same"),
+    [
+        ("EthanolRed", "Ethanol Red", True),
+        ("UWOPS05_217_3", "UWOPS05-217.3", True),
+        ("L1374", "L_1374", True),
+        ("L1374", "L-1374", True),
+        ("EthanolRed", "ethanolred", False),
+        ("W303a", "W303(a)", False),
+        ("YJM975", "YJM975_1b", False),
+        ("L1374", "L1375", False),
+    ],
+)
+def test_two_spellings_are_one_name_only_across_separators(
+    name: str, other: str, same: bool
+) -> None:
+    """Spaces, hyphens, underscores and dots between the same alphanumeric runs, and
+    nothing else: not case, not brackets, not a suffix.
+    """
+    assert lk.same_spelling(name, other) is same
+
+
+def test_a_lookup_searches_each_spelling_and_pools_what_it_finds() -> None:
+    """``EthanolRed`` finds one assembly labeled so; ``Ethanol Red`` finds two more.
+    The search runs under both and keeps all three, each label being the strain.
+    """
+    web = Web()
+    web.search(YEAST, "EthanolRed", [report("GCA_019394525.1", "A1", "EthanolRed")])
+    web.search(
+        YEAST,
+        "Ethanol Red",
+        [
+            report("GCA_029255905.1", "A2", "Ethanol Red"),
+            report("GCA_001078105.1", "A3", "Ethanol Red"),
+        ],
+    )
+    for accession, name in (
+        ("GCA_019394525.1", "A1"),
+        ("GCA_029255905.1", "A2"),
+        ("GCA_001078105.1", "A3"),
+    ):
+        web.directory(accession, name, gff=False)
+    found = lk.lookup(
+        "EthanolRed",
+        YEAST,
+        looked_up_on="2026-12-11",
+        get=web,
+        sites=(),
+        spellings=("Ethanol Red",),
+    )
+    assert found.outcome == "fasta_only"
+    assert [c.accession for c in found.candidates] == [
+        "GCA_019394525.1",
+        "GCA_029255905.1",
+        "GCA_001078105.1",
+    ]
+    assert found.queries[0] == lk.search_url(4932, "EthanolRed")
+
+
+def test_a_spelling_that_is_another_name_is_refused() -> None:
+    with pytest.raises(ValueError, match="more than spaces, hyphens"):
+        lk.lookup(
+            "L1374",
+            YEAST,
+            looked_up_on="2026-12-11",
+            get=Web(),
+            sites=(),
+            spellings=("L1375",),
+        )
+
+
+def test_held_spellings_are_the_tiers_other_spellings_of_the_name(
+    tmp_path: Path,
+) -> None:
+    """The manifest's strain and the strain its NCBI report states; a different name,
+    another organism's set and the name itself are not returned.
+    """
+    genomes = tmp_path / "torchcell-genomes"
+    sets = {
+        "scerevisiae_L1374_ASM2572718v1": ("L1374", "L_1374"),
+        "scerevisiae_EthanolRed_ASM2925590v1": ("Ethanol Red", "Ethanol Red"),
+        "scerevisiae_L1375_X": ("L-1375", None),
+        "ecoli_L1374_X": ("L 1374", None),
+    }
+    for assembly_set, (strain, stated) in sets.items():
+        directory = genomes / assembly_set
+        directory.mkdir(parents=True)
+        (directory / "manifest.json").write_text(
+            json.dumps({"assembly_set": assembly_set, "strain_or_population": strain})
+        )
+        if stated is not None:
+            (directory / "GCA_1_A_assembly_report.txt").write_text(
+                f"# Assembly name:  A\n# Infraspecific name:  strain={stated}\n"
+            )
+    root = str(tmp_path)
+    assert lk.held_spellings("L1374", YEAST, root) == ("L_1374",)
+    assert lk.held_spellings("EthanolRed", YEAST, root) == ("Ethanol Red",)
+    assert lk.held_spellings("Ethanol Red", YEAST, root) == ()
+    assert lk.held_spellings("L1374", ECOLI, root) == ("L 1374",)

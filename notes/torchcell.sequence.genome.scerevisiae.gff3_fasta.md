@@ -42,3 +42,7 @@ Nuclear plus mitochondrial gene rows are the per-set counts of the deposit read-
 `go_annotations` is empty for every set and `go_source` states the absence. `schema.py` is untouched.
 
 SK1: the class reads the Yue 2017 SK1 set, and no host token points at it, because `SK1` is also a Peter 2018 isolate name and which material a row's "SK1" means is the owner's open decision.
+
+## 2026.12.11 - A third keying for derived sets
+
+`ProductKeying` gains `gff_cds_spliced`: no protein FASTA and no CDS FASTA (the spec's `protein_fasta_member` is None only for it), each gene's CDS spliced from its CDS rows by `spliced_cds_from_gff`, and `fasta_protein` empty. The splicer follows every held parent of a CDS row (SGD lists each transcript a CDS serves, and Liftoff lifts one), leaves a pseudogene's or blocked reading frame's CDS out of the genes, and refuses a CDS whose parents lead to no held feature or to two. `gff3_fasta_classes` takes `gene_base`, `genome_base` and `module`, so [[torchcell.sequence.genome.scerevisiae.derived]] binds its own subclasses.

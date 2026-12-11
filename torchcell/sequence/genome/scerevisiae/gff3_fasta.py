@@ -13,7 +13,7 @@ loci. One general class, :class:`Gff3FastaGenome`, is bound to a
 proteins are keyed) by :func:`gff3_fasta_classes`, so a newly deposited GFF3 + FASTA
 set is a spec and one assignment.
 
-Two product keyings cover the deposited sets (:data:`ProductKeying`):
+Three product keyings cover the deposited sets (:data:`ProductKeying`):
 
 ``pipe_header_gene_id``
     Yue et al. 2017. The release ships a protein FASTA and a CDS FASTA whose record ids
@@ -23,6 +23,12 @@ Two product keyings cover the deposited sets (:data:`ProductKeying`):
     An NCBI GFF3. The protein FASTA is keyed by protein accession and the set has no
     CDS FASTA: a gene's protein is the record its CDS rows name in ``protein_id``, and
     its CDS is those rows spliced from the sequence FASTA in transcript order.
+
+``gff_cds_spliced``
+    A set whose only gene models are a DERIVED GFF (S288C models lifted onto the
+    assembly; :mod:`torchcell.sequence.genome.scerevisiae.derived`). The set holds no
+    protein FASTA and no CDS FASTA: a gene's CDS is its CDS rows spliced from the
+    sequence FASTA, and no protein is read (:func:`spliced_cds_from_gff`).
 
 Why Y55 is read here and not GenBank first. ``read_genbank`` refuses the Y55 flat file
 ("locus tag PACBIOSEQ_LOCUS2 is repeated"): the submitter numbered the mitochondrion's
@@ -84,7 +90,7 @@ from torchcell.sequence.genome.registry import (
 #: The mitochondrion's chromosome key, the SGD convention this repo already uses.
 MITOCHONDRION: Final = 0
 
-ProductKeying = Literal["pipe_header_gene_id", "gff_cds_protein_id"]
+ProductKeying = Literal["pipe_header_gene_id", "gff_cds_protein_id", "gff_cds_spliced"]
 
 
 class Gff3FastaAssembly(BaseModel):
@@ -100,7 +106,9 @@ class Gff3FastaAssembly(BaseModel):
     annotation_release: str
     dna_fasta_member: str
     gff_member: str
-    protein_fasta_member: str
+    protein_fasta_member: str | None = Field(
+        description="None when the set holds no protein FASTA (gff_cds_spliced only)."
+    )
     cds_fasta_member: str | None = Field(
         description="None when the set ships no CDS FASTA (CDS spliced from the GFF3)."
     )
@@ -121,12 +129,20 @@ class Gff3FastaAssembly(BaseModel):
 
     @model_validator(mode="after")
     def _cds_fasta_matches_keying(self) -> Gff3FastaAssembly:
-        """A pipe-keyed release ships its CDS FASTA; an NCBI GFF3 set ships none."""
+        """A pipe-keyed release ships its CDS FASTA; an NCBI GFF3 set ships none; a
+        derived set holds neither a CDS nor a protein FASTA.
+        """
         ships_cds = self.cds_fasta_member is not None
         if ships_cds != (self.product_keying == "pipe_header_gene_id"):
             raise ValueError(
                 f"{self.assembly_set}: product_keying {self.product_keying!r} with "
                 f"cds_fasta_member {self.cds_fasta_member!r}"
+            )
+        holds_protein = self.protein_fasta_member is not None
+        if holds_protein == (self.product_keying == "gff_cds_spliced"):
+            raise ValueError(
+                f"{self.assembly_set}: product_keying {self.product_keying!r} with "
+                f"protein_fasta_member {self.protein_fasta_member!r}"
             )
         if "gene" not in self.locus_feature_types:
             raise ValueError(f"{self.assembly_set}: 'gene' is not a locus feature type")
@@ -249,6 +265,76 @@ def products_from_gff(
     return out_protein, out_cds
 
 
+def spliced_cds_from_gff(
+    db: Any, fasta_dna: dict[str, SeqRecord], prefix: str, member: str
+) -> dict[str, SeqRecord]:
+    """Each gene row's CDS spliced from the sequence FASTA, by gene id.
+
+    A CDS row belongs to the feature at the top of its ``Parent`` chain. A CDS row may
+    name several parents (SGD lists every transcript a CDS serves) and a parent the
+    file does not hold (a transcript that was not lifted); the parents it does hold
+    must all lead to one feature. A CDS whose feature is not a gene row (a pseudogene
+    or a blocked reading frame) is that locus's and not a gene's, and is not read.
+    The segments are joined in transcript order (ascending start on ``+``,
+    descending on ``-``, each reverse-complemented). Refused by name: a CDS row none
+    of whose parents is held, one whose parents lead to two features, and a gene
+    whose CDS rows lie on two sequences or two strands.
+    """
+    ids: set[str] = set()
+    parents: dict[str, list[str]] = {}
+    genes: set[str] = set()
+    cds_rows: list[Any] = []
+    for feature in db.all_features():
+        ids.add(feature.id)
+        if feature.featuretype == "gene":
+            genes.add(feature.id)
+        if "Parent" in feature.attributes:
+            parents[feature.id] = list(feature.attributes["Parent"])
+        if feature.featuretype == "CDS":
+            cds_rows.append(feature)
+
+    def tops(feature_id: str) -> set[str]:
+        """The parentless features a row's held parents lead to."""
+        if feature_id not in parents:
+            return {feature_id}
+        return {t for p in parents[feature_id] if p in ids for t in tops(p)}
+
+    by_gene: dict[str, list[Any]] = {}
+    refused: list[str] = []
+    for row in cds_rows:
+        owners = tops(row.id)
+        if len(owners) != 1:
+            refused.append(f"{row.id} -> {sorted(owners)}")
+            continue
+        (owner,) = owners
+        if owner in genes:
+            by_gene.setdefault(owner, []).append(row)
+    if refused:
+        raise GenomeAnnotationMismatchError(
+            f"{member}: {len(refused)} CDS row(s) lead to no held feature or to more "
+            f"than one: {refused[:10]}"
+        )
+
+    out: dict[str, SeqRecord] = {}
+    for feature_id, rows in by_gene.items():
+        gene_id = feature_id.removeprefix(prefix)
+        placements = {(row.seqid, row.strand) for row in rows}
+        if len(placements) != 1 or {p[1] for p in placements} - {"+", "-"}:
+            raise GenomeAnnotationMismatchError(
+                f"{member}: the CDS rows of {gene_id} lie on {sorted(placements)}; "
+                "one sequence and one strand is what a gene's CDS is spliced from"
+            )
+        ((seqid, strand),) = placements
+        sequence = fasta_dna[seqid].seq
+        assert sequence is not None
+        spliced = Seq("")
+        for row in sorted(rows, key=lambda r: r.start, reverse=strand == "-"):
+            segment = sequence[row.start - 1 : row.end]
+            spliced += segment if strand == "+" else segment.reverse_complement()  # type: ignore[no-untyped-call]  # Bio.Seq is untyped
+        out[gene_id] = SeqRecord(spliced, id=gene_id, name=gene_id, description="")
+    return out
+
+
 @define(repr=False)
 class Gff3FastaGene(AnnotatedGene):
     """A gene of a :class:`Gff3FastaGenome`: the gene row's coordinates and attributes.
@@ -342,12 +428,18 @@ class Gff3FastaGenome[GeneT: Gff3FastaGene](AnnotatedGenome[GeneT]):
                 f"{assembly.gff_member}: {len(outside)} gene ids do not match "
                 f"{assembly.gene_id_pattern}: {outside[:10]}"
             )
+        if assembly.product_keying == "gff_cds_spliced":
+            self.fasta_protein = {}
+            self.fasta_cds = spliced_cds_from_gff(
+                self.db, self.fasta_dna, assembly.feature_id_prefix, assembly.gff_member
+            )
+            return
         proteins = read_fasta(self._protein_fasta_path)
         if assembly.product_keying == "pipe_header_gene_id":
             assert self._cds_fasta_path is not None
             genes = set(self.gene_set)
             self.fasta_protein = rekey_pipe_headers(
-                proteins, genes, assembly.protein_fasta_member
+                proteins, genes, str(assembly.protein_fasta_member)
             )
             self.fasta_cds = rekey_pipe_headers(
                 read_fasta(self._cds_fasta_path), genes, str(assembly.cds_fasta_member)
@@ -391,21 +483,29 @@ class Gff3FastaGenome[GeneT: Gff3FastaGene](AnnotatedGenome[GeneT]):
 
 
 def gff3_fasta_classes(
-    assembly: Gff3FastaAssembly, stem: str
+    assembly: Gff3FastaAssembly,
+    stem: str,
+    *,
+    gene_base: type[Gff3FastaGene] = Gff3FastaGene,
+    genome_base: type[Gff3FastaGenome[Any]] = Gff3FastaGenome,
+    module: str = __name__,
 ) -> tuple[type[Gff3FastaGene], type[Gff3FastaGenome[Gff3FastaGene]]]:
     """The gene and genome class that read ``assembly``: ``<stem>Gene``, ``<stem>Genome``.
 
     The gene class carries the assembly's sequence table and row-id prefix; the genome
     class its set, version, annotation names, locus row types and default cache root.
-    Assign both results to module-level names equal to their class names, which is what
-    lets pickle find them.
+    ``gene_base`` and ``genome_base`` are subclasses of the general classes with what a
+    family of sets adds (the derived sets' are in
+    :mod:`torchcell.sequence.genome.scerevisiae.derived`), and ``module`` is the
+    module the classes are assigned in. Assign both results to module-level names of
+    ``module`` equal to their class names, which is what lets pickle find them.
     """
     gene_cls = define(repr=False)(
         type(
             f"{stem}Gene",
-            (Gff3FastaGene,),
+            (gene_base,),
             {
-                "__module__": __name__,
+                "__module__": module,
                 "__doc__": f"A {assembly.strain} gene, keyed by its own gene id.",
                 "REPLICONS": MappingProxyType(dict(assembly.sequences)),
                 "FEATURE_ID_PREFIX": assembly.feature_id_prefix,
@@ -420,9 +520,9 @@ def gff3_fasta_classes(
     genome_cls = define(eq=False)(
         type(
             f"{stem}Genome",
-            (Gff3FastaGenome,),
+            (genome_base,),
             {
-                "__module__": __name__,
+                "__module__": module,
                 "__doc__": (
                     f"The {assembly.strain} genome ({assembly.annotation_release}), "
                     "read GFF3 + FASTA from its deposited set."

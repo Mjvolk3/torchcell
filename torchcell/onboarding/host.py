@@ -628,7 +628,13 @@ def genome_step(
     """
     known = genome_lookup.load_sites() if sites is None else sites
     found = genome_lookup.lookup(
-        reference, organism, looked_up_on=today, get=get, sites=known, species=species
+        reference,
+        organism,
+        looked_up_on=today,
+        get=get,
+        sites=known,
+        species=species,
+        spellings=genome_lookup.held_spellings(reference, organism, data_root),
     )
     if species is not None and species != organism.binomial:
         return GenomeResolution(

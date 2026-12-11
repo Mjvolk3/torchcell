@@ -521,6 +521,21 @@ def _manifest(assembly_set: str, data_root: str | None) -> GenomeManifest:
     return GenomeManifest.model_validate_json(path.read_text())
 
 
+#: What a strain name may write between two of its alphanumeric runs without naming
+#: another strain: a space, a hyphen, an underscore or a dot.
+STRAIN_SEPARATORS: Final = re.compile(r"[ ._-]+")
+
+
+def separator_key(name: str) -> str:
+    """``name`` without its spaces, hyphens, underscores and dots; nothing else changes.
+
+    Two spellings with the same key write the same alphanumeric runs: Sardi 2018's
+    ``EthanolRed``, ``UWOPS05_217_3`` and ``L1374`` against NCBI's ``Ethanol Red``,
+    ``UWOPS05-217.3`` and ``L_1374``. Case and every other character are kept.
+    """
+    return STRAIN_SEPARATORS.sub("", name)
+
+
 def deposited_set(
     *, source_url: str, strain: str, data_root: str | None = None
 ) -> str | None:
@@ -528,8 +543,9 @@ def deposited_set(
 
     A set is recognized by where its manifest says it came from, never by its name: an
     NCBI set's ``source_url`` is its assembly directory, which names one assembly, and
-    an author-site set's is the site's base URL, which the strain then narrows. Two
-    sets that both match are a defect of the tier and raise.
+    an author-site set's is the site's base URL, which the strain then narrows. The
+    strain is compared by :func:`separator_key`, so NCBI's ``L_1374`` finds the set
+    deposited as ``L1374``. Two sets that both match are a defect of the tier and raise.
 
     Only three keys of each manifest are read, as JSON: the tier is shared by every
     checkout, so it can hold a manifest written by a newer ``GenomeManifest`` than this
@@ -540,10 +556,9 @@ def deposited_set(
     found = []
     for path in sorted(root.glob(f"*/{MANIFEST_FILENAME}")):
         manifest = json.loads(path.read_text())
-        if (
-            manifest["source_url"] == source_url
-            and manifest["strain_or_population"] == strain
-        ):
+        if manifest["source_url"] == source_url and separator_key(
+            manifest["strain_or_population"]
+        ) == separator_key(strain):
             found.append(str(manifest["assembly_set"]))
     if len(found) > 1:
         raise RuntimeError(

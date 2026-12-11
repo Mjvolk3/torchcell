@@ -101,3 +101,7 @@ rather than returning None. The bacterial `__getitem__` checks membership instea
 ## 2026.11.17 - goatools imported only when the GO DAG is read
 
 `from goatools.obo_parser import GODag` moved from module scope into `AnnotatedGenome.go_dag`, the single point of use; the `_go_dag` field and the property's return type name `GODag` as a string under `TYPE_CHECKING`. goatools installs about 209 MB, 200 MB of it bundled test data, and importing any genome module no longer loads it (`test_importing_base_does_not_load_goatools`). Behavior of `go_dag` is unchanged: the first read parses the OBO once per genome object.
+
+## 2026.12.11 - A set may hold no protein FASTA
+
+`GenomeReleaseFiles.protein_fasta` is `str | None`, required like `cds_fasta`: None states that the set holds no protein FASTA (the derived sets of [[torchcell.sequence.genome.scerevisiae.derived]]), the constructor then resolves no protein member, and the default `_read_sequences` refuses it, so the subclass says what `fasta_protein` holds.

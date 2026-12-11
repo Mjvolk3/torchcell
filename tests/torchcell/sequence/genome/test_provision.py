@@ -191,6 +191,19 @@ def test_provision_deposits_a_set_that_reads_back_annotated(tmp_path: Path) -> N
         "scerevisiae_YJM789_ASM18143v1"
     )
     assert p.deposited_set(source_url=DIRECTORY, strain="Y55", data_root=tier) is None
+    # The strain is compared across spaces, hyphens, underscores and dots only.
+    assert p.deposited_set(source_url=DIRECTORY, strain="YJM_789", data_root=tier) == (
+        "scerevisiae_YJM789_ASM18143v1"
+    )
+    assert (
+        p.deposited_set(source_url=DIRECTORY, strain="yjm789", data_root=tier) is None
+    )
+
+
+def test_the_separator_key_drops_only_spaces_hyphens_underscores_and_dots() -> None:
+    assert p.separator_key("UWOPS05-217.3") == p.separator_key("UWOPS05_217_3")
+    assert p.separator_key("Ethanol Red") == "EthanolRed"
+    assert p.separator_key("W303(a)") == "W303(a)"
 
 
 def test_the_tier_scan_reads_a_manifest_written_by_a_newer_tree(tmp_path: Path) -> None:

@@ -26,3 +26,7 @@ A set the pipeline deposits gets a `GenomeSourceRow` at `database/genome_sources
 `deposited_set` recognizes a set already in the tier by where its manifest says it came from (`source_url` and strain), never by its name.
 
 The scan reads three keys of each manifest as JSON and does not validate the whole file. The tier is shared by every checkout, and on 2026-12-08 it gained fourteen sets whose manifests carry a `derived_annotations` field this tree's `GenomeManifest` does not know (the derived-annotation deposits of another branch). A scan that validated every manifest stopped on those sets while looking for YJM789.
+
+## 2026.12.11 - deposited_set compares the strain across separators
+
+`deposited_set` compares the manifest's strain with `separator_key` (spaces, hyphens, underscores and dots removed), so NCBI's `L_1374` finds the set deposited as `L1374`. The source URL still decides which assembly it is.

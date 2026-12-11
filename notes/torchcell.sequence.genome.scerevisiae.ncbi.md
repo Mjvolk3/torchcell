@@ -37,3 +37,7 @@ Identifiers are each assembly's own (`H754_YJM320A00001`, `SCY_0001`), never S28
 `RM11_1A_ASSEMBLY` binds GCA_000149365.1 (ASM14936v1, Broad Institute) through `ncbi_yeast_classes` as `RM11_1aGene` / `RM11_1aGenome` (the stem cannot carry a hyphen). Its assembly report holds 17 `unplaced-scaffold` rows named `scaffold_1` to `scaffold_17`, assigned to no chromosome, and the accessions are not one WGS series (scaffold_10 is DS981519.1 among CH408043.1 to CH408058.1), so `scaffold_keys` cannot build the table. New `read_unplaced_report` keys each scaffold `SCAFFOLD_KEY_OFFSET + n` from the report's own ordinal; the class literal is compared against it by the tier test.
 
 Measured 2026-12-10 on the deposit: 5,960 GFF gene rows and GenBank loci (all `SCRG_\d{5}`), 0 pseudogenes, 17 sequences, 11,736,985 bp, 5,320 CDS with proteins, no GO.
+
+## 2026.12.11 - A reader for mixed assembly reports
+
+`read_sequence_report` reads a report that mixes assembled molecules with unlocalized and unplaced scaffolds (the derived sets' W303 ASM216351v1, YPH499 ASM76637v2, FL100, YS9): an assembled molecule keeps its chromosome key, any scaffold takes `SCAFFOLD_KEY_OFFSET` plus its WGS ordinal, and each sequence carries the molecule the report assigns it (None when unplaced). `_MOLECULE_KEYS` gains `p2-micron` and `2-micron`, read off the two W303 reports.

@@ -159,7 +159,8 @@ SCAFFOLD_KEY_OFFSET: Final = 1000
 #: chromosome key. Each spelling was read off a deposited report: Roman numerals
 #: (CEN.PK113-7D, the Duke YJM strains), arabic numbers (Y55, YJM789), ``MT`` and ``MIT``
 #: for the mitochondrion (Y55 writes ``MIT``), ``p2uM`` and ``2 micron`` for the plasmid
-#: (the Duke strains write ``2 micron``).
+#: (the Duke strains write ``2 micron``; the two W303 assemblies of the derived sets
+#: write ``p2-micron``, GCA_002163515.1, and ``2-micron``, GCA_000292815.1).
 _MOLECULE_KEYS: Final = MappingProxyType(
     {
         **_ROMAN,
@@ -168,6 +169,8 @@ _MOLECULE_KEYS: Final = MappingProxyType(
         "MIT": MITOCHONDRION,
         "p2uM": PLASMID_2MICRON,
         "2 micron": PLASMID_2MICRON,
+        "p2-micron": PLASMID_2MICRON,
+        "2-micron": PLASMID_2MICRON,
     }
 )
 _ASSEMBLED_MOLECULE: Final = "assembled-molecule"
@@ -175,6 +178,8 @@ _UNLOCALIZED_SCAFFOLD: Final = "unlocalized-scaffold"
 _UNPLACED_SCAFFOLD: Final = "unplaced-scaffold"
 #: How the Broad names an unplaced scaffold in an assembly report's Sequence-Name column.
 _BROAD_SCAFFOLD_NAME: Final = re.compile(r"scaffold_(\d+)")
+#: A WGS scaffold accession: the project prefix, the 6-digit ordinal, the version.
+_WGS_ACCESSION: Final = re.compile(r"(?P<prefix>[A-Z]+\d+?)(?P<ordinal>\d{6})\.\d+")
 
 
 def _report_rows(path: str) -> list[list[str]]:
@@ -264,6 +269,45 @@ def read_unplaced_report(path: str) -> dict[str, int]:
                 f"{osp.basename(path)}: sequence name {name!r} is not scaffold_<n>"
             )
         out[accession] = SCAFFOLD_KEY_OFFSET + int(found.group(1))
+    return out
+
+
+def read_sequence_report(path: str) -> dict[str, tuple[int, int | None]]:
+    """Every sequence of an NCBI assembly report: ``(sequence key, assigned molecule)``.
+
+    For a report that mixes assembled molecules and scaffolds, which the readers
+    above each refuse. The keys follow both of them: an assembled molecule takes its
+    molecule key (1 to 16, the mitochondrion 0, the 2-micron plasmid 17), and a
+    scaffold, unlocalized or unplaced, takes :data:`SCAFFOLD_KEY_OFFSET` plus its WGS
+    ordinal (:func:`scaffold_keys`), never a chromosome number. The assigned molecule
+    is where the report places the sequence: its own key for an assembled molecule,
+    the chromosome (or the mitochondrion, 0) for an unlocalized scaffold, and None for
+    an unplaced one. A molecule name outside :data:`_MOLECULE_KEYS`, a scaffold whose
+    accession is not a WGS accession, another role, and two sequences on one key are
+    refused.
+    """
+    out: dict[str, tuple[int, int | None]] = {}
+    for fields in _report_rows(path):
+        role, molecule, accession = fields[1], fields[2], fields[4]
+        if role not in (_ASSEMBLED_MOLECULE, _UNLOCALIZED_SCAFFOLD, _UNPLACED_SCAFFOLD):
+            raise ValueError(f"{osp.basename(path)}: {accession} is a {role}")
+        if role != _UNPLACED_SCAFFOLD and molecule not in _MOLECULE_KEYS:
+            raise ValueError(
+                f"{osp.basename(path)}: molecule {molecule!r} has no chromosome key"
+            )
+        if role == _ASSEMBLED_MOLECULE:
+            out[accession] = (_MOLECULE_KEYS[molecule], _MOLECULE_KEYS[molecule])
+            continue
+        wgs = _WGS_ACCESSION.fullmatch(accession)
+        if wgs is None:
+            raise ValueError(
+                f"{osp.basename(path)}: scaffold {accession} is not a WGS accession"
+            )
+        placed = None if role == _UNPLACED_SCAFFOLD else _MOLECULE_KEYS[molecule]
+        out[accession] = (SCAFFOLD_KEY_OFFSET + int(wgs["ordinal"]), placed)
+    keys = [key for key, _ in out.values()]
+    if len(set(keys)) != len(keys):
+        raise ValueError(f"{osp.basename(path)}: two sequences share a key")
     return out
 
 

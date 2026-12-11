@@ -121,3 +121,7 @@ Five sessions, 1.6891 USD, model `claude-sonnet-5-5`, pipeline commit `a39724135
 ## 2026.12.10 - A FASTA-only strain adopts the one held derived set
 
 `genome_step`: when the lookup finds the strain FASTA only and the tier already holds exactly one of those assemblies as a set declared derived (`gates.DERIVED_ANNOTATION_ASSEMBLY_SETS`), the set is verified, its manifest's derivation record is checked (`gates.derived_annotation_of`), and it is adopted as `in_tier_derived` with its source row written, as `in_tier` does for a released set. The read-back counts released gene rows only, so the row reads `annotated: false`; G2 reports the derived annotation. Two such sets give `several_derived`, a `needs-owner-decision` blocker naming both. A held set not declared derived still stops as `fasta_only` (`needs-annotation`). Decided 2026-12-10 on the owner's delegation; see [[torchcell.candidates.gates]].
+
+## 2026.12.11 - The genome step searches the tier's spellings
+
+`genome_step` passes `held_spellings(reference, ...)` to the lookup, so a strain the source spells without NCBI's separators (`L1374` for `L_1374`, `EthanolRed` for `Ethanol Red`) finds the assembly of a held derived set and adopts it as `in_tier_derived`.

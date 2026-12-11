@@ -21,9 +21,10 @@ What each gate reads:
   audit and folded in by :func:`with_decomposition`; nothing here measures it.
 - **G2** host strains named in the row's text against :data:`HOSTS`, then the genomes tier
   through :func:`torchcell.sequence.genome.registry.resolve`. Readable means the set is in
-  the schema's ``BacterialAssemblySet`` vocabulary or is one of the two yeast sets a loader
-  already reads (:data:`READABLE_ASSEMBLY_SETS`). Annotated means the set holds a gene
-  annotation released with it (:data:`ANNOTATED_ASSEMBLY_SETS`) or one we derived by
+  the schema's ``BacterialAssemblySet`` vocabulary or is a set a genome class or a loader
+  already reads (:data:`READABLE_ASSEMBLY_SETS`; the derived sets since 2026-12-11,
+  :mod:`torchcell.sequence.genome.scerevisiae.derived`). Annotated means the set holds a
+  gene annotation released with it (:data:`ANNOTATED_ASSEMBLY_SETS`) or one we derived by
   lifting the S288C models onto it (:data:`DERIVED_ANNOTATION_ASSEMBLY_SETS`), and a
   derived one is carried on the host as :class:`G2DerivedAnnotation` with its method,
   its counts and its caveats. G2 checks the strain BACKGROUND only:
@@ -1074,6 +1075,13 @@ READABLE_ASSEMBLY_SETS: Final[frozenset[str]] = frozenset(
         SCEREVISIAE_DBVPG6765_YUE2017,
         SCEREVISIAE_Y12_YUE2017,
         SCEREVISIAE_SK1_YUE2017,
+        # Read by the classes derived_annotation_classes binds to each set
+        # (torchcell/sequence/genome/scerevisiae/derived.py,
+        # DERIVED_ANNOTATION_GENOMES): the set's FASTA with its DERIVED GFF, the
+        # S288C models lifted by Liftoff. Readable does not make them released: a
+        # host on one is still carried with its G2DerivedAnnotation, caveats
+        # included (DERIVED_ANNOTATION_ASSEMBLY_SETS).
+        *SCEREVISIAE_DERIVED_ANNOTATION_SETS,
     )
 )
 

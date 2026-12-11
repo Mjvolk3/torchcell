@@ -9,8 +9,9 @@ is what keeps a derived annotation from being mistaken for a released one: the f
 refuses an assembly NCBI annotates, the derived GFF is deposited under the role
 ``derived_annotation`` with a derivation record the manifest validates, and the host
 gate admits a host on a derived set as annotated while flagging the annotation as
-derived (decided 2026-12-10 on the owner's delegation); a set with neither a released
-nor a derived annotation is still sent to the annotation backlog.
+derived (decided 2026-12-10 on the owner's delegation) and, since 2026-12-11, as
+readable (``torchcell/sequence/genome/scerevisiae/derived.py``); a set with neither a
+released nor a derived annotation is still sent to the annotation backlog.
 
 The stand-in reference is ``chrA`` with ``G1`` (CDS 1..12 = ATGAAACCCTAA, Verified) and
 ``G2`` (CDS 21..32, minus strand, Dubious). The stub Liftoff places ``G1`` at 3..14 of
@@ -95,7 +96,14 @@ def _gz(text: str) -> bytes:
 
 
 FASTA = _gz(">tgtA\nGGATGAACCCCTAA\n")
-MEMBERS = {SPEC.fasta: FASTA, f"{SPEC.stem}_assembly_report.txt": b"report"}
+
+
+def _members(spec: p.FastaOnlyAssemblySpec) -> dict[str, bytes]:
+    """The two NCBI members of a FASTA-only set, as the stub serves them."""
+    return {spec.fasta: FASTA, f"{spec.stem}_assembly_report.txt": b"report"}
+
+
+MEMBERS = _members(SPEC)
 REGION_GFF = _gz("tgtA\tGenbank\tregion\t1\t14\t.\t+\t.\tID=tgtA:1..14\n")
 GENE_GFF = _gz("tgtA\tGenbank\tgene\t3\t14\t.\t+\t.\tID=gene-X\n")
 
@@ -151,13 +159,17 @@ def _tier(tmp_path: Path) -> str:
     return root
 
 
-def _lifted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, str]:
+def _lifted(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    spec: p.FastaOnlyAssemblySpec = SPEC,
+) -> tuple[Path, str]:
     """Fetch (stubbed), then lift with the stub tools; return (staged, data_root)."""
-    _serve(monkeypatch, MEMBERS)
+    _serve(monkeypatch, _members(spec))
     monkeypatch.setenv("SLURM_JOB_ID", "4242")
     root = _tier(tmp_path)
     staged = tmp_path / "staged"
-    p.fetch_set(SPEC, staged)
+    p.fetch_set(spec, staged)
     gff = (
         "tgtA\\tLiftoff\\tgene\\t3\\t14\\t.\\t+\\t.\\tID=G1\\n"
         "tgtA\\tLiftoff\\tCDS\\t3\\t14\\t.\\t+\\t.\\tID=CDS_1;Parent=G1;"
@@ -170,9 +182,9 @@ def _lifted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, str]
     )
     minimap2 = _stub(tmp_path / "minimap2", "echo 2.31-r1302\n")
     p.lift(
-        SPEC,
+        spec,
         staged,
-        tmp_path / "work" / SPEC.assembly_set,
+        tmp_path / "work" / spec.assembly_set,
         liftoff=liftoff,
         minimap2=minimap2,
         threads=1,
@@ -205,12 +217,19 @@ def test_a_spec_fetches_the_sequence_and_report_and_names_the_derived_files() ->
     assert SPEC.directory_url.endswith("GCA/002/163/515/GCA_002163515.1_ASM216351v1")
 
 
-def test_the_gates_declare_every_derived_set_derived_and_none_released() -> None:
-    """Derived is its own declaration: never in the released-annotation sets."""
+def test_the_gates_declare_every_derived_set_derived_readable_and_none_released() -> (
+    None
+):
+    """Derived is its own declaration: never in the released-annotation sets. Since
+    2026-12-11 every derived set is readable, each by the class ``derived.py`` binds.
+    """
+    from torchcell.sequence.genome.scerevisiae.derived import DERIVED_ANNOTATION_GENOMES
+
     derived = set(SCEREVISIAE_DERIVED_ANNOTATION_SETS)
     assert gates.DERIVED_ANNOTATION_ASSEMBLY_SETS == derived
     assert derived.isdisjoint(gates.ANNOTATED_ASSEMBLY_SETS)
-    assert derived.isdisjoint(gates.READABLE_ASSEMBLY_SETS)
+    assert derived <= gates.READABLE_ASSEMBLY_SETS
+    assert set(DERIVED_ANNOTATION_GENOMES) == derived
     assert {
         token.name: token.assembly_set
         for token in gates.HOSTS
@@ -221,18 +240,35 @@ def test_the_gates_declare_every_derived_set_derived_and_none_released() -> None
     }
 
 
-def test_the_host_gate_admits_a_derived_set_and_flags_it_derived(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    ("assembly_set", "written", "host_name"),
+    [
+        ("scerevisiae_W303_ASM216351v1", "W303-1A", "W303"),
+        ("scerevisiae_YPH499_ScYPH499_1.0", "YPH499", "YPH499"),
+    ],
+)
+def test_the_host_gate_admits_a_derived_set_reads_it_and_flags_it_derived(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    assembly_set: str,
+    written: str,
+    host_name: str,
 ) -> None:
-    """W303 on its deposited derived set: annotated, labeled, blocked only on ingest."""
-    staged, root = _lifted(tmp_path, monkeypatch)
-    deposit(p.derived_manifest(SPEC, staged), staged, root)
-    host = gates.probe_host("W303", root)
+    """W303 and YPH499 on their deposited derived sets: annotated, readable, labeled.
+
+    Until 2026-12-11 no genome class read a derived set and G2 stopped at
+    ``blocked:ingest``; ``derived.py`` reads all fourteen, so the row passes and the
+    reason still says the annotation is derived, with the mitochondrial caveat.
+    """
+    spec = p.SPECS[assembly_set]
+    staged, root = _lifted(tmp_path, monkeypatch, spec)
+    deposit(p.derived_manifest(spec, staged), staged, root)
+    host = gates.probe_host(host_name, root)
     assert (host.assembly_set, host.resolvable, host.annotated, host.readable) == (
-        SPEC.assembly_set,
+        assembly_set,
         True,
         True,
-        False,
+        True,
     )
     derived = host.derived_annotation
     assert derived is not None
@@ -242,7 +278,7 @@ def test_the_host_gate_admits_a_derived_set_and_flags_it_derived(
         "0",
     )
     assert (derived.output, derived.slurm_job_id, derived.validation_job) == (
-        SPEC.derived_gff,
+        spec.derived_gff,
         "4242",
         "8927",
     )
@@ -261,22 +297,31 @@ def test_the_host_gate_admits_a_derived_set_and_flags_it_derived(
     assert derived.caveats[2] == (
         "no mitochondrial ORF was placed on this assembly (0 of 0)"
     )
-    assert worst_g2_outcome((host,)) == "resolvable_not_ingestible"
+    assert worst_g2_outcome((host,)) == "resolvable_readable"
     run = gates.evaluate_g2(
-        yeast_row(), root, source_kind="primary", stated_hosts=("W303-1A",)
+        yeast_row(), root, source_kind="primary", stated_hosts=(written,)
     )
-    assert (run.result.outcome, run.result.blocked_kind) == ("blocked", "ingest")
+    assert (run.result.outcome, run.result.blocked_kind) == ("pass", None)
+    assert run.record is not None and run.record.outcome == "resolvable_readable"
+    assert [(h.name, h.derived_annotation) for h in run.record.hosts] == [
+        (host_name, derived)
+    ]
+    edits = (
+        f"; the source writes {written!r}, which is that reference plus the edits "
+        "the loader states"
+        if written != host_name
+        else ""
+    )
     assert run.result.reason == (
-        f"assembly_set: W303 -> {SPEC.assembly_set} resolves but no genome class "
-        "reads it; its annotation is DERIVED, not released: a Liftoff v1.6.3 "
-        "liftover of sgd_S288C_R64-4-1_20230830 (job 4242), 1 of 1 Verified ORFs "
-        "placed and 1 intact; the method's exact-CDS agreement with released "
-        "annotations is 95.2% to 99.3% (job 8927); "
+        f"assembly_set: {host_name} -> {assembly_set} resolves and reads; its "
+        "annotation is DERIVED, not released: a Liftoff v1.6.3 liftover of "
+        "sgd_S288C_R64-4-1_20230830 (job 4242), 1 of 1 Verified ORFs placed and 1 "
+        "intact; the method's exact-CDS agreement with released annotations is "
+        "95.2% to 99.3% (job 8927); "
         + derived.caveats[1]
         + "; "
         + derived.caveats[2]
-        + "; the source writes 'W303-1A', which is that "
-        "reference plus the edits the loader states"
+        + edits
     )
 
 

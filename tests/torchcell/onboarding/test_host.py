@@ -590,10 +590,11 @@ def orf_stats(reference: int, lifted: int, intact: int) -> OrfStats:
 
 
 def deposit_derived(
-    data_root: Path, assembly_set: str, accession: str, name: str
+    data_root: Path, assembly_set: str, accession: str, name: str, strain: str = "W303"
 ) -> None:
-    """A FASTA-only W303 set with a DERIVED annotation, laid out as the provisioning
-    script deposits one: the sequence, the labeled GFF, the unplaced list, the record.
+    """A FASTA-only set (W303 unless named) with a DERIVED annotation, laid out as the
+    provisioning script deposits one: the sequence, the labeled GFF, the unplaced
+    list, the record.
     """
     directory = Path(assembly_set_dir(assembly_set, str(data_root)))
     directory.mkdir(parents=True)
@@ -661,7 +662,7 @@ def deposit_derived(
         GenomeManifest(
             assembly_set=assembly_set,
             organism="Saccharomyces cerevisiae",
-            strain_or_population="W303",
+            strain_or_population=strain,
             source="NCBI GenBank",
             release=f"{accession} {name}",
             source_url=ncbi_directory_url(accession, name),
@@ -704,6 +705,29 @@ def test_a_fasta_only_strain_adopts_the_one_held_set_with_a_derived_annotation(
         "(S288C models lifted by Liftoff), every member matching its sha256"
     )
     assert not (tmp_path / "staging").exists()
+
+
+def test_a_strain_spelled_without_ncbis_separator_finds_its_held_derived_set(
+    tmp_path: Path,
+) -> None:
+    """Sardi 2018 writes ``L1374``; NCBI labels the assembly ``L_1374`` and a search
+    for ``L1374`` returns nothing. The tier's set (deposited as ``L1374``, its report
+    stating ``strain=L_1374``) gives the spelling NCBI is also searched under, and the
+    held set is adopted as derived.
+    """
+    data_root = tmp_path / "data"
+    assembly_set = "scerevisiae_L1374_ASM2572718v1"
+    deposit_derived(data_root, assembly_set, "GCA_025727185.1", "ASM2572718v1", "L1374")
+    (
+        Path(assembly_set_dir(assembly_set, str(data_root)))
+        / "GCA_025727185.1_ASM2572718v1_assembly_report.txt"
+    ).write_text("# Infraspecific name:  strain=L_1374\n")
+    web = Web("L_1374", "GCA_025727185.1", "ASM2572718v1", gff=False)
+    web.pages[lk.search_url(4932, "L1374")] = json.dumps({"reports": []}).encode()
+    found = genome(web, tmp_path, "L1374")
+    assert web.read[:2] == [lk.search_url(4932, "L1374"), lk.search_url(4932, "L_1374")]
+    assert (found.outcome, found.assembly_set) == ("in_tier_derived", assembly_set)
+    assert [c.strain for c in found.lookup.candidates] == ["L_1374"]
 
 
 def test_a_fasta_only_strain_with_two_held_derived_sets_goes_to_the_owner(
